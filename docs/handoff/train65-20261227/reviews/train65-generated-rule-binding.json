@@ -1,0 +1,31 @@
+{
+  "head": "fea09fbb19f3d8141675b5ac33163423d5d9426d",
+  "paths": {
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts": {
+      "sha256": "044c8e0f080dcd889ce0e04da957254637060d82928c7bb58d9d4b4b97e86d75",
+      "bytes": 2278885,
+      "actualAfterSHA": "044c8e0f080dcd889ce0e04da957254637060d82928c7bb58d9d4b4b97e86d75"
+    },
+    "packages/opaque-oracle/publication/oracle-trace.schema.json": {
+      "sha256": "7de8c04037152d6926fa07fe85eb15693f805aa625500949b29ca32bea255aa7",
+      "bytes": 2033712,
+      "actualAfterSHA": "7de8c04037152d6926fa07fe85eb15693f805aa625500949b29ca32bea255aa7"
+    },
+    "packages/surface/portable-cases/srd-surface-independent-expectations.json": {
+      "sha256": "f862d84c2374417a64526626881bfda220a2d20f99b2566c22fde304f27d580d",
+      "bytes": 134368,
+      "actualAfterSHA": "3ea0fcf05156fa5007c511d62249eac43c3834680a26657752b53c49c94e1e08"
+    },
+    "packages/surface/publication/srd-surface.schema.json": {
+      "sha256": "de18b1b4e53cd1a8ec568036c92f5e7a463379f734c73deb96dbf2d7be7097ab",
+      "bytes": 2206466,
+      "actualAfterSHA": "de18b1b4e53cd1a8ec568036c92f5e7a463379f734c73deb96dbf2d7be7097ab"
+    }
+  },
+  "pinComputedWithActualJSONstringify": "1b03386c3b4880214a116517ee2a1e78bfb618e56b235f8c2b16f3b8db24d209",
+  "unchangedCases": 47,
+  "semanticDiffSHA": "fb3a24856d0c7ed843324f0c007733dc0031df5892c65e5ad15483e730da3295",
+  "authoredNone": true,
+  "generatorExecution": "three targeted actual commands, not full14 pair",
+  "executedByReviewer": false
+}

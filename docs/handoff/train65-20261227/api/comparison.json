@@ -1,0 +1,30 @@
+{
+  "base": {
+    "measure": {
+      "files": 480,
+      "bytes": 11010059
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "261e226c4f5d7a45bfb9883ff755010b9f4f05402cccd463bca5bcf7ad2762e9"
+  },
+  "head": {
+    "measure": {
+      "files": 480,
+      "bytes": 11013383
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+  },
+  "changed": [
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+    "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts",
+    "packages/battle-runtime/src/character-weapon-execution-schema.d.ts",
+    "packages/battle-runtime/src/weapon-attack-delivery.d.ts",
+    "packages/surface/src/surface/schema-base.d.ts",
+    "packages/surface/src/surface/schema-nonspell.d.ts",
+    "packages/surface/src/surface/schema-spell.d.ts"
+  ],
+  "equalFiles": 473,
+  "added": [],
+  "removed": []
+}

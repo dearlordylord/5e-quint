@@ -1,0 +1,462 @@
+{
+  "README.md": {
+    "previousFrozenPackageSHA256": "47231d58a60244f1bd012ec5218f70a482fce8bf87c8c97ca93f5011b6db3530",
+    "currentFormattedViewSHA256": "4c2f3f3344c5822d86d9155521028d98405ced6fe3813331c47891c342b88629",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "pending.json": {
+    "previousFrozenPackageSHA256": "60d3fb294ad5561c7e81996af46e1da37ad7d6a5cd7cfcdf6c46f692ded18aad",
+    "currentFormattedViewSHA256": "60d3fb294ad5561c7e81996af46e1da37ad7d6a5cd7cfcdf6c46f692ded18aad",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-source-code-review.md": {
+    "previousFrozenPackageSHA256": "94d6ca5f2cf97730434df59a72dd4727fd0eb512267f050904303f498023d0c1",
+    "currentFormattedViewSHA256": "94d6ca5f2cf97730434df59a72dd4727fd0eb512267f050904303f498023d0c1",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-source-rule-review.md": {
+    "previousFrozenPackageSHA256": "824befc86cf9c95a5b4656730d76133598f2c80b848fc33e4ca5b57321278c49",
+    "currentFormattedViewSHA256": "824befc86cf9c95a5b4656730d76133598f2c80b848fc33e4ca5b57321278c49",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-generated-code-review.md": {
+    "previousFrozenPackageSHA256": "2bd988e73fc3aaf0aa829213af30c16edc92b3addbe9175ab7cb0c9da8c2fe8c",
+    "currentFormattedViewSHA256": "2bd988e73fc3aaf0aa829213af30c16edc92b3addbe9175ab7cb0c9da8c2fe8c",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-generated-rule-review.md": {
+    "previousFrozenPackageSHA256": "58d5925338bc6eb0d63e7419b9e9953d521af74a06ed3582fd6edc8667b8d6c3",
+    "currentFormattedViewSHA256": "58d5925338bc6eb0d63e7419b9e9953d521af74a06ed3582fd6edc8667b8d6c3",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-api-code-review.md": {
+    "previousFrozenPackageSHA256": "17beead16bd2fa94bfe423df64fb14cab54baf266acb9d3565e5c6d052653c88",
+    "currentFormattedViewSHA256": "546f46d174037a66a32b5dae4fc69d22988e7c93b2304cb8e8a5a495ebde193f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-api-rule-review.md": {
+    "previousFrozenPackageSHA256": "2a2d448af1fd891f07ef1254f4a392b3c7a4e27be5b618fa44d18ffd49898be1",
+    "currentFormattedViewSHA256": "2a2d448af1fd891f07ef1254f4a392b3c7a4e27be5b618fa44d18ffd49898be1",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-docs-code-finalcarry.md": {
+    "previousFrozenPackageSHA256": "189b1f8597a5e7c62c47b149f7248bd0358d5ed98791667cc56374419da62ff7",
+    "currentFormattedViewSHA256": "189b1f8597a5e7c62c47b149f7248bd0358d5ed98791667cc56374419da62ff7",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-docs-rule-review.md": {
+    "previousFrozenPackageSHA256": "4b02beb10bf8c1c46a018be1cffa3ce2151ac3fd009b67845d5b6e9067c2f0c2",
+    "currentFormattedViewSHA256": "4b02beb10bf8c1c46a018be1cffa3ce2151ac3fd009b67845d5b6e9067c2f0c2",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-final-execution-rule-review.md": {
+    "previousFrozenPackageSHA256": "3d182f26c4355078991c2bd3c302d01a1add932bc2070e561d73430bfbf6b626",
+    "currentFormattedViewSHA256": "3d182f26c4355078991c2bd3c302d01a1add932bc2070e561d73430bfbf6b626",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-api-code-review.binding.json": {
+    "previousFrozenPackageSHA256": "5559dda19c4198c743d2691d12425d78331f21f73403701b8abbe116c15ae1b5",
+    "currentFormattedViewSHA256": "3a88d4985793df782df13924670a586e17d7c59e26aa4b60a8c05afa9f2265ea",
+    "note": "Public evidenceFiles shape changed dictionary\u2192artifact/sha256 records; all38 name/value pairs exact, original private binding untouched."
+  },
+  "reviews/train65-api-rule-binding.json": {
+    "previousFrozenPackageSHA256": "48bd798b471714358658ff650243a3bad75e1c2452002ef5ad534efc62dcda7a",
+    "currentFormattedViewSHA256": "48bd798b471714358658ff650243a3bad75e1c2452002ef5ad534efc62dcda7a",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-generated-code-review-binding.json": {
+    "previousFrozenPackageSHA256": "71628b868c3e50c3a61f161096c44cffdcc83ebc0759f4cc24a8fa7f11b1885d",
+    "currentFormattedViewSHA256": "c38e82aca40cdc5c6dde0f95e45ed11d668822467920de042e10a7ead232b222",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-generated-rule-binding.json": {
+    "previousFrozenPackageSHA256": "61a45c77c1b691131bb6362cc0915221e1635ed48e196b62c70db2d54e30c812",
+    "currentFormattedViewSHA256": "61a45c77c1b691131bb6362cc0915221e1635ed48e196b62c70db2d54e30c812",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-source-code-review-binding.json": {
+    "previousFrozenPackageSHA256": "a29454d52fc26b8711d0b1b29380db76b098c44747e0c5463a6a09814473ca6f",
+    "currentFormattedViewSHA256": "a29454d52fc26b8711d0b1b29380db76b098c44747e0c5463a6a09814473ca6f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-source-rule-binding.json": {
+    "previousFrozenPackageSHA256": "a9482b1d6bb538fc8d294ff625257ec193d0835e6245cf56c197caa64b420f92",
+    "currentFormattedViewSHA256": "63653ebe70057cbddc57f0946b1e0f39167279fb0fca8cc90737a610dc48c7c9",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-docs-rule-final-binding.json": {
+    "previousFrozenPackageSHA256": "1ae72281675f443ed66e9a32bd0c10e3011c088785e05f054c6ab6d02dbf5929",
+    "currentFormattedViewSHA256": "1ae72281675f443ed66e9a32bd0c10e3011c088785e05f054c6ab6d02dbf5929",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "reviews/train65-final-execution-rule-none-supplement-binding.json": {
+    "previousFrozenPackageSHA256": "9169b0c1e67fabc7c158321544501dfb7b77acc532bd51afe6e5374636ed22e0",
+    "currentFormattedViewSHA256": "9169b0c1e67fabc7c158321544501dfb7b77acc532bd51afe6e5374636ed22e0",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "receipts/targeted-generators.json": {
+    "previousFrozenPackageSHA256": "c412aaaf40e3b830c34436955ff4ab689749f93f61c4ad10f6db79880ba54d3f",
+    "currentFormattedViewSHA256": "c412aaaf40e3b830c34436955ff4ab689749f93f61c4ad10f6db79880ba54d3f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "receipts/owning-460.json": {
+    "previousFrozenPackageSHA256": "a1fcd4f945c08e6b12ba9e3ee93eed4d6b430f0dacad683f74e86ffb08d1c6e0",
+    "currentFormattedViewSHA256": "a1fcd4f945c08e6b12ba9e3ee93eed4d6b430f0dacad683f74e86ffb08d1c6e0",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "receipts/negative-public.json": {
+    "previousFrozenPackageSHA256": "d1def2dc7c2f97093d37a5b264f796ccaab62a892944a2d89a56a29c9a52e54f",
+    "currentFormattedViewSHA256": "d1def2dc7c2f97093d37a5b264f796ccaab62a892944a2d89a56a29c9a52e54f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "receipts/api-candidate-status.json": {
+    "previousFrozenPackageSHA256": "4f39fd790640ee21e9a5298740e3b801d91bf0f992a371af77605aa8968b7713",
+    "currentFormattedViewSHA256": "12ed336444825322b0775636a9360b5b7450f778ec9bafbb7f3bb6ff1ded2351",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "public/records.json": {
+    "previousFrozenPackageSHA256": "7b559414458dc82c5ef18f9aa4cb8deefa0a0eb58d65a84aa6872a6cdee92f04",
+    "currentFormattedViewSHA256": "7b559414458dc82c5ef18f9aa4cb8deefa0a0eb58d65a84aa6872a6cdee92f04",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/numeric-old.failure-identities.json": {
+    "previousFrozenPackageSHA256": "2b971daa399cbf30c322ba9e12bb802a0f01848661304b7db70a4268f20debef",
+    "currentFormattedViewSHA256": "23f8396c4df64974695403e99b8c63a2a888d032a0216b1cea0397dca1ec2db6",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/numeric-old.child.json": {
+    "previousFrozenPackageSHA256": "13b4b7dd1872f13a5cc8fa8f7e32662ffef6769f860945fff72342c1bb6fae80",
+    "currentFormattedViewSHA256": "e066ac6c2be65092785dc4b5f8e87905b2e5ff2b1b8bfc48976460a1b7bfa6f7",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/numeric-restored.failure-identities.json": {
+    "previousFrozenPackageSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "currentFormattedViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/numeric-restored.child.json": {
+    "previousFrozenPackageSHA256": "96354d783f5d428865ef307c78471f39f93d365438ef5c8163dba996f12da65e",
+    "currentFormattedViewSHA256": "af9727baae227b0e5c75d8d671d35e7c2ac87649fa288a61baf76f88c2997e9c",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/wording-old.failure-identities.json": {
+    "previousFrozenPackageSHA256": "99e4c45fc66bf6ed708da81870a2e3e2c5fa0a81e2cdc3af66a07647f7d7f824",
+    "currentFormattedViewSHA256": "010d4ecd11cd33f6e6890478bd1aa01f9faad1377b9ccda7e641ad76e7615215",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/wording-old.child.json": {
+    "previousFrozenPackageSHA256": "06e03a22ccc0f67fd767797bfe0116f635ecc892ae93f12aa21d688e23bf451e",
+    "currentFormattedViewSHA256": "526e87b3f9b44d64e4daede5bf44df6212443ad2e2f946cb8d595a5a858d800f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/wording-restored.failure-identities.json": {
+    "previousFrozenPackageSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "currentFormattedViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/wording-restored.child.json": {
+    "previousFrozenPackageSHA256": "d96c965203e18a5892fb61e4711996c4281a3bd000283de189b29f613d3d3fe3",
+    "currentFormattedViewSHA256": "54254565adb9182b99e7690f922cf6c69ac361d64ea51c26be512c0cabf5f468",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/numeric-public.failure-identities.json": {
+    "previousFrozenPackageSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "currentFormattedViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "negative/numeric-public.child.json": {
+    "previousFrozenPackageSHA256": "a6418c460c58a35e627e7da896ce476a3cf16a68778a0ce9ea19989bde5878ca",
+    "currentFormattedViewSHA256": "e163c18a20e45bdadc9090ceaecb45fc188e089338e44654545e00526d1c58b3",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api/comparison.json": {
+    "previousFrozenPackageSHA256": "7fd454d258b447588f3aa22103be47c8803975e8609ee238a288e9e5c6c3c376",
+    "currentFormattedViewSHA256": "5194f7420c6511ac0e435afe1e722c58de990adbd3921e494f8311c68a4ca91d",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api/physical-manifest.json": {
+    "previousFrozenPackageSHA256": "d959c5c494658c8b4ca73803498e21650a30278b93b3d45c12f009c2d999c8b3",
+    "currentFormattedViewSHA256": "00caa1687b730e1e79798134a49d430a4d35002a3e6a32bb63c51119bac5cadf",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api/candidate-bodies.json": {
+    "previousFrozenPackageSHA256": null,
+    "currentFormattedViewSHA256": "5b442ace586a263fabdd8bbc6ad03d8c5283b49930e6340430686daf3a1c126b",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/mcp.json": {
+    "previousFrozenPackageSHA256": "d4455987acdf5919135237e3c30ad8064f9c06cae88ec6f78caa4263ab80dacf",
+    "currentFormattedViewSHA256": "50862d4d914bf11e557e3c0e82d8f898e519e7f1ec6b685bf8f21d800260665a",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/consumer-sheet.json": {
+    "previousFrozenPackageSHA256": "a0edc97b676123320311a743b37d1c377bbd373cbceaf57e7d6efc8519316da3",
+    "currentFormattedViewSHA256": "b4998b7c0100ed33427b0c38131edf72fa444b7c89e696e35dde0d5f890e6fa0",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/table-facts.json": {
+    "previousFrozenPackageSHA256": "7a281b295f2ca134663f1cc31ee3cc34912ab1ccb7db66a030377feaf9577c6f",
+    "currentFormattedViewSHA256": "a5e5afc3e44864d697df49be0bc81cf02798c16b5294f4875964e74999a944f4",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/consumer-algebras.json": {
+    "previousFrozenPackageSHA256": "20c7928ff66835f25c2e383ff8c2b6187f651461ef76e2b76c27eff042351976",
+    "currentFormattedViewSHA256": "89475d61115582219ea385135d1b40e1625c32a2e5f3d526c2b3dee79efe9b3a",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/publication-types.json": {
+    "previousFrozenPackageSHA256": "d20de38ccd359424f4ae2792cb203d84e1a0cfdead4dd472cd62b4a26cf41346",
+    "currentFormattedViewSHA256": "d1212513692508914f4a3c662c88076bd61d6d8d47cc24f2174baece0c474e64",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/consumer-character-battle.json": {
+    "previousFrozenPackageSHA256": "8671eb248c4c64993ccd08b30552f0c26092db01d2f041ae70ce81f4ceec796d",
+    "currentFormattedViewSHA256": "f62014cfdc43bdfd4bdf0956feb2543b62c38fbc012aea37159fb5ead83e1be4",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/runtime.json": {
+    "previousFrozenPackageSHA256": "31c01c8439ba4694863b3c78af3a9fb1613f5f6aaf7044f2bbe41d448f85be5d",
+    "currentFormattedViewSHA256": "aa7f544ffd275993dc967f41a914a33fb05c8970685543f9597376593ffbc04f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/types-mcp.json": {
+    "previousFrozenPackageSHA256": "bb4603abb81b0303b1fafc6f0d0d8259238f5b451ccd602485e5780acc9d1ac3",
+    "currentFormattedViewSHA256": "cd231ddd6f23385ed0a300682174ae64ca48e57f7e8d04614175828b6159d618",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/complexity.json": {
+    "previousFrozenPackageSHA256": "8b07bf103e76d7dbbbf7db11a729b69ba3b26b9ccc175b32eb45c8cfff58c7f9",
+    "currentFormattedViewSHA256": "982ccbc9ad58656bd845f1517eceb5ff957540e669bb9864ff9a821567678f44",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/types-opaque-oracle.json": {
+    "previousFrozenPackageSHA256": "f32bd4416b1aa61eddac596add87b5106908d05bbab82a5f0b609d6d391ef77e",
+    "currentFormattedViewSHA256": "72af731ffc14db1971c37fa1b31c2a1f8243986b114ae03f24110658c3667d4b",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/consumer-app.json": {
+    "previousFrozenPackageSHA256": "9e695fa1002b0f756b6b682386641b83e2b58750c8018ec6b3c1a4ec93683566",
+    "currentFormattedViewSHA256": "2e73f6def424fd123738a53b9fe160480bf87574c8c320177fcc52a502e3aafa",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/surface.json": {
+    "previousFrozenPackageSHA256": "549e847604c254387e71a55724f13ba1ede4f0bc49f9b44d040a93f30d48285f",
+    "currentFormattedViewSHA256": "7bfe11325585fadd3f3a128e95c3e3348e2eabb8f949764dffc0bca830f331fc",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/types-app.json": {
+    "previousFrozenPackageSHA256": "83483aee9c8ce5d7b88128b881b4e07201f46d9e57307855338132236b988a25",
+    "currentFormattedViewSHA256": "3f4e5368f00770008a2266b64ef10d76b67a4fea250dea670b763322f4a439ed",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/creation.json": {
+    "previousFrozenPackageSHA256": "140684efe6e737c38d3e74ff515236fc614505f61ba25b8231d6e6997e36d915",
+    "currentFormattedViewSHA256": "3227aa465f0086b33d30535945ab8bd1fc614bcf1088d63ffbc67154fecad88f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "owning/consumer-opaque.json": {
+    "previousFrozenPackageSHA256": "a3a4c40cc0966d286668b52586ed7775f68c7ef0357016f65de77682c3de8d1f",
+    "currentFormattedViewSHA256": "3dd57c54bd76f3575e51e95853f76bfdc140cac93a227d5e4e7a8cd5c0bc90a8",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "targeted/mcp.json": {
+    "previousFrozenPackageSHA256": "45fd0bb5c04ae0ec90213ff211d9ff757609ddbd080636e46446d9619c081b3f",
+    "currentFormattedViewSHA256": "facfe370e64658f2e2d6cfa0e6ec4577ee82fe67561b7f509f27fb0c9d827830",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "targeted/opaque.json": {
+    "previousFrozenPackageSHA256": "4923b51725699ddf6f3580d19d84d188002ed0f1b5f02a51ff9f120770f11ef1",
+    "currentFormattedViewSHA256": "99161d38bbb5cd2d72b4a94f17d094d48a0a9b6b29e059c69e9fa084aa30dfdb",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "targeted/surface.json": {
+    "previousFrozenPackageSHA256": "9461aef651b646edb061d1a29477549ea41a0b3de18b73e1ad9dec5da0f27443",
+    "currentFormattedViewSHA256": "99d028792778d8300e939eafba1c0dc84e2d21e15c9aa2255ab331fe8e33fa74",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generated/packages/surface/publication/srd-surface.schema.json": {
+    "previousFrozenPackageSHA256": "de18b1b4e53cd1a8ec568036c92f5e7a463379f734c73deb96dbf2d7be7097ab",
+    "currentFormattedViewSHA256": "f82c6c78e9457b54c66dd26dacf1b7254f7f6a6fe411a1dbc39dc9094a1efaa5",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generated/packages/surface/portable-cases/srd-surface-independent-expectations.json": {
+    "previousFrozenPackageSHA256": "f862d84c2374417a64526626881bfda220a2d20f99b2566c22fde304f27d580d",
+    "currentFormattedViewSHA256": "f862d84c2374417a64526626881bfda220a2d20f99b2566c22fde304f27d580d",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generated/packages/opaque-oracle/publication/oracle-trace.schema.json": {
+    "previousFrozenPackageSHA256": "7de8c04037152d6926fa07fe85eb15693f805aa625500949b29ca32bea255aa7",
+    "currentFormattedViewSHA256": "9577a00e709164415bb65d4e2e6ec8ef9de6fc7ab227085538d8573be004e166",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "source/069-git-paths.json": {
+    "previousFrozenPackageSHA256": "c7467bcae66bcd7908b8d08fcd1c2dc95ef5553f0fdca1eacc24a6b1b5f7c3d5",
+    "currentFormattedViewSHA256": "c7467bcae66bcd7908b8d08fcd1c2dc95ef5553f0fdca1eacc24a6b1b5f7c3d5",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "source/7e5f-git-paths.json": {
+    "previousFrozenPackageSHA256": "a9a7513eee769af7eb5a6a35fad35bfec3eb415616c89bd34008754b7ff96475",
+    "currentFormattedViewSHA256": "a9a7513eee769af7eb5a6a35fad35bfec3eb415616c89bd34008754b7ff96475",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "source/carry.json": {
+    "previousFrozenPackageSHA256": "7ea25d8aed21f0820479a1635052b0db5682fa8d4f8d915907c997443d82269b",
+    "currentFormattedViewSHA256": "7ea25d8aed21f0820479a1635052b0db5682fa8d4f8d915907c997443d82269b",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/root-first-verification.json": {
+    "previousFrozenPackageSHA256": "21dbd48ef7aee046ea12bef5df1b97002a6ba9af0e70ff729533d112b1f80c59",
+    "currentFormattedViewSHA256": "21dbd48ef7aee046ea12bef5df1b97002a6ba9af0e70ff729533d112b1f80c59",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/root-second-verification.json": {
+    "previousFrozenPackageSHA256": "e6708650d9c922a028bcc1d00e4b4e21e0901de757ecb787a50ff87054ed727c",
+    "currentFormattedViewSHA256": "e6708650d9c922a028bcc1d00e4b4e21e0901de757ecb787a50ff87054ed727c",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/report-bodies.json": {
+    "previousFrozenPackageSHA256": "13372237d7a44587c223594c0d5ec19aefb0523079ae4cc32b7e1683bcbfaf72",
+    "currentFormattedViewSHA256": "13372237d7a44587c223594c0d5ec19aefb0523079ae4cc32b7e1683bcbfaf72",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/actual-child.json": {
+    "previousFrozenPackageSHA256": "6b850f637d4ec090d1952cfd75c80f80f5ac970629aea7cdfe2004376b258bd0",
+    "currentFormattedViewSHA256": "36d5e318e1d720cc8926ac6609812275e6db72666f8db64204831479c9708827",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/dispatch.json": {
+    "previousFrozenPackageSHA256": "a6ac1c71e79123903ed12145b85535ab2fc30709878a0ab51984c719badd9807",
+    "currentFormattedViewSHA256": "a6ac1c71e79123903ed12145b85535ab2fc30709878a0ab51984c719badd9807",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/public.child.json": {
+    "previousFrozenPackageSHA256": "c11548cbf26d543a50b37c3c0b8b5baf66b942f33829569b1d7e4bcee77f7142",
+    "currentFormattedViewSHA256": "6951d8e38bb8652e4b6acf7f815cb1dadb901411041e9774087eb20483513530",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/steps.json": {
+    "previousFrozenPackageSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "currentFormattedViewSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/result.json": {
+    "previousFrozenPackageSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+    "currentFormattedViewSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/report-verdict.json": {
+    "previousFrozenPackageSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "currentFormattedViewSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/changed-paths.json": {
+    "previousFrozenPackageSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "currentFormattedViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/first/versions.json": {
+    "previousFrozenPackageSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "currentFormattedViewSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/actual-child.json": {
+    "previousFrozenPackageSHA256": "cc8bb0fb835722e122488ba3dab8415783bfd359216b7f6d7990d10ade9bee97",
+    "currentFormattedViewSHA256": "7b82a771948aee99e62d445eecc72ef10f70c46ac1f03445d2a959b63485cc1f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/dispatch.json": {
+    "previousFrozenPackageSHA256": "acdd836e490a0475d0c2dd3219f77b4ee371069416cf0a1109db3901c79afd5d",
+    "currentFormattedViewSHA256": "acdd836e490a0475d0c2dd3219f77b4ee371069416cf0a1109db3901c79afd5d",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/public.child.json": {
+    "previousFrozenPackageSHA256": "9195a750b454501b16020c84fc313dc44a7761479f35f966fcf6c153ebf5c07b",
+    "currentFormattedViewSHA256": "129a8d4253683f974dab17ac8f4abe46c96468d754f5400685fd9993ba9533dd",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/steps.json": {
+    "previousFrozenPackageSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "currentFormattedViewSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/result.json": {
+    "previousFrozenPackageSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+    "currentFormattedViewSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/report-verdict.json": {
+    "previousFrozenPackageSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "currentFormattedViewSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/changed-paths.json": {
+    "previousFrozenPackageSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "currentFormattedViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "generation/second/versions.json": {
+    "previousFrozenPackageSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "currentFormattedViewSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/root-terminal-verification.json": {
+    "previousFrozenPackageSHA256": "c5f6658fd7fe68ea5ebd8882f8e63cc6189cecbc0bafee8fa9f7f78cbc425f10",
+    "currentFormattedViewSHA256": "c5f6658fd7fe68ea5ebd8882f8e63cc6189cecbc0bafee8fa9f7f78cbc425f10",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/result.json": {
+    "previousFrozenPackageSHA256": "528b4a7b89a7ec9cd0110fd5517530ff0590391748dc0a60d69e2fe18cd10c12",
+    "currentFormattedViewSHA256": "b54aa884aa5a7796eb41e67df05e946696ad1abec40dc141ae93f288015a0d07",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/child.json": {
+    "previousFrozenPackageSHA256": "14d697e6daf4ff459210f94fc878eefe07b3b7815e033c0a28d520674c10f237",
+    "currentFormattedViewSHA256": "0d886a6dc2a32779e31da741614839bae488b91af315d555b6457b3f9f389ebe",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/comparison.json": {
+    "previousFrozenPackageSHA256": "3f63741f458f5c717002b6a8d821f79830d003ddefffc46fd43644aa26200100",
+    "currentFormattedViewSHA256": "f672df31e7f8cb7bcab329825ba31f75eb34e152bb09bc14e40b735278110860",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/physical-manifest.json": {
+    "previousFrozenPackageSHA256": "d959c5c494658c8b4ca73803498e21650a30278b93b3d45c12f009c2d999c8b3",
+    "currentFormattedViewSHA256": "00caa1687b730e1e79798134a49d430a4d35002a3e6a32bb63c51119bac5cadf",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/source-ledger.json": {
+    "previousFrozenPackageSHA256": "78259bd52e6630dbcc4342c3cba28c55b647c363c6ba28e525085d304f219d4b",
+    "currentFormattedViewSHA256": "a7b516e717ea450b231d25abb26b7cdcc16df4439b89a07eef58fe82211fd5ec",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/native-version.json": {
+    "previousFrozenPackageSHA256": "b0e61808eda67f29c9da97b4f11de5098a016feb1b4f668cfdc47651ffd87a85",
+    "currentFormattedViewSHA256": "5b90d4bdb77dd2cee171ed740c223f1642814a41ec36aaad625d386f2beea693",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/declaration-review.json": {
+    "previousFrozenPackageSHA256": "91f971b8f312909075905607dabb9e57e45e67d08bd998c81e6f84a3136be042",
+    "currentFormattedViewSHA256": "91f971b8f312909075905607dabb9e57e45e67d08bd998c81e6f84a3136be042",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/binding.json": {
+    "previousFrozenPackageSHA256": "1b6da43fee0f6e1e737f887247d303568f57461464a117a88251c45bf222c077",
+    "currentFormattedViewSHA256": "1b6da43fee0f6e1e737f887247d303568f57461464a117a88251c45bf222c077",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/root-next-binding.json": {
+    "previousFrozenPackageSHA256": "6cbfc499f589d0965daff497eac53f11d9e81da4f4ad5e8cfd76be2001dc9b4e",
+    "currentFormattedViewSHA256": "6cbfc499f589d0965daff497eac53f11d9e81da4f4ad5e8cfd76be2001dc9b4e",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/root-post-sync-review.json": {
+    "previousFrozenPackageSHA256": "09c8e5dd909ba3eb76e79458d22a52977028933a981dc1e2dbdc848dd0ebf8de",
+    "currentFormattedViewSHA256": "09c8e5dd909ba3eb76e79458d22a52977028933a981dc1e2dbdc848dd0ebf8de",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  },
+  "api-strict/guard-binding.json": {
+    "previousFrozenPackageSHA256": "0e1d0e1c7f1ad514385135638bc9d103da04edfccafb8f00818a7cdc35176ba8",
+    "currentFormattedViewSHA256": "0e1d0e1c7f1ad514385135638bc9d103da04edfccafb8f00818a7cdc35176ba8",
+    "note": "Previous package digest is not claimed as immediate preformatter digest; raw gzip sources are separate."
+  }
+}

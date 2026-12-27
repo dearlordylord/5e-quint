@@ -1,0 +1,8 @@
+
+> @ generate:opaque-oracle-schemas [isolated checkout]
+> pnpm --filter @dnd/opaque-oracle generate:schemas
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas [isolated checkout]
+> tsx scripts/generate-schemas.ts
+

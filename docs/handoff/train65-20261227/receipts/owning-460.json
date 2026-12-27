@@ -1,0 +1,66 @@
+{
+  "head": "069e19747762eb1c058822778e1a9431dee37806",
+  "archiveSha256": "4602f65a6eb62b091d89b723fd1cbf018898b6cfcd7220751681c525ccf4212f",
+  "stages": {
+    "mcp": 0,
+    "consumer-sheet": 0,
+    "table-facts": 0,
+    "consumer-algebras": 0,
+    "publication-types": 0,
+    "consumer-character-battle": 0,
+    "runtime": 0,
+    "types-mcp": 0,
+    "complexity": 0,
+    "types-opaque-oracle": 0,
+    "consumer-app": 0,
+    "surface": 0,
+    "types-app": 0,
+    "creation": 0,
+    "consumer-opaque": 0
+  },
+  "testCounts": {
+    "mcp": {
+      "passed": 208,
+      "files": 4
+    },
+    "consumer-sheet": {
+      "passed": 19,
+      "files": 1
+    },
+    "consumer-algebras": {
+      "passed": 3,
+      "files": 1
+    },
+    "consumer-character-battle": {
+      "passed": 20,
+      "files": 2
+    },
+    "runtime": {
+      "passed": 151,
+      "files": 5
+    },
+    "consumer-app": {
+      "passed": 8,
+      "files": 1
+    },
+    "surface": {
+      "passed": 41,
+      "files": 2
+    },
+    "creation": {
+      "passed": 6,
+      "files": 2
+    },
+    "consumer-opaque": {
+      "passed": 4,
+      "files": 1
+    }
+  },
+  "passedTestCases": 460,
+  "completeFiles": 19,
+  "finalguard": 0,
+  "sourceModulesInodesCriticalSharedExact": true,
+  "noNewInstall": true,
+  "sixEarlierTypes": "historical069compilerinputcarry accepted;notrerun",
+  "rawNumericPublicTranscripts": "recorder env absent, fourcases executedPASS; opt-inrawretention targetedrun stillneeded"
+}

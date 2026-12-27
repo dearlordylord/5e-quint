@@ -1,0 +1,108 @@
+{
+  "api-strict/root-terminal-verification.json": {
+    "originalSHA256": "c5f6658fd7fe68ea5ebd8882f8e63cc6189cecbc0bafee8fa9f7f78cbc425f10",
+    "publicViewSHA256": "c5f6658fd7fe68ea5ebd8882f8e63cc6189cecbc0bafee8fa9f7f78cbc425f10",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/result.json": {
+    "originalSHA256": "528b4a7b89a7ec9cd0110fd5517530ff0590391748dc0a60d69e2fe18cd10c12",
+    "publicViewSHA256": "b54aa884aa5a7796eb41e67df05e946696ad1abec40dc141ae93f288015a0d07",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/child.json": {
+    "originalSHA256": "520a7a90652510f31b2085fed2ef50d8c063aea0fe5d656269f9cfa0ae463346",
+    "publicViewSHA256": "0d886a6dc2a32779e31da741614839bae488b91af315d555b6457b3f9f389ebe",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/comparison.json": {
+    "originalSHA256": "3f63741f458f5c717002b6a8d821f79830d003ddefffc46fd43644aa26200100",
+    "publicViewSHA256": "f672df31e7f8cb7bcab329825ba31f75eb34e152bb09bc14e40b735278110860",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/physical-manifest.json": {
+    "originalSHA256": "d959c5c494658c8b4ca73803498e21650a30278b93b3d45c12f009c2d999c8b3",
+    "publicViewSHA256": "00caa1687b730e1e79798134a49d430a4d35002a3e6a32bb63c51119bac5cadf",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/source-ledger.json": {
+    "originalSHA256": "78259bd52e6630dbcc4342c3cba28c55b647c363c6ba28e525085d304f219d4b",
+    "publicViewSHA256": "a7b516e717ea450b231d25abb26b7cdcc16df4439b89a07eef58fe82211fd5ec",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/native-version.json": {
+    "originalSHA256": "53aeb2bac42fbef294cc126cae21a54effc32d77b0104edd1f7ac09e9be5d27b",
+    "publicViewSHA256": "5b90d4bdb77dd2cee171ed740c223f1642814a41ec36aaad625d386f2beea693",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/stdout": {
+    "originalSHA256": "6680e34150e7c00857f1c8eb7822689acc462b9c8543a42ac06e16bc814f4528",
+    "publicViewSHA256": "91f971b8f312909075905607dabb9e57e45e67d08bd998c81e6f84a3136be042",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/native-version.stdout": {
+    "originalSHA256": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a",
+    "publicViewSHA256": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/native-version.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/declaration-review.json": {
+    "originalSHA256": "6680e34150e7c00857f1c8eb7822689acc462b9c8543a42ac06e16bc814f4528",
+    "publicViewSHA256": "91f971b8f312909075905607dabb9e57e45e67d08bd998c81e6f84a3136be042",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/binding.json": {
+    "originalSHA256": "1b6da43fee0f6e1e737f887247d303568f57461464a117a88251c45bf222c077",
+    "publicViewSHA256": "1b6da43fee0f6e1e737f887247d303568f57461464a117a88251c45bf222c077",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/root-next-binding.json": {
+    "originalSHA256": "6cbfc499f589d0965daff497eac53f11d9e81da4f4ad5e8cfd76be2001dc9b4e",
+    "publicViewSHA256": "6cbfc499f589d0965daff497eac53f11d9e81da4f4ad5e8cfd76be2001dc9b4e",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/root-post-sync-review.json": {
+    "originalSHA256": "09c8e5dd909ba3eb76e79458d22a52977028933a981dc1e2dbdc848dd0ebf8de",
+    "publicViewSHA256": "09c8e5dd909ba3eb76e79458d22a52977028933a981dc1e2dbdc848dd0ebf8de",
+    "gzip": false,
+    "transformation": "Only private absolute paths replaced; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api-strict/own-api-before-source.json.gz": {
+    "originalSHA256": "d86db9e901f66ce9279c8c2b3d0ef7ff53035a399188f8b111d96e94584ddbb6",
+    "lossless": true
+  },
+  "api-strict/own-api-after-source.json.gz": {
+    "originalSHA256": "d86db9e901f66ce9279c8c2b3d0ef7ff53035a399188f8b111d96e94584ddbb6",
+    "lossless": true
+  },
+  "api-strict/own-api-before-git.json.gz": {
+    "originalSHA256": "97fe5f43ad9886c1c27b49af484be7dd66609a8063dfc256adf0e76c7c0c06d3",
+    "lossless": true
+  },
+  "api-strict/own-api-after-git.json.gz": {
+    "originalSHA256": "97fe5f43ad9886c1c27b49af484be7dd66609a8063dfc256adf0e76c7c0c06d3",
+    "lossless": true
+  }
+}

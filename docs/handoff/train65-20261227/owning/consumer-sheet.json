@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-sheet-runtime",
+    "test",
+    "src/class-level-gain.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 11.635632991790771,
+  "startedEpoch": 1798395052.9001703
+}

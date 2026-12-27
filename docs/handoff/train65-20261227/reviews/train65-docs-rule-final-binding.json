@@ -1,0 +1,14 @@
+{
+  "head": "befbe9cf7d289ac611a600896824044c3916bbdf",
+  "tree": "9c7b043696aa6dd99c3bf11a2d367c73bc05f9c7",
+  "paths": {
+    "CLAUDE.md": "7730a334baa693da4170d5a854b3867f46c8f1a993332704f60535a358dcc413",
+    "docs/adr/0011-battle-procedures-and-recovery.md": "76998bddc9a07888c7ccfa132af4c1542181f3a951613a3a4694253089d6c93c",
+    "docs/design/battle-execution/README.md": "12844198b385895130201ef637f05605e39f5190edcee7f1244e29fefacd06f9",
+    "docs/design/battle-execution/migration.md": "4aff7bd1c4f53efccacf82aaf526cfd9062b6ba72fff7008b793b782439ba16e"
+  },
+  "onlyLiteralSentenceDeleted": true,
+  "previousReportSHA": "fec30c621111a081977270fc5b355f0d35df82bc1c2ba5831939ba5d5aad5a3b",
+  "reportSHA": "4b02beb10bf8c1c46a018be1cffa3ce2151ac3fd009b67845d5b6e9067c2f0c2",
+  "executed": false
+}

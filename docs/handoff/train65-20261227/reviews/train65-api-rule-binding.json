@@ -1,0 +1,3974 @@
+{
+  "head": "069e19747762eb1c058822778e1a9431dee37806",
+  "baseInventory": {
+    "packages/shared/src/non-empty-array.d.ts": {
+      "bytes": 105,
+      "sha256": "e1b5cf8553568746f448dff92c0247c0e613ff9849aac5aeab40036aaff107c5"
+    },
+    "packages/shared/src/creature-type-protection.d.ts": {
+      "bytes": 2298,
+      "sha256": "018341c4b5357cdb512961640e597453ef682cc6db0d311aa97dd124b1500cfb"
+    },
+    "packages/shared/src/elapsed-time.d.ts": {
+      "bytes": 3478,
+      "sha256": "b4354bc583543290b8cd761c052d60a23d394f8fc9481b00c9c6435c19dbc7e6"
+    },
+    "packages/shared/src/game-facts.d.ts": {
+      "bytes": 9938,
+      "sha256": "f3ba87cb3e6d5dbe3c76c69a28417d77e9400108acc88bbaa98d5dfdbfa790b6"
+    },
+    "packages/shared/src/check-difficulty.d.ts": {
+      "bytes": 461,
+      "sha256": "696c8d37dbcb3ad4b1e4c489d5b24f44381a41d0057e31f96e9a7dc924c71337"
+    },
+    "packages/shared/src/types.d.ts": {
+      "bytes": 13590,
+      "sha256": "d73896bb3f2053b3c922ba6c813c8e4ec14b518c7973fd4afc3ce88a467b5d5d"
+    },
+    "packages/shared/src/wild-shape.d.ts": {
+      "bytes": 94,
+      "sha256": "ac66e46a861e4bb6fccb083fb49640f0c83b9a8c5daaba46246db76622e4885b"
+    },
+    "packages/character-sheet-runtime/src/battle-init-protocol.d.ts": {
+      "bytes": 1014,
+      "sha256": "05a37d3251ce8172741452d60e8cc024f0c7fab3e49645d8918f691985794dad"
+    },
+    "packages/character-sheet-runtime/src/font-of-magic-exchanges.d.ts": {
+      "bytes": 1126,
+      "sha256": "08573b01df4a168361fab3ea4716ea71c0a0eb943fa275bc7a5ae8f926a4d91a"
+    },
+    "packages/character-sheet-runtime/src/owned-item-dawn-recharge.d.ts": {
+      "bytes": 3501,
+      "sha256": "fa41262a7c8b5f9cc40e9832aabedf650316a10e6482e6aa6996878bd888dc68"
+    },
+    "packages/character-sheet-runtime/src/sheet-lifecycle.d.ts": {
+      "bytes": 4823,
+      "sha256": "d0cafa348a55208955c9dec68d28c50be237d6563512477fd3f219266cfae05c"
+    },
+    "packages/character-sheet-runtime/src/healing-rest-benefit.d.ts": {
+      "bytes": 5360,
+      "sha256": "2cab4a3521b817a691f7bf6dd20b586445d49874e46c9929ae8d51d1d3efee47"
+    },
+    "packages/character-sheet-runtime/src/fresh-character-sheet-schema.d.ts": {
+      "bytes": 7099,
+      "sha256": "3c3af39bb70648e46a30685152b76fbd76859786427771ab417580f2af664d05"
+    },
+    "packages/character-sheet-runtime/src/attunement.d.ts": {
+      "bytes": 2823,
+      "sha256": "83a115a6583dbfced8ced0ed08b9062a20fe5ed99fc39272491881f31a519f6d"
+    },
+    "packages/character-sheet-runtime/src/resource-exchange.d.ts": {
+      "bytes": 2404,
+      "sha256": "dd77631fe8540ee1699bd836ec43b74869ba0a7367e167dde0b3ce99213f5062"
+    },
+    "packages/character-sheet-runtime/src/spell-slots.d.ts": {
+      "bytes": 3788,
+      "sha256": "cfb5ff8ba4347d9b638683ea1494fa0fd2ed1eb9e352b48e71c5972e5436c0a1"
+    },
+    "packages/character-sheet-runtime/src/time-passage.d.ts": {
+      "bytes": 283,
+      "sha256": "3bfe39fa1d2c5db5af506820d3a50459ceb9c5b02ad6166f6ae69375c3130819"
+    },
+    "packages/character-sheet-runtime/src/sheet-types.d.ts": {
+      "bytes": 134511,
+      "sha256": "746ca5cc3dc34c2e56fa830c9ba91bafb5b64c29ad4472241a2bf4646e431634"
+    },
+    "packages/character-sheet-runtime/src/equipment-loadout.d.ts": {
+      "bytes": 2199,
+      "sha256": "b300230196a6b0158d34631c8baeb7b369215d55611e54cd885b63487d7f39e5"
+    },
+    "packages/character-sheet-runtime/src/resources.d.ts": {
+      "bytes": 5003,
+      "sha256": "7570e418b7650dafe61bab37ac53787bb87b5924462d1b7a3c66cb675dbcdfd0"
+    },
+    "packages/character-sheet-runtime/src/armor-class.d.ts": {
+      "bytes": 2405,
+      "sha256": "a53633f7a4291ce00b44033a63ffef12fea5cf4285316e55507e5fd2ea6aa785"
+    },
+    "packages/character-sheet-runtime/src/weapon-mastery.d.ts": {
+      "bytes": 654,
+      "sha256": "c467f53146b2c7b9db1a651efe6a6f704775c3378a8d4d0de90c151cf02c00bb"
+    },
+    "packages/character-sheet-runtime/src/hit-points.d.ts": {
+      "bytes": 4816,
+      "sha256": "b011d0fa6d3738bb0b0ff026de2859649ffb7c431a34f799740d28f6c15fa4cc"
+    },
+    "packages/character-sheet-runtime/src/equipment-definition-projection.d.ts": {
+      "bytes": 1542,
+      "sha256": "e7b1854d651114c8d196fa9328e41525337089f7b64469491819aedd62bb0770"
+    },
+    "packages/character-sheet-runtime/src/spell-invocation.d.ts": {
+      "bytes": 1719,
+      "sha256": "c1eeda01d6429623ce4612ea16b5a84fc3930ff0a90c3547b4d3aa27b1713d8c"
+    },
+    "packages/character-sheet-runtime/src/fresh-character-sheet.d.ts": {
+      "bytes": 3929,
+      "sha256": "06b77590b162ce3cbee4bfa22f738912cb44dd9dfada9d4149c4b0bfb34d4a71"
+    },
+    "packages/character-sheet-runtime/src/druid-features.d.ts": {
+      "bytes": 1985,
+      "sha256": "1c6025c339209ec3a6915fb2e95730d03b39ef458fdd2603476c7d4d2f402638"
+    },
+    "packages/character-sheet-runtime/src/passive-defenses.d.ts": {
+      "bytes": 2859,
+      "sha256": "07d3ac3a097184ca1b5f4a227f6d8e3523d7c519a671c10189ea6fd2b1ff5bf6"
+    },
+    "packages/character-sheet-runtime/src/druid-features-core.d.ts": {
+      "bytes": 3898,
+      "sha256": "2084d0943e95cd728fec4cb32039160dbaa9fe7e261e36d12fb1bc6c4988c027"
+    },
+    "packages/character-sheet-runtime/src/limited-use-spend.d.ts": {
+      "bytes": 857,
+      "sha256": "0c97ee4cc4d53d114d2b88eed36fd33715b982de358603957e10340943b4bc74"
+    },
+    "packages/character-sheet-runtime/src/class-level-gain.d.ts": {
+      "bytes": 1238,
+      "sha256": "a327ae8947e0c1350777bcbc51d60edcd89f72193f3eda6782a1f750842c06ad"
+    },
+    "packages/character-sheet-runtime/src/class-feature-spells.d.ts": {
+      "bytes": 1217,
+      "sha256": "6a1d1d5905c07520d7f826fbf0f017d17400900d31c0bdad229ffbfc094fe73f"
+    },
+    "packages/character-sheet-runtime/src/companions.d.ts": {
+      "bytes": 1883,
+      "sha256": "9f46ee5d5de3d9fb8404932d2892658b19f55e4c5923ce58882c1c24f8d565de"
+    },
+    "packages/character-sheet-runtime/src/find-familiar-ritual.d.ts": {
+      "bytes": 5478,
+      "sha256": "4cfd5fb375b22ceff73244a58d8dbabe22683c2d49a0feaa7ae08dfa72e030a3"
+    },
+    "packages/character-sheet-runtime/src/rests.d.ts": {
+      "bytes": 4836,
+      "sha256": "4db7af77d9f5c33168c2ce0141f099037eaa3f109fd502fe5a05b5cd402befe8"
+    },
+    "packages/character-sheet-runtime/src/ability-checks.d.ts": {
+      "bytes": 1756,
+      "sha256": "aee4457ad5aadbcadc36c091a76ff02a550c2253b8b5d8b8ef79dff1bf8b1b65"
+    },
+    "packages/character-sheet-runtime/src/stored-character-sheet.d.ts": {
+      "bytes": 2577,
+      "sha256": "38423939683865cb02be0bc715eb7de45e84a106392deabcf7fd91092352b3ca"
+    },
+    "packages/character-sheet-runtime/src/consumer-protocol.d.ts": {
+      "bytes": 609,
+      "sha256": "e803118981e8e14634364fa46735a541ce4feb4fc053e490db70bab6ddd595d8"
+    },
+    "packages/character-sheet-runtime/src/character-feature-projection.d.ts": {
+      "bytes": 4403,
+      "sha256": "83ec39e36a96bdc7a794a7cc0412d7b4fb8c1f11f137ef80da882b9df6df4ddd"
+    },
+    "packages/character-sheet-runtime/src/resource-recovery-records.d.ts": {
+      "bytes": 2780,
+      "sha256": "39d14bb24a97c96df53b65e979fc5fd7f0deba21cfc9be5b35c0fb37556d8730"
+    },
+    "packages/character-sheet-runtime/src/index.d.ts": {
+      "bytes": 12675,
+      "sha256": "576af216a1ef71a1d3640097f82555008413737a5c8137c8133c633a80780e0f"
+    },
+    "packages/character-sheet-runtime/src/character-spell-projection.d.ts": {
+      "bytes": 4155,
+      "sha256": "5087ad720453cab37d80edd7ff37e10bb675d1e0c5b21214721e269b8f20e49a"
+    },
+    "packages/surface/src/surface/character-creation-readers.d.ts": {
+      "bytes": 6260,
+      "sha256": "b9edac409194f1ba1e66110fbbb25adc959ba9f1b6a6a4b1544bb93b576105e1"
+    },
+    "packages/surface/src/surface/unit-catalog-core.d.ts": {
+      "bytes": 8354,
+      "sha256": "6d0ead723e31e09b66fa8b2cc040a30935ecef4b22b795600834733bc30e3be1"
+    },
+    "packages/surface/src/surface/schema.d.ts": {
+      "bytes": 25379,
+      "sha256": "57d92d26e8d634a54ffe0c4c7f5e7d5e45b56bd7908505aba3b9f4dfc7a3eb6e"
+    },
+    "packages/surface/src/surface/schema-base.d.ts": {
+      "bytes": 39067,
+      "sha256": "ddef5ca6fff3990a799e35531d896873d7a39afcd28b303684a1712d89a1d411"
+    },
+    "packages/surface/src/surface/mechanics-admission.d.ts": {
+      "bytes": 6017,
+      "sha256": "6ee798678823143809207c845bb2afc8e3be839ea2486035e5898c7dc9d2d803"
+    },
+    "packages/surface/src/surface/schema-spell.d.ts": {
+      "bytes": 2204815,
+      "sha256": "d31db87ab56256e08decdabb47cb2f53008433080728f8feb9751c50d1e88015"
+    },
+    "packages/surface/src/surface/spell-mechanics-path.d.ts": {
+      "bytes": 7893,
+      "sha256": "47b23b22f6da89ac43ca70d3f842da58e537417b9a5d5f854baff201d83cc937"
+    },
+    "packages/surface/src/surface/surface-vocabulary.d.ts": {
+      "bytes": 7299,
+      "sha256": "60df60f79a5ae208df6389f48921e6ad43c65526aae1169648167d0febf24a9d"
+    },
+    "packages/surface/src/surface/spell-mechanics-types.d.ts": {
+      "bytes": 319,
+      "sha256": "609bd112c56261fc6eb1e869c5dd77a73cdd4dff24a6fc83f38c8c35cd64125c"
+    },
+    "packages/surface/src/surface/unit-catalog.d.ts": {
+      "bytes": 185,
+      "sha256": "3355780993995eb281bd59cefd5e9dfddb50e1a6bb3939ee367200bb09734b82"
+    },
+    "packages/surface/src/surface/mechanics-graph-path.d.ts": {
+      "bytes": 1580,
+      "sha256": "a6d9f4fd64603d9eec75d96946f1bf048c81c4923f01f3bacb0f2c09172ab54e"
+    },
+    "packages/surface/src/surface/passive-armor-class-bonus.d.ts": {
+      "bytes": 491,
+      "sha256": "2ace9769c6be09a89d0ad4108769057952177f1645620aa17d66653caaef7e06"
+    },
+    "packages/surface/src/surface/schema-helpers.d.ts": {
+      "bytes": 293,
+      "sha256": "8b8ee94c942e0aec84a5ab7e20b6e20e5c2a3671aab8cb20fef63316cde612b0"
+    },
+    "packages/surface/src/surface/find-familiar-forms.d.ts": {
+      "bytes": 5502,
+      "sha256": "070c163fbf47d682e64b7e17b518dedfd3e33553b26d33e604719829613fed9b"
+    },
+    "packages/surface/src/surface/srd-surface-types.d.ts": {
+      "bytes": 2270,
+      "sha256": "99e50a09285b575a070a80da30f9e486cd524b375ccbf0492092957f530a0ed0"
+    },
+    "packages/surface/src/surface/stat-block-types.d.ts": {
+      "bytes": 45180,
+      "sha256": "df70026ed3461b3afaf4e9d1d324a8db19be47f32725f9f8624f2c6563e78296"
+    },
+    "packages/surface/src/surface/druid-wild-shape-readers.d.ts": {
+      "bytes": 1464,
+      "sha256": "4cea513a81e808d36769d7580838ead115fb62fcc91972c1e2aa8d5dc5bae6ab"
+    },
+    "packages/surface/src/surface/stat-block-catalog-contract.d.ts": {
+      "bytes": 336,
+      "sha256": "05705c777d7286aa96e303aed2e8889b8806ecdc689896013f29cf19b134e0c2"
+    },
+    "packages/surface/src/surface/schema-spell-outcome.d.ts": {
+      "bytes": 689,
+      "sha256": "274e1782f924ae52fdc6887b25d980d73347b714c15181b99e647ae656fd72db"
+    },
+    "packages/surface/src/surface/schema-nonspell.d.ts": {
+      "bytes": 684118,
+      "sha256": "0896132871e70cb2783cc94fbf8c52ba39a2c78e072b4212dc9aa8135bbd43eb"
+    },
+    "packages/surface/src/surface/schema-attack-outcome.d.ts": {
+      "bytes": 10307,
+      "sha256": "02b4117cff2301f333d18c3e1c526209f795388856eded9a977f04f09c1bfa6c"
+    },
+    "packages/surface/src/surface/srd-provenance.d.ts": {
+      "bytes": 165,
+      "sha256": "45049f06cf86494aa57f7025ad9a49928248b6a5835af0bfe83c7afbebfa07d8"
+    },
+    "packages/surface/src/surface/types.d.ts": {
+      "bytes": 53885,
+      "sha256": "b9fdbe4f5b9b5ee9d48a8512c50754f07f391ac858bce2a41ab9499123dd10f1"
+    },
+    "packages/surface/src/surface/unit-catalog-data.d.ts": {
+      "bytes": 92,
+      "sha256": "4ff4083b7f2b9b084b0713d2af2cc42f551bb950785732c4207659715a89222e"
+    },
+    "packages/shared-algebras/src/action-economy-algebra.d.ts": {
+      "bytes": 12675,
+      "sha256": "97c517ddbd87e831c0cb72b9344581c710958aa3f51a9499154b7b28c6adbdf7"
+    },
+    "packages/shared-algebras/src/worn-item-algebra.d.ts": {
+      "bytes": 5124,
+      "sha256": "48fc04e3416521b7b54c7ef9958b8bfce18587725bde169911ffc4f4d7671312"
+    },
+    "packages/shared-algebras/src/initiative-algebra.d.ts": {
+      "bytes": 2100,
+      "sha256": "69023c221a648964748c0b03ae9a912865ac01872b32fad99eaed31b2cfe875d"
+    },
+    "packages/shared-algebras/src/elapsed-time-algebra.d.ts": {
+      "bytes": 860,
+      "sha256": "2db0492e8df36daa34f4d1ae089716e62489d4d792f06ffd91d41be9cc769ad0"
+    },
+    "packages/shared-algebras/src/stable-recovery-algebra.d.ts": {
+      "bytes": 1924,
+      "sha256": "1277eac62cbb824412e03911ba2c0d7d6a61bd96bf26eb90791bca5d93962d92"
+    },
+    "packages/shared-algebras/src/cover-algebra.d.ts": {
+      "bytes": 3075,
+      "sha256": "e5153319299b90de10d3559b83eac168219fe190706d74f3370767e8c20af333"
+    },
+    "packages/shared-algebras/src/runtime-hole-algebra.d.ts": {
+      "bytes": 4267,
+      "sha256": "5bcaee114e102c3d03e349a44be4d60b3ce6afa3375fc23579bd1322d5000709"
+    },
+    "packages/shared-algebras/src/armor-class-algebra.d.ts": {
+      "bytes": 4386,
+      "sha256": "5842e5044f98cb17348cdec548bc1561daad7c048ef450126f4897d76c094aa8"
+    },
+    "packages/shared-algebras/src/ability-score-algebra.d.ts": {
+      "bytes": 2199,
+      "sha256": "1312042fd53faee07e6f0a4efe1e172627381781ec24089214a21efa98596c23"
+    },
+    "packages/shared-algebras/src/armor-magic-algebra.d.ts": {
+      "bytes": 3253,
+      "sha256": "33feeb1f235dea7327e648d6f778d2dbf06beb6aaeaca73e78039e16c7b74730"
+    },
+    "packages/shared-algebras/src/death-saves-algebra.d.ts": {
+      "bytes": 3331,
+      "sha256": "7238e80de40c3acad69c7fc2bea95daf59dda386cf0766e1acdd8d05e1d8acbf"
+    },
+    "packages/shared-algebras/src/speed-algebra.d.ts": {
+      "bytes": 1099,
+      "sha256": "67faea10cd870c5fb842edbd5beea9826e4058a622a916e711c0da12a6ea867b"
+    },
+    "packages/shared-algebras/src/spell-slot-expenditure-algebra.d.ts": {
+      "bytes": 2529,
+      "sha256": "a1f7442e094e11bd1c0a92e342af90db7e31f0fa85b7c1971628948d09b67adf"
+    },
+    "packages/shared-algebras/src/attack-outcome-trigger-algebra.d.ts": {
+      "bytes": 10416,
+      "sha256": "eae8d8725ce710e9608138a39ae1510e9a69eacb8721a74b8b9eae512148d051"
+    },
+    "packages/shared-algebras/src/armor-class-values.d.ts": {
+      "bytes": 887,
+      "sha256": "d1cc76c2cc9db0eee954419834aab270cd4f36a74a5242d3e4c9d49ee84aea01"
+    },
+    "packages/shared-algebras/src/companion-protocol-algebra.d.ts": {
+      "bytes": 1474,
+      "sha256": "79f3f6bff35e0bc7f21e3964bff1c6f8e75d0bb113fd1d5a00e45b584917ffb2"
+    },
+    "packages/shared-algebras/src/conditions-algebra.d.ts": {
+      "bytes": 1522,
+      "sha256": "9ee9428cb489fefe0642eee1c37cf6d8055fbb304274212e0d559674587d5369"
+    },
+    "packages/character-creation-runtime/src/character-build-advancement.d.ts": {
+      "bytes": 29530,
+      "sha256": "c1255cb204e21ba762bda9cece6afb88215e4a139ec0290218527e59c84aa777"
+    },
+    "packages/character-creation-runtime/src/character-progression-types.d.ts": {
+      "bytes": 9298,
+      "sha256": "d1ecae96207551e24c8763499c75997d9ef980c1c06b9ee576e318bb3771b0d9"
+    },
+    "packages/character-creation-runtime/src/character-development-types.d.ts": {
+      "bytes": 3715,
+      "sha256": "a2be506e89d6dadb3137f3490d76df052917da04a09052ada7ff91387357f1f8"
+    },
+    "packages/character-creation-runtime/src/class-feature-prepared-spells.d.ts": {
+      "bytes": 804,
+      "sha256": "f79e2392e2136f082f4aafe15689697378fce4b4c8efe5d099ab9ea3976354e4"
+    },
+    "packages/character-creation-runtime/src/character-build-class-feature-projection-route.d.ts": {
+      "bytes": 3048,
+      "sha256": "d7a426d1398d6c3cc9d5d678444d7795caf98cbd0c9e376dd14f1027e94f6f25"
+    },
+    "packages/character-creation-runtime/src/mutable-class-choices.d.ts": {
+      "bytes": 1589,
+      "sha256": "6d734fe763eabca21cee6e2535fcf7abe9a64299e5717707b92f67e55241a0a0"
+    },
+    "packages/character-creation-runtime/src/chosen-prepared-spell-access.d.ts": {
+      "bytes": 1177,
+      "sha256": "e9b169d926ca22b2f33c6b005207b1f6d3513bb29a413e85eb878b362f1f3ff7"
+    },
+    "packages/character-creation-runtime/src/character-build-worn-items.d.ts": {
+      "bytes": 2758,
+      "sha256": "6902fbd1fc1b23d8446c320289d483ce43c4cd0c6b2105c5f61e01dd69994e34"
+    },
+    "packages/character-creation-runtime/src/character-build-class-level-gain-schema.d.ts": {
+      "bytes": 28900,
+      "sha256": "9ee3eaad8f74a91a89a3b683e8626f04a7bd85f58ad5f344e51fc0fce217d6ff"
+    },
+    "packages/character-creation-runtime/src/character-development-schema.d.ts": {
+      "bytes": 147896,
+      "sha256": "cfef6ec868a5d0f46f1bc28353d8325604003ff8e2097d90efa3a128497bc986"
+    },
+    "packages/character-creation-runtime/src/fill-reducer.d.ts": {
+      "bytes": 8683,
+      "sha256": "22a0740b49a2b8f76004033c0e6d9e7c56b068c69886e05b4a29781fd4f4e72f"
+    },
+    "packages/character-creation-runtime/src/monk-focus.d.ts": {
+      "bytes": 2128,
+      "sha256": "92bfd0670e858f0d62b30796723a3e627c657366cdf5c21e2d1aa07eb668ede9"
+    },
+    "packages/character-creation-runtime/src/draft.d.ts": {
+      "bytes": 590,
+      "sha256": "54e341e00f0fc67ed88d41b9ad937b4977e5e123aa16f83163f5fe05e29396b6"
+    },
+    "packages/character-creation-runtime/src/magic-initiate-spell-access.d.ts": {
+      "bytes": 1645,
+      "sha256": "32bde495cd0fd3e080cc07a7d403fd12b0017a65265a6c77736179f6cf3fd3ea"
+    },
+    "packages/character-creation-runtime/src/weapon-mastery.d.ts": {
+      "bytes": 2058,
+      "sha256": "bdee93646a83e9e09a4ac13bc482464e59e535aa552d21011cf45b74ac39f99d"
+    },
+    "packages/character-creation-runtime/src/species-lineage.d.ts": {
+      "bytes": 3308,
+      "sha256": "7a99c84e2e2291ecd746320e826b4af0719e1682dc068b9a135e87cbf7170326"
+    },
+    "packages/character-creation-runtime/src/class-level-scaling.d.ts": {
+      "bytes": 905,
+      "sha256": "1eb9475efcb8149721804f30a939554815b7410e34784ab4e8a4c032ccaec470"
+    },
+    "packages/character-creation-runtime/src/character-progression-algebra.d.ts": {
+      "bytes": 2029,
+      "sha256": "17c4073d0c68b7e84c2b1fb5683d942a7b266ee520ab3f7f995629ff7f5b262a"
+    },
+    "packages/character-creation-runtime/src/support-gates.d.ts": {
+      "bytes": 13641,
+      "sha256": "06e933bf10a2f94c4be986dc380169f2fc296f4b7744fb3ab48d23f10c98bb83"
+    },
+    "packages/character-creation-runtime/src/sorcerer-font-of-magic.d.ts": {
+      "bytes": 1085,
+      "sha256": "5758a4bbf7d9e7c59698dab1d974349ee0fffde3d69b79fadf18141431698bb9"
+    },
+    "packages/character-creation-runtime/src/eldritch-invocations.d.ts": {
+      "bytes": 11855,
+      "sha256": "b53dee5737102931618e9b83d262e10cd0758c99939e2cd57aae1de53b0f8956"
+    },
+    "packages/character-creation-runtime/src/discovery.d.ts": {
+      "bytes": 13115,
+      "sha256": "e555a90e0be8ad87579002ca2a825a26c9ff4f43a4a4d0df9b8435b08619bfe4"
+    },
+    "packages/character-creation-runtime/src/character-definition-projection.d.ts": {
+      "bytes": 3626,
+      "sha256": "b0829f29c9ffcdf3a1e6295ae0d6f72f50a156570c62cd4e264de6bc41b6c4a4"
+    },
+    "packages/character-creation-runtime/src/character-build-equipment.d.ts": {
+      "bytes": 8741,
+      "sha256": "b8684dafe96824a6aafb68c136596e8a91a829d80040a9e3355a2ccfcdc3feae"
+    },
+    "packages/character-creation-runtime/src/character-build-value-schemas.d.ts": {
+      "bytes": 9419,
+      "sha256": "3b9375b4da2310dd66262d7ff7a3f6d89ebe4130011602be7ab2a55c9626a897"
+    },
+    "packages/character-creation-runtime/src/monk-uncanny-metabolism.d.ts": {
+      "bytes": 1715,
+      "sha256": "60a070136f865d38fc365986df651258d451eafa936d4e69ca0e11a49630640a"
+    },
+    "packages/character-creation-runtime/src/character-build-selected-reference-route.d.ts": {
+      "bytes": 1819,
+      "sha256": "5ff8cb9dfd8425741f1d0d5fca7c6417b2c78712183ffa216fb7463dd21c9100"
+    },
+    "packages/character-creation-runtime/src/character-development.d.ts": {
+      "bytes": 3807,
+      "sha256": "cfcd92872a2e829cab37782d0f06148d73146fe91f2b7877503d5c3d75b5dd90"
+    },
+    "packages/character-creation-runtime/src/oracle-facts.d.ts": {
+      "bytes": 351785,
+      "sha256": "1332d83277382e9e49126d86aabb5bd853f016af8c9eb38055dd196ca6e90e35"
+    },
+    "packages/character-creation-runtime/src/phase1-manifest.d.ts": {
+      "bytes": 15507,
+      "sha256": "f7082e743b2f44ad5dbea905caab5944604c09006ee57f132b4a115637c1962d"
+    },
+    "packages/character-creation-runtime/src/language-codecs.d.ts": {
+      "bytes": 864,
+      "sha256": "08fab81dd358b79f650463edb53c31659811d05059fb94313e9c4dfb8167710b"
+    },
+    "packages/character-creation-runtime/src/character-display.d.ts": {
+      "bytes": 1209,
+      "sha256": "abf011c94164c511e544f512311bcc79d80c483af0d26d27c689dea815dee98b"
+    },
+    "packages/character-creation-runtime/src/multiclass-prerequisites.d.ts": {
+      "bytes": 1228,
+      "sha256": "8cab1863ef942588bf8dbbeda728e583a4ca4f318760414142af25ec2ed9c22d"
+    },
+    "packages/character-creation-runtime/src/hole-factories.d.ts": {
+      "bytes": 2979,
+      "sha256": "9a3f6186dd55b501f2b6125e968b9509365a7d5d4b57fa4a2afac2ae3015ea7d"
+    },
+    "packages/character-creation-runtime/src/prepared-spell-selection.d.ts": {
+      "bytes": 2333,
+      "sha256": "dae42dc8ec7c7ec52cbf4da2e74d58c7630ff9b31aaa39cbc975d27821ce78ba"
+    },
+    "packages/character-creation-runtime/src/class-spellcasting.d.ts": {
+      "bytes": 2297,
+      "sha256": "88ac3d52d89944b18cf42af2a5cb9f67a331a03e0ba900a8c73ffa5e58f2ca42"
+    },
+    "packages/character-creation-runtime/src/workflow-horizon.d.ts": {
+      "bytes": 2409,
+      "sha256": "3d5bb8d02345bf1745e28fb8180be14cbfc9f522732437275eb76d59b88ddfdf"
+    },
+    "packages/character-creation-runtime/src/resolve-character-class-level-gain.d.ts": {
+      "bytes": 613,
+      "sha256": "cc197530b90f018e896fe3ce3256f8da3b88e1177659c30ec4ff11a4258143c4"
+    },
+    "packages/character-creation-runtime/src/choice-option-codecs.d.ts": {
+      "bytes": 2878,
+      "sha256": "8b680e9d6d669938fca7bfa6acc99ce4fa4ca0fbe18621f50cdf069cfa8f1499"
+    },
+    "packages/character-creation-runtime/src/types.d.ts": {
+      "bytes": 47222,
+      "sha256": "7d52d9d4302011bee6398033c30886894a5890cfc82d26b5b1264d5925ecc761"
+    },
+    "packages/character-creation-runtime/src/druid-wild-shape.d.ts": {
+      "bytes": 4344,
+      "sha256": "752299ef5f02e6d4abfb883a3c62dda26dd569117ad3c18adab2e24ec994fc80"
+    },
+    "packages/character-creation-runtime/src/consumer-protocol.d.ts": {
+      "bytes": 7215,
+      "sha256": "e98b57c8bf802882216b7f75291bb64e3e2f4d489d9da8846c6e75b76688b513"
+    },
+    "packages/character-creation-runtime/src/character-feature-projection.d.ts": {
+      "bytes": 5241,
+      "sha256": "8750cf854e5b2c473eae334330382387739ac1fb234a9ecd7bc5aeb6d5aa1287"
+    },
+    "packages/character-creation-runtime/src/index.d.ts": {
+      "bytes": 14446,
+      "sha256": "10d450839686f347de359638c44ffd051e3de215887aeef801db6cbf95600b74"
+    },
+    "packages/character-creation-runtime/src/character-build-attunement.d.ts": {
+      "bytes": 9679,
+      "sha256": "1f10d649019eb551fc997f1e3f503031060da859dd068952931bb8252bd43f4b"
+    },
+    "packages/character-creation-runtime/src/finalization.d.ts": {
+      "bytes": 10977,
+      "sha256": "db82cb5702398ac885f14f92fc40f874be9496544c4ed95de792b2f08aaf8697"
+    },
+    "packages/character-creation-runtime/src/sorcerer-metamagic.d.ts": {
+      "bytes": 2316,
+      "sha256": "0b553210b8ed4b376d3bd62d3a1279d66282a50f641aecd0301de320c5901a9a"
+    },
+    "packages/tactical-space/src/index.d.ts": {
+      "bytes": 12468,
+      "sha256": "0b74a213dffa699b77d129681f9e35d388a1b7e0087e1fb9aa21fdb5e9bce375"
+    },
+    "packages/battle-runtime/src/spell-procedure-execution-admission.d.ts": {
+      "bytes": 331,
+      "sha256": "ce2f798090fe6bce7cf958c49f06ba849585dda2e30741e4b3e7e8d65ba3aa36"
+    },
+    "packages/battle-runtime/src/held-item-spell-access.d.ts": {
+      "bytes": 2587,
+      "sha256": "d613d51651b1f77b4be1ebbe35009de56185240ddea78ca054f5391936435327"
+    },
+    "packages/battle-runtime/src/spell-battle-support.d.ts": {
+      "bytes": 451,
+      "sha256": "4ed79df66bcd369d60542ed813c03de91e239f716251fe82f40e6985430508d1"
+    },
+    "packages/battle-runtime/src/companion-reaction-attack.d.ts": {
+      "bytes": 725,
+      "sha256": "fce2065daddfff12e3f48a0f849d5f52ff1d179976ccb6038720c93462c087d3"
+    },
+    "packages/battle-runtime/src/stat-block-presentation-contract.d.ts": {
+      "bytes": 1701,
+      "sha256": "fe8cd80152e073c599a4612c5a80d68d221dc5ed5273d06f7f171e06e82aa688"
+    },
+    "packages/battle-runtime/src/statblock-action-support.d.ts": {
+      "bytes": 4103,
+      "sha256": "50000b2c932f4c9cf4c431c80645f1b67ce11706371a4eb88d1aa9b93f932403"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-form-eligibility.d.ts": {
+      "bytes": 952,
+      "sha256": "405e8b18d56e89b2a2ef9de3f130a4800cde199d73f11445c76f711e40854501"
+    },
+    "packages/battle-runtime/src/stat-block-execution-state.d.ts": {
+      "bytes": 30992,
+      "sha256": "b5960f0922372fb1a21523dbef6db5f629b6cc7d61e33996f326713873533eca"
+    },
+    "packages/battle-runtime/src/identity.d.ts": {
+      "bytes": 14703,
+      "sha256": "afb3f15b0e1aa93f1b51977acf62e32312e6e0c11b583752a400e104f7de5fa8"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-known-form-runtime.d.ts": {
+      "bytes": 1510,
+      "sha256": "bc23d406cfa7cb47e4c3645733b81de8ee1504c65eed10d1f68443f990f13476"
+    },
+    "packages/battle-runtime/src/stat-block-spell-invocation-dispatch.d.ts": {
+      "bytes": 2667,
+      "sha256": "5782c1ae5eaeefe57a2134e6d30734f96fbaa1adaf53a93576ec664ad6f64a52"
+    },
+    "packages/battle-runtime/src/character-execution-vocabulary.d.ts": {
+      "bytes": 3927,
+      "sha256": "6f97d455286f0aefe777a7948f509ed6de650edf1656b81234b642f60d733c64"
+    },
+    "packages/battle-runtime/src/battle-act-composition.d.ts": {
+      "bytes": 3610,
+      "sha256": "9ae5207b44f264697c877a90b97964d41791452d21ec308250e3d1476f8a0e70"
+    },
+    "packages/battle-runtime/src/companion-state.d.ts": {
+      "bytes": 4565,
+      "sha256": "f2ddc941a709a4aa185cbc85122ea4d478c1987c00bd4b5d411f307a3db72f22"
+    },
+    "packages/battle-runtime/src/battle-execution-composition.d.ts": {
+      "bytes": 4849,
+      "sha256": "7f85ded465ac94dd9d6b0710c867aae8f0f6a175ee67838cd5fdedb393bec487"
+    },
+    "packages/battle-runtime/src/weapon-attack-override-admission.d.ts": {
+      "bytes": 3225,
+      "sha256": "4eb49f11e910546ca17df997b150d6aa0a7c7479a9909a9cf764e2a13d0a8642"
+    },
+    "packages/battle-runtime/src/spell-outcome-trigger.d.ts": {
+      "bytes": 2025,
+      "sha256": "5e7a16c2b3fc889b560361d5b8327c2fa0ec85f4e7e05436af4d92dc36abbd91"
+    },
+    "packages/battle-runtime/src/stat-block-presentation.d.ts": {
+      "bytes": 2439,
+      "sha256": "77b67c2c24e2445b7858add3a581176a566d2dddfb91d7e7bd62aceafd3a6c5e"
+    },
+    "packages/battle-runtime/src/companion-reaction-feature-facts.d.ts": {
+      "bytes": 511,
+      "sha256": "1ff596dc2891bd9e800ed0b023deae870099a46eef9a7d90ee26b9cca022a40a"
+    },
+    "packages/battle-runtime/src/companion-lifecycle.d.ts": {
+      "bytes": 7033,
+      "sha256": "e00c8c10c482db757f874a1b7f26437b799b941cb85b26dec1e8492854e3b9b5"
+    },
+    "packages/battle-runtime/src/glyph-stored-spell-invocation.d.ts": {
+      "bytes": 6523,
+      "sha256": "75fdacbdb5b8b2da248ea96c79e81afba443049379e6a41f1cc4b80ae19b5397"
+    },
+    "packages/battle-runtime/src/effect-occurrence-source-vocabulary.d.ts": {
+      "bytes": 542,
+      "sha256": "1607de6450e9d9a0ccdd76b195e5850705865bdce937605b19026bb901a6a694"
+    },
+    "packages/battle-runtime/src/stat-block-combatant-admission.d.ts": {
+      "bytes": 3662,
+      "sha256": "5ccd135f39681a103e599b73cb2217f228f8ed7d7b2bcb32dbae2ee1d6952a2c"
+    },
+    "packages/battle-runtime/src/character-execution-queries.d.ts": {
+      "bytes": 190516,
+      "sha256": "eb786db116d0339dfe19d7f578d99d7ad377576012af72cc656bd7062ba5c207"
+    },
+    "packages/battle-runtime/src/companion-communication.d.ts": {
+      "bytes": 2561,
+      "sha256": "7c1180dd9f774e498c46caf767a280113929c3a0cde09a64c3504c635b9bf86a"
+    },
+    "packages/battle-runtime/src/glyph-durable-occurrence-execution-types.d.ts": {
+      "bytes": 5979,
+      "sha256": "a098ce8939d7d6e38ba7f536bc942f8317a6f2a733d0d0325c3ae64be31199a0"
+    },
+    "packages/battle-runtime/src/effect-execution-ref.d.ts": {
+      "bytes": 4950,
+      "sha256": "857185dbb0c83a665f0aa57b8493a9ae35ff75fd9df1a6977d7627ad2a8e0b9f"
+    },
+    "packages/battle-runtime/src/stat-block-attack-damage-selection.d.ts": {
+      "bytes": 6425,
+      "sha256": "2841aca234384d1ade31c1508b84a70f3656589e5b40077ea354f73ec218b9c0"
+    },
+    "packages/battle-runtime/src/battle-triggered-use-presentation.d.ts": {
+      "bytes": 927,
+      "sha256": "905fd476b720b5c427d4f3dd40d49dc9f5964c490b4c71b3c3655b86db0e6be1"
+    },
+    "packages/battle-runtime/src/battle-start.d.ts": {
+      "bytes": 1633,
+      "sha256": "cb66e2a6b1d4a08a82b89e0d98b653a8630c66037cfac9de6931d544de6bbe11"
+    },
+    "packages/battle-runtime/src/battle-initialization-issue.d.ts": {
+      "bytes": 3853,
+      "sha256": "f1b5bc6194ccd771d02577ae55e716410e3fd96150c4773d76bf860625098f63"
+    },
+    "packages/battle-runtime/src/weapon-attack-delivery.d.ts": {
+      "bytes": 865,
+      "sha256": "cf3cb665929d6c3bea760c7ced2a479e700888ba3243a34f7d40d3b0f3961d8e"
+    },
+    "packages/battle-runtime/src/creature-perception-communication.d.ts": {
+      "bytes": 2617,
+      "sha256": "0d68160e060f601c0f46184a4c81ce1c770c1f985b7d9feb1509215b510345aa"
+    },
+    "packages/battle-runtime/src/statblock-action-execution-support.d.ts": {
+      "bytes": 4885,
+      "sha256": "e94079a51078806241f15f7b10d442a7def1980519e73292607d3d0b4f6f39dd"
+    },
+    "packages/battle-runtime/src/battle-session-execution.d.ts": {
+      "bytes": 7814,
+      "sha256": "e8e873d1f332e4bcd3d4e71651271eefb232ae035a51310579ab7cd4c04f6cad"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-known-form-execution.d.ts": {
+      "bytes": 671,
+      "sha256": "917bf1570dc39237484939e9f3c9f606de33e6928dc533f9d4e61626d325fe5e"
+    },
+    "packages/battle-runtime/src/creature-spell-procedure.d.ts": {
+      "bytes": 139850,
+      "sha256": "f4b09839255261a22b987b17f5eef538e7513497c501dcc309b49c8e89b7ad69"
+    },
+    "packages/battle-runtime/src/same-string-set.d.ts": {
+      "bytes": 104,
+      "sha256": "9db7849b90d90997acd47d810c6b265367c335bc44151747b40297c557941d2f"
+    },
+    "packages/battle-runtime/src/battle-creature-display-name.d.ts": {
+      "bytes": 253,
+      "sha256": "25b06be9a4a3fa90466ea4a722cc5fd9195344889cff9b9c1f29d392c34ed388"
+    },
+    "packages/battle-runtime/src/battle-start-protocol.d.ts": {
+      "bytes": 1426,
+      "sha256": "742496ac8861b5b9330709b0e97aa003d5818e6721cc079987528253f784d2c3"
+    },
+    "packages/battle-runtime/src/companion-stored-form.d.ts": {
+      "bytes": 450,
+      "sha256": "3f72675597c338cc32c8d5f28628ba750a14ce70eefc1beb623c3a3281474413"
+    },
+    "packages/battle-runtime/src/unit-feature-execution-constants.d.ts": {
+      "bytes": 20394,
+      "sha256": "7b7d7a9fb24a4805330744803321209d41df0cd7d84f5225043909764e10356e"
+    },
+    "packages/battle-runtime/src/companion-admission-state.d.ts": {
+      "bytes": 942,
+      "sha256": "3d8692b717ab915339a814bb5471e00007fab38b70a898c97d2bb689b4972b2c"
+    },
+    "packages/battle-runtime/src/battle-snapshot-presentation.d.ts": {
+      "bytes": 5651,
+      "sha256": "0f5270dccb866c8bf55d700412baf29218ba17e4803c9d4090b7081dd60e4486"
+    },
+    "packages/battle-runtime/src/restore-or-save-damage-support.d.ts": {
+      "bytes": 2627,
+      "sha256": "8cbeb7e9da31e7fae0c2bd76afbd20250314029d2718b50dd95fbed70e162648"
+    },
+    "packages/battle-runtime/src/battle-interrupt-triggers.d.ts": {
+      "bytes": 504,
+      "sha256": "2248f511141585e36546599912403535b5143b733d0dd9450e7e3d1558c8f2c6"
+    },
+    "packages/battle-runtime/src/battle-protocol-kinds.d.ts": {
+      "bytes": 1567,
+      "sha256": "627f9492fdbdc22048de7301c093d50933e9379609e87c8aa59cdf4c09ba4c40"
+    },
+    "packages/battle-runtime/src/battle-action-options.d.ts": {
+      "bytes": 40722,
+      "sha256": "a030d420229b70d8efcc45e6d45ec5ff4cb39cb380de4709a1d0de6d9ff85f60"
+    },
+    "packages/battle-runtime/src/stat-block-projection-failure.d.ts": {
+      "bytes": 3140,
+      "sha256": "2a691d811dafd5d3ab8db82c2235d24108fe267886bacb8344c39bee2767f11e"
+    },
+    "packages/battle-runtime/src/character-creature-execution-facts.d.ts": {
+      "bytes": 4731,
+      "sha256": "6f103e4ff7344aa53d60af80a52973c696b9b77a8c02479ecf554846336b6b7e"
+    },
+    "packages/battle-runtime/src/character-execution-admission.d.ts": {
+      "bytes": 54036,
+      "sha256": "9bc167fd88861ed52a912d6d0df3d64138fda6915bc9adc9acdd3ef90384f0b7"
+    },
+    "packages/battle-runtime/src/stat-block-spell-invocation-admission-plan.d.ts": {
+      "bytes": 1047,
+      "sha256": "ecd48fe60caf840db67bb946a6f19a507fd4a121bc1d0224cacef00b2923f6aa"
+    },
+    "packages/battle-runtime/src/character-battle-resources.d.ts": {
+      "bytes": 25887,
+      "sha256": "a52e0cd13d9bcee02ac36f5dbd0895ea99ee444ea18a7a9214b3455c78ebcecc"
+    },
+    "packages/battle-runtime/src/character-execution.d.ts": {
+      "bytes": 496,
+      "sha256": "b7d8c53f1942b59c21aaa56b84ae753605e06c1ee8c9a4432a9fb147118d24ae"
+    },
+    "packages/battle-runtime/src/character-weapon-execution-admission.d.ts": {
+      "bytes": 2176,
+      "sha256": "2b17d2795ea5e663f1b906e7b6fd4f19485c7b0e9f11398741842e807d29da89"
+    },
+    "packages/battle-runtime/src/attunement-end.d.ts": {
+      "bytes": 2411,
+      "sha256": "4f10a344f3df86911583e8d959dc9bfaf5d818600d36fe016c9f6911409cec65"
+    },
+    "packages/battle-runtime/src/battle-pending-procedure.d.ts": {
+      "bytes": 1783,
+      "sha256": "a95ea91a78b3a68362b547fa0e7bafc552f8f60cc1e10cf1b7b27cd5ece7d912"
+    },
+    "packages/battle-runtime/src/held-item-charge-pool.d.ts": {
+      "bytes": 69560,
+      "sha256": "ae533d3b6e8ba1a4bc8d709e0806f226980991bed2866f2be17413c2cd16bcf5"
+    },
+    "packages/battle-runtime/src/character-battle-resource-execution.d.ts": {
+      "bytes": 8783,
+      "sha256": "06dbd83bacffc6197c014621601efb2affcd6cf9bd018c1e8affaf9b71da12f6"
+    },
+    "packages/battle-runtime/src/statblock-attack-execution-mechanics.d.ts": {
+      "bytes": 1320,
+      "sha256": "c5531759647c0ae58b95ea0e632da1ce99407993e8db929985896ca104ad3e12"
+    },
+    "packages/battle-runtime/src/battle-ammunition.d.ts": {
+      "bytes": 3780,
+      "sha256": "8928d1ec95c95078a68c920c42db0250ce8c38f2e9190c3a0a223fcd45a4579e"
+    },
+    "packages/battle-runtime/src/battle-departure.d.ts": {
+      "bytes": 2824,
+      "sha256": "6e10f5c4389084f728f89a1bbf4d4328585919482ca09bc58445858d58fd8930"
+    },
+    "packages/battle-runtime/src/unit-feature-support.d.ts": {
+      "bytes": 93408,
+      "sha256": "ca76af8b77e6810e9625d8b1499e5d7847f796f80ce1f6af520b40dc81507d05"
+    },
+    "packages/battle-runtime/src/companion-presentation.d.ts": {
+      "bytes": 1399,
+      "sha256": "9058ac300a45483353ef465d8f88c5984b7c2a2d20683082e8646bd6c99bf493"
+    },
+    "packages/battle-runtime/src/stat-block-combatant-execution-state.d.ts": {
+      "bytes": 3809,
+      "sha256": "a33e185adeb14f22684b7f0504dc8157d5c08d1163f6c2da85049b17b4e8993e"
+    },
+    "packages/battle-runtime/src/stat-block-authored-projection.d.ts": {
+      "bytes": 2328,
+      "sha256": "d357d43fea84f00831e20be4fb11fe99c680bbf59942661615bbf7c989686d09"
+    },
+    "packages/battle-runtime/src/character-class-level.d.ts": {
+      "bytes": 1310,
+      "sha256": "2abe437c5d4ab457ef64f0917fb8df26c1c261cd22227fc9a919124f155ceaa3"
+    },
+    "packages/battle-runtime/src/spell-mechanics-owner.d.ts": {
+      "bytes": 217,
+      "sha256": "bd28479a30a713bb29cef6cd8c5ea4a3c212383b149d09a6c9a52d558707b69a"
+    },
+    "packages/battle-runtime/src/battle-initiative-position.d.ts": {
+      "bytes": 641,
+      "sha256": "172ef8d32d901328fac55d91b2f648a29418f7f9d5d2dc5091d5ffafd310e0c5"
+    },
+    "packages/battle-runtime/src/damage-taken-reaction-trigger.d.ts": {
+      "bytes": 867,
+      "sha256": "ed224fce085581bfd3d3fd6b9090220eee4e38904c15d96050bdc4193e313fa8"
+    },
+    "packages/battle-runtime/src/battle-mechanical-frontier.d.ts": {
+      "bytes": 3812,
+      "sha256": "cb2883579449f813c66e4eaa84c36cf93adc5de72435f57293c5816bb4de6e70"
+    },
+    "packages/battle-runtime/src/zero-hp-lifecycle.d.ts": {
+      "bytes": 568,
+      "sha256": "92a2660cb48af7c151124f41d386d84b4e1d4b4bfb9806e93d25fb4e1c91b249"
+    },
+    "packages/battle-runtime/src/weapon-melee-grip-damage.d.ts": {
+      "bytes": 2027,
+      "sha256": "e275efc20ac37b87cadc0907030f6c111992f9fed12dbcb0e345df5d55dcdf63"
+    },
+    "packages/battle-runtime/src/positive-hp-unconscious.d.ts": {
+      "bytes": 162,
+      "sha256": "14c9bcdf63c4751eee843c8f233c906c5ef06f15ef14809d617d197735e68b30"
+    },
+    "packages/battle-runtime/src/battle-runtime-context.d.ts": {
+      "bytes": 9276,
+      "sha256": "e63a2b7bd979fc4465e8e589caccd195daafc581802d6ad80fd82cae2a87fb0e"
+    },
+    "packages/battle-runtime/src/spawned-companion-state.d.ts": {
+      "bytes": 1232,
+      "sha256": "0194a3c08d410702535097ec525e2e1c9363527d2c1cd64d1526b217d3f8c681"
+    },
+    "packages/battle-runtime/src/attack-presentation-contract.d.ts": {
+      "bytes": 984,
+      "sha256": "b292cf60ebed2cfb6713cbacbc2cc23efa4bae71968a7e0114c1078292bca3ef"
+    },
+    "packages/battle-runtime/src/character-weapon-execution-schema.d.ts": {
+      "bytes": 19351,
+      "sha256": "1dded4201d7a62c3867d614b7046f50e6dae0afa210c95988fdcacf2b5fd148c"
+    },
+    "packages/battle-runtime/src/d20-test-circumstance.d.ts": {
+      "bytes": 8335,
+      "sha256": "99d2429cfa705fdbda0c22114cb5301e365d8828e74e428f24ed46b14711cedc"
+    },
+    "packages/battle-runtime/src/battle-trace-contract.d.ts": {
+      "bytes": 3071,
+      "sha256": "c1a3bfa7dd2d726633c1c2f9e3b5018252aade47be4166b30bd80fc6564109e7"
+    },
+    "packages/battle-runtime/src/consumer-protocol.d.ts": {
+      "bytes": 7626,
+      "sha256": "c5688fe26c1dcb6642755197839c385520442efc89c5815edf8354e8a4e60863"
+    },
+    "packages/battle-runtime/src/battle-subjects.d.ts": {
+      "bytes": 156930,
+      "sha256": "14245e1da6ba89d86cb178f68022d7063b6793d44150e85648aa51af059959e2"
+    },
+    "packages/battle-runtime/src/battle-init.d.ts": {
+      "bytes": 13701,
+      "sha256": "0f4a2b3cfa0276df7893d2e1dbda9c686962146a4a8829659ac236fc6542d05d"
+    },
+    "packages/battle-runtime/src/held-consumable.d.ts": {
+      "bytes": 24355,
+      "sha256": "9c0ea7e8193bcf04fa53cff026844dd8fa0857d65f399df5182bb554bb1dd4e4"
+    },
+    "packages/battle-runtime/src/index.d.ts": {
+      "bytes": 37361,
+      "sha256": "d1ef81bc3da9e84b2dc3984c0c6cf1f224812339006febcf827df55e5188d330"
+    },
+    "packages/battle-runtime/src/stat-block-execution.d.ts": {
+      "bytes": 9482,
+      "sha256": "c1059bd88882a898d7b959fd8f11c251780934db37123e06f5a1df7d57cfb632"
+    },
+    "packages/battle-runtime/src/spell-casting-cost.d.ts": {
+      "bytes": 291,
+      "sha256": "23a58b1f8c0f0ea7100e04931e1959745e06d6fb8a645b510480fe2b03de7f99"
+    },
+    "packages/battle-runtime/src/marked-creature-defenses.d.ts": {
+      "bytes": 951,
+      "sha256": "3fe699487c1f18310fdd81f96adb9e0b2a8feb913350c62d276d13249299180e"
+    },
+    "packages/battle-runtime/src/companion-lifecycle-execution.d.ts": {
+      "bytes": 6041,
+      "sha256": "1f3ccb9ba63f79803e5ccb2850d1d0156e0b7a008d137a2a8028aa859584dce8"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-support-execution.d.ts": {
+      "bytes": 649,
+      "sha256": "843ccdb4e88570664cd8cc39dcd5649eec3c462a0ae6dcbfee4571070c5081a6"
+    },
+    "packages/battle-runtime/src/battle-state-execution.d.ts": {
+      "bytes": 465338,
+      "sha256": "ab9ec06dcf9a0679301787469cc2a9184e7c1c97eed4698e17e8f2b428b8c5b7"
+    },
+    "packages/battle-runtime/src/battle-runtime-transaction.d.ts": {
+      "bytes": 16180,
+      "sha256": "064c1d2098d32f1451dd3626b85bb5c45705c33fc51aeccf963bc1f57318d040"
+    },
+    "packages/battle-runtime/src/procedure-admission/failed-saving-throw-reroll.d.ts": {
+      "bytes": 5120,
+      "sha256": "5106ba606fb8e866d0c4b8c16de18b43a122e63e0b69911ba05e5d1f09b8b815"
+    },
+    "packages/battle-runtime/src/procedure-admission/monk-focus.d.ts": {
+      "bytes": 7466,
+      "sha256": "15e27364e16ba94c7ba76d82760ff65502760a908bad5c17846ca02abf8b4186"
+    },
+    "packages/battle-runtime/src/procedure-admission/weapon-mastery.d.ts": {
+      "bytes": 3765,
+      "sha256": "78089138f51470bd57364fc203ecbfb70167b88c8e2d6b6d8308e59b1cf12b87"
+    },
+    "packages/battle-runtime/src/procedure-admission/persistent-armor-effect-facts.d.ts": {
+      "bytes": 1300,
+      "sha256": "656e4faa81270c39d162b5c6705bd7a67bf35192abec568b35785b87c435aaf1"
+    },
+    "packages/battle-runtime/src/procedure-admission/resource-feature-admission.d.ts": {
+      "bytes": 1777,
+      "sha256": "a00b5d0c701e416eee9428cc3db0e9ca18ded6b6f39fbefa48ccec9145985898"
+    },
+    "packages/battle-runtime/src/procedure-admission/weapon-definition.d.ts": {
+      "bytes": 2381,
+      "sha256": "257b984a00dfe485d44a082231d6c06aac040a00573f5527eb26534aafc5fe76"
+    },
+    "packages/battle-runtime/src/procedure-admission/atomic-class-feature.d.ts": {
+      "bytes": 2378,
+      "sha256": "8d0c4a30d5a8127452babcbabf2fe168d7b7a461cef182011b9362b27bfa851f"
+    },
+    "packages/battle-runtime/src/procedure-admission/druid-wild-shape.d.ts": {
+      "bytes": 8397,
+      "sha256": "23750d63a1db04772818cec9763fe1e749e393d284ade43fd63bd88a1d82a4b7"
+    },
+    "packages/battle-runtime/src/procedure-admission/held-consumable.d.ts": {
+      "bytes": 1294,
+      "sha256": "3c15d6b77e05e276d526ca63d456ef90e87be9f358975e2fdd955b06537a7227"
+    },
+    "packages/battle-runtime/src/procedure-admission/stat-block-spell-definition.d.ts": {
+      "bytes": 1653,
+      "sha256": "5758fbc49be62da6924b68027f653e95b747ebdf70f5619dd47dac46dea9ee6b"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-cast-reaction-protocol.d.ts": {
+      "bytes": 742,
+      "sha256": "6e732ff1fa877315dc6dba780358aa8acbab2ecb6987b795921de689ea7e1e1d"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.d.ts": {
+      "bytes": 15721,
+      "sha256": "5b266b7137ff15319699fb0d16561c1014e9fdba6da162570900dfdc0cd45337"
+    },
+    "packages/battle-runtime/src/procedure-execution/wild-shape-equipment.d.ts": {
+      "bytes": 3105,
+      "sha256": "f7732ef3be9b150034e3f9cc6149667a8771b309d02c7cbddf9740606c9d5123"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-invocation-codecs.d.ts": {
+      "bytes": 3557,
+      "sha256": "bc3086982dd15aa61dd3a5ef20f0df4180eacee89ef45f2fcb10f60c1c211438"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-rule-facts.d.ts": {
+      "bytes": 54318,
+      "sha256": "d735191123abbbc107a38089ffbcbde43db905bdd35750429a80bc9e53ffacce"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-effect-level.d.ts": {
+      "bytes": 305,
+      "sha256": "fe40ade7e32c05748bdc38469381f8c5df5434703b8c039a12a731ab415996af"
+    },
+    "packages/battle-runtime/src/procedure-execution/persistent-armor-effect-facts.d.ts": {
+      "bytes": 639,
+      "sha256": "acb207286b917848c9421f50ba23c36369ddb511d164517411c2cd948d4f4432"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-invocation-casting-facts.d.ts": {
+      "bytes": 206481,
+      "sha256": "19f543022eead6d4c4045f342e10fe9280f7ea1e57057ab1043ec809618f0cd1"
+    },
+    "packages/battle-runtime/src/procedure-execution/weapon-attack-override.d.ts": {
+      "bytes": 40543,
+      "sha256": "d5c6039462d27d3dc3645546fcfedf488896343c8509624bbc433f20879b19d2"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-combining-key.d.ts": {
+      "bytes": 1312,
+      "sha256": "da7f2b9e45b5a998a537dfc15c7866ee193a164f9950bbf4b4f46c8ae8121b5f"
+    },
+    "packages/battle-runtime/src/procedure-execution/brutal-strike.d.ts": {
+      "bytes": 1663,
+      "sha256": "b3b3291b70cbe8ab61277556fd733d5217f55a6e59a9c3bfafd15c801d506406"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts": {
+      "bytes": 96199,
+      "sha256": "494e5768292239f0cbaf31ee71e78d6403b9aa5246b0fb58f70bfb95b6c8194f"
+    },
+    "packages/battle-runtime/src/procedure-execution/stat-block-procedure-sections.d.ts": {
+      "bytes": 293,
+      "sha256": "eae5c159cd1f7ac3952c84c9178754872e832c0e69b495a62c42fe8d20788892"
+    },
+    "packages/battle-runtime/src/procedure-execution/glyph-stored-spell.d.ts": {
+      "bytes": 8674,
+      "sha256": "3aa92efbb9578c52d6ce2d65d671a530f36dac63c08aa1feeb41941c0210f82a"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-invocation-vocabulary.d.ts": {
+      "bytes": 7367,
+      "sha256": "ba07041540f0ecba29f9eca0405b7b9473268d26be7b09a4e939a7a30ee9d67d"
+    },
+    "packages/battle-runtime/src/procedure-execution/rolled-turn-behavior.d.ts": {
+      "bytes": 3500,
+      "sha256": "101f69a120e8d0eba226071f2292663b41b0cda92bbd7d9d10e1abd0b4ea029f"
+    },
+    "packages/battle-runtime/src/procedure-facts/weapon-attack-override.d.ts": {
+      "bytes": 1456,
+      "sha256": "d600dafce08c12171f7c08615b518cda6dddb5459e0b3d7fbe6cf41b7e252527"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-curse-damage.d.ts": {
+      "bytes": 3472,
+      "sha256": "bee4d33212f14819205981936334708962913e9f685bd8802c36c4e9011f122d"
+    },
+    "packages/battle-runtime/src/battle-reducer/replay-continuation.d.ts": {
+      "bytes": 4017,
+      "sha256": "112334a332b1eb9aad5b977d0d78dccce8a40d28c7b54c2c2fad270b83ef6cda"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-ability-modifier-choice.d.ts": {
+      "bytes": 1941,
+      "sha256": "70bdfcdecdc4eec75981fcdb67df0b6ed139537d5c6eff638507e687214418a9"
+    },
+    "packages/battle-runtime/src/battle-reducer/opportunity-attack-equality.d.ts": {
+      "bytes": 470,
+      "sha256": "189dc153a181fb23fe20cf9d7703ff5ee6eefbd6596ae1c7bb0d9c14d047b758"
+    },
+    "packages/battle-runtime/src/battle-reducer/triggered-use-stage.d.ts": {
+      "bytes": 24131,
+      "sha256": "a0dbdc315f2ac550752074ee8c807f46d04caceff14001a7aeb8167fb2201e2d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-holes-fills.d.ts": {
+      "bytes": 253,
+      "sha256": "43fd61e6e0cefb8cae0bf88f1174b8752bfa429efaba72238d25057cf7f2cd26"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts": {
+      "bytes": 17463,
+      "sha256": "b516bfc216053a261f0c7307cf47bc12b935c79cd0d877ad6c2f303b2149be4a"
+    },
+    "packages/battle-runtime/src/battle-reducer/druid-wild-shape-types.d.ts": {
+      "bytes": 495,
+      "sha256": "8eea977ef8c9282a025261e5df0e89f62974239caa750a8a5d51ca4365d10ab5"
+    },
+    "packages/battle-runtime/src/battle-reducer/reducer-route.d.ts": {
+      "bytes": 655,
+      "sha256": "3f5a1f63c48e3fa541805ef9729c032f538ca29de3659fb616e7e49390cba0e5"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-modifier-binding.d.ts": {
+      "bytes": 3560,
+      "sha256": "63edbc6acd02e27d3988b20105c47f3285eae9cc1881312c79b6a3e363c6e9a9"
+    },
+    "packages/battle-runtime/src/battle-reducer/combatant-conditions.d.ts": {
+      "bytes": 1728,
+      "sha256": "8fd097d5c51bc424ad50efe8df1457aa3b6ad69e2790f7669b2a2b61b9d7426c"
+    },
+    "packages/battle-runtime/src/battle-reducer/movement-path.d.ts": {
+      "bytes": 2805,
+      "sha256": "04090c73baaa1dfabc7babcee4067d617d024f52328016a0e6c953d6373d9323"
+    },
+    "packages/battle-runtime/src/battle-reducer/interrupt-execution.d.ts": {
+      "bytes": 13507,
+      "sha256": "2a2c281f7d572cd7617682b9d0825efd20509e31b529967d292ee961eab707cc"
+    },
+    "packages/battle-runtime/src/battle-reducer/domain-helpers.d.ts": {
+      "bytes": 1770,
+      "sha256": "62439001acf5399b289eda6ac7afd02a382c551e68c802d8510be1ed7af72482"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-snapshot.d.ts": {
+      "bytes": 1707,
+      "sha256": "7ec46f6224871a087cf8a7f349576558c1a86034ca0ad8d19777550d80e991d7"
+    },
+    "packages/battle-runtime/src/battle-reducer/interrupt-checkpoint-identity.d.ts": {
+      "bytes": 846,
+      "sha256": "4317e243010c333b9728690363b68fc6daa577912afa109d4d6dd4aefbfce0ef"
+    },
+    "packages/battle-runtime/src/battle-reducer/result-helpers.d.ts": {
+      "bytes": 647,
+      "sha256": "353e7120dbd3911199f7711a3e084182b91b4de8ff79945d301aaef8108f4d21"
+    },
+    "packages/battle-runtime/src/battle-reducer/roll-trigger-relationship-facts.d.ts": {
+      "bytes": 2231,
+      "sha256": "6af53bce38e5861818bda2d37dbc43030ec1e8964b8d1d6f3d811afe717191d6"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-die-floor-choice.d.ts": {
+      "bytes": 2113,
+      "sha256": "b7dddbe138d767fa28db830b4f753b81e96557a1158064395613b9abe9e27595"
+    },
+    "packages/battle-runtime/src/battle-reducer/direct-condition-lifecycle.d.ts": {
+      "bytes": 620,
+      "sha256": "d7495b3bd750281e7e382f01c376ae95001aef6f4fefb52473403ea42c42a28a"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-roll.d.ts": {
+      "bytes": 17835,
+      "sha256": "27a2b629b412a405dc0a359db8c21ab50f85b419722c8a8b1b43da96d0cc49dc"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-roll-defense.d.ts": {
+      "bytes": 1020,
+      "sha256": "5202be51e05942eebe541ac06f40a144f88a6327125318df3c9e1dcf1420d3da"
+    },
+    "packages/battle-runtime/src/battle-reducer/active-feature-spell-routes.d.ts": {
+      "bytes": 835,
+      "sha256": "c4dc3c6b3e8cca3466540e46c4db55ccacd13a095c72f7e053db2a912a18e9f5"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state-execution.d.ts": {
+      "bytes": 3913,
+      "sha256": "791390dfb6afdcfecf89fe758a80204a7bed16c726c0a1ffcdb293e1a4aeea0e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-profiles-attack-damage.d.ts": {
+      "bytes": 6653,
+      "sha256": "2419d6c6ca99e5a13be1cbe968348364575c6e807b9bf803bdb7d5be402e9474"
+    },
+    "packages/battle-runtime/src/battle-reducer/subject-continuation-phase.d.ts": {
+      "bytes": 1501,
+      "sha256": "34bade0cecdfa46aa507521b05397b9e3d100782985ef285904aec3be956fe00"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-helpers.d.ts": {
+      "bytes": 12888,
+      "sha256": "e5311fbd74ffb2fefda7ad534bf24d087e211342a07a67edbb7e02246758af20"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-apply.d.ts": {
+      "bytes": 20214,
+      "sha256": "bbe52e07b0a3fe91d80743ec6bfabb8ef8536e0692ecf2e76da8fdae6ea1dad8"
+    },
+    "packages/battle-runtime/src/battle-reducer/metamagic-support.d.ts": {
+      "bytes": 11486,
+      "sha256": "a9aa2ad38d48a902b34440fa753bd48eb2ec63bf961f79c2a36c05b0bc1f0075"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.d.ts": {
+      "bytes": 6781,
+      "sha256": "f72fb819ef9b089c39b87253f1afaf32fe7a0e39858ac70a6171b81dd5ede01d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.d.ts": {
+      "bytes": 9321,
+      "sha256": "a206411d4d0e3d6210545fe43d718329a70b8ce6e01c222fc97812a25aa5208d"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-redirect.d.ts": {
+      "bytes": 6837,
+      "sha256": "d8b9e7b96c303423640f490dfe18ec16e5134737d2f8a3fe46a15a1e4619aa09"
+    },
+    "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.d.ts": {
+      "bytes": 4380,
+      "sha256": "60e5278a534d90864d792eab5546a039e456cc2d177293d5213c89ec964bb94c"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-hit-point-state.d.ts": {
+      "bytes": 1307,
+      "sha256": "18ae1eb7a5b711f85ad13e44b3aab5d5b3b96c55068b306e32d65567cb08e6e8"
+    },
+    "packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.d.ts": {
+      "bytes": 2205,
+      "sha256": "f92d34d5dba05a6a65f7b77ab585f7d4aabeb197fc38d115a93e823c65bc62f1"
+    },
+    "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts": {
+      "bytes": 208563,
+      "sha256": "0d9931268f4100d8915cc02dd903b18d7561c46ed540e1b20030e3fe74e497a4"
+    },
+    "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-turn-resources.d.ts": {
+      "bytes": 1053,
+      "sha256": "fb6f416d3c93eefd6fa6727102e13d94b158748778445dce4f977aa8c2d8c44d"
+    },
+    "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.d.ts": {
+      "bytes": 3742,
+      "sha256": "025e46b02886e204467766a825f9df75a1e9daf3bdb2328bab9f35d1740ce78e"
+    },
+    "packages/battle-runtime/src/battle-reducer/object-damage.d.ts": {
+      "bytes": 1056,
+      "sha256": "67ce9cc006d3203b82fad685636cc92f5f3927cd9f0d06bb664601d05848bef4"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts": {
+      "bytes": 1170895,
+      "sha256": "cb8eca4b60d104d2dbdbf2102177fff9fdfe83cfcd27c5ad2714f79bbe128390"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-damage-fills.d.ts": {
+      "bytes": 29040,
+      "sha256": "fbdbd18334d6ddddbb356b88bc8f26bc733a89839daf3e81fc6bea45b277fe7a"
+    },
+    "packages/battle-runtime/src/battle-reducer/wild-shape-equipment.d.ts": {
+      "bytes": 5094,
+      "sha256": "ef5fb8693e013329490c77cc0005ebc92d9ed678a5ca559396d9b33df80e8c3c"
+    },
+    "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.d.ts": {
+      "bytes": 11790,
+      "sha256": "1c3894994a067f8547a9f713f8242c2221b32d3a9ae088593e62f644e5c07fe6"
+    },
+    "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.d.ts": {
+      "bytes": 727,
+      "sha256": "58af87512225e0af0ca79c42b2cfdd367769f17f48c8d8ccaec7591ac39a47da"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.d.ts": {
+      "bytes": 15739,
+      "sha256": "84932136cf87d3936bddf6b5ed44f56b69801d81825c4af0e18aded3d707be03"
+    },
+    "packages/battle-runtime/src/battle-reducer/object-custody-queries.d.ts": {
+      "bytes": 1221,
+      "sha256": "135195fdb4146b381846cd16094ecec05abc1124dd9e54018072a3602e9d59f7"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state.d.ts": {
+      "bytes": 4013,
+      "sha256": "558a89e58b0fab3a20bee82a4c540305d74026bb4eb7ed15e7e424b253f05615"
+    },
+    "packages/battle-runtime/src/battle-reducer/hole-helpers.d.ts": {
+      "bytes": 9788,
+      "sha256": "1c04d9ead3c86156bf6e20e6aaec2be83d258a788564f3a3d7cf0f3e3cd876a3"
+    },
+    "packages/battle-runtime/src/battle-reducer/ranged-attack-close-combat.d.ts": {
+      "bytes": 1762,
+      "sha256": "d9cba47de0a143e9cabbcfbb5fe3410d89ef5d5e5b2bd63709fc6ba4385f4942"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.d.ts": {
+      "bytes": 2653,
+      "sha256": "65be8110f64de60ff020d330df46f10d6c9e6b78f2e4b28bb36f128508d70a02"
+    },
+    "packages/battle-runtime/src/battle-reducer/reducer-route-protocol.d.ts": {
+      "bytes": 7467,
+      "sha256": "0803d50ba8837f52c40aeea4426852f44bfd03f8f54d93932519a7ced51f6e83"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state-queries.d.ts": {
+      "bytes": 3393,
+      "sha256": "86abd11a037d80e828e1b647cd29aeba06026c9edb2f6330f6053941c8a1636a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-save-dc.d.ts": {
+      "bytes": 2045,
+      "sha256": "103072e54cd11f4b556aeaf03e4467b18a18710ea56dc1f15eb768036c6ab49a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.d.ts": {
+      "bytes": 11391,
+      "sha256": "4279093cac79173356679fc32f4a3e4054648201fe0e5d8787472683934e6181"
+    },
+    "packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.d.ts": {
+      "bytes": 2148,
+      "sha256": "89105256f107a22caf081d86b7335bd8c4a4c806bf6f1ec42aec758a5aca623f"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-object-lifecycle.d.ts": {
+      "bytes": 3144,
+      "sha256": "12dd11edcd79bde0859a85ebd0c5c7a0c3e3a82129abe3b73d32f41e5546ba87"
+    },
+    "packages/battle-runtime/src/battle-reducer/exhaustion.d.ts": {
+      "bytes": 2416,
+      "sha256": "5eedf89ebcfd8d234826b292ee29f1db0a0c380915f0663d3d2c53be7063153b"
+    },
+    "packages/battle-runtime/src/battle-reducer/combatant-removal.d.ts": {
+      "bytes": 369,
+      "sha256": "29fcf5731d6cd406beca642b1364889159163c59b183d3e0ddb0b7a6386dfb0a"
+    },
+    "packages/battle-runtime/src/battle-reducer/passive-projection-routes.d.ts": {
+      "bytes": 1161,
+      "sha256": "3fa88ed47c0fd3e84b7280f90f1258082cfd062b26d094daa6ff2d332e9f7771"
+    },
+    "packages/battle-runtime/src/battle-reducer/movement-speed-facts.d.ts": {
+      "bytes": 1773,
+      "sha256": "0293fe956fd4f90898af916da16a9acdc216cdb7eaa26372e3c72a22a9244798"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.d.ts": {
+      "bytes": 4100,
+      "sha256": "921b4ebf98c82714f3f4aefb44d9c4d3469a455c2dac596bfa6d04312ba4107e"
+    },
+    "packages/battle-runtime/src/battle-reducer/shape-shifting.d.ts": {
+      "bytes": 4014,
+      "sha256": "85799f0aba559d823f65a7898283e90164587c7ec771e75fa9660384f16200d4"
+    },
+    "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.d.ts": {
+      "bytes": 4494,
+      "sha256": "e231be566219da6e73c35c3162de07fb0bf7ce0e2eef7a7801af8d4e30fc444e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-invocation-ref.d.ts": {
+      "bytes": 456,
+      "sha256": "f54647444a4101793c831188c5793c124b2ebaead980c1901e67ab59d9841730"
+    },
+    "packages/battle-runtime/src/battle-reducer/needs-holes-result.d.ts": {
+      "bytes": 2481,
+      "sha256": "002c63a2f1427dbd936c9e699cac443773fc9d303a0524839787b7162c91e124"
+    },
+    "packages/battle-runtime/src/battle-reducer/dispatcher.d.ts": {
+      "bytes": 4022,
+      "sha256": "cfeae36f48f8bbf4a3ca1a72cd3bdeef36cb3bf4c432e34f7595d630a37f9d62"
+    },
+    "packages/battle-runtime/src/battle-reducer/statblock-attacks.d.ts": {
+      "bytes": 17679,
+      "sha256": "8764abbd44fba40bcc0c45ee04a14d42a782177d016b2afe9597d165fc5c165c"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state-leaves.d.ts": {
+      "bytes": 6111,
+      "sha256": "7650732f0cc55e651d22edd7cdc752975c95cb6ef6b5f96e30159e31a3168c83"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.d.ts": {
+      "bytes": 7772,
+      "sha256": "28f78fb89ca05667fed46ee4c9be75ae41304115b0d06685bf8f481c8f0ce962"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-space-table-route.d.ts": {
+      "bytes": 3831,
+      "sha256": "b8bed60c25081d2d0085efb9f48ac6fd5d2f58eae8fdfe2966bfdbfc846703a8"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-interrupt-procedure-kinds.d.ts": {
+      "bytes": 2478,
+      "sha256": "59bb884587276b166fffa6cadfd5660d738d839da6e43287840cdc573bde559d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-active-effects.d.ts": {
+      "bytes": 28302,
+      "sha256": "61e5e04d48fedce7aa42e9276a309aabbcc69af537c6361d4edd24efb04ac923"
+    },
+    "packages/battle-runtime/src/battle-reducer/druid-wild-shape-form-state.d.ts": {
+      "bytes": 805,
+      "sha256": "7eade54575ff9e6efcffaae8c1201067e421a4587d38942c9237c325bee22434"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-use-label.d.ts": {
+      "bytes": 527,
+      "sha256": "5fa23e9a30a154262e5342ae1197baf3699c99f46e88458fc60fe233b39f5f18"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-effective-level.d.ts": {
+      "bytes": 536,
+      "sha256": "dedce94e9198709167dbbdde94ebb9501e7bea657c02b90ad9528760cc172822"
+    },
+    "packages/battle-runtime/src/battle-reducer/movement-speed.d.ts": {
+      "bytes": 9122,
+      "sha256": "f00cc80f6ae0b020a382d18dc0512048ede84cc1d8279c25e9685200cb27a9bf"
+    },
+    "packages/battle-runtime/src/battle-reducer/weapon-attack-override-fill-input.d.ts": {
+      "bytes": 710,
+      "sha256": "264f96d3c137581031ce4308f77ede38a1edf085a0945353a643e130b2c32278"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-departure.d.ts": {
+      "bytes": 1220,
+      "sha256": "351598e0801bae002f82a99dd969ce862e40f9ead55a583890db537cb5d30ece"
+    },
+    "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.d.ts": {
+      "bytes": 3290,
+      "sha256": "acbf3f7134117835f3d7cf265849f742e85d9ea6d3486091ec66606841fa321f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-created-held-object.d.ts": {
+      "bytes": 638,
+      "sha256": "106765afbb80d60654bffaf30977d76f1f385043139b428ad97c3efce4455fd1"
+    },
+    "packages/battle-runtime/src/battle-reducer/domain-constants.d.ts": {
+      "bytes": 24964,
+      "sha256": "d65e9ca866c4c90a6feef54b6bc74bd4b0dd5225fd3a41555f28b3739b7ae6b0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-execution-facts.d.ts": {
+      "bytes": 3668,
+      "sha256": "8f357449b6af82145b34b68dd9b57ce138e057146c15349323c570b9b79ce2ed"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-area-cast-discovery.d.ts": {
+      "bytes": 473,
+      "sha256": "bf51b5da4b0470431948ab6efde095c5cc7feded1d01d7d7c636afe3cdca571e"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-spatial.d.ts": {
+      "bytes": 4495,
+      "sha256": "da7be8a056f251cc459ba37ada5937111d4b25a242e56c3196904b5991384dcb"
+    },
+    "packages/battle-runtime/src/battle-reducer/ongoing-feature-relationship.d.ts": {
+      "bytes": 296,
+      "sha256": "538e5c31cf6ae8cf56a5027df2be84b26f94b70c74e4a6f3a66a683978b698a4"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-events.d.ts": {
+      "bytes": 3680,
+      "sha256": "38373dd06681e1b107c2fd11791157efd83c6dc99895c6d49e5d522c91b21284"
+    },
+    "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.d.ts": {
+      "bytes": 4954,
+      "sha256": "f4f5874ca98ae969fc349823e6c33e79434d075f5c260bc95f9901d927f01c8f"
+    },
+    "packages/battle-runtime/src/battle-reducer/character-effective-loadout.d.ts": {
+      "bytes": 1668,
+      "sha256": "f1d5519350769a76c6d286a41004555b764ebfd2ade4a58b5a568f818d472d99"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.d.ts": {
+      "bytes": 5331,
+      "sha256": "e41c0d52decdec14596402721c72018c280c33a4f66bbd788740435c62600893"
+    },
+    "packages/battle-runtime/src/battle-reducer/metamagic-transmuted-facts.d.ts": {
+      "bytes": 293,
+      "sha256": "570d9f5509b5ff5de8c64311604d855677a89c2cdb3522fc9634d0fa4bc4870a"
+    },
+    "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.d.ts": {
+      "bytes": 2015,
+      "sha256": "5ce3588f7aabc2459b61c443dc9a4df10e8c9c4f43011ef451b6b77e91264ced"
+    },
+    "packages/battle-runtime/src/battle-reducer/observer-sight.d.ts": {
+      "bytes": 8423,
+      "sha256": "eeb45f18eb094232cccfbb257bfdda6fadf536b2f3fe15f5a27df1da2c16a1a3"
+    },
+    "packages/battle-runtime/src/battle-reducer/knocked-out-state.d.ts": {
+      "bytes": 486,
+      "sha256": "8a47f0e493fa832ed873fe70489756923bc6749684428a485f34d45a655bb88c"
+    },
+    "packages/battle-runtime/src/battle-reducer/companion-lifecycle-procedures.d.ts": {
+      "bytes": 2851,
+      "sha256": "da78436bd70095cd1f6e426f4b85410dcae356a0956b1e3b069df0bd4fdaf47d"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-resolvers.d.ts": {
+      "bytes": 5180,
+      "sha256": "391d48e4bfc2391b291966d4af21d7e910f53279d9b1676cc267b36d6fcab78d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-profiles-support.d.ts": {
+      "bytes": 4548,
+      "sha256": "c541a18b1047ef299160995a6188095ad14a51154c9e213c069ac302458d110a"
+    },
+    "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.d.ts": {
+      "bytes": 14375,
+      "sha256": "489cb9c33815d9c44406252845f5796f31684633e8665ed656c05dbf23ab01f1"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts-codec.d.ts": {
+      "bytes": 725,
+      "sha256": "f2d9b4d391519ef223fc311283abc90db9c4005d7566d2aeb77a92a0776e67b1"
+    },
+    "packages/battle-runtime/src/battle-reducer/api-lifecycle.d.ts": {
+      "bytes": 6446,
+      "sha256": "2b628a4a54fde046d7828f7acc88070ad26ccb61d2d334aefa92a89f71af0949"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-outcome-codecs.d.ts": {
+      "bytes": 3540,
+      "sha256": "8cc4b613ece2ce4c4c5a470bb6100fab76b6f0b881ebe30cfec31422ab2be973"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.d.ts": {
+      "bytes": 8250,
+      "sha256": "68236a7ea1eb22d8c137f26f4807cd9f8b8f22531de4e75f143fa85bb04593ce"
+    },
+    "packages/battle-runtime/src/battle-reducer/druid-wild-shape.d.ts": {
+      "bytes": 7378,
+      "sha256": "321d4273c7774e1186421f7a0f6f3a6416b009dbe055b6f0534ad42f7935c3e8"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-apply.d.ts": {
+      "bytes": 10385,
+      "sha256": "772d404765d11ece84ddd0c021352fd74fec4f9cdaceadddda753c6e9a40215a"
+    },
+    "packages/battle-runtime/src/battle-reducer/heroic-inspiration-damage-die.d.ts": {
+      "bytes": 958,
+      "sha256": "0318e950e80d5039d1de542dc361dad8099d939cc80ba9d1971dfa4321105797"
+    },
+    "packages/battle-runtime/src/battle-reducer/procedure-execution-codecs.d.ts": {
+      "bytes": 211982,
+      "sha256": "e060d796469e32cdaca7cb8ca7d26a63e2f23bd735b0cb258ea5bdb23b163564"
+    },
+    "packages/battle-runtime/src/battle-reducer/saving-throw-cover.d.ts": {
+      "bytes": 2702,
+      "sha256": "1c8610f44eeb71a103565ced3c843939da20370681d7b6b02996735d17e05cac"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-relationship-question-id.d.ts": {
+      "bytes": 390,
+      "sha256": "5fde3ecceac5a904a507b3294bce7f900dd1a63642137d15cc98fac896a39e83"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts": {
+      "bytes": 17187,
+      "sha256": "78cea5f52d5428b9d2e96de7f9280c1d43829207cde04455da1bcb48f797c654"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeated-damage-allocation.d.ts": {
+      "bytes": 2091,
+      "sha256": "ae78ecafabf30c218c59afe315a015fc9037591c51c97b0ae94e61a79b9526dc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-attack-roll-advantage.d.ts": {
+      "bytes": 36432,
+      "sha256": "7a9b6ed591029d2affc1dfa23b58e73b5bac00970abd57e18106c91f8fec090c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-hit-damage-spell-casts.d.ts": {
+      "bytes": 3638,
+      "sha256": "5c1d2080886869b525e32178bccc10a74e4115d6bfa8f3856e04f5eea64e4071"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-protection.d.ts": {
+      "bytes": 1847,
+      "sha256": "b864d388a9b0b154d3f39e86f840fa8af58f9c5f44070c82f2de943cba84ea19"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/slot-scaled-whole-dice.d.ts": {
+      "bytes": 875,
+      "sha256": "0280f442dd168a9d8f92091c35cceb07b01edee98738288fa1f10a631ae7208c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-damage-rider.d.ts": {
+      "bytes": 2274,
+      "sha256": "f0f0b8896e88e12a1edb8ef7e916472074aab1c0031b4a6313e504371f0e9e82"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spawned-companion-lifecycle-admission.d.ts": {
+      "bytes": 1374,
+      "sha256": "6da0d95e06505f26faa87330eafa019a51d05229e4e9c57314b37fa0f46cdbff"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.d.ts": {
+      "bytes": 66538,
+      "sha256": "c3fd1ea18ec9a5a62b390be030bae130e81c38e96b40d72fb3a6b9db1465da53"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/falling-creature-mitigation-reaction.d.ts": {
+      "bytes": 34936,
+      "sha256": "91c7975beaaeb5eb44648b4817ab9cf20bc434ad1601976d76c53b649ede5590"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chosen-damage-resistance.d.ts": {
+      "bytes": 32441,
+      "sha256": "64e6f178927c5e9a2f1b52d048e02102ca3e63bd5679a3b89cee96308af19668"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/temporary-ability-check-roll-mode.d.ts": {
+      "bytes": 2366,
+      "sha256": "9ff5997735aa394cc7cb974dab3b91c7ef42e918a6ae63b4e5c77f9faafc879d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/directional-persistent-area.d.ts": {
+      "bytes": 35595,
+      "sha256": "1b79df66eff1e372846f31ea0bf9f75885c0e7fb196ba888f609600f235aa8d9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-removal-protection.d.ts": {
+      "bytes": 2909,
+      "sha256": "9939347f59d3fb6930447c45cd3066ab07278fb5ef4cf29e44bdc42a3d4e892c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-light.d.ts": {
+      "bytes": 1709,
+      "sha256": "1d896aef155c3157b462fb6aab8e7076f536c086d5848ee20f740633e0b6f5b8"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-schema-contract.d.ts": {
+      "bytes": 337,
+      "sha256": "e3de67b0b4da91168d887022a79b011260cad5c871fca53d1145dfa6dbb71a42"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-cast-interruption-reaction.d.ts": {
+      "bytes": 34869,
+      "sha256": "11c80b409059292bb42ccb667ea42141186401560486e3f64ae5b68294ef4349"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/staged-save-condition.d.ts": {
+      "bytes": 35370,
+      "sha256": "9da085513d2742639f5fdd22e07b958c5e7af710fb9b4ee0a5efe948d2e5eb99"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-save-gated-condition.d.ts": {
+      "bytes": 35802,
+      "sha256": "44296ff0859a307b032293095bb099a9947253c5c0604323bc21f55da30eabcc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.d.ts": {
+      "bytes": 36242,
+      "sha256": "2e6b82887e5f8368941ed4a679235c15f522f9f2cdf5bab92bb36923e0dd2f9c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/fixed-cost-movement-replacement.d.ts": {
+      "bytes": 36134,
+      "sha256": "a1ff65c35fcc329b78203d8547d06f52314a5cf969257c7254223998707023ab"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-burst-save-damage.d.ts": {
+      "bytes": 3060,
+      "sha256": "bde634dd341bf1dd20f38dd9f29af5e49a2070866ed3c66f49707b02d5358583"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-movement-distance-damage.d.ts": {
+      "bytes": 34669,
+      "sha256": "eacc988cb307d8003aaabc72888a2c717b0723d52fff2a4c9f3dcc3dbcf80fd5"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/compelled-next-turn-behavior.d.ts": {
+      "bytes": 35370,
+      "sha256": "56cb324b9c687d3761c27707cc308fe57e70830af0ae3ba8c0fdcd22bae4a83c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/levitated-creature.d.ts": {
+      "bytes": 2289,
+      "sha256": "92346d57cf5668fd06c4cb67b24ae4be134ad7e6fe39ff61485b012378f7df11"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-reduction.d.ts": {
+      "bytes": 31771,
+      "sha256": "288744ccdcad8374469fe26f3d18a61c42c9d1bcef91e6dcb15cdfcf05076a53"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.d.ts": {
+      "bytes": 1583,
+      "sha256": "2e8a1f91c4f2fc6c501430a498973036251f6b29b818ec944e86ca362267a4c0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-transformation-mode.d.ts": {
+      "bytes": 32420,
+      "sha256": "ccfdf6ee28721597655c9a94bf269983e4f6a01ce51276b903eb7ecec0741e1e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-condition-escape.d.ts": {
+      "bytes": 33650,
+      "sha256": "e1156592a8354d4bc16dc7f372f00873682d57d4af82f78eaf39886e1d956421"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/bonus-action-dash.d.ts": {
+      "bytes": 35313,
+      "sha256": "aa8d07f7347295f38cde45f6c0177c787a3067d84821cee0f323c9891a0884e3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-armor-effect.d.ts": {
+      "bytes": 2899,
+      "sha256": "15ea67510a658196402b0b90537c90e3e9f38ec536e152001689d85731914d33"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.d.ts": {
+      "bytes": 34934,
+      "sha256": "6a7e1161cabca8c12c7622b17a5e0047c4bca105652d895c74751594571916cc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.d.ts": {
+      "bytes": 4966,
+      "sha256": "d7eeadc404a18957e0cd4b22b7cdbd6305f5f946fc1a7d8a1ace34266641333a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/caster-move-reposition-persistent-area-save-damage.d.ts": {
+      "bytes": 2198,
+      "sha256": "87f2c9182dd35a5e33103c4a08f890016a5711f722056c87622305b34024278d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-timed-damage-and-save.d.ts": {
+      "bytes": 38039,
+      "sha256": "756c3b13a26e1795605262f887c1e2a919432d6348e7920697a544a4c6f56c6a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.d.ts": {
+      "bytes": 35043,
+      "sha256": "e57196b0bc2a310e527ff3b6c628d750d587a98371c8f642c49de3e1534d9c04"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magic-suppression-emanation.d.ts": {
+      "bytes": 34171,
+      "sha256": "a6635a81eafbcc70b7596a3c389c4dd86d00a108d6aa3f4f93776cc3a7a6c6ac"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.d.ts": {
+      "bytes": 1305,
+      "sha256": "618402304697f38057012dd7da18cfad7338362fb9e893342c29d2a6e821f8b0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.d.ts": {
+      "bytes": 1102,
+      "sha256": "2b4327f904b80ca9183bd339ba9de504fa4fb7510c5d4ffd0399a98c2dac31ce"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-condition.d.ts": {
+      "bytes": 34571,
+      "sha256": "66120abbbed1853cabb4ac5006023fd0280608ae8fb07e5a520377fb07ed14fc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.d.ts": {
+      "bytes": 10043,
+      "sha256": "00639c8454cb727b3417b7cfa70bcb6749bedda8f91321a857bca3c70ea5b24d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.d.ts": {
+      "bytes": 1495,
+      "sha256": "c4d96059ba39195325eb0bc7df4aa7dac956afdba4b3f9aaa3b1650e02f87d5b"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/restraining-persistent-area-save-damage.d.ts": {
+      "bytes": 34590,
+      "sha256": "17ab8ef51dbc01244140fcb23480e4fa88294057911c68b96d65ddb4f3826759"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.d.ts": {
+      "bytes": 34132,
+      "sha256": "d0d256dbadf26df770b2c755b300b1b4e8a0fe44e4d3dac195590506f56cc214"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.d.ts": {
+      "bytes": 33836,
+      "sha256": "4b6c096f5dc8e3648cba907ea7e21286c1e49399d2025cbbd1cc186a711272b9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/held-light.d.ts": {
+      "bytes": 2020,
+      "sha256": "22549f17aabc25cbfb12b819b3d7f03789dc80941f2a3d5ea70836a3a43629f0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movable-illumination-manifestation.d.ts": {
+      "bytes": 2384,
+      "sha256": "00f4344e0c489c2d8728dd384d9d25b094f5739ec11ac3aeb4bebd7350e7f979"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.d.ts": {
+      "bytes": 34168,
+      "sha256": "62ab96baaafa92e6fb96defaa310515316d32c3af1632f28f1a80f5dc76dfec3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.d.ts": {
+      "bytes": 211811,
+      "sha256": "d5243903cf92f6ce23f9fbe52ee15e834773c86a74d21ff6adc7c6e262dc9b8a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.d.ts": {
+      "bytes": 26273,
+      "sha256": "e5e15236f8009f34df424fbd6e9cccbcdec5033d5bd7a8684b3fc261673ee7e9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.d.ts": {
+      "bytes": 31170,
+      "sha256": "34c7f7a99c0e51b010fa247b0d314bb9c87b9447abe304c0fd9009998fd681a3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition-immunity.d.ts": {
+      "bytes": 38617,
+      "sha256": "23eb8b6eec4db917ad85288eb0bc7ba75765a2c8ff54eb40a625a25caa527f18"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/hit-point-budget-condition-admission.d.ts": {
+      "bytes": 35947,
+      "sha256": "eaa929adadbe2318ceeee00af0f8f5a8e4823496da102eba03a0c7acabf96f7f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-damage-and-illumination.d.ts": {
+      "bytes": 35994,
+      "sha256": "982acf862f52067b1310965773014a91504c4b9ee35b16670ff917ca9c6cab40"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-registry.d.ts": {
+      "bytes": 2113,
+      "sha256": "d047de391353efbda14e0d32bbca2434c5b88ff3f7552e90c49219753859a04f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.d.ts": {
+      "bytes": 1187,
+      "sha256": "8c4d7bb24cb684324920a55d8d1b6b085862516d2974b8269e128f2a32a52f43"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.d.ts": {
+      "bytes": 2191,
+      "sha256": "171f96b18961be47a67bd9bae88ba1fef5d1b4a719315f46bf251f275e83a4bd"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.d.ts": {
+      "bytes": 3260,
+      "sha256": "ccc713a9124adf35198e8359ae429ab407e705c1a76278219ca39bb690d34220"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/granted-area-save-damage.d.ts": {
+      "bytes": 68288,
+      "sha256": "a209941875bfeeaae6a3078e8475de8912b29d8343bb6a5d0373400151b9c473"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.d.ts": {
+      "bytes": 36074,
+      "sha256": "aa96510877b6ebcaff1b8909b892d976a2b22335ff5a79b68d788ce970bd19d6"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.d.ts": {
+      "bytes": 2704,
+      "sha256": "63fbeda2ede6094ff4c2c768e3894e6c3c3086f6439b997e470cae25184175fd"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-override.d.ts": {
+      "bytes": 1485,
+      "sha256": "e1d1fb42835467da12ae0edb6ca3133321e2982981642a83926d25a28d60d8b9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.d.ts": {
+      "bytes": 35661,
+      "sha256": "a0a79119b5c6162bda6b85f7b028bff681e57e243429c379d6c48f4c0709788a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-profile.d.ts": {
+      "bytes": 4804,
+      "sha256": "ed3f87e70a5b3ca51ec3b2f3744488fa4fdd48c827aec3daa50591a92452315f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.d.ts": {
+      "bytes": 33138,
+      "sha256": "78f52ec83aa3fc8f08850a19977caa5ba0c5cd084468a4c8bae7ea5e029f14f7"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-damage.d.ts": {
+      "bytes": 34844,
+      "sha256": "7a8ee78b505d606d9980b86d0be1a35f18adfeedd545b6a1a46be7379669d43f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/directed-reposition-persistent-area-save-damage.d.ts": {
+      "bytes": 36323,
+      "sha256": "c3c99bb6af160b22ac7ea26f3b8d852fcc8d4b3c7c479704466f30722927f59f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts": {
+      "bytes": 183929,
+      "sha256": "e558b2e6887c31e03205100454ac463c102b74317147b7da9792dbf0779e3f00"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-teleport.d.ts": {
+      "bytes": 33284,
+      "sha256": "8ef68f5b564c6ff35e1d93796a9bd6641ad70ccb04557a4184afa64d551cea2c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/perception-gated-attack-roll-defense.d.ts": {
+      "bytes": 2064,
+      "sha256": "a7dd59fa521d201a10568517f5edc91e995a590a8179b65fea5704716ab1074a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.d.ts": {
+      "bytes": 1305,
+      "sha256": "8496052ab10d8f1d7260e4af64692359fcd8b46217049ac57f2c51479891f891"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-created-held-object.d.ts": {
+      "bytes": 2786,
+      "sha256": "0f6b77edd1c142313c49b8d288f40ec34978b806df0c3d2445d0b86a1f5704f7"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-contact-damage.d.ts": {
+      "bytes": 2627,
+      "sha256": "08b27c28ece6276265067622e63670b9c6b39c6c7dbf2b48be5a39d7120b7cc3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.d.ts": {
+      "bytes": 2221,
+      "sha256": "8bdfc17a4567bbdac9aea693cd9054c1f63d2397b5a40289d9a0dea2185a8773"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.d.ts": {
+      "bytes": 1549,
+      "sha256": "5589f6accb555670177dabf54606e83294b1cad1452f84489375773ab928e883"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry.d.ts": {
+      "bytes": 2403,
+      "sha256": "cb45a25409cdf82486692eb5ca94611449965cae8d49d5354e563b42e314caf7"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magical-darkness-point-origin.d.ts": {
+      "bytes": 34013,
+      "sha256": "d424b6c07479729e90995f369070cf3dc35150ad721f9545094965d12dfec084"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-attack-sequence.d.ts": {
+      "bytes": 330,
+      "sha256": "d9393a9dc8a5ec133773c37851c00f5326e3bdc8fc04e7343756de2405c527e6"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition-removal.d.ts": {
+      "bytes": 2463,
+      "sha256": "68a3c8dda2e1142088b5380fcfdf0be41da6c6bae4d2e9b01448c7d6ed5f25e4"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spatial-melee-spell-attack-proxy.d.ts": {
+      "bytes": 4231,
+      "sha256": "aaf2b7af5767452611bda362f9cf34098e5c7fa48203f3ad0de83d5bc31f9347"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.d.ts": {
+      "bytes": 1079,
+      "sha256": "e62f2a4c6b6f0820f34e8fa25b60d46a822afc42d99f244eb9b790d73cee393a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.d.ts": {
+      "bytes": 2662,
+      "sha256": "91e39ab5527fbcdf93c3620c27c31c6500c15236119f77d195c5ab9455a3cdde"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/held-light-hurl.d.ts": {
+      "bytes": 172,
+      "sha256": "74e6ee35161b7e3f10940219f418f4f763d53bf1af64d8f7afd021ad7388d243"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-attack-damage.d.ts": {
+      "bytes": 68334,
+      "sha256": "79d06320f5c055bda4ab5b51dda075de6624b235288230ec964003d663ff2707"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-caster-requirements.d.ts": {
+      "bytes": 376,
+      "sha256": "240dce47d361a1ae49e33d993c3493d4ec9ba00b2d653b90228ada9580887f2e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/resolution-contract.d.ts": {
+      "bytes": 12860,
+      "sha256": "17c93ac674397672f72726a0001976560c73b021bfc376735a7296b641c88042"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/make-stable.d.ts": {
+      "bytes": 1657,
+      "sha256": "c6b539b7fca9bc41d92843019a0c54105bd7304be1b1321b7debc002fc54d379"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.d.ts": {
+      "bytes": 4054,
+      "sha256": "997d737606751ffc5e3bf784a406597d0d3fc7c9a351cc218a7863004759e3e3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.d.ts": {
+      "bytes": 5421,
+      "sha256": "6acc844bf07ac2416ed0f583252908415d1a943bd2a0cbc936cc67cbcc6f4cb4"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-damage.d.ts": {
+      "bytes": 2637,
+      "sha256": "6fe61514be422535c71c3d8c28b5573167cea4bb543d081cdfb82d2986a478fe"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.d.ts": {
+      "bytes": 36554,
+      "sha256": "63a3a59dbaae33aea87bf72417f9bc68adde57eb875133a4e23b7f97ca1c2985"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.d.ts": {
+      "bytes": 40674,
+      "sha256": "638afb928167a2a5fdfcab87e2398f4042c1c0af5bcc22b60ce10c14a6d2739b"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-immunity-turn-start-temporary-hit-points.d.ts": {
+      "bytes": 6246,
+      "sha256": "959bc350a9de43c4f31c6e9054095b74cfbec44a97f0d3676967b454fcd067e1"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/duplicate-hit-interception.d.ts": {
+      "bytes": 1444,
+      "sha256": "c031748b5b7477573d4e0db3fa2e88a87dacd1a2c882d6b0b73df7d9f1e56ff2"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-obscurement.d.ts": {
+      "bytes": 33799,
+      "sha256": "44dba4a866ed56d238c8071d60a7bbe4327df0d295aa7eda270f2611f903cbb2"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/see-invisible-observer-sight.d.ts": {
+      "bytes": 1657,
+      "sha256": "b345e78adf1834c569a7fbc8a5a88533dc57e1d1161ad264309396f6c86936fe"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/collision-reposition-persistent-area-save-damage.d.ts": {
+      "bytes": 34992,
+      "sha256": "e58a121967e9966fe1051056976690d391e343abe518f26bb7816738c6f10293"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-control-condition.d.ts": {
+      "bytes": 36093,
+      "sha256": "cfdd1e50ec6317389b73c351b04eeae6222b2dea21a4ad099ddcf1d53626f252"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.d.ts": {
+      "bytes": 1055,
+      "sha256": "3c7c006725474e1a077f5f607be4552adab8928413f7f853560ed0920622d1ce"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-hit-effect-spell-casts.d.ts": {
+      "bytes": 1082,
+      "sha256": "7c2287ad35f2a3acbb101d20cd1795d71cb5d749558ea7a96795ff9b20872fd2"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.d.ts": {
+      "bytes": 31675,
+      "sha256": "5401d6862532bf7e019092bb98ab999454eae51989e6346c6e1766d74a230286"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/triggered-armor-defense.d.ts": {
+      "bytes": 33667,
+      "sha256": "a2458ac405684ffc634d17a2e7ab52efe0ac1327187b31ae5771ff746d855ee4"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.d.ts": {
+      "bytes": 34901,
+      "sha256": "5454ab3d2e84875c1d138435ad8cd075a8254d68c6b9fa212fe6dee88893671d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spatial-manifestation-persistent-area-save-damage.d.ts": {
+      "bytes": 2133,
+      "sha256": "75befd434f7ffcaea07973e3cdd2303520201867699a470395cfab5bede11000"
+    },
+    "packages/battle-runtime/src/active-effect/lifecycle.d.ts": {
+      "bytes": 1359,
+      "sha256": "ede214f504a5923efbd08a942102d5cc2876975c539875d4a6ffa9498d398ff3"
+    },
+    "packages/battle-runtime/src/active-effect/expiration-codecs.d.ts": {
+      "bytes": 2139,
+      "sha256": "8d3cd5604be1518e90060ad86da8930ab06ea7b62c9ffe7156de51c1aa1a3b9d"
+    },
+    "packages/battle-runtime/src/active-effect/expiration.d.ts": {
+      "bytes": 1593,
+      "sha256": "5fc75d27025839d4121eac4fa745ca419db0c4d2e37cb4e40aa797bf9d4f225d"
+    },
+    "packages/battle-runtime/src/active-effect/speed-modifier.d.ts": {
+      "bytes": 5061,
+      "sha256": "07d31627082427a9c944df378e57b150131b69db2e5f64a688d4a2d00bba862e"
+    },
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts": {
+      "bytes": 4689,
+      "sha256": "6a9fafda831b5af2c77f55d086c5dc13c106f6c1f39454017e7d1fa75caa9438"
+    },
+    "packages/battle-runtime/src/active-effect/source.d.ts": {
+      "bytes": 669,
+      "sha256": "c73809c790699dd57f123ec84ee16317a7f3d3a291f5b385850cf654ec62e405"
+    },
+    "packages/battle-runtime/src/active-effect/types.d.ts": {
+      "bytes": 63907,
+      "sha256": "b8575d4d5c3e0f5531ed43c0576c590a6b47dc011a02dd71aa00c5b29e2ccd34"
+    },
+    "packages/battle-runtime/src/active-effect/condition-ledger.d.ts": {
+      "bytes": 4424,
+      "sha256": "49c1c71a0925acf87fb7184723ef73874380b89292a403067d2907b281679533"
+    },
+    "packages/battle-runtime/src/active-effect/codecs.d.ts": {
+      "bytes": 65274,
+      "sha256": "a6df3a0f3663cb12d0a222ffb67aa1f4b6c74819d1897d9fb701b47e3c45a543"
+    },
+    "packages/character-battle-runtime/src/battle-support-profiles.d.ts": {
+      "bytes": 4838,
+      "sha256": "4ec9e57ecf74f2ced622f8b13538e10e67982a0473b8b34f1c513210e8d2f06e"
+    },
+    "packages/character-battle-runtime/src/battle-character-build-projection.d.ts": {
+      "bytes": 12724,
+      "sha256": "8589ec6f4666551ad9289c9378fc24a29324ca36d668ff3e70d0ced01f319c0f"
+    },
+    "packages/character-battle-runtime/src/battle-creature-init.d.ts": {
+      "bytes": 7315,
+      "sha256": "c689b08310fdd98bb04764dd41fadc1511291e00ff1fdb7ea86e539e6e346b52"
+    },
+    "scripts/raw-swarm/sdk-player/result-failure-refinement.d.ts": {
+      "bytes": 185,
+      "sha256": "4f3609127533bc89acfa3d4ebb662f75059fef5cef46840baacc7e3a7ebe2be8"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-character-contract.d.ts": {
+      "bytes": 2276,
+      "sha256": "c31cfe96327f9e8c35fcb7384a6747943717c82e5b424f4b87f311d75c7f9e8f"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-spatial-decisions.d.ts": {
+      "bytes": 15950,
+      "sha256": "4073d9f3f3d4eee3abb6202fedc45d145a7f355c36accf78c6575b1c44fa3059"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-setup-contract.d.ts": {
+      "bytes": 4348,
+      "sha256": "9fa2d36de0e75fcac5b1841296b9d7f433c37f243e8795265bbf4f428c45c547"
+    },
+    "scripts/raw-swarm/sdk-player/continuation-contract.d.ts": {
+      "bytes": 4054,
+      "sha256": "a9d0bbabc7ec189157b1afd04ff17a4ecea9059832589fb6b123093da90ce10e"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-session.d.ts": {
+      "bytes": 19650,
+      "sha256": "5697ae5abfed1186d7582b4eb551111c846de7b9895e603c50dc97803b1435f1"
+    },
+    "scripts/raw-swarm/sdk-player/consumer-entry.d.ts": {
+      "bytes": 165,
+      "sha256": "0546ef9f3acf3378b001ca6e5a794ea06d8ae19f02eb2b544bff40abb63f9c31"
+    }
+  },
+  "headInventory": {
+    "packages/shared/src/non-empty-array.d.ts": {
+      "bytes": 105,
+      "sha256": "e1b5cf8553568746f448dff92c0247c0e613ff9849aac5aeab40036aaff107c5"
+    },
+    "packages/shared/src/creature-type-protection.d.ts": {
+      "bytes": 2298,
+      "sha256": "018341c4b5357cdb512961640e597453ef682cc6db0d311aa97dd124b1500cfb"
+    },
+    "packages/shared/src/elapsed-time.d.ts": {
+      "bytes": 3478,
+      "sha256": "b4354bc583543290b8cd761c052d60a23d394f8fc9481b00c9c6435c19dbc7e6"
+    },
+    "packages/shared/src/game-facts.d.ts": {
+      "bytes": 9938,
+      "sha256": "f3ba87cb3e6d5dbe3c76c69a28417d77e9400108acc88bbaa98d5dfdbfa790b6"
+    },
+    "packages/shared/src/check-difficulty.d.ts": {
+      "bytes": 461,
+      "sha256": "696c8d37dbcb3ad4b1e4c489d5b24f44381a41d0057e31f96e9a7dc924c71337"
+    },
+    "packages/shared/src/types.d.ts": {
+      "bytes": 13590,
+      "sha256": "d73896bb3f2053b3c922ba6c813c8e4ec14b518c7973fd4afc3ce88a467b5d5d"
+    },
+    "packages/shared/src/wild-shape.d.ts": {
+      "bytes": 94,
+      "sha256": "ac66e46a861e4bb6fccb083fb49640f0c83b9a8c5daaba46246db76622e4885b"
+    },
+    "packages/character-sheet-runtime/src/battle-init-protocol.d.ts": {
+      "bytes": 1014,
+      "sha256": "05a37d3251ce8172741452d60e8cc024f0c7fab3e49645d8918f691985794dad"
+    },
+    "packages/character-sheet-runtime/src/font-of-magic-exchanges.d.ts": {
+      "bytes": 1126,
+      "sha256": "08573b01df4a168361fab3ea4716ea71c0a0eb943fa275bc7a5ae8f926a4d91a"
+    },
+    "packages/character-sheet-runtime/src/owned-item-dawn-recharge.d.ts": {
+      "bytes": 3501,
+      "sha256": "fa41262a7c8b5f9cc40e9832aabedf650316a10e6482e6aa6996878bd888dc68"
+    },
+    "packages/character-sheet-runtime/src/sheet-lifecycle.d.ts": {
+      "bytes": 4823,
+      "sha256": "d0cafa348a55208955c9dec68d28c50be237d6563512477fd3f219266cfae05c"
+    },
+    "packages/character-sheet-runtime/src/healing-rest-benefit.d.ts": {
+      "bytes": 5360,
+      "sha256": "2cab4a3521b817a691f7bf6dd20b586445d49874e46c9929ae8d51d1d3efee47"
+    },
+    "packages/character-sheet-runtime/src/fresh-character-sheet-schema.d.ts": {
+      "bytes": 7099,
+      "sha256": "3c3af39bb70648e46a30685152b76fbd76859786427771ab417580f2af664d05"
+    },
+    "packages/character-sheet-runtime/src/attunement.d.ts": {
+      "bytes": 2823,
+      "sha256": "83a115a6583dbfced8ced0ed08b9062a20fe5ed99fc39272491881f31a519f6d"
+    },
+    "packages/character-sheet-runtime/src/resource-exchange.d.ts": {
+      "bytes": 2404,
+      "sha256": "dd77631fe8540ee1699bd836ec43b74869ba0a7367e167dde0b3ce99213f5062"
+    },
+    "packages/character-sheet-runtime/src/spell-slots.d.ts": {
+      "bytes": 3788,
+      "sha256": "cfb5ff8ba4347d9b638683ea1494fa0fd2ed1eb9e352b48e71c5972e5436c0a1"
+    },
+    "packages/character-sheet-runtime/src/time-passage.d.ts": {
+      "bytes": 283,
+      "sha256": "3bfe39fa1d2c5db5af506820d3a50459ceb9c5b02ad6166f6ae69375c3130819"
+    },
+    "packages/character-sheet-runtime/src/sheet-types.d.ts": {
+      "bytes": 134511,
+      "sha256": "746ca5cc3dc34c2e56fa830c9ba91bafb5b64c29ad4472241a2bf4646e431634"
+    },
+    "packages/character-sheet-runtime/src/equipment-loadout.d.ts": {
+      "bytes": 2199,
+      "sha256": "b300230196a6b0158d34631c8baeb7b369215d55611e54cd885b63487d7f39e5"
+    },
+    "packages/character-sheet-runtime/src/resources.d.ts": {
+      "bytes": 5003,
+      "sha256": "7570e418b7650dafe61bab37ac53787bb87b5924462d1b7a3c66cb675dbcdfd0"
+    },
+    "packages/character-sheet-runtime/src/armor-class.d.ts": {
+      "bytes": 2405,
+      "sha256": "a53633f7a4291ce00b44033a63ffef12fea5cf4285316e55507e5fd2ea6aa785"
+    },
+    "packages/character-sheet-runtime/src/weapon-mastery.d.ts": {
+      "bytes": 654,
+      "sha256": "c467f53146b2c7b9db1a651efe6a6f704775c3378a8d4d0de90c151cf02c00bb"
+    },
+    "packages/character-sheet-runtime/src/hit-points.d.ts": {
+      "bytes": 4816,
+      "sha256": "b011d0fa6d3738bb0b0ff026de2859649ffb7c431a34f799740d28f6c15fa4cc"
+    },
+    "packages/character-sheet-runtime/src/equipment-definition-projection.d.ts": {
+      "bytes": 1542,
+      "sha256": "e7b1854d651114c8d196fa9328e41525337089f7b64469491819aedd62bb0770"
+    },
+    "packages/character-sheet-runtime/src/spell-invocation.d.ts": {
+      "bytes": 1719,
+      "sha256": "c1eeda01d6429623ce4612ea16b5a84fc3930ff0a90c3547b4d3aa27b1713d8c"
+    },
+    "packages/character-sheet-runtime/src/fresh-character-sheet.d.ts": {
+      "bytes": 3929,
+      "sha256": "06b77590b162ce3cbee4bfa22f738912cb44dd9dfada9d4149c4b0bfb34d4a71"
+    },
+    "packages/character-sheet-runtime/src/druid-features.d.ts": {
+      "bytes": 1985,
+      "sha256": "1c6025c339209ec3a6915fb2e95730d03b39ef458fdd2603476c7d4d2f402638"
+    },
+    "packages/character-sheet-runtime/src/passive-defenses.d.ts": {
+      "bytes": 2859,
+      "sha256": "07d3ac3a097184ca1b5f4a227f6d8e3523d7c519a671c10189ea6fd2b1ff5bf6"
+    },
+    "packages/character-sheet-runtime/src/druid-features-core.d.ts": {
+      "bytes": 3898,
+      "sha256": "2084d0943e95cd728fec4cb32039160dbaa9fe7e261e36d12fb1bc6c4988c027"
+    },
+    "packages/character-sheet-runtime/src/limited-use-spend.d.ts": {
+      "bytes": 857,
+      "sha256": "0c97ee4cc4d53d114d2b88eed36fd33715b982de358603957e10340943b4bc74"
+    },
+    "packages/character-sheet-runtime/src/class-level-gain.d.ts": {
+      "bytes": 1238,
+      "sha256": "a327ae8947e0c1350777bcbc51d60edcd89f72193f3eda6782a1f750842c06ad"
+    },
+    "packages/character-sheet-runtime/src/class-feature-spells.d.ts": {
+      "bytes": 1217,
+      "sha256": "6a1d1d5905c07520d7f826fbf0f017d17400900d31c0bdad229ffbfc094fe73f"
+    },
+    "packages/character-sheet-runtime/src/companions.d.ts": {
+      "bytes": 1883,
+      "sha256": "9f46ee5d5de3d9fb8404932d2892658b19f55e4c5923ce58882c1c24f8d565de"
+    },
+    "packages/character-sheet-runtime/src/find-familiar-ritual.d.ts": {
+      "bytes": 5478,
+      "sha256": "4cfd5fb375b22ceff73244a58d8dbabe22683c2d49a0feaa7ae08dfa72e030a3"
+    },
+    "packages/character-sheet-runtime/src/rests.d.ts": {
+      "bytes": 4836,
+      "sha256": "4db7af77d9f5c33168c2ce0141f099037eaa3f109fd502fe5a05b5cd402befe8"
+    },
+    "packages/character-sheet-runtime/src/ability-checks.d.ts": {
+      "bytes": 1756,
+      "sha256": "aee4457ad5aadbcadc36c091a76ff02a550c2253b8b5d8b8ef79dff1bf8b1b65"
+    },
+    "packages/character-sheet-runtime/src/stored-character-sheet.d.ts": {
+      "bytes": 2577,
+      "sha256": "38423939683865cb02be0bc715eb7de45e84a106392deabcf7fd91092352b3ca"
+    },
+    "packages/character-sheet-runtime/src/consumer-protocol.d.ts": {
+      "bytes": 609,
+      "sha256": "e803118981e8e14634364fa46735a541ce4feb4fc053e490db70bab6ddd595d8"
+    },
+    "packages/character-sheet-runtime/src/character-feature-projection.d.ts": {
+      "bytes": 4403,
+      "sha256": "83ec39e36a96bdc7a794a7cc0412d7b4fb8c1f11f137ef80da882b9df6df4ddd"
+    },
+    "packages/character-sheet-runtime/src/resource-recovery-records.d.ts": {
+      "bytes": 2780,
+      "sha256": "39d14bb24a97c96df53b65e979fc5fd7f0deba21cfc9be5b35c0fb37556d8730"
+    },
+    "packages/character-sheet-runtime/src/index.d.ts": {
+      "bytes": 12675,
+      "sha256": "576af216a1ef71a1d3640097f82555008413737a5c8137c8133c633a80780e0f"
+    },
+    "packages/character-sheet-runtime/src/character-spell-projection.d.ts": {
+      "bytes": 4155,
+      "sha256": "5087ad720453cab37d80edd7ff37e10bb675d1e0c5b21214721e269b8f20e49a"
+    },
+    "packages/surface/src/surface/character-creation-readers.d.ts": {
+      "bytes": 6260,
+      "sha256": "b9edac409194f1ba1e66110fbbb25adc959ba9f1b6a6a4b1544bb93b576105e1"
+    },
+    "packages/surface/src/surface/unit-catalog-core.d.ts": {
+      "bytes": 8354,
+      "sha256": "6d0ead723e31e09b66fa8b2cc040a30935ecef4b22b795600834733bc30e3be1"
+    },
+    "packages/surface/src/surface/schema.d.ts": {
+      "bytes": 25379,
+      "sha256": "57d92d26e8d634a54ffe0c4c7f5e7d5e45b56bd7908505aba3b9f4dfc7a3eb6e"
+    },
+    "packages/surface/src/surface/schema-base.d.ts": {
+      "bytes": 39419,
+      "sha256": "572943e8738b9347ca2276d8a4dfa2bf1c329ddca7a6631b16c7dbc8a523842f"
+    },
+    "packages/surface/src/surface/mechanics-admission.d.ts": {
+      "bytes": 6017,
+      "sha256": "6ee798678823143809207c845bb2afc8e3be839ea2486035e5898c7dc9d2d803"
+    },
+    "packages/surface/src/surface/schema-spell.d.ts": {
+      "bytes": 2205039,
+      "sha256": "99d77d544d612f8938123724214cd0419e5637989c9c6cc0392d139b720a581c"
+    },
+    "packages/surface/src/surface/spell-mechanics-path.d.ts": {
+      "bytes": 7893,
+      "sha256": "47b23b22f6da89ac43ca70d3f842da58e537417b9a5d5f854baff201d83cc937"
+    },
+    "packages/surface/src/surface/surface-vocabulary.d.ts": {
+      "bytes": 7299,
+      "sha256": "60df60f79a5ae208df6389f48921e6ad43c65526aae1169648167d0febf24a9d"
+    },
+    "packages/surface/src/surface/spell-mechanics-types.d.ts": {
+      "bytes": 319,
+      "sha256": "609bd112c56261fc6eb1e869c5dd77a73cdd4dff24a6fc83f38c8c35cd64125c"
+    },
+    "packages/surface/src/surface/unit-catalog.d.ts": {
+      "bytes": 185,
+      "sha256": "3355780993995eb281bd59cefd5e9dfddb50e1a6bb3939ee367200bb09734b82"
+    },
+    "packages/surface/src/surface/mechanics-graph-path.d.ts": {
+      "bytes": 1580,
+      "sha256": "a6d9f4fd64603d9eec75d96946f1bf048c81c4923f01f3bacb0f2c09172ab54e"
+    },
+    "packages/surface/src/surface/passive-armor-class-bonus.d.ts": {
+      "bytes": 491,
+      "sha256": "2ace9769c6be09a89d0ad4108769057952177f1645620aa17d66653caaef7e06"
+    },
+    "packages/surface/src/surface/schema-helpers.d.ts": {
+      "bytes": 293,
+      "sha256": "8b8ee94c942e0aec84a5ab7e20b6e20e5c2a3671aab8cb20fef63316cde612b0"
+    },
+    "packages/surface/src/surface/find-familiar-forms.d.ts": {
+      "bytes": 5502,
+      "sha256": "070c163fbf47d682e64b7e17b518dedfd3e33553b26d33e604719829613fed9b"
+    },
+    "packages/surface/src/surface/srd-surface-types.d.ts": {
+      "bytes": 2270,
+      "sha256": "99e50a09285b575a070a80da30f9e486cd524b375ccbf0492092957f530a0ed0"
+    },
+    "packages/surface/src/surface/stat-block-types.d.ts": {
+      "bytes": 45180,
+      "sha256": "df70026ed3461b3afaf4e9d1d324a8db19be47f32725f9f8624f2c6563e78296"
+    },
+    "packages/surface/src/surface/druid-wild-shape-readers.d.ts": {
+      "bytes": 1464,
+      "sha256": "4cea513a81e808d36769d7580838ead115fb62fcc91972c1e2aa8d5dc5bae6ab"
+    },
+    "packages/surface/src/surface/stat-block-catalog-contract.d.ts": {
+      "bytes": 336,
+      "sha256": "05705c777d7286aa96e303aed2e8889b8806ecdc689896013f29cf19b134e0c2"
+    },
+    "packages/surface/src/surface/schema-spell-outcome.d.ts": {
+      "bytes": 689,
+      "sha256": "274e1782f924ae52fdc6887b25d980d73347b714c15181b99e647ae656fd72db"
+    },
+    "packages/surface/src/surface/schema-nonspell.d.ts": {
+      "bytes": 684406,
+      "sha256": "3e9e078daa8e2c320552a22d003b1300b6591b9426b6f66f6d3090b197cc41f2"
+    },
+    "packages/surface/src/surface/schema-attack-outcome.d.ts": {
+      "bytes": 10307,
+      "sha256": "02b4117cff2301f333d18c3e1c526209f795388856eded9a977f04f09c1bfa6c"
+    },
+    "packages/surface/src/surface/srd-provenance.d.ts": {
+      "bytes": 165,
+      "sha256": "45049f06cf86494aa57f7025ad9a49928248b6a5835af0bfe83c7afbebfa07d8"
+    },
+    "packages/surface/src/surface/types.d.ts": {
+      "bytes": 53885,
+      "sha256": "b9fdbe4f5b9b5ee9d48a8512c50754f07f391ac858bce2a41ab9499123dd10f1"
+    },
+    "packages/surface/src/surface/unit-catalog-data.d.ts": {
+      "bytes": 92,
+      "sha256": "4ff4083b7f2b9b084b0713d2af2cc42f551bb950785732c4207659715a89222e"
+    },
+    "packages/shared-algebras/src/action-economy-algebra.d.ts": {
+      "bytes": 12675,
+      "sha256": "97c517ddbd87e831c0cb72b9344581c710958aa3f51a9499154b7b28c6adbdf7"
+    },
+    "packages/shared-algebras/src/worn-item-algebra.d.ts": {
+      "bytes": 5124,
+      "sha256": "48fc04e3416521b7b54c7ef9958b8bfce18587725bde169911ffc4f4d7671312"
+    },
+    "packages/shared-algebras/src/initiative-algebra.d.ts": {
+      "bytes": 2100,
+      "sha256": "69023c221a648964748c0b03ae9a912865ac01872b32fad99eaed31b2cfe875d"
+    },
+    "packages/shared-algebras/src/elapsed-time-algebra.d.ts": {
+      "bytes": 860,
+      "sha256": "2db0492e8df36daa34f4d1ae089716e62489d4d792f06ffd91d41be9cc769ad0"
+    },
+    "packages/shared-algebras/src/stable-recovery-algebra.d.ts": {
+      "bytes": 1924,
+      "sha256": "1277eac62cbb824412e03911ba2c0d7d6a61bd96bf26eb90791bca5d93962d92"
+    },
+    "packages/shared-algebras/src/cover-algebra.d.ts": {
+      "bytes": 3075,
+      "sha256": "e5153319299b90de10d3559b83eac168219fe190706d74f3370767e8c20af333"
+    },
+    "packages/shared-algebras/src/runtime-hole-algebra.d.ts": {
+      "bytes": 4267,
+      "sha256": "5bcaee114e102c3d03e349a44be4d60b3ce6afa3375fc23579bd1322d5000709"
+    },
+    "packages/shared-algebras/src/armor-class-algebra.d.ts": {
+      "bytes": 4386,
+      "sha256": "5842e5044f98cb17348cdec548bc1561daad7c048ef450126f4897d76c094aa8"
+    },
+    "packages/shared-algebras/src/ability-score-algebra.d.ts": {
+      "bytes": 2199,
+      "sha256": "1312042fd53faee07e6f0a4efe1e172627381781ec24089214a21efa98596c23"
+    },
+    "packages/shared-algebras/src/armor-magic-algebra.d.ts": {
+      "bytes": 3253,
+      "sha256": "33feeb1f235dea7327e648d6f778d2dbf06beb6aaeaca73e78039e16c7b74730"
+    },
+    "packages/shared-algebras/src/death-saves-algebra.d.ts": {
+      "bytes": 3331,
+      "sha256": "7238e80de40c3acad69c7fc2bea95daf59dda386cf0766e1acdd8d05e1d8acbf"
+    },
+    "packages/shared-algebras/src/speed-algebra.d.ts": {
+      "bytes": 1099,
+      "sha256": "67faea10cd870c5fb842edbd5beea9826e4058a622a916e711c0da12a6ea867b"
+    },
+    "packages/shared-algebras/src/spell-slot-expenditure-algebra.d.ts": {
+      "bytes": 2529,
+      "sha256": "a1f7442e094e11bd1c0a92e342af90db7e31f0fa85b7c1971628948d09b67adf"
+    },
+    "packages/shared-algebras/src/attack-outcome-trigger-algebra.d.ts": {
+      "bytes": 10416,
+      "sha256": "eae8d8725ce710e9608138a39ae1510e9a69eacb8721a74b8b9eae512148d051"
+    },
+    "packages/shared-algebras/src/armor-class-values.d.ts": {
+      "bytes": 887,
+      "sha256": "d1cc76c2cc9db0eee954419834aab270cd4f36a74a5242d3e4c9d49ee84aea01"
+    },
+    "packages/shared-algebras/src/companion-protocol-algebra.d.ts": {
+      "bytes": 1474,
+      "sha256": "79f3f6bff35e0bc7f21e3964bff1c6f8e75d0bb113fd1d5a00e45b584917ffb2"
+    },
+    "packages/shared-algebras/src/conditions-algebra.d.ts": {
+      "bytes": 1522,
+      "sha256": "9ee9428cb489fefe0642eee1c37cf6d8055fbb304274212e0d559674587d5369"
+    },
+    "packages/character-creation-runtime/src/character-build-advancement.d.ts": {
+      "bytes": 29530,
+      "sha256": "c1255cb204e21ba762bda9cece6afb88215e4a139ec0290218527e59c84aa777"
+    },
+    "packages/character-creation-runtime/src/character-progression-types.d.ts": {
+      "bytes": 9298,
+      "sha256": "d1ecae96207551e24c8763499c75997d9ef980c1c06b9ee576e318bb3771b0d9"
+    },
+    "packages/character-creation-runtime/src/character-development-types.d.ts": {
+      "bytes": 3715,
+      "sha256": "a2be506e89d6dadb3137f3490d76df052917da04a09052ada7ff91387357f1f8"
+    },
+    "packages/character-creation-runtime/src/class-feature-prepared-spells.d.ts": {
+      "bytes": 804,
+      "sha256": "f79e2392e2136f082f4aafe15689697378fce4b4c8efe5d099ab9ea3976354e4"
+    },
+    "packages/character-creation-runtime/src/character-build-class-feature-projection-route.d.ts": {
+      "bytes": 3048,
+      "sha256": "d7a426d1398d6c3cc9d5d678444d7795caf98cbd0c9e376dd14f1027e94f6f25"
+    },
+    "packages/character-creation-runtime/src/mutable-class-choices.d.ts": {
+      "bytes": 1589,
+      "sha256": "6d734fe763eabca21cee6e2535fcf7abe9a64299e5717707b92f67e55241a0a0"
+    },
+    "packages/character-creation-runtime/src/chosen-prepared-spell-access.d.ts": {
+      "bytes": 1177,
+      "sha256": "e9b169d926ca22b2f33c6b005207b1f6d3513bb29a413e85eb878b362f1f3ff7"
+    },
+    "packages/character-creation-runtime/src/character-build-worn-items.d.ts": {
+      "bytes": 2758,
+      "sha256": "6902fbd1fc1b23d8446c320289d483ce43c4cd0c6b2105c5f61e01dd69994e34"
+    },
+    "packages/character-creation-runtime/src/character-build-class-level-gain-schema.d.ts": {
+      "bytes": 28900,
+      "sha256": "9ee3eaad8f74a91a89a3b683e8626f04a7bd85f58ad5f344e51fc0fce217d6ff"
+    },
+    "packages/character-creation-runtime/src/character-development-schema.d.ts": {
+      "bytes": 147896,
+      "sha256": "cfef6ec868a5d0f46f1bc28353d8325604003ff8e2097d90efa3a128497bc986"
+    },
+    "packages/character-creation-runtime/src/fill-reducer.d.ts": {
+      "bytes": 8683,
+      "sha256": "22a0740b49a2b8f76004033c0e6d9e7c56b068c69886e05b4a29781fd4f4e72f"
+    },
+    "packages/character-creation-runtime/src/monk-focus.d.ts": {
+      "bytes": 2128,
+      "sha256": "92bfd0670e858f0d62b30796723a3e627c657366cdf5c21e2d1aa07eb668ede9"
+    },
+    "packages/character-creation-runtime/src/draft.d.ts": {
+      "bytes": 590,
+      "sha256": "54e341e00f0fc67ed88d41b9ad937b4977e5e123aa16f83163f5fe05e29396b6"
+    },
+    "packages/character-creation-runtime/src/magic-initiate-spell-access.d.ts": {
+      "bytes": 1645,
+      "sha256": "32bde495cd0fd3e080cc07a7d403fd12b0017a65265a6c77736179f6cf3fd3ea"
+    },
+    "packages/character-creation-runtime/src/weapon-mastery.d.ts": {
+      "bytes": 2058,
+      "sha256": "bdee93646a83e9e09a4ac13bc482464e59e535aa552d21011cf45b74ac39f99d"
+    },
+    "packages/character-creation-runtime/src/species-lineage.d.ts": {
+      "bytes": 3308,
+      "sha256": "7a99c84e2e2291ecd746320e826b4af0719e1682dc068b9a135e87cbf7170326"
+    },
+    "packages/character-creation-runtime/src/class-level-scaling.d.ts": {
+      "bytes": 905,
+      "sha256": "1eb9475efcb8149721804f30a939554815b7410e34784ab4e8a4c032ccaec470"
+    },
+    "packages/character-creation-runtime/src/character-progression-algebra.d.ts": {
+      "bytes": 2029,
+      "sha256": "17c4073d0c68b7e84c2b1fb5683d942a7b266ee520ab3f7f995629ff7f5b262a"
+    },
+    "packages/character-creation-runtime/src/support-gates.d.ts": {
+      "bytes": 13641,
+      "sha256": "06e933bf10a2f94c4be986dc380169f2fc296f4b7744fb3ab48d23f10c98bb83"
+    },
+    "packages/character-creation-runtime/src/sorcerer-font-of-magic.d.ts": {
+      "bytes": 1085,
+      "sha256": "5758a4bbf7d9e7c59698dab1d974349ee0fffde3d69b79fadf18141431698bb9"
+    },
+    "packages/character-creation-runtime/src/eldritch-invocations.d.ts": {
+      "bytes": 11855,
+      "sha256": "b53dee5737102931618e9b83d262e10cd0758c99939e2cd57aae1de53b0f8956"
+    },
+    "packages/character-creation-runtime/src/discovery.d.ts": {
+      "bytes": 13115,
+      "sha256": "e555a90e0be8ad87579002ca2a825a26c9ff4f43a4a4d0df9b8435b08619bfe4"
+    },
+    "packages/character-creation-runtime/src/character-definition-projection.d.ts": {
+      "bytes": 3626,
+      "sha256": "b0829f29c9ffcdf3a1e6295ae0d6f72f50a156570c62cd4e264de6bc41b6c4a4"
+    },
+    "packages/character-creation-runtime/src/character-build-equipment.d.ts": {
+      "bytes": 8741,
+      "sha256": "b8684dafe96824a6aafb68c136596e8a91a829d80040a9e3355a2ccfcdc3feae"
+    },
+    "packages/character-creation-runtime/src/character-build-value-schemas.d.ts": {
+      "bytes": 9419,
+      "sha256": "3b9375b4da2310dd66262d7ff7a3f6d89ebe4130011602be7ab2a55c9626a897"
+    },
+    "packages/character-creation-runtime/src/monk-uncanny-metabolism.d.ts": {
+      "bytes": 1715,
+      "sha256": "60a070136f865d38fc365986df651258d451eafa936d4e69ca0e11a49630640a"
+    },
+    "packages/character-creation-runtime/src/character-build-selected-reference-route.d.ts": {
+      "bytes": 1819,
+      "sha256": "5ff8cb9dfd8425741f1d0d5fca7c6417b2c78712183ffa216fb7463dd21c9100"
+    },
+    "packages/character-creation-runtime/src/character-development.d.ts": {
+      "bytes": 3807,
+      "sha256": "cfcd92872a2e829cab37782d0f06148d73146fe91f2b7877503d5c3d75b5dd90"
+    },
+    "packages/character-creation-runtime/src/oracle-facts.d.ts": {
+      "bytes": 351785,
+      "sha256": "1332d83277382e9e49126d86aabb5bd853f016af8c9eb38055dd196ca6e90e35"
+    },
+    "packages/character-creation-runtime/src/phase1-manifest.d.ts": {
+      "bytes": 15507,
+      "sha256": "f7082e743b2f44ad5dbea905caab5944604c09006ee57f132b4a115637c1962d"
+    },
+    "packages/character-creation-runtime/src/language-codecs.d.ts": {
+      "bytes": 864,
+      "sha256": "08fab81dd358b79f650463edb53c31659811d05059fb94313e9c4dfb8167710b"
+    },
+    "packages/character-creation-runtime/src/character-display.d.ts": {
+      "bytes": 1209,
+      "sha256": "abf011c94164c511e544f512311bcc79d80c483af0d26d27c689dea815dee98b"
+    },
+    "packages/character-creation-runtime/src/multiclass-prerequisites.d.ts": {
+      "bytes": 1228,
+      "sha256": "8cab1863ef942588bf8dbbeda728e583a4ca4f318760414142af25ec2ed9c22d"
+    },
+    "packages/character-creation-runtime/src/hole-factories.d.ts": {
+      "bytes": 2979,
+      "sha256": "9a3f6186dd55b501f2b6125e968b9509365a7d5d4b57fa4a2afac2ae3015ea7d"
+    },
+    "packages/character-creation-runtime/src/prepared-spell-selection.d.ts": {
+      "bytes": 2333,
+      "sha256": "dae42dc8ec7c7ec52cbf4da2e74d58c7630ff9b31aaa39cbc975d27821ce78ba"
+    },
+    "packages/character-creation-runtime/src/class-spellcasting.d.ts": {
+      "bytes": 2297,
+      "sha256": "88ac3d52d89944b18cf42af2a5cb9f67a331a03e0ba900a8c73ffa5e58f2ca42"
+    },
+    "packages/character-creation-runtime/src/workflow-horizon.d.ts": {
+      "bytes": 2409,
+      "sha256": "3d5bb8d02345bf1745e28fb8180be14cbfc9f522732437275eb76d59b88ddfdf"
+    },
+    "packages/character-creation-runtime/src/resolve-character-class-level-gain.d.ts": {
+      "bytes": 613,
+      "sha256": "cc197530b90f018e896fe3ce3256f8da3b88e1177659c30ec4ff11a4258143c4"
+    },
+    "packages/character-creation-runtime/src/choice-option-codecs.d.ts": {
+      "bytes": 2878,
+      "sha256": "8b680e9d6d669938fca7bfa6acc99ce4fa4ca0fbe18621f50cdf069cfa8f1499"
+    },
+    "packages/character-creation-runtime/src/types.d.ts": {
+      "bytes": 47222,
+      "sha256": "7d52d9d4302011bee6398033c30886894a5890cfc82d26b5b1264d5925ecc761"
+    },
+    "packages/character-creation-runtime/src/druid-wild-shape.d.ts": {
+      "bytes": 4344,
+      "sha256": "752299ef5f02e6d4abfb883a3c62dda26dd569117ad3c18adab2e24ec994fc80"
+    },
+    "packages/character-creation-runtime/src/consumer-protocol.d.ts": {
+      "bytes": 7215,
+      "sha256": "e98b57c8bf802882216b7f75291bb64e3e2f4d489d9da8846c6e75b76688b513"
+    },
+    "packages/character-creation-runtime/src/character-feature-projection.d.ts": {
+      "bytes": 5241,
+      "sha256": "8750cf854e5b2c473eae334330382387739ac1fb234a9ecd7bc5aeb6d5aa1287"
+    },
+    "packages/character-creation-runtime/src/index.d.ts": {
+      "bytes": 14446,
+      "sha256": "10d450839686f347de359638c44ffd051e3de215887aeef801db6cbf95600b74"
+    },
+    "packages/character-creation-runtime/src/character-build-attunement.d.ts": {
+      "bytes": 9679,
+      "sha256": "1f10d649019eb551fc997f1e3f503031060da859dd068952931bb8252bd43f4b"
+    },
+    "packages/character-creation-runtime/src/finalization.d.ts": {
+      "bytes": 10977,
+      "sha256": "db82cb5702398ac885f14f92fc40f874be9496544c4ed95de792b2f08aaf8697"
+    },
+    "packages/character-creation-runtime/src/sorcerer-metamagic.d.ts": {
+      "bytes": 2316,
+      "sha256": "0b553210b8ed4b376d3bd62d3a1279d66282a50f641aecd0301de320c5901a9a"
+    },
+    "packages/tactical-space/src/index.d.ts": {
+      "bytes": 12468,
+      "sha256": "0b74a213dffa699b77d129681f9e35d388a1b7e0087e1fb9aa21fdb5e9bce375"
+    },
+    "packages/battle-runtime/src/spell-procedure-execution-admission.d.ts": {
+      "bytes": 331,
+      "sha256": "ce2f798090fe6bce7cf958c49f06ba849585dda2e30741e4b3e7e8d65ba3aa36"
+    },
+    "packages/battle-runtime/src/held-item-spell-access.d.ts": {
+      "bytes": 2587,
+      "sha256": "d613d51651b1f77b4be1ebbe35009de56185240ddea78ca054f5391936435327"
+    },
+    "packages/battle-runtime/src/spell-battle-support.d.ts": {
+      "bytes": 451,
+      "sha256": "4ed79df66bcd369d60542ed813c03de91e239f716251fe82f40e6985430508d1"
+    },
+    "packages/battle-runtime/src/companion-reaction-attack.d.ts": {
+      "bytes": 725,
+      "sha256": "fce2065daddfff12e3f48a0f849d5f52ff1d179976ccb6038720c93462c087d3"
+    },
+    "packages/battle-runtime/src/stat-block-presentation-contract.d.ts": {
+      "bytes": 1701,
+      "sha256": "fe8cd80152e073c599a4612c5a80d68d221dc5ed5273d06f7f171e06e82aa688"
+    },
+    "packages/battle-runtime/src/statblock-action-support.d.ts": {
+      "bytes": 4103,
+      "sha256": "50000b2c932f4c9cf4c431c80645f1b67ce11706371a4eb88d1aa9b93f932403"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-form-eligibility.d.ts": {
+      "bytes": 952,
+      "sha256": "405e8b18d56e89b2a2ef9de3f130a4800cde199d73f11445c76f711e40854501"
+    },
+    "packages/battle-runtime/src/stat-block-execution-state.d.ts": {
+      "bytes": 30992,
+      "sha256": "b5960f0922372fb1a21523dbef6db5f629b6cc7d61e33996f326713873533eca"
+    },
+    "packages/battle-runtime/src/identity.d.ts": {
+      "bytes": 14703,
+      "sha256": "afb3f15b0e1aa93f1b51977acf62e32312e6e0c11b583752a400e104f7de5fa8"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-known-form-runtime.d.ts": {
+      "bytes": 1510,
+      "sha256": "bc23d406cfa7cb47e4c3645733b81de8ee1504c65eed10d1f68443f990f13476"
+    },
+    "packages/battle-runtime/src/stat-block-spell-invocation-dispatch.d.ts": {
+      "bytes": 2667,
+      "sha256": "5782c1ae5eaeefe57a2134e6d30734f96fbaa1adaf53a93576ec664ad6f64a52"
+    },
+    "packages/battle-runtime/src/character-execution-vocabulary.d.ts": {
+      "bytes": 3927,
+      "sha256": "6f97d455286f0aefe777a7948f509ed6de650edf1656b81234b642f60d733c64"
+    },
+    "packages/battle-runtime/src/battle-act-composition.d.ts": {
+      "bytes": 3610,
+      "sha256": "9ae5207b44f264697c877a90b97964d41791452d21ec308250e3d1476f8a0e70"
+    },
+    "packages/battle-runtime/src/companion-state.d.ts": {
+      "bytes": 4565,
+      "sha256": "f2ddc941a709a4aa185cbc85122ea4d478c1987c00bd4b5d411f307a3db72f22"
+    },
+    "packages/battle-runtime/src/battle-execution-composition.d.ts": {
+      "bytes": 4849,
+      "sha256": "7f85ded465ac94dd9d6b0710c867aae8f0f6a175ee67838cd5fdedb393bec487"
+    },
+    "packages/battle-runtime/src/weapon-attack-override-admission.d.ts": {
+      "bytes": 3225,
+      "sha256": "4eb49f11e910546ca17df997b150d6aa0a7c7479a9909a9cf764e2a13d0a8642"
+    },
+    "packages/battle-runtime/src/spell-outcome-trigger.d.ts": {
+      "bytes": 2025,
+      "sha256": "5e7a16c2b3fc889b560361d5b8327c2fa0ec85f4e7e05436af4d92dc36abbd91"
+    },
+    "packages/battle-runtime/src/stat-block-presentation.d.ts": {
+      "bytes": 2439,
+      "sha256": "77b67c2c24e2445b7858add3a581176a566d2dddfb91d7e7bd62aceafd3a6c5e"
+    },
+    "packages/battle-runtime/src/companion-reaction-feature-facts.d.ts": {
+      "bytes": 511,
+      "sha256": "1ff596dc2891bd9e800ed0b023deae870099a46eef9a7d90ee26b9cca022a40a"
+    },
+    "packages/battle-runtime/src/companion-lifecycle.d.ts": {
+      "bytes": 7033,
+      "sha256": "e00c8c10c482db757f874a1b7f26437b799b941cb85b26dec1e8492854e3b9b5"
+    },
+    "packages/battle-runtime/src/glyph-stored-spell-invocation.d.ts": {
+      "bytes": 6523,
+      "sha256": "75fdacbdb5b8b2da248ea96c79e81afba443049379e6a41f1cc4b80ae19b5397"
+    },
+    "packages/battle-runtime/src/effect-occurrence-source-vocabulary.d.ts": {
+      "bytes": 542,
+      "sha256": "1607de6450e9d9a0ccdd76b195e5850705865bdce937605b19026bb901a6a694"
+    },
+    "packages/battle-runtime/src/stat-block-combatant-admission.d.ts": {
+      "bytes": 3662,
+      "sha256": "5ccd135f39681a103e599b73cb2217f228f8ed7d7b2bcb32dbae2ee1d6952a2c"
+    },
+    "packages/battle-runtime/src/character-execution-queries.d.ts": {
+      "bytes": 190516,
+      "sha256": "eb786db116d0339dfe19d7f578d99d7ad377576012af72cc656bd7062ba5c207"
+    },
+    "packages/battle-runtime/src/companion-communication.d.ts": {
+      "bytes": 2561,
+      "sha256": "7c1180dd9f774e498c46caf767a280113929c3a0cde09a64c3504c635b9bf86a"
+    },
+    "packages/battle-runtime/src/glyph-durable-occurrence-execution-types.d.ts": {
+      "bytes": 5979,
+      "sha256": "a098ce8939d7d6e38ba7f536bc942f8317a6f2a733d0d0325c3ae64be31199a0"
+    },
+    "packages/battle-runtime/src/effect-execution-ref.d.ts": {
+      "bytes": 4950,
+      "sha256": "857185dbb0c83a665f0aa57b8493a9ae35ff75fd9df1a6977d7627ad2a8e0b9f"
+    },
+    "packages/battle-runtime/src/stat-block-attack-damage-selection.d.ts": {
+      "bytes": 6425,
+      "sha256": "2841aca234384d1ade31c1508b84a70f3656589e5b40077ea354f73ec218b9c0"
+    },
+    "packages/battle-runtime/src/battle-triggered-use-presentation.d.ts": {
+      "bytes": 927,
+      "sha256": "905fd476b720b5c427d4f3dd40d49dc9f5964c490b4c71b3c3655b86db0e6be1"
+    },
+    "packages/battle-runtime/src/battle-start.d.ts": {
+      "bytes": 1633,
+      "sha256": "cb66e2a6b1d4a08a82b89e0d98b653a8630c66037cfac9de6931d544de6bbe11"
+    },
+    "packages/battle-runtime/src/battle-initialization-issue.d.ts": {
+      "bytes": 3853,
+      "sha256": "f1b5bc6194ccd771d02577ae55e716410e3fd96150c4773d76bf860625098f63"
+    },
+    "packages/battle-runtime/src/weapon-attack-delivery.d.ts": {
+      "bytes": 925,
+      "sha256": "26954d47fb5104b8bbdbe32dc93891f0a67085ccc8de7222e5de0d07a2316835"
+    },
+    "packages/battle-runtime/src/creature-perception-communication.d.ts": {
+      "bytes": 2617,
+      "sha256": "0d68160e060f601c0f46184a4c81ce1c770c1f985b7d9feb1509215b510345aa"
+    },
+    "packages/battle-runtime/src/statblock-action-execution-support.d.ts": {
+      "bytes": 4885,
+      "sha256": "e94079a51078806241f15f7b10d442a7def1980519e73292607d3d0b4f6f39dd"
+    },
+    "packages/battle-runtime/src/battle-session-execution.d.ts": {
+      "bytes": 7814,
+      "sha256": "e8e873d1f332e4bcd3d4e71651271eefb232ae035a51310579ab7cd4c04f6cad"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-known-form-execution.d.ts": {
+      "bytes": 671,
+      "sha256": "917bf1570dc39237484939e9f3c9f606de33e6928dc533f9d4e61626d325fe5e"
+    },
+    "packages/battle-runtime/src/creature-spell-procedure.d.ts": {
+      "bytes": 139850,
+      "sha256": "f4b09839255261a22b987b17f5eef538e7513497c501dcc309b49c8e89b7ad69"
+    },
+    "packages/battle-runtime/src/same-string-set.d.ts": {
+      "bytes": 104,
+      "sha256": "9db7849b90d90997acd47d810c6b265367c335bc44151747b40297c557941d2f"
+    },
+    "packages/battle-runtime/src/battle-creature-display-name.d.ts": {
+      "bytes": 253,
+      "sha256": "25b06be9a4a3fa90466ea4a722cc5fd9195344889cff9b9c1f29d392c34ed388"
+    },
+    "packages/battle-runtime/src/battle-start-protocol.d.ts": {
+      "bytes": 1426,
+      "sha256": "742496ac8861b5b9330709b0e97aa003d5818e6721cc079987528253f784d2c3"
+    },
+    "packages/battle-runtime/src/companion-stored-form.d.ts": {
+      "bytes": 450,
+      "sha256": "3f72675597c338cc32c8d5f28628ba750a14ce70eefc1beb623c3a3281474413"
+    },
+    "packages/battle-runtime/src/unit-feature-execution-constants.d.ts": {
+      "bytes": 20394,
+      "sha256": "7b7d7a9fb24a4805330744803321209d41df0cd7d84f5225043909764e10356e"
+    },
+    "packages/battle-runtime/src/companion-admission-state.d.ts": {
+      "bytes": 942,
+      "sha256": "3d8692b717ab915339a814bb5471e00007fab38b70a898c97d2bb689b4972b2c"
+    },
+    "packages/battle-runtime/src/battle-snapshot-presentation.d.ts": {
+      "bytes": 5651,
+      "sha256": "0f5270dccb866c8bf55d700412baf29218ba17e4803c9d4090b7081dd60e4486"
+    },
+    "packages/battle-runtime/src/restore-or-save-damage-support.d.ts": {
+      "bytes": 2627,
+      "sha256": "8cbeb7e9da31e7fae0c2bd76afbd20250314029d2718b50dd95fbed70e162648"
+    },
+    "packages/battle-runtime/src/battle-interrupt-triggers.d.ts": {
+      "bytes": 504,
+      "sha256": "2248f511141585e36546599912403535b5143b733d0dd9450e7e3d1558c8f2c6"
+    },
+    "packages/battle-runtime/src/battle-protocol-kinds.d.ts": {
+      "bytes": 1567,
+      "sha256": "627f9492fdbdc22048de7301c093d50933e9379609e87c8aa59cdf4c09ba4c40"
+    },
+    "packages/battle-runtime/src/battle-action-options.d.ts": {
+      "bytes": 40722,
+      "sha256": "a030d420229b70d8efcc45e6d45ec5ff4cb39cb380de4709a1d0de6d9ff85f60"
+    },
+    "packages/battle-runtime/src/stat-block-projection-failure.d.ts": {
+      "bytes": 3140,
+      "sha256": "2a691d811dafd5d3ab8db82c2235d24108fe267886bacb8344c39bee2767f11e"
+    },
+    "packages/battle-runtime/src/character-creature-execution-facts.d.ts": {
+      "bytes": 4731,
+      "sha256": "6f103e4ff7344aa53d60af80a52973c696b9b77a8c02479ecf554846336b6b7e"
+    },
+    "packages/battle-runtime/src/character-execution-admission.d.ts": {
+      "bytes": 54036,
+      "sha256": "9bc167fd88861ed52a912d6d0df3d64138fda6915bc9adc9acdd3ef90384f0b7"
+    },
+    "packages/battle-runtime/src/stat-block-spell-invocation-admission-plan.d.ts": {
+      "bytes": 1047,
+      "sha256": "ecd48fe60caf840db67bb946a6f19a507fd4a121bc1d0224cacef00b2923f6aa"
+    },
+    "packages/battle-runtime/src/character-battle-resources.d.ts": {
+      "bytes": 25887,
+      "sha256": "a52e0cd13d9bcee02ac36f5dbd0895ea99ee444ea18a7a9214b3455c78ebcecc"
+    },
+    "packages/battle-runtime/src/character-execution.d.ts": {
+      "bytes": 496,
+      "sha256": "b7d8c53f1942b59c21aaa56b84ae753605e06c1ee8c9a4432a9fb147118d24ae"
+    },
+    "packages/battle-runtime/src/character-weapon-execution-admission.d.ts": {
+      "bytes": 2176,
+      "sha256": "2b17d2795ea5e663f1b906e7b6fd4f19485c7b0e9f11398741842e807d29da89"
+    },
+    "packages/battle-runtime/src/attunement-end.d.ts": {
+      "bytes": 2411,
+      "sha256": "4f10a344f3df86911583e8d959dc9bfaf5d818600d36fe016c9f6911409cec65"
+    },
+    "packages/battle-runtime/src/battle-pending-procedure.d.ts": {
+      "bytes": 1783,
+      "sha256": "a95ea91a78b3a68362b547fa0e7bafc552f8f60cc1e10cf1b7b27cd5ece7d912"
+    },
+    "packages/battle-runtime/src/held-item-charge-pool.d.ts": {
+      "bytes": 69560,
+      "sha256": "ae533d3b6e8ba1a4bc8d709e0806f226980991bed2866f2be17413c2cd16bcf5"
+    },
+    "packages/battle-runtime/src/character-battle-resource-execution.d.ts": {
+      "bytes": 8783,
+      "sha256": "06dbd83bacffc6197c014621601efb2affcd6cf9bd018c1e8affaf9b71da12f6"
+    },
+    "packages/battle-runtime/src/statblock-attack-execution-mechanics.d.ts": {
+      "bytes": 1320,
+      "sha256": "c5531759647c0ae58b95ea0e632da1ce99407993e8db929985896ca104ad3e12"
+    },
+    "packages/battle-runtime/src/battle-ammunition.d.ts": {
+      "bytes": 3780,
+      "sha256": "8928d1ec95c95078a68c920c42db0250ce8c38f2e9190c3a0a223fcd45a4579e"
+    },
+    "packages/battle-runtime/src/battle-departure.d.ts": {
+      "bytes": 2824,
+      "sha256": "6e10f5c4389084f728f89a1bbf4d4328585919482ca09bc58445858d58fd8930"
+    },
+    "packages/battle-runtime/src/unit-feature-support.d.ts": {
+      "bytes": 93408,
+      "sha256": "ca76af8b77e6810e9625d8b1499e5d7847f796f80ce1f6af520b40dc81507d05"
+    },
+    "packages/battle-runtime/src/companion-presentation.d.ts": {
+      "bytes": 1399,
+      "sha256": "9058ac300a45483353ef465d8f88c5984b7c2a2d20683082e8646bd6c99bf493"
+    },
+    "packages/battle-runtime/src/stat-block-combatant-execution-state.d.ts": {
+      "bytes": 3809,
+      "sha256": "a33e185adeb14f22684b7f0504dc8157d5c08d1163f6c2da85049b17b4e8993e"
+    },
+    "packages/battle-runtime/src/stat-block-authored-projection.d.ts": {
+      "bytes": 2328,
+      "sha256": "d357d43fea84f00831e20be4fb11fe99c680bbf59942661615bbf7c989686d09"
+    },
+    "packages/battle-runtime/src/character-class-level.d.ts": {
+      "bytes": 1310,
+      "sha256": "2abe437c5d4ab457ef64f0917fb8df26c1c261cd22227fc9a919124f155ceaa3"
+    },
+    "packages/battle-runtime/src/spell-mechanics-owner.d.ts": {
+      "bytes": 217,
+      "sha256": "bd28479a30a713bb29cef6cd8c5ea4a3c212383b149d09a6c9a52d558707b69a"
+    },
+    "packages/battle-runtime/src/battle-initiative-position.d.ts": {
+      "bytes": 641,
+      "sha256": "172ef8d32d901328fac55d91b2f648a29418f7f9d5d2dc5091d5ffafd310e0c5"
+    },
+    "packages/battle-runtime/src/damage-taken-reaction-trigger.d.ts": {
+      "bytes": 867,
+      "sha256": "ed224fce085581bfd3d3fd6b9090220eee4e38904c15d96050bdc4193e313fa8"
+    },
+    "packages/battle-runtime/src/battle-mechanical-frontier.d.ts": {
+      "bytes": 3812,
+      "sha256": "cb2883579449f813c66e4eaa84c36cf93adc5de72435f57293c5816bb4de6e70"
+    },
+    "packages/battle-runtime/src/zero-hp-lifecycle.d.ts": {
+      "bytes": 568,
+      "sha256": "92a2660cb48af7c151124f41d386d84b4e1d4b4bfb9806e93d25fb4e1c91b249"
+    },
+    "packages/battle-runtime/src/weapon-melee-grip-damage.d.ts": {
+      "bytes": 2027,
+      "sha256": "e275efc20ac37b87cadc0907030f6c111992f9fed12dbcb0e345df5d55dcdf63"
+    },
+    "packages/battle-runtime/src/positive-hp-unconscious.d.ts": {
+      "bytes": 162,
+      "sha256": "14c9bcdf63c4751eee843c8f233c906c5ef06f15ef14809d617d197735e68b30"
+    },
+    "packages/battle-runtime/src/battle-runtime-context.d.ts": {
+      "bytes": 9276,
+      "sha256": "e63a2b7bd979fc4465e8e589caccd195daafc581802d6ad80fd82cae2a87fb0e"
+    },
+    "packages/battle-runtime/src/spawned-companion-state.d.ts": {
+      "bytes": 1232,
+      "sha256": "0194a3c08d410702535097ec525e2e1c9363527d2c1cd64d1526b217d3f8c681"
+    },
+    "packages/battle-runtime/src/attack-presentation-contract.d.ts": {
+      "bytes": 984,
+      "sha256": "b292cf60ebed2cfb6713cbacbc2cc23efa4bae71968a7e0114c1078292bca3ef"
+    },
+    "packages/battle-runtime/src/character-weapon-execution-schema.d.ts": {
+      "bytes": 19951,
+      "sha256": "5e75a4d661b436d75ca5082de039e787489bd8de971f37d9e880c9cdd8319dc9"
+    },
+    "packages/battle-runtime/src/d20-test-circumstance.d.ts": {
+      "bytes": 8335,
+      "sha256": "99d2429cfa705fdbda0c22114cb5301e365d8828e74e428f24ed46b14711cedc"
+    },
+    "packages/battle-runtime/src/battle-trace-contract.d.ts": {
+      "bytes": 3071,
+      "sha256": "c1a3bfa7dd2d726633c1c2f9e3b5018252aade47be4166b30bd80fc6564109e7"
+    },
+    "packages/battle-runtime/src/consumer-protocol.d.ts": {
+      "bytes": 7626,
+      "sha256": "c5688fe26c1dcb6642755197839c385520442efc89c5815edf8354e8a4e60863"
+    },
+    "packages/battle-runtime/src/battle-subjects.d.ts": {
+      "bytes": 156930,
+      "sha256": "14245e1da6ba89d86cb178f68022d7063b6793d44150e85648aa51af059959e2"
+    },
+    "packages/battle-runtime/src/battle-init.d.ts": {
+      "bytes": 13701,
+      "sha256": "0f4a2b3cfa0276df7893d2e1dbda9c686962146a4a8829659ac236fc6542d05d"
+    },
+    "packages/battle-runtime/src/held-consumable.d.ts": {
+      "bytes": 24355,
+      "sha256": "9c0ea7e8193bcf04fa53cff026844dd8fa0857d65f399df5182bb554bb1dd4e4"
+    },
+    "packages/battle-runtime/src/index.d.ts": {
+      "bytes": 37361,
+      "sha256": "d1ef81bc3da9e84b2dc3984c0c6cf1f224812339006febcf827df55e5188d330"
+    },
+    "packages/battle-runtime/src/stat-block-execution.d.ts": {
+      "bytes": 9482,
+      "sha256": "c1059bd88882a898d7b959fd8f11c251780934db37123e06f5a1df7d57cfb632"
+    },
+    "packages/battle-runtime/src/spell-casting-cost.d.ts": {
+      "bytes": 291,
+      "sha256": "23a58b1f8c0f0ea7100e04931e1959745e06d6fb8a645b510480fe2b03de7f99"
+    },
+    "packages/battle-runtime/src/marked-creature-defenses.d.ts": {
+      "bytes": 951,
+      "sha256": "3fe699487c1f18310fdd81f96adb9e0b2a8feb913350c62d276d13249299180e"
+    },
+    "packages/battle-runtime/src/companion-lifecycle-execution.d.ts": {
+      "bytes": 6041,
+      "sha256": "1f3ccb9ba63f79803e5ccb2850d1d0156e0b7a008d137a2a8028aa859584dce8"
+    },
+    "packages/battle-runtime/src/druid-wild-shape-support-execution.d.ts": {
+      "bytes": 649,
+      "sha256": "843ccdb4e88570664cd8cc39dcd5649eec3c462a0ae6dcbfee4571070c5081a6"
+    },
+    "packages/battle-runtime/src/battle-state-execution.d.ts": {
+      "bytes": 465338,
+      "sha256": "ab9ec06dcf9a0679301787469cc2a9184e7c1c97eed4698e17e8f2b428b8c5b7"
+    },
+    "packages/battle-runtime/src/battle-runtime-transaction.d.ts": {
+      "bytes": 16180,
+      "sha256": "064c1d2098d32f1451dd3626b85bb5c45705c33fc51aeccf963bc1f57318d040"
+    },
+    "packages/battle-runtime/src/procedure-admission/failed-saving-throw-reroll.d.ts": {
+      "bytes": 5120,
+      "sha256": "5106ba606fb8e866d0c4b8c16de18b43a122e63e0b69911ba05e5d1f09b8b815"
+    },
+    "packages/battle-runtime/src/procedure-admission/monk-focus.d.ts": {
+      "bytes": 7466,
+      "sha256": "15e27364e16ba94c7ba76d82760ff65502760a908bad5c17846ca02abf8b4186"
+    },
+    "packages/battle-runtime/src/procedure-admission/weapon-mastery.d.ts": {
+      "bytes": 3765,
+      "sha256": "78089138f51470bd57364fc203ecbfb70167b88c8e2d6b6d8308e59b1cf12b87"
+    },
+    "packages/battle-runtime/src/procedure-admission/persistent-armor-effect-facts.d.ts": {
+      "bytes": 1300,
+      "sha256": "656e4faa81270c39d162b5c6705bd7a67bf35192abec568b35785b87c435aaf1"
+    },
+    "packages/battle-runtime/src/procedure-admission/resource-feature-admission.d.ts": {
+      "bytes": 1777,
+      "sha256": "a00b5d0c701e416eee9428cc3db0e9ca18ded6b6f39fbefa48ccec9145985898"
+    },
+    "packages/battle-runtime/src/procedure-admission/weapon-definition.d.ts": {
+      "bytes": 2381,
+      "sha256": "257b984a00dfe485d44a082231d6c06aac040a00573f5527eb26534aafc5fe76"
+    },
+    "packages/battle-runtime/src/procedure-admission/atomic-class-feature.d.ts": {
+      "bytes": 2378,
+      "sha256": "8d0c4a30d5a8127452babcbabf2fe168d7b7a461cef182011b9362b27bfa851f"
+    },
+    "packages/battle-runtime/src/procedure-admission/druid-wild-shape.d.ts": {
+      "bytes": 8397,
+      "sha256": "23750d63a1db04772818cec9763fe1e749e393d284ade43fd63bd88a1d82a4b7"
+    },
+    "packages/battle-runtime/src/procedure-admission/held-consumable.d.ts": {
+      "bytes": 1294,
+      "sha256": "3c15d6b77e05e276d526ca63d456ef90e87be9f358975e2fdd955b06537a7227"
+    },
+    "packages/battle-runtime/src/procedure-admission/stat-block-spell-definition.d.ts": {
+      "bytes": 1653,
+      "sha256": "5758fbc49be62da6924b68027f653e95b747ebdf70f5619dd47dac46dea9ee6b"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-cast-reaction-protocol.d.ts": {
+      "bytes": 742,
+      "sha256": "6e732ff1fa877315dc6dba780358aa8acbab2ecb6987b795921de689ea7e1e1d"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.d.ts": {
+      "bytes": 15721,
+      "sha256": "5b266b7137ff15319699fb0d16561c1014e9fdba6da162570900dfdc0cd45337"
+    },
+    "packages/battle-runtime/src/procedure-execution/wild-shape-equipment.d.ts": {
+      "bytes": 3105,
+      "sha256": "f7732ef3be9b150034e3f9cc6149667a8771b309d02c7cbddf9740606c9d5123"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-invocation-codecs.d.ts": {
+      "bytes": 3557,
+      "sha256": "bc3086982dd15aa61dd3a5ef20f0df4180eacee89ef45f2fcb10f60c1c211438"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-rule-facts.d.ts": {
+      "bytes": 54318,
+      "sha256": "d735191123abbbc107a38089ffbcbde43db905bdd35750429a80bc9e53ffacce"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-effect-level.d.ts": {
+      "bytes": 305,
+      "sha256": "fe40ade7e32c05748bdc38469381f8c5df5434703b8c039a12a731ab415996af"
+    },
+    "packages/battle-runtime/src/procedure-execution/persistent-armor-effect-facts.d.ts": {
+      "bytes": 639,
+      "sha256": "acb207286b917848c9421f50ba23c36369ddb511d164517411c2cd948d4f4432"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-invocation-casting-facts.d.ts": {
+      "bytes": 206481,
+      "sha256": "19f543022eead6d4c4045f342e10fe9280f7ea1e57057ab1043ec809618f0cd1"
+    },
+    "packages/battle-runtime/src/procedure-execution/weapon-attack-override.d.ts": {
+      "bytes": 40543,
+      "sha256": "d5c6039462d27d3dc3645546fcfedf488896343c8509624bbc433f20879b19d2"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-combining-key.d.ts": {
+      "bytes": 1312,
+      "sha256": "da7f2b9e45b5a998a537dfc15c7866ee193a164f9950bbf4b4f46c8ae8121b5f"
+    },
+    "packages/battle-runtime/src/procedure-execution/brutal-strike.d.ts": {
+      "bytes": 1663,
+      "sha256": "b3b3291b70cbe8ab61277556fd733d5217f55a6e59a9c3bfafd15c801d506406"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts": {
+      "bytes": 96199,
+      "sha256": "494e5768292239f0cbaf31ee71e78d6403b9aa5246b0fb58f70bfb95b6c8194f"
+    },
+    "packages/battle-runtime/src/procedure-execution/stat-block-procedure-sections.d.ts": {
+      "bytes": 293,
+      "sha256": "eae5c159cd1f7ac3952c84c9178754872e832c0e69b495a62c42fe8d20788892"
+    },
+    "packages/battle-runtime/src/procedure-execution/glyph-stored-spell.d.ts": {
+      "bytes": 8674,
+      "sha256": "3aa92efbb9578c52d6ce2d65d671a530f36dac63c08aa1feeb41941c0210f82a"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-invocation-vocabulary.d.ts": {
+      "bytes": 7367,
+      "sha256": "ba07041540f0ecba29f9eca0405b7b9473268d26be7b09a4e939a7a30ee9d67d"
+    },
+    "packages/battle-runtime/src/procedure-execution/rolled-turn-behavior.d.ts": {
+      "bytes": 3500,
+      "sha256": "101f69a120e8d0eba226071f2292663b41b0cda92bbd7d9d10e1abd0b4ea029f"
+    },
+    "packages/battle-runtime/src/procedure-facts/weapon-attack-override.d.ts": {
+      "bytes": 1456,
+      "sha256": "d600dafce08c12171f7c08615b518cda6dddb5459e0b3d7fbe6cf41b7e252527"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-curse-damage.d.ts": {
+      "bytes": 3472,
+      "sha256": "bee4d33212f14819205981936334708962913e9f685bd8802c36c4e9011f122d"
+    },
+    "packages/battle-runtime/src/battle-reducer/replay-continuation.d.ts": {
+      "bytes": 4017,
+      "sha256": "112334a332b1eb9aad5b977d0d78dccce8a40d28c7b54c2c2fad270b83ef6cda"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-ability-modifier-choice.d.ts": {
+      "bytes": 1941,
+      "sha256": "70bdfcdecdc4eec75981fcdb67df0b6ed139537d5c6eff638507e687214418a9"
+    },
+    "packages/battle-runtime/src/battle-reducer/opportunity-attack-equality.d.ts": {
+      "bytes": 470,
+      "sha256": "189dc153a181fb23fe20cf9d7703ff5ee6eefbd6596ae1c7bb0d9c14d047b758"
+    },
+    "packages/battle-runtime/src/battle-reducer/triggered-use-stage.d.ts": {
+      "bytes": 24131,
+      "sha256": "a0dbdc315f2ac550752074ee8c807f46d04caceff14001a7aeb8167fb2201e2d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-holes-fills.d.ts": {
+      "bytes": 253,
+      "sha256": "43fd61e6e0cefb8cae0bf88f1174b8752bfa429efaba72238d25057cf7f2cd26"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts": {
+      "bytes": 17463,
+      "sha256": "b516bfc216053a261f0c7307cf47bc12b935c79cd0d877ad6c2f303b2149be4a"
+    },
+    "packages/battle-runtime/src/battle-reducer/druid-wild-shape-types.d.ts": {
+      "bytes": 495,
+      "sha256": "8eea977ef8c9282a025261e5df0e89f62974239caa750a8a5d51ca4365d10ab5"
+    },
+    "packages/battle-runtime/src/battle-reducer/reducer-route.d.ts": {
+      "bytes": 655,
+      "sha256": "3f5a1f63c48e3fa541805ef9729c032f538ca29de3659fb616e7e49390cba0e5"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-modifier-binding.d.ts": {
+      "bytes": 3560,
+      "sha256": "63edbc6acd02e27d3988b20105c47f3285eae9cc1881312c79b6a3e363c6e9a9"
+    },
+    "packages/battle-runtime/src/battle-reducer/combatant-conditions.d.ts": {
+      "bytes": 1728,
+      "sha256": "8fd097d5c51bc424ad50efe8df1457aa3b6ad69e2790f7669b2a2b61b9d7426c"
+    },
+    "packages/battle-runtime/src/battle-reducer/movement-path.d.ts": {
+      "bytes": 2805,
+      "sha256": "04090c73baaa1dfabc7babcee4067d617d024f52328016a0e6c953d6373d9323"
+    },
+    "packages/battle-runtime/src/battle-reducer/interrupt-execution.d.ts": {
+      "bytes": 13507,
+      "sha256": "2a2c281f7d572cd7617682b9d0825efd20509e31b529967d292ee961eab707cc"
+    },
+    "packages/battle-runtime/src/battle-reducer/domain-helpers.d.ts": {
+      "bytes": 1770,
+      "sha256": "62439001acf5399b289eda6ac7afd02a382c551e68c802d8510be1ed7af72482"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-snapshot.d.ts": {
+      "bytes": 1707,
+      "sha256": "7ec46f6224871a087cf8a7f349576558c1a86034ca0ad8d19777550d80e991d7"
+    },
+    "packages/battle-runtime/src/battle-reducer/interrupt-checkpoint-identity.d.ts": {
+      "bytes": 846,
+      "sha256": "4317e243010c333b9728690363b68fc6daa577912afa109d4d6dd4aefbfce0ef"
+    },
+    "packages/battle-runtime/src/battle-reducer/result-helpers.d.ts": {
+      "bytes": 647,
+      "sha256": "353e7120dbd3911199f7711a3e084182b91b4de8ff79945d301aaef8108f4d21"
+    },
+    "packages/battle-runtime/src/battle-reducer/roll-trigger-relationship-facts.d.ts": {
+      "bytes": 2231,
+      "sha256": "6af53bce38e5861818bda2d37dbc43030ec1e8964b8d1d6f3d811afe717191d6"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-die-floor-choice.d.ts": {
+      "bytes": 2113,
+      "sha256": "b7dddbe138d767fa28db830b4f753b81e96557a1158064395613b9abe9e27595"
+    },
+    "packages/battle-runtime/src/battle-reducer/direct-condition-lifecycle.d.ts": {
+      "bytes": 620,
+      "sha256": "d7495b3bd750281e7e382f01c376ae95001aef6f4fefb52473403ea42c42a28a"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-roll.d.ts": {
+      "bytes": 17835,
+      "sha256": "27a2b629b412a405dc0a359db8c21ab50f85b419722c8a8b1b43da96d0cc49dc"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-roll-defense.d.ts": {
+      "bytes": 1020,
+      "sha256": "5202be51e05942eebe541ac06f40a144f88a6327125318df3c9e1dcf1420d3da"
+    },
+    "packages/battle-runtime/src/battle-reducer/active-feature-spell-routes.d.ts": {
+      "bytes": 835,
+      "sha256": "c4dc3c6b3e8cca3466540e46c4db55ccacd13a095c72f7e053db2a912a18e9f5"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state-execution.d.ts": {
+      "bytes": 3913,
+      "sha256": "791390dfb6afdcfecf89fe758a80204a7bed16c726c0a1ffcdb293e1a4aeea0e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-profiles-attack-damage.d.ts": {
+      "bytes": 6653,
+      "sha256": "2419d6c6ca99e5a13be1cbe968348364575c6e807b9bf803bdb7d5be402e9474"
+    },
+    "packages/battle-runtime/src/battle-reducer/subject-continuation-phase.d.ts": {
+      "bytes": 1501,
+      "sha256": "34bade0cecdfa46aa507521b05397b9e3d100782985ef285904aec3be956fe00"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-helpers.d.ts": {
+      "bytes": 12888,
+      "sha256": "e5311fbd74ffb2fefda7ad534bf24d087e211342a07a67edbb7e02246758af20"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-apply.d.ts": {
+      "bytes": 20214,
+      "sha256": "bbe52e07b0a3fe91d80743ec6bfabb8ef8536e0692ecf2e76da8fdae6ea1dad8"
+    },
+    "packages/battle-runtime/src/battle-reducer/metamagic-support.d.ts": {
+      "bytes": 11486,
+      "sha256": "a9aa2ad38d48a902b34440fa753bd48eb2ec63bf961f79c2a36c05b0bc1f0075"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.d.ts": {
+      "bytes": 6781,
+      "sha256": "f72fb819ef9b089c39b87253f1afaf32fe7a0e39858ac70a6171b81dd5ede01d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.d.ts": {
+      "bytes": 9321,
+      "sha256": "a206411d4d0e3d6210545fe43d718329a70b8ce6e01c222fc97812a25aa5208d"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-redirect.d.ts": {
+      "bytes": 6837,
+      "sha256": "d8b9e7b96c303423640f490dfe18ec16e5134737d2f8a3fe46a15a1e4619aa09"
+    },
+    "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.d.ts": {
+      "bytes": 4380,
+      "sha256": "60e5278a534d90864d792eab5546a039e456cc2d177293d5213c89ec964bb94c"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-hit-point-state.d.ts": {
+      "bytes": 1307,
+      "sha256": "18ae1eb7a5b711f85ad13e44b3aab5d5b3b96c55068b306e32d65567cb08e6e8"
+    },
+    "packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.d.ts": {
+      "bytes": 2205,
+      "sha256": "f92d34d5dba05a6a65f7b77ab585f7d4aabeb197fc38d115a93e823c65bc62f1"
+    },
+    "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts": {
+      "bytes": 209763,
+      "sha256": "69497b1583cd3a88e482f0b3bd3ffc68ca1d839ee3137800ac5e331e5a57a537"
+    },
+    "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-turn-resources.d.ts": {
+      "bytes": 1053,
+      "sha256": "fb6f416d3c93eefd6fa6727102e13d94b158748778445dce4f977aa8c2d8c44d"
+    },
+    "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.d.ts": {
+      "bytes": 3742,
+      "sha256": "025e46b02886e204467766a825f9df75a1e9daf3bdb2328bab9f35d1740ce78e"
+    },
+    "packages/battle-runtime/src/battle-reducer/object-damage.d.ts": {
+      "bytes": 1056,
+      "sha256": "67ce9cc006d3203b82fad685636cc92f5f3927cd9f0d06bb664601d05848bef4"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts": {
+      "bytes": 1171495,
+      "sha256": "f3af9b20bfeca304d7c64a75e2690260943fff6c10b233598df993b7a48564ca"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-damage-fills.d.ts": {
+      "bytes": 29040,
+      "sha256": "fbdbd18334d6ddddbb356b88bc8f26bc733a89839daf3e81fc6bea45b277fe7a"
+    },
+    "packages/battle-runtime/src/battle-reducer/wild-shape-equipment.d.ts": {
+      "bytes": 5094,
+      "sha256": "ef5fb8693e013329490c77cc0005ebc92d9ed678a5ca559396d9b33df80e8c3c"
+    },
+    "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.d.ts": {
+      "bytes": 11790,
+      "sha256": "1c3894994a067f8547a9f713f8242c2221b32d3a9ae088593e62f644e5c07fe6"
+    },
+    "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.d.ts": {
+      "bytes": 727,
+      "sha256": "58af87512225e0af0ca79c42b2cfdd367769f17f48c8d8ccaec7591ac39a47da"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.d.ts": {
+      "bytes": 15739,
+      "sha256": "84932136cf87d3936bddf6b5ed44f56b69801d81825c4af0e18aded3d707be03"
+    },
+    "packages/battle-runtime/src/battle-reducer/object-custody-queries.d.ts": {
+      "bytes": 1221,
+      "sha256": "135195fdb4146b381846cd16094ecec05abc1124dd9e54018072a3602e9d59f7"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state.d.ts": {
+      "bytes": 4013,
+      "sha256": "558a89e58b0fab3a20bee82a4c540305d74026bb4eb7ed15e7e424b253f05615"
+    },
+    "packages/battle-runtime/src/battle-reducer/hole-helpers.d.ts": {
+      "bytes": 9788,
+      "sha256": "1c04d9ead3c86156bf6e20e6aaec2be83d258a788564f3a3d7cf0f3e3cd876a3"
+    },
+    "packages/battle-runtime/src/battle-reducer/ranged-attack-close-combat.d.ts": {
+      "bytes": 1762,
+      "sha256": "d9cba47de0a143e9cabbcfbb5fe3410d89ef5d5e5b2bd63709fc6ba4385f4942"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.d.ts": {
+      "bytes": 2653,
+      "sha256": "65be8110f64de60ff020d330df46f10d6c9e6b78f2e4b28bb36f128508d70a02"
+    },
+    "packages/battle-runtime/src/battle-reducer/reducer-route-protocol.d.ts": {
+      "bytes": 7467,
+      "sha256": "0803d50ba8837f52c40aeea4426852f44bfd03f8f54d93932519a7ced51f6e83"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state-queries.d.ts": {
+      "bytes": 3393,
+      "sha256": "86abd11a037d80e828e1b647cd29aeba06026c9edb2f6330f6053941c8a1636a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-save-dc.d.ts": {
+      "bytes": 2045,
+      "sha256": "103072e54cd11f4b556aeaf03e4467b18a18710ea56dc1f15eb768036c6ab49a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.d.ts": {
+      "bytes": 11391,
+      "sha256": "4279093cac79173356679fc32f4a3e4054648201fe0e5d8787472683934e6181"
+    },
+    "packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.d.ts": {
+      "bytes": 2148,
+      "sha256": "89105256f107a22caf081d86b7335bd8c4a4c806bf6f1ec42aec758a5aca623f"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-object-lifecycle.d.ts": {
+      "bytes": 3144,
+      "sha256": "12dd11edcd79bde0859a85ebd0c5c7a0c3e3a82129abe3b73d32f41e5546ba87"
+    },
+    "packages/battle-runtime/src/battle-reducer/exhaustion.d.ts": {
+      "bytes": 2416,
+      "sha256": "5eedf89ebcfd8d234826b292ee29f1db0a0c380915f0663d3d2c53be7063153b"
+    },
+    "packages/battle-runtime/src/battle-reducer/combatant-removal.d.ts": {
+      "bytes": 369,
+      "sha256": "29fcf5731d6cd406beca642b1364889159163c59b183d3e0ddb0b7a6386dfb0a"
+    },
+    "packages/battle-runtime/src/battle-reducer/passive-projection-routes.d.ts": {
+      "bytes": 1161,
+      "sha256": "3fa88ed47c0fd3e84b7280f90f1258082cfd062b26d094daa6ff2d332e9f7771"
+    },
+    "packages/battle-runtime/src/battle-reducer/movement-speed-facts.d.ts": {
+      "bytes": 1773,
+      "sha256": "0293fe956fd4f90898af916da16a9acdc216cdb7eaa26372e3c72a22a9244798"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.d.ts": {
+      "bytes": 4100,
+      "sha256": "921b4ebf98c82714f3f4aefb44d9c4d3469a455c2dac596bfa6d04312ba4107e"
+    },
+    "packages/battle-runtime/src/battle-reducer/shape-shifting.d.ts": {
+      "bytes": 4014,
+      "sha256": "85799f0aba559d823f65a7898283e90164587c7ec771e75fa9660384f16200d4"
+    },
+    "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.d.ts": {
+      "bytes": 4494,
+      "sha256": "e231be566219da6e73c35c3162de07fb0bf7ce0e2eef7a7801af8d4e30fc444e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-invocation-ref.d.ts": {
+      "bytes": 456,
+      "sha256": "f54647444a4101793c831188c5793c124b2ebaead980c1901e67ab59d9841730"
+    },
+    "packages/battle-runtime/src/battle-reducer/needs-holes-result.d.ts": {
+      "bytes": 2481,
+      "sha256": "002c63a2f1427dbd936c9e699cac443773fc9d303a0524839787b7162c91e124"
+    },
+    "packages/battle-runtime/src/battle-reducer/dispatcher.d.ts": {
+      "bytes": 4022,
+      "sha256": "cfeae36f48f8bbf4a3ca1a72cd3bdeef36cb3bf4c432e34f7595d630a37f9d62"
+    },
+    "packages/battle-runtime/src/battle-reducer/statblock-attacks.d.ts": {
+      "bytes": 17679,
+      "sha256": "8764abbd44fba40bcc0c45ee04a14d42a782177d016b2afe9597d165fc5c165c"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state-leaves.d.ts": {
+      "bytes": 6111,
+      "sha256": "7650732f0cc55e651d22edd7cdc752975c95cb6ef6b5f96e30159e31a3168c83"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.d.ts": {
+      "bytes": 7772,
+      "sha256": "28f78fb89ca05667fed46ee4c9be75ae41304115b0d06685bf8f481c8f0ce962"
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-space-table-route.d.ts": {
+      "bytes": 3831,
+      "sha256": "b8bed60c25081d2d0085efb9f48ac6fd5d2f58eae8fdfe2966bfdbfc846703a8"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-interrupt-procedure-kinds.d.ts": {
+      "bytes": 2478,
+      "sha256": "59bb884587276b166fffa6cadfd5660d738d839da6e43287840cdc573bde559d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-active-effects.d.ts": {
+      "bytes": 28302,
+      "sha256": "61e5e04d48fedce7aa42e9276a309aabbcc69af537c6361d4edd24efb04ac923"
+    },
+    "packages/battle-runtime/src/battle-reducer/druid-wild-shape-form-state.d.ts": {
+      "bytes": 805,
+      "sha256": "7eade54575ff9e6efcffaae8c1201067e421a4587d38942c9237c325bee22434"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-use-label.d.ts": {
+      "bytes": 527,
+      "sha256": "5fa23e9a30a154262e5342ae1197baf3699c99f46e88458fc60fe233b39f5f18"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-effective-level.d.ts": {
+      "bytes": 536,
+      "sha256": "dedce94e9198709167dbbdde94ebb9501e7bea657c02b90ad9528760cc172822"
+    },
+    "packages/battle-runtime/src/battle-reducer/movement-speed.d.ts": {
+      "bytes": 9122,
+      "sha256": "f00cc80f6ae0b020a382d18dc0512048ede84cc1d8279c25e9685200cb27a9bf"
+    },
+    "packages/battle-runtime/src/battle-reducer/weapon-attack-override-fill-input.d.ts": {
+      "bytes": 710,
+      "sha256": "264f96d3c137581031ce4308f77ede38a1edf085a0945353a643e130b2c32278"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-departure.d.ts": {
+      "bytes": 1220,
+      "sha256": "351598e0801bae002f82a99dd969ce862e40f9ead55a583890db537cb5d30ece"
+    },
+    "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.d.ts": {
+      "bytes": 3290,
+      "sha256": "acbf3f7134117835f3d7cf265849f742e85d9ea6d3486091ec66606841fa321f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-created-held-object.d.ts": {
+      "bytes": 638,
+      "sha256": "106765afbb80d60654bffaf30977d76f1f385043139b428ad97c3efce4455fd1"
+    },
+    "packages/battle-runtime/src/battle-reducer/domain-constants.d.ts": {
+      "bytes": 24964,
+      "sha256": "d65e9ca866c4c90a6feef54b6bc74bd4b0dd5225fd3a41555f28b3739b7ae6b0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-execution-facts.d.ts": {
+      "bytes": 3668,
+      "sha256": "8f357449b6af82145b34b68dd9b57ce138e057146c15349323c570b9b79ce2ed"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-area-cast-discovery.d.ts": {
+      "bytes": 473,
+      "sha256": "bf51b5da4b0470431948ab6efde095c5cc7feded1d01d7d7c636afe3cdca571e"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-spatial.d.ts": {
+      "bytes": 4495,
+      "sha256": "da7be8a056f251cc459ba37ada5937111d4b25a242e56c3196904b5991384dcb"
+    },
+    "packages/battle-runtime/src/battle-reducer/ongoing-feature-relationship.d.ts": {
+      "bytes": 296,
+      "sha256": "538e5c31cf6ae8cf56a5027df2be84b26f94b70c74e4a6f3a66a683978b698a4"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-events.d.ts": {
+      "bytes": 3680,
+      "sha256": "38373dd06681e1b107c2fd11791157efd83c6dc99895c6d49e5d522c91b21284"
+    },
+    "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.d.ts": {
+      "bytes": 4954,
+      "sha256": "f4f5874ca98ae969fc349823e6c33e79434d075f5c260bc95f9901d927f01c8f"
+    },
+    "packages/battle-runtime/src/battle-reducer/character-effective-loadout.d.ts": {
+      "bytes": 1668,
+      "sha256": "f1d5519350769a76c6d286a41004555b764ebfd2ade4a58b5a568f818d472d99"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.d.ts": {
+      "bytes": 5331,
+      "sha256": "e41c0d52decdec14596402721c72018c280c33a4f66bbd788740435c62600893"
+    },
+    "packages/battle-runtime/src/battle-reducer/metamagic-transmuted-facts.d.ts": {
+      "bytes": 293,
+      "sha256": "570d9f5509b5ff5de8c64311604d855677a89c2cdb3522fc9634d0fa4bc4870a"
+    },
+    "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.d.ts": {
+      "bytes": 2015,
+      "sha256": "5ce3588f7aabc2459b61c443dc9a4df10e8c9c4f43011ef451b6b77e91264ced"
+    },
+    "packages/battle-runtime/src/battle-reducer/observer-sight.d.ts": {
+      "bytes": 8423,
+      "sha256": "eeb45f18eb094232cccfbb257bfdda6fadf536b2f3fe15f5a27df1da2c16a1a3"
+    },
+    "packages/battle-runtime/src/battle-reducer/knocked-out-state.d.ts": {
+      "bytes": 486,
+      "sha256": "8a47f0e493fa832ed873fe70489756923bc6749684428a485f34d45a655bb88c"
+    },
+    "packages/battle-runtime/src/battle-reducer/companion-lifecycle-procedures.d.ts": {
+      "bytes": 2851,
+      "sha256": "da78436bd70095cd1f6e426f4b85410dcae356a0956b1e3b069df0bd4fdaf47d"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-resolvers.d.ts": {
+      "bytes": 5180,
+      "sha256": "391d48e4bfc2391b291966d4af21d7e910f53279d9b1676cc267b36d6fcab78d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-profiles-support.d.ts": {
+      "bytes": 4548,
+      "sha256": "c541a18b1047ef299160995a6188095ad14a51154c9e213c069ac302458d110a"
+    },
+    "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.d.ts": {
+      "bytes": 14375,
+      "sha256": "489cb9c33815d9c44406252845f5796f31684633e8665ed656c05dbf23ab01f1"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts-codec.d.ts": {
+      "bytes": 725,
+      "sha256": "f2d9b4d391519ef223fc311283abc90db9c4005d7566d2aeb77a92a0776e67b1"
+    },
+    "packages/battle-runtime/src/battle-reducer/api-lifecycle.d.ts": {
+      "bytes": 6446,
+      "sha256": "2b628a4a54fde046d7828f7acc88070ad26ccb61d2d334aefa92a89f71af0949"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-outcome-codecs.d.ts": {
+      "bytes": 3540,
+      "sha256": "8cc4b613ece2ce4c4c5a470bb6100fab76b6f0b881ebe30cfec31422ab2be973"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.d.ts": {
+      "bytes": 8250,
+      "sha256": "68236a7ea1eb22d8c137f26f4807cd9f8b8f22531de4e75f143fa85bb04593ce"
+    },
+    "packages/battle-runtime/src/battle-reducer/druid-wild-shape.d.ts": {
+      "bytes": 7378,
+      "sha256": "321d4273c7774e1186421f7a0f6f3a6416b009dbe055b6f0534ad42f7935c3e8"
+    },
+    "packages/battle-runtime/src/battle-reducer/attack-damage-apply.d.ts": {
+      "bytes": 10385,
+      "sha256": "772d404765d11ece84ddd0c021352fd74fec4f9cdaceadddda753c6e9a40215a"
+    },
+    "packages/battle-runtime/src/battle-reducer/heroic-inspiration-damage-die.d.ts": {
+      "bytes": 958,
+      "sha256": "0318e950e80d5039d1de542dc361dad8099d939cc80ba9d1971dfa4321105797"
+    },
+    "packages/battle-runtime/src/battle-reducer/procedure-execution-codecs.d.ts": {
+      "bytes": 211982,
+      "sha256": "e060d796469e32cdaca7cb8ca7d26a63e2f23bd735b0cb258ea5bdb23b163564"
+    },
+    "packages/battle-runtime/src/battle-reducer/saving-throw-cover.d.ts": {
+      "bytes": 2702,
+      "sha256": "1c8610f44eeb71a103565ced3c843939da20370681d7b6b02996735d17e05cac"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-relationship-question-id.d.ts": {
+      "bytes": 390,
+      "sha256": "5fde3ecceac5a904a507b3294bce7f900dd1a63642137d15cc98fac896a39e83"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts": {
+      "bytes": 17187,
+      "sha256": "78cea5f52d5428b9d2e96de7f9280c1d43829207cde04455da1bcb48f797c654"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeated-damage-allocation.d.ts": {
+      "bytes": 2091,
+      "sha256": "ae78ecafabf30c218c59afe315a015fc9037591c51c97b0ae94e61a79b9526dc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-attack-roll-advantage.d.ts": {
+      "bytes": 36432,
+      "sha256": "7a9b6ed591029d2affc1dfa23b58e73b5bac00970abd57e18106c91f8fec090c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-hit-damage-spell-casts.d.ts": {
+      "bytes": 3638,
+      "sha256": "5c1d2080886869b525e32178bccc10a74e4115d6bfa8f3856e04f5eea64e4071"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-protection.d.ts": {
+      "bytes": 1847,
+      "sha256": "b864d388a9b0b154d3f39e86f840fa8af58f9c5f44070c82f2de943cba84ea19"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/slot-scaled-whole-dice.d.ts": {
+      "bytes": 875,
+      "sha256": "0280f442dd168a9d8f92091c35cceb07b01edee98738288fa1f10a631ae7208c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-damage-rider.d.ts": {
+      "bytes": 2274,
+      "sha256": "f0f0b8896e88e12a1edb8ef7e916472074aab1c0031b4a6313e504371f0e9e82"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spawned-companion-lifecycle-admission.d.ts": {
+      "bytes": 1374,
+      "sha256": "6da0d95e06505f26faa87330eafa019a51d05229e4e9c57314b37fa0f46cdbff"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.d.ts": {
+      "bytes": 66538,
+      "sha256": "c3fd1ea18ec9a5a62b390be030bae130e81c38e96b40d72fb3a6b9db1465da53"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/falling-creature-mitigation-reaction.d.ts": {
+      "bytes": 34936,
+      "sha256": "91c7975beaaeb5eb44648b4817ab9cf20bc434ad1601976d76c53b649ede5590"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chosen-damage-resistance.d.ts": {
+      "bytes": 32441,
+      "sha256": "64e6f178927c5e9a2f1b52d048e02102ca3e63bd5679a3b89cee96308af19668"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/temporary-ability-check-roll-mode.d.ts": {
+      "bytes": 2366,
+      "sha256": "9ff5997735aa394cc7cb974dab3b91c7ef42e918a6ae63b4e5c77f9faafc879d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/directional-persistent-area.d.ts": {
+      "bytes": 35595,
+      "sha256": "1b79df66eff1e372846f31ea0bf9f75885c0e7fb196ba888f609600f235aa8d9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-removal-protection.d.ts": {
+      "bytes": 2909,
+      "sha256": "9939347f59d3fb6930447c45cd3066ab07278fb5ef4cf29e44bdc42a3d4e892c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-light.d.ts": {
+      "bytes": 1709,
+      "sha256": "1d896aef155c3157b462fb6aab8e7076f536c086d5848ee20f740633e0b6f5b8"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-schema-contract.d.ts": {
+      "bytes": 337,
+      "sha256": "e3de67b0b4da91168d887022a79b011260cad5c871fca53d1145dfa6dbb71a42"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-cast-interruption-reaction.d.ts": {
+      "bytes": 34869,
+      "sha256": "11c80b409059292bb42ccb667ea42141186401560486e3f64ae5b68294ef4349"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/staged-save-condition.d.ts": {
+      "bytes": 35370,
+      "sha256": "9da085513d2742639f5fdd22e07b958c5e7af710fb9b4ee0a5efe948d2e5eb99"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-save-gated-condition.d.ts": {
+      "bytes": 35802,
+      "sha256": "44296ff0859a307b032293095bb099a9947253c5c0604323bc21f55da30eabcc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.d.ts": {
+      "bytes": 36242,
+      "sha256": "2e6b82887e5f8368941ed4a679235c15f522f9f2cdf5bab92bb36923e0dd2f9c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/fixed-cost-movement-replacement.d.ts": {
+      "bytes": 36134,
+      "sha256": "a1ff65c35fcc329b78203d8547d06f52314a5cf969257c7254223998707023ab"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-burst-save-damage.d.ts": {
+      "bytes": 3060,
+      "sha256": "bde634dd341bf1dd20f38dd9f29af5e49a2070866ed3c66f49707b02d5358583"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-movement-distance-damage.d.ts": {
+      "bytes": 34669,
+      "sha256": "eacc988cb307d8003aaabc72888a2c717b0723d52fff2a4c9f3dcc3dbcf80fd5"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/compelled-next-turn-behavior.d.ts": {
+      "bytes": 35370,
+      "sha256": "56cb324b9c687d3761c27707cc308fe57e70830af0ae3ba8c0fdcd22bae4a83c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/levitated-creature.d.ts": {
+      "bytes": 2289,
+      "sha256": "92346d57cf5668fd06c4cb67b24ae4be134ad7e6fe39ff61485b012378f7df11"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-reduction.d.ts": {
+      "bytes": 31771,
+      "sha256": "288744ccdcad8374469fe26f3d18a61c42c9d1bcef91e6dcb15cdfcf05076a53"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.d.ts": {
+      "bytes": 1583,
+      "sha256": "2e8a1f91c4f2fc6c501430a498973036251f6b29b818ec944e86ca362267a4c0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-transformation-mode.d.ts": {
+      "bytes": 32420,
+      "sha256": "ccfdf6ee28721597655c9a94bf269983e4f6a01ce51276b903eb7ecec0741e1e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-condition-escape.d.ts": {
+      "bytes": 33650,
+      "sha256": "e1156592a8354d4bc16dc7f372f00873682d57d4af82f78eaf39886e1d956421"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/bonus-action-dash.d.ts": {
+      "bytes": 35313,
+      "sha256": "aa8d07f7347295f38cde45f6c0177c787a3067d84821cee0f323c9891a0884e3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-armor-effect.d.ts": {
+      "bytes": 2899,
+      "sha256": "15ea67510a658196402b0b90537c90e3e9f38ec536e152001689d85731914d33"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.d.ts": {
+      "bytes": 34934,
+      "sha256": "6a7e1161cabca8c12c7622b17a5e0047c4bca105652d895c74751594571916cc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.d.ts": {
+      "bytes": 4966,
+      "sha256": "d7eeadc404a18957e0cd4b22b7cdbd6305f5f946fc1a7d8a1ace34266641333a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/caster-move-reposition-persistent-area-save-damage.d.ts": {
+      "bytes": 2198,
+      "sha256": "87f2c9182dd35a5e33103c4a08f890016a5711f722056c87622305b34024278d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-timed-damage-and-save.d.ts": {
+      "bytes": 38039,
+      "sha256": "756c3b13a26e1795605262f887c1e2a919432d6348e7920697a544a4c6f56c6a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.d.ts": {
+      "bytes": 35043,
+      "sha256": "e57196b0bc2a310e527ff3b6c628d750d587a98371c8f642c49de3e1534d9c04"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magic-suppression-emanation.d.ts": {
+      "bytes": 34171,
+      "sha256": "a6635a81eafbcc70b7596a3c389c4dd86d00a108d6aa3f4f93776cc3a7a6c6ac"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.d.ts": {
+      "bytes": 1305,
+      "sha256": "618402304697f38057012dd7da18cfad7338362fb9e893342c29d2a6e821f8b0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.d.ts": {
+      "bytes": 1102,
+      "sha256": "2b4327f904b80ca9183bd339ba9de504fa4fb7510c5d4ffd0399a98c2dac31ce"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-condition.d.ts": {
+      "bytes": 34571,
+      "sha256": "66120abbbed1853cabb4ac5006023fd0280608ae8fb07e5a520377fb07ed14fc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.d.ts": {
+      "bytes": 10043,
+      "sha256": "00639c8454cb727b3417b7cfa70bcb6749bedda8f91321a857bca3c70ea5b24d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.d.ts": {
+      "bytes": 1495,
+      "sha256": "c4d96059ba39195325eb0bc7df4aa7dac956afdba4b3f9aaa3b1650e02f87d5b"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/restraining-persistent-area-save-damage.d.ts": {
+      "bytes": 34590,
+      "sha256": "17ab8ef51dbc01244140fcb23480e4fa88294057911c68b96d65ddb4f3826759"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.d.ts": {
+      "bytes": 34132,
+      "sha256": "d0d256dbadf26df770b2c755b300b1b4e8a0fe44e4d3dac195590506f56cc214"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.d.ts": {
+      "bytes": 33836,
+      "sha256": "4b6c096f5dc8e3648cba907ea7e21286c1e49399d2025cbbd1cc186a711272b9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/held-light.d.ts": {
+      "bytes": 2020,
+      "sha256": "22549f17aabc25cbfb12b819b3d7f03789dc80941f2a3d5ea70836a3a43629f0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movable-illumination-manifestation.d.ts": {
+      "bytes": 2384,
+      "sha256": "00f4344e0c489c2d8728dd384d9d25b094f5739ec11ac3aeb4bebd7350e7f979"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.d.ts": {
+      "bytes": 34168,
+      "sha256": "62ab96baaafa92e6fb96defaa310515316d32c3af1632f28f1a80f5dc76dfec3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.d.ts": {
+      "bytes": 211811,
+      "sha256": "d5243903cf92f6ce23f9fbe52ee15e834773c86a74d21ff6adc7c6e262dc9b8a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.d.ts": {
+      "bytes": 26273,
+      "sha256": "e5e15236f8009f34df424fbd6e9cccbcdec5033d5bd7a8684b3fc261673ee7e9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.d.ts": {
+      "bytes": 31170,
+      "sha256": "34c7f7a99c0e51b010fa247b0d314bb9c87b9447abe304c0fd9009998fd681a3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition-immunity.d.ts": {
+      "bytes": 38617,
+      "sha256": "23eb8b6eec4db917ad85288eb0bc7ba75765a2c8ff54eb40a625a25caa527f18"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/hit-point-budget-condition-admission.d.ts": {
+      "bytes": 35947,
+      "sha256": "eaa929adadbe2318ceeee00af0f8f5a8e4823496da102eba03a0c7acabf96f7f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-damage-and-illumination.d.ts": {
+      "bytes": 35994,
+      "sha256": "982acf862f52067b1310965773014a91504c4b9ee35b16670ff917ca9c6cab40"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-registry.d.ts": {
+      "bytes": 2113,
+      "sha256": "d047de391353efbda14e0d32bbca2434c5b88ff3f7552e90c49219753859a04f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.d.ts": {
+      "bytes": 1187,
+      "sha256": "8c4d7bb24cb684324920a55d8d1b6b085862516d2974b8269e128f2a32a52f43"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.d.ts": {
+      "bytes": 2191,
+      "sha256": "171f96b18961be47a67bd9bae88ba1fef5d1b4a719315f46bf251f275e83a4bd"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.d.ts": {
+      "bytes": 3260,
+      "sha256": "ccc713a9124adf35198e8359ae429ab407e705c1a76278219ca39bb690d34220"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/granted-area-save-damage.d.ts": {
+      "bytes": 68288,
+      "sha256": "a209941875bfeeaae6a3078e8475de8912b29d8343bb6a5d0373400151b9c473"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.d.ts": {
+      "bytes": 36074,
+      "sha256": "aa96510877b6ebcaff1b8909b892d976a2b22335ff5a79b68d788ce970bd19d6"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.d.ts": {
+      "bytes": 2704,
+      "sha256": "63fbeda2ede6094ff4c2c768e3894e6c3c3086f6439b997e470cae25184175fd"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-override.d.ts": {
+      "bytes": 1485,
+      "sha256": "e1d1fb42835467da12ae0edb6ca3133321e2982981642a83926d25a28d60d8b9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.d.ts": {
+      "bytes": 35661,
+      "sha256": "a0a79119b5c6162bda6b85f7b028bff681e57e243429c379d6c48f4c0709788a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/execution-profile.d.ts": {
+      "bytes": 4804,
+      "sha256": "ed3f87e70a5b3ca51ec3b2f3744488fa4fdd48c827aec3daa50591a92452315f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.d.ts": {
+      "bytes": 33138,
+      "sha256": "78f52ec83aa3fc8f08850a19977caa5ba0c5cd084468a4c8bae7ea5e029f14f7"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-damage.d.ts": {
+      "bytes": 34844,
+      "sha256": "7a8ee78b505d606d9980b86d0be1a35f18adfeedd545b6a1a46be7379669d43f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/directed-reposition-persistent-area-save-damage.d.ts": {
+      "bytes": 36323,
+      "sha256": "c3c99bb6af160b22ac7ea26f3b8d852fcc8d4b3c7c479704466f30722927f59f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts": {
+      "bytes": 183929,
+      "sha256": "e558b2e6887c31e03205100454ac463c102b74317147b7da9792dbf0779e3f00"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-teleport.d.ts": {
+      "bytes": 33284,
+      "sha256": "8ef68f5b564c6ff35e1d93796a9bd6641ad70ccb04557a4184afa64d551cea2c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/perception-gated-attack-roll-defense.d.ts": {
+      "bytes": 2064,
+      "sha256": "a7dd59fa521d201a10568517f5edc91e995a590a8179b65fea5704716ab1074a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.d.ts": {
+      "bytes": 1305,
+      "sha256": "8496052ab10d8f1d7260e4af64692359fcd8b46217049ac57f2c51479891f891"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-created-held-object.d.ts": {
+      "bytes": 2786,
+      "sha256": "0f6b77edd1c142313c49b8d288f40ec34978b806df0c3d2445d0b86a1f5704f7"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-contact-damage.d.ts": {
+      "bytes": 2627,
+      "sha256": "08b27c28ece6276265067622e63670b9c6b39c6c7dbf2b48be5a39d7120b7cc3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.d.ts": {
+      "bytes": 2221,
+      "sha256": "8bdfc17a4567bbdac9aea693cd9054c1f63d2397b5a40289d9a0dea2185a8773"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.d.ts": {
+      "bytes": 1549,
+      "sha256": "5589f6accb555670177dabf54606e83294b1cad1452f84489375773ab928e883"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/admission-registry.d.ts": {
+      "bytes": 2403,
+      "sha256": "cb45a25409cdf82486692eb5ca94611449965cae8d49d5354e563b42e314caf7"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magical-darkness-point-origin.d.ts": {
+      "bytes": 34013,
+      "sha256": "d424b6c07479729e90995f369070cf3dc35150ad721f9545094965d12dfec084"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-attack-sequence.d.ts": {
+      "bytes": 330,
+      "sha256": "d9393a9dc8a5ec133773c37851c00f5326e3bdc8fc04e7343756de2405c527e6"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition-removal.d.ts": {
+      "bytes": 2463,
+      "sha256": "68a3c8dda2e1142088b5380fcfdf0be41da6c6bae4d2e9b01448c7d6ed5f25e4"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spatial-melee-spell-attack-proxy.d.ts": {
+      "bytes": 4231,
+      "sha256": "aaf2b7af5767452611bda362f9cf34098e5c7fa48203f3ad0de83d5bc31f9347"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.d.ts": {
+      "bytes": 1079,
+      "sha256": "e62f2a4c6b6f0820f34e8fa25b60d46a822afc42d99f244eb9b790d73cee393a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.d.ts": {
+      "bytes": 2662,
+      "sha256": "91e39ab5527fbcdf93c3620c27c31c6500c15236119f77d195c5ab9455a3cdde"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/held-light-hurl.d.ts": {
+      "bytes": 172,
+      "sha256": "74e6ee35161b7e3f10940219f418f4f763d53bf1af64d8f7afd021ad7388d243"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-attack-damage.d.ts": {
+      "bytes": 68334,
+      "sha256": "79d06320f5c055bda4ab5b51dda075de6624b235288230ec964003d663ff2707"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-caster-requirements.d.ts": {
+      "bytes": 376,
+      "sha256": "240dce47d361a1ae49e33d993c3493d4ec9ba00b2d653b90228ada9580887f2e"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/resolution-contract.d.ts": {
+      "bytes": 12860,
+      "sha256": "17c93ac674397672f72726a0001976560c73b021bfc376735a7296b641c88042"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/make-stable.d.ts": {
+      "bytes": 1657,
+      "sha256": "c6b539b7fca9bc41d92843019a0c54105bd7304be1b1321b7debc002fc54d379"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.d.ts": {
+      "bytes": 4054,
+      "sha256": "997d737606751ffc5e3bf784a406597d0d3fc7c9a351cc218a7863004759e3e3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.d.ts": {
+      "bytes": 5421,
+      "sha256": "6acc844bf07ac2416ed0f583252908415d1a943bd2a0cbc936cc67cbcc6f4cb4"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-damage.d.ts": {
+      "bytes": 2637,
+      "sha256": "6fe61514be422535c71c3d8c28b5573167cea4bb543d081cdfb82d2986a478fe"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.d.ts": {
+      "bytes": 36554,
+      "sha256": "63a3a59dbaae33aea87bf72417f9bc68adde57eb875133a4e23b7f97ca1c2985"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.d.ts": {
+      "bytes": 40674,
+      "sha256": "638afb928167a2a5fdfcab87e2398f4042c1c0af5bcc22b60ce10c14a6d2739b"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-immunity-turn-start-temporary-hit-points.d.ts": {
+      "bytes": 6246,
+      "sha256": "959bc350a9de43c4f31c6e9054095b74cfbec44a97f0d3676967b454fcd067e1"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/duplicate-hit-interception.d.ts": {
+      "bytes": 1444,
+      "sha256": "c031748b5b7477573d4e0db3fa2e88a87dacd1a2c882d6b0b73df7d9f1e56ff2"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-obscurement.d.ts": {
+      "bytes": 33799,
+      "sha256": "44dba4a866ed56d238c8071d60a7bbe4327df0d295aa7eda270f2611f903cbb2"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/see-invisible-observer-sight.d.ts": {
+      "bytes": 1657,
+      "sha256": "b345e78adf1834c569a7fbc8a5a88533dc57e1d1161ad264309396f6c86936fe"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/collision-reposition-persistent-area-save-damage.d.ts": {
+      "bytes": 34992,
+      "sha256": "e58a121967e9966fe1051056976690d391e343abe518f26bb7816738c6f10293"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-control-condition.d.ts": {
+      "bytes": 36093,
+      "sha256": "cfdd1e50ec6317389b73c351b04eeae6222b2dea21a4ad099ddcf1d53626f252"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.d.ts": {
+      "bytes": 1055,
+      "sha256": "3c7c006725474e1a077f5f607be4552adab8928413f7f853560ed0920622d1ce"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-hit-effect-spell-casts.d.ts": {
+      "bytes": 1082,
+      "sha256": "7c2287ad35f2a3acbb101d20cd1795d71cb5d749558ea7a96795ff9b20872fd2"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.d.ts": {
+      "bytes": 31675,
+      "sha256": "5401d6862532bf7e019092bb98ab999454eae51989e6346c6e1766d74a230286"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/triggered-armor-defense.d.ts": {
+      "bytes": 33667,
+      "sha256": "a2458ac405684ffc634d17a2e7ab52efe0ac1327187b31ae5771ff746d855ee4"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.d.ts": {
+      "bytes": 34901,
+      "sha256": "5454ab3d2e84875c1d138435ad8cd075a8254d68c6b9fa212fe6dee88893671d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spatial-manifestation-persistent-area-save-damage.d.ts": {
+      "bytes": 2133,
+      "sha256": "75befd434f7ffcaea07973e3cdd2303520201867699a470395cfab5bede11000"
+    },
+    "packages/battle-runtime/src/active-effect/lifecycle.d.ts": {
+      "bytes": 1359,
+      "sha256": "ede214f504a5923efbd08a942102d5cc2876975c539875d4a6ffa9498d398ff3"
+    },
+    "packages/battle-runtime/src/active-effect/expiration-codecs.d.ts": {
+      "bytes": 2139,
+      "sha256": "8d3cd5604be1518e90060ad86da8930ab06ea7b62c9ffe7156de51c1aa1a3b9d"
+    },
+    "packages/battle-runtime/src/active-effect/expiration.d.ts": {
+      "bytes": 1593,
+      "sha256": "5fc75d27025839d4121eac4fa745ca419db0c4d2e37cb4e40aa797bf9d4f225d"
+    },
+    "packages/battle-runtime/src/active-effect/speed-modifier.d.ts": {
+      "bytes": 5061,
+      "sha256": "07d31627082427a9c944df378e57b150131b69db2e5f64a688d4a2d00bba862e"
+    },
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts": {
+      "bytes": 4689,
+      "sha256": "6a9fafda831b5af2c77f55d086c5dc13c106f6c1f39454017e7d1fa75caa9438"
+    },
+    "packages/battle-runtime/src/active-effect/source.d.ts": {
+      "bytes": 669,
+      "sha256": "c73809c790699dd57f123ec84ee16317a7f3d3a291f5b385850cf654ec62e405"
+    },
+    "packages/battle-runtime/src/active-effect/types.d.ts": {
+      "bytes": 63907,
+      "sha256": "b8575d4d5c3e0f5531ed43c0576c590a6b47dc011a02dd71aa00c5b29e2ccd34"
+    },
+    "packages/battle-runtime/src/active-effect/condition-ledger.d.ts": {
+      "bytes": 4424,
+      "sha256": "49c1c71a0925acf87fb7184723ef73874380b89292a403067d2907b281679533"
+    },
+    "packages/battle-runtime/src/active-effect/codecs.d.ts": {
+      "bytes": 65274,
+      "sha256": "a6df3a0f3663cb12d0a222ffb67aa1f4b6c74819d1897d9fb701b47e3c45a543"
+    },
+    "packages/character-battle-runtime/src/battle-support-profiles.d.ts": {
+      "bytes": 4838,
+      "sha256": "4ec9e57ecf74f2ced622f8b13538e10e67982a0473b8b34f1c513210e8d2f06e"
+    },
+    "packages/character-battle-runtime/src/battle-character-build-projection.d.ts": {
+      "bytes": 12724,
+      "sha256": "8589ec6f4666551ad9289c9378fc24a29324ca36d668ff3e70d0ced01f319c0f"
+    },
+    "packages/character-battle-runtime/src/battle-creature-init.d.ts": {
+      "bytes": 7315,
+      "sha256": "c689b08310fdd98bb04764dd41fadc1511291e00ff1fdb7ea86e539e6e346b52"
+    },
+    "scripts/raw-swarm/sdk-player/result-failure-refinement.d.ts": {
+      "bytes": 185,
+      "sha256": "4f3609127533bc89acfa3d4ebb662f75059fef5cef46840baacc7e3a7ebe2be8"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-character-contract.d.ts": {
+      "bytes": 2276,
+      "sha256": "c31cfe96327f9e8c35fcb7384a6747943717c82e5b424f4b87f311d75c7f9e8f"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-spatial-decisions.d.ts": {
+      "bytes": 15950,
+      "sha256": "4073d9f3f3d4eee3abb6202fedc45d145a7f355c36accf78c6575b1c44fa3059"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-setup-contract.d.ts": {
+      "bytes": 4348,
+      "sha256": "9fa2d36de0e75fcac5b1841296b9d7f433c37f243e8795265bbf4f428c45c547"
+    },
+    "scripts/raw-swarm/sdk-player/continuation-contract.d.ts": {
+      "bytes": 4054,
+      "sha256": "a9d0bbabc7ec189157b1afd04ff17a4ecea9059832589fb6b123093da90ce10e"
+    },
+    "scripts/raw-swarm/sdk-player/scenario-session.d.ts": {
+      "bytes": 19650,
+      "sha256": "5697ae5abfed1186d7582b4eb551111c846de7b9895e603c50dc97803b1435f1"
+    },
+    "scripts/raw-swarm/sdk-player/consumer-entry.d.ts": {
+      "bytes": 165,
+      "sha256": "0546ef9f3acf3378b001ca6e5a794ea06d8ae19f02eb2b544bff40abb63f9c31"
+    }
+  },
+  "comparison": {
+    "base": {
+      "measure": {
+        "files": 480,
+        "bytes": 11010059
+      },
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "261e226c4f5d7a45bfb9883ff755010b9f4f05402cccd463bca5bcf7ad2762e9"
+    },
+    "head": {
+      "measure": {
+        "files": 480,
+        "bytes": 11013383
+      },
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+    },
+    "changed": [
+      "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+      "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts",
+      "packages/battle-runtime/src/character-weapon-execution-schema.d.ts",
+      "packages/battle-runtime/src/weapon-attack-delivery.d.ts",
+      "packages/surface/src/surface/schema-base.d.ts",
+      "packages/surface/src/surface/schema-nonspell.d.ts",
+      "packages/surface/src/surface/schema-spell.d.ts"
+    ],
+    "equalFiles": 473,
+    "added": [],
+    "removed": []
+  },
+  "sevenCompleteBodyProof": {
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts": {
+      "allOtherTokensExactAfterOnlyReviewedFieldTypeErasure": true,
+      "base": {
+        "bytes": 1170895,
+        "sha256": "cb8eca4b60d104d2dbdbf2102177fff9fdfe83cfcd27c5ad2714f79bbe128390"
+      },
+      "head": {
+        "bytes": 1171495,
+        "sha256": "f3af9b20bfeca304d7c64a75e2690260943fff6c10b233598df993b7a48564ca"
+      }
+    },
+    "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts": {
+      "allOtherTokensExactAfterOnlyReviewedFieldTypeErasure": true,
+      "base": {
+        "bytes": 208563,
+        "sha256": "0d9931268f4100d8915cc02dd903b18d7561c46ed540e1b20030e3fe74e497a4"
+      },
+      "head": {
+        "bytes": 209763,
+        "sha256": "69497b1583cd3a88e482f0b3bd3ffc68ca1d839ee3137800ac5e331e5a57a537"
+      }
+    },
+    "packages/battle-runtime/src/character-weapon-execution-schema.d.ts": {
+      "allOtherTokensExactAfterOnlyReviewedFieldTypeErasure": true,
+      "base": {
+        "bytes": 19351,
+        "sha256": "1dded4201d7a62c3867d614b7046f50e6dae0afa210c95988fdcacf2b5fd148c"
+      },
+      "head": {
+        "bytes": 19951,
+        "sha256": "5e75a4d661b436d75ca5082de039e787489bd8de971f37d9e880c9cdd8319dc9"
+      }
+    },
+    "packages/battle-runtime/src/weapon-attack-delivery.d.ts": {
+      "allOtherTokensExactAfterOnlyReviewedFieldTypeErasure": true,
+      "base": {
+        "bytes": 865,
+        "sha256": "cf3cb665929d6c3bea760c7ced2a479e700888ba3243a34f7d40d3b0f3961d8e"
+      },
+      "head": {
+        "bytes": 925,
+        "sha256": "26954d47fb5104b8bbdbe32dc93891f0a67085ccc8de7222e5de0d07a2316835"
+      }
+    },
+    "packages/surface/src/surface/schema-base.d.ts": {
+      "allOtherTokensExactAfterOnlyReviewedFieldTypeErasure": true,
+      "base": {
+        "bytes": 39067,
+        "sha256": "ddef5ca6fff3990a799e35531d896873d7a39afcd28b303684a1712d89a1d411"
+      },
+      "head": {
+        "bytes": 39419,
+        "sha256": "572943e8738b9347ca2276d8a4dfa2bf1c329ddca7a6631b16c7dbc8a523842f"
+      }
+    },
+    "packages/surface/src/surface/schema-nonspell.d.ts": {
+      "allOtherTokensExactAfterOnlyReviewedFieldTypeErasure": true,
+      "base": {
+        "bytes": 684118,
+        "sha256": "0896132871e70cb2783cc94fbf8c52ba39a2c78e072b4212dc9aa8135bbd43eb"
+      },
+      "head": {
+        "bytes": 684406,
+        "sha256": "3e9e078daa8e2c320552a22d003b1300b6591b9426b6f66f6d3090b197cc41f2"
+      }
+    },
+    "packages/surface/src/surface/schema-spell.d.ts": {
+      "allOtherTokensExactAfterOnlyReviewedFieldTypeErasure": true,
+      "base": {
+        "bytes": 2204815,
+        "sha256": "d31db87ab56256e08decdabb47cb2f53008433080728f8feb9751c50d1e88015"
+      },
+      "head": {
+        "bytes": 2205039,
+        "sha256": "99d77d544d612f8938123724214cd0419e5637989c9c6cc0392d139b720a581c"
+      }
+    }
+  },
+  "physicalManifestSHA": "d959c5c494658c8b4ca73803498e21650a30278b93b3d45c12f009c2d999c8b3",
+  "fullDiffSHA": "748ad461e2b4c8179e7a6d78ed7ef7f6ceba2c7ea8ca02a699fe55a7d3e41d7f",
+  "authoredNone": true,
+  "executed": false,
+  "independentlyRecomputedLedgers": {
+    "base": {
+      "files": 480,
+      "bytes": 11010059,
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "261e226c4f5d7a45bfb9883ff755010b9f4f05402cccd463bca5bcf7ad2762e9"
+    },
+    "head": {
+      "files": 480,
+      "bytes": 11013383,
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+    }
+  }
+}

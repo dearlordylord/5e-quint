@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "--filter", "@dnd/mcp", "typecheck"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 106.58091115951538,
+  "startedEpoch": 1798394459.6708758
+}

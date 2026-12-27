@@ -1,0 +1,4 @@
+
+> @ check:surface-publication-typecheck [isolated checkout]
+> tsc -p scripts/surface-publication.tsconfig.json --noEmit --singleThreaded
+

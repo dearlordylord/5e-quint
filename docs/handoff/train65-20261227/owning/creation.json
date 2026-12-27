@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-creation-runtime",
+    "test",
+    "src/class-level-scaling.test.ts",
+    "src/discovery-branch-boundaries.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 6.7751994132995605,
+  "startedEpoch": 1798394785.6401334
+}

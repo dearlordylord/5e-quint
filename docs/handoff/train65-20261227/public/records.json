@@ -1,0 +1,26 @@
+{
+  "chatgpt-throw.json": {
+    "rawSHA256": "2e398a41f7db9b36c714ea8b69d0c3ff036ca24e9cc5f24c170e8dc5928729a1",
+    "rawBytes": 4432981,
+    "gzipSHA256": "374a0042235d490a2877192eac6836827e61b8d9a1b3e555d017448eecf02165",
+    "calls": 30
+  },
+  "regular-expertise.json": {
+    "rawSHA256": "4db77ce4d985571e2b7380ebd1d48288aff2a7f94465ef6b978e53011362e0fb",
+    "rawBytes": 1837468,
+    "gzipSHA256": "54056c6979a187dea61c09b43cf202c329297ca33cee33f90fa2ab5abfc5fdee",
+    "calls": 29
+  },
+  "chatgpt-expertise.json": {
+    "rawSHA256": "23c740d6b8191b809751582f405149c92f14c236afb6a2944b67f53ebf1b5d66",
+    "rawBytes": 1857295,
+    "gzipSHA256": "11a1d726d4b652448b1a850b65836ed42f0673561620ac233a98ff52c6be98d7",
+    "calls": 29
+  },
+  "regular-throw.json": {
+    "rawSHA256": "d4a7e5c1e2f23ddaf04feaac76bceb1b3a6f5b1e103ad6c667099e1f03fdda5f",
+    "rawBytes": 3088118,
+    "gzipSHA256": "11985426b7a486f5a6d0ce2051397c7e37f9b9982bc57b10f701c46c0e63126c",
+    "calls": 28
+  }
+}

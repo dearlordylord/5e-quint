@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/surface",
+    "test",
+    "src/surface/schema-base.test.ts",
+    "src/interpreter/tracer-rule-labels.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[isolated checkout]"
+  ],
+  "exit": 1,
+  "elapsed": 14.741350173950195
+}

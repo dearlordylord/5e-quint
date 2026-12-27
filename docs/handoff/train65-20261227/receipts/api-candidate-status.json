@@ -1,0 +1,18 @@
+{
+  "controllerExit": 0,
+  "head": "069e19747762eb1c058822778e1a9431dee37806",
+  "ordinaryChildExit": 1,
+  "status": "CANDIDATE_NOT_APPROVED",
+  "mapsCompared": [
+    ["own-api-after-source.json", "new-source.json"],
+    ["own-api-after-modules.json", "own64-modules.json"],
+    ["own-api-after-inodes.json", "own64-inodes.json"],
+    ["own-api-after-critical.json", "after-critical.json"],
+    ["shared-rebind-own-api-after.json", "expected-shared.json"]
+  ],
+  "sourceFiles": 11337,
+  "moduleEntries": 52239,
+  "archiveSHA256": "fad052d98587edadbd734e2e2b53d47c4bbd5251cb0da14947a249e74f6092f0",
+  "allFinalGuards": 0,
+  "approvalPending": true
+}

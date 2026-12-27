@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/opaque-oracle",
+    "test",
+    "src/oracle-publication.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 49.45355534553528,
+  "startedEpoch": 1798395068.7960804
+}

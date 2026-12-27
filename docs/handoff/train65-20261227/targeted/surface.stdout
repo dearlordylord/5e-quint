@@ -1,0 +1,18 @@
+
+> @ generate:surface-publication [isolated checkout]
+> pnpm generate:surface-unit-aggregate && pnpm generate:surface-stat-block-aggregate && pnpm exec tsx scripts/generate-surface-publication.ts && pnpm --filter @dnd/surface generate:mushroom-publication
+
+
+> @ generate:surface-unit-aggregate [isolated checkout]
+> pnpm exec tsx scripts/generate-srd-unit-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-unit-aggregate.ts.
+
+> @ generate:surface-stat-block-aggregate [isolated checkout]
+> pnpm exec tsx scripts/generate-srd-stat-block-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-stat-block-aggregate.ts.
+
+> @dnd/surface@0.0.0 generate:mushroom-publication [isolated checkout]
+> tsx src/mushroom-publication.ts --write
+

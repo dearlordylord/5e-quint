@@ -1,0 +1,38 @@
+[
+  {
+    "ancestorTitles": ["post-attack weapon choice words"],
+    "fullName": "post-attack weapon choice words names the held weapon and distinguishes a grounded pickup from a carried draw",
+    "status": "failed",
+    "title": "names the held weapon and distinguishes a grounded pickup from a carried draw",
+    "duration": 56.398393000003125,
+    "failureMessages": [
+      "AssertionError: expected [ 'Equip or Unequip Weapon', \u2026(4) ] to deeply equal [ \u2026(5) ]\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])\n    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithTimeout (file://[isolated checkout])\n    at file://[isolated checkout]"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["post-attack weapon choice words"],
+    "fullName": "post-attack weapon choice words preserves the existing carried-copy choices and before-attack wording",
+    "status": "failed",
+    "title": "preserves the existing carried-copy choices and before-attack wording",
+    "duration": 42.93294500000047,
+    "failureMessages": [
+      "AssertionError: expected 'Equip or Unequip Weapon' to be 'Draw the carried Javelin and equip it\u2026' // Object.is equality\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])\n    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithTimeout (file://[isolated checkout])\n    at file://[isolated checkout]"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["post-attack weapon choice words"],
+    "fullName": "post-attack weapon choice words keeps unavailable weapon presentation explicit without removing choices",
+    "status": "failed",
+    "title": "keeps unavailable weapon presentation explicit without removing choices",
+    "duration": 47.63337800000227,
+    "failureMessages": [
+      "AssertionError: expected false to be true // Object.is equality\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])\n    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithTimeout (file://[isolated checkout])\n    at file://[isolated checkout]"
+    ],
+    "meta": {},
+    "tags": []
+  }
+]

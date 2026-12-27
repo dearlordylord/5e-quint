@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "--filter", "@dnd/mcp", "generate:continuation-codec"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 26.328729152679443,
+  "startedEpoch": 1798393860.9855354
+}

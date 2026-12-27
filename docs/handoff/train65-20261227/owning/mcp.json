@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/attacks-in-a-turn-play.test.ts",
+    "src/server.test.ts",
+    "src/end-user-vertical.acceptance.test.ts",
+    "src/checked-numeric-boundaries-play.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 151.22919034957886,
+  "startedEpoch": 1798394830.3805559
+}

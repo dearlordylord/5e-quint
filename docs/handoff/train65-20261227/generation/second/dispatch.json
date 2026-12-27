@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "python3",
+    "[isolated checkout]",
+    "[isolated checkout]",
+    "pnpm",
+    "regenerate"
+  ],
+  "elapsedSeconds": 589.5921592712402,
+  "wrapperExit": 0
+}

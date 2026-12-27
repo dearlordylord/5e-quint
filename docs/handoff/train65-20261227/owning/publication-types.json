@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:surface-publication-typecheck"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 68.41118907928467,
+  "startedEpoch": 1798394711.6359777
+}

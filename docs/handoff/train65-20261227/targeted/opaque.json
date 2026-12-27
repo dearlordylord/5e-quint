@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "generate:opaque-oracle-schemas"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 31.272545099258423,
+  "startedEpoch": 1798393888.3722887
+}

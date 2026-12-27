@@ -1,0 +1,29 @@
+{
+  "mode": "emit",
+  "declarationsDirectory": "[isolated checkout]",
+  "actual": {
+    "measure": {
+      "files": 480,
+      "bytes": 11013383
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+  },
+  "cache": "miss",
+  "matchesReview": true,
+  "reviewed": {
+    "comparisonBaseline": {
+      "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+      "files": 530,
+      "bytes": 4667450,
+      "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+    },
+    "measure": {
+      "files": 480,
+      "bytes": 11013383
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+  },
+  "durationMilliseconds": 140840.925651
+}

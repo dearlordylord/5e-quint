@@ -1,0 +1,17 @@
+
+> @dnd/battle-runtime@0.0.0 test [isolated checkout]
+> vitest run --exclude "**/*.mbt.test.ts" src/post-attack-weapon-change-presentation.test.ts src/battle-runtime-thrown-weapon-attacks.test.ts src/character-thrown-copy-presentation.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[isolated checkout]
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/battle-runtime-thrown-weapon-attacks.test.ts (35 tests) 1428ms
+ ✓ src/character-thrown-copy-presentation.test.ts (9 tests) 563ms
+ ✓ src/post-attack-weapon-change-presentation.test.ts (3 tests) 149ms
+
+ Test Files  3 passed (3)
+      Tests  47 passed (47)
+   Start at  18:30:31
+   Duration  23.40s (transform 15.20s, setup 0ms, import 21.06s, tests 2.14s, environment 0ms)
+
+JSON report written to [isolated checkout]

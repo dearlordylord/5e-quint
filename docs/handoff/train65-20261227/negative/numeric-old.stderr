@@ -1,0 +1,64 @@
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid feet distance -1
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid feet distance 1.5
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid feet distance 9007199254740992
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid normal distance -1
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid normal distance 1.5
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid normal distance 9007199254740992
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid long distance -1
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid long distance 1.5
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid long distance 9007199254740992
+AssertionError: expected [Function] to throw an error
+ ❯ src/surface/schema-base.test.ts:47:11
+     45|             ? decode(GrantedSpellTargetRestrictionSchema, input)
+     46|             : decode(WeaponRangeSchema, input),
+     47|         ).toThrow();
+       |           ^
+     48|       },
+     49|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid charge casting minLevel -1
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid charge casting minLevel 1.5
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid charge casting minLevel 10
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid charge casting maxLevel -1
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid charge casting maxLevel 1.5
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects invalid charge casting maxLevel 10
+AssertionError: expected [Function] to throw an error
+ ❯ src/surface/schema-base.test.ts:63:11
+     61|             maxLevel: field === "maxLevel" ? value : 9,
+     62|           }),
+     63|         ).toThrow();
+       |           ^
+     64|       },
+     65|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects additional choice threshold 21
+AssertionError: expected [Function] to throw an error
+ ❯ src/surface/schema-base.test.ts:162:9
+    160|           increases: [{ atLevel, choose: 1 }],
+    161|         }),
+    162|       ).toThrow();
+       |         ^
+    163|     },
+    164|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  src/surface/schema-base.test.ts > Surface base schemas > rejects total choice threshold 21
+AssertionError: expected [Function] to throw an error
+ ❯ src/surface/schema-base.test.ts:174:9
+    172|           levels: [{ atLevel, total: 1 }],
+    173|         }),
+    174|       ).toThrow();
+       |         ^
+    175|     },
+    176|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+

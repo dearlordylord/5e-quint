@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/post-attack-weapon-change-presentation.test.ts",
+    "src/battle-runtime-druid-wild-shape.test.ts",
+    "src/battle-runtime-thrown-weapon-attacks.test.ts",
+    "src/character-thrown-copy-presentation.test.ts",
+    "src/battle-runtime-readied-attack-transaction.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 35.990941762924194,
+  "startedEpoch": 1798394793.4016683
+}

@@ -1,0 +1,6 @@
+{
+  "argv": ["pnpm", "regenerate"],
+  "cwd": "[isolated checkout]",
+  "elapsedSeconds": 589.5405113697052,
+  "exit": 0
+}

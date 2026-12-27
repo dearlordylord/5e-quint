@@ -1,0 +1,27 @@
+{
+  "raw": {
+    "regular-throw.json": {
+      "rawSHA256": "d4a7e5c1e2f23ddaf04feaac76bceb1b3a6f5b1e103ad6c667099e1f03fdda5f",
+      "endedBattleId": "battle:checked-thrown-distance",
+      "sessionBattleState": {
+        "tag": "none"
+      },
+      "projectionBattleState": {
+        "tag": "none"
+      }
+    },
+    "chatgpt-throw.json": {
+      "rawSHA256": "2e398a41f7db9b36c714ea8b69d0c3ff036ca24e9cc5f24c170e8dc5928729a1",
+      "endedBattleId": "battle:checked-thrown-distance",
+      "sessionBattleState": {
+        "tag": "none"
+      },
+      "projectionBattleState": {
+        "tag": "none"
+      }
+    }
+  },
+  "previousReportSHA": "ce3cf4228cc4b81795dada62ffe64a97dece966104204cb33e99aa995ff864b4",
+  "reportSHA": "3d182f26c4355078991c2bd3c302d01a1add932bc2070e561d73430bfbf6b626",
+  "executed": false
+}

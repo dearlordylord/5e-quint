@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/post-attack-weapon-change-presentation.test.ts",
+    "src/battle-runtime-thrown-weapon-attacks.test.ts",
+    "src/character-thrown-copy-presentation.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[isolated checkout]"
+  ],
+  "exit": 1,
+  "elapsed": 43.8716082572937
+}

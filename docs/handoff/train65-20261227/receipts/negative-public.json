@@ -1,0 +1,38 @@
+{
+  "wrapperExit": 0,
+  "finalGuards": 0,
+  "results": {
+    "numeric-old": {
+      "numPassedTests": 24,
+      "numFailedTests": 17,
+      "numPendingTests": 0
+    },
+    "numeric-restored": {
+      "numPassedTests": 41,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "wording-old": {
+      "numPassedTests": 44,
+      "numFailedTests": 3,
+      "numPendingTests": 0
+    },
+    "wording-restored": {
+      "numPassedTests": 47,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "numeric-public": {
+      "numPassedTests": 4,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    }
+  },
+  "archiveSHA256": "1f6753578cf492db2b888f2270ef1cffc5bcc95d5d21f59fdb41f6dc88d25816",
+  "rawPublicRecords": {
+    "chatgpt-throw.json": 30,
+    "regular-expertise.json": 29,
+    "chatgpt-expertise.json": 29,
+    "regular-throw.json": 28
+  }
+}

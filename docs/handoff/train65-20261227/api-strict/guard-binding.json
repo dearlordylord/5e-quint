@@ -1,0 +1,34 @@
+{
+  "head": "7e5f351218de9fe167a5c412491f2bf15716dfa9",
+  "sourcePaths": 11337,
+  "guards": {
+    "source": {
+      "beforeSHA256": "d86db9e901f66ce9279c8c2b3d0ef7ff53035a399188f8b111d96e94584ddbb6",
+      "afterSHA256": "d86db9e901f66ce9279c8c2b3d0ef7ff53035a399188f8b111d96e94584ddbb6",
+      "parsedEqual": true
+    },
+    "modules": {
+      "beforeSHA256": "3e7b015c20b0bbd460499b432e126eec8645092ece1d548b14bedc2078a32254",
+      "afterSHA256": "3e7b015c20b0bbd460499b432e126eec8645092ece1d548b14bedc2078a32254",
+      "parsedEqual": true
+    },
+    "inodes": {
+      "beforeSHA256": "4159e92e064a3c95e1aa70a6e2024ad3047f4dc663adccde6bd0881d7e78e279",
+      "afterSHA256": "4159e92e064a3c95e1aa70a6e2024ad3047f4dc663adccde6bd0881d7e78e279",
+      "parsedEqual": true
+    },
+    "critical": {
+      "beforeSHA256": "a9692961e4d90415f4af06a81ac5a0988cd2af097d1fc946825b1a514ac5dff2",
+      "afterSHA256": "a9692961e4d90415f4af06a81ac5a0988cd2af097d1fc946825b1a514ac5dff2",
+      "parsedEqual": true
+    },
+    "selectedShared": {
+      "beforeSHA256": "62cf047fedd8846ca3d679a04585c161e8e77031a0aac985025d42abc64afe3e",
+      "afterSHA256": "62cf047fedd8846ca3d679a04585c161e8e77031a0aac985025d42abc64afe3e",
+      "parsedEqual": true
+    }
+  },
+  "physicalInventoryEqualsReviewedCandidate": true,
+  "rootComparedAll480PhysicalBodies": true,
+  "scope": "Before/after immutable guard comparison, private filesystem inventories intentionally withheld"
+}

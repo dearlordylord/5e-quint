@@ -1,0 +1,4 @@
+{
+  "argv": ["node", "[isolated checkout]", "--version"],
+  "exit": 0
+}

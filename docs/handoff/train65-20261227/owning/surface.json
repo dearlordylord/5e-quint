@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/surface",
+    "test",
+    "src/surface/schema-base.test.ts",
+    "src/interpreter/tracer-rule-labels.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 3.593442440032959,
+  "startedEpoch": 1798394781.070766
+}

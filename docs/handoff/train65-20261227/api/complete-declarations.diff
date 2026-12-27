@@ -1,0 +1,781 @@
+--- BASE/packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts
++++ HEAD/packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts
+@@ -3619,8 +3619,8 @@
+         readonly weaponDelivery: Schema.optionalKey<Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>>;
+         readonly meleeGripDamage: Schema.optionalKey<Schema.Struct<{
+@@ -3658,8 +3658,8 @@
+             readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+                 readonly kind: Schema.Literal<"ammunition">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+                 readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+             }>, Schema.Struct<{
+@@ -3675,8 +3675,8 @@
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"thrown">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"two_handed">;
+@@ -3715,8 +3715,8 @@
+             readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+                 readonly kind: Schema.Literal<"ammunition">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+                 readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+             }>, Schema.Struct<{
+@@ -3732,8 +3732,8 @@
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"thrown">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"two_handed">;
+@@ -5119,8 +5119,8 @@
+         readonly weaponDelivery: Schema.optionalKey<Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>>;
+         readonly meleeGripDamage: Schema.optionalKey<Schema.Struct<{
+@@ -5158,8 +5158,8 @@
+             readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+                 readonly kind: Schema.Literal<"ammunition">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+                 readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+             }>, Schema.Struct<{
+@@ -5175,8 +5175,8 @@
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"thrown">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"two_handed">;
+@@ -5215,8 +5215,8 @@
+             readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+                 readonly kind: Schema.Literal<"ammunition">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+                 readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+             }>, Schema.Struct<{
+@@ -5232,8 +5232,8 @@
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"thrown">;
+                 readonly range: Schema.Struct<{
+-                    readonly normal: Schema.Finite;
+-                    readonly long: Schema.Finite;
++                    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+                 }>;
+             }>, Schema.Struct<{
+                 readonly kind: Schema.Literal<"two_handed">;
+--- BASE/packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts
++++ HEAD/packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts
+@@ -218,8 +218,8 @@
+     readonly weaponDelivery: Schema.optionalKey<Schema.Struct<{
+         readonly kind: Schema.Literal<"thrown">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>>;
+     readonly meleeGripDamage: Schema.optionalKey<Schema.Struct<{
+@@ -257,8 +257,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -274,8 +274,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+@@ -325,8 +325,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -342,8 +342,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+@@ -404,8 +404,8 @@
+     readonly weaponDelivery: Schema.optionalKey<Schema.Struct<{
+         readonly kind: Schema.Literal<"thrown">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>>;
+     readonly meleeGripDamage: Schema.optionalKey<Schema.Struct<{
+@@ -443,8 +443,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -460,8 +460,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+@@ -511,8 +511,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -528,8 +528,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+@@ -607,8 +607,8 @@
+     readonly weaponDelivery: Schema.optionalKey<Schema.Struct<{
+         readonly kind: Schema.Literal<"thrown">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>>;
+     readonly meleeGripDamage: Schema.optionalKey<Schema.Struct<{
+@@ -646,8 +646,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -663,8 +663,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+@@ -714,8 +714,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -731,8 +731,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+@@ -1620,8 +1620,8 @@
+     readonly weaponDelivery: Schema.optionalKey<Schema.Struct<{
+         readonly kind: Schema.Literal<"thrown">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>>;
+     readonly meleeGripDamage: Schema.optionalKey<Schema.Struct<{
+@@ -1659,8 +1659,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -1676,8 +1676,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+@@ -1716,8 +1716,8 @@
+         readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+             readonly kind: Schema.Literal<"ammunition">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+             readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+         }>, Schema.Struct<{
+@@ -1733,8 +1733,8 @@
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"thrown">;
+             readonly range: Schema.Struct<{
+-                readonly normal: Schema.Finite;
+-                readonly long: Schema.Finite;
++                readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++                readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+             }>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"two_handed">;
+--- BASE/packages/battle-runtime/src/character-weapon-execution-schema.d.ts
++++ HEAD/packages/battle-runtime/src/character-weapon-execution-schema.d.ts
+@@ -19,25 +19,25 @@
+     readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+         readonly kind: Schema.Literal<"ammunition">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
+-        }>;
+-        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"finesse">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"heavy">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"light">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"loading">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"reach">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"thrown">;
+-        readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
++        }>;
++        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"finesse">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"heavy">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"light">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"loading">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"reach">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"thrown">;
++        readonly range: Schema.Struct<{
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"two_handed">;
+@@ -80,25 +80,25 @@
+     readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+         readonly kind: Schema.Literal<"ammunition">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
+-        }>;
+-        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"finesse">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"heavy">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"light">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"loading">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"reach">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"thrown">;
+-        readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
++        }>;
++        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"finesse">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"heavy">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"light">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"loading">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"reach">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"thrown">;
++        readonly range: Schema.Struct<{
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"two_handed">;
+@@ -137,25 +137,25 @@
+     readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+         readonly kind: Schema.Literal<"ammunition">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
+-        }>;
+-        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"finesse">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"heavy">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"light">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"loading">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"reach">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"thrown">;
+-        readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
++        }>;
++        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"finesse">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"heavy">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"light">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"loading">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"reach">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"thrown">;
++        readonly range: Schema.Struct<{
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"two_handed">;
+@@ -228,25 +228,25 @@
+     readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+         readonly kind: Schema.Literal<"ammunition">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
+-        }>;
+-        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"finesse">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"heavy">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"light">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"loading">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"reach">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"thrown">;
+-        readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
++        }>;
++        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"finesse">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"heavy">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"light">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"loading">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"reach">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"thrown">;
++        readonly range: Schema.Struct<{
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"two_handed">;
+@@ -297,25 +297,25 @@
+     readonly properties: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+         readonly kind: Schema.Literal<"ammunition">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
+-        }>;
+-        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"finesse">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"heavy">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"light">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"loading">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"reach">;
+-    }>, Schema.Struct<{
+-        readonly kind: Schema.Literal<"thrown">;
+-        readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
++        }>;
++        readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"finesse">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"heavy">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"light">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"loading">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"reach">;
++    }>, Schema.Struct<{
++        readonly kind: Schema.Literal<"thrown">;
++        readonly range: Schema.Struct<{
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"two_handed">;
+--- BASE/packages/battle-runtime/src/weapon-attack-delivery.d.ts
++++ HEAD/packages/battle-runtime/src/weapon-attack-delivery.d.ts
+@@ -3,8 +3,8 @@
+ export declare const AdmittedThrownWeaponDeliverySchema: Schema.Struct<{
+     readonly kind: Schema.Literal<"thrown">;
+     readonly range: Schema.Struct<{
+-        readonly normal: Schema.Finite;
+-        readonly long: Schema.Finite;
++        readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++        readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+     }>;
+ }>;
+ export type AdmittedThrownWeaponDelivery = typeof AdmittedThrownWeaponDeliverySchema.Type;
+--- BASE/packages/surface/src/surface/schema-base.d.ts
++++ HEAD/packages/surface/src/surface/schema-base.d.ts
+@@ -268,8 +268,8 @@
+     readonly damageType: Schema.Literals<readonly ["bludgeoning", "piercing", "slashing", "acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "psychic", "radiant", "thunder"]>;
+ }>]>;
+ export declare const WeaponRangeSchema: Schema.Struct<{
+-    readonly normal: Schema.Finite;
+-    readonly long: Schema.Finite;
++    readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++    readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+ }>;
+ export { AmmunitionKindSchema };
+ export declare const VersatileWeaponPropertyDetailSchema: Schema.Struct<{
+@@ -288,8 +288,8 @@
+ export declare const WeaponPropertyDetailSchema: Schema.Union<readonly [Schema.Struct<{
+     readonly kind: Schema.Literal<"ammunition">;
+     readonly range: Schema.Struct<{
+-        readonly normal: Schema.Finite;
+-        readonly long: Schema.Finite;
++        readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++        readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+     }>;
+     readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+ }>, Schema.Struct<{
+@@ -305,8 +305,8 @@
+ }>, Schema.Struct<{
+     readonly kind: Schema.Literal<"thrown">;
+     readonly range: Schema.Struct<{
+-        readonly normal: Schema.Finite;
+-        readonly long: Schema.Finite;
++        readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++        readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+     }>;
+ }>, Schema.Struct<{
+     readonly kind: Schema.Literal<"two_handed">;
+@@ -375,13 +375,13 @@
+     readonly kind: Schema.Literal<"class_level_additional_choices">;
+     readonly initial: Schema.Number;
+     readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-        readonly atLevel: Schema.Number;
++        readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+         readonly choose: Schema.Number;
+     }>>;
+ }>, Schema.Struct<{
+     readonly kind: Schema.Literal<"class_level_total_choices">;
+     readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-        readonly atLevel: Schema.Number;
++        readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+         readonly total: Schema.Number;
+     }>>;
+ }>]>;
+@@ -637,14 +637,14 @@
+     readonly kind: Schema.Literal<"charge_cast">;
+     readonly baseCharges: Schema.Finite;
+     readonly perLevelCharges: Schema.Finite;
+-    readonly minLevel: Schema.Finite;
+-    readonly maxLevel: Schema.Finite;
++    readonly minLevel: Schema.Literals<readonly [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]>;
++    readonly maxLevel: Schema.Literals<readonly [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]>;
+ }>]>;
+ export declare const GrantedSpellTargetRestrictionSchema: Schema.Union<readonly [Schema.Struct<{
+     readonly kind: Schema.Literal<"self_only">;
+ }>, Schema.Struct<{
+     readonly kind: Schema.Literal<"visible_target_within_feet">;
+-    readonly feet: Schema.Finite;
++    readonly feet: Schema.brand<Schema.Number, "DistanceFeet">;
+     readonly origin: Schema.Literals<readonly ["caster", "spell_sensor"]>;
+ }>]>;
+ export declare const GrantedSpellDurationOverrideSchema: Schema.Struct<{
+--- BASE/packages/surface/src/surface/schema-nonspell.d.ts
++++ HEAD/packages/surface/src/surface/schema-nonspell.d.ts
+@@ -1733,13 +1733,13 @@
+         readonly kind: Schema.Literal<"class_level_additional_choices">;
+         readonly initial: Schema.Number;
+         readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly choose: Schema.Number;
+         }>>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"class_level_total_choices">;
+         readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly total: Schema.Number;
+         }>>;
+     }>]>;
+@@ -1781,13 +1781,13 @@
+         readonly kind: Schema.Literal<"class_level_additional_choices">;
+         readonly initial: Schema.Number;
+         readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly choose: Schema.Number;
+         }>>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"class_level_total_choices">;
+         readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly total: Schema.Number;
+         }>>;
+     }>]>;
+@@ -3499,13 +3499,13 @@
+         readonly kind: Schema.Literal<"class_level_additional_choices">;
+         readonly initial: Schema.Number;
+         readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly choose: Schema.Number;
+         }>>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"class_level_total_choices">;
+         readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly total: Schema.Number;
+         }>>;
+     }>]>]>;
+@@ -11118,8 +11118,8 @@
+     readonly properties: Schema.optionalKey<Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+         readonly kind: Schema.Literal<"ammunition">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+         readonly ammunition: Schema.Literals<readonly ["arrow", "bolt", "bullet", "needle", "sling_bullet"]>;
+     }>, Schema.Struct<{
+@@ -11135,8 +11135,8 @@
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"thrown">;
+         readonly range: Schema.Struct<{
+-            readonly normal: Schema.Finite;
+-            readonly long: Schema.Finite;
++            readonly normal: Schema.brand<Schema.Number, "DistanceFeet">;
++            readonly long: Schema.brand<Schema.Number, "DistanceFeet">;
+         }>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"two_handed">;
+--- BASE/packages/surface/src/surface/schema-spell.d.ts
++++ HEAD/packages/surface/src/surface/schema-spell.d.ts
+@@ -7680,13 +7680,13 @@
+         readonly kind: Schema.Literal<"class_level_additional_choices">;
+         readonly initial: Schema.Number;
+         readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly choose: Schema.Number;
+         }>>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"class_level_total_choices">;
+         readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly total: Schema.Number;
+         }>>;
+     }>]>;
+@@ -7721,13 +7721,13 @@
+         readonly kind: Schema.Literal<"class_level_additional_choices">;
+         readonly initial: Schema.Number;
+         readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly choose: Schema.Number;
+         }>>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"class_level_total_choices">;
+         readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly total: Schema.Number;
+         }>>;
+     }>]>;
+@@ -7788,13 +7788,13 @@
+         readonly kind: Schema.Literal<"class_level_additional_choices">;
+         readonly initial: Schema.Number;
+         readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly choose: Schema.Number;
+         }>>;
+     }>, Schema.Struct<{
+         readonly kind: Schema.Literal<"class_level_total_choices">;
+         readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-            readonly atLevel: Schema.Number;
++            readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+             readonly total: Schema.Number;
+         }>>;
+     }>]>;
+@@ -7888,13 +7888,13 @@
+             readonly kind: Schema.Literal<"class_level_additional_choices">;
+             readonly initial: Schema.Number;
+             readonly increases: Schema.NonEmptyArray<Schema.Struct<{
+-                readonly atLevel: Schema.Number;
++                readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+                 readonly choose: Schema.Number;
+             }>>;
+         }>, Schema.Struct<{
+             readonly kind: Schema.Literal<"class_level_total_choices">;
+             readonly levels: Schema.NonEmptyArray<Schema.Struct<{
+-                readonly atLevel: Schema.Number;
++                readonly atLevel: Schema.brand<Schema.Number, "ClassLevel">;
+                 readonly total: Schema.Number;
+             }>>;
+         }>]>;

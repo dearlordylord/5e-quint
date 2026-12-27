@@ -1,0 +1,18 @@
+{
+  "archiveSha256": "f4f20c09c7e53c235f75047f80a026193d195db8bf4d8297000f1b23dbe92b8d",
+  "head": "fea09fbb19f3d8141675b5ac33163423d5d9426d",
+  "threeStages": {
+    "mcp": 0,
+    "opaque": 0,
+    "surface": 0
+  },
+  "actualGeneratedDelta": [
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json",
+    "packages/surface/publication/srd-surface.schema.json"
+  ],
+  "sourceOther11334Exact": true,
+  "moduleInodesSharedExact": true,
+  "copiedLocalActualOutput": true,
+  "canonicalPair": false
+}

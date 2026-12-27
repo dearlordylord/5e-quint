@@ -1,0 +1,11 @@
+{
+  "head": "7e5f351218de9fe167a5c412491f2bf15716dfa9",
+  "controllerExit": 0,
+  "ordinaryChildExit": 0,
+  "status": "STRICT_ORDINARY_API_PASS",
+  "physicalFilesRehashedAndCompared": 480,
+  "bytes": 11013383,
+  "allFinalGuards": 0,
+  "cache": "miss",
+  "archiveSHA256": "6fd3b190a961d03da5192c021e21486fb44e991c229f23b8b1c7707b31a25e23"
+}

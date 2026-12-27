@@ -1,0 +1,16 @@
+
+> @dnd/app@ test [isolated checkout]
+> vitest run src/battle-scene/wizard-battle-demo.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/battle-scene/wizard-battle-demo.test.ts (8 tests) 4098ms
+     ✓ carries each canonical MCP envelope frontier into the React scene model  1995ms
+     ✓ executes one Battle through runtime, MCP, and the React-facing model  2079ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:09:43
+   Duration  37.03s (transform 20.85s, setup 0ms, import 32.74s, tests 4.10s, environment 0ms)
+

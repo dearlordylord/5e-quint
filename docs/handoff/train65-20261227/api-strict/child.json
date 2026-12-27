@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+    "--out",
+    "[isolated checkout]"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "TMPDIR": "[isolated checkout]",
+  "elapsedSeconds": 145.5822205543518
+}

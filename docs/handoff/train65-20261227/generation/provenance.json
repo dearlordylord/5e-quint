@@ -1,0 +1,274 @@
+{
+  "generation/root-first-verification.json": {
+    "originalSHA256": "21dbd48ef7aee046ea12bef5df1b97002a6ba9af0e70ff729533d112b1f80c59",
+    "publicViewSHA256": "21dbd48ef7aee046ea12bef5df1b97002a6ba9af0e70ff729533d112b1f80c59",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/actual-child.json": {
+    "originalSHA256": "4c8c67634d89f89863addb046b672c3a13cfa486766989f6322a0dd58ff22f14",
+    "publicViewSHA256": "36d5e318e1d720cc8926ac6609812275e6db72666f8db64204831479c9708827",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/dispatch.json": {
+    "originalSHA256": "54bcdd62c91d213ef454db4f5f2dd5c14530b96cecb2f60a7284e7a5ff3636ba",
+    "publicViewSHA256": "a6ac1c71e79123903ed12145b85535ab2fc30709878a0ab51984c719badd9807",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/public.child.json": {
+    "originalSHA256": "0ee7c368254ea04fab299664395711abcd6eab845b257a49412e2f6f0dfb14a8",
+    "publicViewSHA256": "6951d8e38bb8652e4b6acf7f815cb1dadb901411041e9774087eb20483513530",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/public.stdout.log": {
+    "originalSHA256": "1e4ab973f78f2e6b3fd4bf92046e9cd8bffc3c324037bf3735f21491b20fbc9e",
+    "publicViewSHA256": "c32e4aa3424c616181c88d29dd83d7cbfa65559afaf0312fa6a500e6fb69e997",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/public.stderr.log": {
+    "originalSHA256": "243c8acc3ead15866f3df8a85b8f1513b32ec900c1856deda1ba043837e0e512",
+    "publicViewSHA256": "243c8acc3ead15866f3df8a85b8f1513b32ec900c1856deda1ba043837e0e512",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/steps.json": {
+    "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "publicViewSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/result.json": {
+    "originalSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+    "publicViewSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/report-verdict.json": {
+    "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "publicViewSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/changed-paths.json": {
+    "originalSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publicViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/versions.json": {
+    "originalSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "publicViewSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/wrapper.log": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/first/before-source.json.gz": {
+    "originalSHA256": "e6407393fb095366f7b48fb6d6e0bf486208e6efa7d2b1a529368296cb22c259",
+    "lossless": true
+  },
+  "generation/first/after-source.json.gz": {
+    "originalSHA256": "e6407393fb095366f7b48fb6d6e0bf486208e6efa7d2b1a529368296cb22c259",
+    "lossless": true
+  },
+  "generation/first/before-bodymap.json.gz": {
+    "originalSHA256": "a33cf7f733dae636f6e0f4ce949b33fe7e6154f88786c19387974e1323ea96af",
+    "lossless": true
+  },
+  "generation/first/after-bodymap.json.gz": {
+    "originalSHA256": "a33cf7f733dae636f6e0f4ce949b33fe7e6154f88786c19387974e1323ea96af",
+    "lossless": true
+  },
+  "generation/first/before-gitblobs.json.gz": {
+    "originalSHA256": "5b9d08935d53cea09d8b9491df355ef7b5fe921289a27faeeb73f2ff40744fd2",
+    "lossless": true
+  },
+  "generation/first/after-gitblobs.json.gz": {
+    "originalSHA256": "5b9d08935d53cea09d8b9491df355ef7b5fe921289a27faeeb73f2ff40744fd2",
+    "lossless": true
+  },
+  "generation/first/before-index.json.gz": {
+    "originalSHA256": "e4274ab03a1384e730fa1dcee5b4e8a353de9f79b94429d36b80c9417c5d1166",
+    "lossless": true
+  },
+  "generation/first/after-index.json.gz": {
+    "originalSHA256": "e4274ab03a1384e730fa1dcee5b4e8a353de9f79b94429d36b80c9417c5d1166",
+    "lossless": true
+  },
+  "generation/first/before-head.json.gz": {
+    "originalSHA256": "599db9a7a78081f4b89f864a8d759291f2ea3caea1c79869a846f30142f24b37",
+    "lossless": true
+  },
+  "generation/first/after-head.json.gz": {
+    "originalSHA256": "599db9a7a78081f4b89f864a8d759291f2ea3caea1c79869a846f30142f24b37",
+    "lossless": true
+  },
+  "generation/first/before-tree.json.gz": {
+    "originalSHA256": "ce087c29ccc455fca51127533dff9865706d90de0cd7047b6a266768f706d4ad",
+    "lossless": true
+  },
+  "generation/first/after-tree.json.gz": {
+    "originalSHA256": "ce087c29ccc455fca51127533dff9865706d90de0cd7047b6a266768f706d4ad",
+    "lossless": true
+  },
+  "generation/first/before-status.json.gz": {
+    "originalSHA256": "bd85bcdb8d4e613a79cb62d0903946ad10c83e63dc75f67614c159c0dbf4d184",
+    "lossless": true
+  },
+  "generation/first/after-status.json.gz": {
+    "originalSHA256": "bd85bcdb8d4e613a79cb62d0903946ad10c83e63dc75f67614c159c0dbf4d184",
+    "lossless": true
+  },
+  "generation/first/before-reports.json.gz": {
+    "originalSHA256": "7f0a7b180c05faf140ee5d80dca89faed5a288f04d1e7e26a10d214c78368fd9",
+    "lossless": true
+  },
+  "generation/first/after-reports.json.gz": {
+    "originalSHA256": "7f0a7b180c05faf140ee5d80dca89faed5a288f04d1e7e26a10d214c78368fd9",
+    "lossless": true
+  },
+  "generation/root-second-verification.json": {
+    "originalSHA256": "e6708650d9c922a028bcc1d00e4b4e21e0901de757ecb787a50ff87054ed727c",
+    "publicViewSHA256": "e6708650d9c922a028bcc1d00e4b4e21e0901de757ecb787a50ff87054ed727c",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/actual-child.json": {
+    "originalSHA256": "aefa17f4a7aeaaba6dfb959af9fd27adeae305a9cad386561ddfece08885ecec",
+    "publicViewSHA256": "7b82a771948aee99e62d445eecc72ef10f70c46ac1f03445d2a959b63485cc1f",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/dispatch.json": {
+    "originalSHA256": "0af2575269d448f342cbe832087f24cee8231b489898321120cafb44e4e6292b",
+    "publicViewSHA256": "acdd836e490a0475d0c2dd3219f77b4ee371069416cf0a1109db3901c79afd5d",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/public.child.json": {
+    "originalSHA256": "a2eb707b5af23a3f2a66cec510712a00750f705deb57b309ca4f2eb9fa254d6a",
+    "publicViewSHA256": "129a8d4253683f974dab17ac8f4abe46c96468d754f5400685fd9993ba9533dd",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/public.stdout.log": {
+    "originalSHA256": "1e4ab973f78f2e6b3fd4bf92046e9cd8bffc3c324037bf3735f21491b20fbc9e",
+    "publicViewSHA256": "c32e4aa3424c616181c88d29dd83d7cbfa65559afaf0312fa6a500e6fb69e997",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/public.stderr.log": {
+    "originalSHA256": "4081ef863e096100975188ccdd6a611bdf0a13dc818d8efbc3f02b5e66cd278e",
+    "publicViewSHA256": "4081ef863e096100975188ccdd6a611bdf0a13dc818d8efbc3f02b5e66cd278e",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/steps.json": {
+    "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "publicViewSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/result.json": {
+    "originalSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+    "publicViewSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/report-verdict.json": {
+    "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "publicViewSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/changed-paths.json": {
+    "originalSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publicViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/versions.json": {
+    "originalSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "publicViewSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/wrapper.log": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "private absolute paths replaced only; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)",
+    "gzip": false
+  },
+  "generation/second/before-source.json.gz": {
+    "originalSHA256": "e6407393fb095366f7b48fb6d6e0bf486208e6efa7d2b1a529368296cb22c259",
+    "lossless": true
+  },
+  "generation/second/after-source.json.gz": {
+    "originalSHA256": "e6407393fb095366f7b48fb6d6e0bf486208e6efa7d2b1a529368296cb22c259",
+    "lossless": true
+  },
+  "generation/second/before-bodymap.json.gz": {
+    "originalSHA256": "a33cf7f733dae636f6e0f4ce949b33fe7e6154f88786c19387974e1323ea96af",
+    "lossless": true
+  },
+  "generation/second/after-bodymap.json.gz": {
+    "originalSHA256": "a33cf7f733dae636f6e0f4ce949b33fe7e6154f88786c19387974e1323ea96af",
+    "lossless": true
+  },
+  "generation/second/before-gitblobs.json.gz": {
+    "originalSHA256": "5b9d08935d53cea09d8b9491df355ef7b5fe921289a27faeeb73f2ff40744fd2",
+    "lossless": true
+  },
+  "generation/second/after-gitblobs.json.gz": {
+    "originalSHA256": "5b9d08935d53cea09d8b9491df355ef7b5fe921289a27faeeb73f2ff40744fd2",
+    "lossless": true
+  },
+  "generation/second/before-index.json.gz": {
+    "originalSHA256": "e4274ab03a1384e730fa1dcee5b4e8a353de9f79b94429d36b80c9417c5d1166",
+    "lossless": true
+  },
+  "generation/second/after-index.json.gz": {
+    "originalSHA256": "e4274ab03a1384e730fa1dcee5b4e8a353de9f79b94429d36b80c9417c5d1166",
+    "lossless": true
+  },
+  "generation/second/before-head.json.gz": {
+    "originalSHA256": "599db9a7a78081f4b89f864a8d759291f2ea3caea1c79869a846f30142f24b37",
+    "lossless": true
+  },
+  "generation/second/after-head.json.gz": {
+    "originalSHA256": "599db9a7a78081f4b89f864a8d759291f2ea3caea1c79869a846f30142f24b37",
+    "lossless": true
+  },
+  "generation/second/before-tree.json.gz": {
+    "originalSHA256": "ce087c29ccc455fca51127533dff9865706d90de0cd7047b6a266768f706d4ad",
+    "lossless": true
+  },
+  "generation/second/after-tree.json.gz": {
+    "originalSHA256": "ce087c29ccc455fca51127533dff9865706d90de0cd7047b6a266768f706d4ad",
+    "lossless": true
+  },
+  "generation/second/before-status.json.gz": {
+    "originalSHA256": "bd85bcdb8d4e613a79cb62d0903946ad10c83e63dc75f67614c159c0dbf4d184",
+    "lossless": true
+  },
+  "generation/second/after-status.json.gz": {
+    "originalSHA256": "bd85bcdb8d4e613a79cb62d0903946ad10c83e63dc75f67614c159c0dbf4d184",
+    "lossless": true
+  },
+  "generation/second/before-reports.json.gz": {
+    "originalSHA256": "7f0a7b180c05faf140ee5d80dca89faed5a288f04d1e7e26a10d214c78368fd9",
+    "lossless": true
+  },
+  "generation/second/after-reports.json.gz": {
+    "originalSHA256": "7f0a7b180c05faf140ee5d80dca89faed5a288f04d1e7e26a10d214c78368fd9",
+    "lossless": true
+  }
+}

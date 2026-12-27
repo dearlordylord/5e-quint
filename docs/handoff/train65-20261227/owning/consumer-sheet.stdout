@@ -1,0 +1,14 @@
+
+> @dnd/character-sheet-runtime@0.0.0 test [isolated checkout]
+> vitest run --exclude "**/*.mbt.test.ts" src/class-level-gain.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/class-level-gain.test.ts (19 tests) 1479ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  18:10:53
+   Duration  10.44s (transform 5.69s, setup 0ms, import 8.77s, tests 1.48s, environment 0ms)
+

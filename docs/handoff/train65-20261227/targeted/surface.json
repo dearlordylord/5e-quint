@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "generate:surface-publication"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 34.37960457801819,
+  "startedEpoch": 1798393825.5041244
+}

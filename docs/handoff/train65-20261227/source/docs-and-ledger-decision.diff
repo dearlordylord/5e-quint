@@ -1,0 +1,561 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 3a7d4a2e0a..215e061331 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -2,6 +2,10 @@ Use pnpm. Implement the requested task and run focused checks.
+ 
+ Old saves never block a change. Add no compatibility or migration code for them.
+ 
++When a calculation implements a named game rule, use a shared procedure named
++for that rule. For example, express the SRD's Round Down rule as
++`roundDown(damage / 2)`. Keep any exception with the rule that grants it.
++
+ When you ask a person to decide a D&D rule, quote the exact SRD sentence with file
+ and line from `.references/srd-5.2.1/`. Say where it is silent or ambiguous, give
+ the readings and your recommendation, and say what the engine does today. If the
+diff --git a/docs/adr/0011-battle-procedures-and-recovery.md b/docs/adr/0011-battle-procedures-and-recovery.md
+index ce8f4c55ee..a2de3b601b 100644
+--- a/docs/adr/0011-battle-procedures-and-recovery.md
++++ b/docs/adr/0011-battle-procedures-and-recovery.md
+@@ -41,10 +41,57 @@ Minor Elementals doesn't count. Core collects the contributions for this hit,
+ applies the combined damage once and returns the orb's dice to the caller.
+ Neither spell needs direct access to the target's HP.
+ 
++The shared hit procedure asks which effects apply before rolling damage.
++An effect may need a choice at that point. For example, the caster chooses
++the damage type for Conjure Minor Elementals on each eligible hit. The
++orb keeps its original damage type across hits. Runtime has no
++rule about the order of these choices.
++
+ A procedure keeps settled choices and rolls in local variables. It reads
+ changeable facts when the rules require them. After Shield resolves, the
+ attack compares its original roll with the target's current Armor Class.
+ 
++### Who sees a cost before the call returns?
++
++Once a spell spends a slot, nested calls must see that expenditure.
++In the [self-hit trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable),
++waiting for the outer call to return allowed a Wizard to spend a second
++slot on Shield. The casting procedure decides when a cost takes effect.
++Runtime keeps that change visible to the rest of the attempt and decides
++whether the attempt can update the game.
++
++Separate the cost of attempting a spell from the cost of completing it.
++In the [Counterspell trial](../design/battle-execution/README.md#what-does-counterspell-interrupt),
++a failed save cost the caster an Action or Reaction but left the slot
++available. The same casting procedure handled an interruption of the
++original spell and an interruption of Shield. Recording an attack roll
++also remained separate from applying effects that require a confirmed hit.
++
++### Which calls reach the interpreter?
++
++For the first implementation, only a request for table input needs to
++suspend execution. A procedure can delegate to another with `yield*`.
++The child can ask its own questions before returning a game result.
++Reading current AC and spending a Reaction can be ordinary calls bound
++to the relevant creature. Keep the mutable world private to the operations
++that own it.
++
++Prefer returning a decision to handing a child permission to change the
++world. If the first hit alone can heal, a child can decide whether to heal
++from that hit. The caller knows the damage dealt and applies the healing.
++A cast-wide healing allowance alone would still let the second hit heal.
++
++### Alternative considered — typed commands
++
++The [Core trials](../design/battle-execution/README.md#alternative-considered--typed-commands-for-reads-and-changes)
++also tried sending reads and writes through the interpreter. A shared
++handler could observe the input and result of each operation. Even a
++local AC read then required a command and a return through the driver.
++Both designs could show exactly when a caster spent a Reaction but
++kept a spell slot.
++We would add a new kind of request if an operation needs handling across
++procedures that its domain owner cannot provide.
++
+ ## What any recovery method must preserve
+ 
+ At any question, save and restore the game, then give the same inputs as in
+@@ -68,6 +115,31 @@ derives the question the table sees (the Hole) from that request. It keeps
+ any answer (fill) supplied in advance out of reach until the procedure asks
+ for it and Runtime accepts it. A rejected fill leaves the same question open.
+ 
++Runtime binds each request to the particular call and its immutable
++starting state. Two casts in one battle can have the same participants,
++rolls and next question. Those facts cannot identify which cast may use
++the answer. Check the call, branch and request before validating the
++value. If a save belongs to a different call, fail restoration without
++replacing the current game. If an answer belongs to a different call,
++keep the current question open.
++
++A procedure can ask for a set of independent facts together. For example,
++two creatures may each owe a save. The table can answer either first.
++Runtime retains which answer belongs to which request. A rejected second
++answer leaves the first intact. Resume the procedure when all required
++answers arrive. If one result determines whether to ask the next question,
++use two successive calls.
++
++A pending question can keep its identity while another answer advances
++the transaction. Check the current revision separately. If two attempts
++restore the same revision, at most one may advance it. The other must
++observe the current state before trying again.
++
++Within one attempt, use the result of a successful check directly.
++For example, if advancing a ritual returns the updated character sheet,
++the procedure uses that sheet without advancing the ritual a second
++time. The prepared result stays local to this attempt.
++
+ For replay, Runtime would keep the initial transaction snapshot and an
+ ordered record of accepted operations. The record must identify the chosen
+ act and preserve decisions and external observations when play uses them.
+@@ -116,10 +188,15 @@ expected outcomes. Only one implementation can ask the table or commit
+ changes for a given call. Switch at the procedure boundary and remove
+ the replaced path.
+ 
+-Runtime owns the transaction across old and new calls.
+-An unfinished old procedure keeps its
+-existing checkpoint. When it returns, the caller needs its result and the
+-world it left behind. How to reconstruct the caller without applying the
++Runtime owns the transaction across old and new calls. Assign one owner
++before a procedure starts. When a [test caller](../design/battle-execution/README.md#who-still-owns-the-spell)
++took over an old damage question, the hit and payment succeeded but the
++old pending action prevented End Turn. Include the next legal action in
++each comparison.
++
++An unfinished old procedure keeps its existing checkpoint. When it
++returns, the caller needs its result and the world it left behind.
++How to reconstruct the caller without applying the
+ nested changes twice is the first open implementation question. Test both
+ call directions and a second crossing while the outer call waits. Stop if
+ two paths can commit the same consequence.
+@@ -144,9 +221,10 @@ families. If replay costs too much, test another recovery method against
+ the same procedures before expanding the migration.
+ 
+ The [Battle Execution Design Rationale (BEDR)][bedr] records the worked
+-examples, alternatives and experiments behind this proposal. Its replay
+-experiment compared fresh executions in one process. Recovery through MCP
+-and calls between old and new procedures still need product tests.
++examples, alternatives and experiments behind this proposal. The [Orb trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable)
++recovered one unfinished cast in a second Node process. Recovery through
++MCP, exclusive publication after restart and calls between old and new
++procedures still need product tests.
+ 
+ [operations]: https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L397-L414
+ [touch-test]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487
+diff --git a/docs/design/battle-execution/README.md b/docs/design/battle-execution/README.md
+index a857c37e9b..01ccb466e7 100644
+--- a/docs/design/battle-execution/README.md
++++ b/docs/design/battle-execution/README.md
+@@ -4,9 +4,11 @@
+ 
+ [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
+ 
+-**Where we stopped.** The [Orb experiment](#what-survives-the-leap-to-f) worked with existing Surface data. Adding Uncanny Dodge changed shared attack handling and left both spell interpreters alone. [What makes a good design?](#what-makes-a-good-design) asks whether that separation holds when the next rule arrives.
++**Working decision after [#1693](https://github.com/dearlordylord/5e-quint/issues/1693).** Use synchronous TypeScript generators. A procedure delegates with `yield*` and [asks Runtime only for external input](#does-every-operation-need-a-command). Read current facts and apply changes through ordinary operations bound to the relevant creatures. The same approach [worked for a ritual outside Battle](#who-validates-a-ritual-answer).
+ 
+-**Next step.** Follow the [migration plan and current frontier](migration.md#current-frontier). First map a paid Vampiric Touch hit interrupted by a readied Ray. Can the new caller resume after the existing child returns without charging the slot twice? Consult the [draft criteria](https://github.com/dearlordylord/5e-quint/issues/1661) from the outset. Calibrate them after two production migrations.
++**Design review.** [Follow a single attack through Shield and Counterspell](#what-does-counterspell-interrupt). Read the two procedures and follow the same roll through both outcomes. The execution engine from the previous trial stayed unchanged.
++
++Both standalone designs reproduced [all three Counterspell outcomes](#nested-counterspell). The [migration review](migration.md#current-frontier) leaves the direct Runtime API question for later. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
+ 
+ ### What we agreed to require
+ 
+@@ -149,6 +151,304 @@ A full rewrite would let the two engines drift as contributors add rules. Extend
+ 
+ The cost is a temporary boundary inside nested calls. A converted spell may wait for an existing Reaction that calls another converted procedure. If restoring the outer call requires guessing whether the child spent a slot or applying its damage again, stop and move the boundary. The first experiment uses TypeScript generators, typed returns and replay of accepted inputs. The [restoration law](#what-a-restart-must-preserve) still applies if we replace replay.
+ 
++### Who can ask for damage after a Reaction?
++
++The [first Runtime experiment](migration.md#phase-1-return-review) separated two questions. What does the waiting call need next? Does the saved transaction describe that call faithfully?
++
++After the readied Ray breaks Concentration, the caster can no longer repeat Vampiric Touch. The original cast still needs its damage roll. Starting that cast again against the current world can fail because the caster already spent the action and slot. Asking the waiting call preserves the distinction between finishing a paid attack and admitting another one.
++
++The waiting call also needs the right facts. Shield exposed the error in keeping a Boolean hit across the response. The roll stood, but the target's new AC made it miss. The attack procedure owns that calculation. The spell should receive the outcome without knowing whether anyone responded or how Runtime recovered the roll.
++
++Runtime must still check that the saved question belongs to this invocation. Two Rays can ask for identical dice. Even matching damage and final HP would hide an answer delivered to the wrong Ray. The experiment reconstructed a plausible question by skipping independent checks on saved layers. Keep those checks when changing how Runtime obtains the expected question.
++
++### Which world does a reconstructed call read?
++
++A test procedure read AC, let the target cast Shield, then read AC again. Both live and restored execution initially returned 15 twice. Restarting the procedure with the latest state had changed the value a local variable held before the response. The ordinary attack still missed, so comparing the final outcome alone hid the error.
++
++The [experiment](migration.md#phase-1-procedure-review) recovered 10 then 15 by reading the original attack state until the response returned and the current state afterward. That fix covers one window. More generally, a reconstructed read must see the world at the point in play when the procedure made it. A rule should be able to keep the first value and ask for the second without teaching Runtime which locals to save.
++
++A [second experiment](migration.md#phase-1-transaction-review) found a mistake that even a live versus restored comparison missed. A readied Ray dealt 4 damage, leaving the original attacker at 14 HP. After the next die roll, both runs reopened the response window, refunded the Reaction and put the attacker back at 18 HP. They agreed because both restarted from the same wrong state.
++
++A caller can keep the roll it made before the response and still need the child's changes afterward. In this experiment, starting the next request from the state the child returned preserved both. Check the expected world at each question independently of whether the two runs agree.
++
++### What does a procedure need to yield?
++
++In the [standalone Core comparison](https://github.com/dearlordylord/5e-quint/issues/1690), both candidates asked twice for the same dice. One procedure applied the sum once. Another applied the first hit, consumed a ward, read the new HP and then asked for the second roll. The same execution loop handled both orders. The restriction to one pending damage calculation came from the spell adapter we had built.
++
++Giving every procedure the whole mutable world made it easy to add a rule. It also let a child spend its parent's resources or ask a question as the parent. We kept the small generator loop and gave each procedure explicit operations instead. For example, a child can receive a die bound to its caller's chosen role and permission to damage the target. The parent alone can heal the caster.
++
++```ts
++function* echoChild(child: Strike): Core<number> {
++  const first = yield* child.d6();
++  const second = yield* child.d6();
++  return child.damage(Math.min(first, second));
++}
++```
++
++This synthetic procedure can apply damage synchronously because the fixture needs no more input to do so. A damage procedure that needs a save can itself ask the table and return damage dealt. The rule that knows when to ask owns that decision.
++
++A separate test put a damage call in a `finally` block around the first roll. Throwing to signal a missing answer ran the block while the table still owed the roll. Both implementations finished at 29 HP. Only the generator preserved the initial 30 HP and the ward while waiting. That finding favors explicit suspension independently of how we limit authority.
++
++The experiment used trusted deterministic rules and rebuilt an isolated world from accepted answers. It did not establish a production history format. The prototype question IDs exposed the answer prefix. The types still allowed repeated use of a granted operation and swapping two grants of the same shape.
++
++**What follows damage?** The [transaction adapter](migration.md#phase-1-transaction-review) expects healing after damage. Five synthetic callers shared one damage procedure that could pause for a Concentration save. They healed immediately, stopped, checked HP before healing, healed from two hits together, or used damage dealt to calculate another hit. The execution loop stayed the same. When the authors exchanged implementations and added a two-attack cast, both had to move slot payment out of the attack. The cast paid once. Shield raised AC from 10 to 15, so the first total of 14 missed and the second total of 16 hit.
++
++**When does permission to heal expire?** With both attacks hitting, a ward reduced the first 4 damage to 2. The second dealt 4. Healing half from both took the caster from 18 to 21 HP, using the cast's full allowance of 3 HP. When only the first attack could heal, keeping its healing function for the second still produced 21. The correct result was 19. Where possible, let the child see damage dealt and return a decision. The caller applies the healing. If the child needs a callable, bind it to that hit's damage and expire it on use or when the child returns, even if unused.
++
++### Which procedure asks for the next save?
++
++A target has base AC 13 and concentrates on Shield of Faith, which grants +2. The first ray deals 8 damage. At the Concentration question the target still has 50 HP and AC 15. After either answer it has 42 HP. If Concentration breaks, the second ray's total of 14 now hits and can prompt Shield. If Concentration holds, the attack misses and there is no Shield question.
++
++The attack reads AC when it needs it. The damage procedure asks for any required save before it commits the hit. The spell that launches the rays needs neither the save result nor a list of effects that might change AC. The prototypes also tested a critical hit against both defenses. Losing Shield of Faith left Shield in place, so AC fell from 20 to 18.
++
++### Can the same procedure run without replay?
++
++We replaced the question interpreter in one prototype with a driver that kept the live generator in memory. The game files stayed byte-identical. Across 26 plays, including the three Counterspell endings, all 298 observations matched on questions, accepted and refused answers, costs, HP and results. The in-memory driver could only continue its current branch. It could neither fork a saved position nor resume after process exit.
++
++A separate test forked at target selection. The same attack question appeared at the same position on both branches, once for B and once for E. An ordinal alone let the answer for B through on E's branch. Runtime must bind replies to the branch and occurrence they answer. The attack should never inspect a request ID.
++
++Even identical HP, actor and question can follow different dice. Rolling `[2, 3]` or `[3, 2]` left the same next target choice. The ordinal version accepted a reply from the other history in all 18 directed tests. The revised driver checked the scenario, ordered inputs and pending request. It refused all 18 and accepted the corrections after restoring the rejected states. The test assumed stable JSON and a fixed initial world. A host still needs to distinguish separate sessions with identical histories.
++
++### Does every operation need a command?
++
++**Start with questions only.** In [#1693](https://github.com/dearlordylord/5e-quint/issues/1693) we tried sending every read and write through the interpreter as typed data. We also tried giving each caller ordinary functions bound to the relevant creatures. Both let us observe a caster spending a Reaction and keeping a slot, or a target taking a single hit with two distinct Force contributions. The second version recorded the changes where the domain operations applied them. Keep those writes behind a small interface. A direct write to the world could bypass the observation.
++
++Here is the attack decision in the second version, with types omitted. A `yield*` delegates to another procedure. The driver sees a request only when some procedure actually needs an answer.
++
++```ts
++function* resolveAttack(total, natural, ac, respond) {
++  const critical = natural === 20;
++  const hits = (armor) => critical || (natural !== 1 && total >= armor);
++  const before = ac();
++  if (hits(before)) yield* respond();
++  const after = ac();
++  return { before, after, hit: hits(after), critical };
++}
++```
++
++The attack owns both reads. Its caller supplies access to the target's current defense. A rule that changes AC gets no access to the attacker's dice through that operation.
++
++#### Alternative considered — typed commands for reads and changes
++
++The other prototype routed three reads and five changes through a typed handler map. Here are three entries and the corresponding attack steps from that implementation. Each pair gives the command's input and return type.
++
++```ts
++type Commands = {
++  armor: [Target, number];
++  reaction: [Reactor, void];
++  hit: [Hit, Outcome];
++};
++```
++
++```ts
++const before = yield * ac();
++if (hits(before)) yield * respond();
++const after = yield * ac();
++```
++
++Here `ac` delegates to `perform("armor", target)`. The driver looks up a single-use ticket for this run, executes the matching handler and returns a number. Reading AC still takes no input from the table. The appeal is that one observer can see a command's typed input and result without changing the rule that issued it. A consumed ticket prevents a second dispatch of that ticket. It cannot prevent a caller that still holds the operation from issuing another one.
++
++**What decided the comparison?** The [independent check](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765) compared the ordered changes after every answer in 504 complete histories per design. The observer needed the five changes. None of its checks needed the three reads. Ordinary operations could report those changes directly, at the cost of keeping every write inside an observed operation.
++
++**When to reconsider.** Try typed commands for a specific operation if several independent handlers need to inspect or transform it before it runs. Require an example where handling it in the shared domain procedure would force unrelated callers to change. The experiment tested observation. It did not compare competing ways to transform an operation.
++
++### Who validates a ritual answer?
++
++A Wizard with both first-level slots spent starts Find Familiar from a spellbook. At 699 of 700 ticks the Wizard has no familiar. From that saved position a last tick and an unoccupied space 10 feet away produce one fey Cat. Breaking Concentration instead leaves none. Reporting 11 feet leaves the same question open for correction. Both experiments used the existing character sheet operations outside Battle, with the form and creature type fixed.
++
++A guard that calls the sheet, checks the answer again on return and then calls the sheet to advance can run one operation three times. Instead, the question supplies a function that tries the answer against the current sheet. Runtime checks the request identity first. On success it resumes the procedure with the resulting sheet or progress. On refusal it keeps the question and world unchanged. A programming error must still surface as an error.
++
++The last tick then took one start and two advances to rebuild the whole ritual. Each step ran once in that reconstruction. Only raw accepted inputs went into the prototype save. For production, [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) also accounts for operations initiated by the table.
++
++### How much of a Unit did the trials interpret?
++
++An uncatalogued Dhall copy of Scorching Ray with a different name and ID reached the first attack through the existing admission code. It offered three rays at slot level 2 and four at level 3. Changing the base count to four still decoded, but failed admission. This tested a known shape under a fresh identity. It stopped before resolving the attacks.
++
++The same fixed-dice projection handled Hex and Hunter's Mark without changes to the attack. A test variant restricted the trigger to weapon attacks. The first experimental projection silently lost that condition. Another variant supplied a choice where the projection expected a single damage type. Production admission already rejected both. The corrected experiment rejects them too. A projection must either preserve the conditions that govern an effect or decline it.
++
++### Which dice survive a hit?
++
++A Wizard 1/Ranger 1 cast Hunter’s Mark on a Ranger who marked a Skeleton. On the next turn, Chromatic Orb hit the Ranger. Battle admitted the prepared characters and both casts. The [mark lookup](https://github.com/dearlordylord/5e-quint/blob/c9f612d2a5/packages/battle-runtime/src/battle-reducer/damage-helpers.ts) also recognized a renamed mark. Changing attacker or target or ending Concentration removed its 1d6 Force contribution.
++
++Two production bugs lose damage after eligibility is established.
++
++- [#1699](https://github.com/dearlordylord/5e-quint/issues/1699) skips the Force die. Orb rolls of `[1,2,3]` and `[2,2,2]` both led straight to a DC 10 Concentration save for 6 damage. The Ranger stayed at 24 HP until the answer, then fell to 18.
++- [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) skips Conjure Minor Elementals’ damage type choice and 2d8. Separate initial casts asked only for Orb’s 4d8 Thunder against both reported Emanation members and the creature outside.
++
++Only the second 3d8 roll offered a leap. The Skeleton still needed a range ruling. Reporting 30 feet allowed the attack. Until that attack missed, the caster still had an Action and only the mark’s slot was spent. Without a leap, Orb consumed the Action and second slot immediately after the save.
++
++The [#1694](https://github.com/dearlordylord/5e-quint/issues/1694) design keeps each effect’s reference alongside its damage until Core combines amounts by type. The caller receives damage dealt and Orb’s own faces. Only those faces can form a pair.
++
++With an extra 3, both rolls left the Ranger at 15 HP after the save. Only the Ranger's own mark on the Skeleton ended on failure. The attacker's mark stayed active. Both 6 and 9 damage require DC 10, so checking that number alone would have missed the omission. A second example dealt 21 plus 2. This raised the DC from 10 to 11 before HP changed.
++
++### What did a new source of damage force us to change?
++
++A second implementer tried a confirmed hit inside Conjure Minor Elementals. The mark prototype asked for Orb's dice first. It was already too late to ask which damage type the caster wanted for the extra dice.
++
++The shared procedure had to move the decision ahead of the first roll and let it ask its own questions.
++
++```ts
++const extras = yield * ops.extras();
++const own = yield * roll(attacker, primary, base);
++```
++
++The [existing decision](https://github.com/dearlordylord/5e-quint/blob/c9f612d2a5/packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts#L201-L218) already knew which marks, Emanations and curses applied. Its adapter collected the answers locally. The driver and the procedure that applied damage stayed unchanged.
++
++The caster chose Acid and dealt 19 Thunder plus 7 Acid. We reused the resulting world for an assumed hit on a second member of the Emanation. The caster chose Cold and dealt 16 Thunder plus 13 Cold. Orb kept Thunder. Outside the area or after Concentration ended, the first hit dealt just 19. Choosing Acid for both sources in a separate cast still kept their dice separate. This did not test an uninterrupted chain of two successful attacks.
++
++### Who still owns the spell?
++
++The first comparison started with the state at the old damage question. The new caller applied the hit and spent the right resources, but the engine offered no End Turn. The old caller still owned a pending action. A second owner cannot safely take over just because the state contains the right HP.
++
++Starting from the original world required another step. The existing resolver established a legal initial hit in a separate control. The initial state alone lost `attackRollMadeThisTurn`. The candidate recorded that attack using the existing helper. Every field then matched the control except which procedure was pending.
++
++The shared hit procedure asked for the rolls and save and returned the spell's own faces. The outer cast alone could spend the slot and Action. With a pair, it rejected a target without the leap range fact, accepted the correction and continued through a miss. With or without a leap, both save outcomes allowed a discovered End Turn through the transaction API.
++
++### Where does the first attack start?
++
++In [#1701](https://github.com/dearlordylord/5e-quint/issues/1701), the table chose an offered cast before either implementation had started the spell. The new procedure asked for a target, an orb type and an attack roll. An opening miss and a hit turned into a miss by Shield both recorded the attack. Neither requested damage. When a stronger roll still hit through Shield, the attack used the original roll against current AC. The table could end the turn after the spell finished.
++
++The spell kept its Acid choice through three successful attacks from one level 2 slot. Conjure Minor Elementals added Acid on the first target and Cold on the second. The third target stood outside the Emanation. It took only the orb's damage. Even a pair there could not earn a fourth attack. The spell knew its leap limit and its own faces. The hit procedure found the current damage sources afresh. Runtime counted neither attacks nor leaps.
++
++The old implementation provided a useful comparison and a bad expected answer. Against a marked target at 24 HP, it asked for the orb's 6 damage and skipped the extra die. The new procedure also asked for the mark's 3 damage and left 15 HP. Rolling 1, 2, 3 or 2, 2, 2 gave that result. Only the second roll allowed a leap. See [#1699](https://github.com/dearlordylord/5e-quint/issues/1699).
++
++### When does a spell slot become unavailable?
++
++A Wizard targeted themself with Chromatic Orb and rolled a natural 20. The prototype waited until all damage resolved to pay for the spell. That left the Wizard apparently free to cast Shield with a slot on the same turn. The defense succeeded. Paying for the orb then failed.
++
++Three decisions belong to different owners.
++
++- **Can this cast proceed?** The casting procedure handles any interruption that could prevent the expenditure. A declaration alone cannot settle this question.
++- **Can another spell use a slot now?** Once the first cast commits, nested calls must see the cost in the working state. This also applies when a nested call belongs to the original caster. A different defender can still cast Shield.
++- **May this attempt update the game?** Runtime must check that the transaction still owns the current revision. Two copies restored at one attack could each produce a valid successor. Rejecting a second click on either copy did nothing to prevent the other from finishing.
++
++In this trial, the outer cast spent the Action and slot in its private state after the target and type were chosen, before rolling the attack. The ordinary availability check then excluded a second slot-funded spell by that caster. No self-target exception was needed. In the [existing engine](https://github.com/dearlordylord/5e-quint/issues/1702), the table received an offer and then a refusal when it selected Shield.
++
++The trial also gave two attempts the same pending attack under one Runtime owner. The first answer advanced the game. The second attempt saw the current state and could not change it. End Turn succeeded on the winning session. An independent simulation had its own game. This test did not arbitrate between processes or between old and new implementations.
++
++In a separate recovery check, one Node process saved the game at the damage roll for a second target. The first attack had hit through Shield. A new process read the trusted V8 checkpoint, recovered the same question, applied the second hit and ended the turn. Shield, the spent Reaction and the first hit survived. This tested reconstruction on the same Node version. The file did not grant permission to update a shared session.
++
++### What does Counterspell interrupt?
++
++The [#1703 trial](https://github.com/dearlordylord/5e-quint/issues/1703) separates **declaring a spell**, **spending its slot** and **applying its effect**. A Wizard can lose the Action or Reaction used to cast a spell and keep the slot. A creature that successfully casts Counterspell spends a Reaction and a slot even if the other creature succeeds on its save.
++
++Start with [Chromatic Orb](../../../packages/surface/content/chromatic_orb.dhall), [Shield](../../../packages/surface/content/shield.dhall) and [Counterspell](../../../packages/surface/content/counterspell.dhall). Their authored rules describe what repeats, what changes AC and which casting can be interrupted. Core decides when to evaluate them. The table supplies current distance and sight when an eligible observer needs them.
++
++```mermaid
++flowchart LR
++  D["Dhall Unit"] --> S["Surface record"]
++  S --> A["Admitted spell procedure"]
++  A --> C["Core calls and local values"]
++  C -->|bound operations| W["Private working state"]
++  C -->|question| R["Runtime"]
++  R -->|accepted reply| C
++  R <-->|ask and answer| T["Table"]
++  W -->|result| R
++  R -->|current revision only| G["Next session"]
++```
++
++In this example C sees A casting the orb and declines to interrupt. A rolls a provisional hit against B. The roll is high enough to hit B without Shield and low enough to miss if Shield takes effect.
++
++```mermaid
++sequenceDiagram
++  participant A as A · Orb
++  participant R as Attack
++  participant B as B · Shield
++  participant C as C · Counterspell
++  A->>R: Orb spends its slot. Roll once.
++  R->>B: This roll would hit. Respond?
++  B->>C: B spends a Reaction. Interrupt Shield?
++  C-->>B: C spends a Reaction and a slot. B makes a Constitution save.
++  alt B fails
++    B-->>R: Keep B's slot. No AC change.
++    R-->>A: Same roll hits. Deal 6 damage.
++  else B succeeds
++    B-->>R: Spend B's slot. AC increases by 5.
++    R-->>A: Same roll misses. No damage.
++  end
++```
++
++C could instead have interrupted the orb. If A failed that save, A lost the Action and kept the slot. No attack roll, Shield decision or damage question followed.
++
++#### Read the procedures in play order
++
++The declaration spends the Action or Reaction and reserves this turn's use of a slot. It returns a function that either releases that reservation or spends the slot. That function reads the world **after** any response. Using the world from before the call would erase C's expenditure.
++
++```ts
++function* cast(casting: Casting): Rule<Outcome, InterruptionQuestion> {
++  const settle = declare(casting);
++  const countered = yield* interrupted(read, casting, cast);
++  return settle(countered);
++}
++```
++
++An attack keeps the original roll in a local variable. It records that an attack happened even if Shield later makes it miss. Only a confirmed hit can trigger Multiattack Defense against the same attacker.
++
++```ts
++function* spellAttack<Roll>(ops: {
++  roll(): Rule<Roll, Question>;
++  hits(roll: Roll): boolean;
++  record(): void;
++  confirm(): void;
++  respond(): Rule<void, Question>;
++  damage(roll: Roll): Rule<Hit, Question>;
++}): Rule<Hit | null, Question> {
++  const roll = yield* ops.roll();
++  const provisional = ops.hits(roll);
++  ops.record();
++  if (!provisional) return null;
++  yield* ops.respond();
++  if (!ops.hits(roll)) return null;
++  ops.confirm();
++  return yield* ops.damage(roll);
++}
++```
++
++This distinction caught a mistake in the previous prototype. A Ranger had already gained protection against another attack while the table was still deciding whether to cast Shield. The protection persisted after Shield turned the hit into a miss. Separating the two operations kept the attack on record and removed the unearned protection.
++
++#### What does a developer change?
++
++| Change                                           | Owner                                           | Check                                                                                                                         |
++| ------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
++| Describe another Unit using supported constructs | Dhall author                                    | The admitted profile retains the trigger, target and effect.                                                                  |
++| Handle a new way to interrupt a casting          | Core developer working on the casting procedure | Try it against both an Action and a Reaction. The interrupted caller uses the same result.                                    |
++| Change how pending calls are stored              | Runtime developer                               | Resume at the save, reject a stale reply and finish the turn from the only winning session. No spell procedure should change. |
++
++The execution engine from #1701 ran unchanged. It stored accepted answers, rebuilt calls on a private copy and checked the current revision before accepting a competing reply. The rules supplied the questions. The engine never chose a defender, a spell or a save result.
++
++A fourth Wizard tested the same procedure one level deeper. D interrupted C's Counterspell. Restoring at C's save gave two branches. When C failed, C lost the Reaction and kept the slot. Shield took effect and B kept 40 HP. When C succeeded and B then failed, Shield dissipated and B finished at 34 HP. Both branches reached End Turn.
++
++#### What does a restart reconstruct?
++
++```mermaid
++flowchart TD
++  O["Original session and offered action"] --> P["Run the same Core procedures privately"]
++  H["Accepted answers in order"] --> P
++  P --> V{"Same actor, question and choices?"}
++  V -->|no| X["Stop before changing the session"]
++  V -->|yes| Q["Resume at B's save"]
++  Q -->|wrong owner or stale answer| Q
++  Q -->|valid answer| N["Resolve Shield and reuse A's roll"]
++```
++
++The trial retained the opening and accepted answers. It reconstructed the attack roll and the function returned by declaration. It did not serialize a JavaScript closure. Reconstructing an attempt gave it no authority to overwrite a newer game revision.
++
++#### What still needs work?
++
++An internal test passed B's Shield to another caster who also knew Shield. The first version accepted it. The revised binding looks up the offered procedure on the actor and checks the available resource and Reaction before changing anything. The caller still has to establish a valid trigger.
++
++The prototype also grants some operations permission to replace the entire battle state. Target admission and damage choices still reconstruct existing fills, and Shield eligibility repeats some checks because the production query expects a continuation. Retire each workaround against a concrete case. Try to change an unrelated creature's HP, swap two damage sources or offer a second Reaction. Keep the checks that reject those mistakes when the adapter goes away.
++
++### Which answers can travel together?
++
++Two casts using the same battle ID, creatures, dice and previous answers accepted one another's replies in the prototype. A renamed mark even produced the same retained mechanics. The corrected driver took identifiers for the invocation and immutable starting snapshot from the caller. It rejected a foreign reply and accepted the correction. Independent production code still has to own that binding.
++
++A separate synthetic test let two creatures answer independent saves in either order. One bad answer left the other creature's accepted answer intact. A group of three identical questions to one owner still needed three distinct request identities. The driver had to remember which member each answer satisfied. Only the procedure knew whether the combined outcome required another question. The synthetic test did not exercise production damage sharing.
++
++The next comparison used Warding Bond. One hit dealt 9 Acid damage before resistance. The protected creature and the caster each took 4. Both were concentrating on separate spells. Damage handling asked for two saves together. Either creature could answer first. The remaining question kept its identity across a partial answer and recovery. HP stayed at 24 and 32 until both answered, then fell to 20 and 28. Each failed save ended only that creature's Concentration.
++
++This is why a question ID cannot serve as the transaction revision. The second question stays valid while the game records the first answer. The revision must advance even though the second ID stays the same. Group requests only when answering one cannot change what the other creature must decide.
++
+ ## Why does the engine reject an answer to its own question?
+ 
+ A creature fails its [Wisdom saving throw][rule-saving-throw] against [Command: Flee][rule-command]. It must spend its next turn moving away from the caster by the fastest available means. The table decides how the creature flees and moves it.
+@@ -533,7 +833,7 @@ C spent a Reaction on the attempt even though Shield was unaffected. D only has
+ 
+ In every branch the first two rays have already dealt 14 damage. Both refusals of Shield stand. If the table gives an invalid answer to either save, the engine should keep that same question open. Resource use should stay exactly as it was before the invalid answer.
+ 
+-These are expected outcomes. Each branch needs comparison with uninterrupted play using the same answers. There is no record of a complete run of this scene.
++Both standalone designs reproduced all three branches from a JSON save at C's question. An independent check compared each design against expected questions, costs and outcomes across 1,890 complete histories. Six admitted Surface profiles supplied Scorching Ray at slot levels 2 and 3 and Eldritch Blast at character levels 1, 5, 11 and 17. The scene fixed who could counter whom. [Production execution and fresh-process recovery](https://github.com/dearlordylord/5e-quint/issues/1664) remain unverified.
+ 
+ ### What did the eight rules require?
+ 
+@@ -656,7 +956,7 @@ We still need to define acceptable latency. If replay costs too much, compare a
+ 
+ The [live probes](procedures.md#what-did-effect-and-the-generator-actually-buy) now show how each interpreter handles a bad Shield answer. The [hit isolation test](procedures.md#why-should-the-trace-be-a-null-b-null-a) shows why a typed service alone is insufficient.
+ 
+-The proposed vocabulary was `ReadFact`, `RequestInput` and `ApplyConsequence`. For the third Shield decision a live handler waits for the table. A replay handler would consume the third accepted decision at the matching occurrence, leaving the earlier refusals attached to their own rays. That replay path remains a design requirement for a log implementation. The live probes did not exercise it. The [later replay experiment](#what-did-replay-reproduce) checked occurrence matching on Orb, leaving the three rays open.
++The proposed vocabulary was `ReadFact`, `RequestInput` and `ApplyConsequence`. For the third Shield decision a live handler waits for the table. A replay handler would consume the third accepted decision at the matching occurrence, leaving the earlier refusals attached to their own rays. That replay path remains a design requirement for a log implementation. The live probes did not exercise it. The [later replay experiment](#what-did-replay-reproduce) checked occurrence matching on Orb. The [standalone trials](#nested-counterspell) later covered the three rays.
+ 
+ ### WARNING · What would restricting direct reads of BattleState buy?
+ 
+diff --git a/docs/design/battle-execution/migration.md b/docs/design/battle-execution/migration.md
+index 630bd918bf..f63d1d5b6e 100644
+--- a/docs/design/battle-execution/migration.md
++++ b/docs/design/battle-execution/migration.md
+@@ -4,15 +4,15 @@
+ 
+ ## Current frontier
+ 
+-**[Phase 0 review](#phase-0-review) authorizes a bounded [phase 1 trial](https://github.com/dearlordylord/5e-quint/issues/1663).** No production procedure has switched. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. Start with regression tests against the existing Runtime. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
++**Review the Core design before widening the trial.** In [#1703](https://github.com/dearlordylord/5e-quint/issues/1703), [the same casting procedure](README.md#what-does-counterspell-interrupt) handled the original spell, a defense and the spell interrupting it. The execution engine stayed unchanged. The old route still showed an unused slot after the table declined to interrupt the orb. It also offered the caster a [second slotted spell](https://github.com/dearlordylord/5e-quint/issues/1702). Keep production migration paused.
+ 
+-The first test is a **failed Concentration save inside the readied Ray**. Compare uninterrupted play with play restored at the save and again at Touch damage. Reject a mismatched answer before accepting the correct one. Check who owns the next question, then actually answer it. A restored snapshot can match while the next answer goes to the wrong call.
++Review the actual code for three decisions. Can the author of a spell ignore recovery? Can a response change only the resources and effects that it owns? Can a new damage source use the shared hit procedure without changing the caller? After that review, inventory the SRD for unsupported rules and interactions. Keep unfamiliar combinations aside to test the design after the first implementation.
+ 
+-- [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) identified [two entries to switch together](#paid-cast-review).
+-- [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) found a [candidate handoff](#mixed-call-review). Use one Runtime history. Test an existing caller with a converted child as well.
+-- [#1671](https://github.com/dearlordylord/5e-quint/issues/1671) measured the [existing behavior](#phase-0-review). Compare the candidate against the same workload and current master before switching.
++Before adopting this path, extract the common defense eligibility check and replace the old target and damage-choice fill scans with operations on one target and one hit. Retain the spatial checks and the identity of each source. Require one transaction owner across all entry points. A restored attempt must lose the right to publish when another reply advances the same game, even if a sibling question stays open.
+ 
+-Update this section after each review. Name the last verified revision, active and candidate procedures, remaining legacy callers, temporary crossings and their removal conditions, unresolved differences and the next test. Track remaining procedure families, special recovery records, crossings and changes to the interpreter required by new rules.
++When migration resumes, first consider retiring the duplicate direct Runtime API. If it stays, [#1691](https://github.com/dearlordylord/5e-quint/issues/1691) must account for its [dependence on the payment checkpoint](#phase-1-transaction-review). Track [the Peerless Aim failure](https://github.com/dearlordylord/5e-quint/issues/1692) before [#1677](https://github.com/dearlordylord/5e-quint/issues/1677) assesses readiness.
++
++Both initial cast entries and the readied release still use the existing implementation in production. Only the isolated prototype crosses between implementations. Remove each adapter when both sides use the same call protocol. Compare against current master and record the decision in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) before switching. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
+ 
+ ## How two implementations can coexist
+ 
+@@ -129,3 +129,35 @@ All three [production Runtime cases](https://github.com/dearlordylord/5e-quint/b
+ Still missing are a failed save with Seeking, the Quickened route in this scene, rejection followed by correction on restored calls, a fresh process through both MCP surfaces and a Quint driver comparing this sequence against production. The [related MBT work](https://github.com/dearlordylord/5e-quint/issues/1585) needs the actual transaction, including the answer after the save. An independent expectation must catch a repeated spend even if both executions agree.
+ 
+ [Timing baseline and reproduction](experiments/paid-hit/README.md). At the nested save, restoring the existing transaction took a median 50.4 ms without Seeking. Submitting the failed save to an already live transaction took 5.5 ms. These operations serve different purposes. Measure ordinary answers separately from restoration before deciding whether to reconstruct on each answer.
++
++### Phase 1 return review
++
++**[Single return experiment](https://github.com/dearlordylord/5e-quint/issues/1676), `0fb3e19da3` with the [paid hit fixtures](https://github.com/dearlordylord/5e-quint/pull/1680). Adjust.** The [retry fix](https://github.com/dearlordylord/5e-quint/pull/1678) let the table correct a stale save. All seven paid hit cases reached damage on the original cast. A failed save removed only the next turn's repeat. Shield, declining the Reaction and having no offer covered three more paths.
++
++The candidate ran Touch through the existing readied release into converted damage. The eleventh case began with an existing Ray caller. It rejected the other Ray's answer despite identical dice. Counting returns exposed an earlier version where the converted child never ran. Forcing a second delivery failed the guard. These crossings used one interrupt.
++
++The candidate rebuilt the entire transaction prefix for every live answer. It kept one history and omitted the initial cast's dedicated payment record, but the rule still branched on interruption. It bypassed independent layer checks to restore the paid parent's question. [Separate deriving the question from validating it](README.md#who-can-ask-for-damage-after-a-reaction). Repeat the failed save with a corrupt inner layer and a valid outer session. Stop if accepting the correct save requires weakening validation. Live cost, fresh-process recovery and production parity remain open.
++
++### Phase 1 procedure review
++
++**[Integrated experiment](https://github.com/dearlordylord/5e-quint/issues/1682), `79820ff94c`. Adjust.** A synchronous generator took over after the roll and payment. The existing cast, Seeking and readied release stayed in place. Ray, Shield, declining and having no offer all used the new procedure. The first integration matched ten recorded scenarios, but its driver repeated the rule's sequence and looked up callbacks in module state.
++
++The next experiment dispatched the operations the procedure requested. The waiting call carried its own binding. Saving removed the callbacks and retained the chosen route. Restoration rebuilt the binding from accepted operations. A missing binding rejected the reply. Two branches from one paid hit could independently accept Shield and decline it.
++
++A [test with two defense reads](README.md#which-world-does-a-reconstructed-call-read) exposed a lost local value. Another test asked twice for identical damage dice. The adapter refused the second request before applying damage. The next test must reach that second question, restore there, reject a stale first answer and accept a fresh answer with the same dice. Use a test procedure to vary question order without changing the driver or adding a rule to the spell.
++
++### Phase 1 Core comparison
++
++**[Standalone experiments](https://github.com/dearlordylord/5e-quint/issues/1690), based on `79820ff94c`. Continue with a narrow integration test.** Each author added the same previously unseen procedure to the other design. Both passed. The generator variant reused the existing operations. The other needed a new combination of grants because healing was available only after a particular spell's response.
++
++The [combined design](README.md#what-does-a-procedure-need-to-yield) preserved the generator loop and bound grants outside the procedure. Four finite scenarios covered 214 pending prefixes and 2,795 completed paths. These include a simplified paid hit and synthetic procedures. The next test should keep the rule unchanged while replacing the standalone question adapter with a real transaction boundary. Verify that only the current occurrence can accept a reply after a detached restore. Stop if the procedure has to count previous answers or the adapter needs to know the rule's order.
++
++### Phase 1 transaction review
++
++**[Boundary experiment](https://github.com/dearlordylord/5e-quint/issues/1682), `79820ff94c`. Adjust.** On `314b8d829c` with [the retry fix](https://github.com/dearlordylord/5e-quint/pull/1678) and [the regression tests](https://github.com/dearlordylord/5e-quint/pull/1680), the candidate matched all ten recorded scenarios. Two identical d6 questions could pause separately on a real transaction. An answer to the first could not satisfy the second. Retrying from the rejected result and branching from a detached save both worked. A synthetic child could also change HP before asking again. These scenarios used test grants and accepted one answer at a time.
++
++The same synchronous loop handled damage from a readied Ray under an existing caller. On the return path to the original cast, restarting from the wrong state [undid the Ray](README.md#which-world-does-a-reconstructed-call-read). The corrected adapter starts the waiting request after the response. A separate case targeted a concentrating creature. While the table owed its save, the target and caster still had 12 and 18 HP. After either answer they had 6 and 21. The original caller healed only after the damage procedure returned.
++
++Deleting the code that writes `siphoningSpellCastCommitCheckpoint` left the tested transaction routes green. A direct call to `resolveBattleRuntimeSubject` followed by `resolveBattleRuntimeInterrupt` then rejected a declined Shield because the slot had already been spent. Keep the checkpoint until the direct call has an owner for the waiting procedure. The adapter also still expects a particular damage and healing sequence. A common generator loop alone cannot establish that a new rule needs no changes to the adapter.
++
++A replacement that turns a miss into a hit differs from a reroll. Peerless Aim changed the result of a roll that still missed on its own. On unmodified `314b8d829c`, declining Shield made the engine [ask whether the spent ability was available again](https://github.com/dearlordylord/5e-quint/issues/1692). [The next experiment](https://github.com/dearlordylord/5e-quint/issues/1691) must preserve the accepted decision while allowing the attack to consult defenses that can still change. Also try a caller that uses the same damage procedure and ends without healing. Check what has to change outside that caller.
+diff --git a/scripts/raw-swarm/sdk-player/public-declaration-manifest.json b/scripts/raw-swarm/sdk-player/public-declaration-manifest.json
+index f9755fdcc5..fd458540f8 100644
+--- a/scripts/raw-swarm/sdk-player/public-declaration-manifest.json
++++ b/scripts/raw-swarm/sdk-player/public-declaration-manifest.json
+@@ -7,8 +7,8 @@
+   },
+   "measure": {
+     "files": 480,
+-    "bytes": 11010059
++    "bytes": 11013383
+   },
+   "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+-  "contentLedgerSha256": "261e226c4f5d7a45bfb9883ff755010b9f4f05402cccd463bca5bcf7ad2762e9"
++  "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+ }

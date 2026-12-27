@@ -1,0 +1,206 @@
+[
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid feet distance -1",
+    "status": "failed",
+    "title": "rejects invalid feet distance -1",
+    "duration": 10.820247000000109,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid feet distance 1.5",
+    "status": "failed",
+    "title": "rejects invalid feet distance 1.5",
+    "duration": 1.4585830000000897,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid feet distance 9007199254740992",
+    "status": "failed",
+    "title": "rejects invalid feet distance 9007199254740992",
+    "duration": 1.185338000000229,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid normal distance -1",
+    "status": "failed",
+    "title": "rejects invalid normal distance -1",
+    "duration": 1.2322590000003402,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid normal distance 1.5",
+    "status": "failed",
+    "title": "rejects invalid normal distance 1.5",
+    "duration": 0.9964559999998528,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid normal distance 9007199254740992",
+    "status": "failed",
+    "title": "rejects invalid normal distance 9007199254740992",
+    "duration": 0.8685339999997268,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid long distance -1",
+    "status": "failed",
+    "title": "rejects invalid long distance -1",
+    "duration": 0.7885720000003857,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid long distance 1.5",
+    "status": "failed",
+    "title": "rejects invalid long distance 1.5",
+    "duration": 0.840012999999999,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid long distance 9007199254740992",
+    "status": "failed",
+    "title": "rejects invalid long distance 9007199254740992",
+    "duration": 0.9682550000002266,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid charge casting minLevel -1",
+    "status": "failed",
+    "title": "rejects invalid charge casting minLevel -1",
+    "duration": 1.8728289999999106,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid charge casting minLevel 1.5",
+    "status": "failed",
+    "title": "rejects invalid charge casting minLevel 1.5",
+    "duration": 0.9927349999998114,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid charge casting minLevel 10",
+    "status": "failed",
+    "title": "rejects invalid charge casting minLevel 10",
+    "duration": 0.8871330000001763,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid charge casting maxLevel -1",
+    "status": "failed",
+    "title": "rejects invalid charge casting maxLevel -1",
+    "duration": 0.8012120000003051,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid charge casting maxLevel 1.5",
+    "status": "failed",
+    "title": "rejects invalid charge casting maxLevel 1.5",
+    "duration": 0.6994499999996151,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects invalid charge casting maxLevel 10",
+    "status": "failed",
+    "title": "rejects invalid charge casting maxLevel 10",
+    "duration": 0.6892500000003565,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects additional choice threshold 21",
+    "status": "failed",
+    "title": "rejects additional choice threshold 21",
+    "duration": 0.9369740000001912,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  },
+  {
+    "ancestorTitles": ["Surface base schemas"],
+    "fullName": "Surface base schemas rejects total choice threshold 21",
+    "status": "failed",
+    "title": "rejects total choice threshold 21",
+    "duration": 0.7384910000000673,
+    "failureMessages": [
+      "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.<anonymous> (file://[isolated checkout])\n    at Proxy.methodWrapper (file://[isolated checkout])\n    at [isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at file://[isolated checkout]    at new Promise (<anonymous>)\n    at runWithCancel (file://[isolated checkout])"
+    ],
+    "meta": {},
+    "tags": []
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-battle-runtime",
+    "test",
+    "src/weapon-delivery-damage-composition.test.ts",
+    "src/battle-character-build-projection-boundaries.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 29.800235509872437,
+  "startedEpoch": 1798395022.0535617
+}

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/app",
+    "test",
+    "src/battle-scene/wizard-battle-demo.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 38.35514163970947,
+  "startedEpoch": 1798394982.6402724
+}

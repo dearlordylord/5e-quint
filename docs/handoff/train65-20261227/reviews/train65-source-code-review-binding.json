@@ -1,0 +1,58 @@
+{
+  "head": "fea09fbb19f3d8141675b5ac33163423d5d9426d",
+  "tree": "d6d573ed8f1a24694ae99ab3afb35d876969713c",
+  "base": "5c11fc745032bba571a52d54f39c152a19ca7700",
+  "fullReadAuthoredDelta12": {
+    "packages/battle-runtime/src/battle-act-composition.ts": {
+      "sha256": "22304378ce1ad342ba4af9fcb06288943341748fb58b2dde81d3bebf7d9bc68f",
+      "bytes": 78354
+    },
+    "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts": {
+      "sha256": "1d1a87dba6fa5b20f48ac26dae8ecf11be545f9406e52f195c4f417f9b6f88d6",
+      "bytes": 197001
+    },
+    "packages/battle-runtime/src/post-attack-weapon-change-presentation.test.ts": {
+      "sha256": "c08ec78ff356a83384e1d2625c5da43b53f3cb15e069ff056185586b829b35d0",
+      "bytes": 8185
+    },
+    "packages/character-creation-runtime/src/class-level-scaling.test.ts": {
+      "sha256": "bb6c9d41f373ee71ebeaf5785c03ffa08b7e240ebc963ff5c3cb120fb393756e",
+      "bytes": 512
+    },
+    "packages/character-creation-runtime/src/discovery-branch-boundaries.test.ts": {
+      "sha256": "428572da28c17ba16004786488d1a4e39aebb8eea403ef4f34ea814641e15799",
+      "bytes": 9304
+    },
+    "packages/mcp/src/attacks-in-a-turn-play.test.ts": {
+      "sha256": "0b6f9014fcb1fc25dde94567388953cd65f8b6ef88d1718d08e32368a79a9911",
+      "bytes": 17465
+    },
+    "packages/mcp/src/checked-numeric-boundaries-play.test.ts": {
+      "sha256": "697c25faf357705a2eb268088e1d3de5e7213c5612780791cbe619a8ab9d3678",
+      "bytes": 13525
+    },
+    "packages/mcp/src/end-user-vertical.acceptance.test.ts": {
+      "sha256": "654cd9d030f35caeca662e39224226958935c2d120fae4609ffde0e9e88fec77",
+      "bytes": 85937
+    },
+    "packages/mcp/src/server.test.ts": {
+      "sha256": "bf022d0601bc5a246fe957bf1985f7b78a20a97e1ff1889c43b5b9a806c40d4c",
+      "bytes": 413868
+    },
+    "packages/surface/src/interpreter/tracer-rule-labels.test.ts": {
+      "sha256": "65538be948ef622db20ef9b999dda395dca8142e7b9990bfc64764bb68bbe773",
+      "bytes": 18138
+    },
+    "packages/surface/src/surface/schema-base.test.ts": {
+      "sha256": "b63b02cee60d79e813f8d78915786e8dacc3a26611cde3aa4bb14bc246f1676e",
+      "bytes": 11907
+    },
+    "packages/surface/src/surface/schema-base.ts": {
+      "sha256": "b04883a197069d712989612fcadd834539f6c6e1607847bd5aacb1db7bfae32e",
+      "bytes": 32620
+    }
+  },
+  "noneProductAuthorship": true,
+  "execution": "NONE",
+  "reviewLimits": "all12incrementalhunks/newfiles read; selectedneighborcontracts, not all monorepo transitiveclosure"
+}

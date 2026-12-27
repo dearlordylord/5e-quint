@@ -1,0 +1,27 @@
+
+> @dnd/battle-runtime@0.0.0 test [isolated checkout]
+> vitest run --exclude "**/*.mbt.test.ts" src/post-attack-weapon-change-presentation.test.ts src/battle-runtime-druid-wild-shape.test.ts src/battle-runtime-thrown-weapon-attacks.test.ts src/character-thrown-copy-presentation.test.ts src/battle-runtime-readied-attack-transaction.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/battle-runtime-druid-wild-shape.test.ts (85 tests) 2861ms
+ ✓ src/battle-runtime-thrown-weapon-attacks.test.ts (35 tests) 1047ms
+ ✓ src/battle-runtime-readied-attack-transaction.test.ts (19 tests) 7680ms
+   ✓ a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once  421ms
+   ✓ a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once  384ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false)  828ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false)  729ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false)  862ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false)  829ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true)  857ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false)  730ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true)  736ms
+ ✓ src/character-thrown-copy-presentation.test.ts (9 tests) 467ms
+ ✓ src/post-attack-weapon-change-presentation.test.ts (3 tests) 139ms
+
+ Test Files  5 passed (5)
+      Tests  151 passed (151)
+   Start at  18:06:34
+   Duration  34.74s (transform 16.26s, setup 0ms, import 22.33s, tests 12.19s, environment 0ms)
+

@@ -1,0 +1,35 @@
+# Train65 actual public API candidate — independent CODE review
+
+ACCEPT the actual declaration artifacts for candidate069e19747762eb1c058822778e1a9431dee37806/tree40120564c0b71b9183c24952a31f2c7e8bd6f603. No unrelated or incorrect declaration change found. This accepts the candidate content; it does not turn ordinary child1 into a strict API pass or approve a ledger write. I authored none of the product or private emission helpers here. No tests/compiler/emission/source/ledger/remote/GitHub writes performed during review; only this report/binding.
+
+Read frozen CONTRIBUTING, complete seven-file declaration delta (bounded reread of the initially truncated sections), changed numeric schema source and tests, underlying branded contracts/vocabulary, Runtime schema propagation and ordinary CLI/report collection source. All480 HEAD+480BASE physical declaration bodies were independently machine-read and hashed, not claimed manually line-read across11MB. Exact changed-region validation described below proves absence of unrelated body edits; full480 path/hash/byte maps are retained in train65-api-code-review.binding.json.
+
+## Physical measurement and actual execution
+
+HEAD480 actual regular nonsymlink .d.ts bodies total11013383bytes; physicalBASE480 total11010059bytes, difference+3324. Pathset identical, no added/removed files;473 complete bodies byte-identical, exactly7 changed. Independently recomputed path ledger de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d; HEAD content1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb; BASE content261e226c4f5d7a45bfb9883ff755010b9f4f05402cccd463bca5bcf7ad2762e9. Both physical manifests equal retained measurements and all480 BASE bodies equal approved-declarations.json. Independently rebuilt full unified diff equals complete-declarations.diff byte-for-byte.
+
+Actual ordinary argv pnpm exec tsx scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts --out EXTERNAL/api-bundle, cwd [isolated checkout] Native version command exited0 and actual stdout exactly `Version 7.0.2`. Cold owned TMPDIR and fresh external output created by retained collector; report mode emit/cache miss, not inspect. Completed declaration-review.json equals parsed ordinary stdout; report actual values equal every independent physical measure. Child elapsed149.55s, report145030ms; stderr empty. Ordinary child EXIT1/matchesReviewfalse/CANDIDATE_NOT_APPROVED is preserved. Wrapper0 only means completed collection; current reviewed source ledger still has BASE bytes/content. Historical comparisonBaseline530/4667450 remains unchanged metadata, not mistaken for the actual480 BASE measurement.
+
+Actual before/after maps are equal:11337source entries,11337Git entries,52239module entries,49954inode entries,4critical entries; shared snapshots equal. Relevant frozen source body hashes independently agree with actual captured source map. These are retained guards, not a new installation assertion or protocol self-review.
+
+## All seven deltas
+
+| Declaration                               | Actual bounded change                                                                                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| battle-reducer/battle-codecs.d.ts         | 10 normal+10 long fields become DistanceFeet through serialized weapon/delivery schemas                                                  |
+| battle-reducer/codec-building-blocks.d.ts | 20 normal+20 long fields, same propagation                                                                                               |
+| character-weapon-execution-schema.d.ts    | 10 normal+10 long fields through weapon properties; apparent large hunks come from repeated union text, no alternative removed/reordered |
+| weapon-attack-delivery.d.ts               | 1 normal+1 long in admitted thrown range                                                                                                 |
+| surface/schema-base.d.ts                  | 3 normal+3 long,2 atLevel,1 minLevel+1 maxLevel,1 restriction feet                                                                       |
+| surface/schema-nonspell.d.ts              | 2 normal+2 long plus6 atLevel through class-choice consumers                                                                             |
+| surface/schema-spell.d.ts                 | 8 atLevel through class-choice consumers                                                                                                 |
+
+For every changed opcode region, the entire new region equals the old region after ONLY the explicitly reviewed field replacements: normal/long/feet Schema.Finite→brand<Number,DistanceFeet>; atLevel Schema.Number→brand<Number,ClassLevel>; minLevel/maxLevel Schema.Finite→literal0..9. All equal opcode regions remain byte-identical. This checks full physical bodies rather than trusting unique changed lines; no export/import/function signature/union shape/optional-field/delete or unrelated change survives that proof.
+
+The source has exactly seven numeric field boundaries in schema-base.ts: range normal+long; both additional/total-choice atLevel; charge-cast min+max; visible restriction feet. DistanceFeet already enforces integer0..MAX_SAFE_INTEGER; ClassLevel integer1..20. SURFACE_SPELL_LEVELS0..9 is intentionally used for casting including cantrips, rather than slot-only1..9. The shared types body is unchanged here. Runtime consumers import these schemas, explaining repeated inlined DistanceFeet declarations with no Runtime implementation change. Positive choice counts, base/per-level charges, discriminants and other fields remain unchanged; initial/choose/total99 tests explicitly remain valid source controls.
+
+## Compatibility and limits
+
+This intentionally tightens decoded numeric contracts and TypeScript construction: unbranded numbers now need decoding/validated construction at the affected branded boundaries; casting min/max become0..9 literal types. Valid encoded distances/class levels retain numeric wire representation, while previously admitted invalid ranges/levels are rejected. No compatibility shim or migration is requested. Existing source tests cover negative/fractional/out-of-domain cases, valid roundtrips, branded decoded types and encoded number/literal types; reviewer did not execute them. Runtime relational rules such as normal<=long or min<=max are not invented by this declaration review.
+
+No CODE blocker found in actual API content. Intentional narrower contracts are correctly exposed;473 unaffected bodies and unchanged comparison metadata constrain scope. Strict ordinary API approval remains false at this historical candidate emission until the repository's deliberate reviewed-baseline process occurs separately. No capability/MCP/play/whole-train readiness claim from this artifact review.

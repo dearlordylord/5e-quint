@@ -1,0 +1,447 @@
+{
+  "head": "fea09fbb19f3d8141675b5ac33163423d5d9426d",
+  "physical": {
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts": {
+      "sha256": "044c8e0f080dcd889ce0e04da957254637060d82928c7bb58d9d4b4b97e86d75",
+      "bytes": 2278885
+    },
+    "packages/opaque-oracle/publication/oracle-trace.schema.json": {
+      "sha256": "7de8c04037152d6926fa07fe85eb15693f805aa625500949b29ca32bea255aa7",
+      "bytes": 2033712
+    },
+    "packages/surface/publication/srd-surface.schema.json": {
+      "sha256": "de18b1b4e53cd1a8ec568036c92f5e7a463379f734c73deb96dbf2d7be7097ab",
+      "bytes": 2206466
+    },
+    "packages/surface/portable-cases/srd-surface-independent-expectations.json": {
+      "sha256": "f862d84c2374417a64526626881bfda220a2d20f99b2566c22fde304f27d580d",
+      "schemaDigest": "1b03386c3b4880214a116517ee2a1e78bfb618e56b235f8c2b16f3b8db24d209",
+      "cases": 47
+    }
+  },
+  "semanticDiffs": {
+    "packages/opaque-oracle/publication/oracle-trace.schema.json": [
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/0/properties/range/properties/long/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/0/properties/range/properties/long/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/0/properties/range/properties/long/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/0/properties/range/properties/normal/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/0/properties/range/properties/normal/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/0/properties/range/properties/normal/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/6/properties/range/properties/long/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/6/properties/range/properties/long/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/6/properties/range/properties/long/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/6/properties/range/properties/normal/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/6/properties/range/properties/normal/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/0/properties/properties/items/anyOf/6/properties/range/properties/normal/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/0/properties/range/properties/long/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/0/properties/range/properties/long/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/0/properties/range/properties/long/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/0/properties/range/properties/normal/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/0/properties/range/properties/normal/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/0/properties/range/properties/normal/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/6/properties/range/properties/long/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/6/properties/range/properties/long/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/6/properties/range/properties/long/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/6/properties/range/properties/normal/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/6/properties/range/properties/normal/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weapon/anyOf/1/properties/properties/items/anyOf/6/properties/range/properties/normal/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weaponDelivery/properties/range/properties/long/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weaponDelivery/properties/range/properties/long/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weaponDelivery/properties/range/properties/long/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weaponDelivery/properties/range/properties/normal/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weaponDelivery/properties/range/properties/normal/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/MechanicalSupportedAttackActionOption/anyOf/0/properties/weaponDelivery/properties/range/properties/normal/type",
+        "old": "number",
+        "new": "integer"
+      }
+    ],
+    "packages/surface/publication/srd-surface.schema.json": [
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/102/properties/newForm/anyOf/1/properties/knownForms/anyOf/0/properties/increases/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/102/properties/newForm/anyOf/1/properties/knownForms/anyOf/0/properties/increases/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/102/properties/newForm/anyOf/1/properties/knownForms/anyOf/1/properties/levels/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/102/properties/newForm/anyOf/1/properties/knownForms/anyOf/1/properties/levels/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/120/properties/choiceCount/anyOf/0/properties/increases/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/120/properties/choiceCount/anyOf/0/properties/increases/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/120/properties/choiceCount/anyOf/1/properties/levels/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/120/properties/choiceCount/anyOf/1/properties/levels/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/124/properties/mode/anyOf/1/properties/maxLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/124/properties/mode/anyOf/1/properties/minLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/124/properties/targetRestriction/anyOf/1/properties/feet/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/124/properties/targetRestriction/anyOf/1/properties/feet/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/124/properties/targetRestriction/anyOf/1/properties/feet/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/125/properties/mode/anyOf/1/properties/maxLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      {
+        "path": "/$defs/EffectAtom_1/anyOf/125/properties/mode/anyOf/1/properties/minLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1061Encoded/properties/increases/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1061Encoded/properties/increases/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1062Encoded/properties/levels/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1062Encoded/properties/levels/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1341Encoded/properties/range/properties/long/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1341Encoded/properties/range/properties/long/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1341Encoded/properties/range/properties/long/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1341Encoded/properties/range/properties/normal/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1341Encoded/properties/range/properties/normal/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1341Encoded/properties/range/properties/normal/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1347Encoded/properties/range/properties/long/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1347Encoded/properties/range/properties/long/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1347Encoded/properties/range/properties/long/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1347Encoded/properties/range/properties/normal/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1347Encoded/properties/range/properties/normal/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/SrdRecordUnion1347Encoded/properties/range/properties/normal/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/SrdRecordUnion399Encoded/anyOf/0/properties/newForm/anyOf/1/properties/knownForms/anyOf/0/properties/increases/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion399Encoded/anyOf/0/properties/newForm/anyOf/1/properties/knownForms/anyOf/0/properties/increases/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion399Encoded/anyOf/0/properties/newForm/anyOf/1/properties/knownForms/anyOf/1/properties/levels/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion399Encoded/anyOf/0/properties/newForm/anyOf/1/properties/knownForms/anyOf/1/properties/levels/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion416Encoded/properties/choiceCount/anyOf/0/properties/increases/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion416Encoded/properties/choiceCount/anyOf/0/properties/increases/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion416Encoded/properties/choiceCount/anyOf/1/properties/levels/items/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion416Encoded/properties/choiceCount/anyOf/1/properties/levels/prefixItems/0/properties/atLevel/maximum",
+        "old": 9007199254740991,
+        "new": 20
+      },
+      {
+        "path": "/$defs/SrdRecordUnion420Encoded/properties/mode/anyOf/1/properties/maxLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      {
+        "path": "/$defs/SrdRecordUnion420Encoded/properties/mode/anyOf/1/properties/minLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      {
+        "path": "/$defs/SrdRecordUnion420Encoded/properties/targetRestriction/anyOf/1/properties/feet/maximum",
+        "old": null,
+        "new": 9007199254740991
+      },
+      {
+        "path": "/$defs/SrdRecordUnion420Encoded/properties/targetRestriction/anyOf/1/properties/feet/minimum",
+        "old": null,
+        "new": 0
+      },
+      {
+        "path": "/$defs/SrdRecordUnion420Encoded/properties/targetRestriction/anyOf/1/properties/feet/type",
+        "old": "number",
+        "new": "integer"
+      },
+      {
+        "path": "/$defs/SrdRecordUnion421Encoded/properties/mode/anyOf/1/properties/maxLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      {
+        "path": "/$defs/SrdRecordUnion421Encoded/properties/mode/anyOf/1/properties/minLevel/enum",
+        "old": null,
+        "new": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      }
+    ],
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts": {
+      "rootedPairsCompared": 13373,
+      "oldNodes": 13387,
+      "newNodes": 13387,
+      "semanticChanges": [
+        {
+          "path": "root/battle/types/battle/sessions/value/state/combatants/value/types/origin/types/attunement/types/end/weapons/value/weapon/types/properties/value/types/range/normal",
+          "old": {
+            "kind": "number"
+          },
+          "new": {
+            "kind": "schema",
+            "refinement": 34
+          }
+        },
+        {
+          "path": "root/battle/types/battle/sessions/value/characters/value/resourceOwnership/value/unit/types/mechanics/types/operations/elements/effect/types/options/elements/operations/elements/effect/types/onMatch/types/newForm/types/knownForms/types/increases/elements/atLevel",
+          "old": {
+            "kind": "number"
+          },
+          "new": {
+            "kind": "schema",
+            "refinement": 35
+          }
+        },
+        {
+          "path": "root/battle/types/battle/sessions/value/characters/value/resourceOwnership/value/unit/types/mechanics/types/operations/elements/effect/types/options/elements/operations/elements/effect/types/onMatch/types/mode/types/minLevel",
+          "old": {
+            "kind": "number"
+          },
+          "new": {
+            "kind": "union",
+            "types": [196, 197, 198, 199, 1113, 200, 201, 202, 1114, 432]
+          }
+        }
+      ]
+    }
+  },
+  "pinOnlySchemaDigestChanged": true,
+  "executionByReviewer": "NONE"
+}

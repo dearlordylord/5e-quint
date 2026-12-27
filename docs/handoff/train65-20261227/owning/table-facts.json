@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:test-table-facts"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 6.278569936752319,
+  "startedEpoch": 1798395119.307227
+}

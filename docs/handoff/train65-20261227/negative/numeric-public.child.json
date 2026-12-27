@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/checked-numeric-boundaries-play.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[isolated checkout]"
+  ],
+  "exit": 0,
+  "elapsed": 122.61508798599243
+}

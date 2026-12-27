@@ -1,0 +1,4 @@
+
+> @dnd/app@ typecheck [isolated checkout]
+> tsc --noEmit --singleThreaded
+

@@ -1,0 +1,58 @@
+{
+  "packages/battle-runtime/src/character-weapon-execution-schema.d.ts": {
+    "originalPath": "packages/battle-runtime/src/character-weapon-execution-schema.d.ts",
+    "rawSHA256": "5e75a4d661b436d75ca5082de039e787489bd8de971f37d9e880c9cdd8319dc9",
+    "rawBytes": 19951,
+    "compressedPath": "candidate/packages/battle-runtime/src/character-weapon-execution-schema.d.ts.gz",
+    "compressedSHA256": "30915e06f8d254391885d1804e83a238ce9ca6b0e99453f31ee385ed17398413",
+    "compressedBytes": 1544
+  },
+  "packages/battle-runtime/src/weapon-attack-delivery.d.ts": {
+    "originalPath": "packages/battle-runtime/src/weapon-attack-delivery.d.ts",
+    "rawSHA256": "26954d47fb5104b8bbdbe32dc93891f0a67085ccc8de7222e5de0d07a2316835",
+    "rawBytes": 925,
+    "compressedPath": "candidate/packages/battle-runtime/src/weapon-attack-delivery.d.ts.gz",
+    "compressedSHA256": "05dea4a35032913180ddd7cd2ae2d20e5bfe287b6d099183c39953e7b2c231b0",
+    "compressedBytes": 361
+  },
+  "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts": {
+    "originalPath": "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+    "rawSHA256": "f3af9b20bfeca304d7c64a75e2690260943fff6c10b233598df993b7a48564ca",
+    "rawBytes": 1171495,
+    "compressedPath": "candidate/packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts.gz",
+    "compressedSHA256": "f5d63b2f7a6c372c54df5a6454650491cbcb03168335debfdd10128e05cad0ad",
+    "compressedBytes": 57430
+  },
+  "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts": {
+    "originalPath": "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts",
+    "rawSHA256": "69497b1583cd3a88e482f0b3bd3ffc68ca1d839ee3137800ac5e331e5a57a537",
+    "rawBytes": 209763,
+    "compressedPath": "candidate/packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts.gz",
+    "compressedSHA256": "77db2d9a737bbb193286438d690c46de3022b676cd749c757e714a8939dea170",
+    "compressedBytes": 11112
+  },
+  "packages/surface/src/surface/schema-base.d.ts": {
+    "originalPath": "packages/surface/src/surface/schema-base.d.ts",
+    "rawSHA256": "572943e8738b9347ca2276d8a4dfa2bf1c329ddca7a6631b16c7dbc8a523842f",
+    "rawBytes": 39419,
+    "compressedPath": "candidate/packages/surface/src/surface/schema-base.d.ts.gz",
+    "compressedSHA256": "3bcb88cec6b9dd02738d8a255e0c2a5caff699483b16abdff1daa565a9ec042b",
+    "compressedBytes": 5046
+  },
+  "packages/surface/src/surface/schema-nonspell.d.ts": {
+    "originalPath": "packages/surface/src/surface/schema-nonspell.d.ts",
+    "rawSHA256": "3e9e078daa8e2c320552a22d003b1300b6591b9426b6f66f6d3090b197cc41f2",
+    "rawBytes": 684406,
+    "compressedPath": "candidate/packages/surface/src/surface/schema-nonspell.d.ts.gz",
+    "compressedSHA256": "37ebd2e06f96b5ad94c923f3e195b4a1900d6c3c891154b230c29bacbffa4e68",
+    "compressedBytes": 44202
+  },
+  "packages/surface/src/surface/schema-spell.d.ts": {
+    "originalPath": "packages/surface/src/surface/schema-spell.d.ts",
+    "rawSHA256": "99d77d544d612f8938123724214cd0419e5637989c9c6cc0392d139b720a581c",
+    "rawBytes": 2205039,
+    "compressedPath": "candidate/packages/surface/src/surface/schema-spell.d.ts.gz",
+    "compressedSHA256": "80bf77dd5da542d223da703ad9c5bc10e0cf50ba010ad0941709aba98f602d20",
+    "compressedBytes": 114306
+  }
+}

@@ -1,0 +1,51 @@
+
+> @dnd/surface@0.0.0 test [isolated checkout]
+> vitest run src/surface/schema-base.test.ts src/interpreter/tracer-rule-labels.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[isolated checkout]
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/interpreter/tracer-rule-labels.test.ts (9 tests) 36ms
+ ❯ src/surface/schema-base.test.ts (32 tests | 17 failed) 48ms
+     × rejects invalid feet distance -1 11ms
+     × rejects invalid feet distance 1.5 1ms
+     × rejects invalid feet distance 9007199254740992 1ms
+     × rejects invalid normal distance -1 1ms
+     × rejects invalid normal distance 1.5 1ms
+     × rejects invalid normal distance 9007199254740992 1ms
+     × rejects invalid long distance -1 1ms
+     × rejects invalid long distance 1.5 1ms
+     × rejects invalid long distance 9007199254740992 1ms
+     × rejects invalid charge casting minLevel -1 2ms
+     × rejects invalid charge casting minLevel 1.5 1ms
+     × rejects invalid charge casting minLevel 10 1ms
+     × rejects invalid charge casting maxLevel -1 1ms
+     × rejects invalid charge casting maxLevel 1.5 1ms
+     × rejects invalid charge casting maxLevel 10 1ms
+     ✓ round trips valid distances and casting levels 4ms
+     ✓ rejects additional choice threshold -1 3ms
+     ✓ rejects additional choice threshold 0 1ms
+     ✓ rejects additional choice threshold 1.5 0ms
+     × rejects additional choice threshold 21 1ms
+     ✓ rejects total choice threshold -1 1ms
+     ✓ rejects total choice threshold 0 0ms
+     ✓ rejects total choice threshold 1.5 0ms
+     × rejects total choice threshold 21 1ms
+     ✓ round trips class choice threshold 1 and preserves counts 1ms
+     ✓ round trips class choice threshold 20 and preserves counts 1ms
+     ✓ rejects zero choice counts 1ms
+     ✓ decodes granted-spell duration links through the UnitId boundary 1ms
+     ✓ reads every proficiency-grant subject shape 2ms
+     ✓ reads class-level choice counts and proficiency-grant compositions 2ms
+     ✓ recognizes the vocabulary role 1ms
+     ✓ uses absence as the single generic source-role spelling 1ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  17 failed | 24 passed (41)
+   Start at  18:29:58
+   Duration  2.73s (transform 737ms, setup 0ms, import 2.19s, tests 84ms, environment 0ms)
+
+JSON report written to [isolated checkout]
+[isolated checkout]
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/surface@0.0.0 test: `vitest run src/surface/schema-base.test.ts src/interpreter/tracer-rule-labels.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[isolated checkout]`
+Exit status 1

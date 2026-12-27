@@ -1,0 +1,15 @@
+
+> @dnd/surface@0.0.0 test [isolated checkout]
+> vitest run src/surface/schema-base.test.ts src/interpreter/tracer-rule-labels.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/interpreter/tracer-rule-labels.test.ts (9 tests) 34ms
+ ✓ src/surface/schema-base.test.ts (32 tests) 29ms
+
+ Test Files  2 passed (2)
+      Tests  41 passed (41)
+   Start at  18:06:21
+   Duration  2.52s (transform 691ms, setup 0ms, import 2.08s, tests 64ms, environment 0ms)
+

@@ -1,0 +1,96 @@
+{
+  "base": "5c11fc745032bba571a52d54f39c152a19ca7700",
+  "head": "fea09fbb19f3d8141675b5ac33163423d5d9426d",
+  "tree": "d6d573ed8f1a24694ae99ab3afb35d876969713c",
+  "authoredNone": true,
+  "paths": {
+    "packages/battle-runtime/src/battle-act-composition.ts": {
+      "sha256": "22304378ce1ad342ba4af9fcb06288943341748fb58b2dde81d3bebf7d9bc68f",
+      "gitBlob": "2ffee8d5afc1d6e020b0852ada228e5f401cb02c",
+      "lines": 2366,
+      "exactSourceHeads": [],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners",
+      "uiWeaponRegionExact": true,
+      "otherDifferences": "retained inherited parent Light presentation/continuation"
+    },
+    "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts": {
+      "sha256": "1d1a87dba6fa5b20f48ac26dae8ecf11be545f9406e52f195c4f417f9b6f88d6",
+      "gitBlob": "db239a4b0c969e977fe45a3dcaf7d65f976dc17d",
+      "lines": 6140,
+      "exactSourceHeads": ["5b44fcb162ed19c138d145076a6f1ade08536b34"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/battle-runtime/src/post-attack-weapon-change-presentation.test.ts": {
+      "sha256": "c08ec78ff356a83384e1d2625c5da43b53f3cb15e069ff056185586b829b35d0",
+      "gitBlob": "8f3d0c439ee7eda7a1efdfa38df6fe4cc8c441e1",
+      "lines": 227,
+      "exactSourceHeads": ["9c9a2d3fb641f055753ef18ce34d759a56165266"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/character-creation-runtime/src/class-level-scaling.test.ts": {
+      "sha256": "bb6c9d41f373ee71ebeaf5785c03ffa08b7e240ebc963ff5c3cb120fb393756e",
+      "gitBlob": "32f6ed42469ed82501c3e72496288c11be561bd2",
+      "lines": 18,
+      "exactSourceHeads": ["5b44fcb162ed19c138d145076a6f1ade08536b34"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/character-creation-runtime/src/discovery-branch-boundaries.test.ts": {
+      "sha256": "428572da28c17ba16004786488d1a4e39aebb8eea403ef4f34ea814641e15799",
+      "gitBlob": "edf433109081f1d6189c11601eaf5fe67570109d",
+      "lines": 305,
+      "exactSourceHeads": ["5b44fcb162ed19c138d145076a6f1ade08536b34"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/mcp/src/attacks-in-a-turn-play.test.ts": {
+      "sha256": "0b6f9014fcb1fc25dde94567388953cd65f8b6ef88d1718d08e32368a79a9911",
+      "gitBlob": "fe0de442a944cce3d7727b1a893ec5d7f935adce",
+      "lines": 527,
+      "exactSourceHeads": ["9c9a2d3fb641f055753ef18ce34d759a56165266"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/mcp/src/checked-numeric-boundaries-play.test.ts": {
+      "sha256": "697c25faf357705a2eb268088e1d3de5e7213c5612780791cbe619a8ab9d3678",
+      "gitBlob": "577492eaa90d386b2c345d441b64f8ca7fe626fc",
+      "lines": 383,
+      "exactSourceHeads": ["5b44fcb162ed19c138d145076a6f1ade08536b34"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/mcp/src/end-user-vertical.acceptance.test.ts": {
+      "sha256": "654cd9d030f35caeca662e39224226958935c2d120fae4609ffde0e9e88fec77",
+      "gitBlob": "7c28c1e665f87ddb6adb3564d49989c56c994654",
+      "lines": 2857,
+      "exactSourceHeads": ["9c9a2d3fb641f055753ef18ce34d759a56165266"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/mcp/src/server.test.ts": {
+      "sha256": "bf022d0601bc5a246fe957bf1985f7b78a20a97e1ff1889c43b5b9a806c40d4c",
+      "gitBlob": "9771a4d0d5d4745cd5499310c9bfee12645a2b43",
+      "lines": 13042,
+      "exactSourceHeads": ["9c9a2d3fb641f055753ef18ce34d759a56165266"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/surface/src/interpreter/tracer-rule-labels.test.ts": {
+      "sha256": "65538be948ef622db20ef9b999dda395dca8142e7b9990bfc64764bb68bbe773",
+      "gitBlob": "37a2ad27b3693e3d905feca267ec3d46980b9a19",
+      "lines": 603,
+      "exactSourceHeads": ["5b44fcb162ed19c138d145076a6f1ade08536b34"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/surface/src/surface/schema-base.test.ts": {
+      "sha256": "b63b02cee60d79e813f8d78915786e8dacc3a26611cde3aa4bb14bc246f1676e",
+      "gitBlob": "97ac14e46e3807803eb97fc114f2db53fc6aaff4",
+      "lines": 376,
+      "exactSourceHeads": ["5b44fcb162ed19c138d145076a6f1ade08536b34"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    },
+    "packages/surface/src/surface/schema-base.ts": {
+      "sha256": "b04883a197069d712989612fcadd834539f6c6e1607847bd5aacb1db7bfae32e",
+      "gitBlob": "5e447c35f3b6b38f2225ed03f951342d4f1cef28",
+      "lines": 1129,
+      "exactSourceHeads": ["5b44fcb162ed19c138d145076a6f1ade08536b34"],
+      "coverage": "all authored changed regions; new test bodies fully; modified production regions/callers/domain owners"
+    }
+  },
+  "executed": false,
+  "derivedApproval": false
+}

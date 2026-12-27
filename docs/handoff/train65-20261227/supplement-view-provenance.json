@@ -1,0 +1,312 @@
+{
+  "reviews/train65-api-code-review.binding.json": {
+    "originalSHA256": "5559dda19c4198c743d2691d12425d78331f21f73403701b8abbe116c15ae1b5",
+    "publicViewSHA256": "3a88d4985793df782df13924670a586e17d7c59e26aa4b60a8c05afa9f2265ea",
+    "transformation": "Private absolute paths replaced; public JSON formatted; evidenceFiles dictionary reshaped to explicit [{artifact,sha256}] records preserving all38 exact filenames and captured SHA256 values. These are file digests, not API credentials."
+  },
+  "reviews/train65-api-rule-binding.json": {
+    "originalSHA256": "48bd798b471714358658ff650243a3bad75e1c2452002ef5ad534efc62dcda7a",
+    "publicViewSHA256": "48bd798b471714358658ff650243a3bad75e1c2452002ef5ad534efc62dcda7a",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-generated-code-review-binding.json": {
+    "originalSHA256": "71628b868c3e50c3a61f161096c44cffdcc83ebc0759f4cc24a8fa7f11b1885d",
+    "publicViewSHA256": "c38e82aca40cdc5c6dde0f95e45ed11d668822467920de042e10a7ead232b222",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-generated-rule-binding.json": {
+    "originalSHA256": "61a45c77c1b691131bb6362cc0915221e1635ed48e196b62c70db2d54e30c812",
+    "publicViewSHA256": "61a45c77c1b691131bb6362cc0915221e1635ed48e196b62c70db2d54e30c812",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-source-code-review-binding.json": {
+    "originalSHA256": "a29454d52fc26b8711d0b1b29380db76b098c44747e0c5463a6a09814473ca6f",
+    "publicViewSHA256": "a29454d52fc26b8711d0b1b29380db76b098c44747e0c5463a6a09814473ca6f",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-source-rule-binding.json": {
+    "originalSHA256": "a9482b1d6bb538fc8d294ff625257ec193d0835e6245cf56c197caa64b420f92",
+    "publicViewSHA256": "63653ebe70057cbddc57f0946b1e0f39167279fb0fca8cc90737a610dc48c7c9",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-docs-rule-final-binding.json": {
+    "originalSHA256": "1ae72281675f443ed66e9a32bd0c10e3011c088785e05f054c6ab6d02dbf5929",
+    "publicViewSHA256": "1ae72281675f443ed66e9a32bd0c10e3011c088785e05f054c6ab6d02dbf5929",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-final-execution-rule-none-supplement-binding.json": {
+    "originalSHA256": "9169b0c1e67fabc7c158321544501dfb7b77acc532bd51afe6e5374636ed22e0",
+    "publicViewSHA256": "9169b0c1e67fabc7c158321544501dfb7b77acc532bd51afe6e5374636ed22e0",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/mcp.json": {
+    "originalSHA256": "6f3c7a4f4baeaa7b36fd3f9d83bc5097c2c7dbe136578bc8b261ca31b789f167",
+    "publicViewSHA256": "50862d4d914bf11e557e3c0e82d8f898e519e7f1ec6b685bf8f21d800260665a",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/publication-types.stdout": {
+    "originalSHA256": "9cbd028b23dc34d9bc7d3b4b75f3dfd962f517303e48fd3e0c8fceff1eca9458",
+    "publicViewSHA256": "d3c5cced0f5d422fc1e2ca446f01767ecf6d3310415c7a795d6fc240d9e70406",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/surface.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-opaque.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-sheet.json": {
+    "originalSHA256": "96d9bd6f668fd0f08ea84fcd099f82426f7f5aaaf3839ad6adbd960764590e86",
+    "publicViewSHA256": "b4998b7c0100ed33427b0c38131edf72fa444b7c89e696e35dde0d5f890e6fa0",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/complexity.stdout": {
+    "originalSHA256": "0a0b998575757c0d1a41c399fdc956dd601a50143c6fba9d7ae4f3fd4cd4987b",
+    "publicViewSHA256": "07ddf08d5388bc03f6a1a7be28c349537cabc7c3b555209f1a4bd746c8e5659a",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/runtime.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-opaque.stdout": {
+    "originalSHA256": "0e7cb228d9ac9b693b0d41bf4eb442374c0da0b2f5a2bbfa57a922d3b0195262",
+    "publicViewSHA256": "cedd24fb6d0b38c68746686924b5698ad194eeeaad4ce3323cb72e9cde790b1e",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/creation.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/table-facts.json": {
+    "originalSHA256": "aaf53f6d4733774c10ba78c2c83a63f8b4ffe7fb52b54f4c1e3d43366ec4024f",
+    "publicViewSHA256": "a5e5afc3e44864d697df49be0bc81cf02798c16b5294f4875964e74999a944f4",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/mcp.stdout": {
+    "originalSHA256": "5aedb0113ddea1455fc7416e813b91e9bdc3343b5856f99574999839483938c0",
+    "publicViewSHA256": "89b96f668250640f9465fc53e5fde7ded8731a8e7f2d5fb8b319cbb1303989a4",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-algebras.stdout": {
+    "originalSHA256": "2872219247d9da30be5f6dedbddfe9012a92f117b3b80618d547dd78e57e6c38",
+    "publicViewSHA256": "3923f1448f084ace95a41d8c28f26f624e0a6204b0bea55a60f218b16b93c983",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/complexity.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-algebras.json": {
+    "originalSHA256": "b60ad3d016223157fbd2464e0462064df67442ad0632b66e0947c5e9f62b322e",
+    "publicViewSHA256": "89475d61115582219ea385135d1b40e1625c32a2e5f3d526c2b3dee79efe9b3a",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/runtime.stdout": {
+    "originalSHA256": "de86446bbd5aca742cbfb14e7cf9a933af833ac2a6ab2ab4740daa66d1877c91",
+    "publicViewSHA256": "4bc7b36a64d508c67b161c59ad00c8d5d1af1762ad133c5df999ac0b705b52fc",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-app.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/table-facts.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-character-battle.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-app.stdout": {
+    "originalSHA256": "a78c3eb1bad54129108207fd011b75c9a14245ba6883008f684f510a8dc334de",
+    "publicViewSHA256": "7b72eda4ceb04e3f11e6ec95fd8450317184acb33708d63a78c56a8257272255",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/publication-types.json": {
+    "originalSHA256": "a2837320d1590b30870b301d842aad9d441c7108f4acf1331d8f1542b70cf2f7",
+    "publicViewSHA256": "d1212513692508914f4a3c662c88076bd61d6d8d47cc24f2174baece0c474e64",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-algebras.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-character-battle.json": {
+    "originalSHA256": "e2793203107f13022bb176be1734d70909fe85b1997e4f0d622c7e696e781ebf",
+    "publicViewSHA256": "f62014cfdc43bdfd4bdf0956feb2543b62c38fbc012aea37159fb5ead83e1be4",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/runtime.json": {
+    "originalSHA256": "7c48fab7b70200fe632e4354101b17e1a468216cea88494ad65074957f1e1cd1",
+    "publicViewSHA256": "aa7f544ffd275993dc967f41a914a33fb05c8970685543f9597376593ffbc04f",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/creation.stdout": {
+    "originalSHA256": "218be09ff33f3afcc2e39b03351002d09e73c354ee1bfee6ad2eb9e8f08e4c39",
+    "publicViewSHA256": "03d05869708a21a05adf31da946d9911b88d0f4affdf5bcd02fba30901460d5a",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-opaque-oracle.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/publication-types.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-app.stdout": {
+    "originalSHA256": "1a217fb08814fed970f5b93237ec8a53d24d642051dd6b755127fdb6819ab970",
+    "publicViewSHA256": "7fcac06ded336bc29b9ca92a9fffe25454c6ee3b0849b0d0bd28b064f9bcdee4",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-mcp.json": {
+    "originalSHA256": "8b685a7c6227dfdca8fef3ed1cb2ca17eaeb27e110d2b1f700b483b825fb4d41",
+    "publicViewSHA256": "cd231ddd6f23385ed0a300682174ae64ca48e57f7e8d04614175828b6159d618",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/complexity.json": {
+    "originalSHA256": "9d49a9443837fa752f30409cd444678fed7f33f17aca00cde462e62eb5fe381d",
+    "publicViewSHA256": "982ccbc9ad58656bd845f1517eceb5ff957540e669bb9864ff9a821567678f44",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/mcp.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/surface.stdout": {
+    "originalSHA256": "a0c865b07230df2105c4831bec3fd1fc9649e8c75075c9248a8000cb8ae27a32",
+    "publicViewSHA256": "ef62ade1ae83057ea7c1b25bfb7cd390c4dc8cd5504d29f57365a5a74496bce2",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-sheet.stdout": {
+    "originalSHA256": "1cf6c772955c9e9e91226640998b2813753198a53448822cec82a0072998f89e",
+    "publicViewSHA256": "d5ffbea377860856836a88bf30608e258b506d007aebc01bf63b984da415271f",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-opaque-oracle.stdout": {
+    "originalSHA256": "756e9f5aa1e110e4a851e03b1b213599f411c5efe2e1b319838aa8bfa95920e9",
+    "publicViewSHA256": "0cabb204d2cb1afeed1c227c028bbc0471c4cae160b347ed944bc86e3d225deb",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-opaque-oracle.json": {
+    "originalSHA256": "77470b478d4c2e648406db01d8424a347a9b972306a944e30e1656125690d1fd",
+    "publicViewSHA256": "72af731ffc14db1971c37fa1b31c2a1f8243986b114ae03f24110658c3667d4b",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-app.json": {
+    "originalSHA256": "b21dd0397477ad152ede1afa9cf0691806dccad89f400c2db4fe81c2fadab062",
+    "publicViewSHA256": "2e73f6def424fd123738a53b9fe160480bf87574c8c320177fcc52a502e3aafa",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/surface.json": {
+    "originalSHA256": "fca3d635a0e183a742cb381c22d8fb3eeede1fa0250db09619d05f29313f8dc1",
+    "publicViewSHA256": "7bfe11325585fadd3f3a128e95c3e3348e2eabb8f949764dffc0bca830f331fc",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-app.json": {
+    "originalSHA256": "7bb4d652f28e5579302a3cf526a7dcef6b622371fb6c457aa3015504117ded0b",
+    "publicViewSHA256": "3f4e5368f00770008a2266b64ef10d76b67a4fea250dea670b763322f4a439ed",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-mcp.stdout": {
+    "originalSHA256": "50bca20ee9dd9190ca72be9cd389c3fdbd0397c09aefe7a4eb1fbe3723f9c910",
+    "publicViewSHA256": "2aa8a66232c8f883717a24e82bd2c79422d4e05aa5f358347119f1a7e141e108",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-character-battle.stdout": {
+    "originalSHA256": "5336fec0f5736a8fea0cf65d1fa78b9d8a424d7f342fc8a2c4e3b6274bc92894",
+    "publicViewSHA256": "b4914335fe1d78899752224c2cbd5839f89c668182d6e770579f2c6693c3f789",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/creation.json": {
+    "originalSHA256": "8a2e356c6eae51a762195402a09eaccecb4cf9d2f5d842fb1ea8f1a84d90d154",
+    "publicViewSHA256": "3227aa465f0086b33d30535945ab8bd1fc614bcf1088d63ffbc67154fecad88f",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/table-facts.stdout": {
+    "originalSHA256": "c30f938906410d149c343bbfee3f3d04cd39e764ff2ae93cc5a69626fcff0c36",
+    "publicViewSHA256": "42b9cd3950553df95271b701518c2b02a6c327f5ba4fbc51a9827cd33b946941",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-sheet.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-opaque.json": {
+    "originalSHA256": "d896dadaff0103efba125724a1b75152d478dfc6f2cadae4449686201b1f3be1",
+    "publicViewSHA256": "3dd57c54bd76f3575e51e95853f76bfdc140cac93a227d5e4e7a8cd5c0bc90a8",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/consumer-app.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "owning/types-mcp.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/mcp.json": {
+    "originalSHA256": "758eaa60562713c0d701e727f783ab1ac746aa9bb6ca53c13b6ddb4bbb7580a7",
+    "publicViewSHA256": "facfe370e64658f2e2d6cfa0e6ec4577ee82fe67561b7f509f27fb0c9d827830",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/surface.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/opaque.json": {
+    "originalSHA256": "21bb0be4aea244c9b75bc0b76efd0dbe8677f450ac46e3e9a42bd74d8bdb0e81",
+    "publicViewSHA256": "99161d38bbb5cd2d72b4a94f17d094d48a0a9b6b29e059c69e9fa084aa30dfdb",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/opaque.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/mcp.stdout": {
+    "originalSHA256": "8ad4887be6d7d1558524ac9c805069bd0dea17d422cb30d13c52ba735aab1dc8",
+    "publicViewSHA256": "7a94782c4b9960c52c6fb2d9d6895612e1be0bda522ebf2c17a8bb18408215b8",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/mcp.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/surface.stdout": {
+    "originalSHA256": "ac92bdfe0ce77a07a53f78a891d68d665f2ffc6d652505a5617536b35809c138",
+    "publicViewSHA256": "5009a574c26d0784d9952b62e2ad5bc6692d2dc2f641045df1e6be98fee60f92",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/surface.json": {
+    "originalSHA256": "9bb1f5e6ba05be4bc4c9c92c65e401e28f8b5315067d9e409ce90df0b90fe4f9",
+    "publicViewSHA256": "99d028792778d8300e939eafba1c0dc84e2d21e15c9aa2255ab331fe8e33fa74",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "targeted/opaque.stdout": {
+    "originalSHA256": "2e815926b4e813d346b7cbcc7d2988fd4dee08d29e62a32637c7931467e7d5f4",
+    "publicViewSHA256": "b7b3b5ca0d34aeaaae912a07a42b3b073d23f10107a7f64b7d992de076022c83",
+    "transformation": "; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  }
+}

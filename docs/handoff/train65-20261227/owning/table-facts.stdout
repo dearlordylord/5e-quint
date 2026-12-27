@@ -1,0 +1,5 @@
+
+> @ check:test-table-facts [isolated checkout]
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 8.

@@ -1,0 +1,14 @@
+
+> @dnd/shared-algebras@0.0.0 test [isolated checkout]
+> vitest run --exclude "**/*.mbt.test.ts" src/character-advancement-algebra.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/character-advancement-algebra.test.ts (3 tests) 7ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:11:06
+   Duration  808ms (transform 134ms, setup 0ms, import 566ms, tests 7ms, environment 0ms)
+

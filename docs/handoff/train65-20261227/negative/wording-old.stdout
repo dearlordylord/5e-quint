@@ -1,0 +1,23 @@
+
+> @dnd/battle-runtime@0.0.0 test [isolated checkout]
+> vitest run --exclude "**/*.mbt.test.ts" src/post-attack-weapon-change-presentation.test.ts src/battle-runtime-thrown-weapon-attacks.test.ts src/character-thrown-copy-presentation.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[isolated checkout]
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/battle-runtime-thrown-weapon-attacks.test.ts (35 tests) 1380ms
+ ✓ src/character-thrown-copy-presentation.test.ts (9 tests) 582ms
+ ❯ src/post-attack-weapon-change-presentation.test.ts (3 tests | 3 failed) 147ms
+     × names the held weapon and distinguishes a grounded pickup from a carried draw 56ms
+     × preserves the existing carried-copy choices and before-attack wording 43ms
+     × keeps unavailable weapon presentation explicit without removing choices 48ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  3 failed | 44 passed (47)
+   Start at  18:30:06
+   Duration  23.89s (transform 15.59s, setup 0ms, import 21.57s, tests 2.11s, environment 0ms)
+
+JSON report written to [isolated checkout]
+[isolated checkout]
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/post-attack-weapon-change-presentation.test.ts src/battle-runtime-thrown-weapon-attacks.test.ts src/character-thrown-copy-presentation.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[isolated checkout]`
+Exit status 1

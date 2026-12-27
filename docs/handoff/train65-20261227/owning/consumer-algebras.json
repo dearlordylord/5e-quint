@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/shared-algebras",
+    "test",
+    "src/character-advancement-algebra.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 1.9387757778167725,
+  "startedEpoch": 1798395065.6426144
+}

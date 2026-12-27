@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "typecheck"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 69.75907611846924,
+  "startedEpoch": 1798394567.2666955
+}

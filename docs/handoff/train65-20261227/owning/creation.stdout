@@ -1,0 +1,15 @@
+
+> @dnd/character-creation-runtime@0.0.0 test [isolated checkout]
+> vitest run --exclude "**/*.mbt.test.ts" src/class-level-scaling.test.ts src/discovery-branch-boundaries.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 [isolated checkout]
+
+ ✓ src/discovery-branch-boundaries.test.ts (5 tests) 17ms
+ ✓ src/class-level-scaling.test.ts (1 test) 5ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  18:06:26
+   Duration  5.71s (transform 2.79s, setup 0ms, import 5.32s, tests 22ms, environment 0ms)
+

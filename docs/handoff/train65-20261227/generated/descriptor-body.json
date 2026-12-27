@@ -1,0 +1,10 @@
+{
+  "originalPath": "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+  "rawSHA256": "044c8e0f080dcd889ce0e04da957254637060d82928c7bb58d9d4b4b97e86d75",
+  "rawBytes": 2278885,
+  "gzipPath": "packages/mcp/src/play-session-continuation-descriptor.gen.ts.gz",
+  "gzipSHA256": "f089a28b2d19017b31d7892ccd27896272d9a0afcd4a435ac549336fe97e779a",
+  "gzipBytes": 177086,
+  "source": "Actual generated069 committed artifact, unchanged through7e5f; exact decoded equality verified.",
+  "transformation": "Deterministic lossless gzip only; raw TS no longer formatter input."
+}

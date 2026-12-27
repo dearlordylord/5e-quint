@@ -1,0 +1,172 @@
+{
+  "reviews/train65-source-code-review.md": {
+    "originalSHA256": "94d6ca5f2cf97730434df59a72dd4727fd0eb512267f050904303f498023d0c1",
+    "publicViewSHA256": "94d6ca5f2cf97730434df59a72dd4727fd0eb512267f050904303f498023d0c1",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-source-rule-review.md": {
+    "originalSHA256": "824befc86cf9c95a5b4656730d76133598f2c80b848fc33e4ca5b57321278c49",
+    "publicViewSHA256": "824befc86cf9c95a5b4656730d76133598f2c80b848fc33e4ca5b57321278c49",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-generated-code-review.md": {
+    "originalSHA256": "2bd988e73fc3aaf0aa829213af30c16edc92b3addbe9175ab7cb0c9da8c2fe8c",
+    "publicViewSHA256": "2bd988e73fc3aaf0aa829213af30c16edc92b3addbe9175ab7cb0c9da8c2fe8c",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-generated-rule-review.md": {
+    "originalSHA256": "58d5925338bc6eb0d63e7419b9e9953d521af74a06ed3582fd6edc8667b8d6c3",
+    "publicViewSHA256": "58d5925338bc6eb0d63e7419b9e9953d521af74a06ed3582fd6edc8667b8d6c3",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-api-code-review.md": {
+    "originalSHA256": "5f3389f3db8c0dc3e34edface44196b117fc20b1d77afacc25e70b4578115684",
+    "publicViewSHA256": "546f46d174037a66a32b5dae4fc69d22988e7c93b2304cb8e8a5a495ebde193f",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-api-rule-review.md": {
+    "originalSHA256": "2a2d448af1fd891f07ef1254f4a392b3c7a4e27be5b618fa44d18ffd49898be1",
+    "publicViewSHA256": "2a2d448af1fd891f07ef1254f4a392b3c7a4e27be5b618fa44d18ffd49898be1",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-docs-code-finalcarry.md": {
+    "originalSHA256": "189b1f8597a5e7c62c47b149f7248bd0358d5ed98791667cc56374419da62ff7",
+    "publicViewSHA256": "189b1f8597a5e7c62c47b149f7248bd0358d5ed98791667cc56374419da62ff7",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-docs-rule-review.md": {
+    "originalSHA256": "4b02beb10bf8c1c46a018be1cffa3ce2151ac3fd009b67845d5b6e9067c2f0c2",
+    "publicViewSHA256": "4b02beb10bf8c1c46a018be1cffa3ce2151ac3fd009b67845d5b6e9067c2f0c2",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "reviews/train65-final-execution-rule-review.md": {
+    "originalSHA256": "3d182f26c4355078991c2bd3c302d01a1add932bc2070e561d73430bfbf6b626",
+    "publicViewSHA256": "3d182f26c4355078991c2bd3c302d01a1add932bc2070e561d73430bfbf6b626",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "receipts/targeted-generators.json": {
+    "originalSHA256": "c412aaaf40e3b830c34436955ff4ab689749f93f61c4ad10f6db79880ba54d3f",
+    "publicViewSHA256": "c412aaaf40e3b830c34436955ff4ab689749f93f61c4ad10f6db79880ba54d3f",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "receipts/owning-460.json": {
+    "originalSHA256": "a1fcd4f945c08e6b12ba9e3ee93eed4d6b430f0dacad683f74e86ffb08d1c6e0",
+    "publicViewSHA256": "a1fcd4f945c08e6b12ba9e3ee93eed4d6b430f0dacad683f74e86ffb08d1c6e0",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "receipts/negative-public.json": {
+    "originalSHA256": "d1def2dc7c2f97093d37a5b264f796ccaab62a892944a2d89a56a29c9a52e54f",
+    "publicViewSHA256": "d1def2dc7c2f97093d37a5b264f796ccaab62a892944a2d89a56a29c9a52e54f",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "receipts/api-candidate-status.json": {
+    "originalSHA256": "4f39fd790640ee21e9a5298740e3b801d91bf0f992a371af77605aa8968b7713",
+    "publicViewSHA256": "12ed336444825322b0775636a9360b5b7450f778ec9bafbb7f3bb6ff1ded2351",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-old.failure-identities.json": {
+    "originalSHA256": "0d2307ba0b0d5f3f90763dd2506eb45e9f43b5e69f46608a17214b952c3e88c0",
+    "publicViewSHA256": "23f8396c4df64974695403e99b8c63a2a888d032a0216b1cea0397dca1ec2db6",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-old.child.json": {
+    "originalSHA256": "70796d552d5ba38ca8ab1b65364b4667f00ec10dbd7dcab9c205382f8507a534",
+    "publicViewSHA256": "e066ac6c2be65092785dc4b5f8e87905b2e5ff2b1b8bfc48976460a1b7bfa6f7",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-old.stdout": {
+    "originalSHA256": "8554f6c236c05174f0ac20c10e35f5b2feae9fef55a63e19128c572a4f380620",
+    "publicViewSHA256": "9baf562556dd615af6e44a21f2aac464a18dfc30ebf7bd7939fd97ee0c9b89ce",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-old.stderr": {
+    "originalSHA256": "01ba1ef888eb1ef6f8df9753a7685fa2f27e39a2bdb7ec71e1e3671d59b3ec87",
+    "publicViewSHA256": "01ba1ef888eb1ef6f8df9753a7685fa2f27e39a2bdb7ec71e1e3671d59b3ec87",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-restored.failure-identities.json": {
+    "originalSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "publicViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-restored.child.json": {
+    "originalSHA256": "7c0dc3bebe6c096c009c47191170f533559363bf8d7fd896b9806a78c74c6fd2",
+    "publicViewSHA256": "af9727baae227b0e5c75d8d671d35e7c2ac87649fa288a61baf76f88c2997e9c",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-restored.stdout": {
+    "originalSHA256": "11f910c9a54e5db80d270db8131cf84c6de98dcac06012b7943501a819ec19a3",
+    "publicViewSHA256": "4c709a0282d4ed94abfdd7edb4b4f52d4c12daceb97643f9800f1288f54241a9",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-restored.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-old.failure-identities.json": {
+    "originalSHA256": "f60b89e957c160f25b571b1787115bad95eac6a9b7adb09e29ee5ffa20374653",
+    "publicViewSHA256": "010d4ecd11cd33f6e6890478bd1aa01f9faad1377b9ccda7e641ad76e7615215",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-old.child.json": {
+    "originalSHA256": "a54c119ab231537b239ae9378e773e49c359e680f63cffafe83e760adf20c59e",
+    "publicViewSHA256": "526e87b3f9b44d64e4daede5bf44df6212443ad2e2f946cb8d595a5a858d800f",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-old.stdout": {
+    "originalSHA256": "3924a46927f637f7249d00c3f6e30127aedcbd2975ddcc3a6e89e4ed5a581c9f",
+    "publicViewSHA256": "ecc036d2e6fdacf954203cda90a2972ac1a2142aee971f5b201df566ed139f18",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-old.stderr": {
+    "originalSHA256": "fe2c8779acde245714619831a4c64889d8e41c1144948b6ec55da89b0be88439",
+    "publicViewSHA256": "fe2c8779acde245714619831a4c64889d8e41c1144948b6ec55da89b0be88439",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-restored.failure-identities.json": {
+    "originalSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "publicViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-restored.child.json": {
+    "originalSHA256": "473d814a3be867ebf0c06f2dcaebce886bf18bfff8f852cb93d75bf7b3cd05bc",
+    "publicViewSHA256": "54254565adb9182b99e7690f922cf6c69ac361d64ea51c26be512c0cabf5f468",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-restored.stdout": {
+    "originalSHA256": "37f70c97908c5898fbc46697005a395f42d3e7bd524d49eccd5e3c989398bcc5",
+    "publicViewSHA256": "e3f168504e3264d61726fb619ef762b6be6247da84acd9adad2919aa47c05e00",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/wording-restored.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-public.failure-identities.json": {
+    "originalSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "publicViewSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-public.child.json": {
+    "originalSHA256": "a68f025ea24d9640022b82bfcecc1540bfd951e8ed9e042428236fc861aea760",
+    "publicViewSHA256": "e163c18a20e45bdadc9090ceaecb45fc188e089338e44654545e00526d1c58b3",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-public.stdout": {
+    "originalSHA256": "f935fee20aa8b3c69ce46ebfd763b81b21a202c86739bf080cc5ebdbcaa67afb",
+    "publicViewSHA256": "eadb74f65a00308287e75ee0359d9deee523f333adad39915e5dd5301b06db16",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "negative/numeric-public.stderr": {
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publicViewSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  },
+  "api/complete-declarations.diff": {
+    "originalSHA256": "748ad461e2b4c8179e7a6d78ed7ef7f6ceba2c7ea8ca02a699fe55a7d3e41d7f",
+    "publicViewSHA256": "748ad461e2b4c8179e7a6d78ed7ef7f6ceba2c7ea8ca02a699fe55a7d3e41d7f",
+    "transformation": "Only private absolute path prefixes replaced; review prose unchanged otherwise.; public JSON/Markdown formatted by existing pnpm prettier (raw gzip bodies untouched)"
+  }
+}

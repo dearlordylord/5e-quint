@@ -1,0 +1,23 @@
+{
+  "base": "069e19747762eb1c058822778e1a9431dee37806",
+  "head": "7e5f351218de9fe167a5c412491f2bf15716dfa9",
+  "onlyChanged": [
+    "CLAUDE.md",
+    "docs/adr/0011-battle-procedures-and-recovery.md",
+    "docs/design/battle-execution/README.md",
+    "docs/design/battle-execution/migration.md",
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json"
+  ],
+  "unchangedPaths": 11332,
+  "runtimeAndPublicInputsUnchanged": true,
+  "apiCandidateMeasure": {
+    "measure": {
+      "files": 480,
+      "bytes": 11013383
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+  },
+  "ledgerDecision": "Manual approved at7e5f after two reviews; strict ordinary postapproval emission still PENDING.",
+  "limits": "Git blobs/modes are source bindings; not physical inode/source-following map."
+}
