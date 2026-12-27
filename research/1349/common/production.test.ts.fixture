@@ -1,0 +1,106 @@
+import { classLevel } from "@dnd/shared/types";
+import { Result } from "effect";
+import { expect, it } from "vitest";
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import { attackRollDefenseGrantsDisadvantage } from "../battle-reducer/attack-roll-defense.ts";
+import {
+  attackRollFill, discoverBattleActs, fighterId, spellRecord,
+  startBattleSessionRight, targetFill, unitLibrary,
+} from "../battle-runtime.test-support.ts";
+import { characterId, combatantId } from "../index.ts";
+import { casterClass, twoClassCaster } from "../two-class-spellcasting.test-support.ts";
+import { battleUnitRefWithSupportProfiles } from "../unit-feature-support.ts";
+
+function defensiveTacticsScene() {
+  const unit = unitLibrary.requireUnit("ranger_defensive_tactics");
+  const target = combatantId("hunter");
+  const init = twoClassCaster(
+    casterClass("wizard", 3, { preparedSpells: [spellRecord("chromatic_orb")] }),
+    casterClass("ranger", 2),
+  );
+  const hunter = twoClassCaster(
+    casterClass("ranger", 2),
+    casterClass("wizard", 3, { preparedSpells: [spellRecord("shield")] }),
+    {
+      combatantId: target, displayName: "Hunter/Wizard", initiative: 10,
+      currentHp: 44, maxHp: 44,
+      classLevels: [
+        { className: "ranger", level: classLevel(7) },
+        { className: "wizard", level: classLevel(1) },
+      ],
+      characterUnitRefs: [
+        Result.getOrThrow(battleUnitRefWithSupportProfiles({
+          unit, unitRef: { unitId: unit.id, selectedOption: {
+            kind: "attackRollDefense", selection: "repeatAttackerAfterHitDisadvantage",
+          } },
+        })),
+      ],
+    },
+    { spellSlots: [{ spellLevel: 1, count: 4 }] },
+  ).combatants[0]!;
+  if (!("creatureInit" in hunter) || !hunter.creatureInit) throw Error("Missing Hunter");
+  const session = startBattleSessionRight({
+    ...init,
+    combatants: [init.combatants[0]!, {
+      ...hunter,
+      creatureInit: { ...hunter.creatureInit, characterId: characterId("hunter-character") },
+    }],
+  });
+  const orb = discoverBattleActs(session).find(a =>
+    a.subject.tag === "actionSpell" &&
+    battleActSpellPresentation(a)?.invocation.spellId === "chromatic_orb");
+  if (!orb) throw Error("No Chromatic Orb offered");
+  return { session, subject: orb.subject, target };
+}
+
+import { resolveBattleInterrupt, type BattleFill } from "../index.ts";
+import {
+  battleFrontierInterruptDecisionForState, battleResolutionHolesForTest,
+  findHole, resolveBattleSubject,
+} from "../battle-runtime.test-support.ts";
+
+it("production Orb misses after Shield without triggering Multiattack Defense", () => {
+  const { session, subject, target } = defensiveTacticsScene();
+  const act = discoverBattleActs(session).find(a =>
+    a.subject.tag === "actionSpell" && subject.tag === "actionSpell" &&
+    a.subject.procedureRef === subject.procedureRef);
+  if (!act) throw Error("Orb not offered");
+  const type = findHole(act.initialHoles, "damageTypeChoice");
+  expect(type.choices).toContain("acid");
+  const fills: BattleFill[] = [{kind: "damageTypeChoice", holeId: type.holeId, value:"acid"}];
+  function next() {
+    const result = resolveBattleSubject({state: session.state, subject, fills:[...fills]});
+    if (result.tag !== "needsHoles") throw Error(result.tag === "invalid" ? result.message : result.tag);
+    return result;
+  }
+  const aim = findHole(battleResolutionHolesForTest(next()), "targetChoice");
+  fills.push(targetFill(aim,target));
+  const roll = findHole(battleResolutionHolesForTest(next()), "attackRoll");
+  fills.push(attackRollFill(roll,{naturalD20:8,total:8 + Number(roll.attackBonus)}));
+  const pending = next();
+  const window = findHole(battleResolutionHolesForTest(pending), "interruptDecision");
+  const choice = battleFrontierInterruptDecisionForState(pending.state)?.choices.find(
+    c => c.kind === "nestedProcedure" && c.subject.command === "castTriggeredReactionSpell");
+  if (choice?.kind !== "nestedProcedure" || choice.subject.command !== "castTriggeredReactionSpell")
+    throw Error("Missing offered Shield");
+  const after = resolveBattleInterrupt({state:pending.state,fill:{
+    kind:"interruptDecision",holeId:window.holeId,value:{
+      kind:"resolve",responderId:target,
+      choice:{kind:"castTriggeredReactionSpell",procedureRef:choice.subject.procedureRef,fills:[]},
+    },
+  }});
+  if (after.tag !== "resolved") throw Error(after.tag === "invalid" ? after.message : JSON.stringify(battleResolutionHolesForTest(after)));
+  expect(after.state.combatants.get(target)?.reactionAvailable).toBe(false);
+  expect(after.state.combatants.get(target)?.hp).toBe(44);
+  const observed = [pending.state,after.state].map(state => ({
+    rolled: state.currentTurnResources.attackRollMadeThisTurn,
+    triggered: state.currentTurnResources.attackRollDefensesTriggeredThisTurn,
+    disadvantage: attackRollDefenseGrantsDisadvantage({
+      state, attackerId:fighterId, defenderId:target, opportunityAttack:false,
+    }),
+  }));
+  expect(observed).toEqual([
+    {rolled:true, triggered:[], disadvantage:false},
+    {rolled:true, triggered:[], disadvantage:false},
+  ]);
+});

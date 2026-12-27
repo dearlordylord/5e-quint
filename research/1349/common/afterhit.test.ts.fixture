@@ -1,0 +1,102 @@
+import { classLevel } from "@dnd/shared/types";
+import { Result } from "effect";
+import { expect, it } from "vitest";
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import { attackRollDefenseGrantsDisadvantage } from "../battle-reducer/attack-roll-defense.ts";
+import {
+  attackRollFill, discoverBattleActs, fighterId, spellRecord,
+  startBattleSessionRight, targetFill, unitLibrary,
+} from "../battle-runtime.test-support.ts";
+import { characterId, combatantId } from "../index.ts";
+import { casterClass, twoClassCaster } from "../two-class-spellcasting.test-support.ts";
+import { battleUnitRefWithSupportProfiles } from "../unit-feature-support.ts";
+import { openCast } from "./cast.ts";
+import { start } from "./engine.ts";
+
+function defensiveTacticsScene() {
+  const unit = unitLibrary.requireUnit("ranger_defensive_tactics");
+  const target = combatantId("hunter");
+  const init = twoClassCaster(
+    casterClass("wizard", 3, { preparedSpells: [spellRecord("chromatic_orb")] }),
+    casterClass("ranger", 2),
+  );
+  const hunter = twoClassCaster(
+    casterClass("ranger", 2),
+    casterClass("wizard", 3, { preparedSpells: [spellRecord("shield")] }),
+    {
+      combatantId: target, displayName: "Hunter/Wizard", initiative: 10,
+      currentHp: 44, maxHp: 44,
+      classLevels: [
+        { className: "ranger", level: classLevel(7) },
+        { className: "wizard", level: classLevel(1) },
+      ],
+      characterUnitRefs: [
+        Result.getOrThrow(battleUnitRefWithSupportProfiles({
+          unit, unitRef: { unitId: unit.id, selectedOption: {
+            kind: "attackRollDefense", selection: "repeatAttackerAfterHitDisadvantage",
+          } },
+        })),
+      ],
+    },
+    { spellSlots: [{ spellLevel: 1, count: 4 }] },
+  ).combatants[0]!;
+  if (!("creatureInit" in hunter) || !hunter.creatureInit) throw Error("Missing Hunter");
+  const session = startBattleSessionRight({
+    ...init,
+    combatants: [init.combatants[0]!, {
+      ...hunter,
+      creatureInit: { ...hunter.creatureInit, characterId: characterId("hunter-character") },
+    }],
+  });
+  const orb = discoverBattleActs(session).find(a =>
+    a.subject.tag === "actionSpell" &&
+    battleActSpellPresentation(a)?.invocation.spellId === "chromatic_orb");
+  if (!orb) throw Error("No Chromatic Orb offered");
+  return { session, subject: orb.subject, target };
+}
+
+// SRD 5.2.1 classes.md 6825–6832. Only a hit activates Multiattack Defense.
+for (const [naturalD20, confirmed] of [[8,false],[19,true]] as const) {
+  it("records the roll before Shield but grants disadvantage only on a confirmed hit, natural " + naturalD20, () => {
+    const {session, subject, target} = defensiveTacticsScene();
+    const game = start(session, subject, openCast);
+    function give(value: unknown) {
+      const q = game.view().question;
+      if (!q) throw Error("Unexpected completion");
+      const view = game.reply({id:q.id, who:q.who, value});
+      expect(view.rejected, q.kind).toBe(false);
+      return view;
+    }
+    function observe() {
+      const state = game.view().state;
+      return {
+        rolled: state.currentTurnResources.attackRollMadeThisTurn,
+        triggered: state.currentTurnResources.attackRollDefensesTriggeredThisTurn.map(
+          ({attackerId, defenderId}) => [attackerId,defenderId]),
+        disadvantage: attackRollDefenseGrantsDisadvantage({
+          state, attackerId:fighterId, defenderId:target, opportunityAttack:false,
+        }),
+      };
+    }
+    const first = game.view().question;
+    if (first?.kind !== "target") throw Error("Expected target");
+    give(targetFill(first.hole,target));
+    const attack = give("acid").question;
+    if (attack?.kind !== "attack") throw Error("Expected attack");
+    expect(observe()).toEqual({rolled:false, triggered:[], disadvantage:false});
+    const shield = give(attackRollFill(attack.hole,{
+      naturalD20,total:naturalD20 + Number(attack.hole.attackBonus),
+    })).question;
+    if (shield?.kind !== "shield") throw Error("Expected Shield");
+    expect(shield.who).toBe(target);
+    const pending = observe();
+    const after = give(shield.choices[0]!.procedureRef);
+    expect(after.state.combatants.get(target)?.reactionAvailable).toBe(false);
+    if (confirmed) expect(after.question?.kind).toBe("damage");
+    else expect(after.result?.hits).toEqual([]);
+    expect({pending,after:observe()}).toEqual({
+      pending:{rolled:true, triggered:[], disadvantage:false},
+      after:{rolled:true, triggered:confirmed ? [[fighterId,target]] : [], disadvantage:confirmed},
+    });
+  });
+}

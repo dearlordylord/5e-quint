@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bundle=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+[[ $# -le 1 && -z $(git rev-parse --show-prefix) && $(git rev-parse HEAD) == c9f612d2a5* ]] || {
+  echo 'Run run.sh [variant] from the repository root at c9f612d2a5.' >&2; exit 2;
+}
+[[ $(node --version) == v24.22.3 && -d node_modules && -d packages/battle-runtime/node_modules ]] || {
+  echo 'Use Node 24.22.3 in an installed pnpm checkout.' >&2; exit 2;
+}
+(cd "$bundle" && sha256sum --check --strict SHA256SUMS)
+source scripts/resource-lock-owner.sh
+mapfile -t variants < "$bundle/variants.txt"
+if (( $# )); then
+  found=false
+  for variant in "${variants[@]}"; do [[ $variant != "$1" ]] || found=true; done
+  [[ $found == true ]] || { echo "Unknown variant: $1" >&2; exit 2; }
+  variants=("$1")
+fi
+created=()
+owned_dirs=()
+tests=()
+includes=()
+cleanup() {
+  if (( ${#created[@]} )); then rm -f -- "${created[@]}"; fi
+  for (( i=${#owned_dirs[@]}-1; i>=0; i-- )); do
+    rmdir -- "${owned_dirs[i]}" || echo "Additional files left untouched at ${owned_dirs[i]}" >&2
+  done
+}
+trap cleanup EXIT
+umask 077
+mkdir -p /tmp/1349-1682
+index=0
+for variant in "${variants[@]}"; do
+  index=$((index + 1))
+  label=labSynthVerify$index
+  lab=packages/battle-runtime/src/$label
+  [[ -z $(git ls-files -- "$lab") ]] || { echo "Tracked files at $lab" >&2; exit 2; }
+  mkdir -- "$lab" # Refuse any existing directory, including another reviewer's work.
+  owned_dirs+=("$lab")
+  includes+=("../$label/*.ts")
+  variant_tests=0
+  set -C
+  while IFS= read -r name; do
+    exec 8> "$lab/$name"
+    created+=("$lab/$name")
+    cat "$bundle/variants/$variant/$name" >&8
+    exec 8>&-
+    case "$name" in
+      write.test.ts|read.test.ts) echo 'Excluded cross-process test in archive' >&2; exit 2;;
+      *.test.ts) tests+=("src/$label/$name"); variant_tests=$((variant_tests + 1));;
+    esac
+  done < "$bundle/variants/$variant/files.txt"
+  set +C
+  (( variant_tests > 0 ))
+  printf 'Variant %s: %s test files in %s\n' "$variant" "$variant_tests" "$label"
+done
+config_dir=packages/battle-runtime/src/labSynthVerifyConfig
+[[ -z $(git ls-files -- "$config_dir") ]] || { echo "Tracked files at $config_dir" >&2; exit 2; }
+mkdir -- "$config_dir"
+owned_dirs+=("$config_dir")
+set -C
+exec 8> "$config_dir/tsconfig.json"
+created+=("$config_dir/tsconfig.json")
+# All paths above are generated labels. No source config or source file is modified.
+printf '{"extends":"../../tsconfig.json","compilerOptions":{"strict":true},"include":[' >&8
+separator=
+for include in "${includes[@]}"; do
+  printf '%s"%s"' "$separator" "$include" >&8
+  separator=,
+done
+printf ']}\n' >&8
+exec 8>&-
+set +C
+with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --filter @dnd/battle-runtime exec tsc --strict -p src/labSynthVerifyConfig/tsconfig.json
+{
+  exec 9>>/tmp/1349-1682/vitest.lock
+  flock 9
+  with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --filter @dnd/battle-runtime test --maxWorkers=1 --no-file-parallelism "${tests[@]}"
+  exec 9>&-
+}

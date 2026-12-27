@@ -1,0 +1,93 @@
+import { test, expect } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
+import { start, restore } from "./engine.ts";
+import { openCast } from "./cast.ts";
+import { markScene } from "./self.ts";
+import {
+  targetFill,
+  attackRollFill,
+  discoverBattleActs,
+} from "../battle-runtime.test-support.ts";
+import { combatantHasCommittedSpellSlotUseThisTurn } from "../battle-reducer/spell-turn-resources.ts";
+import { settleBattleRuntimeTransaction } from "../battle-runtime-transaction.ts";
+
+test("a self-hit cannot fund Shield with a second spell slot", () => {
+  const { session, subject, attacker } = markScene(true);
+  const run = start(session, subject, openCast);
+  function costs(state: typeof session.state) {
+    const caster = state.combatants.get(attacker)!;
+    if (caster.origin.kind !== "character")
+      throw Error("Expected a Wizard/Ranger");
+    return {
+      action: state.currentTurnResources.actionTakenThisTurn,
+      committed: combatantHasCommittedSpellSlotUseThisTurn(
+        state.currentTurnResources,
+        attacker,
+      ),
+      expended: caster.origin.spellcasting?.spellSlots.find(
+        (s) => s.spellLevel === 1,
+      )?.expended,
+      reaction: caster.reactionAvailable,
+    };
+  }
+  const before = {
+    action: false,
+    committed: false,
+    expended: 1,
+    reaction: true,
+  };
+  const paid = { action: true, committed: true, expended: 2, reaction: true };
+  const q = run.view().question;
+  if (q?.kind !== "target") throw Error("Expected target");
+  const aim = targetFill(q.hole, attacker, [
+    {
+      kind: "spellTarget",
+      casterId: attacker,
+      targetId: attacker,
+      sourceProcedureRef:
+        q.hole.spellTargetSpatialFactRequest!.sourceProcedureRef,
+      distanceFeet: movementFeet(0),
+    },
+  ]);
+  const targeted = run.reply({ id: q.id, who: attacker, value: aim });
+  expect(costs(targeted.state)).toEqual(before);
+  const type = targeted.question;
+  if (type?.kind !== "orbType") throw Error("Expected damage type");
+  const ready = run.reply({ id: type.id, who: attacker, value: "fire" });
+  expect(costs(ready.state)).toEqual(paid);
+  expect(costs(ready.session.state)).toEqual(before);
+  const resumed = restore(structuredClone(run.checkpoint()), openCast);
+  const attack = resumed.view().question;
+  if (attack?.kind !== "attack") throw Error("Expected attack");
+  const hit = resumed.reply({
+    id: attack.id,
+    who: attacker,
+    value: attackRollFill(attack.hole, {
+      naturalD20: 20,
+      total: 20 + Number(attack.hole.attackBonus),
+    }),
+  });
+  expect(hit.question?.kind).toBe("damage");
+  expect(costs(hit.session.state)).toEqual(before);
+  const done = resumed.reply({
+    id: hit.question!.id,
+    who: attacker,
+    value: [1, 2, 3, 4, 5, 6],
+  });
+  expect(done.result?.hits[0]?.dealt).toBe(21);
+  expect(costs(done.session.state)).toEqual(paid);
+  const end = discoverBattleActs(done.session).find(
+    (a) =>
+      a.subject.tag === "runtimeCommand" &&
+      a.subject.command === "endTurn" &&
+      a.subject.actorId === attacker,
+  );
+  if (!end) throw Error("Expected End Turn");
+  expect(
+    settleBattleRuntimeTransaction({
+      session: done.session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: end.subject, fills: [] },
+    }).tag,
+  ).toBe("settled");
+});

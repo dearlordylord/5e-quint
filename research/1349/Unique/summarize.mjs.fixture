@@ -1,0 +1,31 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { deserialize } from "node:v8";
+import { strict as assert } from "node:assert";
+import { fileURLToPath } from "node:url";
+process.chdir(fileURLToPath(new URL(".",import.meta.url)));
+const source=readFileSync("before.trace","utf8");
+assert.equal(readFileSync("after.trace","utf8"), source);
+const rows=source.split("\n");
+for(const [n,pattern] of [
+ [14,/^attempt rolledDice settled 1\/0\/1\/1\/1\/1$/],
+ [7,/^attempt rolledDice invalid 0\/0\/0\/0\/0\/0$/],
+ [7,/^attempt rolledDice defect 0\/0\/0\/0\/0\/0$/],
+ [2,/^attempt concentrationSavingThrow invalid 0\/0\/0\/0\/0\/0$/],
+ [7,/^restore Success 0\/1\/0\/1\/1\/0$/],
+ [21,/^restore Success 0\/0\/0\/0\/0\/0$/],
+]) {
+ const count=rows.filter(line=>pattern.test(line)).length;
+ assert.equal(count,n);
+ console.log(count,pattern.source);
+}
+const removal=readFileSync("removal.trace","utf8");
+assert.equal(removal.split("\n").filter(line=>line.endsWith(" live 1/0/1/1/1/0 caster 14 target 24")).length,7);
+console.log("7 removal controls reached 14/24 HP and zero linked heals");
+console.log("reference | caster | fighter | concentrating | stack | discovered End Turn | repeat");
+const files=readdirSync('reference').sort();
+assert.equal(files.length,35);
+for(const file of files) {
+ const {state,acts}=deserialize(readFileSync("reference/"+file));
+ const {hp,concentration}=state.combatants.get("wizard");
+ console.log([file,hp,state.combatants.get("fighter").hp,!!concentration,JSON.stringify(state.interruptStack.map(f=>f.kind)),acts.find(a=>a.subject.command==="endTurn")?.subject.actorId??"-",acts.some(a=>a.subject.mode?.tag==="repeatSiphon")].join(" | "));
+}

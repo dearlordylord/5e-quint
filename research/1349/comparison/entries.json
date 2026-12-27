@@ -1,0 +1,628 @@
+{
+  "base_commit": "c9f612d2a5",
+  "entries": [
+    {
+      "path": "README.md",
+      "source": "original/README.md.fixture",
+      "sha256": "a3945715d28f9aa26d5a3564e305abb58d1cf66d8112224f25877756969dfbc9",
+      "size": 1832,
+      "mode": 33188
+    },
+    {
+      "path": "SHA256SUMS",
+      "source": "original/SHA256SUMS.fixture",
+      "sha256": "5f1c541bb4b5151c5769f5b97c198cfa11a70335e1ccc1a35e14061aa88d4e64",
+      "size": 8576,
+      "mode": 33188
+    },
+    {
+      "path": "manifest.json",
+      "source": "original/manifest.json.fixture",
+      "sha256": "059edf093f757d7353d1a871d420200e0c48c71b8d75d391c63a2544a695a924",
+      "size": 8273,
+      "mode": 33188
+    },
+    {
+      "path": "review.md",
+      "source": "original/review.md.fixture",
+      "sha256": "70b6eef8ca7119ebc2940faaa7e27481088265ec5aef08ad5af84900ab5e4d60",
+      "size": 1437,
+      "mode": 33188
+    },
+    {
+      "path": "run.sh",
+      "source": "original/run.sh.fixture",
+      "sha256": "179414f3c3a4c470628e59e709c73d314e03178e9b473a66a9bdd02fe7327e2e",
+      "size": 3020,
+      "mode": 33261
+    },
+    {
+      "path": "variants.txt",
+      "source": "original/variants.txt.fixture",
+      "sha256": "dc3628a12a4e55f9137c5736a8e60f76ea86636e6ce4cc0c2a3f12a4a14f7ee4",
+      "size": 15,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/afterhit.test.ts",
+      "source": "../common/afterhit.test.ts.fixture",
+      "sha256": "e5e8e92601c9098eddb7be7f4f47dc8799fd7f449e2a00c817a70a9dce3188d3",
+      "size": 4578,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/attack.test.ts",
+      "source": "../common/attack.test.ts.fixture",
+      "sha256": "590349407453c74d42e83edf0c1c2d21a8d535c6ba8ebb1c1f4de57fe5d14812",
+      "size": 3508,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/bond.test.ts",
+      "source": "../common/bond.test.ts.fixture",
+      "sha256": "521956e9308bff58a9a1e9ff1202be3f7cf2fab678475666f3fe1c531d6fbd4c",
+      "size": 2888,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/cast.ts",
+      "source": "original/variants/Commands/cast.ts.fixture",
+      "sha256": "1f0f90fee22f1fcf29cdffb6c77684a4bb173f83222c364c94e2b7cadecab559",
+      "size": 11113,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/casting-owner.test.ts",
+      "source": "original/variants/Commands/casting-owner.test.ts.fixture",
+      "sha256": "ce4d50e86ffba781a3036874055cfa3c5ff18ac59ff0e85cde796ba26564f98f",
+      "size": 2634,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/casting.ts",
+      "source": "original/variants/Commands/casting.ts.fixture",
+      "sha256": "1c51fa08286974c77c74a7eacb41dad681d7cf7dcb666d6146b84202c396e6f0",
+      "size": 1356,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/cost-timing.test.ts",
+      "source": "../common/cost-timing.test.ts.fixture",
+      "sha256": "01f37c743f1585b32c7e1235a99623b7c608f1e66500983e92d056846dc611d1",
+      "size": 3485,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/damage-command.test.ts",
+      "source": "original/variants/Commands/damage-command.test.ts.fixture",
+      "sha256": "2532ab3ebe66b8eaedc5bcb5e900fc035db0c27d660d3887f94ca662aadac815",
+      "size": 1440,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/deep.test.ts",
+      "source": "../common/deep.test.ts.fixture",
+      "sha256": "3cb44e8714b86643c77a5bccf38e4112cd1453c873258dd96313cb67eccd2b48",
+      "size": 7071,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/defense.ts",
+      "source": "original/variants/Commands/defense.ts.fixture",
+      "sha256": "ad8a191a750846417b05eb69959ebe0c558f514bf09e9bfdf7dd0fc0f51cda6f",
+      "size": 960,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/engine.race.test.ts",
+      "source": "original/variants/Commands/engine.race.test.ts.fixture",
+      "sha256": "c5cc8e85fde0b1863f4e8d3ce0f121c8367c5ffd0ae895b1e10a5e045294841b",
+      "size": 4312,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/engine.test.ts",
+      "source": "original/variants/Commands/engine.test.ts.fixture",
+      "sha256": "5eb3d5444e189167fc651e2a72ebf2ef766c31614501fa55ae4feec4eaa39766",
+      "size": 6380,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/engine.ts",
+      "source": "original/variants/Commands/engine.ts.fixture",
+      "sha256": "d252df4da4b75d74ccb20a960164eca2811513e73fc6c331c58ebf9c035552ff",
+      "size": 7616,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/files.txt",
+      "source": "original/variants/Commands/files.txt.fixture",
+      "sha256": "5424d2428f9e4b2c17336fa5dbb0058d2c8686cf1afa17dbcdfbb2face444cf4",
+      "size": 655,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/group.test.ts",
+      "source": "../common/group.test.ts.fixture",
+      "sha256": "bb9cd5ce0527fe7e24bd45bb16fe98268cbd930bd2ed18866753187531f4209b",
+      "size": 8241,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/hit.ts",
+      "source": "original/variants/Commands/hit.ts.fixture",
+      "sha256": "20ca3811cf5247f0341bc3c615d8f147400495a3a6444fb7fe83841dfde994d8",
+      "size": 7981,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/independent-judge.test.ts",
+      "source": "original/variants/Commands/independent-judge.test.ts.fixture",
+      "sha256": "2636ee1ce9cfeb3961e6fe6c06775184de094819e8605b7c0f516f5aeec4a0bd",
+      "size": 5971,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/interruption-judge.test.ts",
+      "source": "../common/interruption-judge.test.ts.fixture",
+      "sha256": "1a1c0732625eed87de407ff6fde77a0ed881f36b5195ad95f86ad5bd87e5d73c",
+      "size": 14663,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/interruption-scene.test.ts",
+      "source": "../common/interruption-scene.test.ts.fixture",
+      "sha256": "259b839c9413ba7ac6f8826071c92ef11eacf4d1fdd310412a5b379ad251fe3b",
+      "size": 1241,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/interruption-scene.ts",
+      "source": "../common/interruption-scene.ts.fixture",
+      "sha256": "ee475ebd8a376247518cecbd06fd5b7800656597f176c95a6bb79070bdd60b6c",
+      "size": 2267,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/interruption.ts",
+      "source": "original/variants/Commands/interruption.ts.fixture",
+      "sha256": "c4f1d86aed5b0c3650a36849e83425b27fa419d92281a904301b2372c53b5d93",
+      "size": 4162,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/judge.test.ts",
+      "source": "original/variants/Commands/judge.test.ts.fixture",
+      "sha256": "abae2e915fc2c1ea2f3219c92de36bf4f2ce4e1a8b7a7aaee34fc4ca4438bb56",
+      "size": 14005,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/legacy-control.test.ts",
+      "source": "../common/legacy-control.test.ts.fixture",
+      "sha256": "03ac4c5eab6a7e565c71298adc43c34039af903553665e8b0cf2cffca353296a",
+      "size": 2072,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/offers-legacy.test.ts",
+      "source": "../common/offers-legacy.test.ts.fixture",
+      "sha256": "ea3104600d040d75ff9ea938f1db8798710f432ed03e9a0320caf3dae1e74a88",
+      "size": 4442,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/offers.test.ts",
+      "source": "../common/offers.test.ts.fixture",
+      "sha256": "fb52e6617ea9617d47154b1debd24225a2afebd5d65b866af4596bbf26b42337",
+      "size": 2133,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/offers.ts",
+      "source": "../common/offers.ts.fixture",
+      "sha256": "774d5e663cf2aac6e5c9c166924158d2648703cc32532e41cb9b7f5164abb28b",
+      "size": 3663,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/owner-race.test.ts",
+      "source": "original/variants/Commands/owner-race.test.ts.fixture",
+      "sha256": "c856c63ae21a1e2c44515cfeba56eb87a563fb53457b8684c9a2912d67f984ab",
+      "size": 2327,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/payment-reuse.test.ts",
+      "source": "original/variants/Commands/payment-reuse.test.ts.fixture",
+      "sha256": "bbf07f7f0ad77b3be5a0fd73e369fc53966ef0cd0f0e9e10d61fd5d5912c7971",
+      "size": 3422,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/payment.ts",
+      "source": "original/variants/Commands/payment.ts.fixture",
+      "sha256": "94d5b34cca1334e26126d3245fdda9d272404ad6ed373cbe7638083e784473c8",
+      "size": 4861,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/payment.types.ts",
+      "source": "original/variants/Commands/payment.types.ts.fixture",
+      "sha256": "f428930b4c0ea1e9d158624d5ae044c6ec854628743ed7249a80dde460731044",
+      "size": 1169,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/production.test.ts",
+      "source": "../common/production.test.ts.fixture",
+      "sha256": "5fbfd8a93ca4ac12f5df80214bf609060359768a44d27155a6b1bceb2ccdca81",
+      "size": 5121,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/refusal-publication.test.ts",
+      "source": "original/variants/Commands/refusal-publication.test.ts.fixture",
+      "sha256": "8d7ce131755d56e5cdf259567ca0923c75d276e0886f9c2055eebdf384f80d27",
+      "size": 2157,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/review.test.ts",
+      "source": "../common/review.test.ts.fixture",
+      "sha256": "b595192297e83063ee58098e3f6f82428b32d897f39a6b26de4099f18afc98a8",
+      "size": 3112,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/scene.test.ts",
+      "source": "../common/scene.test.ts.fixture",
+      "sha256": "f552e124412449a7f6c968ae1e24042d8af01a60d2ef30f7fcd509519487dbb6",
+      "size": 787,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/scene.ts",
+      "source": "../common/scene.ts.fixture",
+      "sha256": "5aabbd92ab9310023ba847e5aea74796a42ac277b2d4dc658a507b362f4da44e",
+      "size": 5862,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/self-hit.test.ts",
+      "source": "../common/self-hit.test.ts.fixture",
+      "sha256": "5454098470009799fd33822a2c3cd097816dfba22dff3d5c99e4ce0de09198e7",
+      "size": 3321,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/self.ts",
+      "source": "../common/self.ts.fixture",
+      "sha256": "72f33ca404497e6136014205ae43f3c07cc4564d18f6d49013a0ec52a5b72096",
+      "size": 5647,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/shared-scene.ts",
+      "source": "../common/shared-scene.ts.fixture",
+      "sha256": "1cd05789d35e047f747a05a0851705fd4bcf83f87f0bb4483f18899d3d4f7f59",
+      "size": 4268,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/shared.test.ts",
+      "source": "../common/shared.test.ts.fixture",
+      "sha256": "7d8fe474da6b3a60213b3f02033d06589e1fc73e99ac5166bbb1beab66cede78",
+      "size": 3732,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/shared.ts",
+      "source": "../common/shared.ts.fixture",
+      "sha256": "0e636c6f1b2590d3e4d4dad2a44701facc07cf5e67a1925f2615e94838474834",
+      "size": 2312,
+      "mode": 33188
+    },
+    {
+      "path": "variants/Commands/tsconfig.json",
+      "source": "../common/tsconfig.json.fixture",
+      "sha256": "179eb2841a067b7ad47fc45aeaa5948f419454e240a74ac92291991d32bd63a9",
+      "size": 105,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/afterhit.test.ts",
+      "source": "../common/afterhit.test.ts.fixture",
+      "sha256": "e5e8e92601c9098eddb7be7f4f47dc8799fd7f449e2a00c817a70a9dce3188d3",
+      "size": 4578,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/attack.test.ts",
+      "source": "../common/attack.test.ts.fixture",
+      "sha256": "590349407453c74d42e83edf0c1c2d21a8d535c6ba8ebb1c1f4de57fe5d14812",
+      "size": 3508,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/battle.ts",
+      "source": "original/variants/State/battle.ts.fixture",
+      "sha256": "4125f302ca7314860476ad58caf197ee21fbeb77b714f50f478a95e362dd30fd",
+      "size": 7034,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/bond.test.ts",
+      "source": "../common/bond.test.ts.fixture",
+      "sha256": "521956e9308bff58a9a1e9ff1202be3f7cf2fab678475666f3fe1c531d6fbd4c",
+      "size": 2888,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/cast.ts",
+      "source": "original/variants/State/cast.ts.fixture",
+      "sha256": "05650a9a5ba7e320f5916474ccf6e32720f36a9af0da7a10257cccb695e38979",
+      "size": 10585,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/casting-owner.test.ts",
+      "source": "../common/casting-owner.test.ts.fixture",
+      "sha256": "cbebb5d3b4c855b931d93e6391df34dba30ba5b7971acf57af29b3e16038332a",
+      "size": 1320,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/casting.ts",
+      "source": "original/variants/State/casting.ts.fixture",
+      "sha256": "92a38b50dfd670eb15acf3a867824ce2bb1e8056974ffe3e3ffebbabfd9e6c9c",
+      "size": 1210,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/core-authority.test.ts",
+      "source": "original/variants/State/core-authority.test.ts.fixture",
+      "sha256": "a3665be43fa555721690ac5b830551920e3f8f10c7a23d293dfeb5b7425440d9",
+      "size": 3440,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/core.test.ts",
+      "source": "original/variants/State/core.test.ts.fixture",
+      "sha256": "7a071ae53a689b73b9db5ba79b0357902b41a4780348080d1782f79e7966cb32",
+      "size": 3425,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/cost-timing.test.ts",
+      "source": "../common/cost-timing.test.ts.fixture",
+      "sha256": "01f37c743f1585b32c7e1235a99623b7c608f1e66500983e92d056846dc611d1",
+      "size": 3485,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/deep.test.ts",
+      "source": "../common/deep.test.ts.fixture",
+      "sha256": "3cb44e8714b86643c77a5bccf38e4112cd1453c873258dd96313cb67eccd2b48",
+      "size": 7071,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/defense.ts",
+      "source": "original/variants/State/defense.ts.fixture",
+      "sha256": "393dac1fd804ab65644b92d39f43b49206d90bc5e92e6c1b2cb955c6ce7f59cd",
+      "size": 916,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/engine.race.test.ts",
+      "source": "../common/engine.race.test.ts.fixture",
+      "sha256": "451e59d5bfb98841bc7726c4af8092a57329cae708401d97d204352a71c74afa",
+      "size": 4830,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/engine.test.ts",
+      "source": "original/variants/State/engine.test.ts.fixture",
+      "sha256": "5f14b28276e4c476bbf2355da7401d7907c914b564baf90c2995ee08b583106c",
+      "size": 7072,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/engine.ts",
+      "source": "original/variants/State/engine.ts.fixture",
+      "sha256": "e9345dc3211708e1004dbd696eeb8e803d74e23ed3122643819ed83020676d70",
+      "size": 10147,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/files.txt",
+      "source": "original/variants/State/files.txt.fixture",
+      "sha256": "8be4c2ae7b3beaa34fbb232f804c7801ee6853af105c0a7766c8b02f776b084c",
+      "size": 671,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/group.test.ts",
+      "source": "../common/group.test.ts.fixture",
+      "sha256": "bb9cd5ce0527fe7e24bd45bb16fe98268cbd930bd2ed18866753187531f4209b",
+      "size": 8241,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/held-out-ward.test.ts",
+      "source": "../common/held-out-ward.test.ts.fixture",
+      "sha256": "f0851edff39fc605f4dfa0497dbc697156574e20168e27624641b7b2af44e9f8",
+      "size": 10966,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/hit.ts",
+      "source": "original/variants/State/hit.ts.fixture",
+      "sha256": "4989f11990a2a85da490d4801c25a4997ade98907318a1446d11a9f1d3d7e496",
+      "size": 7409,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/independent-judge.test.ts",
+      "source": "original/variants/State/independent-judge.test.ts.fixture",
+      "sha256": "7d4fbbab18c41f58c45e9e4eae894b069bd3062c82fc4780ebebe6b7baf11350",
+      "size": 5704,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/interleaving.test.ts",
+      "source": "original/variants/State/interleaving.test.ts.fixture",
+      "sha256": "b7a334db0efc02b5d435c9bb106338e3b0367ca39ae11eccf473eb53a071ea20",
+      "size": 3595,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/interruption-judge.test.ts",
+      "source": "../common/interruption-judge.test.ts.fixture",
+      "sha256": "1a1c0732625eed87de407ff6fde77a0ed881f36b5195ad95f86ad5bd87e5d73c",
+      "size": 14663,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/interruption-scene.test.ts",
+      "source": "../common/interruption-scene.test.ts.fixture",
+      "sha256": "259b839c9413ba7ac6f8826071c92ef11eacf4d1fdd310412a5b379ad251fe3b",
+      "size": 1241,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/interruption-scene.ts",
+      "source": "../common/interruption-scene.ts.fixture",
+      "sha256": "ee475ebd8a376247518cecbd06fd5b7800656597f176c95a6bb79070bdd60b6c",
+      "size": 2267,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/interruption.ts",
+      "source": "original/variants/State/interruption.ts.fixture",
+      "sha256": "bca333d228bbffb247dce4eb192c146c0d762bf6f71459d81c5b303ad1fb89ed",
+      "size": 4057,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/judge.test.ts",
+      "source": "original/variants/Commands/judge.test.ts.fixture",
+      "sha256": "abae2e915fc2c1ea2f3219c92de36bf4f2ce4e1a8b7a7aaee34fc4ca4438bb56",
+      "size": 14005,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/legacy-control.test.ts",
+      "source": "../common/legacy-control.test.ts.fixture",
+      "sha256": "03ac4c5eab6a7e565c71298adc43c34039af903553665e8b0cf2cffca353296a",
+      "size": 2072,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/offers-legacy.test.ts",
+      "source": "../common/offers-legacy.test.ts.fixture",
+      "sha256": "ea3104600d040d75ff9ea938f1db8798710f432ed03e9a0320caf3dae1e74a88",
+      "size": 4442,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/offers.test.ts",
+      "source": "../common/offers.test.ts.fixture",
+      "sha256": "fb52e6617ea9617d47154b1debd24225a2afebd5d65b866af4596bbf26b42337",
+      "size": 2133,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/offers.ts",
+      "source": "../common/offers.ts.fixture",
+      "sha256": "774d5e663cf2aac6e5c9c166924158d2648703cc32532e41cb9b7f5164abb28b",
+      "size": 3663,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/owner-race.test.ts",
+      "source": "../common/owner-race.test.ts.fixture",
+      "sha256": "5030e245fd0a45c0d00e8b9a5882a3bf00128a6472a7301e8137a4016be16dad",
+      "size": 2517,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/production.test.ts",
+      "source": "../common/production.test.ts.fixture",
+      "sha256": "5fbfd8a93ca4ac12f5df80214bf609060359768a44d27155a6b1bceb2ccdca81",
+      "size": 5121,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/refusal-publication.test.ts",
+      "source": "../common/refusal-publication.test.ts.fixture",
+      "sha256": "aae5494dfba3b28a7fdc76dba1047de12b44201b545a0e325bb61937cd34ea83",
+      "size": 2399,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/review.test.ts",
+      "source": "../common/review.test.ts.fixture",
+      "sha256": "b595192297e83063ee58098e3f6f82428b32d897f39a6b26de4099f18afc98a8",
+      "size": 3112,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/scene.test.ts",
+      "source": "../common/scene.test.ts.fixture",
+      "sha256": "f552e124412449a7f6c968ae1e24042d8af01a60d2ef30f7fcd509519487dbb6",
+      "size": 787,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/scene.ts",
+      "source": "../common/scene.ts.fixture",
+      "sha256": "5aabbd92ab9310023ba847e5aea74796a42ac277b2d4dc658a507b362f4da44e",
+      "size": 5862,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/self-hit.test.ts",
+      "source": "../common/self-hit.test.ts.fixture",
+      "sha256": "5454098470009799fd33822a2c3cd097816dfba22dff3d5c99e4ce0de09198e7",
+      "size": 3321,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/self.ts",
+      "source": "../common/self.ts.fixture",
+      "sha256": "72f33ca404497e6136014205ae43f3c07cc4564d18f6d49013a0ec52a5b72096",
+      "size": 5647,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/shared-scene.ts",
+      "source": "../common/shared-scene.ts.fixture",
+      "sha256": "1cd05789d35e047f747a05a0851705fd4bcf83f87f0bb4483f18899d3d4f7f59",
+      "size": 4268,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/shared.test.ts",
+      "source": "../common/shared.test.ts.fixture",
+      "sha256": "7d8fe474da6b3a60213b3f02033d06589e1fc73e99ac5166bbb1beab66cede78",
+      "size": 3732,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/shared.ts",
+      "source": "../common/shared.ts.fixture",
+      "sha256": "0e636c6f1b2590d3e4d4dad2a44701facc07cf5e67a1925f2615e94838474834",
+      "size": 2312,
+      "mode": 33188
+    },
+    {
+      "path": "variants/State/tsconfig.json",
+      "source": "../common/tsconfig.json.fixture",
+      "sha256": "179eb2841a067b7ad47fc45aeaa5948f419454e240a74ac92291991d32bd63a9",
+      "size": 105,
+      "mode": 33188
+    }
+  ]
+}

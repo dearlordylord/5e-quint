@@ -1,0 +1,78 @@
+import { classLevel, proficiencyBonus } from "@dnd/shared/types";
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import { characterId, combatantId, type CombatantId } from "../index.ts";
+import {
+  battleId,
+  characterSeed,
+  discoverBattleActs,
+  spellRecord,
+  startBattleSessionRight,
+  wizardSpellcasting,
+} from "../battle-runtime.test-support.ts";
+
+/** Fresh encounter: no Orb resolver, fixture cast, or synthetic Reaction offer. */
+export function auditInterruptionScene() {
+  const attacker = combatantId("orb-caster");
+  const target = combatantId("shield-caster");
+  const counter = combatantId("counter-caster");
+  const secondCounter = combatantId("second-counter-caster");
+  function wizard(id: CombatantId, initiative: number, spells: string[]) {
+    const seed = characterSeed({
+      combatantId: id,
+      displayName: String(id),
+      initiative,
+      classLevel: 5,
+      classLevels: [{ className: "wizard", level: classLevel(5) }],
+      currentHp: 40,
+      maxHp: 40,
+      attack: null,
+      spellcasting: {
+        ...wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: spells.map((id) => spellRecord(id)),
+          spellSlots: [
+            { spellLevel: 1, count: 4 },
+            { spellLevel: 2, count: 3 },
+            { spellLevel: 3, count: 2 },
+          ],
+        }),
+        proficiencyBonus: proficiencyBonus(3),
+      },
+    });
+    return {
+      ...seed,
+      creatureInit: {
+        ...seed.creatureInit,
+        characterId: characterId(String(id) + "-sheet"),
+      },
+    };
+  }
+  const session = startBattleSessionRight({
+    battleId: battleId("interruption-1703"),
+    combatants: [
+      wizard(attacker, 20, ["chromatic_orb", "shield"]),
+      wizard(target, 15, ["shield"]),
+      wizard(counter, 10, ["counterspell"]),
+      wizard(secondCounter, 5, ["counterspell"]),
+    ],
+  });
+  const act = discoverBattleActs(session).find((a) => {
+    const invocation = battleActSpellPresentation(a)?.invocation;
+    return (
+      a.subject.tag === "actionSpell" &&
+      a.subject.actorId === attacker &&
+      invocation?.spellId === "chromatic_orb" &&
+      invocation.tag === "spellSlot" &&
+      invocation.slotLevel === 1
+    );
+  });
+  if (!act) throw Error("Discovery did not offer level 1 Chromatic Orb");
+  return {
+    session,
+    subject: act.subject,
+    attacker,
+    target,
+    counter,
+    secondCounter,
+  };
+}

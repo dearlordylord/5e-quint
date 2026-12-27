@@ -1,0 +1,141 @@
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import { battleRuntimeSessionForTest } from "../battle-runtime-session.test-support.ts";
+import { casterClass, twoClassCaster } from "../two-class-spellcasting.test-support.ts";
+import { characterId, combatantId, type CombatantId } from "../index.ts";
+import { breakBattleConcentration, characterSeed, discoverBattleActs, endTurn, fighterId, findHole, requireResolved, resolveBattleSubject, skeletonCreatureInit, skeletonId, spellRecord, startBattleSessionRight, targetFill, wizardSpellcasting } from "../battle-runtime.test-support.ts";
+import { proficiencyBonus } from "@dnd/shared/types";
+import { snapshotBattle } from "../battle-reducer/battle-snapshot.ts";
+import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
+import { spellBattle } from "../unit-profile-admission-spell-battle.test-support.ts";
+import { spellAct } from "../unit-profile-admission-spell-fill.test-support.ts";
+import { chromaticOrbUnitId, spellCasterId as auraAttacker, spellTargetId as auraFirst } from "../unit-profile-admission-catalog.test-support.ts";
+const attacker = fighterId,
+  target = combatantId("ranger"),
+  other = skeletonId;
+export function markScene(ended = false, shield = false) {
+  const source = spellRecord("hunters_mark");
+  const marks = [spellRecord("hunters_mark")];
+  const init = twoClassCaster(
+    casterClass("wizard", 3, {
+      preparedSpells: [spellRecord("chromatic_orb"), spellRecord("shield")],
+    }),
+    casterClass("ranger", 2, { preparedSpells: [source] }),
+    { displayName: "Wizard/Ranger" },
+    { spellSlots: [{ spellLevel: 1, count: 3 }] },
+  );
+  const ranger = twoClassCaster(
+    casterClass("ranger", 2, { preparedSpells: marks }),
+    casterClass("wizard", 3, { preparedSpells: shield ? [spellRecord("shield")] : [] }),
+    { combatantId: target, displayName: "Ranger/Wizard", initiative: 10, currentHp: 24, maxHp: 24 },
+    { spellSlots: [{ spellLevel: 1, count: 3 }] },
+  ).combatants[0]!;
+  if (!("creatureInit" in ranger) || !ranger.creatureInit) throw Error("Expected character defender");
+  const session = startBattleSessionRight({
+    ...init,
+    combatants: [
+      init.combatants[0]!,
+      {
+        ...ranger,
+        creatureInit: {
+          ...ranger.creatureInit,
+          characterId: characterId("ranger-character"),
+        },
+      },
+      skeletonCreatureInit({ initiative: 5 }),
+    ],
+  });
+  let state = session.state;
+  function cast(id: string) {
+    const act = discoverBattleActs(
+      battleRuntimeSessionForTest({ state, context: session.context }),
+    ).find(
+      (a) =>
+        battleActSpellPresentation(a)?.invocation.spellId === id &&
+        (a.subject.tag === "bonusActionSpell" ||
+          a.subject.tag === "actionSpell"),
+    );
+    if (!act) throw Error("Missing " + id);
+    return act;
+  }
+  function finish(actorId: CombatantId) {
+    state = requireResolved(endTurn({ state, actorId })).state;
+  }
+  function mark(victim: CombatantId) {
+    const act = cast(victim === target ? source.id : "hunters_mark");
+    state = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [targetFill(findHole(act.initialHoles, "targetChoice"), victim)],
+      }),
+    ).state;
+  }
+  mark(target);
+  finish(attacker);
+  mark(other);
+  finish(target);
+  finish(other);
+  if (ended) state = breakBattleConcentration(state, attacker);
+  const act = cast("chromatic_orb");
+  return { session: battleRuntimeSessionForTest({ state, context: session.context }), subject: act.subject, attacker, target, other };
+}
+export function shieldScene() { return markScene(false, true); }
+
+const auraSecond = combatantId("aura-second");
+const auraOutside = combatantId("aura-outside");
+const elementals = "conjure_minor_elementals";
+const resolved = (result: Parameters<typeof requireResolved>[0]) => requireResolved(result).state;
+export function auraScene() {
+  const session = spellBattle({
+    casterClassLevels: [{ className: "wizard", level: 7 }],
+    casterProficiencyBonus: proficiencyBonus(3),
+    preparedSpells: [spellRecord(elementals), spellRecord(chromaticOrbUnitId)],
+    spellSlots: [
+      { spellLevel: 1, count: 4 },
+      { spellLevel: 2, count: 3 },
+      { spellLevel: 3, count: 3 },
+      { spellLevel: 4, count: 1 },
+    ],
+    extraTargetIds: [auraSecond, auraOutside],
+    targetHp: 60,
+    targetMaxHp: 60,
+    extraTargetHp: 60,
+    extraTargetMaxHp: 60,
+  });
+  const cast = spellAct({ session, spellId: elementals, slotLevel: 4 });
+  const active = resolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: cast.subject,
+      fills: [],
+    }),
+  );
+  const aura = snapshotBattle(active).emanationAuras.find(
+    (a) => a.originId === auraAttacker,
+  );
+  if (!aura) throw new Error("Missing Elementals Emanation");
+  let state = resolved(
+    resolveBattleSubject({
+      state: active,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: auraAttacker,
+        command: "reportEmanationAuraMembers",
+        originId: auraAttacker,
+        auraRef: aura.auraRef,
+        memberIds: [auraFirst, auraSecond],
+      },
+      fills: [],
+    }),
+  );
+  do {
+    state = resolved(endTurn({ state, actorId: currentActorId(state) }));
+  } while (currentActorId(state) !== auraAttacker);
+  const next = battleRuntimeSessionForTest({ ...session, state });
+  const orb = spellAct({
+    session: next,
+    spellId: chromaticOrbUnitId,
+    slotLevel: 2,
+  });
+  return { session: next, subject: orb.subject, attacker: auraAttacker, target: auraFirst, other: auraSecond, outside: auraOutside };
+}

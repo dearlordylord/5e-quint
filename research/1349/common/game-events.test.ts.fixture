@@ -1,0 +1,204 @@
+import { expect, test } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
+import {
+  attackRollFill,
+  savingThrowOutcomeFill,
+  targetFill,
+} from "../battle-runtime.test-support.ts";
+import { combatantId } from "../index.ts";
+import { openCast } from "./cast.ts";
+import { start, restore } from "./engine.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+type Host = ReturnType<typeof opening>["host"];
+function answer(host: Host, value: unknown) {
+  const q = host.view().question!;
+  return host.reply({ id: q.id, who: q.who, value });
+}
+function opening() {
+  const scene = interruptionScene();
+  const host = start(scene.session, scene.subject, openCast);
+  const q = host.view().question;
+  if (q?.kind !== "target") throw Error("Expected target");
+  const ref = q.hole.spellTargetSpatialFactRequest!.sourceProcedureRef;
+  host.reply({
+    id: q.id,
+    who: q.who,
+    value: targetFill(q.hole, scene.target, [
+      {
+        kind: "spellTarget",
+        casterId: q.who,
+        targetId: scene.target,
+        sourceProcedureRef: ref,
+        distanceFeet: movementFeet(30),
+      },
+      {
+        kind: "rangedAttackEnemyProximity",
+        attackerId: q.who,
+        procedureRef: ref,
+        enemies: [],
+      },
+    ]),
+  });
+  const type = host.view().question!;
+  host.reply({ id: type.id, who: type.who, value: "acid" });
+  return { host, scene };
+}
+function facts(host: Host) {
+  const q = host.view().question;
+  if (q?.kind !== "counterFacts") throw Error("Expected counter facts");
+  return answer(host, {
+    reactorId: q.who,
+    casterId: q.casterId,
+    distanceFeet: 30,
+    reactorCanSeeCaster: true,
+  });
+}
+function hit(host: Host) {
+  const q = host.view().question;
+  if (q?.kind !== "attack") throw Error("Expected attack");
+  return answer(
+    host,
+    attackRollFill(q.hole, {
+      naturalD20: 8,
+      total: 8 + Number(q.hole.attackBonus),
+    }),
+  );
+}
+function choose(host: Host) {
+  const q = host.view().question;
+  if (q?.kind !== "shield" && q?.kind !== "counterspell")
+    throw Error("Expected reaction choice");
+  return answer(
+    host,
+    q.choices.find((c) => c.spellLevel === (q.kind === "shield" ? 1 : 3))!
+      .procedureRef,
+  );
+}
+
+test("valid declines are ordered private events; refusal, restore and stale contenders publish none", () => {
+  const { host, scene } = opening();
+  facts(host);
+  const before = host.view();
+  for (const bad of [
+    {
+      id: before.question!.id,
+      who: before.question!.who,
+      value: { malformed: true },
+    },
+    {
+      id: before.question!.id,
+      who: combatantId("wrong-owner"),
+      value: "decline",
+    },
+  ]) {
+    const no = host.reply(bad);
+    expect(no.outcome.tag).toBe("refused");
+    expect(no.events).toEqual([]);
+    expect(no.publishedEvents).toEqual([]);
+    expect(no.question).toEqual(before.question);
+    expect(no.state).toEqual(before.state);
+  }
+  let v = answer(host, "decline");
+  expect(v.events).toEqual([
+    {
+      tag: "counterspellDeclined",
+      who: scene.counter,
+      casterId: scene.attacker,
+      procedureRef: expect.any(String),
+    },
+  ]);
+  expect(v.publishedEvents).toEqual([]);
+  expect(v.state.combatants.get(scene.counter)!.reactionAvailable).toBe(true);
+  expect(v.session.state).toEqual(scene.session.state);
+  hit(host);
+  v = answer(host, "decline");
+  expect(v.events.map((e) => e.tag)).toEqual([
+    "counterspellDeclined",
+    "shieldDeclined",
+  ]);
+  expect(v.state.combatants.get(scene.target)!.reactionAvailable).toBe(true);
+  expect(v.publishedEvents).toEqual([]);
+  const cp = structuredClone(host.checkpoint());
+  const fresh = restore(cp, openCast);
+  expect(fresh.view().events).toEqual(v.events);
+  expect(fresh.reload(fresh.view().save).events).toEqual(v.events);
+  expect(fresh.view().publishedEvents).toEqual([]);
+  const a = host.restore(cp),
+    b = host.restore(structuredClone(cp));
+  const q = v.question!;
+  const reply = { id: q.id, who: q.who, value: [1, 2, 3] };
+  const done = a.reply(reply);
+  expect(done.outcome.tag).toBe("published");
+  expect(done.publishedEvents).toEqual(v.events);
+  expect(done.state.combatants.get(scene.target)!.hp).toBe(34);
+  expect(host.view().publishedEvents).toEqual([]);
+  const stale = b.reply(reply);
+  expect(stale.outcome.tag).toBe("refused");
+  expect(stale.publishedEvents).toEqual([]);
+  expect(host.reply(reply).publishedEvents).toEqual([]);
+  expect(fresh.reply(reply).events).toEqual(done.events);
+});
+
+test("declining original Counterspell permits later Counterspell; countered Shield is game outcome", () => {
+  const { host, scene } = opening();
+  facts(host);
+  answer(host, "decline");
+  hit(host);
+  choose(host);
+  facts(host);
+  choose(host);
+  const q = host.view().question;
+  if (q?.kind !== "counterSave") throw Error("Expected save");
+  const v = answer(
+    host,
+    savingThrowOutcomeFill(q.hole, [
+      { targetId: q.who, succeeded: false, naturalD20: 1 },
+    ]),
+  );
+  expect(v.question?.kind).toBe("damage");
+  expect(v.outcome.tag).toBe("accepted");
+  expect(v.events).toEqual([
+    {
+      tag: "counterspellDeclined",
+      who: scene.counter,
+      casterId: scene.attacker,
+      procedureRef: expect.any(String),
+    },
+    {
+      tag: "castCountered",
+      casterId: scene.target,
+      procedureRef: expect.any(String),
+    },
+  ]);
+  expect(v.state.combatants.get(scene.counter)!.reactionAvailable).toBe(false);
+  expect(v.publishedEvents).toEqual([]);
+  const done = answer(host, [1, 2, 3]);
+  expect(done.outcome.tag).toBe("published");
+  expect(done.publishedEvents).toEqual(v.events);
+});
+
+test("countered original finishes successfully and publishes game event", () => {
+  const { host, scene } = opening();
+  facts(host);
+  choose(host);
+  const q = host.view().question;
+  if (q?.kind !== "counterSave") throw Error("Expected save");
+  const done = answer(
+    host,
+    savingThrowOutcomeFill(q.hole, [
+      { targetId: q.who, succeeded: false, naturalD20: 1 },
+    ]),
+  );
+  expect(done.rejected).toBe(false);
+  expect(done.outcome.tag).toBe("published");
+  expect(done.result).toEqual({ tag: "countered", hits: [] });
+  expect(done.publishedEvents).toEqual([
+    {
+      tag: "castCountered",
+      casterId: scene.attacker,
+      procedureRef: expect.any(String),
+    },
+  ]);
+  expect(done.state.combatants.get(scene.target)!.hp).toBe(40);
+});

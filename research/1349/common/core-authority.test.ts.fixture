@@ -1,0 +1,102 @@
+import { expect, test } from "vitest";
+import { concentrationSavingThrowHole } from "../battle-reducer/damage-apply.ts";
+import { concentrationSavingThrowFill } from "../battle-runtime.test-support.ts";
+import { markScene } from "./scene.ts";
+import type { DamageType } from "@dnd/shared/types";
+import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import { bindBattle, type Battle } from "./battle.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+// Compile negative only; never called. No cast or reflection is involved.
+export function cannotReplaceTheWorld(battle: Battle) {
+  // @ts-expect-error The candidate removes the old broad write authority.
+  return battle.write;
+}
+
+function paidOrb() {
+  const scene = interruptionScene();
+  const battle = bindBattle(scene.session.state);
+  if (scene.subject.tag !== "actionSpell") throw Error("Expected offered Orb");
+  const caster = battle.read().combatants.get(scene.attacker);
+  const invocation =
+    caster && creatureSpellProcedure(caster, scene.subject.procedureRef);
+  if (invocation?.procedure !== "chainedSpellAttackDamage")
+    throw Error("Expected executable Orb");
+  const declared = battle.declare({ casterId: scene.attacker, invocation });
+  if (declared.tag !== "declared") throw Error(declared.reason);
+  expect(declared.settle(false)).toEqual({ tag: "cast" });
+  const paid = battle.read();
+  const actor = paid.combatants.get(scene.attacker);
+  if (actor?.origin.kind !== "character") throw Error("Expected Wizard");
+  expect(actor.origin.spellcasting?.spellSlots[0]?.expended).toBe(1);
+  expect(paid.currentTurnResources.actionTakenThisTurn).toBe(true);
+  // Positive once-only control: the same declared payment cannot settle twice.
+  expect(declared.settle(false)).toMatchObject({ tag: "refused" });
+  expect(battle.read()).toBe(paid);
+  return { ...scene, battle };
+}
+
+// Binding is performed by the caller. Delegated code receives only apply.
+export function cannotRebindHit(
+  battle: Battle,
+  apply: ReturnType<Battle["bindHit"]>,
+  attacker: Parameters<Battle["bindHit"]>[0],
+  target: Parameters<Battle["bindHit"]>[1],
+) {
+  // @ts-expect-error There is no unbound damage operation.
+  battle.damage;
+  // @ts-expect-error The bound operation accepts totals, not a different actor.
+  apply(target, attacker, new Map<DamageType, number>(), true, []);
+}
+
+test("a bound hit applies once; the next legitimate hit has its own operation", () => {
+  const { battle, attacker, target, counter } = paidOrb();
+  const apply = battle.bindHit(attacker, target, false);
+  const totals = new Map<DamageType, number>([["acid", 6]]);
+  expect(apply(totals, [])).toEqual({ tag: "damaged", dealt: 6 });
+  const once = battle.read();
+  expect(once.combatants.get(target)?.hp).toBe(34);
+  expect(once.combatants.get(counter)?.hp).toBe(40);
+  expect(apply(totals, [])).toMatchObject({ tag: "refused" });
+  expect(battle.read()).toBe(once);
+  const next = battle.bindHit(attacker, counter, false);
+  expect(next(totals, [])).toEqual({ tag: "damaged", dealt: 6 });
+  expect(battle.read().combatants.get(target)?.hp).toBe(34);
+  expect(battle.read().combatants.get(counter)?.hp).toBe(34);
+  expect(once.combatants.get(counter)?.hp).toBe(40);
+});
+
+test("a rejected save leaves the bound hit available for correction", () => {
+  const { session, attacker, target } = markScene(true);
+  const battle = bindBattle(session.state);
+  const apply = battle.bindHit(attacker, target, false);
+  const totals = new Map<DamageType, number>([["acid", 6]]);
+  expect(apply(totals, [])).toMatchObject({ tag: "refused" });
+  expect(battle.read()).toBe(session.state);
+  const defender = session.state.combatants.get(target)!;
+  const hole = concentrationSavingThrowHole(session.state, defender, 6)!;
+  const save = concentrationSavingThrowFill(hole, {
+    succeeded: true,
+    naturalD20: 17,
+  });
+  if (save.kind !== "concentrationSavingThrow") throw Error("Expected save");
+  expect(apply(totals, [save], [hole])).toEqual({ tag: "damaged", dealt: 6 });
+  const once = battle.read();
+  expect(once.combatants.get(target)?.hp).toBe(18);
+  expect(apply(totals, [save], [hole])).toMatchObject({ tag: "refused" });
+  expect(battle.read()).toBe(once);
+});
+
+for (const critical of [false, true]) {
+  test(`critical=${critical} is fixed by the caller when binding`, () => {
+    const { battle, attacker, target } = paidOrb();
+    expect(
+      battle.bindHit(attacker, target, false)(new Map([["acid", 40]]), []),
+    ).toMatchObject({ tag: "damaged" });
+    const apply = battle.bindHit(attacker, target, critical);
+    expect(apply(new Map([["acid", 1]]), [])).toMatchObject({ tag: "damaged" });
+    expect(battle.read().combatants.get(target)?.zeroHpLifecycle).toMatchObject(
+      { deathSaves: { deathSaves: { failures: critical ? 2 : 1 } } },
+    );
+  });
+}

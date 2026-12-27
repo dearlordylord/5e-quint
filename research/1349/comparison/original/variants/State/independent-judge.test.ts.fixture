@@ -1,0 +1,114 @@
+import { expect, test } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
+import { attackRollFill, targetFill } from "../battle-runtime.test-support.ts";
+import { openCast } from "./cast.ts";
+import { restore, start } from "./engine.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+import { bindCasting } from "./casting.ts";
+import { shieldOffers } from "./offers.ts";
+import { resolveHit } from "./hit.ts";
+import { bindBattle } from "./battle.ts";
+
+// Expected HP and payment are independently fixed here, not computed by a rule helper.
+for (const naturalD20 of [8, 19]) {
+  test(`independent defense recheck keeps the original d20 ${naturalD20}`, () => {
+    const scene = interruptionScene();
+    let host = start(scene.session, scene.subject, openCast);
+    function reply(value: unknown) {
+      const before = host.view();
+      const q = before.question!;
+      const refused = host.reply({ id: q.id + "/old", who: q.who, value });
+      expect(refused.rejected).toBe(true);
+      expect(refused.state).toEqual(before.state);
+      expect(refused.question).toEqual(before.question);
+      expect(refused.session.state).toEqual(scene.session.state);
+      const cp = structuredClone(host.checkpoint());
+      host = restore(cp, openCast);
+      expect(host.view().state).toEqual(before.state);
+      expect(host.view().question).toEqual(q);
+      const next = host.reply({ id: q.id, who: q.who, value });
+      expect(next.rejected).toBe(false);
+      if (next.question) expect(next.session.state).toEqual(scene.session.state);
+      return next;
+    }
+    const aim = host.view().question;
+    if (aim?.kind !== "target") throw Error("Fixture must discover target");
+    const ref = aim.hole.spellTargetSpatialFactRequest!.sourceProcedureRef;
+    reply(targetFill(aim.hole, scene.target, [
+      { kind: "spellTarget", casterId: scene.attacker, targetId: scene.target,
+        sourceProcedureRef: ref, distanceFeet: movementFeet(30) },
+      { kind: "rangedAttackEnemyProximity", attackerId: scene.attacker,
+        procedureRef: ref, enemies: [] },
+    ]));
+    reply("acid");
+    const counterFacts = host.view().question;
+    if (counterFacts?.kind !== "counterFacts") throw Error("Missing Counterspell facts");
+    reply({ reactorId: counterFacts.who, casterId: counterFacts.casterId,
+      distanceFeet: 30, reactorCanSeeCaster: true });
+    reply("decline");
+    const attack = host.view().question;
+    if (attack?.kind !== "attack") throw Error("Missing attack roll");
+    reply(attackRollFill(attack.hole, {
+      naturalD20, total: naturalD20 + Number(attack.hole.attackBonus),
+    }));
+    const shield = host.view().question;
+    if (shield?.kind !== "shield") throw Error("Missing real Shield offer");
+    reply(shield.choices.find(c => c.spellLevel === 1)!.procedureRef);
+    const shieldFacts = host.view().question;
+    if (shieldFacts?.kind !== "counterFacts") throw Error("Missing Shield interruption facts");
+    reply({ reactorId: shieldFacts.who, casterId: shieldFacts.casterId,
+      distanceFeet: 30, reactorCanSeeCaster: true });
+    let done = reply("decline");
+    if (naturalD20 === 19) {
+      expect(done.question?.kind).toBe("damage");
+      done = reply([1, 2, 3]);
+    }
+    expect(done.question).toBeNull();
+    expect(done.state.combatants.get(scene.target)?.hp).toBe(naturalD20 === 8 ? 40 : 34);
+    expect(done.result?.hits.map(h => h.dealt)).toEqual(naturalD20 === 8 ? [] : [6]);
+    expect(done.state.combatants.get(scene.target)?.reactionAvailable).toBe(false);
+    for (const id of [scene.attacker, scene.target]) {
+      const origin = done.state.combatants.get(id)!.origin;
+      if (origin.kind !== "character") throw Error("Fixture character missing");
+      expect(origin.spellcasting!.spellSlots.map(s => s.expended)).toEqual([1, 0, 0]);
+    }
+    expect(done.session.state).toEqual(done.state);
+  });
+}
+
+test("independent pending Shield prevents overlapping spending with a refusal value", () => {
+  const { session, target } = interruptionScene();
+  const battle = bindBattle(session.state);
+  const [offer] = shieldOffers(battle.read(), target);
+  expect(offer).toBeDefined();
+  const cast = bindCasting(battle);
+  const first = cast({ casterId: target, invocation: offer!.invocation });
+  expect(first.next().done).toBe(false);
+  const pending = structuredClone(battle.read());
+  const second = cast({ casterId: target, invocation: offer!.invocation });
+  // Core carries refusal as an execution yield, not a completed domain result.
+  expect(second.next()).toMatchObject({ done: false, value: { tag: "refused" } });
+  expect(battle.read()).toEqual(pending);
+});
+
+test("independent suspended damage cannot overwrite an intervening HP loss", () => {
+  const { session, attacker, target } = interruptionScene();
+  const battle = bindBattle(session.state);
+  const hit = resolveHit(battle, attacker, target,
+    { dice: 3, dieSize: 8, damageType: "acid" }, "independent-overlap", false);
+  const pending = hit.next();
+  if (pending.done || !Array.isArray(pending.value))
+    throw Error("Missing real damage request");
+  expect(pending.value[0]!.question.kind).toBe("damage");
+  expect(battle.damage(attacker, target, new Map([["acid", 2]]), false, []))
+    .toEqual({ tag: "damaged", dealt: 2 });
+  expect(battle.read().combatants.get(target)!.hp).toBe(38);
+  expect(pending.value[0]!.attempt([1, 2, 3])).toBe(true);
+  const settled = hit.next();
+  const hp = battle.read().combatants.get(target)!.hp;
+  expect([38, 32]).toContain(hp);
+  if (hp === 38)
+    expect(settled).toMatchObject({ done: false, value: { tag: "refused" } });
+  else
+    expect(settled).toMatchObject({ done: true, value: { dealt: 6 } });
+});

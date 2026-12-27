@@ -1,0 +1,293 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
+import {
+  attackRollFill,
+  savingThrowOutcomeFill,
+  targetFill,
+} from "../battle-runtime.test-support.ts";
+import type { BattleState, CombatantId } from "../index.ts";
+import * as battleModule from "./battle.ts";
+import { openCast, type Question, type Result } from "./cast.ts";
+import { restore, start } from "./engine.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+// Independent expectations: ../Judge/expectations.md in the evidence bundle.
+// Copy this test beside the candidate's helpers. No duplicate battle fixture.
+type Host = ReturnType<typeof start<Result, Question>>;
+type View = ReturnType<Host["view"]>;
+type Scene = ReturnType<typeof interruptionScene>;
+const originalBindBattle = battleModule.bindBattle;
+afterEach(() => vi.restoreAllMocks());
+
+function cost(state: BattleState, who: CombatantId) {
+  const actor = state.combatants.get(who)!;
+  if (actor.origin.kind !== "character") throw Error("Expected real caster");
+  return {
+    hp: actor.hp,
+    reaction: actor.reactionAvailable,
+    slots: actor.origin.spellcasting!.spellSlots.map((slot) => slot.expended),
+  };
+}
+
+function pending(h: Host, kind: Question["kind"]) {
+  const q = h.view().question;
+  expect(q?.kind).toBe(kind);
+  if (!q) throw Error("Expected pending question");
+  return q;
+}
+
+function input(h: Host, value: unknown) {
+  const q = h.view().question;
+  if (!q) throw Error("Expected pending input");
+  return { id: q.id, who: q.who, value };
+}
+
+function answer(h: Host, value: unknown) {
+  const next = h.reply(input(h, value));
+  expect(next.rejected).toBe(false);
+  expect(next.outcome.tag).toBe(next.question ? "accepted" : "published");
+  return next;
+}
+
+function unchanged(v: View, before: View) {
+  expect(v.rejected).toBe(true);
+  expect(v.outcome.tag).toBe("refused");
+  expect(v.result).toEqual(before.result);
+  expect(v.question).toEqual(before.question);
+  expect(v.questions).toEqual(before.questions);
+  expect(v.state).toEqual(before.state);
+  expect(v.session.state).toEqual(before.session.state);
+  expect(v.events).toEqual(before.events);
+  expect(v.publishedEvents).toEqual([]);
+}
+
+function facts(h: Host) {
+  const q = pending(h, "counterFacts");
+  if (q.kind !== "counterFacts") throw Error("Expected table facts");
+  return answer(h, {
+    reactorId: q.who,
+    casterId: q.casterId,
+    distanceFeet: 30,
+    reactorCanSeeCaster: true,
+  });
+}
+
+function selected(h: Host, kind: "shield" | "counterspell") {
+  const q = pending(h, kind);
+  if (q.kind !== kind) throw Error("Expected spell offer");
+  const choice = q.choices.find((x) => x.spellLevel === (kind === "shield" ? 1 : 3));
+  if (!choice) throw Error("Expected admitted slotted offer");
+  return choice.procedureRef;
+}
+
+function opening() {
+  const scene = interruptionScene();
+  const h = start(scene.session, scene.subject, openCast);
+  const q = pending(h, "target");
+  if (q.kind !== "target") throw Error("Expected target");
+  const ref = q.hole.spellTargetSpatialFactRequest!.sourceProcedureRef;
+  answer(h, targetFill(q.hole, scene.target, [
+    {
+      kind: "spellTarget",
+      casterId: scene.attacker,
+      targetId: scene.target,
+      sourceProcedureRef: ref,
+      distanceFeet: movementFeet(30),
+    },
+    {
+      kind: "rangedAttackEnemyProximity",
+      attackerId: scene.attacker,
+      procedureRef: ref,
+      enemies: [],
+    },
+  ]));
+  answer(h, "acid");
+  facts(h);
+  selected(h, "counterspell");
+  const orbRef = ref;
+  return { scene, h, orbRef };
+}
+
+function reachShield(h: Host) {
+  answer(h, "decline");
+  const q = pending(h, "attack");
+  if (q.kind !== "attack") throw Error("Expected real attack");
+  answer(h, attackRollFill(q.hole, {
+    naturalD20: 8,
+    total: 8 + Number(q.hole.attackBonus),
+  }));
+  return selected(h, "shield");
+}
+
+function declineEvent(scene: Scene, casterId: CombatantId, procedureRef: unknown) {
+  return { tag: "counterspellDeclined", who: scene.counter, casterId, procedureRef };
+}
+
+function finalShield(v: View, scene: Scene, counteredShield: boolean) {
+  expect(v.question).toBeNull();
+  expect(v.result).toEqual({ tag: "cast", hits: [] });
+  expect(v.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+  expect(v.state.currentTurnResources.attackRollMadeThisTurn).toBe(true);
+  expect(cost(v.state, scene.attacker)).toEqual({ hp: 40, reaction: true, slots: [1, 0, 0] });
+  expect(cost(v.state, scene.target)).toEqual({ hp: 40, reaction: false, slots: [1, 0, 0] });
+  expect(cost(v.state, scene.counter)).toEqual({
+    hp: 40,
+    reaction: !counteredShield,
+    slots: counteredShield ? [0, 0, 1] : [0, 0, 0],
+  });
+  expect(v.session.state).toEqual(v.state);
+  expect(v.outcome.tag).toBe("published");
+  expect(v.publishedEvents).toEqual(v.events);
+}
+
+function noSecondPublication(v: View, final: View) {
+  expect(v.rejected).toBe(true);
+  expect(v.outcome.tag).toBe("refused");
+  expect(v.state).toEqual(final.state);
+  expect(v.session.state).toEqual(final.session.state);
+  expect(v.result).toEqual(final.result);
+  expect(v.events).toEqual(final.events);
+  expect(v.publishedEvents).toEqual([]);
+}
+
+test("two legitimate Counterspell declines have different caster subjects; restored contenders publish once", () => {
+  const { scene, h, orbRef } = opening();
+  const shield = reachShield(h);
+  expect(h.view().events).toEqual([declineEvent(scene, scene.attacker, orbRef)]);
+  answer(h, shield);
+  facts(h);
+  selected(h, "counterspell");
+  const before = h.view();
+  expect(before.question).toMatchObject({ kind: "counterspell", who: scene.counter, casterId: scene.target });
+  expect(cost(before.state, scene.attacker).slots).toEqual([1, 0, 0]);
+  expect(cost(before.state, scene.target)).toEqual({ hp: 40, reaction: false, slots: [0, 0, 0] });
+  expect(cost(before.state, scene.counter)).toEqual({ hp: 40, reaction: true, slots: [0, 0, 0] });
+  unchanged(h.reply(input(h, { malformed: true })), before);
+  const cp = structuredClone(h.checkpoint());
+  const detached = restore(structuredClone(cp), openCast);
+  expect(detached.view().state).toEqual(before.state);
+  expect(detached.view().question).toEqual(before.question);
+  expect(detached.view().events).toEqual(before.events);
+  expect(detached.view().publishedEvents).toEqual([]);
+  const a = h.restore(structuredClone(cp));
+  const b = h.restore(structuredClone(cp));
+  const decline = input(h, "decline");
+  const control = detached.reply(decline);
+  const final = a.reply(decline);
+  expect(final.rejected).toBe(false);
+  expect(final.state).toEqual(control.state);
+  expect(final.events).toEqual([
+    declineEvent(scene, scene.attacker, orbRef),
+    declineEvent(scene, scene.target, shield),
+  ]);
+  finalShield(final, scene, false);
+  noSecondPublication(b.reply(decline), final);
+  noSecondPublication(h.reply(decline), final);
+  expect(h.view().publishedEvents).toEqual([]);
+});
+
+test("technical refusal of a chosen nested Shield is retryable and emits no game decline", () => {
+  let failOnce = true;
+  const refusals: string[] = [];
+  vi.spyOn(battleModule, "bindBattle").mockImplementation((state) => {
+    const battle = originalBindBattle(state);
+    return {
+      ...battle,
+      declare(casting) {
+        if (failOnce && casting.invocation.procedure === "triggeredArmorDefense") {
+          failOnce = false;
+          refusals.push(String(casting.casterId));
+          return { tag: "refused" as const, reason: "Judge: Shield declaration unavailable" };
+        }
+        return battle.declare(casting);
+      },
+    };
+  });
+  const { scene, h, orbRef } = opening();
+  const shield = reachShield(h);
+  const before = h.view();
+  const rejected = h.reply(input(h, shield));
+  unchanged(rejected, before);
+  expect(rejected.refusal?.reason).toBe("Judge: Shield declaration unavailable");
+  expect(refusals).toEqual([String(scene.target)]);
+  expect(rejected.events).toEqual([declineEvent(scene, scene.attacker, orbRef)]);
+  expect(cost(rejected.state, scene.target)).toEqual({ hp: 40, reaction: true, slots: [0, 0, 0] });
+  const detached = restore(structuredClone(h.checkpoint()), openCast);
+  expect(detached.view().state).toEqual(before.state);
+  expect(detached.view().question).toEqual(before.question);
+  unchanged(detached.reply(input(detached, { malformed: true })), detached.view());
+  const resumed = answer(h, shield);
+  expect(resumed.question).toMatchObject({ kind: "counterFacts", casterId: scene.target });
+  expect(resumed.events).toEqual(before.events);
+  expect(resumed.session.state).toEqual(scene.session.state);
+  facts(h);
+  selected(h, "counterspell");
+  const final = answer(h, "decline");
+  finalShield(final, scene, false);
+  expect(final.events).toEqual([
+    declineEvent(scene, scene.attacker, orbRef),
+    declineEvent(scene, scene.target, shield),
+  ]);
+  expect(refusals).toEqual([String(scene.target)]);
+});
+
+test("technical refusal after the nested Counterspell save preserves its question; correction can win once", () => {
+  let armed = false;
+  let refusals = 0;
+  vi.spyOn(battleModule, "bindBattle").mockImplementation((state) => {
+    const battle = originalBindBattle(state);
+    return {
+      ...battle,
+      declare(casting) {
+        const started = battle.declare(casting);
+        if (started.tag === "refused") return started;
+        return {
+          ...started,
+          settle(countered) {
+            if (armed && casting.invocation.procedure === "triggeredArmorDefense") {
+              armed = false;
+              refusals++;
+              return { tag: "refused" as const, reason: "Judge: Shield settlement unavailable" };
+            }
+            return started.settle(countered);
+          },
+        };
+      },
+    };
+  });
+  const { scene, h, orbRef } = opening();
+  answer(h, reachShield(h));
+  facts(h);
+  answer(h, selected(h, "counterspell"));
+  const q = pending(h, "counterSave");
+  if (q.kind !== "counterSave") throw Error("Expected real Constitution save");
+  expect(q.who).toBe(scene.target);
+  const before = h.view();
+  expect(cost(before.state, scene.attacker).slots).toEqual([1, 0, 0]);
+  expect(cost(before.state, scene.target)).toEqual({ hp: 40, reaction: false, slots: [0, 0, 0] });
+  expect(cost(before.state, scene.counter)).toEqual({ hp: 40, reaction: false, slots: [0, 0, 1] });
+  unchanged(h.reply(input(h, { malformed: true })), before);
+  const cp = structuredClone(h.checkpoint());
+  const detached = restore(structuredClone(cp), openCast);
+  expect(detached.view().state).toEqual(before.state);
+  expect(detached.view().events).toEqual(before.events);
+  const a = h.restore(structuredClone(cp));
+  const b = h.restore(structuredClone(cp));
+  const save = input(h, savingThrowOutcomeFill(q.hole, [
+    { targetId: scene.target, succeeded: true, naturalD20: 20 },
+  ]));
+  armed = true;
+  const refused = a.reply(save);
+  unchanged(refused, before);
+  expect(refused.refusal?.reason).toBe("Judge: Shield settlement unavailable");
+  expect(refusals).toBe(1);
+  expect(refused.events).toEqual([declineEvent(scene, scene.attacker, orbRef)]);
+  const final = b.reply(save);
+  expect(final.rejected).toBe(false);
+  finalShield(final, scene, true);
+  expect(final.events).toEqual([declineEvent(scene, scene.attacker, orbRef)]);
+  noSecondPublication(a.reply(save), final);
+  noSecondPublication(h.reply(save), final);
+  expect(h.view().publishedEvents).toEqual([]);
+  expect(refusals).toBe(1);
+});

@@ -1,0 +1,28 @@
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import type { bindPayment } from "./payment.ts";
+
+function check(
+  declare: ReturnType<typeof bindPayment>,
+  old: BattleState,
+  other: CombatantId,
+  request: Parameters<typeof declare>[0],
+) {
+  // @ts-expect-error A stored battle cannot be installed.
+  declare(old);
+  // @ts-expect-error A transition may ignore its input.
+  declare(() => old);
+  // @ts-expect-error A caster ID is not a spell binding.
+  declare({ ...request, procedureRef: other });
+  // TS allows another caster and extra fields through a variable.
+  const swapped = { ...request, casterId: other, state: old };
+  const pending = declare(swapped);
+  if (pending.tag === "refused") return;
+  // @ts-expect-error The caller cannot choose a different slot or caster at settlement.
+  pending.settle({ tag: "cast", casterId: other });
+  // @ts-expect-error A refusal cannot pay for a spell.
+  pending.settle({ tag: "refused" });
+  // TS has no affine use check. The reducer must reject another settlement.
+  pending.settle({ tag: "cast" });
+  pending.settle({ tag: "countered" });
+}

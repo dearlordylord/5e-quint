@@ -1,0 +1,122 @@
+import type { BattleState } from "../battle-state-execution.ts";
+import { Result } from "effect";
+import type { CombatantId, BattleProcedureExecutionRef } from "../identity.ts";
+import {
+  spellSavingThrowOutcomeHole,
+  NO_SAVE_METAMAGIC_SELECTIONS as metamagicSelections,
+} from "../battle-reducer/spells-damage-fills.ts";
+import {
+  savingThrowOutcomeAutomaticFailureIssue,
+  savingThrowOutcomeRollModeIssue,
+} from "../battle-reducer/saving-throw-outcome-check.ts";
+import { resolveSavingThrowOutcomes } from "../battle-reducer/spells-resolve-save-gates.ts";
+import { ask, type Rule } from "./engine.ts";
+import { isFill } from "./hit.ts";
+import {
+  counterspellCandidates,
+  parseCounterspellFacts,
+  counterspellInRange,
+} from "./offers.ts";
+import type { Casting, Cast } from "./casting.ts";
+
+export type InterruptionQuestion =
+  | { kind: "counterFacts"; who: CombatantId; casterId: CombatantId }
+  | {
+      kind: "counterspell";
+      who: CombatantId;
+      casterId: CombatantId;
+      choices: readonly {
+        procedureRef: BattleProcedureExecutionRef;
+        spellLevel: number;
+      }[];
+    }
+  | {
+      kind: "counterSave";
+      who: CombatantId;
+      hole: ReturnType<typeof spellSavingThrowOutcomeHole>;
+    };
+
+export function* interrupted(
+  read: () => BattleState,
+  { casterId, invocation }: Casting,
+  cast: Cast,
+): Rule<boolean, InterruptionQuestion> {
+  for (const { who } of counterspellCandidates(read(), casterId, invocation)) {
+    const candidate = counterspellCandidates(read(), casterId, invocation).find(
+      (c) => c.who === who,
+    );
+    if (!candidate) continue;
+    const facts = yield* ask({ kind: "counterFacts", who, casterId }, (raw) =>
+      parseCounterspellFacts(raw, who, casterId),
+    );
+    const offers = candidate.offers.filter((o) =>
+      counterspellInRange(facts, o.invocation),
+    );
+    if (!offers.length) continue;
+    const choices = offers.map(({ invocation, slot }) => ({
+      procedureRef: invocation.sourceProcedureRef,
+      spellLevel: slot.slotLevel,
+    }));
+    const selected = yield* ask(
+      { kind: "counterspell", who, casterId, choices },
+      (raw) =>
+        raw === "decline"
+          ? null
+          : offers.find((o) => o.invocation.sourceProcedureRef === raw),
+    );
+    if (!selected) continue;
+    const counter = selected.invocation;
+    const result = yield* cast({
+      casterId: who,
+      invocation: counter,
+    });
+    if (result.tag === "countered") continue;
+    const state = read();
+    const hole = spellSavingThrowOutcomeHole(state, who, counter, {
+      metamagicSelections,
+    });
+    const succeeded = yield* ask(
+      { kind: "counterSave", who: casterId, hole },
+      (raw) => {
+        if (
+          !isFill(raw) ||
+          raw.kind !== "savingThrowOutcome" ||
+          raw.holeId !== hole.holeId
+        )
+          return;
+        // The table reports the result. The hole determines whether and how to roll.
+        const roll = raw.value.outcomes[0];
+        const automatic =
+          hole.targetAutomaticSuccesses?.includes(casterId) ||
+          hole.targetAutomaticFailures.some((f) => f.targetId === casterId);
+        if (
+          !roll ||
+          !!roll.withoutRoll !== automatic ||
+          savingThrowOutcomeAutomaticFailureIssue({ hole, fill: raw }) ||
+          savingThrowOutcomeRollModeIssue({
+            outcome: roll,
+            requiredRollMode: hole.targetRollModes.find(
+              (m) => m.targetId === casterId,
+            )?.rollMode,
+          }) ||
+          roll.d20TestRerolls ||
+          roll.d20TestAddedDice ||
+          roll.failedSavingThrowSuccess
+        )
+          return;
+        const validated = resolveSavingThrowOutcomes({
+          metamagicSelections,
+          value: raw.value,
+          invocation: counter,
+          state,
+          actorId: who,
+          targetId: casterId,
+        });
+        if (Result.isSuccess(validated))
+          return validated.success.outcomes[0]?.succeeded;
+      },
+    );
+    if (!succeeded) return true;
+  }
+  return false;
+}

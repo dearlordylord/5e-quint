@@ -1,0 +1,64 @@
+import { expect } from "vitest";
+import type { restore } from "./engine.ts";
+import type { Question, Result } from "./cast.ts";
+import type { CombatantId } from "../identity.ts";
+type Host = ReturnType<typeof restore<Result, Question>>;
+export type Saved = {
+  pid: number;
+  checkpoint: ReturnType<Host["checkpoint"]>;
+  id: string;
+  attacker: CombatantId;
+  target: CombatantId;
+  other: CombatantId;
+  otherHp: number;
+};
+export const file = new URL("./.shield-checkpoint.bin", import.meta.url);
+export function verify(
+  state: ReturnType<Host["view"]>["state"],
+  { target, attacker, other, otherHp }: Saved,
+  done: boolean,
+) {
+  const defender = state.combatants.get(target)!;
+  expect(defender.hp).toBe(15);
+  expect(defender.concentration).not.toBeNull();
+  expect(state.combatants.get(attacker)!.concentration).not.toBeNull();
+  expect(defender.reactionAvailable).toBe(false);
+  expect(
+    defender.activeEffects.filter((e) => e.kind === "spellArmorClassBonus"),
+  ).toMatchObject([{ bonus: 5, sourceCombatantId: target }]);
+  expect(state.combatants.get(other)!.hp).toBe(otherHp - (done ? 6 : 0));
+  expect(state.currentTurnResources.attackRollMadeThisTurn).toBe(true);
+  checkCastPayment(state, attacker, true);
+  checkSlots(state, target, 2);
+}
+
+type State = ReturnType<Host["view"]>["state"];
+function checkSlots(state: State, id: CombatantId, expended: number) {
+  const origin = state.combatants.get(id)!.origin;
+  if (origin.kind !== "character") throw Error("Missing caster");
+  expect(
+    origin.spellcasting?.spellSlots.find((s) => s.spellLevel === 1)?.expended,
+  ).toBe(expended);
+}
+
+export function checkCastPayment(
+  state: State,
+  attacker: CombatantId,
+  paid: boolean,
+) {
+  expect(state.currentTurnResources.actionTakenThisTurn).toBe(paid);
+  checkSlots(state, attacker, paid ? 2 : 1);
+}
+
+export function checkUnpublished(
+  state: State,
+  { attacker, target }: Pick<Saved, "attacker" | "target">,
+) {
+  checkCastPayment(state, attacker, false);
+  checkSlots(state, target, 1);
+  expect(state.currentTurnResources.attackRollMadeThisTurn).toBe(false);
+  const defender = state.combatants.get(target)!;
+  expect(defender.hp).toBe(24);
+  expect(defender.reactionAvailable).toBe(true);
+  expect(defender.activeEffects.some((e) => e.kind === "spellArmorClassBonus")).toBe(false);
+}

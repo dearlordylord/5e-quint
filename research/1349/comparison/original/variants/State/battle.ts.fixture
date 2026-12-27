@@ -1,0 +1,193 @@
+import { isDeepStrictEqual } from "node:util";
+import { Result } from "effect";
+import type {
+  BattleState,
+  BattleConcentrationSavingThrowHole,
+  BattleFill,
+  BattleHoleId,
+} from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import { combatantCanTakeReactions } from "../battle-reducer/creature-state-execution.ts";
+import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
+import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
+import { stateAfterSpellCastDeclared } from "../battle-reducer/spell-cast-declaration.ts";
+import { spendSpellCastAction } from "../battle-reducer/spellcasting-action-cost.ts";
+import { isTriggeredReactionSpellInvocation } from "../battle-reducer/spell-interrupt-procedure-kinds.ts";
+import {
+  spellHasAvailableSpend,
+  claimPendingSpellSlotUseThisTurn,
+  releasePendingSpellSlotUseThisTurn,
+  markSpellSlotExpendedThisTurn,
+} from "../battle-reducer/spell-turn-resources.ts";
+import { expendSpellSlot } from "../battle-reducer/spell-effects.ts";
+import type { Casting } from "./casting.ts";
+import { applyTriggeredArmorDefenseSpellActiveEffect } from "../battle-reducer/spells-active-effects.ts";
+import {
+  recordCurrentTurnAttackRoll,
+  extendAttackRollOngoingFeatures,
+  consumeHelpAttackForAttackRoll,
+} from "../battle-reducer/attack-roll.ts";
+import { recordAttackRollDefenseHit } from "../battle-reducer/attack-roll-defense.ts";
+import { damageTakenByTarget } from "../battle-reducer/damage-helpers.ts";
+import {
+  concentrationSavingThrowFillForDamagedTarget,
+  damageLifecycleConcentrationSavingThrowFillCheck,
+} from "../battle-reducer/damage-apply.ts";
+import type { DamageType } from "@dnd/shared/types";
+
+import { resolveDamageRelationshipApplication } from "../battle-reducer/damage-relationship-decisions.ts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+
+const refused = (reason: string) => ({ tag: "refused", reason }) as const;
+export type Battle = ReturnType<typeof bindBattle>;
+
+export function bindBattle(initial: BattleState) {
+  let state = initial;
+  function declare({ casterId, invocation }: Casting) {
+    const actor = state.combatants.get(casterId);
+    const owned =
+      actor && creatureSpellProcedure(actor, invocation.sourceProcedureRef);
+    if (
+      !actor ||
+      !owned ||
+      owned.procedure !== invocation.procedure ||
+      !spellHasAvailableSpend(state, actor, owned)
+    )
+      return refused("Unavailable spell for this caster");
+    const slot = owned.resource;
+    if (slot.tag !== "spellSlot") return refused("Expected a slotted spell");
+    const reaction = isTriggeredReactionSpellInvocation(owned);
+    if (
+      reaction
+        ? !combatantCanTakeReactions(state, actor)
+        : currentActorId(state) !== casterId
+    )
+      return refused("Casting time unavailable");
+
+    let started = stateAfterSpellCastDeclared({
+      state,
+      casterId,
+      invocation: owned,
+    });
+    if (reaction) started = spendReaction(started, casterId);
+    else {
+      const spent = spendSpellCastAction(
+        started.currentTurnResources,
+        "magicAction",
+      );
+      if (Result.isFailure(spent)) return refused(spent.failure);
+      started = { ...started, currentTurnResources: spent.success };
+    }
+    const pending = claimPendingSpellSlotUseThisTurn(
+      started.currentTurnResources,
+      casterId,
+    );
+    if (Result.isFailure(pending)) return refused(pending.failure);
+    state = { ...started, currentTurnResources: pending.success };
+
+    let settled = false;
+    const settle = (countered: boolean) => {
+      if (settled) return refused("Cast already settled");
+      if (countered) {
+        state = {
+          ...state,
+          currentTurnResources: releasePendingSpellSlotUseThisTurn(
+            state.currentTurnResources,
+            casterId,
+          ),
+        };
+        settled = true;
+        return { tag: "countered" } as const;
+      }
+      const committed = markSpellSlotExpendedThisTurn(
+        state.currentTurnResources,
+        casterId,
+      );
+      if (Result.isFailure(committed)) return refused(committed.failure);
+      const paid = {
+        ...expendSpellSlot(state, casterId, slot),
+        currentTurnResources: committed.success,
+      };
+      state =
+        owned.procedure === "triggeredArmorDefense"
+          ? applyTriggeredArmorDefenseSpellActiveEffect(paid, casterId, owned)
+          : paid;
+      settled = true;
+      return { tag: "cast" } as const;
+    };
+    return {
+      tag: "declared",
+      casting: { casterId, invocation: owned },
+      settle,
+    } as const;
+  }
+
+  return {
+    read: () => state,
+    declare,
+    recordAttack(
+      actor: CombatantId,
+      target: CombatantId,
+      facts: Parameters<typeof extendAttackRollOngoingFeatures>[3],
+    ) {
+      state = consumeHelpAttackForAttackRoll(
+        extendAttackRollOngoingFeatures(
+          recordCurrentTurnAttackRoll(state, actor, null),
+          actor,
+          target,
+          facts,
+        ),
+        actor,
+        target,
+      );
+    },
+    confirmHit(actor: CombatantId, target: CombatantId) {
+      state = recordAttackRollDefenseHit(state, actor, target, true);
+    },
+    damage(
+      attacker: CombatantId,
+      targetId: CombatantId,
+      totals: ReadonlyMap<DamageType, number>,
+      critical: boolean,
+      saves: Parameters<typeof concentrationSavingThrowFillForDamagedTarget>[0],
+      asked: readonly BattleConcentrationSavingThrowHole[] = [],
+      relationships: readonly BattleFill[] = [],
+      event: BattleHoleId = holeId(`lab-hit:${attacker}:${targetId}`),
+    ) {
+      const target = state.combatants.get(targetId);
+      if (!target) return refused("Missing damage target");
+      const damage = damageTakenByTarget(state, target, totals);
+      const check = damageLifecycleConcentrationSavingThrowFillCheck({
+        state,
+        target,
+        ...damage,
+        fills: saves,
+      });
+      if (check.tag !== "ok" || !isDeepStrictEqual(asked, check.holes))
+        return refused("Concentration saves do not match damage");
+      const resolved = resolveDamageRelationshipApplication({
+        damageEventHoleId: event,
+        fills: relationships,
+        application: {
+        state,
+        target,
+        ...damage,
+        damageSourceId: attacker,
+        deathFailuresAtZeroHp: critical ? 2 : 1,
+        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        concentrationSavingThrow: concentrationSavingThrowFillForDamagedTarget(
+          saves,
+          check.holes,
+          targetId,
+        ),
+        linkedDefenseResistanceDamageShareConcentrationSavingThrows: saves,
+        },
+      });
+      if (resolved.tag === "invalid") return refused(resolved.message);
+      if (resolved.tag === "needsHoles") return resolved;
+      state = resolved.state;
+      return { tag: "damaged", dealt: damage.damageAmount } as const;
+    },
+  };
+}

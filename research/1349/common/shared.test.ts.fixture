@@ -1,0 +1,116 @@
+import { test, expect } from "vitest";
+import { sharedScene } from "./shared-scene.ts";
+import {
+  battleResolutionHolesForTest,
+  attackRollFill,
+  concentrationSavingThrowFill,
+  damageRollFillWithGroups,
+  findHole,
+  resolveBattleSubject,
+  discoverBattleActs,
+} from "../battle-runtime.test-support.ts";
+import {
+  damageTypeChoiceFill,
+  spellTargetFill,
+} from "../unit-profile-admission-spell-fill.test-support.ts";
+import type { BattleFill, BattleState } from "../index.ts";
+for (const casterFirst of [false, true])
+  for (const success of [false, true])
+    test("shared damage " + JSON.stringify({ casterFirst, success }), () => {
+      const { session, subject, attacker, target, bondCaster } = sharedScene();
+      const actors = [target, bondCaster];
+      const status = (state: BattleState) =>
+        actors.map((id) => {
+          const c = state.combatants.get(id)!;
+          return [c.hp, c.concentration !== null];
+        });
+      expect(status(session.state)).toEqual([
+        [24, true],
+        [32, true],
+      ]);
+      const initial = discoverBattleActs(session).find(
+        (a) => JSON.stringify(a.subject) === JSON.stringify(subject),
+      )!.initialHoles;
+      const fills: BattleFill[] = [
+        damageTypeChoiceFill(findHole(initial, "damageTypeChoice"), "acid"),
+      ];
+      const resolve = () =>
+        resolveBattleSubject({
+          state: session.state,
+          subject,
+          fills: [...fills],
+        });
+      const pending = () => {
+        const result = resolve();
+        if (result.tag !== "needsHoles")
+          throw Error(
+            JSON.stringify({
+              tag: result.tag,
+              ...(result.tag === "invalid" ? { message: result.message } : {}),
+            }),
+          );
+        return { ...result, holes: battleResolutionHolesForTest(result) };
+      };
+      fills.push(
+        spellTargetFill(
+          findHole(pending().holes, "targetChoice"),
+          "chromatic_orb",
+          attacker,
+          target,
+        ),
+      );
+      const attack = findHole(pending().holes, "attackRoll");
+      fills.push(attackRollFill(attack, { naturalD20: 13, total: 18 }));
+      fills.push(
+        damageRollFillWithGroups(findHole(pending().holes, "rolledDice"), [
+          [1, 3, 5],
+        ]),
+      );
+      const asks = pending();
+      if (!casterFirst && !success)
+        console.log("initial saves", JSON.stringify(asks.holes));
+      expect(status(asks.state)).toEqual([
+        [24, true],
+        [32, true],
+      ]);
+      expect(asks.holes).toMatchObject(
+        actors.map((combatantId) => ({
+          kind: "concentrationSavingThrow",
+          combatantId,
+          damageAmount: 4,
+          dc: 10,
+        })),
+      );
+      const saves = asks.holes.filter(
+        (h) => h.kind === "concentrationSavingThrow",
+      );
+      const answer = (i: number) => {
+        const succeeded = i === 0 ? success : !success;
+        return concentrationSavingThrowFill(saves[i]!, {
+          succeeded,
+          naturalD20: succeeded ? 17 : 2,
+        });
+      };
+      const first = casterFirst ? 1 : 0;
+      fills.push(answer(first));
+      const partial = pending();
+      expect(status(partial.state)).toEqual([
+        [24, true],
+        [32, true],
+      ]);
+      expect(partial.holes).toEqual([saves[1 - first]]);
+      fills.push(answer(1 - first));
+      const done = resolve();
+      if (done.tag !== "resolved")
+        throw Error(
+          JSON.stringify(
+            done.tag === "invalid"
+              ? done.message
+              : battleResolutionHolesForTest(done),
+          ),
+        );
+      expect(status(done.state)).toEqual([
+        [20, success],
+        [28, !success],
+      ]);
+    });

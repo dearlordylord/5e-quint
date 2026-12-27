@@ -1,0 +1,79 @@
+import { expect, it } from "vitest";
+import { openCast } from "./cast.ts";
+import { start, restore } from "./engine.ts";
+import { sharedScene } from "./shared-scene.ts";
+import {
+  attackRollFill,
+  concentrationSavingThrowFill,
+} from "../battle-runtime.test-support.ts";
+import { spellTargetFill } from "../unit-profile-admission-spell-fill.test-support.ts";
+
+for (const casterFirst of [false, true]) {
+  it(`Warding Bond applies one hit after both saves, caster first = ${casterFirst}`, () => {
+    const { session, subject, attacker, target, bondCaster } = sharedScene();
+    const host = start(session, subject, openCast);
+    function give(value: unknown) {
+      const q = host.view().question;
+      if (!q) throw Error("Expected pending question");
+      const view = host.reply({ id: q.id, who: q.who, value });
+      expect(view.rejected, q.kind).toBe(false);
+      return view;
+    }
+    const initial = host.view().question;
+    if (initial?.kind !== "target") throw Error("Expected target");
+    give(spellTargetFill(initial.hole, "chromatic_orb", attacker, target));
+    const attack = give("acid").question;
+    if (attack?.kind !== "attack") throw Error("Expected attack");
+    give(attackRollFill(attack.hole, { naturalD20: 13, total: 18 }));
+    const pending = give([1, 3, 5]);
+    expect(pending.questions).toMatchObject(
+      [target, bondCaster].map((who) => ({
+        kind: "save",
+        who,
+        dc: 10,
+        hole: { damageAmount: 4 },
+      })),
+    );
+    const answers = pending.questions.map((q) => {
+      if (q.kind !== "save") throw Error("Expected save");
+      const succeeded = q.who === target;
+      return {
+        id: q.id,
+        who: q.who,
+        value: concentrationSavingThrowFill(q.hole, {
+          succeeded,
+          naturalD20: succeeded ? 17 : 2,
+        }),
+      };
+    });
+    if (casterFirst) answers.reverse();
+    const [first, last] = answers;
+    const partial = host.reply(first);
+    const status = (view: typeof pending) =>
+      [target, bondCaster].map((id) => {
+        const actor = view.state.combatants.get(id)!;
+        return [actor.hp, actor.concentration !== null];
+      });
+    expect(status(partial)).toEqual([
+      [24, true],
+      [32, true],
+    ]);
+    expect(partial.questions.map((q) => q.id)).toEqual([last.id]);
+    const resumed = restore(structuredClone(host.checkpoint()), openCast);
+    expect(resumed.reply(first).rejected).toBe(true);
+    expect(resumed.reply({ ...last, value: first.value }).rejected).toBe(true);
+    expect(status(resumed.view())).toEqual([
+      [24, true],
+      [32, true],
+    ]);
+    const final = resumed.reply(last);
+    expect(final.result?.hits).toEqual([
+      { target, ownFaces: [1, 3, 5], dealt: 4 },
+    ]);
+    expect(status(final)).toEqual([
+      [20, true],
+      [28, false],
+    ]);
+    expect(resumed.reply(last).rejected).toBe(true);
+  });
+}

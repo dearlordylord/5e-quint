@@ -1,0 +1,68 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+index 3f11f773ee..4b749f6786 100644
+--- a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
++++ b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+@@ -2230,6 +2230,22 @@ function siphoningLinkedDamageType(invocation: RuntimeDamageSpellProcedure) {
+     : undefined;
+ }
+ 
++function settleSiphoningHit(
++  casterId: CombatantId,
++  hit: ReturnType<typeof damageTakenWithLinkedAmount>,
++  dealDamage: () => ReturnType<typeof settleAttributedCreatureDamage>,
++) {
++  const damage = dealDamage();
++  if (damage.tag !== "settled") return damage;
++  return {
++    ...damage,
++    state: applyLinkedSpellSelfHealing(damage.state, {
++      casterId,
++      dealtDamage: hit.linked,
++    }),
++  };
++}
++
+ function siphoningRepeatSubjectMode(subject: SpellActInternalInput["subject"]) {
+   return subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon"
+     ? subject.mode
+@@ -4012,7 +4028,7 @@ function resolveSpellActInternal(
+           critical,
+           damageContext,
+         );
+-  const applied = ((): ReturnType<typeof settleAttributedCreatureDamage> => {
++  const dealDamage = (): ReturnType<typeof settleAttributedCreatureDamage> => {
+     if (settleMarkedDamage !== undefined && application !== undefined) {
+       return settleMarkedDamage(
+         { ...application, damageSourceId: subject.actorId },
+@@ -4035,21 +4051,22 @@ function resolveSpellActInternal(
+           }
+         : damage;
+     }
+-  })();
++  };
++  const applied =
++    linkedDamage === undefined
++      ? dealDamage()
++      : settleSiphoningHit(
++          damageContext.damageSourceId,
++          linkedDamage,
++          dealDamage,
++        );
+   if (applied.tag === "invalid")
+     return invalidResult(input.state, "invalidFill", applied.message);
+   if (applied.tag === "needsHoles")
+     return needsHolesResult(input.state, subject, applied.holes);
+-  const damaged =
+-    linkedDamage === undefined
+-      ? applied.state
+-      : applyLinkedSpellSelfHealing(applied.state, {
+-          casterId: subject.actorId,
+-          dealtDamage: linkedDamage.linked,
+-        });
+   const damagedWithRiderUses =
+     stateWithSpellAttackRiderDamageRollAbilityModifierUses(
+-      damaged,
++      applied.state,
+       spellOwnDamageGroupCount(damageInvocation),
+       hitTargetDamageRiders,
+       damageRoll,

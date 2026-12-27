@@ -1,0 +1,59 @@
+import { expect, test } from "vitest";
+import { markScene } from "./scene.ts";
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import {
+  resolveBattleSubject,
+  discoverBattleActs,
+  requireHole,
+  targetFill,
+  attackRollFill,
+  damageRollFillWithGroups,
+  concentrationSavingThrowFill,
+} from "../battle-runtime.test-support.ts";
+import type { BattleFill } from "../index.ts";
+for (const pair of [false, true])
+  test(`legacy control records missing Mark contribution, pair ${pair}`, () => {
+    const scene = markScene();
+    const offered = discoverBattleActs(scene.session).find(
+      (a) =>
+        battleActSpellPresentation(a)?.invocation.spellId === "chromatic_orb",
+    );
+    if (!offered) throw Error("Missing Orb");
+    const fills: BattleFill[] = [];
+    const run = () =>
+      resolveBattleSubject({
+        state: scene.session.state,
+        subject: scene.subject,
+        fills,
+      });
+    let v = run();
+    const type = requireHole(v, "damageTypeChoice");
+    fills.push({
+      kind: "damageTypeChoice",
+      holeId: type.holeId,
+      value: "acid",
+    });
+    fills.push(targetFill(requireHole(run(), "targetChoice"), scene.target));
+    const attack = requireHole(run(), "attackRoll");
+    fills.push(
+      attackRollFill(attack, {
+        naturalD20: 13,
+        total: 13 + Number(attack.attackBonus),
+      }),
+    );
+    const damage = requireHole(run(), "rolledDice");
+    fills.push(
+      damageRollFillWithGroups(damage, [pair ? [2, 2, 2] : [1, 2, 3]]),
+    );
+    const saving = run();
+    const save = requireHole(saving, "concentrationSavingThrow");
+    fills.push(
+      concentrationSavingThrowFill(save, { succeeded: true, naturalD20: 17 }),
+    );
+    v = run();
+    if (v.tag === "invalid") throw Error(v.message);
+    // Known production difference: the chained route applies only Orb 6, not Mark 3.
+    expect(v.state.combatants.get(scene.target)?.hp).toBe(18);
+    expect(v.tag).toBe(pair ? "needsHoles" : "resolved");
+    if (pair) expect(requireHole(v, "targetChoice")).toBeTruthy();
+  });

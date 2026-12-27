@@ -1,0 +1,554 @@
+import { expect, test } from "vitest";
+import {
+  attackRollFill,
+  concentrationSavingThrowFill,
+  savingThrowOutcomeFill,
+  targetFill,
+} from "../battle-runtime.test-support.ts";
+import { spellTargetFill } from "../unit-profile-admission-spell-fill.test-support.ts";
+import { movementFeet } from "@dnd/shared/types";
+import { combatantId } from "../index.ts";
+import { ask, refuse, startGame } from "./engine.ts";
+import { openCast } from "./cast.ts";
+import { auditInterruptionScene } from "./audit-scene.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+import { sharedScene } from "./shared-scene.ts";
+import {
+  acceptedDelta,
+  observeAccepted,
+  observeNewOwner,
+} from "./accepted-observer.ts";
+
+function audited(
+  scene: Pick<ReturnType<typeof auditInterruptionScene>, "session" | "subject">,
+) {
+  const host = startGame(scene.session, scene.subject, openCast);
+  const observer = observeAccepted(host.view());
+  function give(value: unknown) {
+    const q = host.view().question;
+    if (!q) throw Error("Expected pending question");
+    const observation = observer.advance(() =>
+      host.reply({ id: q.id, who: q.who, value }),
+    );
+    expect(observation.tag).toBe("advanced");
+    expect(observation.view.rejected).toBe(false);
+    return observation;
+  }
+  function facts() {
+    const q = host.view().question;
+    if (q?.kind !== "counterFacts") throw Error("Expected counter facts");
+    return give({
+      reactorId: q.who,
+      casterId: q.casterId,
+      distanceFeet: 30,
+      reactorCanSeeCaster: true,
+    });
+  }
+  function choose(kind: "shield" | "counterspell") {
+    const q = host.view().question;
+    if (
+      !q ||
+      (q.kind !== "shield" && q.kind !== "counterspell") ||
+      q.kind !== kind
+    )
+      throw Error("Expected reaction choice");
+    return give(
+      q.choices.find((c) => c.spellLevel === (kind === "shield" ? 1 : 3))!
+        .procedureRef,
+    );
+  }
+  function correctSave(succeeded: boolean) {
+    const q = host.view().question;
+    if (q?.kind !== "counterSave") throw Error("Expected Counterspell save");
+    return give(
+      savingThrowOutcomeFill(q.hole, [
+        { targetId: q.who, succeeded, naturalD20: succeeded ? 20 : 1 },
+      ]),
+    );
+  }
+  return { host, observer, give, facts, choose, correctSave };
+}
+
+function aim(
+  h: ReturnType<typeof audited>,
+  scene: Pick<ReturnType<typeof auditInterruptionScene>, "target">,
+) {
+  const q = h.host.view().question;
+  if (q?.kind !== "target") throw Error("Expected target");
+  const ref = q.hole.spellTargetSpatialFactRequest!.sourceProcedureRef;
+  h.give(
+    targetFill(q.hole, scene.target, [
+      {
+        kind: "spellTarget",
+        casterId: q.who,
+        targetId: scene.target,
+        sourceProcedureRef: ref,
+        distanceFeet: movementFeet(30),
+      },
+      {
+        kind: "rangedAttackEnemyProximity",
+        attackerId: q.who,
+        procedureRef: ref,
+        enemies: [],
+      },
+    ]),
+  );
+  h.give("acid");
+}
+
+function slot3(
+  state: ReturnType<typeof openCast>["read"] extends () => infer S ? S : never,
+  id: ReturnType<typeof combatantId>,
+) {
+  const actor = state.combatants.get(id)!;
+  if (actor.origin?.kind !== "character") throw Error("Expected character");
+  return actor.origin.spellcasting?.spellSlots?.find(
+    (slot) => slot.spellLevel === 3,
+  )?.expended;
+}
+
+test("outer table observes ordered accepted events before completion across two actual Counterspells", () => {
+  const scene = auditInterruptionScene();
+  const h = audited(scene);
+  aim(h, scene);
+  h.facts();
+  expect(h.host.view().question).toMatchObject({
+    kind: "counterspell",
+    who: scene.counter,
+    casterId: scene.attacker,
+  });
+  h.choose("counterspell"); // C really casts Counterspell on Orb.
+  h.facts();
+  expect(h.host.view().question).toMatchObject({
+    kind: "counterspell",
+    who: scene.secondCounter,
+    casterId: scene.counter,
+  });
+  const declinePoint = structuredClone(h.host.checkpoint());
+  const winner = h.host.restore(declinePoint);
+  const loser = h.host.restore(structuredClone(declinePoint));
+  const declineQ = h.host.view().question!;
+  const declineAnswer = {
+    id: declineQ.id,
+    who: declineQ.who,
+    value: "decline",
+  };
+  const first = h.observer.advance(() => winner.reply(declineAnswer));
+  expect(first.tag).toBe("advanced");
+  // D lets C's Counterspell proceed. A stale contender cannot output that event again.
+  const staleDecline = h.observer.advance(() => loser.reply(declineAnswer));
+  expect(staleDecline.tag).toBe("noAdvance");
+  expect(staleDecline.delta).toEqual([]);
+  expect(staleDecline.published).toBe(false);
+  expect(first.delta).toEqual([
+    {
+      tag: "counterspellDeclined",
+      who: scene.secondCounter,
+      casterId: scene.counter,
+      procedureRef: expect.any(String),
+    },
+  ]);
+  expect(first.published).toBe(false);
+  expect(first.view.result).toBeNull();
+  expect(first.view.session.state).toEqual(scene.session.state);
+  expect(slot3(first.view.state, scene.counter)).toBe(1);
+  expect(
+    first.view.state.combatants.get(scene.counter)!.reactionAvailable,
+  ).toBe(false);
+  h.correctSave(true); // Original Orb survives C.
+  h.facts();
+  const second = h.give("decline"); // D retains Reaction for Shield.
+  expect(second.delta).toEqual([
+    {
+      tag: "counterspellDeclined",
+      who: scene.secondCounter,
+      casterId: scene.attacker,
+      procedureRef: expect.any(String),
+    },
+  ]);
+  expect(second.view.events).toEqual([...first.delta, ...second.delta]);
+  const attack = h.host.view().question;
+  if (attack?.kind !== "attack") throw Error("Expected attack");
+  h.give(
+    attackRollFill(attack.hole, {
+      naturalD20: 8,
+      total: 8 + Number(attack.hole.attackBonus),
+    }),
+  );
+  h.choose("shield");
+  h.facts();
+  expect(h.host.view().question).toMatchObject({
+    kind: "counterspell",
+    who: scene.secondCounter,
+    casterId: scene.target,
+  });
+  h.choose("counterspell"); // D's real Counterspell on Shield, after C has finished.
+  const before = h.observer.view();
+  const pending = h.host.view().question!;
+  for (const bad of [
+    { id: pending.id, who: pending.who, value: { malformed: true } },
+    { id: pending.id, who: combatantId("wrong-owner"), value: true },
+  ]) {
+    const refusal = h.observer.advance(() => h.host.reply(bad));
+    expect(refusal.tag).toBe("noAdvance");
+    expect(refusal.delta).toEqual([]);
+    expect(refusal.published).toBe(false);
+    expect(h.observer.view()).toEqual(before);
+  }
+  const third = h.correctSave(false); // Shield is countered, a valid game outcome.
+  expect(third.delta).toEqual([
+    {
+      tag: "castCountered",
+      casterId: scene.target,
+      procedureRef: expect.any(String),
+    },
+  ]);
+  expect(third.view.question?.kind).toBe("damage");
+  expect(third.published).toBe(false);
+  expect(slot3(third.view.state, scene.secondCounter)).toBe(1);
+  expect(
+    third.view.state.combatants.get(scene.secondCounter)!.reactionAvailable,
+  ).toBe(false);
+  const acceptedEvents = third.view.events;
+  expect(acceptedEvents).toEqual([
+    ...first.delta,
+    ...second.delta,
+    ...third.delta,
+  ]);
+
+  const reloaded = h.observer.inspect(() => h.host.reload(h.host.view().save));
+  expect(reloaded.delta).toEqual([]);
+  expect(reloaded.view.events).toEqual(acceptedEvents);
+  expect(h.observer.inspect(() => h.host.view()).delta).toEqual([]);
+  const cp = structuredClone(h.host.checkpoint());
+  const a = h.host.restore(cp),
+    b = h.host.restore(structuredClone(cp));
+  const q = h.host.view().question!;
+  const answer = { id: q.id, who: q.who, value: [1, 2, 3] };
+  const terminal = h.observer.advance(() => a.reply(answer));
+  expect(terminal.tag).toBe("advanced");
+  expect(terminal.published).toBe(true);
+  expect(terminal.delta).toEqual([]); // Already seen events are not output again.
+  expect(terminal.view.publishedEvents).toEqual(acceptedEvents);
+  expect(terminal.view.state.combatants.get(scene.target)!.hp).toBe(34);
+  expect(terminal.view.session.state).toEqual(terminal.view.state);
+  const stale = h.observer.advance(() => b.reply(answer));
+  expect(stale.tag).toBe("noAdvance");
+  expect(stale.delta).toEqual([]);
+  expect(stale.published).toBe(false);
+  expect(h.observer.advance(() => h.host.reply(answer)).tag).toBe("noAdvance");
+  expect(h.observer.inspect(() => h.host.view()).delta).toEqual([]);
+});
+
+for (const casterFirst of [false, true]) {
+  test(`Warding Bond accepted group answer is visible as frontier progress, not an invented event; casterFirst=${casterFirst}`, () => {
+    const scene = sharedScene();
+    const h = audited(scene);
+    const target = h.host.view().question;
+    if (target?.kind !== "target") throw Error("Expected target");
+    h.give(
+      spellTargetFill(
+        target.hole,
+        "chromatic_orb",
+        scene.attacker,
+        scene.target,
+      ),
+    );
+    h.give("acid");
+    const attack = h.host.view().question;
+    if (attack?.kind !== "attack") throw Error("Expected attack");
+    h.give(attackRollFill(attack.hole, { naturalD20: 13, total: 18 }));
+    h.give([1, 3, 5]);
+    const group = h.host.view().questions;
+    expect(group).toHaveLength(2);
+    const replies = group.map((q) => {
+      if (q.kind !== "save") throw Error("Expected concentration save");
+      const succeeded = q.who === scene.target;
+      return {
+        id: q.id,
+        who: q.who,
+        value: concentrationSavingThrowFill(q.hole, {
+          succeeded,
+          naturalD20: succeeded ? 17 : 2,
+        }),
+      };
+    });
+    if (casterFirst) replies.reverse();
+    const first = replies[0]!,
+      second = replies[1]!;
+    const original = h.host.view();
+    const partial = h.observer.advance(() => h.host.reply(first));
+    expect(partial.tag).toBe("advanced");
+    expect(partial.delta).toEqual([]);
+    expect(partial.view.events).toEqual([]); // No game event exists for these saves.
+    expect(partial.view.questions.map((q) => q.id)).toEqual([second.id]);
+    expect(partial.view.state).toEqual(original.state);
+    expect(partial.view.session.state).toEqual(scene.session.state);
+    expect(
+      h.observer.inspect(() => h.host.reload(h.host.view().save)).delta,
+    ).toEqual([]);
+    const cp = structuredClone(h.host.checkpoint());
+    const a = h.host.restore(cp),
+      b = h.host.restore(structuredClone(cp));
+    for (const invalid of [
+      first,
+      { ...second, value: first.value },
+      { ...second, value: { malformed: true } },
+    ]) {
+      const no = h.observer.advance(() => a.reply(invalid));
+      expect(no.tag).toBe("noAdvance");
+      expect(no.delta).toEqual([]);
+      expect(no.view.questions.map((q) => q.id)).toEqual([second.id]);
+    }
+    const done = h.observer.advance(() => a.reply(second));
+    expect(done.tag).toBe("advanced");
+    expect(done.published).toBe(true);
+    expect(done.delta).toEqual([]);
+    expect(done.view.events).toEqual([]);
+    expect(
+      [scene.target, scene.bondCaster].map((id) => {
+        const c = done.view.state.combatants.get(id)!;
+        return [c.hp, c.concentration !== null];
+      }),
+    ).toEqual([
+      [20, true],
+      [28, false],
+    ]);
+    const stale = h.observer.advance(() => b.reply(second));
+    expect(stale.tag).toBe("noAdvance");
+    expect(stale.delta).toEqual([]);
+    expect(stale.published).toBe(false);
+  });
+}
+
+test("pure projection detects shortened, reordered and changed accepted prefixes", () => {
+  const a: Record<string, string> = {
+    tag: "counterspellDeclined",
+    who: "C",
+    casterId: "A",
+  };
+  const b: Record<string, string> = { tag: "castCountered", casterId: "B" };
+  expect(acceptedDelta([a], [a, b])).toEqual({ tag: "extension", delta: [b] });
+  for (const next of [[], [b], [b, a], [{ ...a, casterId: "X" }]]) {
+    expect(acceptedDelta([a], next)).toEqual({
+      tag: "divergent",
+      reason: "Divergent accepted event prefix",
+    });
+  }
+  const first = { rejected: false, events: [a], outcome: { tag: "accepted" } };
+  const observer = observeAccepted(first);
+  const divergent = observer.advance(() => ({
+    ...first,
+    events: [{ ...a, casterId: "X" }],
+  }));
+  expect(divergent.tag).toBe("observationFailure");
+  expect(divergent.delta).toEqual([]);
+  expect(observer.view()).toEqual(first);
+  let submittedAgain = false;
+  const blocked = observer.advance(() => {
+    submittedAgain = true;
+    return { ...first, events: [a, a] };
+  });
+  expect(blocked.tag).toBe("observationBlocked");
+  expect(submittedAgain).toBe(false);
+  // Equal-valued later events remain occurrences on an intact observation.
+  const repeat = observeAccepted(first).advance(() => ({
+    ...first,
+    events: [a, a],
+  }));
+  expect(repeat.tag).toBe("advanced");
+  expect(repeat.delta).toEqual([a]);
+});
+
+function eventfulDamage() {
+  const scene = interruptionScene();
+  const h = audited(scene);
+  aim(h, scene);
+  h.facts();
+  h.give("decline");
+  const attack = h.host.view().question;
+  if (attack?.kind !== "attack") throw Error("Expected attack");
+  h.give(
+    attackRollFill(attack.hole, {
+      naturalD20: 8,
+      total: 8 + Number(attack.hole.attackBonus),
+    }),
+  );
+  const output = h.give("decline");
+  return { ...h, output, scene };
+}
+
+for (const source of ["initial argument", "returned preview"] as const) {
+  test(`caller mutation of ${source} cannot corrupt the accepted prefix before real terminal publication`, () => {
+    const h = eventfulDamage();
+    const initial = h.host.view();
+    const observer =
+      source === "initial argument" ? observeAccepted(initial) : h.observer;
+    const exposed = source === "initial argument" ? initial : h.output.view;
+    Object.assign(exposed.events[0]!, {
+      casterId: combatantId("caller-mutated-owner"),
+    });
+    Reflect.set(exposed.events, 1, {
+      tag: "shieldDeclined",
+      who: combatantId("caller-mutated-owner"),
+    });
+    const q = h.host.view().question!;
+    const actual = observer.advance(() =>
+      h.host.reply({ id: q.id, who: q.who, value: [1, 2, 3] }),
+    );
+    // These assertions run before the alias red: Current has already published.
+    expect(actual.view.outcome.tag).toBe("published");
+    expect(actual.view.state.combatants.get(h.scene.target)!.hp).toBe(34);
+    expect(actual.view.session.state).toEqual(actual.view.state);
+    expect(h.host.view().result).not.toBeNull();
+    expect(actual.tag).toBe("advanced");
+    expect(actual.published).toBe(true);
+    expect(actual.delta).toEqual([]);
+  });
+}
+
+test("divergence is an observation failure after submit, never a refused transaction", () => {
+  const before = {
+    rejected: false,
+    events: ["accepted-a"],
+    outcome: { tag: "accepted" },
+  };
+  const observer = observeAccepted(before);
+  let published = false;
+  const failure = observer.advance(() => {
+    published = true;
+    return {
+      rejected: false,
+      events: ["different-prefix"],
+      outcome: { tag: "published" },
+    };
+  });
+  expect(published).toBe(true);
+  expect(failure.tag).toBe("observationFailure");
+  expect(failure.view.rejected).toBe(false);
+  expect(failure.view.outcome.tag).toBe("published");
+  expect(failure.published).toBe(true);
+  expect(failure.delta).toEqual([]);
+  expect(observer.view()).toEqual(before);
+  let submittedAgain = false;
+  const blocked = observer.advance(() => {
+    submittedAgain = true;
+    return before;
+  });
+  expect(blocked.tag).toBe("observationBlocked");
+  expect(submittedAgain).toBe(false);
+  expect(observer.inspect(() => failure.view).delta).toEqual([]);
+  expect(observer.view()).toEqual(before);
+  // Explicit reattachment acknowledges the actual prefix and intentionally
+  // skips its missed output; this cannot reconstruct delivery history.
+  const reattached = observeAccepted(failure.view);
+  expect(reattached.inspect(() => failure.view).delta).toEqual([]);
+  const next = reattached.advance(() => ({
+    ...failure.view,
+    events: [...failure.view.events, "new-after-reattach"],
+    outcome: { tag: "accepted" },
+  }));
+  expect(next.tag).toBe("advanced");
+  expect(next.delta).toEqual(["new-after-reattach"]);
+});
+
+test("new-owner immediate completion is initial output; attaching to an existing owner is inspection", () => {
+  // Generic host lifecycle probe only. No synthetic D&D events or game rules.
+  const scene = interruptionScene();
+  const host = startGame(scene.session, scene.subject, (session) => ({
+    rule: (function* () {
+      return { tag: "infrastructure-complete" };
+    })(),
+    read: () => session.state,
+    events: (): readonly string[] => [],
+  }));
+  expect(host.view().question).toBeNull();
+  expect(host.initialPublication).not.toBeNull();
+  const newOwner = observeNewOwner(host);
+  expect(newOwner.opening.published).toBe(true);
+  expect(newOwner.opening.view.result).toEqual({
+    tag: "infrastructure-complete",
+  });
+  expect(newOwner.opening.delta).toEqual([]);
+  expect(newOwner.observer.inspect(() => host.view()).published).toBe(false);
+  expect(newOwner.observer.inspect(() => host.view()).delta).toEqual([]);
+  const attached = observeAccepted(host.view());
+  expect(attached.inspect(() => host.view()).published).toBe(false);
+  expect(attached.inspect(() => host.view()).delta).toEqual([]);
+
+  const pending = startGame(scene.session, scene.subject, openCast);
+  expect(observeNewOwner(pending).opening.published).toBe(false);
+});
+
+test("new owner emits the accepted event before its first question even when no later event exists", () => {
+  // Synthetic host-protocol control; not a D&D rule or event.
+  const scene = interruptionScene();
+  const host = startGame(scene.session, scene.subject, (session) => {
+    const events: string[] = [];
+    function* rule(): import("./engine.ts").Rule<
+      string,
+      { kind: "probe"; who: typeof scene.attacker }
+    > {
+      events.push("synthetic-before-first-ask");
+      yield* ask({ kind: "probe", who: scene.attacker }, (raw) =>
+        raw === true ? true : undefined,
+      );
+      return "done-without-another-event";
+    }
+    return { rule: rule(), read: () => session.state, events: () => events };
+  });
+  const created = observeNewOwner(host);
+  expect(created.opening.view.question?.kind).toBe("probe");
+  expect(created.opening.published).toBe(false);
+  const q = host.view().question!;
+  expect(
+    created.observer.inspect(() => host.reload(host.view().save)).delta,
+  ).toEqual([]);
+  const attached = observeAccepted(host.view());
+  expect(attached.inspect(() => host.view()).delta).toEqual([]);
+  const bad = created.observer.advance(() =>
+    host.reply({ id: q.id, who: q.who, value: false }),
+  );
+  expect(bad.tag).toBe("noAdvance");
+  expect(bad.delta).toEqual([]);
+  const done = created.observer.advance(() =>
+    host.reply({ id: q.id, who: q.who, value: true }),
+  );
+  expect(done.published).toBe(true);
+  expect(done.delta).toEqual([]);
+  expect(done.view.events).toEqual(["synthetic-before-first-ask"]);
+  expect(created.opening.delta).toEqual(["synthetic-before-first-ask"]);
+});
+
+test("initial technical refusal suppresses attempted opening events and blocks observation submissions", () => {
+  // Synthetic host-protocol control; private attempted output is not accepted.
+  const scene = interruptionScene();
+  const host = startGame(scene.session, scene.subject, (session) => {
+    const events: string[] = [];
+    function* rule(): import("./engine.ts").Rule<
+      never,
+      { who: typeof scene.attacker }
+    > {
+      events.push("synthetic-failed-attempt");
+      return yield* refuse("Synthetic initial technical refusal");
+    }
+    return { rule: rule(), read: () => session.state, events: () => events };
+  });
+  expect(host.initialPublication).toBeNull();
+  const created = observeNewOwner(host);
+  expect(created.opening.tag).toBe("initialRefusal");
+  expect(created.opening.view.events).toEqual(["synthetic-failed-attempt"]);
+  expect(created.opening.view.outcome.tag).toBe("refused");
+  expect(created.opening.delta).toEqual([]);
+  expect(created.opening.published).toBe(false);
+  let submitted = false;
+  const blocked = created.observer.advance(() => {
+    submitted = true;
+    return host.view();
+  });
+  expect(blocked.tag).toBe("observationBlocked");
+  expect(submitted).toBe(false);
+  expect(blocked.delta).toEqual([]);
+  expect(blocked.published).toBe(false);
+  expect(created.observer.inspect(() => host.view()).delta).toEqual([]);
+});

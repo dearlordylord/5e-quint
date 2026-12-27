@@ -1,0 +1,63 @@
+import { Schema } from 'effect';
+import { BattleFillSchema } from '../battle-reducer/battle-codecs.ts';
+import { settleBattleRuntimeTransaction, type BattleRuntimeTransactionResult } from '../battle-runtime-transaction.ts';
+import type { BattleRuntimeSession } from '../battle-runtime-context.ts';
+import type { BattleSubject } from '../battle-subjects.ts';
+import type { CombatantId } from '../identity.ts';
+import type { BattleFill } from '../battle-state-execution.ts';
+import { ask, refuse, type Rule } from './engine.ts';
+
+type Pending = Extract<BattleRuntimeTransactionResult,{tag:'needsHoles'}>;
+type Frontier = Pending['resolution']['envelope']['frontier'];
+type Accepted = {next: Extract<BattleRuntimeTransactionResult,{tag:'needsHoles'|'settled'}>; fill: BattleFill};
+export type DelegateQuestion = {who:CombatantId; kind:'native'; frontier:Frontier};
+const isFill=Schema.is(BattleFillSchema);
+
+// Positive protocol control only. Production owns every rule and terminal state.
+export function openDelegatedTouch(initial:BattleRuntimeSession, subject:BattleSubject){
+ let session=initial;
+ let transaction:Parameters<typeof settleBattleRuntimeTransaction>[0]['transaction']=null;
+ let result:BattleRuntimeTransactionResult=settleBattleRuntimeTransaction({session,transaction,operation:{kind:'ordinarySubject',subject,fills:[]}});
+ const accept=(next:BattleRuntimeTransactionResult)=>{
+  result=next;
+  if(next.tag==='needsHoles'){session=next.resolution.session;transaction=next.transaction;}
+  if(next.tag==='settled'){session=next.session;transaction=null;}
+ };
+ accept(result);
+ function question(p:Pending):DelegateQuestion{
+  const frontier=p.resolution.envelope.frontier;
+  const active=frontier.kind==='holes'?frontier.replaySubject:subject;
+  const con=frontier.kind==='holes'?frontier.holes.find(h=>h.kind==='concentrationSavingThrow'):undefined;
+  const who=con?.kind==='concentrationSavingThrow'?con.combatantId:
+   active.tag==='runtimeCommand' && active.command==='releaseReadiedSpell'?active.readiedSpellCasterId:active.actorId;
+  const offered=frontier.kind==='interruptDecision'?frontier.choices.find(c=>c.kind==='nestedProcedure'&&c.subject.tag==='runtimeCommand'&&c.subject.command==='releaseReadiedSpell'):undefined;
+  const responder=offered?.kind==='nestedProcedure'&&offered.subject.tag==='runtimeCommand'&&offered.subject.command==='releaseReadiedSpell'?offered.subject.readiedSpellCasterId:who;
+  return {kind:'native',who:responder,frontier};
+ }
+ function* answer(p:Pending):Rule<Accepted,DelegateQuestion>{
+  const f=p.resolution.envelope.frontier;
+  return yield* ask(question(p),(raw)=>{
+   if(!isFill(raw))return;
+   // The reply must answer an actual current native request. Production may
+   // otherwise return the same frontier while ignoring an unrelated fill.
+   if(f.kind==='holes'&&!f.holes.some(h=>h.kind===raw.kind&&h.holeId===raw.holeId))return;
+   if(f.kind==='interruptDecision'&&(raw.kind!=='interruptDecision'||raw.holeId!==f.decisionHole.holeId))return;
+   const operation=f.kind==='interruptDecision'
+    ?raw.kind==='interruptDecision'?{kind:'interruptDecision' as const,fill:raw}:undefined
+    :f.kind==='holes'?{kind:'ordinarySubject' as const,subject:f.replaySubject,fills:[raw]}:undefined;
+   if(!operation)return;
+   const next=settleBattleRuntimeTransaction({session,transaction,operation});
+   if(next.tag!=='needsHoles'&&next.tag!=='settled')return;
+   return {next,fill:raw};
+  });
+ }
+ const rule=(function*():Rule<{tag:'delegated'},DelegateQuestion>{
+  while(result.tag==='needsHoles'){
+   const parsed=yield* answer(result);
+   accept(parsed.next);
+  }
+  if(result.tag!=='settled')return yield* refuse('Native production did not settle');
+  return {tag:'delegated'};
+ })();
+ return {read:()=>session.state,rule};
+}

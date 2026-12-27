@@ -1,0 +1,249 @@
+import { isDeepStrictEqual } from "node:util";
+import { randomUUID } from "node:crypto";
+import { discoverBattleActs } from "../battle-act-composition.ts";
+import {
+  battleRuntimeSessionWithState,
+  retainBattleRuntimeSession,
+  restoreBattleRuntimeSession,
+  type BattleRuntimeSession,
+  type BattleRuntimeSessionContinuation,
+} from "../battle-runtime-context.ts";
+import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+
+type Prompt<Q> = { question: Q; attempt(raw: unknown): boolean };
+export type Rule<T, Q> = Generator<readonly Prompt<Q>[], T, void>;
+
+export function* askAll<T, const Q>(
+  requests: readonly { question: Q; parse: (raw: unknown) => T | undefined }[],
+): Rule<T[], Q> {
+  const answers: T[] = [];
+  if (requests.length)
+    yield requests.map(({ question, parse }, index) => ({
+      question,
+      attempt(raw: unknown) {
+        const result = parse(raw);
+        if (result === undefined) return false;
+        answers[index] = result;
+        return true;
+      },
+    }));
+  return answers;
+}
+
+export function* ask<T, const Q>(
+  question: Q,
+  parse: (raw: unknown) => T | undefined,
+): Rule<T, Q> {
+  const [answer] = yield* askAll([{ question, parse }]);
+  return answer!;
+}
+
+type Execution<T, Q> = { rule: Rule<T, Q>; read(): BattleState };
+type Open<T, Q> = (
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+) => Execution<T, Q>;
+type Answer = { id: string; who: CombatantId; value: unknown };
+type Invocation = {
+  opening: BattleRuntimeSessionContinuation;
+  subject: BattleSubject;
+  token: string;
+  answers: { index: number; question: unknown; value: unknown }[];
+};
+
+export function startGame<T, Q extends { who: CombatantId }>(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+  open: Open<T, Q>,
+) {
+  const offered = discoverBattleActs(session).find((act) =>
+    sameBattleSubject(act.subject, subject),
+  );
+  if (!offered) throw Error("Subject is not offered");
+  return authority(
+    session,
+    {
+      opening: retainBattleRuntimeSession(session),
+      subject: offered.subject,
+      token: randomUUID(),
+      answers: [],
+    },
+    open,
+  );
+}
+
+function authority<T, Q extends { who: CombatantId }>(
+  session: BattleRuntimeSession,
+  record: Invocation,
+  open: Open<T, Q>,
+  pending?: unknown,
+) {
+  let current = own(session, record, open, pending);
+  let revision = 0;
+  function submit(candidate: typeof current, answer: Answer) {
+    const result = candidate.reply(answer);
+    if (!result.rejected) {
+      current = candidate;
+      revision++;
+    }
+    return result;
+  }
+  return {
+    initialPublication: current.initialPublication,
+    view: () => current.view(),
+    reply: (answer: Answer) => submit(current, answer),
+    checkpoint: () => current.checkpoint(),
+    reload: (save: unknown) => current.reload(save),
+    restore(checkpoint: ReturnType<typeof current.checkpoint>) {
+      if (!isDeepStrictEqual(checkpoint, current.checkpoint()))
+        throw Error("Foreign or stale game checkpoint");
+      const candidate = own(session, checkpoint, open, checkpoint.pending);
+      let base = revision;
+      return {
+        view: () => current.view(),
+        reply(answer: Answer) {
+          if (base !== revision) return { ...current.view(), rejected: true };
+          const result = submit(candidate, answer);
+          base = revision;
+          return result;
+        },
+      };
+    },
+  };
+}
+
+export { startGame as start };
+
+export function restore<T, Q extends { who: CombatantId }>(
+  checkpoint: Invocation & { pending: unknown },
+  open: Open<T, Q>,
+) {
+  return authority(
+    restoreBattleRuntimeSession(structuredClone(checkpoint.opening)),
+    checkpoint,
+    open,
+    checkpoint.pending,
+  );
+}
+
+function own<T, Q extends { who: CombatantId }>(
+  predecessor: BattleRuntimeSession,
+  checkpoint: Invocation,
+  open: Open<T, Q>,
+  pending?: unknown,
+) {
+  const record = structuredClone(checkpoint);
+  function replay(expected: unknown) {
+    const execution = open(
+      restoreBattleRuntimeSession(structuredClone(record.opening)),
+      structuredClone(record.subject),
+    );
+    let step = execution.rule.next();
+    function requests() {
+      return new Map<number, Prompt<Q>>(step.done ? [] : step.value.entries());
+    }
+    let remaining = requests();
+    function accept(index: number, value: unknown) {
+      if (!remaining.get(index)?.attempt(structuredClone(value))) return false;
+      remaining.delete(index);
+      if (!remaining.size) {
+        step = execution.rule.next();
+        remaining = requests();
+      }
+      return true;
+    }
+    const questions = () =>
+      Array.from(remaining, ([index, prompt]) => ({
+        index,
+        question: structuredClone(prompt.question),
+      }));
+    for (const { index, question, value } of record.answers) {
+      if (
+        !isDeepStrictEqual(
+          question,
+          structuredClone(remaining.get(index)?.question),
+        ) ||
+        !accept(index, value)
+      )
+        throw Error("Changed question or invalid accepted answer");
+    }
+    if (
+      expected !== undefined &&
+      (step.done || !isDeepStrictEqual(expected, questions()))
+    )
+      throw Error("Expected pending question changed");
+    return {
+      execution,
+      questions,
+      accept,
+      get step() {
+        return step;
+      },
+    };
+  }
+  let active = replay(pending);
+  let committed = record.opening;
+  function publish() {
+    const publication = battleRuntimeSessionWithState(
+      predecessor,
+      structuredClone(active.execution.read()),
+    );
+    committed = structuredClone(retainBattleRuntimeSession(publication));
+    return publication;
+  }
+  const id = (index: number) => record.token + "/" + index;
+  function view(rejected = false, publication?: BattleRuntimeSession) {
+    const questions = active
+      .questions()
+      .map(({ index, question }) => ({ ...question, id: id(index) }));
+    const session =
+      publication ?? restoreBattleRuntimeSession(structuredClone(committed));
+    const { step, execution } = active;
+    return {
+      save: questions[0]?.id ?? record.token,
+      rejected,
+      state: structuredClone(execution.read()),
+      session,
+      questions,
+      question: questions[0] ?? null,
+      result: step.done ? structuredClone(step.value) : null,
+    };
+  }
+  return {
+    initialPublication: active.step.done ? publish() : null,
+    view: () => view(),
+    checkpoint: () => {
+      if (active.step.done)
+        throw Error("Only unfinished invocations can be checkpointed");
+      return structuredClone({ ...record, pending: active.questions() });
+    },
+    reload(save: unknown) {
+      const questions = active.questions();
+      if (!questions.some((q) => id(q.index) === save)) return view(true);
+      active = replay(questions);
+      return view();
+    },
+    reply(answer: Answer) {
+      const request = active
+        .questions()
+        .find((q) => id(q.index) === answer?.id);
+      if (!request || request.question.who !== answer.who) return view(true);
+      let value: unknown;
+      try {
+        value = structuredClone(answer.value);
+      } catch {
+        return view(true);
+      }
+      const before = active.step;
+      if (!active.accept(request.index, value)) return view(true);
+      record.answers.push({ ...request, value });
+      if (active.step.done) {
+        return view(false, publish());
+      }
+      if (before !== active.step) record.token = randomUUID();
+      return view();
+    },
+  };
+}

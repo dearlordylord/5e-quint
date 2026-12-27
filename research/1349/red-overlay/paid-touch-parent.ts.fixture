@@ -1,0 +1,92 @@
+import { isDeepStrictEqual } from 'node:util';
+import { Schema } from 'effect';
+import { rolledDiceTotal } from '@dnd/shared-algebras/runtime-dice-algebra';
+import { BattleFillSchema } from '../battle-reducer/battle-codecs.ts';
+import { settleBattleRuntimeTransaction, type BattleRuntimeTransactionResult } from '../battle-runtime-transaction.ts';
+import type { BattleRuntimeSession } from '../battle-runtime-context.ts';
+import type { BattleSubject } from '../battle-subjects.ts';
+import type { CombatantId } from '../identity.ts';
+import type { BattleFill, BattleState } from '../battle-state-execution.ts';
+import { creatureSpellProcedure } from '../creature-spell-procedure.ts';
+import { applyLinkedSpellSelfHealing } from '../battle-reducer/spells-damage-fills.ts';
+import { ask, refuse, type Rule } from './engine.ts';
+import { bindBattle } from './battle.ts';
+
+type Pending = Extract<BattleRuntimeTransactionResult,{tag:'needsHoles'}>;
+type Frontier = Pending['resolution']['envelope']['frontier'];
+type Accepted = {next: Extract<BattleRuntimeTransactionResult,{tag:'needsHoles'|'settled'}>; fill: BattleFill};
+export type ParentQuestion = {who:CombatantId; kind:'native'; frontier:Frontier};
+const isFill=Schema.is(BattleFillSchema);
+
+// Cold reconstruction starts here, before the paid cast and every child answer.
+// Native production owns admission, payment, the settled attack, and the Ray.
+export function openPaidTouch(initial:BattleRuntimeSession, subject:BattleSubject){
+ let session=initial;
+ let transaction:Parameters<typeof settleBattleRuntimeTransaction>[0]['transaction']=null;
+ let result:BattleRuntimeTransactionResult=settleBattleRuntimeTransaction({session,transaction,operation:{kind:'ordinarySubject',subject,fills:[]}});
+ const actor=initial.state.combatants.get(subject.actorId);
+ const invocation=subject.tag==='actionSpell' && actor ? creatureSpellProcedure(actor,subject.procedureRef):undefined;
+ const accept=(next:BattleRuntimeTransactionResult)=>{
+  result=next;
+  if(next.tag==='needsHoles'){session=next.resolution.session;transaction=next.transaction;}
+  if(next.tag==='settled'){session=next.session;transaction=null;}
+ };
+ accept(result);
+ let target:CombatantId|undefined;
+ let returnedState:BattleState|undefined;
+ const read=()=>returnedState??session.state;
+ function question(p:Pending):ParentQuestion{
+  const frontier=p.resolution.envelope.frontier;
+  const active=frontier.kind==='holes'?frontier.replaySubject:subject;
+  const con=frontier.kind==='holes'?frontier.holes.find(h=>h.kind==='concentrationSavingThrow'):undefined;
+  const who=con?.kind==='concentrationSavingThrow'?con.combatantId:
+   active.tag==='runtimeCommand' && active.command==='releaseReadiedSpell'?active.readiedSpellCasterId:active.actorId;
+  const offered=frontier.kind==='interruptDecision'?frontier.choices.find(c=>c.kind==='nestedProcedure'&&c.subject.tag==='runtimeCommand'&&c.subject.command==='releaseReadiedSpell'):undefined;
+  const responder=offered?.kind==='nestedProcedure'&&offered.subject.tag==='runtimeCommand'&&offered.subject.command==='releaseReadiedSpell'?offered.subject.readiedSpellCasterId:who;
+  return {kind:'native',who:responder,frontier};
+ }
+ function* answer(p:Pending):Rule<Accepted,ParentQuestion>{
+  const f=p.resolution.envelope.frontier;
+  return yield* ask(question(p),(raw)=>{
+   if(!isFill(raw))return;
+   const operation=f.kind==='interruptDecision'
+    ?raw.kind==='interruptDecision'?{kind:'interruptDecision' as const,fill:raw}:undefined
+    :f.kind==='holes'?{kind:'ordinarySubject' as const,subject:f.replaySubject,fills:[raw]}:undefined;
+   if(!operation)return;
+   const next=settleBattleRuntimeTransaction({session,transaction,operation});
+   if(next.tag!=='needsHoles'&&next.tag!=='settled')return;
+   return {next,fill:raw};
+  });
+ }
+ const rule=(function*():Rule<{dealt:number},ParentQuestion>{
+  if(subject.tag!=='actionSpell'||!invocation||invocation.procedure!=='spellAttackDamage'||invocation.damage.kind!=='fixedSpellAttackDamage')
+   return yield* refuse('Expected an admitted fixed spell attack');
+  // The parent begins with actual unpaid target and attack questions.
+  while(result.tag==='needsHoles'){
+   const p=result, f=p.resolution.envelope.frontier;
+   const parentDamage=f.kind==='holes'&&isDeepStrictEqual(f.replaySubject,subject)&&f.holes.some(h=>h.kind==='rolledDice');
+   if(parentDamage)break;
+   const parsed=yield* answer(p);
+   if(parsed.fill.kind==='targetChoice'&&f.kind==='holes'&&isDeepStrictEqual(f.replaySubject,subject)){
+    target=parsed.fill.value;
+   }
+   accept(parsed.next);
+  }
+  if(result.tag!=='needsHoles'||!target)return yield* refuse('Parent did not resume at its damage request');
+  const p=result;
+  // Validation uses the actual pending production operation; its result is a
+  // comparison control, never the state handed to the bound application.
+  const parsed=yield* answer(p);
+  if(parsed.fill.kind!=='rolledDice'||parsed.next.tag!=='settled')return yield* refuse('Expected final parent damage');
+  const battle=bindBattle(session.state);
+  const applied=battle.bindHit(subject.actorId,target,false)(new Map([[invocation.damage.damageType,rolledDiceTotal(parsed.fill.value)]]),[]);
+  if(applied.tag!=='damaged')return yield* refuse('Bound damage could not settle');
+  const state=applyLinkedSpellSelfHealing(battle.read(),{casterId:subject.actorId,dealtDamage:applied.dealt});
+  // Compare generated creatures only; this deliberately retains the unresolved
+  // parent frame/phase so the full-state red test remains visible.
+  if(!isDeepStrictEqual(state.combatants,parsed.next.session.state.combatants))return yield* refuse('Bound damage differs from production');
+  returnedState=state;
+  return {dealt:applied.dealt};
+ })();
+ return {read,rule};
+}

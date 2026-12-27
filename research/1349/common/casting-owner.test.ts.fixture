@@ -1,0 +1,42 @@
+import { bindBattle } from "./battle.ts";
+import { expect, test } from "vitest";
+import { bindCasting } from "./casting.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+import { shieldOffers } from "./offers.ts";
+import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
+
+for (const misuse of [
+  "unrelated caster",
+  "other shield caster",
+  "spent reaction",
+] as const) {
+  test("reject Shield with " + misuse, () => {
+    const { session, target, counter, attacker } = interruptionScene();
+    const [offer] = shieldOffers(session.state, target);
+    if (!offer) throw Error("Missing Shield");
+    const opening =
+      misuse === "spent reaction"
+        ? spendReaction(session.state, target)
+        : session.state;
+    const battle = bindBattle(opening);
+    const cast = bindCasting(battle);
+    const casterId =
+      misuse === "spent reaction"
+        ? target
+        : misuse === "other shield caster"
+          ? attacker
+          : counter;
+    expect(
+      cast({ casterId, invocation: offer.invocation }).next(),
+    ).toMatchObject({
+      done: false,
+      value: {
+        tag: "refused",
+        reason: expect.stringMatching(
+          /Unavailable spell|Casting time unavailable/,
+        ),
+      },
+    });
+    expect(battle.read()).toBe(opening);
+  });
+}

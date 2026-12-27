@@ -1,0 +1,88 @@
+import { expect, test } from "vitest";
+import { bindCasting } from "./casting.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+import { shieldOffers } from "./offers.ts";
+import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
+
+for (const misuse of [
+  "unrelated caster",
+  "other shield caster",
+  "spent reaction",
+] as const) {
+  test("reject Shield with " + misuse, () => {
+    const { session, target, counter, attacker } = interruptionScene();
+    const [offer] = shieldOffers(session.state, target);
+    if (!offer) throw Error("Missing Shield");
+    const opening =
+      misuse === "spent reaction"
+        ? spendReaction(session.state, target)
+        : session.state;
+    let state = opening;
+    const cast = bindCasting({
+      read: () => state,
+      write(next) {
+        state = next;
+      },
+    });
+    const casterId =
+      misuse === "spent reaction"
+        ? target
+        : misuse === "other shield caster"
+          ? attacker
+          : counter;
+    expect(
+      cast({ casterId, invocation: offer.invocation }).next(),
+    ).toMatchObject({
+      done: true,
+      value: {
+        tag: "refused",
+        reason: expect.stringMatching(
+          /Unavailable spell|Casting time unavailable/,
+        ),
+      },
+    });
+    expect(state).toBe(opening);
+  });
+}
+
+import { Hp } from "@dnd/shared/types";
+import { bindPayment } from "./payment.ts";
+
+test("Shield settles once against the defender's current HP", () => {
+  const { session, target } = interruptionScene();
+  let state = session.state;
+  const declare = bindPayment({
+    read: () => state,
+    write(next) {
+      state = next;
+    },
+  });
+  const [{ invocation }] = shieldOffers(state, target);
+  const pending = declare({
+    casterId: target,
+    procedure: invocation.procedure,
+    procedureRef: invocation.sourceProcedureRef,
+  });
+  if (pending.tag === "refused") throw Error(pending.reason);
+  const defender = state.combatants.get(target)!;
+  if (defender.positiveHpUnconscious !== null)
+    throw Error("Expected conscious defender");
+  expect(defender.reactionAvailable).toBe(false);
+  state = {
+    ...state,
+    combatants: new Map(state.combatants).set(target, {
+      ...defender,
+      hp: Hp(38),
+    }),
+  };
+  expect(pending.settle({ tag: "cast" })).toEqual({ tag: "cast" });
+  const paid = state;
+  expect(paid.combatants.get(target)?.hp).toBe(38);
+  expect(paid.combatants.get(target)?.activeEffects).toHaveLength(
+    defender.activeEffects.length + 1,
+  );
+  expect(pending.settle({ tag: "countered" })).toMatchObject({
+    tag: "refused",
+  });
+  expect(state).toBe(paid);
+});

@@ -1,0 +1,79 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts b/packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts
+index 0d2819000d..f32524f146 100644
+--- a/packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts
++++ b/packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts
+@@ -66,6 +66,42 @@ function damagerCurseRiders(
+     : [];
+ }
+ 
++/** Available armor-defense spells when this creature has been hit by an attack.
++ * The caller supplies the hit; no continuation or checkpoint is needed here.
++ */
++export function attackHitArmorDefenseSpellInvocations(
++  state: BattleState,
++  reactorId: CombatantId,
++) {
++  return availableTriggeredReactionSpellInvocations(state, reactorId).filter(
++    (invocation) => invocation.procedure === "triggeredArmorDefense",
++  );
++}
++
++function availableTriggeredReactionSpellInvocations(
++  state: BattleState,
++  reactorId: CombatantId,
++) {
++  const reactor = state.combatants.get(reactorId);
++  if (
++    !isCharacterBattleCreatureState(reactor) ||
++    !combatantCanTakeReactions(state, reactor) ||
++    combatantInsideActiveMagicSuppressionEmanation(state, reactorId)
++  )
++    return [];
++  return supportedSpellActs(state, reactor)
++    .filter(isTriggeredReactionSpellInvocation)
++    .filter(
++      (invocation) =>
++        spellHasAvailableSpend(state, reactor, invocation) &&
++        triggeredReactionSpellTurnResourceAvailable(
++          state,
++          reactorId,
++          invocation,
++        ),
++    );
++}
++
+ export function triggeredReactionSpellChoices(
+   state: BattleState,
+   frame: BattleInterruptCheckpointInput,
+@@ -90,25 +126,13 @@ export function triggeredReactionSpellChoices(
+           : spellCastTriggerReactors(frame);
+   return reactorIds.flatMap(
+     (reactorId): readonly BattleInterruptProcedureChoice[] => {
+-      const reactor = state.combatants.get(reactorId);
+-      if (
+-        !isCharacterBattleCreatureState(reactor) ||
+-        !combatantCanTakeReactions(state, reactor) ||
+-        combatantInsideActiveMagicSuppressionEmanation(state, reactorId)
+-      ) {
+-        return [];
+-      }
+-      return supportedSpellActs(state, reactor).flatMap(
+-        (invocation): readonly BattleInterruptProcedureChoice[] => {
+-          const executableInvocation = invocation;
++      const invocations =
++        frame.trigger === "attackHit"
++          ? attackHitArmorDefenseSpellInvocations(state, reactorId)
++          : availableTriggeredReactionSpellInvocations(state, reactorId);
++      return invocations.flatMap(
++        (executableInvocation): readonly BattleInterruptProcedureChoice[] => {
+           if (
+-            !isTriggeredReactionSpellInvocation(executableInvocation) ||
+-            !spellHasAvailableSpend(state, reactor, executableInvocation) ||
+-            !triggeredReactionSpellTurnResourceAvailable(
+-              state,
+-              reactorId,
+-              executableInvocation,
+-            ) ||
+             !triggeredReactionSpellMatchesTrigger(
+               executableInvocation,
+               frame,

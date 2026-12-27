@@ -1,0 +1,115 @@
+import { movementFeet } from "@dnd/shared/types";
+import { test, expect } from "vitest";
+import { interruptionScene } from "./interruption-scene.ts";
+import { type BattleFill, resolveBattleInterrupt } from "../index.ts";
+import { sameBattleSubject } from "../battle-subjects.ts";
+import {
+  requireHole,
+  resolveBattleSubject,
+  targetFill,
+  attackRollFill,
+  battleFrontierInterruptDecisionForState,
+  interruptDecisionFill,
+  discoverBattleActs,
+} from "../battle-runtime.test-support.ts";
+
+test("legacy Orb still shows an unused action and slot at the attack after C declines", () => {
+  const { session, subject, attacker, target, counter } = interruptionScene();
+  const act = discoverBattleActs(session).find((a) =>
+    sameBattleSubject(a.subject, subject),
+  );
+  const hole = act?.initialHoles.find(
+    (h) => h.kind === "targetSpatialFacts" && "spellCastReactionRequests" in h,
+  );
+  if (!hole || !("spellCastReactionRequests" in hole))
+    throw Error("Missing table request for Counterspell");
+  const request = hole.spellCastReactionRequests.find(
+    (r) => r.reactorId === counter && r.casterId === attacker,
+  );
+  if (!request) throw Error("Missing observer of Orb");
+  const { requiresVisibleCaster, ...pair } = request;
+  const fills: BattleFill[] = [
+    {
+      kind: "targetSpatialFacts",
+      holeId: hole.holeId,
+      spatialFacts: [{ ...pair, reactorCanSeeCaster: true }],
+    },
+  ];
+  const run = () =>
+    resolveBattleSubject({ state: session.state, subject, fills });
+  const type = requireHole(run(), "damageTypeChoice");
+  fills.push({ kind: type.kind, holeId: type.holeId, value: "acid" });
+  fills.push(targetFill(requireHole(run(), "targetChoice"), target));
+  const cast = run();
+  if (cast.tag === "invalid") throw Error(cast.message);
+  const declined = resolveBattleInterrupt({
+    state: cast.state,
+    fill: interruptDecisionFill(requireHole(cast, "interruptDecision"), {
+      kind: "decline",
+      responderId: counter,
+    }),
+  });
+  if (declined.tag === "invalid") throw Error(declined.message);
+  requireHole(declined, "attackRoll");
+  const caster = declined.state.combatants.get(attacker)?.origin;
+  if (caster?.kind !== "character") throw Error("Missing wizard");
+  expect(declined.state.currentTurnResources.actionTakenThisTurn).toBe(false);
+  expect(declined.state.currentTurnResources.spellSlotUsesThisTurn).toEqual([]);
+  expect(
+    caster.spellcasting?.spellSlots.find((s) => s.spellLevel === 1)?.expended,
+  ).toBe(0);
+  expect(declined.state.combatants.get(counter)?.reactionAvailable).toBe(true);
+});
+
+test("legacy self-hit offers Shield while Orb's slot is still unspent", () => {
+  const { session, subject, attacker } = interruptionScene();
+  const act = discoverBattleActs(session).find((a) =>
+    sameBattleSubject(a.subject, subject),
+  );
+  const hole = act?.initialHoles.find(
+    (h) => h.kind === "targetSpatialFacts" && "spellCastReactionRequests" in h,
+  );
+  if (!hole || !("spellCastReactionRequests" in hole))
+    throw Error("Missing table request for Counterspell");
+  // C cannot see A. Legacy asks for positive observations only.
+  const fills: BattleFill[] = [
+    { kind: "targetSpatialFacts", holeId: hole.holeId, spatialFacts: [] },
+  ];
+  const run = () =>
+    resolveBattleSubject({ state: session.state, subject, fills });
+  const type = requireHole(run(), "damageTypeChoice");
+  fills.push({ kind: type.kind, holeId: type.holeId, value: "acid" });
+  const aim = requireHole(run(), "targetChoice");
+  fills.push(
+    targetFill(aim, attacker, [
+      {
+        kind: "spellTarget",
+        casterId: attacker,
+        targetId: attacker,
+        sourceProcedureRef:
+          aim.spellTargetSpatialFactRequest!.sourceProcedureRef,
+        distanceFeet: movementFeet(0),
+      },
+    ]),
+  );
+  const attack = requireHole(run(), "attackRoll");
+  fills.push(
+    attackRollFill(attack, {
+      naturalD20: 7,
+      total: 7 + Number(attack.attackBonus),
+    }),
+  );
+  const hit = run();
+  if (hit.tag === "invalid") throw Error(hit.message);
+  requireHole(hit, "interruptDecision");
+  expect(hit.state.currentTurnResources.spellSlotUsesThisTurn).toEqual([]);
+  const decisions = battleFrontierInterruptDecisionForState(hit.state);
+  expect(decisions?.choices).toContainEqual(
+    expect.objectContaining({
+      subject: expect.objectContaining({
+        command: "castTriggeredReactionSpell",
+        reactorId: attacker,
+      }),
+    }),
+  );
+});

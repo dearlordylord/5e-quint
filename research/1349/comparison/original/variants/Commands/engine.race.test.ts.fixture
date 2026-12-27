@@ -1,0 +1,114 @@
+import { expect, test } from "vitest";
+import { markScene } from "./scene.ts";
+import { openCast } from "./cast.ts";
+import { targetFill, attackRollFill } from "../battle-runtime.test-support.ts";
+import { battleRuntimeSessionFollows } from "../battle-runtime-context.ts";
+import { ask, askAll, startGame, restore } from "./engine.ts";
+
+test("only one restored attack may publish a miss", () => {
+  const { session, subject, attacker, target } = markScene();
+  const game = startGame(session, subject, openCast);
+  const aim = game.view().question;
+  if (aim?.kind !== "target") throw Error("Expected target");
+  const type = game.reply({
+    id: aim.id,
+    who: attacker,
+    value: targetFill(aim.hole, target),
+  }).question;
+  if (type?.kind !== "orbType") throw Error("Expected type");
+  const attack = game.reply({
+    id: type.id,
+    who: attacker,
+    value: "fire",
+  }).question;
+  if (attack?.kind !== "attack") throw Error("Expected attack");
+  const cp = game.checkpoint();
+  const a = game.restore(cp);
+  const b = game.restore(structuredClone(cp));
+  const answer = {
+    id: attack.id,
+    who: attacker,
+    value: attackRollFill(attack.hole, {
+      naturalD20: 1,
+      total: 1 + Number(attack.hole.attackBonus),
+    }),
+  };
+  const winner = a.reply(answer);
+  expect(winner.result?.hits).toEqual([]);
+  const stale = b.reply(answer);
+  expect(stale.rejected).toBe(true);
+  expect(battleRuntimeSessionFollows(winner.session, session)).toBe(true);
+  expect(battleRuntimeSessionFollows(stale.session, session)).toBe(false);
+  expect(game.view().session.state).toEqual(winner.session.state);
+});
+
+test("different terminal choices produce one shared successor, isolated fork has its own root", () => {
+  const { session, subject, attacker } = markScene();
+  const open = ({ state }: typeof session) => {
+    function* rule() {
+      return yield* ask({ who: attacker }, (v) =>
+        typeof v === "boolean" ? v : undefined,
+      );
+    }
+    return { rule: rule(), read: () => state };
+  };
+  const game = startGame(session, subject, open);
+  const cp = game.checkpoint();
+  const other = startGame(session, subject, open);
+  expect(() => game.restore(other.checkpoint())).toThrow(/foreign/i);
+  const a = game.restore(cp),
+    b = game.restore(cp);
+  const answer = { id: game.view().save, who: attacker, value: false };
+  expect(a.reply(answer).result).toBe(false);
+  const conflicting = { ...answer, value: true };
+  const stale = b.reply(conflicting);
+  expect(stale.rejected).toBe(true);
+  expect(stale.result).toBe(false);
+  const fork = restore(cp, open).reply(conflicting);
+  expect(fork.result).toBe(true);
+  expect(battleRuntimeSessionFollows(fork.session, session)).toBe(false);
+  expect(game.view().result).toBe(false);
+});
+
+test("a partial answer advances the game while the sibling question stays valid", () => {
+  const { session, subject, attacker, target } = markScene();
+  const game = startGame(session, subject, ({ state }) => {
+    function* rule() {
+      return yield* askAll(
+        [attacker, target].map((who) => ({
+          question: { who },
+          parse: (v: unknown) => (typeof v === "boolean" ? v : undefined),
+        })),
+      );
+    }
+    return { rule: rule(), read: () => state };
+  });
+  const cp = game.checkpoint();
+  const a = game.restore(cp),
+    b = game.restore(cp);
+  const [first, second] = game.view().questions;
+  const answer = { ...first!, value: true };
+  expect(a.reply({ ...second!, value: false }).question).toEqual(first);
+  expect(b.reply(answer).rejected).toBe(true);
+  expect(game.view().question).toEqual(first);
+  expect(() => game.restore(cp)).toThrow(/stale/i);
+  const fresh = game.restore(game.checkpoint());
+  expect(fresh.reply(answer).result).toEqual([true, false]);
+  expect(a.reply(answer).rejected).toBe(true);
+});
+
+test("an immediately completed procedure publishes at start", () => {
+  const { session, subject } = markScene();
+  const game = startGame(session, subject, ({ state }) => {
+    function* rule() {
+      return 7;
+    }
+    return { rule: rule(), read: () => state };
+  });
+  expect(game.view().result).toBe(7);
+  expect(game.view().questions).toEqual([]);
+  expect(battleRuntimeSessionFollows(game.initialPublication!, session)).toBe(
+    true,
+  );
+  expect(() => game.checkpoint()).toThrow();
+});

@@ -1,0 +1,170 @@
+--- a/packages/battle-runtime/src/labNeonSeam/offers.ts
++++ b/packages/battle-runtime/src/labNeonSeam/offers.ts
+@@ -3,42 +3,20 @@
+   BattleState,
+ } from "../battle-state-execution.ts";
+ import type { CombatantId } from "../identity.ts";
+-import {
+-  combatantCanTakeReactions,
+-  isCharacterBattleCreatureState,
+-} from "../battle-reducer/creature-state-execution.ts";
+-import { combatantInsideActiveMagicSuppressionEmanation } from "../battle-reducer/magic-suppression-action-interdiction.ts";
+-import { triggeredReactionSpellTurnResourceAvailable } from "../battle-reducer/reaction-triggered-spells.ts";
++import { attackHitArmorDefenseSpellInvocations } from "../battle-reducer/reaction-triggered-spells.ts";
+ import {
+   spellCastInterruptionReactionCapableReactors,
+   spellCastReactionFactsHole,
+   type SpellCastInterruptionCapableReactor,
+ } from "../battle-reducer/spell-cast-interruption-reaction-discovery.ts";
+-import { spellHasAvailableSpend } from "../battle-reducer/spell-turn-resources.ts";
+-import { supportedSpellActs } from "../battle-reducer/supported-spell-acts.ts";
+ 
+ export function shieldOffers(state: BattleState, defenderId: CombatantId) {
+-  const defender = state.combatants.get(defenderId);
+-  if (
+-    !isCharacterBattleCreatureState(defender) ||
+-    !combatantCanTakeReactions(state, defender) ||
+-    combatantInsideActiveMagicSuppressionEmanation(state, defenderId)
+-  )
+-    return [];
+-  return supportedSpellActs(state, defender).flatMap((invocation) => {
+-    if (
+-      invocation.procedure !== "triggeredArmorDefense" ||
+-      invocation.resource.tag !== "spellSlot" ||
+-      !spellHasAvailableSpend(state, defender, invocation) ||
+-      !triggeredReactionSpellTurnResourceAvailable(
+-        state,
+-        defenderId,
+-        invocation,
+-      )
+-    )
+-      return [];
+-    return [{ invocation, slot: invocation.resource }];
+-  });
++  return attackHitArmorDefenseSpellInvocations(state, defenderId).flatMap(
++    (invocation) =>
++      invocation.resource.tag === "spellSlot"
++        ? [{ invocation, slot: invocation.resource }]
++        : [],
++  );
+ }
+ 
+ export function counterspellCandidates(
+--- /dev/null
++++ b/packages/battle-runtime/src/labNeonSeam/shield-seam.test.ts
+@@ -0,0 +1,115 @@
++import { expect, test } from "vitest";
++import type { BattleFill, BattleState } from "../battle-state-execution.ts";
++import {
++  discoverBattleActs,
++  resolveBattleSubject,
++  requireHole,
++  targetFill,
++  attackRollFill,
++} from "../battle-runtime.test-support.ts";
++import { sameBattleSubject } from "../battle-subjects.ts";
++import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
++import {
++  attackHitArmorDefenseSpellInvocations,
++  triggeredReactionSpellChoices,
++} from "../battle-reducer/reaction-triggered-spells.ts";
++import { shieldOffers } from "./offers.ts";
++import { interruptionScene } from "./interruption-scene.ts";
++
++function realHit() {
++  const { session, subject, target } = interruptionScene();
++  const act = discoverBattleActs(session).find((a) =>
++    sameBattleSubject(a.subject, subject),
++  )!;
++  const facts = act.initialHoles.find((h) => h.kind === "targetSpatialFacts")!;
++  const fills: BattleFill[] = [
++    { kind: "targetSpatialFacts", holeId: facts.holeId, spatialFacts: [] },
++  ];
++  const run = () =>
++    resolveBattleSubject({ state: session.state, subject, fills });
++  const type = requireHole(run(), "damageTypeChoice");
++  fills.push({ kind: "damageTypeChoice", holeId: type.holeId, value: "acid" });
++  fills.push(targetFill(requireHole(run(), "targetChoice"), target));
++  const attack = requireHole(run(), "attackRoll");
++  fills.push(
++    attackRollFill(attack, {
++      naturalD20: 15,
++      total: 15 + Number(attack.attackBonus),
++    }),
++  );
++  const hit = run();
++  if (hit.tag === "invalid") throw Error(hit.message);
++  const entry = [...hit.state.interruptStack].reverse().find(
++    (entry) => entry.kind === "interruptCheckpoint",
++  );
++  if (
++    !entry ||
++    entry.kind !== "interruptCheckpoint" ||
++    entry.frame.trigger !== "attackHit"
++  )
++    throw Error("Real attack did not open hit responses");
++  return { state: hit.state, frame: entry.frame, target };
++}
++
++for (const mode of [
++  "available",
++  "reaction spent",
++  "slot used this turn",
++  "no remaining slots",
++  "no Shield spell",
++] as const) {
++  test(`legacy and Core use the same Shield eligibility: ${mode}`, () => {
++    const { state: initial, frame, target } = realHit();
++    let state: BattleState = initial;
++    if (mode === "reaction spent") state = spendReaction(state, target);
++    if (mode === "slot used this turn")
++      state = {
++        ...state,
++        currentTurnResources: {
++          ...state.currentTurnResources,
++          spellSlotUsesThisTurn: [{ kind: "committed", combatantId: target }],
++        },
++      };
++    if (mode === "no remaining slots") {
++      const creature = state.combatants.get(target)!;
++      if (creature.origin.kind !== "character" || !creature.origin.spellcasting)
++        throw Error("Missing admitted caster");
++      state = {
++        ...state,
++        combatants: new Map(state.combatants).set(target, {
++          ...creature,
++          origin: {
++            ...creature.origin,
++            spellcasting: {
++              ...creature.origin.spellcasting,
++              spellSlots: creature.origin.spellcasting.spellSlots.map(
++                (slot) => ({ ...slot, expended: slot.count }),
++              ),
++            },
++          },
++        }),
++      };
++    }
++    const reactor =
++      mode === "no Shield spell" ? interruptionScene().counter : target;
++    const expected = mode === "available" ? 3 : 0;
++    const shared = attackHitArmorDefenseSpellInvocations(state, reactor);
++    const lab = shieldOffers(state, reactor);
++    const legacy = triggeredReactionSpellChoices(state, {
++      ...frame,
++      targetId: reactor,
++    });
++    expect(shared).toHaveLength(expected);
++    expect(lab.map((o) => o.invocation.sourceProcedureRef)).toEqual(
++      shared.map((i) => i.sourceProcedureRef),
++    );
++    expect(
++      legacy.map((o) =>
++        o.kind === "nestedProcedure" &&
++        o.subject.command === "castTriggeredReactionSpell"
++          ? o.subject.procedureRef
++          : null,
++      ),
++    ).toEqual(shared.map((i) => i.sourceProcedureRef));
++  });
++}

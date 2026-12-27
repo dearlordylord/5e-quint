@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>#1349 — возврат к оплаченному Touch</title>
+    <style>
+      :root {
+        --bg: #f5f3ed;
+        --paper: #fffefa;
+        --ink: #202b30;
+        --muted: #647174;
+        --line: #dedfd5;
+        --teal: #096e64;
+        --soft: #e7f1e8;
+        --red: #ad442c;
+        --redsoft: #faeae0;
+        --navy: #172d36;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+      main {
+        max-width: 1220px;
+        margin: auto;
+        padding: 44px 28px 50px;
+      }
+      header {
+        max-width: 900px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 750;
+        color: var(--teal);
+      }
+      h1 {
+        font-size: clamp(30px, 4.8vw, 54px);
+        line-height: 1.08;
+        letter-spacing: -0.045em;
+        margin: 12px 0 19px;
+        font-weight: 730;
+      }
+      header p {
+        max-width: 760px;
+        font-size: 19px;
+        color: var(--muted);
+        margin: 0 0 28px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #d9a02c;
+        outline-offset: 4px;
+      }
+      .controls {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 28px 0 20px;
+      }
+      .paths {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .path {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: transparent;
+        padding: 10px 13px;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .path[aria-pressed="true"] {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: white;
+      }
+      .saveControl {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .switch {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        padding: 9px 12px;
+        border-radius: 8px;
+      }
+      .switch[aria-pressed="true"] {
+        background: var(--soft);
+        border-color: #a5c7b6;
+        color: var(--teal);
+      }
+      .work {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .scene {
+        padding: 25px;
+      }
+      .topline {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: start;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.04em;
+        padding: 5px 9px;
+        border-radius: 99px;
+        background: var(--soft);
+        color: var(--teal);
+        white-space: nowrap;
+      }
+      .badge.bad {
+        background: var(--redsoft);
+        color: var(--red);
+      }
+      h2 {
+        font-size: 23px;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+        margin: 9px 0 18px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 24px 0;
+      }
+      .stat {
+        border-radius: 12px;
+        padding: 15px;
+        background: #f2f3ec;
+      }
+      .stat small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hp {
+        font-size: 38px;
+        line-height: 1.2;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      .hp span {
+        font-size: 15px;
+        letter-spacing: 0;
+        color: var(--muted);
+      }
+      .fact {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .dot {
+        height: 7px;
+        width: 7px;
+        background: var(--teal);
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .dot.off {
+        background: #9d9e94;
+      }
+      .narrative {
+        min-height: 150px;
+      }
+      #stepText {
+        margin: 0;
+        color: #48565a;
+      }
+      #owner {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin: 18px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .timeline {
+        border-top: 1px solid var(--line);
+        padding: 20px 25px;
+      }
+      .steps {
+        display: flex;
+        gap: 5px;
+      }
+      .step {
+        flex: 1;
+        border: 0;
+        border-radius: 4px;
+        height: 7px;
+        background: #dedfd5;
+        padding: 0;
+      }
+      .step.done {
+        background: #83b4a1;
+      }
+      .step.active {
+        background: var(--teal);
+      }
+      .step.bad.active {
+        background: var(--red);
+      }
+      .transport {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 17px;
+      }
+      .transport button {
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px 12px;
+      }
+      .transport button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .count {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .codePanel {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #e8efed;
+        display: flex;
+        flex-direction: column;
+      }
+      .codeHead {
+        padding: 23px 24px 0;
+      }
+      .codeHead .eyebrow {
+        color: #8fcbbb;
+      }
+      .codeHead h2 {
+        font-size: 20px;
+      }
+      .codeLabel {
+        font-size: 11px;
+        color: #aac1c6;
+        margin-bottom: 10px;
+      }
+      pre {
+        font:
+          12px/1.7 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #e5efea;
+      }
+      #code {
+        padding: 0 24px 20px;
+      }
+      .codeNote {
+        margin: auto 0 0;
+        padding: 20px 24px;
+        background: #203b44;
+        font-size: 13px;
+        color: #c0d3d6;
+      }
+      .result {
+        margin-top: 20px;
+        border-left: 4px solid var(--teal);
+        padding: 19px 22px;
+        background: var(--soft);
+        border-radius: 0 12px 12px 0;
+      }
+      .result.bad {
+        border-color: var(--red);
+        background: var(--redsoft);
+      }
+      .result strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 17px;
+      }
+      .result p {
+        margin: 0;
+        font-size: 14px;
+      }
+      .bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        margin-top: 32px;
+      }
+      .bottom h3 {
+        font-size: 15px;
+        margin: 0 0 9px;
+      }
+      .bottom p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 8px 0;
+      }
+      .bottom code {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .sourceList {
+        padding-left: 17px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .sourceList li {
+        margin: 9px 0;
+      }
+      .sourceList a {
+        color: var(--teal);
+        text-decoration: none;
+        border-bottom: 1px solid #bdd1c4;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 28px;
+        padding-top: 17px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .legend {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      @media (max-width: 850px) {
+        .work,
+        .bottom {
+          grid-template-columns: 1fr;
+        }
+        .controls {
+          flex-direction: column;
+        }
+        .narrative {
+          min-height: 0;
+        }
+        .codePanel {
+          min-height: 330px;
+        }
+        main {
+          padding: 28px 18px;
+        }
+        .scene {
+          padding: 20px;
+        }
+        .timeline {
+          padding: 18px 20px;
+        }
+        header p {
+          font-size: 17px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .stat,
+        .result {
+          transition: background 0.2s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">
+          #1349 · проверка перед внедрением · база 7fc1b91ee8
+        </div>
+        <h1>Попадание уже оплачено.<br />Куда возвращается управление?</h1>
+        <p>
+          Vampiric Touch попал. До урона другой волшебник выпускает
+          подготовленный Ray of Frost. После Ray нужно закончить исходный Touch,
+          вылечить заклинателя и вернуть обычный ход.
+        </p>
+      </header>
+      <div class="controls">
+        <nav class="paths" aria-label="Путь выполнения">
+          <button class="path" data-path="native" aria-pressed="true">
+            1. Действующий Runtime</button
+          ><button class="path" data-path="parent" aria-pressed="false">
+            2. Повторный расчёт</button
+          ><button class="path" data-path="extract" aria-pressed="false">
+            3. Отдельная функция
+          </button>
+        </nav>
+        <div class="saveControl">
+          <span>Concentration</span
+          ><button id="save" class="switch" aria-pressed="false">Провал</button>
+        </div>
+      </div>
+      <div class="work">
+        <section class="panel">
+          <div class="scene">
+            <div class="topline">
+              <div>
+                <div class="eyebrow">Action · одно заклинание</div>
+                <h2 id="stepTitle"></h2>
+              </div>
+              <span id="status" class="badge"></span>
+            </div>
+            <div class="stats">
+              <div class="stat">
+                <small>Заклинатель Touch</small>
+                <div class="hp" id="casterHp"></div>
+                <div class="fact">
+                  <span class="dot" id="conDot"></span><span id="con"></span>
+                </div>
+              </div>
+              <div class="stat">
+                <small>Цель Touch</small>
+                <div class="hp" id="targetHp"></div>
+                <div class="fact">
+                  <span class="dot"></span><span id="cost"></span>
+                </div>
+              </div>
+            </div>
+            <div class="narrative" aria-live="polite">
+              <p id="stepText"></p>
+              <p id="owner"></p>
+            </div>
+          </div>
+          <div class="timeline">
+            <div id="steps" class="steps" aria-label="Этапы"></div>
+            <div class="transport">
+              <button id="back">← Назад</button
+              ><span class="count" id="count"></span
+              ><button id="next">Далее →</button>
+            </div>
+            <div class="legend">
+              Нажмите на полосу этапа или используйте стрелки. Урон Touch и
+              лечение показаны раздельно. Движок применяет их в рамках одного
+              ответа.
+            </div>
+          </div>
+        </section>
+        <section class="panel codePanel">
+          <div class="codeHead">
+            <div class="eyebrow">Код рядом с поведением</div>
+            <h2 id="codeTitle"></h2>
+            <div class="codeLabel" id="codeLabel"></div>
+          </div>
+          <pre id="code"></pre>
+          <p class="codeNote" id="codeNote"></p>
+        </section>
+      </div>
+      <aside class="result" id="result">
+        <strong id="resultTitle"></strong>
+        <p id="resultText"></p>
+      </aside>
+      <div class="bottom">
+        <section>
+          <h3>Что проверили</h3>
+          <p>
+            На схеме показан Action. В действующем движке и в варианте с
+            выделенной функцией проверили семь сценариев, включая Seeking и
+            Quickened. Сравнили всё состояние и доступные действия в пяти точках
+            каждого сценария, вплоть до трёх завершённых ходов.
+          </p>
+          <p>
+            При каждом принятом броске Touch расчёт связанного урона, применение
+            урона и лечение вызывались по одному разу. При восстановлении
+            вопроса об уроне движок заново вычислял Ray. В бою его последствия
+            проявлялись один раз.
+          </p>
+        </section>
+        <section>
+          <h3>Что решил бы я</h3>
+          <p>
+            Оставить расчёт внутри текущей транзакции. Существующий код берёт
+            урон и величину для лечения из одного попадания. Выделенная функция
+            допускает передачу чужого попадания вместе с функцией урона.
+          </p>
+          <p>
+            Контрольный опыт прошёл при обоих исходах спасброска. Перед каждым
+            из восьми ответов мы восстанавливали родительскую процедуру и
+            использовали полный результат движка. Следующий ход совпал. Все
+            правила по-прежнему исполнял Runtime.
+          </p>
+        </section>
+      </div>
+      <div class="bottom">
+        <section>
+          <h3>Можно ли вылечиться дважды?</h3>
+          <p>
+            В раннем тестовом интерфейсе автор мог дважды вызвать
+            <code>heal(6)</code>. Волшебник получал 14 → 17 → 20 HP за один
+            удар. Это ошибка экспериментального интерфейса.
+          </p>
+          <p>
+            Во второй пробе успешное попадание возвращает
+            <code>recover()</code>. После другого удара у волшебника 10 HP.
+            Лечение поднимает их до 13. Повтор отклоняется. Передать
+            произвольную величину нельзя. Цена этой пробы — повторный расчёт
+            поправок внутри адаптера.
+          </p>
+        </section>
+        <section>
+          <h3>Можно ли исправить ответ?</h3>
+          <p>
+            В действующем Runtime повторите спасбросок Ray, когда уже запрошен
+            урон Touch. Вопрос и HP останутся прежними. Отправьте [1, 2, 3] на
+            возвращённой транзакции. Урон будет отклонён. Сразу отправленный
+            правильный ответ проходит.
+          </p>
+          <p>
+            Это отдельный дефект #1708. Все семь строк с оплатой воспроизвели
+            его как сразу после повтора, так и после восстановления. Открывать
+            нужно именно возвращённую транзакцию.
+          </p>
+        </section>
+      </div>
+      <h3>Исходники опытов</h3>
+      <details style="min-width: 0; overflow-wrap: anywhere; padding: 0.6em 0">
+        <summary style="cursor: pointer">
+          Parent/typed/paid-touch-parent.ts
+        </summary>
+        <pre>
+import { isDeepStrictEqual } from &#x27;node:util&#x27;;
+import { Schema } from &#x27;effect&#x27;;
+import { rolledDiceTotal } from &#x27;@dnd/shared-algebras/runtime-dice-algebra&#x27;;
+import { BattleFillSchema } from &#x27;../battle-reducer/battle-codecs.ts&#x27;;
+import { settleBattleRuntimeTransaction, type BattleRuntimeTransactionResult } from &#x27;../battle-runtime-transaction.ts&#x27;;
+import type { BattleRuntimeSession } from &#x27;../battle-runtime-context.ts&#x27;;
+import type { BattleSubject } from &#x27;../battle-subjects.ts&#x27;;
+import type { CombatantId } from &#x27;../identity.ts&#x27;;
+import type { BattleFill, BattleState } from &#x27;../battle-state-execution.ts&#x27;;
+import { creatureSpellProcedure } from &#x27;../creature-spell-procedure.ts&#x27;;
+import { applyLinkedSpellSelfHealing } from &#x27;../battle-reducer/spells-damage-fills.ts&#x27;;
+import { ask, refuse, type Rule } from &#x27;./engine.ts&#x27;;
+import { bindBattle } from &#x27;./battle.ts&#x27;;
+
+type Pending = Extract&lt;BattleRuntimeTransactionResult,{tag:&#x27;needsHoles&#x27;}&gt;;
+type Frontier = Pending[&#x27;resolution&#x27;][&#x27;envelope&#x27;][&#x27;frontier&#x27;];
+type Accepted = {next: Extract&lt;BattleRuntimeTransactionResult,{tag:&#x27;needsHoles&#x27;|&#x27;settled&#x27;}&gt;; fill: BattleFill};
+export type ParentQuestion = {who:CombatantId; kind:&#x27;native&#x27;; frontier:Frontier};
+const isFill=Schema.is(BattleFillSchema);
+
+// Cold reconstruction starts here, before the paid cast and every child answer.
+// Native production owns admission, payment, the settled attack, and the Ray.
+export function openPaidTouch(initial:BattleRuntimeSession, subject:BattleSubject){
+ let session=initial;
+ let transaction:Parameters&lt;typeof settleBattleRuntimeTransaction&gt;[0][&#x27;transaction&#x27;]=null;
+ let result:BattleRuntimeTransactionResult=settleBattleRuntimeTransaction({session,transaction,operation:{kind:&#x27;ordinarySubject&#x27;,subject,fills:[]}});
+ const actor=initial.state.combatants.get(subject.actorId);
+ const invocation=subject.tag===&#x27;actionSpell&#x27; &amp;&amp; actor ? creatureSpellProcedure(actor,subject.procedureRef):undefined;
+ const accept=(next:BattleRuntimeTransactionResult)=&gt;{
+  result=next;
+  if(next.tag===&#x27;needsHoles&#x27;){session=next.resolution.session;transaction=next.transaction;}
+  if(next.tag===&#x27;settled&#x27;){session=next.session;transaction=null;}
+ };
+ accept(result);
+ let target:CombatantId|undefined;
+ let returnedState:BattleState|undefined;
+ const read=()=&gt;returnedState??session.state;
+ function question(p:Pending):ParentQuestion{
+  const frontier=p.resolution.envelope.frontier;
+  const active=frontier.kind===&#x27;holes&#x27;?frontier.replaySubject:subject;
+  const con=frontier.kind===&#x27;holes&#x27;?frontier.holes.find(h=&gt;h.kind===&#x27;concentrationSavingThrow&#x27;):undefined;
+  const who=con?.kind===&#x27;concentrationSavingThrow&#x27;?con.combatantId:
+   active.tag===&#x27;runtimeCommand&#x27; &amp;&amp; active.command===&#x27;releaseReadiedSpell&#x27;?active.readiedSpellCasterId:active.actorId;
+  const offered=frontier.kind===&#x27;interruptDecision&#x27;?frontier.choices.find(c=&gt;c.kind===&#x27;nestedProcedure&#x27;&amp;&amp;c.subject.tag===&#x27;runtimeCommand&#x27;&amp;&amp;c.subject.command===&#x27;releaseReadiedSpell&#x27;):undefined;
+  const responder=offered?.kind===&#x27;nestedProcedure&#x27;&amp;&amp;offered.subject.tag===&#x27;runtimeCommand&#x27;&amp;&amp;offered.subject.command===&#x27;releaseReadiedSpell&#x27;?offered.subject.readiedSpellCasterId:who;
+  return {kind:&#x27;native&#x27;,who:responder,frontier};
+ }
+ function* answer(p:Pending):Rule&lt;Accepted,ParentQuestion&gt;{
+  const f=p.resolution.envelope.frontier;
+  return yield* ask(question(p),(raw)=&gt;{
+   if(!isFill(raw))return;
+   const operation=f.kind===&#x27;interruptDecision&#x27;
+    ?raw.kind===&#x27;interruptDecision&#x27;?{kind:&#x27;interruptDecision&#x27; as const,fill:raw}:undefined
+    :f.kind===&#x27;holes&#x27;?{kind:&#x27;ordinarySubject&#x27; as const,subject:f.replaySubject,fills:[raw]}:undefined;
+   if(!operation)return;
+   const next=settleBattleRuntimeTransaction({session,transaction,operation});
+   if(next.tag!==&#x27;needsHoles&#x27;&amp;&amp;next.tag!==&#x27;settled&#x27;)return;
+   return {next,fill:raw};
+  });
+ }
+ const rule=(function*():Rule&lt;{dealt:number},ParentQuestion&gt;{
+  if(subject.tag!==&#x27;actionSpell&#x27;||!invocation||invocation.procedure!==&#x27;spellAttackDamage&#x27;||invocation.damage.kind!==&#x27;fixedSpellAttackDamage&#x27;)
+   return yield* refuse(&#x27;Expected an admitted fixed spell attack&#x27;);
+  // The parent begins with actual unpaid target and attack questions.
+  while(result.tag===&#x27;needsHoles&#x27;){
+   const p=result, f=p.resolution.envelope.frontier;
+   const parentDamage=f.kind===&#x27;holes&#x27;&amp;&amp;isDeepStrictEqual(f.replaySubject,subject)&amp;&amp;f.holes.some(h=&gt;h.kind===&#x27;rolledDice&#x27;);
+   if(parentDamage)break;
+   const parsed=yield* answer(p);
+   if(parsed.fill.kind===&#x27;targetChoice&#x27;&amp;&amp;f.kind===&#x27;holes&#x27;&amp;&amp;isDeepStrictEqual(f.replaySubject,subject)){
+    target=parsed.fill.value;
+   }
+   accept(parsed.next);
+  }
+  if(result.tag!==&#x27;needsHoles&#x27;||!target)return yield* refuse(&#x27;Parent did not resume at its damage request&#x27;);
+  const p=result;
+  // Validation uses the actual pending production operation; its result is a
+  // comparison control, never the state handed to the bound application.
+  const parsed=yield* answer(p);
+  if(parsed.fill.kind!==&#x27;rolledDice&#x27;||parsed.next.tag!==&#x27;settled&#x27;)return yield* refuse(&#x27;Expected final parent damage&#x27;);
+  const battle=bindBattle(session.state);
+  const applied=battle.bindHit(subject.actorId,target,false)(new Map([[invocation.damage.damageType,rolledDiceTotal(parsed.fill.value)]]),[]);
+  if(applied.tag!==&#x27;damaged&#x27;)return yield* refuse(&#x27;Bound damage could not settle&#x27;);
+  const state=applyLinkedSpellSelfHealing(battle.read(),{casterId:subject.actorId,dealtDamage:applied.dealt});
+  // Compare generated creatures only; this deliberately retains the unresolved
+  // parent frame/phase so the full-state red test remains visible.
+  if(!isDeepStrictEqual(state.combatants,parsed.next.session.state.combatants))return yield* refuse(&#x27;Bound damage differs from production&#x27;);
+  returnedState=state;
+  return {dealt:applied.dealt};
+ })();
+ return {read,rule};
+}
+</pre
+        >
+      </details>
+      <details style="min-width: 0; overflow-wrap: anywhere; padding: 0.6em 0">
+        <summary style="cursor: pointer">
+          Parent/typed/completed-touch-parent.ts
+        </summary>
+        <pre>
+import { completeContinuedBattleSubject, snapshotBattle } from &#x27;../battle-execution-composition.ts&#x27;;
+import { battleObserverSensesForContext } from &#x27;../creature-perception-communication.ts&#x27;;
+import { isDeepStrictEqual } from &#x27;node:util&#x27;;
+import { Schema } from &#x27;effect&#x27;;
+import { rolledDiceTotal } from &#x27;@dnd/shared-algebras/runtime-dice-algebra&#x27;;
+import { BattleFillSchema } from &#x27;../battle-reducer/battle-codecs.ts&#x27;;
+import { settleBattleRuntimeTransaction, type BattleRuntimeTransactionResult } from &#x27;../battle-runtime-transaction.ts&#x27;;
+import type { BattleRuntimeSession } from &#x27;../battle-runtime-context.ts&#x27;;
+import type { BattleSubject } from &#x27;../battle-subjects.ts&#x27;;
+import type { CombatantId } from &#x27;../identity.ts&#x27;;
+import type { BattleFill, BattleState } from &#x27;../battle-state-execution.ts&#x27;;
+import { creatureSpellProcedure } from &#x27;../creature-spell-procedure.ts&#x27;;
+import { applyLinkedSpellSelfHealing } from &#x27;../battle-reducer/spells-damage-fills.ts&#x27;;
+import { ask, refuse, type Rule } from &#x27;./engine.ts&#x27;;
+import { bindBattle } from &#x27;./battle.ts&#x27;;
+
+type Pending = Extract&lt;BattleRuntimeTransactionResult,{tag:&#x27;needsHoles&#x27;}&gt;;
+type Frontier = Pending[&#x27;resolution&#x27;][&#x27;envelope&#x27;][&#x27;frontier&#x27;];
+type Accepted = {next: Extract&lt;BattleRuntimeTransactionResult,{tag:&#x27;needsHoles&#x27;|&#x27;settled&#x27;}&gt;; fill: BattleFill};
+export type ParentQuestion = {who:CombatantId; kind:&#x27;native&#x27;; frontier:Frontier};
+const isFill=Schema.is(BattleFillSchema);
+
+// Cold reconstruction starts here, before the paid cast and every child answer.
+// Native production owns admission, payment, the settled attack, and the Ray.
+export function openCompletedTouch(initial:BattleRuntimeSession, subject:BattleSubject){
+ let session=initial;
+ let transaction:Parameters&lt;typeof settleBattleRuntimeTransaction&gt;[0][&#x27;transaction&#x27;]=null;
+ let result:BattleRuntimeTransactionResult=settleBattleRuntimeTransaction({session,transaction,operation:{kind:&#x27;ordinarySubject&#x27;,subject,fills:[]}});
+ const actor=initial.state.combatants.get(subject.actorId);
+ const invocation=subject.tag===&#x27;actionSpell&#x27; &amp;&amp; actor ? creatureSpellProcedure(actor,subject.procedureRef):undefined;
+ const accept=(next:BattleRuntimeTransactionResult)=&gt;{
+  result=next;
+  if(next.tag===&#x27;needsHoles&#x27;){session=next.resolution.session;transaction=next.transaction;}
+  if(next.tag===&#x27;settled&#x27;){session=next.session;transaction=null;}
+ };
+ accept(result);
+ let target:CombatantId|undefined;
+ let returnedState:BattleState|undefined;
+ const read=()=&gt;returnedState??session.state;
+ function question(p:Pending):ParentQuestion{
+  const frontier=p.resolution.envelope.frontier;
+  const active=frontier.kind===&#x27;holes&#x27;?frontier.replaySubject:subject;
+  const con=frontier.kind===&#x27;holes&#x27;?frontier.holes.find(h=&gt;h.kind===&#x27;concentrationSavingThrow&#x27;):undefined;
+  const who=con?.kind===&#x27;concentrationSavingThrow&#x27;?con.combatantId:
+   active.tag===&#x27;runtimeCommand&#x27; &amp;&amp; active.command===&#x27;releaseReadiedSpell&#x27;?active.readiedSpellCasterId:active.actorId;
+  const offered=frontier.kind===&#x27;interruptDecision&#x27;?frontier.choices.find(c=&gt;c.kind===&#x27;nestedProcedure&#x27;&amp;&amp;c.subject.tag===&#x27;runtimeCommand&#x27;&amp;&amp;c.subject.command===&#x27;releaseReadiedSpell&#x27;):undefined;
+  const responder=offered?.kind===&#x27;nestedProcedure&#x27;&amp;&amp;offered.subject.tag===&#x27;runtimeCommand&#x27;&amp;&amp;offered.subject.command===&#x27;releaseReadiedSpell&#x27;?offered.subject.readiedSpellCasterId:who;
+  return {kind:&#x27;native&#x27;,who:responder,frontier};
+ }
+ function* answer(p:Pending):Rule&lt;Accepted,ParentQuestion&gt;{
+  const f=p.resolution.envelope.frontier;
+  return yield* ask(question(p),(raw)=&gt;{
+   if(!isFill(raw))return;
+   const operation=f.kind===&#x27;interruptDecision&#x27;
+    ?raw.kind===&#x27;interruptDecision&#x27;?{kind:&#x27;interruptDecision&#x27; as const,fill:raw}:undefined
+    :f.kind===&#x27;holes&#x27;?{kind:&#x27;ordinarySubject&#x27; as const,subject:f.replaySubject,fills:[raw]}:undefined;
+   if(!operation)return;
+   const next=settleBattleRuntimeTransaction({session,transaction,operation});
+   if(next.tag!==&#x27;needsHoles&#x27;&amp;&amp;next.tag!==&#x27;settled&#x27;)return;
+   return {next,fill:raw};
+  });
+ }
+ const rule=(function*():Rule&lt;{dealt:number},ParentQuestion&gt;{
+  if(subject.tag!==&#x27;actionSpell&#x27;||!invocation||invocation.procedure!==&#x27;spellAttackDamage&#x27;||invocation.damage.kind!==&#x27;fixedSpellAttackDamage&#x27;)
+   return yield* refuse(&#x27;Expected an admitted fixed spell attack&#x27;);
+  // The parent begins with actual unpaid target and attack questions.
+  while(result.tag===&#x27;needsHoles&#x27;){
+   const p=result, f=p.resolution.envelope.frontier;
+   const parentDamage=f.kind===&#x27;holes&#x27;&amp;&amp;isDeepStrictEqual(f.replaySubject,subject)&amp;&amp;f.holes.some(h=&gt;h.kind===&#x27;rolledDice&#x27;);
+   if(parentDamage)break;
+   const parsed=yield* answer(p);
+   if(parsed.fill.kind===&#x27;targetChoice&#x27;&amp;&amp;f.kind===&#x27;holes&#x27;&amp;&amp;isDeepStrictEqual(f.replaySubject,subject)){
+    target=parsed.fill.value;
+   }
+   accept(parsed.next);
+  }
+  if(result.tag!==&#x27;needsHoles&#x27;||!target)return yield* refuse(&#x27;Parent did not resume at its damage request&#x27;);
+  const p=result;
+  // Validation uses the actual pending production operation; its result is a
+  // comparison control, never the state handed to the bound application.
+  const parsed=yield* answer(p);
+  if(parsed.fill.kind!==&#x27;rolledDice&#x27;||parsed.next.tag!==&#x27;settled&#x27;)return yield* refuse(&#x27;Expected final parent damage&#x27;);
+  const battle=bindBattle(session.state);
+  const applied=battle.bindHit(subject.actorId,target,false)(new Map([[invocation.damage.damageType,rolledDiceTotal(parsed.fill.value)]]),[]);
+  if(applied.tag!==&#x27;damaged&#x27;)return yield* refuse(&#x27;Bound damage could not settle&#x27;);
+  const state=applyLinkedSpellSelfHealing(battle.read(),{casterId:subject.actorId,dealtDamage:applied.dealt});
+  // Compare generated creatures only; this deliberately retains the unresolved
+  // parent frame/phase so the full-state red test remains visible.
+  if(!isDeepStrictEqual(state.combatants,parsed.next.session.state.combatants))return yield* refuse(&#x27;Bound damage differs from production&#x27;);
+  const completed=completeContinuedBattleSubject({inputState:session.state,result:{tag:&#x27;resolved&#x27;,state,snapshot:snapshotBattle(state)},subject,battleObserverSenses:battleObserverSensesForContext(session.context)});
+  if(completed.tag!==&#x27;resolved&#x27;)return yield* refuse(&#x27;Completion did not resolve&#x27;);
+  returnedState=completed.state;
+  return {dealt:applied.dealt};
+ })();
+ return {read,rule};
+}
+</pre
+        >
+      </details>
+      <details style="min-width: 0; overflow-wrap: anywhere; padding: 0.6em 0">
+        <summary style="cursor: pointer">
+          Parent/delegate-green/native-delegated-parent.ts
+        </summary>
+        <pre>
+import { Schema } from &#x27;effect&#x27;;
+import { BattleFillSchema } from &#x27;../battle-reducer/battle-codecs.ts&#x27;;
+import { settleBattleRuntimeTransaction, type BattleRuntimeTransactionResult } from &#x27;../battle-runtime-transaction.ts&#x27;;
+import type { BattleRuntimeSession } from &#x27;../battle-runtime-context.ts&#x27;;
+import type { BattleSubject } from &#x27;../battle-subjects.ts&#x27;;
+import type { CombatantId } from &#x27;../identity.ts&#x27;;
+import type { BattleFill } from &#x27;../battle-state-execution.ts&#x27;;
+import { ask, refuse, type Rule } from &#x27;./engine.ts&#x27;;
+
+type Pending = Extract&lt;BattleRuntimeTransactionResult,{tag:&#x27;needsHoles&#x27;}&gt;;
+type Frontier = Pending[&#x27;resolution&#x27;][&#x27;envelope&#x27;][&#x27;frontier&#x27;];
+type Accepted = {next: Extract&lt;BattleRuntimeTransactionResult,{tag:&#x27;needsHoles&#x27;|&#x27;settled&#x27;}&gt;; fill: BattleFill};
+export type DelegateQuestion = {who:CombatantId; kind:&#x27;native&#x27;; frontier:Frontier};
+const isFill=Schema.is(BattleFillSchema);
+
+// Positive protocol control only. Production owns every rule and terminal state.
+export function openDelegatedTouch(initial:BattleRuntimeSession, subject:BattleSubject){
+ let session=initial;
+ let transaction:Parameters&lt;typeof settleBattleRuntimeTransaction&gt;[0][&#x27;transaction&#x27;]=null;
+ let result:BattleRuntimeTransactionResult=settleBattleRuntimeTransaction({session,transaction,operation:{kind:&#x27;ordinarySubject&#x27;,subject,fills:[]}});
+ const accept=(next:BattleRuntimeTransactionResult)=&gt;{
+  result=next;
+  if(next.tag===&#x27;needsHoles&#x27;){session=next.resolution.session;transaction=next.transaction;}
+  if(next.tag===&#x27;settled&#x27;){session=next.session;transaction=null;}
+ };
+ accept(result);
+ function question(p:Pending):DelegateQuestion{
+  const frontier=p.resolution.envelope.frontier;
+  const active=frontier.kind===&#x27;holes&#x27;?frontier.replaySubject:subject;
+  const con=frontier.kind===&#x27;holes&#x27;?frontier.holes.find(h=&gt;h.kind===&#x27;concentrationSavingThrow&#x27;):undefined;
+  const who=con?.kind===&#x27;concentrationSavingThrow&#x27;?con.combatantId:
+   active.tag===&#x27;runtimeCommand&#x27; &amp;&amp; active.command===&#x27;releaseReadiedSpell&#x27;?active.readiedSpellCasterId:active.actorId;
+  const offered=frontier.kind===&#x27;interruptDecision&#x27;?frontier.choices.find(c=&gt;c.kind===&#x27;nestedProcedure&#x27;&amp;&amp;c.subject.tag===&#x27;runtimeCommand&#x27;&amp;&amp;c.subject.command===&#x27;releaseReadiedSpell&#x27;):undefined;
+  const responder=offered?.kind===&#x27;nestedProcedure&#x27;&amp;&amp;offered.subject.tag===&#x27;runtimeCommand&#x27;&amp;&amp;offered.subject.command===&#x27;releaseReadiedSpell&#x27;?offered.subject.readiedSpellCasterId:who;
+  return {kind:&#x27;native&#x27;,who:responder,frontier};
+ }
+ function* answer(p:Pending):Rule&lt;Accepted,DelegateQuestion&gt;{
+  const f=p.resolution.envelope.frontier;
+  return yield* ask(question(p),(raw)=&gt;{
+   if(!isFill(raw))return;
+   // The reply must answer an actual current native request. Production may
+   // otherwise return the same frontier while ignoring an unrelated fill.
+   if(f.kind===&#x27;holes&#x27;&amp;&amp;!f.holes.some(h=&gt;h.kind===raw.kind&amp;&amp;h.holeId===raw.holeId))return;
+   if(f.kind===&#x27;interruptDecision&#x27;&amp;&amp;(raw.kind!==&#x27;interruptDecision&#x27;||raw.holeId!==f.decisionHole.holeId))return;
+   const operation=f.kind===&#x27;interruptDecision&#x27;
+    ?raw.kind===&#x27;interruptDecision&#x27;?{kind:&#x27;interruptDecision&#x27; as const,fill:raw}:undefined
+    :f.kind===&#x27;holes&#x27;?{kind:&#x27;ordinarySubject&#x27; as const,subject:f.replaySubject,fills:[raw]}:undefined;
+   if(!operation)return;
+   const next=settleBattleRuntimeTransaction({session,transaction,operation});
+   if(next.tag!==&#x27;needsHoles&#x27;&amp;&amp;next.tag!==&#x27;settled&#x27;)return;
+   return {next,fill:raw};
+  });
+ }
+ const rule=(function*():Rule&lt;{tag:&#x27;delegated&#x27;},DelegateQuestion&gt;{
+  while(result.tag===&#x27;needsHoles&#x27;){
+   const parsed=yield* answer(result);
+   accept(parsed.next);
+  }
+  if(result.tag!==&#x27;settled&#x27;)return yield* refuse(&#x27;Native production did not settle&#x27;);
+  return {tag:&#x27;delegated&#x27;};
+ })();
+ return {read:()=&gt;session.state,rule};
+}
+</pre
+        >
+      </details>
+      <details style="min-width: 0; overflow-wrap: anywhere; padding: 0.6em 0">
+        <summary style="cursor: pointer">Unique/after.diff</summary>
+        <pre>
+diff --git a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+index 3f11f773ee..4b749f6786 100644
+--- a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
++++ b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+@@ -2230,6 +2230,22 @@ function siphoningLinkedDamageType(invocation: RuntimeDamageSpellProcedure) {
+     : undefined;
+ }
+ 
++function settleSiphoningHit(
++  casterId: CombatantId,
++  hit: ReturnType&lt;typeof damageTakenWithLinkedAmount&gt;,
++  dealDamage: () =&gt; ReturnType&lt;typeof settleAttributedCreatureDamage&gt;,
++) {
++  const damage = dealDamage();
++  if (damage.tag !== &quot;settled&quot;) return damage;
++  return {
++    ...damage,
++    state: applyLinkedSpellSelfHealing(damage.state, {
++      casterId,
++      dealtDamage: hit.linked,
++    }),
++  };
++}
++
+ function siphoningRepeatSubjectMode(subject: SpellActInternalInput[&quot;subject&quot;]) {
+   return subject.tag === &quot;actionSpell&quot; &amp;&amp; subject.mode.tag === &quot;repeatSiphon&quot;
+     ? subject.mode
+@@ -4012,7 +4028,7 @@ function resolveSpellActInternal(
+           critical,
+           damageContext,
+         );
+-  const applied = ((): ReturnType&lt;typeof settleAttributedCreatureDamage&gt; =&gt; {
++  const dealDamage = (): ReturnType&lt;typeof settleAttributedCreatureDamage&gt; =&gt; {
+     if (settleMarkedDamage !== undefined &amp;&amp; application !== undefined) {
+       return settleMarkedDamage(
+         { ...application, damageSourceId: subject.actorId },
+@@ -4035,21 +4051,22 @@ function resolveSpellActInternal(
+           }
+         : damage;
+     }
+-  })();
++  };
++  const applied =
++    linkedDamage === undefined
++      ? dealDamage()
++      : settleSiphoningHit(
++          damageContext.damageSourceId,
++          linkedDamage,
++          dealDamage,
++        );
+   if (applied.tag === &quot;invalid&quot;)
+     return invalidResult(input.state, &quot;invalidFill&quot;, applied.message);
+   if (applied.tag === &quot;needsHoles&quot;)
+     return needsHolesResult(input.state, subject, applied.holes);
+-  const damaged =
+-    linkedDamage === undefined
+-      ? applied.state
+-      : applyLinkedSpellSelfHealing(applied.state, {
+-          casterId: subject.actorId,
+-          dealtDamage: linkedDamage.linked,
+-        });
+   const damagedWithRiderUses =
+     stateWithSpellAttackRiderDamageRollAbilityModifierUses(
+-      damaged,
++      applied.state,
+       spellOwnDamageGroupCount(damageInvocation),
+       hitTargetDamageRiders,
+       damageRoll,
+</pre
+        >
+      </details>
+      <details style="min-width: 0; overflow-wrap: anywhere; padding: 0.6em 0">
+        <summary style="cursor: pointer">Receipt/receipt.test.ts</summary>
+        <pre>
+import { expect, test } from &quot;vitest&quot;;
+import type { BattleState } from &quot;../battle-state-execution.ts&quot;;
+import type { CombatantId } from &quot;../identity.ts&quot;;
+import type { DamageType } from &quot;@dnd/shared/types&quot;;
+import { battleId, characterSeed, fighterId, startBattleSessionRight, wizardId } from &quot;../battle-runtime.test-support.ts&quot;;
+import { applyLinkedSpellSelfHealing } from &quot;../battle-reducer/spells-damage-fills.ts&quot;;
+import { damageTakenWithLinkedAmount } from &quot;../battle-reducer/damage-helpers.ts&quot;;
+import { bindBattle } from &quot;./battle.ts&quot;;
+
+// Minimal Current fixture at the established post-Ray boundary: caster 14, target 30.
+const opening = () =&gt; startBattleSessionRight({
+  battleId: battleId(&quot;receipt-post-ray&quot;),
+  combatants: [
+    characterSeed({ combatantId: wizardId, displayName: &quot;Touch caster&quot;, initiative: 15, maxHp: 24, currentHp: 14, attack: null }),
+    characterSeed({ combatantId: fighterId, displayName: &quot;Touch target&quot;, initiative: 10, maxHp: 30, currentHp: 30, attack: null }),
+  ],
+}).state;
+const hp = (state: BattleState, who: CombatantId) =&gt; state.combatants.get(who)?.hp;
+
+// Verbatim private adapter from Current/current-touch.test.ts.
+function currentHealingControl(initial: BattleState) {
+  let current = initial;
+  const heal = (dealtDamage: number) =&gt; {
+    current = applyLinkedSpellSelfHealing(current, {
+      casterId: wizardId,
+      dealtDamage,
+    });
+  };
+  return {
+    acceptProductionResponse(state: BattleState) {
+      current = state;
+    },
+    state: () =&gt; current,
+    rules: {
+      damage() {
+        const battle = bindBattle(current);
+        const applyHit = battle.bindHit(wizardId, fighterId, false);
+        const result = applyHit(new Map([[&quot;necrotic&quot;, 6]]), []);
+        if (result.tag !== &quot;damaged&quot;)
+          throw Error(&quot;Expected damage without further saves&quot;);
+        current = battle.read();
+        return result.dealt;
+      },
+      heal,
+    },
+  };
+}
+function realHit(state: BattleState, from: CombatantId, to: CombatantId, amount: number) {
+  const battle = bindBattle(state);
+  const result = battle.bindHit(from, to, false)(new Map&lt;DamageType, number&gt;([[&quot;necrotic&quot;, amount]]), []);
+  if (result.tag !== &quot;damaged&quot;) throw Error(&quot;Panic: fixture hit must finish without saves&quot;);
+  return { state: battle.read(), dealt: result.dealt };
+}
+
+// Trusted fixture wiring binds damage amounts. Ordinary rule code sees only rules.
+function receiptControl(initial: BattleState) {
+  let current = initial;
+  const bindDamage = (amount: number) =&gt; () =&gt; {
+    const target = current.combatants.get(fighterId);
+    if (!target) throw Error(&quot;Panic: fixture target absent&quot;);
+    const linked = damageTakenWithLinkedAmount(current, target, new Map&lt;DamageType, number&gt;([[&quot;necrotic&quot;, amount]]), &quot;necrotic&quot;).linked;
+    current = realHit(current, wizardId, fighterId, amount).state;
+    let used = false;
+    return {
+      recover() {
+        if (used) return { tag: &quot;refused&quot;, reason: &quot;Recovery already used&quot; } as const;
+        used = true;
+        current = applyLinkedSpellSelfHealing(current, { casterId: wizardId, dealtDamage: linked });
+        return { tag: &quot;recovered&quot; } as const;
+      },
+    };
+  };
+  return {
+    state: () =&gt; current,
+    rules: { six: bindDamage(6), four: bindDamage(4) },
+    intervene() { current = realHit(current, fighterId, wizardId, 4).state; },
+  };
+}
+
+test(&quot;today&#x27;s adapter lets its caller heal twice from the same six-damage result&quot;, () =&gt; {
+  const control = currentHealingControl(opening());
+  const dealt = control.rules.damage();
+  expect(dealt).toBe(6);
+  expect(hp(control.state(), fighterId)).toBe(24);
+  control.rules.heal(dealt);
+  expect(hp(control.state(), wizardId)).toBe(17);
+  control.rules.heal(dealt);
+  expect(hp(control.state(), wizardId)).toBe(20);
+});
+test(&quot;today&#x27;s adapter also accepts another real hit&#x27;s four-damage amount&quot;, () =&gt; {
+  const control = currentHealingControl(opening());
+  expect(control.rules.damage()).toBe(6);
+  const other = realHit(control.state(), wizardId, fighterId, 4);
+  expect(other.dealt).toBe(4);
+  control.acceptProductionResponse(other.state);
+  control.rules.heal(other.dealt);
+  expect(hp(control.state(), fighterId)).toBe(20);
+  expect(hp(control.state(), wizardId)).toBe(16);
+});
+test(&quot;bound recovery uses its own linked amount once and reads current caster HP&quot;, () =&gt; {
+  const control = receiptControl(opening());
+  const six = control.rules.six();
+  expect(hp(control.state(), fighterId)).toBe(24);
+  control.intervene();
+  expect(hp(control.state(), wizardId)).toBe(10);
+  expect(six.recover()).toEqual({ tag: &quot;recovered&quot; });
+  expect(hp(control.state(), wizardId)).toBe(13);
+  expect(six.recover().tag).toBe(&quot;refused&quot;);
+  expect(hp(control.state(), wizardId)).toBe(13);
+  const four = control.rules.four();
+  expect(hp(control.state(), fighterId)).toBe(20);
+  expect(four.recover()).toEqual({ tag: &quot;recovered&quot; });
+  expect(hp(control.state(), wizardId)).toBe(15);
+  expect(four.recover().tag).toBe(&quot;refused&quot;);
+  expect(hp(control.state(), wizardId)).toBe(15);
+  if (false) {
+    // @ts-expect-error The caller cannot supply a different hit&#x27;s or invented amount.
+    six.recover(400);
+  }
+});
+</pre
+        >
+      </details>
+      <details style="min-width: 0; overflow-wrap: anywhere; padding: 0.6em 0">
+        <summary style="cursor: pointer">Parent/all-routes.patch</summary>
+        <pre>
+--- a/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
++++ b/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
+@@ -1532,9 +1532,8 @@
+     }
+     expectTouchResourcesPaid(driver.session(), route);
+ 
+-    const atTouchDamage = answerBoth(save.replaySubject, [
+-      concentrationSavingThrowFill(con, maintained),
+-    ]);
++    const completedRaySave = concentrationSavingThrowFill(con, maintained);
++    const atTouchDamage = answerBoth(save.replaySubject, [completedRaySave]);
+     const resumed = pendingReadiedSpellHoles(atTouchDamage);
+     const damage = restorePendingTouch(atTouchDamage);
+     driver = transactionDriver(damage.session, damage.transaction);
+@@ -1553,6 +1552,58 @@
+       false,
+     );
+     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
++    {
++      const operation: TransactionOperation = {
++        kind: &quot;ordinarySubject&quot;,
++        subject: resumed.replaySubject,
++        fills: [damageRollFillWithGroups(touchDamage, [[1, 2, 3]])],
++      };
++      // The untouched live and detached controls both accept actual damage.
++      const cleanLive = casting.preview(operation);
++      const cleanDetached = driver.preview(operation);
++      expect(cleanLive.tag).toBe(&quot;settled&quot;);
++      expect(cleanDetached.tag).toBe(&quot;settled&quot;);
++      if (cleanLive.tag === &quot;settled&quot; &amp;&amp; cleanDetached.tag === &quot;settled&quot;)
++        expect(cleanDetached.session.state).toEqual(cleanLive.session.state);
++      const repeated = driver.preview({
++        kind: &quot;ordinarySubject&quot;,
++        subject: resumed.replaySubject,
++        fills: [completedRaySave],
++      });
++      expect(repeated.tag).toBe(&quot;needsHoles&quot;);
++      if (repeated.tag !== &quot;needsHoles&quot;)
++        throw new Error(&quot;Expected the repeated save to leave Touch damage open.&quot;);
++      expect(repeated.resolution.session.state).toEqual(driver.session().state);
++      expect(repeated.resolution.envelope.frontier).toEqual(resumed);
++      const returned = restorePendingTouch(repeated);
++      if (damage.archive.pending === null || returned.archive.pending === null)
++        throw new Error(&quot;Expected both retained pending parent transactions.&quot;);
++      // Diagnostic evidence of the first wrong retention: the current pending
++      // parent gains a child&#x27;s finished save, although its state/question did not.
++      expect(damage.archive.pending.fills).not.toContainEqual(completedRaySave);
++      expect(returned.archive.pending.fills).toContainEqual(completedRaySave);
++      const correctedLive = settleBattleRuntimeTransaction({
++        session: repeated.resolution.session,
++        transaction: repeated.transaction,
++        operation,
++      });
++      const correctedDetached = settleBattleRuntimeTransaction({
++        session: returned.session,
++        transaction: returned.transaction,
++        operation,
++      });
++      expect(
++        { live: correctedLive.tag, detached: correctedDetached.tag },
++        JSON.stringify({
++          live: correctedLive.tag === &quot;invalid&quot; ? correctedLive.resolution.message : null,
++          detached: correctedDetached.tag === &quot;invalid&quot; ? correctedDetached.resolution.message : null,
++        }),
++      ).toEqual({ live: &quot;settled&quot;, detached: &quot;settled&quot; });
++      if (correctedLive.tag === &quot;settled&quot; &amp;&amp; cleanLive.tag === &quot;settled&quot;)
++        expect(correctedLive.session.state).toEqual(cleanLive.session.state);
++      if (correctedDetached.tag === &quot;settled&quot; &amp;&amp; cleanLive.tag === &quot;settled&quot;)
++        expect(correctedDetached.session.state).toEqual(cleanLive.session.state);
++    }
+     const finished = answerBoth(resumed.replaySubject, [
+       damageRollFillWithGroups(touchDamage, [[1, 2, 3]]),
+     ]);
+</pre
+        >
+      </details>
+      <footer>
+        Воспроизведение проверенных примеров на базе 7fc1b91ee8. Диаграмма не
+        запускает Battle Runtime.
+      </footer>
+    </main>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      let path = "native",
+        maintained = false,
+        step = 0;
+      const nativeCode = `const linkedDamage =\n  damageTakenWithLinkedAmount(/* … */);\n\nconst application =\n  resolvedSpellDamageApplication(\n    spellDamageBaseState,\n    { targetId: target.combatantId,\n      ...linkedDamage.taken,\n      spellDamageReductionConsumption:\n        spellReduction.consumption },\n    critical, damageContext,\n  );\n\n// После применения урона:\napplyLinkedSpellSelfHealing(applied.state, {\n  casterId: subject.actorId,\n  dealtDamage: linkedDamage.linked,\n});`;
+      const parentCode = `const battle = bindBattle(session.state);\nconst applied = battle.bindHit(\n  subject.actorId, target, false\n)(/* damageByType */, []);\n\nconst state = applyLinkedSpellSelfHealing(\n  battle.read(), {\n    casterId: subject.actorId,\n    dealtDamage: applied.dealt,\n  }\n);\n\nreturnedState = state;\nreturn { dealt: applied.dealt };`;
+      const extractionCode = `function settleSiphoningHit(\n  casterId: CombatantId,\n  hit: ReturnType<typeof\n    damageTakenWithLinkedAmount>,\n  dealDamage: () => ReturnType<typeof\n    settleAttributedCreatureDamage>,\n) {\n  const damage = dealDamage();\n  if (damage.tag !== "settled") return damage;\n  return {\n    ...damage,\n    state: applyLinkedSpellSelfHealing(\n      damage.state, {\n        casterId,\n        dealtDamage: hit.linked,\n      }),\n  };\n}`;
+      const stages = [
+        [
+          "Touch попал и оплачен",
+          "Волшебник потратил Action и слот 3-го уровня. Атака попала. Второй волшебник может выпустить подготовленное заклинание.",
+          "Владелец продолжения: исходный Touch.",
+        ],
+        [
+          "Ray прерывает Touch",
+          "Другой заклинатель выпускает подготовленный Ray. Выпало 4 урона. Нужен спасбросок Concentration со Сл 10. До ответа на спасбросок урон ещё не применён.",
+          "Сейчас разрешается Ray. Спасбросок делает заклинатель Touch.",
+        ],
+        [
+          "Concentration решена",
+          "",
+          "Возврат: к запросу 3d6 исходного Touch, а не к новой атаке.",
+        ],
+        [
+          "Touch наносит урон",
+          "Приняты собственные 3d6 Touch: [1, 2, 3], всего 6. Цель теряет 6 HP. Провал Concentration не отменяет уже оплаченное попадание.",
+          "Урон принадлежит исходному Touch. Слот и Action повторно не оплачиваются.",
+        ],
+        [
+          "Лечение после урона",
+          "Лечение от этого попадания: 3 HP. Оно применяется к состоянию после Ray и урона Touch: 14 → 17.",
+          "Сначала готовое применение урона, затем лечение из его результата.",
+        ],
+        ["Можно ли закончить ход?", "", ""],
+      ];
+      function render() {
+        const bad = path === "parent";
+        $(".path[aria-pressed=true]")?.setAttribute("aria-pressed", "false");
+        $(`[data-path=${path}]`).setAttribute("aria-pressed", "true");
+        $("#save").setAttribute("aria-pressed", maintained);
+        $("#save").textContent = maintained ? "Успех" : "Провал";
+        const s = stages[step];
+        $("#stepTitle").textContent = s[0];
+        $("#status").textContent = bad
+          ? "Эксперимент"
+          : path === "extract"
+            ? "Локальное выделение"
+            : "Production";
+        $("#status").className = "badge" + (bad ? " bad" : "");
+        $("#casterHp").innerHTML =
+          (step < 2 ? "18" : step < 4 ? "14" : "17") + " <span>HP</span>";
+        $("#targetHp").innerHTML =
+          (step < 3 ? "30" : "24") + " <span>HP</span>";
+        $("#con").textContent =
+          step < 2
+            ? "Concentration ещё активна"
+            : maintained
+              ? "Concentration сохранена"
+              : "Concentration закончилась";
+        $("#conDot").className =
+          "dot" + (step >= 2 && !maintained ? " off" : "");
+        $("#cost").textContent = "Action + один слот L3";
+        let text = s[1],
+          owner = s[2];
+        if (step === 2)
+          text = maintained
+            ? "Успех сохраняет Concentration. Начальное попадание Touch продолжится; повтор Touch останется доступен на следующем ходу."
+            : "Провал снимает Concentration и будущий повтор Touch. Начальное попадание всё равно продолжится: 6 урона и 3 лечения.";
+        if (step === 5) {
+          text = bad
+            ? "HP и ресурсы совпали. Движок всё ещё ждёт возврата к Touch. Даже после вызова completeContinuedBattleSubject он не предложил End Turn."
+            : "Родитель завершён. Обнаруживается End Turn, и ход можно закончить. На следующем ходу волшебника повтор Touch " +
+              (maintained ? "доступен." : "недоступен.");
+          owner = bad
+            ? "Здесь обнаруживается незавершённый возврат: совпадения combatants недостаточно."
+            : "Обычный выбор действия восстановлен: subjectSelection, без оставшегося replay frame.";
+        }
+        $("#stepText").textContent = text;
+        $("#owner").textContent = owner;
+        $("#codeTitle").textContent = bad
+          ? "Урон и лечение ≠ завершённый родитель"
+          : path === "extract"
+            ? "Выделен порядок двух операций"
+            : "Как связаны урон и лечение";
+        $("#codeLabel").textContent = bad
+          ? "СХЕМА · сокращено из Parent/typed/paid-touch-parent.ts"
+          : path === "extract"
+            ? "ИСХОДНИК ЭКСПЕРИМЕНТА · Unique/after.diff"
+            : "СХЕМА · сокращено из spells-resolve.ts @ 7fc1b91ee8";
+        $("#code").textContent = bad
+          ? parentCode
+          : path === "extract"
+            ? extractionCode
+            : nativeCode;
+        $("#codeNote").textContent = bad
+          ? "Движок снимает ожидающий вызов до расчёта урона. Прототип взял состояние, где этот вызов ещё ждал ответа."
+          : path === "extract"
+            ? "dealDamage связан после проверок и вызывается сразу. После возврата вопроса эта функция больше не нужна. Лечение читает damage.state. Новый интерпретатор или новый формат сохранения не вводится."
+            : "Для siphoning-пути используется resolvedSpellDamageApplication с linkedDamage.taken; общий spellDamageApplication здесь не пересчитывает тот же урон.";
+        $("#result").className = "result" + (bad ? " bad" : "");
+        $("#resultTitle").textContent = bad
+          ? "Одинаковые HP скрыли незавершённое выполнение"
+          : path === "extract"
+            ? "Выделение прошло проверку, отдельный выигрыш не доказан"
+            : "Действующий Runtime сохраняет нужный порядок";
+        $("#resultText").textContent = bad
+          ? "В обоих опытах с Action движок не предложил End Turn. Ошибка относится к экспериментальному коду."
+          : path === "extract"
+            ? "Если обойти лечение, у волшебника останется 14 HP вместо 17. Если полностью вернуть прежний код, все проверки опять пройдут."
+            : "18 → 14 → 17 у заклинателя, 30 → 24 у цели при обоих исходах спасброска. Провал меняет будущий повтор, а не уже установленное попадание. ";
+        $("#steps").innerHTML = stages
+          .map(
+            (x, i) =>
+              `<button class="step ${i < step ? "done" : ""} ${i === step ? "active" : ""} ${bad ? "bad" : ""}" data-step="${i}" aria-label="${i + 1}. ${x[0]}" ${i === step ? 'aria-current="step"' : ""}></button>`,
+          )
+          .join("");
+        $("#count").textContent = `${step + 1} / ${stages.length}`;
+        $("#back").disabled = step === 0;
+        $("#next").disabled = step === stages.length - 1;
+      }
+      document.addEventListener("click", (e) => {
+        const p = e.target.closest("[data-path]"),
+          s = e.target.closest("[data-step]");
+        if (p) {
+          path = p.dataset.path;
+          render();
+        }
+        if (s) {
+          step = +s.dataset.step;
+          render();
+        }
+      });
+      $("#save").onclick = () => {
+        maintained = !maintained;
+        render();
+      };
+      $("#back").onclick = () => {
+        step = Math.max(0, step - 1);
+        render();
+      };
+      $("#next").onclick = () => {
+        step = Math.min(5, step + 1);
+        render();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        if (e.key === "ArrowRight") {
+          step = Math.min(5, step + 1);
+          render();
+          e.preventDefault();
+        }
+        if (e.key === "ArrowLeft") {
+          step = Math.max(0, step - 1);
+          render();
+          e.preventDefault();
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>

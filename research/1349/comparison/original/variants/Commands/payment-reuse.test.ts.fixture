@@ -1,0 +1,83 @@
+import { expect, test } from "vitest";
+import type { BattleState } from "../battle-state-execution.ts";
+import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+import { shieldOffers } from "./offers.ts";
+import { bindPayment } from "./payment.ts";
+
+// Exercise the exported payment adapter, rather than editing an invocation or
+// opening a second host. Trigger qualification remains the caller's duty here.
+function twoDeclarations() {
+  const { session, subject, attacker } = interruptionScene();
+  if (subject.tag !== "actionSpell") throw Error("Expected offered Orb");
+  const caster = session.state.combatants.get(attacker);
+  const orb = caster && creatureSpellProcedure(caster, subject.procedureRef);
+  if (orb?.procedure !== "chainedSpellAttackDamage")
+    throw Error("Expected canonical Orb invocation");
+  let state = session.state;
+  const declare = bindPayment({
+    read: () => state,
+    write(next) {
+      state = next;
+    },
+  });
+  const first = declare({
+    casterId: attacker,
+    procedure: orb.procedure,
+    procedureRef: orb.sourceProcedureRef,
+  });
+  if (first.tag === "refused") throw Error(first.reason);
+  expect(first.settle({ tag: "countered" })).toEqual({ tag: "countered" });
+  const released = state;
+  // Positive refusal control: old settlement already refuses without a pending
+  // use. The challenge is whether another declaration revives that authority.
+  expect(first.settle({ tag: "cast" })).toMatchObject({ tag: "refused" });
+  expect(state).toBe(released);
+  const [offer] = shieldOffers(state, attacker);
+  if (!offer) throw Error("Expected caster's own available Shield binding");
+  const second = declare({
+    casterId: attacker,
+    procedure: offer.invocation.procedure,
+    procedureRef: offer.invocation.sourceProcedureRef,
+  });
+  if (second.tag === "refused") throw Error(second.reason);
+  expect(state.combatants.get(attacker)?.reactionAvailable).toBe(false);
+  return { first, second, read: () => state };
+}
+
+test("the current Shield declaration settles and then refuses another settlement", () => {
+  const { second, read } = twoDeclarations();
+  expect(second.settle({ tag: "cast" })).toEqual({ tag: "cast" });
+  const paid = read();
+  expect(second.settle({ tag: "countered" })).toMatchObject({ tag: "refused" });
+  expect(read()).toBe(paid);
+});
+
+const staleOutcomes: readonly ({ tag: "cast" } | { tag: "countered" })[] = [
+  { tag: "cast" },
+  { tag: "countered" },
+];
+
+test.each(staleOutcomes)(
+  "old Orb settlement $tag cannot consume the newer Shield reservation",
+  (outcome) => {
+    const { first, second, read } = twoDeclarations();
+    const pendingShield = read();
+    expect(first.settle(outcome)).toMatchObject({ tag: "refused" });
+    expect(read()).toBe(pendingShield);
+    expect(second.settle({ tag: "cast" })).toEqual({ tag: "cast" });
+  },
+);
+
+// Compile negatives accompany the runnable positive control. These restrictions
+// protect the command shape; they do not make the returned authority single-use.
+function paymentTypes(
+  pending: ReturnType<typeof twoDeclarations>["second"],
+  old: BattleState,
+) {
+  // @ts-expect-error A caller cannot install a battle through settlement data.
+  pending.settle(old);
+  // @ts-expect-error A caller cannot replace the world through an extra field.
+  pending.settle({ tag: "cast", state: old });
+}
+void paymentTypes;

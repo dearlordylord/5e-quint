@@ -1,0 +1,30 @@
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import { ask } from "./engine.ts";
+import type { Cast } from "./casting.ts";
+import { shieldOffers } from "./offers.ts";
+
+export function* defendHit(
+  read: () => BattleState,
+  casterId: CombatantId,
+  cast: Cast,
+) {
+  const offers = shieldOffers(read(), casterId);
+  if (!offers.length) return;
+  const choices = offers.map(({ invocation, slot }) => ({
+    procedureRef: invocation.sourceProcedureRef,
+    spellLevel: slot.slotLevel,
+  }));
+  const selected = yield* ask(
+    { kind: "shield", who: casterId, choices },
+    (answer) =>
+      answer === "decline"
+        ? null
+        : offers.find(
+            ({ invocation }) => invocation.sourceProcedureRef === answer,
+          ),
+  );
+  if (!selected) return;
+  const { invocation } = selected;
+  yield* cast({ casterId, invocation });
+}

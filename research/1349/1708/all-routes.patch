@@ -1,0 +1,73 @@
+--- a/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
++++ b/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
+@@ -1532,9 +1532,8 @@
+     }
+     expectTouchResourcesPaid(driver.session(), route);
+ 
+-    const atTouchDamage = answerBoth(save.replaySubject, [
+-      concentrationSavingThrowFill(con, maintained),
+-    ]);
++    const completedRaySave = concentrationSavingThrowFill(con, maintained);
++    const atTouchDamage = answerBoth(save.replaySubject, [completedRaySave]);
+     const resumed = pendingReadiedSpellHoles(atTouchDamage);
+     const damage = restorePendingTouch(atTouchDamage);
+     driver = transactionDriver(damage.session, damage.transaction);
+@@ -1553,6 +1552,58 @@
+       false,
+     );
+     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
++    {
++      const operation: TransactionOperation = {
++        kind: "ordinarySubject",
++        subject: resumed.replaySubject,
++        fills: [damageRollFillWithGroups(touchDamage, [[1, 2, 3]])],
++      };
++      // The untouched live and detached controls both accept actual damage.
++      const cleanLive = casting.preview(operation);
++      const cleanDetached = driver.preview(operation);
++      expect(cleanLive.tag).toBe("settled");
++      expect(cleanDetached.tag).toBe("settled");
++      if (cleanLive.tag === "settled" && cleanDetached.tag === "settled")
++        expect(cleanDetached.session.state).toEqual(cleanLive.session.state);
++      const repeated = driver.preview({
++        kind: "ordinarySubject",
++        subject: resumed.replaySubject,
++        fills: [completedRaySave],
++      });
++      expect(repeated.tag).toBe("needsHoles");
++      if (repeated.tag !== "needsHoles")
++        throw new Error("Expected the repeated save to leave Touch damage open.");
++      expect(repeated.resolution.session.state).toEqual(driver.session().state);
++      expect(repeated.resolution.envelope.frontier).toEqual(resumed);
++      const returned = restorePendingTouch(repeated);
++      if (damage.archive.pending === null || returned.archive.pending === null)
++        throw new Error("Expected both retained pending parent transactions.");
++      // Diagnostic evidence of the first wrong retention: the current pending
++      // parent gains a child's finished save, although its state/question did not.
++      expect(damage.archive.pending.fills).not.toContainEqual(completedRaySave);
++      expect(returned.archive.pending.fills).toContainEqual(completedRaySave);
++      const correctedLive = settleBattleRuntimeTransaction({
++        session: repeated.resolution.session,
++        transaction: repeated.transaction,
++        operation,
++      });
++      const correctedDetached = settleBattleRuntimeTransaction({
++        session: returned.session,
++        transaction: returned.transaction,
++        operation,
++      });
++      expect(
++        { live: correctedLive.tag, detached: correctedDetached.tag },
++        JSON.stringify({
++          live: correctedLive.tag === "invalid" ? correctedLive.resolution.message : null,
++          detached: correctedDetached.tag === "invalid" ? correctedDetached.resolution.message : null,
++        }),
++      ).toEqual({ live: "settled", detached: "settled" });
++      if (correctedLive.tag === "settled" && cleanLive.tag === "settled")
++        expect(correctedLive.session.state).toEqual(cleanLive.session.state);
++      if (correctedDetached.tag === "settled" && cleanLive.tag === "settled")
++        expect(correctedDetached.session.state).toEqual(cleanLive.session.state);
++    }
+     const finished = answerBoth(resumed.replaySubject, [
+       damageRollFillWithGroups(touchDamage, [[1, 2, 3]]),
+     ]);

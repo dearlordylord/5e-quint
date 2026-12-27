@@ -1,0 +1,66 @@
+import type { BattleExecutableSpellInvocation } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import { interrupted, type InterruptionQuestion } from "./interruption.ts";
+import { refuse, type Rule } from "./engine.ts";
+import type { Battle } from "./battle.ts";
+
+export type Casting = {
+  casterId: CombatantId;
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    {
+      procedure:
+        | "chainedSpellAttackDamage"
+        | "triggeredArmorDefense"
+        | "spellCastInterruptionReaction";
+    }
+  >;
+};
+type Outcome = { tag: "countered" } | { tag: "cast" };
+export type GameEvent =
+  | { tag: "shieldDeclined"; who: CombatantId }
+  | {
+      tag: "counterspellDeclined";
+      who: CombatantId;
+      casterId: CombatantId;
+      procedureRef: Casting["invocation"]["sourceProcedureRef"];
+    }
+  | {
+      tag: "castCountered";
+      casterId: CombatantId;
+      procedureRef: Casting["invocation"]["sourceProcedureRef"];
+    };
+export type Cast = ((
+  casting: Casting,
+) => Rule<Outcome, InterruptionQuestion>) & {
+  record(event: GameEvent): void;
+  events(): readonly GameEvent[];
+};
+
+export function bindCasting({
+  read,
+  declare,
+}: Pick<Battle, "read" | "declare">): Cast {
+  const events: GameEvent[] = [];
+  function* cast(casting: Casting): Rule<Outcome, InterruptionQuestion> {
+    const started = declare(casting);
+    if (started.tag === "refused") return yield* refuse(started.reason);
+    const countered = yield* interrupted(read, started.casting, bound);
+    const outcome = started.settle(countered);
+    if (outcome.tag === "refused") return yield* refuse(outcome.reason);
+    if (outcome.tag === "countered")
+      events.push({
+        tag: "castCountered",
+        casterId: casting.casterId,
+        procedureRef: casting.invocation.sourceProcedureRef,
+      });
+    return outcome;
+  }
+  const bound: Cast = Object.assign(cast, {
+    record(event: GameEvent) {
+      events.push(structuredClone(event));
+    },
+    events: () => structuredClone(events),
+  });
+  return bound;
+}

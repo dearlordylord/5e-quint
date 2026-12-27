@@ -1,0 +1,94 @@
+import { expect, test } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
+import { markScene } from "./scene.ts";
+import { openCast } from "./cast.ts";
+import { start } from "./engine.ts";
+import {
+  attackRollFill,
+  targetFill,
+  discoverBattleActs,
+} from "../battle-runtime.test-support.ts";
+import { settleBattleRuntimeTransaction } from "../battle-runtime-transaction.ts";
+import type { BattleState } from "../index.ts";
+test("self hit cannot spend a second slot on Shield; costs stay private until terminal", () => {
+  const scene = markScene(true, false, true);
+  const { session, subject, attacker } = scene;
+  function cost(state: BattleState) {
+    const caster = state.combatants.get(attacker)?.origin;
+    if (caster?.kind !== "character") throw Error("Missing caster");
+    return [
+      state.currentTurnResources.actionTakenThisTurn,
+      caster.spellcasting?.spellSlots?.find((s) => s.spellLevel === 1)
+        ?.expended,
+    ];
+  }
+  const h = start(session, subject, openCast);
+  let v = h.view();
+  expect(cost(v.state)).toEqual([false, 1]);
+  const target = v.question;
+  if (target?.kind !== "target") throw Error("Missing target");
+  const ref = target.hole.spellTargetSpatialFactRequest!.sourceProcedureRef;
+  v = h.reply({
+    id: target.id,
+    who: attacker,
+    value: targetFill(target.hole, attacker, [
+      {
+        kind: "spellTarget",
+        casterId: attacker,
+        targetId: attacker,
+        sourceProcedureRef: ref,
+        distanceFeet: movementFeet(0),
+      },
+    ]),
+  });
+  const type = v.question;
+  if (type?.kind !== "orbType") throw Error("Missing type");
+  expect(cost(v.state)).toEqual([false, 1]);
+  v = h.reply({ id: type.id, who: attacker, value: "acid" });
+  const attack = v.question;
+  if (attack?.kind !== "attack") throw Error("Missing attack");
+  expect(cost(v.state)).toEqual([true, 2]);
+  expect(v.session.state).toEqual(session.state);
+  const before = v;
+  const bad = h.reply({ id: attack.id, who: attacker, value: [1, 2, 3] });
+  expect(bad.rejected).toBe(true);
+  expect(bad.state).toEqual(before.state);
+  expect(bad.session.state).toEqual(session.state);
+  v = h.reply({
+    id: attack.id,
+    who: attacker,
+    value: attackRollFill(attack.hole, {
+      naturalD20: 19,
+      total: 19 + Number(attack.hole.attackBonus),
+    }),
+  });
+  const damage = v.question;
+  expect(damage?.kind).toBe("damage");
+  if (damage?.kind !== "damage") throw Error("Self must not offer Shield");
+  expect(cost(v.state)).toEqual([true, 2]);
+  expect(v.session.state).toEqual(session.state);
+  v = h.reply({ id: damage.id, who: attacker, value: [1, 2, 3] });
+  expect(v.rejected).toBe(false);
+  expect(v.result?.hits.map((x) => x.dealt)).toEqual([6]);
+  expect(v.state.combatants.get(attacker)?.hp).toBe(
+    session.state.combatants.get(attacker)!.hp - 6,
+  );
+  expect(cost(v.state)).toEqual([true, 2]);
+  expect(cost(v.session.state)).toEqual([true, 2]);
+  expect(
+    h.reply({ id: damage.id, who: attacker, value: [1, 2, 3] }).rejected,
+  ).toBe(true);
+  expect(cost(h.view().state)).toEqual([true, 2]);
+  const end = discoverBattleActs(v.session).find(
+    (a) =>
+      a.subject.tag === "runtimeCommand" && a.subject.command === "endTurn",
+  );
+  if (!end) throw Error("Missing End Turn");
+  expect(
+    settleBattleRuntimeTransaction({
+      session: v.session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: end.subject, fills: [] },
+    }).tag,
+  ).toBe("settled");
+});

@@ -1,0 +1,77 @@
+import { expect, test } from "vitest";
+import { snapshotBattle } from "../index.ts";
+import { targetFill, attackRollFill } from "../battle-runtime.test-support.ts";
+import { start } from "./engine.ts";
+import { openCast } from "./cast.ts";
+import { interruptionScene } from "./facts-scene.ts";
+import { presentCounterQuestion } from "./facts-projection.ts";
+
+function opening(other = false) {
+ const s=interruptionScene(), h=start(s.session,s.subject,openCast);
+ function give(value:unknown) { const q=h.view().question!; const v=h.reply({id:q.id,who:q.who,value});expect(v.rejected).toBe(false);return v; }
+ const q=h.view().question;
+ if(q?.kind!=="target")throw Error("target invariant");
+ const target=other?s.counter:s.target;
+ give(targetFill(q.hole,target));give("acid");return {s,h,give,target};
+}
+function facts(x:ReturnType<typeof opening>) {
+ const q=x.h.view().question;
+ if(q?.kind!=="counterFacts")throw Error("facts invariant");
+ return x.give({reactorId:q.who,casterId:q.casterId,distanceFeet:30,reactorCanSeeCaster:true});
+}
+function observed(x:ReturnType<typeof opening>) {
+ const {id:_, ...question}=x.h.view().question!;
+ return {question,checkpoint:snapshotBattle(x.h.view().state)};
+}
+function counterQuestion(x:ReturnType<typeof opening>) {
+ const q=x.h.view().question;
+ if(q?.kind!=="counterspell")throw Error("counter invariant");return q;
+}
+function choose(x:ReturnType<typeof opening>,kind:"shield"|"counterspell") {
+ const q=x.h.view().question;
+ if(q?.kind!==kind)throw Error("choice invariant");
+ return x.give(q.choices.find(c=>c.spellLevel===(kind==="shield"?1:3))!.procedureRef);
+}
+
+test("two Orb targets have identical current public observations; target omission alone proves no missing entitled information",()=>{
+ const a=opening(),b=opening(true);facts(a);facts(b);
+ expect(a.target).not.toBe(b.target);expect(observed(a)).toEqual(observed(b));
+ const {id:_a,...aPrompt}=counterQuestion(a), {id:_b,...bPrompt}=counterQuestion(b);
+ expect(presentCounterQuestion(aPrompt)).toEqual(presentCounterQuestion(bPrompt));
+});
+
+test("Orb, Shield, nested Counterspell referents and two passes use existing public facts",()=>{
+ const x=opening(), trace:unknown[]=[];
+ function capture() {
+   const q=counterQuestion(x);const p=presentCounterQuestion(q);
+   expect(p).toMatchObject({respondingTo:{casterId:q.casterId,moment:"currently casting"}});
+   trace.push({who:q.who,casterId:q.casterId,reactions:snapshotBattle(x.h.view().state).combatants.map(c=>[c.combatantId,c.reactionAvailable])});
+ }
+ facts(x);capture();x.give("decline");facts(x);capture();x.give("decline");
+ const attack=x.h.view().question;if(attack?.kind!=="attack")throw Error("attack invariant");
+ x.give(attackRollFill(attack.hole,{naturalD20:8,total:8+Number(attack.hole.attackBonus)}));choose(x,"shield");
+ facts(x);capture();choose(x,"counterspell");facts(x);capture();
+ const current=counterQuestion(x);
+ expect(current.who).toBe(x.s.fourth);expect(current.casterId).toBe(x.s.counter);
+ expect(trace).toEqual([
+ {who:x.s.counter,casterId:x.s.attacker,reactions:[[x.s.attacker,true],[x.s.target,true],[x.s.counter,true],[x.s.fourth,true]]},
+ {who:x.s.fourth,casterId:x.s.attacker,reactions:[[x.s.attacker,true],[x.s.target,true],[x.s.counter,true],[x.s.fourth,true]]},
+ {who:x.s.counter,casterId:x.s.target,reactions:[[x.s.attacker,true],[x.s.target,false],[x.s.counter,true],[x.s.fourth,true]]},
+ {who:x.s.fourth,casterId:x.s.counter,reactions:[[x.s.attacker,true],[x.s.target,false],[x.s.counter,false],[x.s.fourth,true]]}
+ ]);
+ // Presentation doesn't alter the prompt, parsers or the engine's reply contract.
+ const before=observed(x);presentCounterQuestion(current);expect(observed(x)).toEqual(before);
+});
+
+
+test("same reactor may pass on Orb and Shield; both prompts identify their caster and public Reaction remains",()=>{
+ const x=opening();
+ facts(x);expect(counterQuestion(x).casterId).toBe(x.s.attacker);x.give("decline");
+ facts(x);x.give("decline");
+ const q=x.h.view().question;if(q?.kind!=="attack")throw Error("attack invariant");
+ x.give(attackRollFill(q.hole,{naturalD20:8,total:8+Number(q.hole.attackBonus)}));choose(x,"shield");
+ facts(x);expect(counterQuestion(x).casterId).toBe(x.s.target);x.give("decline");
+ facts(x);const done=x.give("decline");
+ expect(done.result).toEqual({tag:"cast",hits:[]});
+ expect(snapshotBattle(done.state).combatants.find(c=>c.combatantId===x.s.counter)?.reactionAvailable).toBe(true);
+});

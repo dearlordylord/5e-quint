@@ -1,0 +1,650 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
+import { unitId } from "@dnd/shared/game-facts";
+import {
+  classLevel,
+  DieRollResult,
+  proficiencyBonus,
+  resourceCount,
+} from "@dnd/shared/types";
+import {
+  QUICKENED_METAMAGIC_EFFECT_KIND,
+  QUICKENED_SPELL_METAMAGIC_SELECTION,
+  SEEKING_METAMAGIC_EFFECT_KIND,
+} from "./battle-reducer/metamagic.ts";
+import { characterBattleResourceIsPointPool } from "./index.ts";
+import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
+import { Result } from "effect";
+import { expect, test } from "vitest";
+import {
+  battlePendingTransactionEnvelopeForSession,
+  restoreBattleRuntimeContinuation as restoreNative,
+  retainBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction as settleNative,
+  type BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
+import {
+  battleId,
+  characterSeed,
+  unitLibrary,
+  secondWizardId,
+  wizardId,
+  targetFill,
+  concentrationSavingThrowFill,
+  damageRollFillWithGroups,
+  discoverBattleActs,
+  findAct,
+  cantripSpellInvocationRef,
+  statBlockCreatureInit,
+  startBattleSessionRight,
+  fighterId,
+  goblinId,
+  readyDeclarationFillForTest,
+  attackTargetDistanceSpatialFact,
+  movementFeet,
+  movementFill,
+  attackExecutionSelectionForSubjectForTest,
+  statBlockAttackSubjectForTest,
+  attackDamageDispositionFill,
+  attackRollFill,
+  damageRollFill,
+  interruptDecisionFill,
+  battleFrontierInterruptDecisionForState,
+  battleObjectId,
+  battleTablePositionId,
+  characterBattleFeatureInitForTest,
+  combatantId,
+  findHole,
+  reactionModifierChoice,
+  reactionModifierUnitRef,
+  requireCharacterSpellProcedureRefForTest,
+  spellSlotInvocationRef,
+  cuttingWordsDamageOnlyUnit,
+  cuttingWordsResource,
+  longbowWeaponMasterySelections,
+  testDaggerAttack,
+  testRangedCleaveLongbowAttack,
+  testRangedCleaveLongbowUnitRef,
+  testShortswordAttack,
+  uncannyDodgeUnit,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import { optionalProperty } from "./optional-property.ts";
+import { battleAmmunitionStock } from "./battle-ammunition.ts";
+import { attackFillsForAttackHitReplay } from "./battle-reducer/attack-damage-events.ts";
+import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
+import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import type {
+  BattleSubject,
+  ReadiedAttackWeaponChange,
+} from "./battle-subjects.ts";
+import type { BattleFill } from "./battle-state-execution.ts";
+import { weaponDropPositionHole } from "./battle-reducer/attack-weapon-change.ts";
+import { battleGroundObjectState } from "./battle-reducer/object-custody-queries.ts";
+import { loadoutWeaponIsStowed } from "./battle-reducer/character-effective-loadout.ts";
+import type { CombatantId } from "./identity.ts";
+import type { BattleRuntimeSession } from "./index.ts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+
+const dropPositionId = battleTablePositionId("dropped-after-readied-attack");
+const offHandDaggerId = battleObjectId("off:weapon_dagger");
+
+type TransactionOperation = Parameters<
+  typeof settleBattleRuntimeTransaction
+>[0]["operation"];
+
+/**
+ * Drives one session through `settleBattleRuntimeTransaction`, keeping the
+ * session and the open transaction between operations.
+ */
+function transactionDriver(
+  initial: BattleRuntimeSession,
+  initialTransaction: Parameters<
+    typeof settleBattleRuntimeTransaction
+  >[0]["transaction"] = null,
+) {
+  let session = initial;
+  let transaction = initialTransaction;
+  const settle = (operation: TransactionOperation) => {
+    const result = settleBattleRuntimeTransaction({
+      session,
+      transaction,
+      operation,
+    });
+    if (result.tag === "needsHoles") {
+      session = result.resolution.session;
+      transaction = result.transaction;
+    } else if (result.tag === "settled") {
+      session = result.session;
+      transaction = null;
+    } else
+      throw new Error(
+        `Unexpected transaction result: ${
+          "message" in result.resolution
+            ? result.resolution.message
+            : result.tag
+        }`,
+      );
+    return result;
+  };
+  return {
+    settle,
+    /** What the operation would ask, leaving the battle as it is. */
+    preview: (operation: TransactionOperation) =>
+      settleBattleRuntimeTransaction({ session, transaction, operation }),
+    subject: (value: BattleSubject, fills: readonly BattleFill[] = []) =>
+      settle({ kind: "ordinarySubject", subject: value, fills }),
+    session: () => session,
+  };
+}
+
+function pendingFrontier(result: BattleRuntimeTransactionResult) {
+  if (result.tag !== "needsHoles")
+    throw new Error("Expected pending transaction");
+  return result.resolution.envelope.frontier;
+}
+function pendingReadiedSpellHoles(result: BattleRuntimeTransactionResult) {
+  const frontier = pendingFrontier(result);
+  if (frontier.kind !== "holes")
+    throw new Error("Expected spell resolution holes.");
+  return frontier;
+}
+
+type TouchCastRoute = "Action" | "Seeking" | "Quickened";
+
+function interruptedTouchBattle(route: TouchCastRoute, slotLevel: 3 | 4 = 3) {
+  const touchSpellcasting = wizardSpellcasting({
+    cantrips: [],
+    preparedSpells: [spellRecord("vampiric_touch")],
+    spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+  });
+  return startBattleSessionRight({
+    battleId: battleId("readied-ray-interrupts-vampiric-touch"),
+    combatants: [
+      characterSeed({
+        combatantId: secondWizardId,
+        displayName: "Ray caster",
+        initiative: 20,
+        attack: null,
+        spellcasting: wizardSpellcasting({
+          cantrips: [spellRecord("ray_of_frost")],
+          preparedSpells: [],
+          spellSlots: [],
+        }),
+      }),
+      characterSeed({
+        combatantId: wizardId,
+        displayName: "Touch caster",
+        initiative: 15,
+        maxHp: 24,
+        currentHp: 18,
+        attack: null,
+        ...(route !== "Action"
+          ? {
+              classLevels: [{ className: "sorcerer", level: 5 }],
+              spellcasting: {
+                ...touchSpellcasting,
+                spellcastingSource: {
+                  tag: "classSpellcasting",
+                  className: "sorcerer",
+                  abilityModifier: 3,
+                },
+                proficiencyBonus: proficiencyBonus(3),
+              },
+              resources: [
+                {
+                  unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+                  pointsRemaining: resourceCount(route === "Quickened" ? 3 : 1),
+                },
+              ],
+              metamagic: {
+                sorceryPointResourceUnitId: unitId("sorcerer_font_of_magic"),
+                spellUseLimit: "one_per_spell_unless_option_allows_stacking",
+                knownOptions: [
+                  route === "Quickened"
+                    ? {
+                        effectKind: QUICKENED_METAMAGIC_EFFECT_KIND,
+                        stackingMode: "one_per_spell",
+                        sorceryPointCost: resourceCount(2),
+                      }
+                    : {
+                        effectKind: SEEKING_METAMAGIC_EFFECT_KIND,
+                        stackingMode: "can_combine_with_different_metamagic",
+                        sorceryPointCost: resourceCount(1),
+                      },
+                ],
+              },
+            }
+          : {
+              classLevels: [{ className: "wizard", level: 5 }],
+              spellcasting: touchSpellcasting,
+            }),
+      }),
+      characterSeed({
+        combatantId: fighterId,
+        displayName: "Touch target",
+        initiative: 10,
+        maxHp: 30,
+        currentHp: 30,
+        attack: null,
+      }),
+    ],
+  });
+}
+
+function expectTouchResourcesPaid(
+  session: BattleRuntimeSession,
+  route: TouchCastRoute,
+) {
+  const origin = session.state.combatants.get(wizardId)?.origin;
+  if (origin?.kind !== "character")
+    throw new Error("Expected the original caster.");
+  expect(origin.spellcasting?.spellSlots).toEqual([
+    { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
+  ]);
+  const resources = session.state.currentTurnResources;
+  expect(resources.actionTakenThisTurn).toBe(route !== "Quickened");
+  expect(resources.currentHasBonusAction).toBe(route !== "Quickened");
+  if (route === "Quickened") {
+    expect(touchSorceryPoints(session)).toBe(resourceCount(1));
+  } else {
+    expect(resources.actionResources).toEqual([]);
+    if (route === "Seeking")
+      expect(touchSorceryPoints(session)).toBe(resourceCount(0));
+  }
+}
+
+function touchSorceryPoints(session: BattleRuntimeSession) {
+  const origin = session.state.combatants.get(wizardId)?.origin;
+  if (origin?.kind !== "character")
+    throw new Error("Expected the Touch caster.");
+  const pools = origin.resources.filter(characterBattleResourceIsPointPool);
+  expect(pools).toHaveLength(1);
+  return pools[0]?.pointsRemaining;
+}
+
+function acceptTouchHit(
+  casting: ReturnType<typeof transactionDriver>,
+  attack: ReturnType<typeof pendingReadiedSpellHoles>,
+  seeking: boolean,
+) {
+  const roll = findHole(attack.holes, "attackRoll");
+  if (!seeking)
+    return casting.subject(attack.replaySubject, [
+      attackRollFill(roll, { total: 20, naturalD20: 15 }),
+    ]);
+  expect(touchSorceryPoints(casting.session())).toBe(resourceCount(1));
+  const miss = { total: 8, naturalD20: 2 };
+  const afterMiss = pendingReadiedSpellHoles(
+    casting.subject(attack.replaySubject, [attackRollFill(roll, miss)]),
+  );
+  const reroll = findHole(afterMiss.holes, "attackRoll");
+  expect(reroll).toMatchObject({
+    spellAttackRerolls: [
+      expect.objectContaining({
+        effectKind: SEEKING_METAMAGIC_EFFECT_KIND,
+        sorceryPointCost: resourceCount(1),
+      }),
+    ],
+  });
+  expect(touchSorceryPoints(casting.session())).toBe(resourceCount(1));
+  return casting.subject(afterMiss.replaySubject, [
+    attackRollFill(reroll, {
+      ...miss,
+      d20TestRerolls: [
+        {
+          kind: "reroll",
+          effectKind: SEEKING_METAMAGIC_EFFECT_KIND,
+          replacement: {
+            total: 21,
+            d20TestRoll: { tag: "single", naturalD20: DieRollResult(15) },
+          },
+        },
+      ],
+    }),
+  ]);
+}
+
+function restorePendingTouch(result: BattleRuntimeTransactionResult) {
+  if (result.tag !== "needsHoles")
+    throw new Error("Expected an interrupted paid hit.");
+  const retained = retainBattleRuntimeContinuation(
+    result.resolution.session,
+    result.transaction,
+  );
+  if (Result.isFailure(retained)) throw new Error(retained.failure);
+  const restored = restoreBattleRuntimeContinuation(
+    structuredClone(retained.success),
+  );
+  if (Result.isFailure(restored)) throw new Error(restored.failure);
+  const { session, transaction } = restored.success;
+  if (transaction === null) throw new Error("Expected a pending spell.");
+  expect(session.state).toEqual(result.resolution.session.state);
+  expect(
+    battlePendingTransactionEnvelopeForSession(transaction, session),
+  ).toEqual({
+    tag: "valid",
+    envelope: result.resolution.envelope,
+  });
+  return { session, transaction, archive: retained.success };
+}
+
+test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
+  { route: "Action", maintained: true, staleSave: false },
+  { route: "Action", maintained: false, staleSave: false },
+  { route: "Seeking", maintained: true, staleSave: false },
+  { route: "Seeking", maintained: false, staleSave: false },
+  { route: "Seeking", maintained: false, staleSave: true },
+  { route: "Quickened", maintained: true, staleSave: false },
+  { route: "Quickened", maintained: false, staleSave: true },
+])(
+  "the paid Vampiric Touch hit resumes after a readied Ray ($route, maintained $maintained, stale save $staleSave)",
+  ({ route, maintained, staleSave }) => {
+    log(route,maintained,staleSave); reset();
+    const seeking = route === "Seeking";
+    const casting = transactionDriver(interruptedTouchBattle(route));
+    const ready = findAct(casting.session(), {
+      tag: "actionSpell",
+      actorId: secondWizardId,
+      procedureRef: requireCharacterSpellProcedureRefForTest(
+        casting.session(),
+        secondWizardId,
+        cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+      ),
+      mode: { tag: "ready", trigger: "attackHit" },
+    });
+    expect(casting.subject(ready.subject).tag).toBe("settled");
+    casting.subject(endTurn(casting.session(),secondWizardId));
+    const procedureRef = requireCharacterSpellProcedureRefForTest(
+      casting.session(),
+      wizardId,
+      spellSlotInvocationRef("vampiric_touch", 3, "spellAttackDamage"),
+    );
+    const cast = findAct(
+      casting.session(),
+      route === "Quickened"
+        ? {
+            tag: "bonusActionSpell",
+            actorId: wizardId,
+            procedureRef,
+            mode: { tag: "cast" },
+            metamagic: QUICKENED_SPELL_METAMAGIC_SELECTION,
+          }
+        : {
+            tag: "actionSpell",
+            actorId: wizardId,
+            procedureRef,
+            mode: { tag: "cast" },
+          },
+    );
+    if (route === "Quickened")
+      expect(touchSorceryPoints(casting.session())).toBe(resourceCount(3));
+    const target = findHole(cast.initialHoles, "targetChoice");
+    const request = target.spellTargetSpatialFactRequest;
+    if (!request) throw new Error("Expected the melee spell target request.");
+    const attack = pendingReadiedSpellHoles(
+      casting.subject(cast.subject, [
+        targetFill(target, fighterId, [
+          {
+            kind: "spellTarget",
+            casterId: wizardId,
+            targetId: fighterId,
+            sourceProcedureRef: request.sourceProcedureRef,
+            distanceFeet: movementFeet(5),
+          },
+        ]),
+      ]),
+    );
+    const paidHit = acceptTouchHit(casting, attack, seeking);
+    if (paidHit.tag !== "needsHoles")
+      throw new Error("Expected the paid hit to offer a Reaction.");
+    const offered = paidHit.resolution.envelope.frontier;
+    expectTouchResourcesPaid(casting.session(), route);
+    const paid = restorePendingTouch(paidHit); let driver = transactionDriver(paid.session, paid.transaction);
+    function playBoth(operation: TransactionOperation) {
+      const live = casting.settle(operation);
+      const recovered = driver.settle(operation);
+      expect(recovered.tag).toBe(live.tag);
+      expect(recovered.resolution.envelope).toEqual(live.resolution.envelope);
+      expect(driver.session().state).toEqual(casting.session().state);
+      return recovered;
+    }
+    function answerBoth(subject: BattleSubject, fills: readonly BattleFill[]) {
+      return playBoth({ kind: "ordinarySubject", subject, fills });
+    }
+    if (offered.kind !== "interruptDecision" || offered.trigger !== "attackHit")
+      throw new Error("Expected the accepted spell hit to trigger Ready.");
+    expectTouchResourcesPaid(driver.session(), route);
+    expect(
+      driver.session().state.combatants.get(secondWizardId)?.reactionAvailable,
+    ).toBe(true);
+    expect(
+      driver.session().state.combatants.get(wizardId)?.concentration,
+    ).toBeTruthy();
+    expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
+    const choice = offered.choices.find(
+      (candidate) =>
+        candidate.kind === "nestedProcedure" &&
+        candidate.subject.tag === "runtimeCommand" &&
+        candidate.subject.command === "releaseReadiedSpell" &&
+        candidate.subject.readiedSpellCasterId === secondWizardId,
+    );
+    if (
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.tag !== "runtimeCommand" ||
+      choice.subject.command !== "releaseReadiedSpell"
+    )
+      throw new Error("Expected the second caster's readied spell.");
+    const release = pendingReadiedSpellHoles(
+      playBoth({
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(offered.decisionHole, {
+          kind: "resolve",
+          responderId: secondWizardId,
+          choice: {
+            kind: "releaseReadiedSpell",
+            procedureRef: choice.subject.procedureRef,
+            fills: [],
+          },
+        }),
+      }),
+    );
+    const rayTarget = findHole(release.holes, "targetChoice");
+    const rayAttack = pendingReadiedSpellHoles(
+      answerBoth(release.replaySubject, [targetFill(rayTarget, wizardId)]),
+    );
+    const rayDamage = pendingReadiedSpellHoles(
+      answerBoth(rayAttack.replaySubject, [
+        attackRollFill(findHole(rayAttack.holes, "attackRoll"), {
+          total: 20,
+          naturalD20: 15,
+        }),
+      ]),
+    );
+    const atSave = answerBoth(rayDamage.replaySubject, [
+      damageRollFill(findHole(rayDamage.holes, "rolledDice"), 4),
+    ]);
+    const save = pendingReadiedSpellHoles(atSave);
+    expect(save.replaySubject).toEqual(choice.subject);
+    const con = findHole(save.holes, "concentrationSavingThrow");
+    expect(con).toMatchObject({
+      combatantId: wizardId,
+      dc: 10,
+      damageAmount: 4,
+    });
+    const restored = restorePendingTouch(atSave);
+    expect(counts()).toBe('0/0/0/0/0/0');
+    driver = transactionDriver(restored.session, restored.transaction);
+    if (staleSave) {
+      const rejected = driver.preview({
+        kind: "ordinarySubject",
+        subject: save.replaySubject,
+        fills: [
+          {
+            ...concentrationSavingThrowFill(con, !maintained),
+            holeId: holeId("stale-ray-concentration-save"),
+          },
+        ],
+      });
+      if (rejected.tag !== "invalid" || rejected.transaction === null)
+        throw new Error(
+          "Expected the stale Concentration save to be rejected and retryable.",
+        );
+      expect(counts()).toBe('0/0/0/0/0/0');
+      expect(rejected.resolution.reason).toBe("invalidFill");
+      expect(rejected.resolution.envelope).toEqual(atSave.resolution.envelope);
+      expect(rejected.resolution.session.state).toEqual(
+        casting.session().state,
+      );
+      driver = transactionDriver(
+        rejected.resolution.session,
+        rejected.transaction,
+      );
+    }
+    expectTouchResourcesPaid(driver.session(), route);
+
+    const atTouchDamage = answerBoth(save.replaySubject, [
+      concentrationSavingThrowFill(con, maintained),
+    ]);
+    const resumed = pendingReadiedSpellHoles(atTouchDamage);
+    const damage = restorePendingTouch(atTouchDamage);
+    expect(counts()).toBe('0/1/0/1/1/0');
+    driver = transactionDriver(damage.session, damage.transaction);
+    expect(resumed.replaySubject).toEqual(cast.subject);
+    expect(resumed.holes.map(({ kind }) => kind)).toEqual(["rolledDice"]);
+    const touchDamage = findHole(resumed.holes, "rolledDice");
+    expect(touchDamage.label).toBe("Spell damage (3d6-necrotic)");
+    expectTouchResourcesPaid(driver.session(), route);
+    const interrupted = driver.session().state.combatants.get(wizardId);
+    expect(interrupted?.hp).toBe(14);
+    expect(Boolean(interrupted?.concentration)).toBe(maintained);
+    expect(
+      driver.session().state.combatants.get(secondWizardId)?.reactionAvailable,
+    ).toBe(false);
+    expect(driver.session().state.readiedSpells.has(secondWizardId)).toBe(
+      false,
+    );
+    expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
+    const key = route + '-' + maintained + '-' + staleSave;
+    record(key,'pending',driver.session());
+    expect(driver.session().state.interruptStack.map(f=>f.kind)).toEqual(['replayContinuation']);
+    const mismatch=settleBattleRuntimeTransaction({session:driver.session(),transaction:restored.transaction,operation:{kind:'ordinarySubject',subject:resumed.replaySubject,fills:[damageRollFillWithGroups(touchDamage,[[1,2,3]])]}});
+    expect(events).not.toHaveBeenCalled();
+    expect(mismatch).toMatchObject({tag:'defect',issue:{tag:'transactionSessionMismatch'}});
+    expect(counts()).toBe('0/0/0/0/0/0');
+    const repeated = driver.preview({kind:'ordinarySubject',subject:resumed.replaySubject,fills:[concentrationSavingThrowFill(con, maintained)]}); log(key,'repeated save',repeated.tag);
+    expect(repeated.tag).toBe('needsHoles');
+    expect(repeated.resolution.session.state).toStrictEqual(driver.session().state);
+    expect(repeated.resolution.envelope).toEqual(atTouchDamage.resolution.envelope);
+    const stale = driver.preview({kind:'ordinarySubject',subject:resumed.replaySubject,fills:[{...damageRollFillWithGroups(touchDamage,[[1,2,3]]),holeId:holeId('stale-parent-roll')}]});
+    if(stale.tag!=='invalid'||stale.transaction===null)throw Error('expected retryable refusal');
+    expect(counts()).toBe('0/0/0/0/0/0');
+    expect(events).not.toHaveBeenCalled();
+    expect(stale.resolution.reason).toBe('invalidFill');
+    expect(stale.resolution.session.state).toStrictEqual(casting.session().state);
+    expect(stale.resolution.envelope).toStrictEqual(atTouchDamage.resolution.envelope);
+    driver=transactionDriver(stale.resolution.session, stale.transaction);
+    log(key,'before retry', counts());
+    const fill=damageRollFillWithGroups(touchDamage, [[1,2,3]]);
+    reset();
+    const live=casting.subject(resumed.replaySubject,[fill]);
+    log(key,'live', counts(), 'caster', casting.session().state.combatants.get(wizardId)?.hp,'target',casting.session().state.combatants.get(fighterId)?.hp);
+    expect(casting.session().state.combatants.get(fighterId)?.hp).toBe(24);
+    expect(casting.session().state.combatants.get(wizardId)?.hp).toBe(17);
+    expect(counts()).toBe('1/0/1/1/1/1');
+    expect(live.tag).toBe('settled');
+    reset();
+    const finished=driver.subject(resumed.replaySubject,[fill]);
+    log(key,'restored retry', counts());
+    expect(counts()).toBe('1/0/1/1/1/1');
+    const current=linked.mock.calls[0]![0];
+    expect(current.interruptStack).toEqual([]);
+    expect(events).toHaveBeenCalledTimes(1);
+    expect(events.mock.calls[0]![0].primaryEvent).toMatchObject({damageSourceId:wizardId,damagedId:fighterId,damageAmount:6});
+    expect(current.combatants.get(wizardId)?.hp).toBe(14);
+    expect(Boolean(current.combatants.get(wizardId)?.concentration)).toBe(maintained);
+    expect(heal.mock.calls[0]![0].combatants.get(fighterId)?.hp).toBe(24);
+    expect(heal.mock.calls[0]![1]).toEqual({casterId:wizardId,dealtDamage:6});
+    expect(finished.resolution.envelope).toStrictEqual(live.resolution.envelope);
+    expect(driver.session().state).toStrictEqual(casting.session().state);
+    expect(driver.session().state.interruptStack).toEqual([]);
+    record(key,'finished',driver.session());
+    expect(finished.tag).toBe("settled");
+    expectTouchResourcesPaid(driver.session(), route);
+    expect(driver.session().state.combatants.get(wizardId)?.hp).toBe(17);
+    expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(24);
+
+    for (const [actorId,nextId] of [[wizardId,fighterId],[fighterId,secondWizardId],[secondWizardId,wizardId]] as const){
+      const end=endTurn(driver.session(),actorId);
+      expect(answerBoth(end,[]).tag).toBe('settled');
+      endTurn(driver.session(),nextId);
+      record(key,'after-'+actorId,driver.session());
+    }
+    const retained = retainBattleRuntimeContinuation(driver.session(), null);
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    const nextTurn = restoreBattleRuntimeContinuation(
+      structuredClone(retained.success),
+    );
+    if (Result.isFailure(nextTurn)) throw new Error(nextTurn.failure);
+    expect(nextTurn.success.transaction).toBeNull();
+    expect(nextTurn.success.session.state).toEqual(casting.session().state);
+    const next = discoverBattleActs(nextTurn.success.session);
+    expect(next).toEqual(discoverBattleActs(casting.session()));
+    expect(
+      next.some(
+        ({ subject }) => subject.tag === "action" && subject.action === "dodge",
+      ),
+    ).toBe(true);
+    expect(
+      next.some(
+        ({ subject }) =>
+          subject.tag === "actionSpell" &&
+          subject.actorId === wizardId &&
+          subject.mode.tag === "repeatSiphon",
+      ),
+    ).toBe(maintained);
+  },
+);
+
+
+import {vi} from 'vitest';
+import * as dmg from './battle-reducer/damage-helpers.ts';
+import * as spell from './battle-reducer/spells-damage-fills.ts';
+import * as after from './battle-reducer/spell-attack-after-damage-window.ts';
+import * as hp from './battle-reducer/damage-apply.ts';
+import {serialize,deserialize} from 'node:v8';
+import {appendFileSync,writeFileSync,readFileSync} from 'node:fs';
+const events=vi.spyOn(after,'openSpellAttackAfterDamageWindow');
+const linked=vi.spyOn(dmg,'damageTakenWithLinkedAmount');
+const generic=vi.spyOn(spell,'spellDamageApplication');
+const resolved=vi.spyOn(spell,'resolvedSpellDamageApplication');
+const prepare=vi.spyOn(hp,'prepareBattleHitPointDamage');
+const finish=vi.spyOn(hp,'finishBattleHitPointDamage');
+const heal=vi.spyOn(spell,'applyLinkedSpellSelfHealing');
+function counts(){return [linked,generic,resolved,prepare,finish,heal].map(v=>v.mock.calls.length).join('/')}
+function reset(){events.mockClear(); for(const v of [linked,generic,resolved,prepare,finish,heal])v.mockClear()}
+function endTurn(session:BattleRuntimeSession,actorId:typeof wizardId){
+ return findAct(session,{tag:'runtimeCommand',actorId,command:'endTurn'}).subject;
+}
+function record(key:string,phase:string,session:BattleRuntimeSession){
+ const file='/tmp/1349-neon/Unique/reference/'+key+'-'+phase;
+ const data=serialize({state:session.state,acts:discoverBattleActs(session)});
+ if(process.env.UNIQUE_MODE==='before')writeFileSync(file,data);
+ else expect(deserialize(data)).toStrictEqual(deserialize(readFileSync(file)));
+}
+
+function log(...args:unknown[]){appendFileSync('/tmp/1349-neon/Unique/'+process.env.UNIQUE_MODE+'.trace',args.join(' ')+'\n')}
+function restoreBattleRuntimeContinuation(...args:Parameters<typeof restoreNative>){
+ reset();
+ const result=restoreNative(...args);
+ log('restore',result._tag,counts());
+ return result;
+}
+function settleBattleRuntimeTransaction(...args:Parameters<typeof settleNative>){
+ reset();
+ const result=settleNative(...args);
+ const op=args[0].operation;
+ log('attempt',op.kind==='ordinarySubject'?op.fills.map(f=>f.kind).join(',')||op.subject.tag:op.kind,result.tag,counts());
+ return result;
+}

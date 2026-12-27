@@ -1,0 +1,41 @@
+import type { BattleExecutableSpellInvocation } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import { bindPayment } from "./payment.ts";
+import { interrupted, type InterruptionQuestion } from "./interruption.ts";
+import type { Rule } from "./engine.ts";
+
+export type Casting = {
+  casterId: CombatantId;
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    {
+      procedure:
+        | "chainedSpellAttackDamage"
+        | "triggeredArmorDefense"
+        | "spellCastInterruptionReaction";
+    }
+  >;
+};
+
+export type Refused = { tag: "refused"; reason: string };
+type Outcome = { tag: "countered" } | { tag: "cast" } | Refused;
+export type Cast = (casting: Casting) => Rule<Outcome, InterruptionQuestion>;
+
+export function bindCasting(battle: Parameters<typeof bindPayment>[0]): Cast {
+  const declare = bindPayment(battle);
+  function* cast({
+    casterId,
+    invocation,
+  }: Casting): Rule<Outcome, InterruptionQuestion> {
+    const pending = declare({
+      casterId,
+      procedure: invocation.procedure,
+      procedureRef: invocation.sourceProcedureRef,
+    });
+    if (pending.tag === "refused") return pending;
+    const result = yield* interrupted(battle.read, pending.casting, cast);
+    if (result.tag === "refused") return result;
+    return pending.settle(result);
+  }
+  return cast;
+}

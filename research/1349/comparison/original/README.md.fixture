@@ -1,0 +1,32 @@
+# Reproduce the review labs
+
+Extract this archive into a new directory. From the root of an installed pnpm
+checkout at commit c9f612d2a5, using Node 24.22.3, run:
+
+    bash /absolute/path/to/extracted/run.sh
+    bash /absolute/path/to/extracted/run.sh VARIANT
+
+Without a variant argument, all variants are selected in variants.txt order.
+Selected variants are copied simultaneously to fresh sibling directories
+packages/battle-runtime/src/labSynthVerify1, labSynthVerify2, and so on, at the
+same import depth as the original labs. Existing directories are refused.
+The script removes only files it created and leaves unexpected files untouched.
+It does not install dependencies or change tracked source files.
+
+The script creates labSynthVerifyConfig/tsconfig.json, extending the package's
+../../tsconfig.json with strict:true and including every selected lab's *.ts.
+It runs ONE combined strict tsc command and ONE serial Vitest command containing
+every selected *.test.ts file. Supplied lab tsconfig.json files are archived for
+reference; their individual settings are not used by this combined check.
+The two commands use the repository broad resource lock; Vitest also uses
+/tmp/1349-1682/vitest.lock, matching the review replay convention.
+
+write.test.ts and read.test.ts are cross-process tests and are entirely excluded
+from this archive and execution. No cross-process verification is claimed.
+Only flat lab .ts files and tsconfig.json are packaged. manifest.json records
+source names, exclusions, file counts, test-file counts and content hashes.
+SHA256SUMS covers every archive file except itself. Counts are files, not passed
+test cases. Building this archive does not run tsc or Vitest.
+
+Checkpoints and evidence described in optional review.md are review context;
+this harness makes no broader product-readiness claim.

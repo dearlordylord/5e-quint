@@ -1,0 +1,110 @@
+import { it, expect } from "vitest";
+import { openCast } from "./cast.ts";
+import { start } from "./engine.ts";
+import { markScene, auraScene, shieldScene } from "./scene.ts";
+import {
+  attackRollFill,
+  targetFill,
+  concentrationSavingThrowFill,
+} from "../battle-runtime.test-support.ts";
+
+for (const scene of [markScene, auraScene, shieldScene]) {
+  it(scene.name, () => {
+    const { session, subject, target } = scene();
+    const host = start(session, subject, openCast);
+    let view = host.view();
+    function give(...values: unknown[]) {
+      for (const value of values) {
+        const question = view.question;
+        if (!question) throw Error("Unexpected completion");
+        view = host.reply({
+          who: question.who,
+          id: question.id,
+          value,
+        });
+        expect(view.rejected, question.kind).toBe(false);
+      }
+    }
+    const next = () => view;
+    const initial = next().question;
+    if (initial?.kind !== "target") throw Error("target");
+    give(targetFill(initial.hole, target), "acid");
+    const attack = next().question;
+    if (attack?.kind !== "attack") throw Error("attack");
+    const naturalD20 = scene === shieldScene ? 8 : 15;
+    give(
+      attackRollFill(attack.hole, {
+        naturalD20,
+        total: naturalD20 + Number(attack.hole.attackBonus),
+      }),
+    );
+    if (scene === shieldScene) {
+      expect(next().question?.kind).toBe("shield");
+      const shield = next().question;
+      if (shield?.kind !== "shield") throw Error("shield");
+      give(shield.choices[0].procedureRef);
+      expect(next().result?.hits).toHaveLength(0);
+      expect(next().state.combatants.get(target)?.reactionAvailable).toBe(
+        false,
+      );
+      return;
+    }
+    if (scene === auraScene) {
+      expect(next().question?.kind).toBe("damageTypeChoice");
+      give("fire", [1, 2, 3, 4], [1, 2]);
+    } else {
+      give([1, 2, 3], [3]);
+      const save = next().question;
+      if (save?.kind !== "save") throw Error("save");
+      give(
+        concentrationSavingThrowFill(save.hole, {
+          naturalD20: 17,
+          succeeded: true,
+        }),
+      );
+    }
+    expect(next().result?.hits[0]?.dealt).toBe(scene === markScene ? 9 : 13);
+  });
+}
+
+it("doubles both damage pools on a critical hit and binds each to this attack", () => {
+  const { session, subject, target } = markScene();
+  const host = start(session, subject, openCast);
+  function give(value: unknown) {
+    const question = host.view().question;
+    if (!question) throw Error("Unexpected completion");
+    return host.reply({ id: question.id, who: question.who, value });
+  }
+  const first = host.view().question;
+  if (first?.kind !== "target") throw Error("target");
+  give(targetFill(first.hole, target));
+  const attack = give("acid").question;
+  if (attack?.kind !== "attack") throw Error("attack");
+  const attackKey = attack.hole.holeId;
+  const damage = give(
+    attackRollFill(attack.hole, {
+      naturalD20: 20,
+      total: 20 + Number(attack.hole.attackBonus),
+    }),
+  ).question;
+  expect(damage).toMatchObject({
+    kind: "damage",
+    target,
+    attackKey,
+    dice: 6,
+    dieSize: 8,
+    damageType: "acid",
+  });
+  const extra = give([1, 2, 3, 4, 5, 6]).question;
+  expect(extra).toMatchObject({
+    kind: "extra",
+    target,
+    attackKey,
+    dice: 2,
+    dieSize: 6,
+    damageType: "force",
+    source: expect.any(String),
+  });
+  expect(give([7, 1]).rejected).toBe(true);
+  expect(host.view().question).toEqual(extra);
+});

@@ -1,0 +1,35 @@
+import type { BattleExecutableSpellInvocation } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import { interrupted, type InterruptionQuestion } from "./interruption.ts";
+import { refuse, type Rule } from "./engine.ts";
+import type { Battle } from "./battle.ts";
+
+export type Casting = {
+  casterId: CombatantId;
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    {
+      procedure:
+        | "chainedSpellAttackDamage"
+        | "triggeredArmorDefense"
+        | "spellCastInterruptionReaction";
+    }
+  >;
+};
+type Outcome = { tag: "countered" } | { tag: "cast" };
+export type Cast = (casting: Casting) => Rule<Outcome, InterruptionQuestion>;
+
+export function bindCasting({
+  read,
+  declare,
+}: Pick<Battle, "read" | "declare">): Cast {
+  function* cast(casting: Casting): Rule<Outcome, InterruptionQuestion> {
+    const started = declare(casting);
+    if (started.tag === "refused") return yield* refuse(started.reason);
+    const countered = yield* interrupted(read, started.casting, cast);
+    const outcome = started.settle(countered);
+    if (outcome.tag === "refused") return yield* refuse(outcome.reason);
+    return outcome;
+  }
+  return cast;
+}

@@ -1,0 +1,108 @@
+import { currentActorId } from '../battle-reducer/creature-state-leaves.ts';
+import {expect,test} from 'vitest';
+import {interruptedTouchBattle} from './parent-fixture.ts';
+import {openDelegatedTouch as openPaidTouch} from './native-delegated-parent.ts';
+import {startGame,restore} from './engine.ts';
+import {settleBattleRuntimeTransaction,type BattleRuntimeTransactionResult} from '../battle-runtime-transaction.ts';
+import {wizardId,secondWizardId,fighterId,findAct,findHole,requireCharacterSpellProcedureRefForTest,cantripSpellInvocationRef,spellSlotInvocationRef,targetFill,attackRollFill,damageRollFill,damageRollFillWithGroups,concentrationSavingThrowFill,interruptDecisionFill,movementFeet} from '../battle-runtime.test-support.ts';
+import type {BattleFill,BattleState} from '../battle-state-execution.ts';
+import type {BattleRuntimeSession} from '../battle-runtime-context.ts';
+
+function paid(state:BattleState){
+ const c=state.combatants.get(wizardId)!;
+ if(c.origin.kind!=='character')throw Error('fixture invariant');
+ return {hp:c.hp,target:state.combatants.get(fighterId)?.hp,con:!!c.concentration,slots:c.origin.spellcasting?.spellSlots,action:state.currentTurnResources.actionTakenThisTurn,reaction:state.combatants.get(secondWizardId)?.reactionAvailable,ready:state.readiedSpells.has(secondWizardId)};
+}
+function baseline(initial:BattleRuntimeSession){
+ let session=initial;
+ let transaction:Parameters<typeof settleBattleRuntimeTransaction>[0]['transaction']=null;
+ return {get:()=>session,run(operation:Parameters<typeof settleBattleRuntimeTransaction>[0]['operation']){
+ const r=settleBattleRuntimeTransaction({session,transaction,operation});
+ if(r.tag==='needsHoles'){session=r.resolution.session;transaction=r.transaction;}
+ else if(r.tag==='settled'){session=r.session;transaction=null;}
+ return r;
+ }};
+}
+
+test.each([true,false])('native delegate cold replay reaches full production terminal and End Turn: maintained=%s',maintained=>{
+ const prep=baseline(interruptedTouchBattle(false));
+ const ready=findAct(prep.get(),{tag:'actionSpell',actorId:secondWizardId,procedureRef:requireCharacterSpellProcedureRefForTest(prep.get(),secondWizardId,cantripSpellInvocationRef('ray_of_frost','spellAttackDamage')),mode:{tag:'ready',trigger:'attackHit'}});
+ expect(prep.run({kind:'ordinarySubject',subject:ready.subject,fills:[]}).tag).toBe('settled');
+ expect(prep.run({kind:'ordinarySubject',subject:{tag:'runtimeCommand',actorId:secondWizardId,command:'endTurn'},fills:[]}).tag).toBe('settled');
+ const initial=prep.get();
+ const cast=findAct(initial,{tag:'actionSpell',actorId:wizardId,procedureRef:requireCharacterSpellProcedureRefForTest(initial,wizardId,spellSlotInvocationRef('vampiric_touch',3,'spellAttackDamage')),mode:{tag:'cast'}});
+ let game=startGame(initial,cast.subject,openPaidTouch);
+ let view=game.view();
+ const control=baseline(initial);
+ let native=control.run({kind:'ordinarySubject',subject:cast.subject,fills:[]});
+ let stale:ReturnType<typeof game.view>['question'];
+ let staleFill:BattleFill|undefined;
+ let cold=0;
+ const snapshots:unknown[]=[];
+ function send(fill:BattleFill){
+  const cp=game.checkpoint();
+  if('tag' in cp)throw Error('expected pending checkpoint');
+  // No suspended parent is handed to restore; opening+native accepted values only.
+  game=restore(structuredClone(cp),openPaidTouch);cold++;
+  view=game.view();
+  const q=view.question!;
+  const before=paid(view.state);
+  const wrong=game.reply({id:q.id,who:q.who===wizardId?secondWizardId:wizardId,value:fill});
+  expect(wrong.rejected).toBe(true);expect(paid(wrong.state)).toEqual(before);
+  if(stale){expect(game.reply({id:stale.id,who:stale.who,value:staleFill}).rejected).toBe(true);}
+  if(fill.kind==='rolledDice'&&view.question?.frontier.kind==='holes'&&view.question.frontier.replaySubject.tag==='actionSpell'&&staleFill){
+   expect(game.reply({id:q.id,who:q.who,value:staleFill}).rejected).toBe(true);
+  }
+  const f=q.frontier;
+  if(f.kind==='interruptDecision'){
+   if(fill.kind!=='interruptDecision')throw Error('expected actual interrupt answer');
+   native=control.run({kind:'interruptDecision',fill});
+  }else{
+   if(f.kind!=='holes')throw Error('expected actual subject frontier');
+   native=control.run({kind:'ordinarySubject',subject:f.replaySubject,fills:[fill]});
+  }
+  expect(['needsHoles','settled'],JSON.stringify(native)).toContain(native.tag);
+  view=game.reply({id:q.id,who:q.who,value:fill});
+  expect(view.rejected,JSON.stringify(view.refusal)).toBe(false);
+  expect(paid(view.state)).toEqual(paid(control.get().state));
+  snapshots.push({kind:fill.kind,...paid(view.state)});
+  stale=q;staleFill=fill;
+ }
+ const holes=()=>{const f=view.question!.frontier;if(f.kind!=='holes')throw Error('expected native holes');return f;};
+ const parentTarget=findHole(holes().holes,'targetChoice');
+ const request=parentTarget.spellTargetSpatialFactRequest;if(!request)throw Error('fixture target request');
+ send(targetFill(parentTarget,fighterId,[{kind:'spellTarget',casterId:wizardId,targetId:fighterId,sourceProcedureRef:request.sourceProcedureRef,distanceFeet:movementFeet(5)}]));
+ send(attackRollFill(findHole(holes().holes,'attackRoll'),{naturalD20:15,total:20}));
+ expect(paid(view.state)).toMatchObject({hp:18,target:30,con:true,action:true,slots:[{expended:1}]});
+ expect(view.question?.who).toBe(secondWizardId);
+ const offer=view.question!.frontier;if(offer.kind!=='interruptDecision')throw Error('expected Ready');
+ const choice=offer.choices.find(c=>c.kind==='nestedProcedure'&&c.subject.tag==='runtimeCommand'&&c.subject.command==='releaseReadiedSpell');
+ if(choice?.kind!=='nestedProcedure'||choice.subject.tag!=='runtimeCommand'||choice.subject.command!=='releaseReadiedSpell')throw Error('expected admitted child');
+ send(interruptDecisionFill(offer.decisionHole,{kind:'resolve',responderId:secondWizardId,choice:{kind:'releaseReadiedSpell',procedureRef:choice.subject.procedureRef,fills:[]}}));
+ send(targetFill(findHole(holes().holes,'targetChoice'),wizardId));
+ send(attackRollFill(findHole(holes().holes,'attackRoll'),{naturalD20:15,total:20}));
+ expect(view.question?.who).toBe(secondWizardId);
+ send(damageRollFill(findHole(holes().holes,'rolledDice'),4));
+ expect(view.question?.who).toBe(wizardId);
+ const save=findHole(holes().holes,'concentrationSavingThrow');
+ expect(save).toMatchObject({dc:10,damageAmount:4,combatantId:wizardId});
+ // Cold parent is recreated while this actual save is pending, then again at damage.
+ send(concentrationSavingThrowFill(save,maintained));
+ expect(holes().replaySubject).toEqual(cast.subject);
+ expect(paid(view.state)).toMatchObject({hp:14,target:30,con:maintained,reaction:false,ready:false});
+ send(damageRollFillWithGroups(findHole(holes().holes,'rolledDice'),[[1,2,3]]));
+ expect(view.result).toEqual({tag:'delegated'});expect(paid(view.state)).toMatchObject({hp:17,target:24,con:maintained,action:true,slots:[{expended:1}]});
+ expect(cold).toBe(8);
+ expect(view.state).toEqual(control.get().state);
+ expect(view.session.state.interruptStack).toEqual([]);
+ expect(view.session.state.subjectResolutionPhase).toEqual({kind:'subjectSelection'});
+ const nativeEnd=findAct(view.session,{tag:'runtimeCommand',actorId:wizardId,command:'endTurn'});
+ const controlEnd=findAct(control.get(),{tag:'runtimeCommand',actorId:wizardId,command:'endTurn'});
+ const ended=settleBattleRuntimeTransaction({session:view.session,transaction:null,operation:{kind:'ordinarySubject',subject:nativeEnd.subject,fills:[]}});
+ const expectedEnd=control.run({kind:'ordinarySubject',subject:controlEnd.subject,fills:[]});
+ expect(ended.tag).toBe('settled');expect(expectedEnd.tag).toBe('settled');
+ if(ended.tag!=='settled'||expectedEnd.tag!=='settled')throw Error('expected both discovered End Turns to settle');
+ expect(ended.session.state).toEqual(expectedEnd.session.state);
+ expect(currentActorId(ended.session.state)).toEqual(currentActorId(expectedEnd.session.state));
+ console.info(JSON.stringify({maintained,cold,snapshots}));
+});

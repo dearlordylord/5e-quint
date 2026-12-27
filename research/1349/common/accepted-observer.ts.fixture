@@ -1,0 +1,110 @@
+import { isDeepStrictEqual } from "node:util";
+
+/** Pure projection; a divergent prefix describes an observation problem. */
+export function acceptedDelta<E>(before: readonly E[], after: readonly E[]) {
+  if (
+    after.length < before.length ||
+    !before.every((event, index) => isDeepStrictEqual(event, after[index]))
+  )
+    return {
+      tag: "divergent",
+      reason: "Divergent accepted event prefix",
+    } as const;
+  return {
+    tag: "extension",
+    delta: structuredClone(after.slice(before.length)),
+  } as const;
+}
+
+type Attempt<E> = {
+  rejected: boolean;
+  events: readonly E[];
+  outcome: { tag: string };
+};
+
+/** Attach silently to an existing owner. One live authority, no retained
+ * observer event log: only its latest accepted View is held. Deltas are
+ * immediate output. Inspection/reload never emit. Returned data cannot mutate
+ * the retained cursor. The submit has already happened when comparison runs:
+ * a divergence cannot refuse, undo, or hide its transaction publication.
+ * Divergence stops further submissions through this observer. Inspection stays
+ * silent; explicit observeAccepted(owner.view()) acknowledges the new horizon,
+ * skips any missed output, and is the only resynchronization policy here.
+ */
+export function observeAccepted<V extends Attempt<E>, E>(initial: V) {
+  let accepted = structuredClone(initial);
+  let stopped = initial.rejected
+    ? "Initial technical refusal has no accepted opening"
+    : undefined;
+  return {
+    view: () => structuredClone(accepted),
+    advance(submit: () => V) {
+      if (stopped)
+        return {
+          tag: "observationBlocked",
+          reason: stopped,
+          view: structuredClone(accepted),
+          delta: [],
+          published: false,
+        } as const;
+      const attempt = submit();
+      if (attempt.rejected)
+        return {
+          tag: "noAdvance",
+          view: attempt,
+          delta: [],
+          published: false,
+        } as const;
+      const projection = acceptedDelta(accepted.events, attempt.events);
+      const published = attempt.outcome.tag === "published";
+      if (projection.tag === "divergent") {
+        stopped = "Divergent prefix requires explicit observation reattachment";
+        return {
+          tag: "observationFailure",
+          reason: projection.reason,
+          view: attempt,
+          delta: [],
+          published,
+        } as const;
+      }
+      accepted = structuredClone(attempt);
+      return {
+        tag: "advanced",
+        view: attempt,
+        delta: projection.delta,
+        published,
+      } as const;
+    },
+    inspect(read: () => V) {
+      return {
+        tag: "inspection",
+        view: read(),
+        delta: [],
+        published: false,
+      } as const;
+    },
+  };
+}
+
+/** Call exactly once at creation, rather than when attaching to an owner
+ * already observed. Accepted opening events are output even before the first
+ * question. initialPublication separately identifies immediate completion.
+ * A technical refusal has no accepted opening: suppress its attempted events
+ * and block this observer; a new admitted owner needs a new observer.
+ */
+export function observeNewOwner<V extends Attempt<E>, E>(owner: {
+  initialPublication: unknown;
+  view(): V;
+}) {
+  const initial = owner.view();
+  const published = owner.initialPublication != null && !initial.rejected;
+  return {
+    observer: observeAccepted(initial),
+    opening: {
+      tag: initial.rejected ? "initialRefusal" : "opening",
+      view: structuredClone(initial),
+      delta: initial.rejected ? [] : structuredClone(initial.events),
+      published,
+    } as const,
+  };
+}

@@ -1,0 +1,58 @@
+import {test, expect} from "vitest";
+import {startGame} from "./engine.ts";
+import {openCast} from "./cast.ts";
+import {markScene} from "./scene.ts";
+import {markScene as selfScene} from "./self.ts";
+import {targetFill, attackRollFill} from "../battle-runtime.test-support.ts";
+import {movementFeet} from "@dnd/shared/types";
+function opening(self=false){
+ const {session,subject,attacker,target}=self?selfScene(true):markScene();
+ const run=startGame(session,subject,openCast);
+ const q=run.view().question;
+ if(q?.kind!=="target")throw Error("missing target");
+ const aim=self?targetFill(q.hole,attacker,[{kind:"spellTarget",casterId:attacker,targetId:attacker,sourceProcedureRef:q.hole.spellTargetSpatialFactRequest!.sourceProcedureRef,distanceFeet:movementFeet(0)}]):targetFill(q.hole,target);
+ const type=run.reply({id:q.id,who:attacker,value:aim}).question;
+ if(type?.kind!=="orbType")throw Error("target refused");
+ const attack=run.reply({id:type.id,who:attacker,value:"fire"}).question;
+ if(attack?.kind!=="attack")throw Error("missing roll");
+ function roll(n:number){
+ if(attack?.kind!=="attack")throw Error();
+ return {id:attack.id,who:attacker,value:attackRollFill(attack.hole,{naturalD20:n,total:n+Number(attack.hole.attackBonus)})};
+ }
+ return {run,roll,attacker};
+}
+import {discoverBattleActs,settleBattleRuntimeTransaction,type BattleRuntimeSession,type CombatantId} from "../index.ts";
+import {currentActorId} from "../battle-reducer/creature-state-leaves.ts";
+function end(session:BattleRuntimeSession,attacker:CombatantId){
+ const actor=session.state.combatants.get(attacker);
+ if(actor?.origin.kind!=="character")throw Error();
+ expect(actor.origin.spellcasting?.spellSlots).toMatchObject([{spellLevel:1,expended:2}]);
+ const act=discoverBattleActs(session).find(a=>a.subject.tag==="runtimeCommand"&&a.subject.command==="endTurn"&&a.subject.actorId===attacker);
+ if(!act)throw Error("no End Turn");
+ const result=settleBattleRuntimeTransaction({session,transaction:null,operation:{kind:"ordinarySubject",subject:act.subject,fills:[]}});
+ expect(result.tag).toBe("settled");
+ if(result.tag==="settled")expect(currentActorId(result.session.state)).not.toBe(attacker);
+}
+test("self hit cannot fund a second slotted spell",()=>{
+ const {run,roll,attacker}=opening(true);
+ const hit=run.reply(roll(20));
+ const q=hit.question;
+ if(q?.kind!=="damage")throw Error("Expected damage, got "+q?.kind);
+ const done=run.reply({id:q.id,who:q.who,value:[1,2,3,4,5,6]});
+ expect(done.result?.hits).toHaveLength(1);
+ expect(done.session.state.combatants.get(attacker)?.hp).toBe(0);
+ end(done.session,attacker);
+});
+test("same pending roll restored twice has only one winner",()=>{
+ const {run,roll,attacker}=opening();
+ const checkpoint=run.checkpoint();
+ const a=run.restore(checkpoint), b=run.restore(checkpoint);
+ const answer=roll(1);
+ const first=a.reply(answer);
+ expect(first.result?.hits).toEqual([]);
+ expect(a.reply(answer).rejected).toBe(true);
+ const sibling=b.reply(answer);
+ expect(sibling.rejected).toBe(true);
+ expect(run.view().state).toEqual(first.state);
+ end(first.session,attacker);
+});

@@ -1,0 +1,87 @@
+import { test, expect } from "vitest";
+import { bindBattle } from "./battle.ts";
+import { ask, refuse, start } from "./engine.ts";
+import { openCast } from "./cast.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+import { shieldOffers } from "./offers.ts";
+
+test("delayed damage and Shield settlement retain intervening changes", () => {
+  const { session, attacker, target } = interruptionScene();
+  const battle = bindBattle(session.state);
+  const shield = shieldOffers(battle.read(), target)[0]!;
+  const started = battle.declare({
+    casterId: target,
+    invocation: shield.invocation,
+  });
+  if (started.tag !== "declared") throw Error(started.reason);
+  const damage = (amount: number) =>
+    battle.damage(attacker, target, new Map([["fire", amount]]), false, []);
+  const later = () => damage(1);
+  expect(damage(2)).toEqual({ tag: "damaged", dealt: 2 });
+  expect(started.settle(false)).toEqual({ tag: "cast" });
+  expect(later()).toEqual({ tag: "damaged", dealt: 1 });
+  const after = battle.read();
+  const defender = after.combatants.get(target)!;
+  expect(defender.hp).toBe(37);
+  expect(defender.reactionAvailable).toBe(false);
+  expect(
+    defender.activeEffects.some((e) => e.kind === "spellArmorClassBonus"),
+  ).toBe(true);
+  expect(started.settle(true).tag).toBe("refused");
+  expect(battle.read()).toBe(after);
+  expect(session.state.combatants.get(target)!.hp).toBe(40);
+});
+
+test("a refused operation rolls back only the current answer and can be corrected", () => {
+  const { session, subject, target, attacker } = interruptionScene();
+  const host = start(session, subject, ({ state }) => {
+    const battle = bindBattle(state);
+    function* run() {
+      const amount = yield* ask({ who: attacker }, (x) =>
+        x === 2 ? x : undefined,
+      );
+      const choice = yield* ask({ who: target }, (x) =>
+        typeof x === "boolean" ? x : undefined,
+      );
+      const hit = battle.damage(
+        attacker,
+        target,
+        new Map([["fire", amount]]),
+        false,
+        [],
+      );
+      if (hit.tag === "refused") return yield* refuse(hit.reason);
+      if (hit.tag !== "damaged") throw Error("Unexpected relationship question in isolated rollback fixture");
+      if (!choice) return yield* refuse("unavailable");
+      return hit.dealt;
+    }
+    return { read: battle.read, rule: run() };
+  });
+  const before = host.reply({ ...host.view().question!, value: 2 });
+  const checkpoint = host.checkpoint();
+  const failed = host.reply({ ...before.question!, value: false });
+  expect(failed).toEqual({
+    ...before,
+    rejected: true,
+    refusal: { tag: "refused", reason: "unavailable" },
+  });
+  expect(host.checkpoint()).toEqual(checkpoint);
+  expect(host.view()).toEqual(before);
+  const done = host.reply({ ...before.question!, value: true });
+  expect(done.result).toBe(2);
+  expect(done.session.state.combatants.get(target)!.hp).toBe(38);
+});
+
+test("an unoffered opening has no prompt or publication", () => {
+  const { session, subject, target } = interruptionScene();
+  if (subject.tag !== "actionSpell") throw Error("missing Orb");
+  const host = start(session, { ...subject, actorId: target }, openCast);
+  expect(host.initialPublication).toBeNull();
+  expect(host.view()).toMatchObject({
+    rejected: true,
+    question: null,
+    result: null,
+    refusal: { tag: "refused" },
+  });
+  expect(host.view().state).toEqual(session.state);
+});

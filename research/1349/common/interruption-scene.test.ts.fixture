@@ -1,0 +1,32 @@
+import { expect, test } from "vitest";
+import { interruptionScene } from "./interruption-scene.ts";
+import { discoverBattleActs } from "../battle-runtime.test-support.ts";
+
+test("discovery admits an untouched Orb turn with three real spellcasters", () => {
+  const { session, subject, attacker, target, counter } = interruptionScene();
+  expect(
+    discoverBattleActs(session).some(
+      (a) => JSON.stringify(a.subject) === JSON.stringify(subject),
+    ),
+  ).toBe(true);
+  expect(session.state.currentTurnResources.actionTakenThisTurn).toBe(false);
+  expect(session.state.currentTurnResources.attackRollMadeThisTurn).toBe(false);
+  const sheets = new Set();
+  for (const who of [attacker, target, counter]) {
+    const creature = session.state.combatants.get(who)!;
+    expect(creature.hp).toBe(40);
+    expect(creature.reactionAvailable).toBe(true);
+    expect(creature.concentration).toBeNull();
+    const origin = creature.origin;
+    if (origin.kind !== "character") throw Error("Expected character");
+    sheets.add(origin.characterId);
+    expect(
+      origin.spellcasting?.spellSlots.map((s) => [s.spellLevel, s.expended]),
+    ).toEqual([
+      [1, 0],
+      [2, 0],
+      [3, 0],
+    ]);
+  }
+  expect(sheets.size).toBe(3);
+});

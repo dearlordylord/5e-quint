@@ -1,0 +1,18 @@
+--- a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
++++ b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+@@ -4052,14 +4052,7 @@
+         : damage;
+     }
+   };
+-  const applied =
+-    linkedDamage === undefined
+-      ? dealDamage()
+-      : settleSiphoningHit(
+-          damageContext.damageSourceId,
+-          linkedDamage,
+-          dealDamage,
+-        );
++  const applied = dealDamage();
+   if (applied.tag === "invalid")
+     return invalidResult(input.state, "invalidFill", applied.message);
+   if (applied.tag === "needsHoles")

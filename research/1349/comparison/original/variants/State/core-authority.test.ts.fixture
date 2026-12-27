@@ -1,0 +1,69 @@
+import { expect, test } from "vitest";
+import type { DamageType } from "@dnd/shared/types";
+import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import { bindBattle, type Battle } from "./battle.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+// Compile negative only; never called. No cast or reflection is involved.
+export function cannotReplaceTheWorld(battle: Battle) {
+  // @ts-expect-error The candidate removes the old broad write authority.
+  return battle.write;
+}
+
+function paidOrb() {
+  const scene = interruptionScene();
+  const battle = bindBattle(scene.session.state);
+  if (scene.subject.tag !== "actionSpell") throw Error("Expected offered Orb");
+  const caster = battle.read().combatants.get(scene.attacker);
+  const invocation =
+    caster && creatureSpellProcedure(caster, scene.subject.procedureRef);
+  if (invocation?.procedure !== "chainedSpellAttackDamage")
+    throw Error("Expected executable Orb");
+  const declared = battle.declare({ casterId: scene.attacker, invocation });
+  if (declared.tag !== "declared") throw Error(declared.reason);
+  expect(declared.settle(false)).toEqual({ tag: "cast" });
+  const paid = battle.read();
+  const actor = paid.combatants.get(scene.attacker);
+  if (actor?.origin.kind !== "character") throw Error("Expected Wizard");
+  expect(actor.origin.spellcasting?.spellSlots[0]?.expended).toBe(1);
+  expect(paid.currentTurnResources.actionTakenThisTurn).toBe(true);
+  // Positive once-only control: the same declared payment cannot settle twice.
+  expect(declared.settle(false)).toMatchObject({ tag: "refused" });
+  expect(battle.read()).toBe(paid);
+  return { ...scene, battle };
+}
+
+// These characterize trusted-author authority. They deliberately assert the
+// accepted footprint instead of calling it a protected public-answer bypass.
+test("one paid cast still grants an author repeatable damage authority", () => {
+  const { battle, attacker, target } = paidOrb();
+  const totals = new Map<DamageType, number>([["acid", 6]]);
+  const applySameDamage = () =>
+    battle.damage(attacker, target, totals, false, []);
+  expect(applySameDamage()).toEqual({ tag: "damaged", dealt: 6 });
+  const once = battle.read();
+  expect(once.combatants.get(target)?.hp).toBe(34);
+  expect(applySameDamage()).toEqual({ tag: "damaged", dealt: 6 });
+  expect(battle.read().combatants.get(target)?.hp).toBe(28);
+  // The second application is an additional hit-point change in this attempt,
+  // not another replay or an accidental mutation of the previously read world.
+  expect(once.combatants.get(target)?.hp).toBe(34);
+});
+
+test("a retained damage operation can choose another actor and another target", () => {
+  const { battle, attacker, target, counter } = paidOrb();
+  const apply = battle.damage;
+  const totals = new Map<DamageType, number>([["acid", 6]]);
+  expect(apply(attacker, target, totals, false, [])).toEqual({
+    tag: "damaged", dealt: 6,
+  });
+  const afterOriginalTarget = battle.read();
+  // There has been no attack, cast, or authored target admission for counter.
+  // Even the nominal source can be rebound using only public typed arguments.
+  expect(apply(target, counter, totals, false, [])).toEqual({
+    tag: "damaged", dealt: 6,
+  });
+  expect(battle.read().combatants.get(target)?.hp).toBe(34);
+  expect(battle.read().combatants.get(counter)?.hp).toBe(34);
+  expect(afterOriginalTarget.combatants.get(counter)?.hp).toBe(40);
+});

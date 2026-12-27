@@ -1,0 +1,341 @@
+import { battleObserverSensesForContext } from "../creature-perception-communication.ts";
+import type { DirectTargetCover } from "@dnd/shared-algebras/cover-algebra";
+import { defendHit } from "./defense.ts";
+import { bindCasting, type Refused } from "./casting.ts";
+import type { InterruptionQuestion } from "./interruption.ts";
+import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
+import { armorClassAgainstAttack } from "../battle-reducer/armor-class-collector.ts";
+import { requiredSpellAttackRollMode } from "../battle-reducer/attack-roll.ts";
+import { spellAttackRollHits } from "../battle-reducer/spell-attack-roll-hits.ts";
+import {
+  chainedSpellFillSet,
+  type ChainedSpellStepFills,
+} from "../battle-reducer/spells-resolve-chained.ts";
+import {
+  chainedSpellAttackRollHole,
+  chainedSpellAttackRollHoleId,
+  chainedSpellLeapTargetAdmission,
+  chainedSpellTargetHole,
+  spellTargetAdmission,
+} from "../battle-reducer/spells-holes-fills.ts";
+import { spellInvocationCastLevel } from "../battle-reducer/spells-effective-level.ts";
+import { recordAttackRollDefenseHit } from "../battle-reducer/attack-roll-defense.ts";
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
+import { selectedD20TestNaturalD20 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { DamageType } from "@dnd/shared/types";
+import { ask, type Rule } from "./engine.ts";
+import {
+  bindDamage,
+  resolveHit,
+  isFill,
+  type Question as HitQuestion,
+  type Result as Hit,
+} from "./hit.ts";
+import type { CombatantId, BattleProcedureExecutionRef } from "../identity.ts";
+import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import { noSpellLeapTargetHole } from "../battle-reducer/spells-damage-fills.ts";
+import {
+  recordCurrentTurnAttackRoll,
+  extendAttackRollOngoingFeatures,
+  consumeHelpAttackForAttackRoll,
+  attackRollModeMatches,
+} from "../battle-reducer/attack-roll.ts";
+import { spellAttackRollHitIsCritical } from "../battle-reducer/attack-resolution.ts";
+
+export type Question =
+  | HitQuestion
+  | InterruptionQuestion
+  | ({ who: CombatantId } & (
+      | { kind: "target"; hole: ReturnType<typeof chainedSpellTargetHole> }
+      | {
+          kind: "leap";
+          hole: ReturnType<typeof chainedSpellTargetHole>;
+          nobody: ReturnType<typeof noSpellLeapTargetHole>;
+        }
+      | { kind: "orbType"; choices: readonly DamageType[] }
+      | { kind: "attack"; hole: ReturnType<typeof chainedSpellAttackRollHole> }
+      | {
+          kind: "shield";
+          choices: readonly {
+            procedureRef: BattleProcedureExecutionRef;
+            spellLevel: number;
+          }[];
+        }
+    ));
+export type Result = ({ tag: "cast" | "countered" } | Refused) & {
+  hits: readonly (Hit & { target: CombatantId })[];
+};
+
+type Aim = {
+  target: CombatantId;
+  choice: NonNullable<ChainedSpellStepFills["target"]>;
+  cover: DirectTargetCover;
+  stepIndex: number;
+  mode: Parameters<typeof chainedSpellAttackRollHole>[4];
+};
+
+function* spellAttack<Roll>(ops: {
+  roll(): Rule<Roll, Question>;
+  hits(roll: Roll): boolean;
+  record(): void;
+  confirm(): void;
+  respond(): Rule<void | Refused, Question>;
+  damage(roll: Roll): Rule<Hit | Refused, Question>;
+}): Rule<Hit | null | Refused, Question> {
+  const roll = yield* ops.roll();
+  const provisional = ops.hits(roll);
+  ops.record();
+  if (!provisional) return null;
+  const refusal = yield* ops.respond();
+  if (refusal) return refusal;
+  if (!ops.hits(roll)) return null;
+  ops.confirm();
+  return yield* ops.damage(roll);
+}
+
+function* orb<T extends { target: CombatantId }>(
+  level: number,
+  first: T,
+  type: DamageType,
+  aim: (targets: readonly CombatantId[]) => Rule<T | null, Question>,
+  attack: (aim: T, type: DamageType) => Rule<Hit | null | Refused, Question>,
+): Rule<Result, Question> {
+  const hits: Result["hits"][number][] = [];
+  let selected: T | null = first;
+  while (selected) {
+    const hit = yield* attack(selected, type);
+    if (!hit) break;
+    if ("tag" in hit) return { ...hit, hits: [] };
+    hits.push({ target: selected.target, ...hit });
+    if (
+      hits.length > level ||
+      new Set(hit.ownFaces).size === hit.ownFaces.length
+    )
+      break;
+    selected = yield* aim(hits.map((h) => h.target));
+  }
+  return { tag: "cast", hits };
+}
+
+export function openCast(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+) {
+  let state = session.state;
+  if (
+    subject.tag !== "actionSpell" ||
+    subject.mode.tag !== "cast" ||
+    subject.metamagic
+  )
+    throw Error("Expected an unmodified action spell cast");
+  const actorId = subject.actorId;
+  const caster = state.combatants.get(actorId);
+  const spell = caster && creatureSpellProcedure(caster, subject.procedureRef);
+  if (spell?.procedure !== "chainedSpellAttackDamage")
+    throw Error("Expected chained attack");
+  const invocation = spell;
+  const read = () => state;
+  const battle = {
+    read,
+    write(next: BattleRuntimeSession["state"]) {
+      state = next;
+    },
+  };
+  const cast = bindCasting(battle);
+  const damage = bindDamage(battle);
+  function* chooseType(): Rule<DamageType, Question> {
+    const choices = invocation.damageTypeChoices;
+    return yield* ask({ kind: "orbType", who: actorId, choices }, (raw) =>
+      choices.find((type) => type === raw),
+    );
+  }
+  function* aim(targeted: readonly CombatantId[]): Rule<Aim | null, Question> {
+    const stepIndex = targeted.length;
+    const previousTargetId = targeted.at(-1);
+    const hole = chainedSpellTargetHole({
+      state,
+      actorId,
+      invocation,
+      stepIndex,
+      targeted,
+    });
+    if (previousTargetId && hole.choices.length === 0) return null;
+    const question: Question = previousTargetId
+      ? {
+          kind: "leap",
+          who: actorId,
+          hole,
+          nobody: noSpellLeapTargetHole({
+            actorId,
+            invocation,
+            stepIndex,
+            previousTargetId,
+          }),
+        }
+      : { kind: "target", who: actorId, hole };
+    const attackKey = chainedSpellAttackRollHoleId(invocation, stepIndex);
+    return yield* ask(question, (raw): Aim | null | undefined => {
+      if (!isFill(raw)) return;
+      if (
+        question.kind === "leap" &&
+        raw.kind === "targetSpatialFacts" &&
+        raw.holeId === question.nobody.holeId &&
+        canonicalStructuralKey(raw.spatialFacts) ===
+          canonicalStructuralKey([question.nobody.noLeapTargetRequest])
+      )
+        return null;
+      if (
+        raw.kind !== "targetChoice" ||
+        raw.holeId !== hole.holeId ||
+        !hole.choices.includes(raw.value)
+      )
+        return;
+      const parsed = chainedSpellFillSet([raw], invocation, actorId, state);
+      const choice = parsed.tag === "ok" && parsed.steps[stepIndex]?.target;
+      if (!choice) return;
+      const { value: id, spatialFacts: facts, enemyProximity } = choice;
+      const target = state.combatants.get(id);
+      const initial = spellTargetAdmission(
+        state,
+        actorId,
+        id,
+        invocation,
+        facts,
+        { attackOrigin: previousTargetId ? "previousTarget" : "caster" },
+      );
+      if (!target || !initial) return;
+      const admission = previousTargetId
+        ? chainedSpellLeapTargetAdmission(
+            invocation,
+            previousTargetId,
+            id,
+            facts,
+          )
+        : initial;
+      if (!admission) return;
+      const mode = requiredSpellAttackRollMode(
+        state,
+        actorId,
+        target,
+        invocation,
+        facts,
+        enemyProximity,
+        battleObserverSensesForContext(session.context),
+        attackKey,
+      );
+      if (typeof mode === "object") return;
+      return { target: id, choice, cover: admission.cover, stepIndex, mode };
+    });
+  }
+  function attack(
+    { choice, cover, stepIndex, mode }: Aim,
+    damageType: DamageType,
+  ) {
+    const { value: id, spatialFacts: facts } = choice;
+    const attackKey = chainedSpellAttackRollHoleId(invocation, stepIndex);
+    const attack = chainedSpellAttackRollHole(
+      state,
+      actorId,
+      invocation,
+      stepIndex,
+      mode,
+    );
+    return spellAttack<Parameters<typeof spellAttackRollHits>[1]>({
+      *roll() {
+        return yield* ask(
+          { kind: "attack", who: actorId, hole: attack },
+          (answer) => {
+            if (
+              !isFill(answer) ||
+              answer.kind !== "attackRoll" ||
+              answer.holeId !== attack.holeId
+            )
+              return;
+            const roll = answer.value;
+            if (
+              roll.activatedOngoingFeatureProcedureRef ||
+              roll.missToHitReplacementProcedureRef ||
+              roll.d20TestRerolls ||
+              roll.d20TestAddedDice ||
+              !attackRollResultIsValid(roll) ||
+              !attackRollModeMatches(roll, mode) ||
+              roll.total !==
+                Number(selectedD20TestNaturalD20(roll.d20TestRoll)) +
+                  Number(attack.attackBonus)
+            )
+              return;
+            return roll;
+          },
+        );
+      },
+      hits(roll) {
+        const defender = state.combatants.get(id);
+        if (!defender) throw Error("Lost defender");
+        return spellAttackRollHits(
+          defender,
+          roll,
+          armorClassAgainstAttack(state, defender, cover),
+        );
+      },
+      record() {
+        state = consumeHelpAttackForAttackRoll(
+          extendAttackRollOngoingFeatures(
+            recordCurrentTurnAttackRoll(state, actorId, null),
+            actorId,
+            id,
+            [...(choice.relationshipFacts ?? [])],
+          ),
+          actorId,
+          id,
+        );
+      },
+      *respond() {
+        return yield* defendHit(state, id, cast);
+      },
+      confirm() {
+        state = recordAttackRollDefenseHit(state, actorId, id, true);
+      },
+      *damage(roll) {
+        const target = state.combatants.get(id);
+        if (!target) throw Error("Lost defender");
+        const critical = spellAttackRollHitIsCritical({
+          battle: state,
+          roll,
+          hit: true,
+          attackerId: actorId,
+          target,
+          invocation,
+          targetSpatialFacts: facts,
+        });
+        return yield* resolveHit(
+          damage,
+          actorId,
+          id,
+          { ...invocation.damage.expr, damageType },
+          attackKey,
+          critical,
+        );
+      },
+    });
+  }
+  function* perform(): Rule<Result, Question> {
+    const first = yield* aim([]);
+    if (!first) throw Error("Missing initial target");
+    const type = yield* chooseType();
+    const outcome = yield* cast({
+      casterId: actorId,
+      invocation,
+    });
+    if (outcome.tag !== "cast") return { ...outcome, hits: [] };
+    return yield* orb(
+      Number(spellInvocationCastLevel(invocation)),
+      first,
+      type,
+      aim,
+      attack,
+    );
+  }
+  return { rule: perform(), read };
+}

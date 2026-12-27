@@ -1,0 +1,188 @@
+import { expect, it } from "vitest";
+import { classLevel } from "@dnd/shared/types";
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import { battleRuntimeSessionForTest } from "../battle-runtime-session.test-support.ts";
+import { castDeathWard, damageProtections, deathWardClericSeed } from "../death-ward.test-support.ts";
+import { characterId, combatantId } from "../index.ts";
+import {
+  attackRollFill, battleId, characterBattleFeatureInitForTest, characterSeed,
+  discoverBattleActs, endTurn, requireResolved, spellRecord, startBattleSessionRight,
+  supportedBattleUnitRef, targetFill, testCharacterD20Statistics, unitLibrary,
+  wizardSpellcasting, resolveBattleSubject, requireHole, damageRollFillWithGroups,
+} from "../battle-runtime.test-support.ts";
+import { start, restore } from "./engine.ts";
+import { openCast } from "./cast.ts";
+import { enemyZeroHitPointTemporaryHitPointsProcedures } from "../battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts";
+import type { BattleFill } from "../index.ts";
+import { isCharacterBattleCreatureState } from "../battle-reducer/creature-state-execution.ts";
+
+export function wardScene(ward: boolean, hp: number, blessing = false) {
+  const target = combatantId("held-out-ward-cleric");
+  const attacker = combatantId("held-out-orb-wizard");
+  const feature = unitLibrary.requireUnit("warlock_dark_ones_blessing");
+  const levels = [{ className: "wizard", level: classLevel(1) }, { className: "warlock", level: classLevel(3) }] as const;
+  const attackerSeed = characterSeed({
+    combatantId: attacker, initiative: 10, attack: null, currentHp: 20, maxHp: 20,
+    ...(blessing ? {
+      classLevel: 4, classLevels: levels, d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+      characterUnitRefs: [supportedBattleUnitRef(feature)],
+      unitFeatures: [characterBattleFeatureInitForTest(feature, levels)],
+    } : {}),
+    spellcasting: wizardSpellcasting({ cantrips: [], preparedSpells: [spellRecord("chromatic_orb")], spellSlots: [{ spellLevel: 1, count: 2 }] }),
+  });
+  const initial = startBattleSessionRight({
+    battleId: battleId("held-out-real-ward"), combatants: [
+      deathWardClericSeed({ combatantId: target, initiative: 20, currentHp: hp, maxHp: 20 }),
+      { ...attackerSeed, creatureInit: { ...attackerSeed.creatureInit, characterId: characterId("held-out-orb-character") } },
+    ],
+  });
+  let state = ward ? castDeathWard(initial.state, target, target).state : initial.state;
+  expect(damageProtections(state, target)).toHaveLength(ward ? 1 : 0);
+  state = requireResolved(endTurn({ state, actorId: target })).state;
+  const session = battleRuntimeSessionForTest({ state, context: initial.context });
+  const offered = discoverBattleActs(session).find(a => {
+    const spell = battleActSpellPresentation(a)?.invocation;
+    return a.subject.tag === "actionSpell" && a.subject.actorId === attacker && spell?.spellId === "chromatic_orb" && spell.tag === "spellSlot" && spell.slotLevel === 1;
+  });
+  if (!offered) throw Error("Missing genuinely offered ordinary Orb");
+  return { session, subject: offered.subject, attacker, target };
+}
+
+function resource(state: ReturnType<typeof wardScene>["session"]["state"], id: ReturnType<typeof combatantId>, level: number) {
+  const actor = state.combatants.get(id);
+  if (!actor) throw Error("Missing actor");
+  if (actor.origin.kind !== "character") throw Error("Expected character slots");
+  return actor.origin.spellcasting?.spellSlots.find(s => s.spellLevel === level)?.expended;
+}
+
+for (const row of [
+  { ward: true, hp: 6, final: 1, remaining: 0 },
+  { ward: false, hp: 6, final: 0, remaining: 0 },
+  { ward: true, hp: 12, final: 6, remaining: 1 },
+]) it(`real Ward=${row.ward}, HP=${row.hp}: Orb ends at ${row.final} and retains ${row.remaining} wards`, () => {
+  const scene = wardScene(row.ward, row.hp);
+  const host = start(scene.session, scene.subject, openCast);
+  const give = (value: unknown) => {
+    const q = host.view().question;
+    if (!q) throw Error("Unexpected completion");
+    const next = host.reply({ id: q.id, who: q.who, value });
+    expect(next.rejected).toBe(false);
+    return next;
+  };
+  const first = host.view().question;
+  if (first?.kind !== "target") throw Error("Expected real target request");
+  give(targetFill(first.hole, scene.target));
+  const roll = give("acid").question;
+  if (roll?.kind !== "attack") throw Error("Expected real attack request");
+  const pending = give(attackRollFill(roll.hole, { naturalD20: 15, total: 15 + Number(roll.hole.attackBonus) }));
+  expect(pending.question?.kind).toBe("damage");
+  expect(resource(pending.state, scene.attacker, 1)).toBe(1);
+  expect(resource(pending.session.state, scene.attacker, 1)).toBe(0);
+  expect(resource(pending.state, scene.target, 4)).toBe(row.ward ? 1 : 0);
+  const detached = restore(structuredClone(host.checkpoint()), openCast);
+  const q = detached.view().question;
+  if (!q) throw Error("Lost detached damage request");
+  const bad = detached.reply({ id: q.id, who: scene.target, value: [1, 2, 3] });
+  expect(bad.rejected).toBe(true);
+  expect(bad.state.combatants.get(scene.target)?.hp).toBe(row.hp);
+  const recovered = detached.reply({ id: q.id, who: q.who, value: [1, 2, 3] });
+  expect(recovered.rejected).toBe(false);
+  const live = give([1, 2, 3]);
+  for (const settled of [live, recovered]) {
+    expect(settled.question).toBe(null);
+    expect(settled.state.combatants.get(scene.target)?.hp).toBe(row.final);
+    expect(damageProtections(settled.state, scene.target)).toHaveLength(row.remaining);
+    expect(resource(settled.state, scene.attacker, 1)).toBe(1);
+    expect(settled.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+  }
+});
+
+for (const ward of [true, false]) it(`real Blessing: ward=${ward} ${ward ? "withholds" : "offers"} the enemy-drop benefit`, () => {
+  const scene = wardScene(ward, 6, true);
+  const caster = scene.session.state.combatants.get(scene.attacker)!;
+  if (!isCharacterBattleCreatureState(caster)) throw Error("Expected admitted character beneficiary");
+  expect(enemyZeroHitPointTemporaryHitPointsProcedures(caster)).toHaveLength(1);
+  const host = start(scene.session, scene.subject, openCast);
+  const give = (value: unknown) => {
+    const q = host.view().question;
+    if (!q) throw Error("Unexpected completion");
+    const view = host.reply({id:q.id,who:q.who,value});
+    expect(view.rejected).toBe(false);
+    return view;
+  };
+  const q = host.view().question;
+  if (q?.kind !== "target") throw Error("Expected real target");
+  give(targetFill(q.hole,scene.target));
+  const attack = give("acid").question;
+  if (attack?.kind !== "attack") throw Error("Expected real attack");
+  give(attackRollFill(attack.hole,{naturalD20:15,total:15+Number(attack.hole.attackBonus)}));
+  const final = give([1,2,3]);
+  // Production stages the damage until the enemy relationship is answered.
+  expect(final.state.combatants.get(scene.target)?.hp).toBe(ward ? 1 : 6);
+  expect(final.state.combatants.get(scene.attacker)?.tempHp).toBe(0);
+  if (ward) expect(final.question).toBe(null);
+  else expect(final.question, "Actual drop must ask whether the target qualifies as an enemy before granting Blessing").not.toBe(null);
+});
+
+it("existing production Orb asks enemy-drop qualification and grants real Blessing only without Ward", () => {
+  for (const ward of [true,false]) {
+    const scene = wardScene(ward,6,true);
+    const fills: BattleFill[] = [];
+    const run = () => resolveBattleSubject({state:scene.session.state,subject:scene.subject,fills});
+    const type = requireHole(run(),"damageTypeChoice");
+    fills.push({kind:"damageTypeChoice",holeId:type.holeId,value:"acid"});
+    fills.push(targetFill(requireHole(run(),"targetChoice"),scene.target));
+    const attack = requireHole(run(),"attackRoll");
+    fills.push(attackRollFill(attack,{naturalD20:15,total:15+Number(attack.attackBonus)}));
+    fills.push(damageRollFillWithGroups(requireHole(run(),"rolledDice"),[[1,2,3]]));
+    if (!ward) {
+      const relation = requireHole(run(),"damageRelationshipDecisions");
+      expect(relation.questions).toHaveLength(1);
+      expect(relation.questions[0]).toMatchObject({kind:"enemyZeroHitPointTemporaryHitPoints",beneficiaryId:scene.attacker,targetId:scene.target});
+      fills.push({kind:"damageRelationshipDecisions",holeId:relation.holeId,answers:[{questionId:relation.questions[0]!.questionId,answer:true}]});
+    }
+    const final = requireResolved(run());
+    expect(final.state.combatants.get(scene.target)?.hp).toBe(ward ? 1 : 0);
+    expect(final.state.combatants.get(scene.attacker)?.tempHp).toBe(ward ? 0 : 6);
+  }
+});
+
+for (const qualifies of [true, false]) it(`enemy-drop qualification ${qualifies} survives retry and detached restore`, () => {
+  const scene = wardScene(false, 6, true);
+  const host = start(scene.session, scene.subject, openCast);
+  const give = (value: unknown) => {
+    const q = host.view().question!;
+    const v = host.reply({ id: q.id, who: q.who, value });
+    expect(v.rejected).toBe(false);
+    return v;
+  };
+  const target = host.view().question;
+  if (target?.kind !== "target") throw Error("Expected target");
+  give(targetFill(target.hole, scene.target));
+  const attack = give("acid").question;
+  if (attack?.kind !== "attack") throw Error("Expected attack");
+  give(attackRollFill(attack.hole, {naturalD20:15,total:15+Number(attack.hole.attackBonus)}));
+  const pending = give([1,2,3]);
+  const q = pending.question;
+  if (q?.kind !== "damageRelationship" || q.hole.kind !== "damageRelationshipDecisions") throw Error("Expected real enemy qualification");
+  expect(q.hole.questions[0]).toMatchObject({kind:"enemyZeroHitPointTemporaryHitPoints",beneficiaryId:scene.attacker,targetId:scene.target});
+  expect(pending.state.combatants.get(scene.target)?.hp).toBe(6);
+  expect(resource(pending.state,scene.attacker,1)).toBe(1);
+  expect(resource(pending.session.state,scene.attacker,1)).toBe(0);
+  const detached = restore(structuredClone(host.checkpoint()),openCast);
+  const invalid = detached.reply({id:q.id,who:q.who,value:{kind:"damageRelationshipDecisions",holeId:q.hole.holeId,answers:[]}});
+  expect(invalid.rejected).toBe(true);
+  expect(invalid.question).toEqual(q);
+  expect(invalid.state.combatants.get(scene.target)?.hp).toBe(6);
+  const fill = {kind:"damageRelationshipDecisions",holeId:q.hole.holeId,answers:q.hole.questions.map(question=>({questionId:question.questionId,answer:qualifies}))};
+  const corrected = detached.reply({id:q.id,who:q.who,value:fill});
+  const live = give(fill);
+  for (const v of [live,corrected]) {
+    expect(v.rejected).toBe(false);
+    expect(v.question).toBe(null);
+    expect(v.state.combatants.get(scene.target)?.hp).toBe(0);
+    expect(v.state.combatants.get(scene.attacker)?.tempHp).toBe(qualifies ? 6 : 0);
+    expect(resource(v.state,scene.attacker,1)).toBe(1);
+    expect(v.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+  }
+});

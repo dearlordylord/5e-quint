@@ -1,0 +1,56 @@
+--- a/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
++++ b/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
+@@ -1532,9 +1532,8 @@
+     }
+     expectTouchResourcesPaid(driver.session(), route);
+ 
+-    const atTouchDamage = answerBoth(save.replaySubject, [
+-      concentrationSavingThrowFill(con, maintained),
+-    ]);
++    const completedRaySave = concentrationSavingThrowFill(con, maintained);
++    const atTouchDamage = answerBoth(save.replaySubject, [completedRaySave]);
+     const resumed = pendingReadiedSpellHoles(atTouchDamage);
+     const damage = restorePendingTouch(atTouchDamage);
+     driver = transactionDriver(damage.session, damage.transaction);
+@@ -1553,6 +1552,41 @@
+       false,
+     );
+     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
++    if (route === "Action") {
++      // Repeat the exact legal Ray save after control has returned to Touch.
++      // The correct-only preview preserves the original live/restored control.
++      const operation: TransactionOperation = {
++        kind: "ordinarySubject",
++        subject: resumed.replaySubject,
++        fills: [damageRollFillWithGroups(touchDamage, [[1, 2, 3]])],
++      };
++      const clean = driver.preview(operation);
++      expect(clean.tag).toBe("settled");
++      const repeated = driver.preview({
++        kind: "ordinarySubject",
++        subject: resumed.replaySubject,
++        fills: [completedRaySave],
++      });
++      // Pin the observed response: the same visible damage question and state.
++      expect(repeated.tag).toBe("needsHoles");
++      if (repeated.tag !== "needsHoles")
++        throw new Error("Expected the repeated save to leave Touch damage open.");
++      expect(repeated.resolution.session.state).toEqual(driver.session().state);
++      expect(repeated.resolution.envelope.frontier).toEqual(resumed);
++      // A visible no-op must still allow the actual damage through its returned
++      // retry owner; reusing the old driver here would hide the pollution.
++      const corrected = settleBattleRuntimeTransaction({
++        session: repeated.resolution.session,
++        transaction: repeated.transaction,
++        operation,
++      });
++      expect(
++        corrected.tag,
++        corrected.tag === "invalid" ? corrected.resolution.message : undefined,
++      ).toBe("settled");
++      if (corrected.tag === "settled" && clean.tag === "settled")
++        expect(corrected.session.state).toEqual(clean.session.state);
++    }
+     const finished = answerBoth(resumed.replaySubject, [
+       damageRollFillWithGroups(touchDamage, [[1, 2, 3]]),
+     ]);

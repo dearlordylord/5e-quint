@@ -1,0 +1,152 @@
+import { classLevel } from "@dnd/shared/types";
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import { battleRuntimeSessionForTest } from "../battle-runtime-session.test-support.ts";
+import {
+  casterClass,
+  twoClassCaster,
+} from "../two-class-spellcasting.test-support.ts";
+import { characterId, combatantId, type CombatantId } from "../index.ts";
+import {
+  characterSeed,
+  discoverBattleActs,
+  endTurn,
+  fighterId,
+  findHole,
+  requireResolved,
+  resolveBattleSubject,
+  skeletonCreatureInit,
+  skeletonId,
+  spellRecord,
+  startBattleSessionRight,
+  targetFill,
+  wizardSpellcasting,
+} from "../battle-runtime.test-support.ts";
+import { linkedDefenseResistanceDamageShareSpellTargetFill } from "../unit-profile-admission-spell-fill.test-support.ts";
+
+export function sharedScene() {
+  const bondCaster = fighterId,
+    target = combatantId("ranger"),
+    attacker = combatantId("orb-wizard"),
+    other = skeletonId;
+  const bond = "warding_bond",
+    mark = "hunters_mark",
+    orb = "chromatic_orb";
+  const init = twoClassCaster(
+    casterClass("cleric", 3, { preparedSpells: [spellRecord(bond)] }),
+    casterClass("ranger", 3, { preparedSpells: [spellRecord(mark)] }),
+    {
+      displayName: "Cleric/Ranger",
+      classLevels: [
+        { className: "cleric", level: classLevel(3) },
+        { className: "ranger", level: classLevel(1) },
+      ],
+      currentHp: 32,
+      maxHp: 32,
+    },
+    {
+      spellSlots: [
+        { spellLevel: 1, count: 4 },
+        { spellLevel: 2, count: 3 },
+      ],
+    },
+  );
+  const single = (
+    id: CombatantId,
+    displayName: string,
+    initiative: number,
+    className: "wizard" | "ranger",
+    spell: string,
+  ) => {
+    const seed = characterSeed({
+      combatantId: id,
+      displayName,
+      initiative,
+      classLevel: 3,
+      attack: null,
+      currentHp: 24,
+      maxHp: 24,
+      classLevels: [{ className, level: classLevel(3) }],
+      spellcasting: wizardSpellcasting({
+        className,
+        cantrips: [],
+        preparedSpells: [spellRecord(spell)],
+        spellSlots:
+          className === "wizard"
+            ? [
+                { spellLevel: 1, count: 4 },
+                { spellLevel: 2, count: 2 },
+              ]
+            : [{ spellLevel: 1, count: 3 }],
+      }),
+    });
+    return {
+      ...seed,
+      creatureInit: {
+        ...seed.creatureInit,
+        characterId: characterId(displayName),
+      },
+    };
+  };
+  const initial = startBattleSessionRight({
+    ...init,
+    combatants: [
+      init.combatants[0]!,
+      single(target, "Ranger", 15, "ranger", mark),
+      single(attacker, "Wizard", 10, "wizard", orb),
+      skeletonCreatureInit({ initiative: 5 }),
+    ],
+  });
+  let state = initial.state;
+  const current = () =>
+    battleRuntimeSessionForTest({ state, context: initial.context });
+  function offered(id: string, level: number) {
+    const act = discoverBattleActs(current()).find((a) => {
+      const invocation = battleActSpellPresentation(a)?.invocation;
+      return (
+        invocation?.spellId === id &&
+        invocation.tag === "spellSlot" &&
+        invocation.slotLevel === level &&
+        (a.subject.tag === "actionSpell" ||
+          a.subject.tag === "bonusActionSpell")
+      );
+    });
+    if (!act) throw Error("Missing " + id);
+    return act;
+  }
+  function finish(actorId: CombatantId) {
+    state = requireResolved(endTurn({ state, actorId })).state;
+  }
+  function cast(id: string, victim: CombatantId) {
+    const act = offered(id, id === bond ? 2 : 1);
+    const hole = findHole(act.initialHoles, "targetChoice");
+    const fill =
+      id === bond
+        ? linkedDefenseResistanceDamageShareSpellTargetFill(
+            hole,
+            id,
+            bondCaster,
+            victim,
+          )
+        : targetFill(hole, victim);
+    state = requireResolved(
+      resolveBattleSubject({ state, subject: act.subject, fills: [fill] }),
+    ).state;
+  }
+  cast(bond, target);
+  finish(bondCaster);
+  cast(mark, other);
+  finish(target);
+  finish(attacker);
+  finish(other);
+  cast(mark, attacker);
+  finish(bondCaster);
+  finish(target);
+  return {
+    session: current(),
+    subject: offered(orb, 1).subject,
+    attacker,
+    target,
+    other,
+    bondCaster,
+  };
+}

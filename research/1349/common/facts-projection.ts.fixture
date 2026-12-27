@@ -1,0 +1,6 @@
+import type { InterruptionQuestion } from "./interruption.ts";
+/** Presentation only: no spell name, target, type or hidden state. */
+export function presentCounterQuestion(question: InterruptionQuestion) {
+  if(question.kind === "counterSave") return question;
+  return {...question, respondingTo:{casterId:question.casterId,moment:"currently casting" as const}};
+}

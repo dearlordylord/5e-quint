@@ -1,0 +1,73 @@
+import { expect, test } from "vitest";
+import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
+import {
+  shieldOffers,
+  counterspellCandidates,
+  parseCounterspellFacts,
+  counterspellInRange,
+} from "./offers.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+test("Shield and Counterspell require the reacting creature's available Reaction", () => {
+  const {
+    session: { state },
+    target,
+    counter,
+  } = interruptionScene();
+  const shield = shieldOffers(state, target)[0]!;
+  expect(shield.slot.slotLevel).toBe(1);
+  const casting = spendReaction(state, target);
+  expect(shieldOffers(casting, target)).toEqual([]);
+  const candidates = counterspellCandidates(casting, target, shield.invocation);
+  expect(candidates.map((c) => c.who)).toEqual([counter]);
+  expect(
+    counterspellCandidates(
+      spendReaction(casting, counter),
+      target,
+      shield.invocation,
+    ),
+  ).toEqual([]);
+});
+
+test("Counterspell needs sight within 60 feet and evidence for this caster", () => {
+  const {
+    session: { state },
+    attacker,
+    target,
+    counter,
+  } = interruptionScene();
+  const shield = shieldOffers(state, target)[0]!;
+  const candidate = counterspellCandidates(
+    state,
+    target,
+    shield.invocation,
+  )[0]!;
+  const reaction = candidate.offers[0]!.invocation;
+  const evidence = {
+    reactorId: counter,
+    casterId: target,
+    distanceFeet: 60,
+    reactorCanSeeCaster: true,
+  };
+  const parse = (raw: unknown) => parseCounterspellFacts(raw, counter, target);
+  expect(counterspellInRange(parse(evidence)!, reaction)).toBe(true);
+  expect(
+    counterspellInRange(parse({ ...evidence, distanceFeet: 61 })!, reaction),
+  ).toBe(false);
+  expect(
+    counterspellInRange(
+      parse({ ...evidence, reactorCanSeeCaster: false })!,
+      reaction,
+    ),
+  ).toBe(false);
+  for (const change of [
+    { reactorId: attacker },
+    { casterId: attacker },
+    { distanceFeet: -1 },
+    { distanceFeet: Infinity },
+    { distanceFeet: NaN },
+    { reactorCanSeeCaster: "true" },
+  ]) {
+    expect(parse({ ...evidence, ...change })).toBeUndefined();
+  }
+});

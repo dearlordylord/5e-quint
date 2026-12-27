@@ -1,0 +1,11 @@
+# Where a hit changes the world
+
+Both labs start with the isolated #1703 spell trial. Start with casting.ts, then compare battle.ts in State with payment.ts in Commands. Follow a question through engine.ts.
+
+- independent-judge.test.ts suspends damage at 40 HP, applies 2 damage, then answers the original 6. The old adapter returned 34. A current-state operation can return 32. A refusal must preserve 38.
+- payment-reuse.test.ts in Commands keeps a completed cast’s settlement function. Calling it again while the caster has another pending spell could previously release or spend the newer reservation. The fix consumes that function on success.
+- held-out-ward.test.ts in State uses real spells and a class feature. Death Ward can leave a target at 1 HP. Dropping it to zero instead raises a question about whether the target was an enemy.
+
+Some tests characterize risks. In core-authority.test.ts a trusted caller can apply damage twice or choose a third creature. In refusal-publication.test.ts an artificial procedure spends a Reaction and then refuses. Compare terminal data in Commands with the generic refusal signal in State. Neither probe establishes a public gameplay exploit.
+
+Commands explores declarations and settlement as typed data. State also explores checkpoints and the held-out extension. No public route was switched. This bundle excludes the two separate-process tests and makes no MBT, MCP or full SRD claim.

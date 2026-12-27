@@ -1,0 +1,46 @@
+import { expect, test } from "vitest";
+import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import type { CombatantId } from "../identity.ts";
+import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
+import { ask, startGame, type Rule } from "./engine.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+test("Commands characterizes a returned refusal as published completion", () => {
+  const { session, subject, target } = interruptionScene();
+  let observedReaction: boolean | undefined;
+  type Question = { kind: "probe"; who: CombatantId };
+  type Refused = { tag: "refused"; reason: string };
+  function open(opening: BattleRuntimeSession, _subject: BattleSubject) {
+    let state = opening.state;
+    function* rule(): Rule<Refused, Question> {
+      yield* ask({ kind: "probe", who: target }, (raw) =>
+        raw === true ? true : undefined,
+      );
+      state = spendReaction(state, target);
+      observedReaction = state.combatants.get(target)?.reactionAvailable;
+      return { tag: "refused", reason: "Synthetic technical refusal" };
+    }
+    return { rule: rule(), read: () => state };
+  }
+  expect(session.state.combatants.get(target)?.reactionAvailable).toBe(true);
+  const game = startGame(session, subject, open);
+  const before = game.view();
+  const prompt = before.question;
+  if (!prompt) throw Error("Expected synthetic prompt");
+  expect(observedReaction).toBeUndefined();
+  const after = game.reply({ id: prompt.id, who: prompt.who, value: true });
+  expect(observedReaction).toBe(false);
+  expect(after.rejected).toBe(false);
+  expect(after.result).toEqual({
+    tag: "refused",
+    reason: "Synthetic technical refusal",
+  });
+  expect(after.question).toBeNull();
+  expect(after.state.combatants.get(target)?.reactionAvailable).toBe(false);
+  expect(after.session.state.combatants.get(target)?.reactionAvailable).toBe(false);
+  expect(after.session.state.currentTurnResources).toEqual(
+    session.state.currentTurnResources,
+  );
+  expect(session.state.combatants.get(target)?.reactionAvailable).toBe(true);
+});

@@ -1,0 +1,62 @@
+import { expect, test } from "vitest";
+import { startGame } from "./engine.ts";
+import { openCast } from "./cast.ts";
+import { markScene } from "./scene.ts";
+import {
+  targetFill,
+  attackRollFill,
+  discoverBattleActs,
+} from "../battle-runtime.test-support.ts";
+import { settleBattleRuntimeTransaction } from "../battle-runtime-transaction.ts";
+test("two real restored contenders share one final cast publication", () => {
+  const scene = markScene();
+  const game = startGame(scene.session, scene.subject, openCast);
+  let v = game.view();
+  const target = v.question;
+  if (target?.kind !== "target") throw Error("Missing target");
+  v = game.reply({
+    id: target.id,
+    who: target.who,
+    value: targetFill(target.hole, scene.target),
+  });
+  const type = v.question;
+  if (type?.kind !== "orbType") throw Error("Missing type");
+  v = game.reply({ id: type.id, who: type.who, value: "acid" });
+  const attack = v.question;
+  if (attack?.kind !== "attack") throw Error("Missing attack");
+  const checkpoint = structuredClone(game.checkpoint());
+  const a = game.restore(checkpoint),
+    b = game.restore(structuredClone(checkpoint));
+  const answer = {
+    id: attack.id,
+    who: attack.who,
+    value: attackRollFill(attack.hole, {
+      naturalD20: 1,
+      total: 1 + Number(attack.hole.attackBonus),
+    }),
+  };
+  const winner = a.reply(answer);
+  expect(winner.rejected).toBe(false);
+  expect(winner.result?.hits).toEqual([]);
+  const loser = b.reply(answer);
+  expect(loser.rejected).toBe(true);
+  expect(loser.state).toEqual(winner.state);
+  expect(game.reply(answer).rejected).toBe(true);
+  expect(game.view().state).toEqual(winner.state);
+  expect(() => game.restore(checkpoint)).toThrow();
+  const origin = winner.state.combatants.get(scene.attacker)?.origin;
+  if (origin?.kind !== "character") throw Error("Missing caster");
+  expect(origin.spellcasting?.spellSlots?.[0]?.expended).toBe(2);
+  const end = discoverBattleActs(winner.session).find(
+    (a) =>
+      a.subject.tag === "runtimeCommand" && a.subject.command === "endTurn",
+  );
+  if (!end) throw Error("Missing End Turn");
+  expect(
+    settleBattleRuntimeTransaction({
+      session: winner.session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: end.subject, fills: [] },
+    }).tag,
+  ).toBe("settled");
+});

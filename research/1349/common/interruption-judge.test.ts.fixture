@@ -1,0 +1,421 @@
+import { expect, test } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
+import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
+import { combatantHasCommittedSpellSlotUseThisTurn } from "../battle-reducer/spell-turn-resources.ts";
+import {
+  attackRollFill,
+  discoverBattleActs,
+  savingThrowOutcomeFill,
+  targetFill,
+} from "../battle-runtime.test-support.ts";
+import {
+  retainBattleRuntimeSession,
+  restoreBattleRuntimeSession,
+} from "../battle-runtime-context.ts";
+import { settleBattleRuntimeTransaction } from "../battle-runtime-transaction.ts";
+import { combatantId, type BattleState, type CombatantId } from "../index.ts";
+import { openCast, type Question, type Result } from "./cast.ts";
+import { restore, start } from "./engine.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+type Host = ReturnType<typeof start<Result, Question>>;
+type View = ReturnType<Host["view"]>;
+type Scene = ReturnType<typeof interruptionScene>;
+
+function cost(state: BattleState, who: CombatantId) {
+  const creature = state.combatants.get(who)!;
+  if (creature.origin.kind !== "character") throw Error("Expected caster");
+  return {
+    reaction: creature.reactionAvailable,
+    slots: creature.origin.spellcasting!.spellSlots.map((s) => s.expended),
+    committed: combatantHasCommittedSpellSlotUseThisTurn(
+      state.currentTurnResources,
+      who,
+    ),
+  };
+}
+function question(v: View, kind: Question["kind"]) {
+  expect(v.question?.kind).toBe(kind);
+  return v.question!;
+}
+function withoutId(q: View["question"]) {
+  if (!q) return null;
+  const { id: _, ...rest } = q;
+  return rest;
+}
+
+/** Each accepted choice is exercised through independent recovery and two
+ * contenders sharing the real authority. Only the winner can advance it. */
+function reply(h: Host, value: unknown): View {
+  const before = h.view();
+  const q = before.question;
+  if (!q) throw Error("No pending question");
+  const answer = { id: q.id, who: q.who, value };
+  for (const bad of [
+    { ...answer, who: combatantId("wrong-owner") },
+    { ...answer, id: q.id + "-stale" },
+    { ...answer, value: { malformed: true } },
+  ]) {
+    const rejected = h.reply(bad);
+    expect(rejected.rejected).toBe(true);
+    expect(rejected.state).toEqual(before.state);
+    expect(rejected.session.state).toEqual(before.session.state);
+    expect(rejected.question).toEqual(before.question);
+  }
+  const checkpoint = structuredClone(h.checkpoint());
+  const detached = restore(structuredClone(checkpoint), openCast);
+  expect(detached.view().state).toEqual(before.state);
+  expect(detached.view().question).toEqual(before.question);
+  const a = h.restore(structuredClone(checkpoint));
+  const b = h.restore(structuredClone(checkpoint));
+  const control = detached.reply(answer);
+  const next = a.reply(answer);
+  expect(next.rejected).toBe(false);
+  expect(next.state).toEqual(control.state);
+  expect(next.session.state).toEqual(control.session.state);
+  expect(next.result).toEqual(control.result);
+  expect(withoutId(next.question)).toEqual(withoutId(control.question));
+  const loser = b.reply(answer);
+  expect(loser.rejected).toBe(true);
+  expect(loser.state).toEqual(next.state);
+  expect(loser.session.state).toEqual(next.session.state);
+  expect(h.reply(answer).rejected).toBe(true);
+  if (next.question) {
+    expect(next.session.state).toEqual(before.session.state);
+    const after = restore(structuredClone(h.checkpoint()), openCast).view();
+    expect(after.question).toEqual(next.question);
+    expect(after.state).toEqual(next.state);
+  } else {
+    expect(next.session.state).toEqual(next.state);
+    const restoredSession = restoreBattleRuntimeSession(
+      structuredClone(retainBattleRuntimeSession(next.session)),
+    );
+    expect(restoredSession.state).toEqual(next.state);
+  }
+  return next;
+}
+function aim(q: View["question"], who: CombatantId) {
+  if (q?.kind !== "target") throw Error("Expected target question");
+  const ref = q.hole.spellTargetSpatialFactRequest!.sourceProcedureRef;
+  return targetFill(q.hole, who, [
+    {
+      kind: "spellTarget",
+      casterId: q.who,
+      targetId: who,
+      sourceProcedureRef: ref,
+      distanceFeet: movementFeet(q.who === who ? 0 : 30),
+    },
+    {
+      kind: "rangedAttackEnemyProximity",
+      attackerId: q.who,
+      procedureRef: ref,
+      enemies: [],
+    },
+  ]);
+}
+function attack(q: View["question"], naturalD20 = 8) {
+  if (q?.kind !== "attack") throw Error("Expected attack question");
+  return attackRollFill(q.hole, {
+    naturalD20,
+    total: naturalD20 + Number(q.hole.attackBonus),
+  });
+}
+function facts(h: Host, distanceFeet = 30, reactorCanSeeCaster = true) {
+  const q = h.view().question;
+  if (q?.kind !== "counterFacts") throw Error("Expected requested table facts");
+  return reply(h, {
+    reactorId: q.who,
+    casterId: q.casterId,
+    distanceFeet,
+    reactorCanSeeCaster,
+  });
+}
+function choose(h: Host, kind: "shield" | "counterspell") {
+  const q = h.view().question;
+  if (q?.kind !== kind) throw Error("Expected " + kind);
+  const choice = q.choices.find(
+    (c) => c.spellLevel === (kind === "shield" ? 1 : 3),
+  );
+  if (!choice) throw Error("No matching slotted offer");
+  return reply(h, choice.procedureRef);
+}
+function save(h: Host, succeeded: boolean) {
+  const q = h.view().question;
+  if (q?.kind !== "counterSave") throw Error("Expected Constitution save");
+  const before = h.view();
+  const valid = savingThrowOutcomeFill(q.hole, [
+    { targetId: q.who, succeeded, naturalD20: succeeded ? 20 : 1 },
+  ]);
+  for (const value of [
+    { kind: "savingThrowOutcome", holeId: q.hole.holeId },
+    { ...valid, value: null },
+    { ...valid, value: {} },
+    { ...valid, value: { outcomes: [] } },
+    savingThrowOutcomeFill(q.hole, [
+      { targetId: q.who, succeeded, withoutRoll: true },
+    ]),
+    savingThrowOutcomeFill(q.hole, [
+      { targetId: combatantId("wrong-target"), succeeded, naturalD20: 10 },
+    ]),
+  ]) {
+    const rejected = h.reply({ id: q.id, who: q.who, value });
+    expect(rejected.rejected).toBe(true);
+    expect(rejected.state).toEqual(before.state);
+    expect(rejected.question).toEqual(before.question);
+  }
+  return reply(h, valid);
+}
+function end(v: View, scene: Scene) {
+  expect(v.question).toBeNull();
+  const end = discoverBattleActs(v.session).find(
+    (a) =>
+      a.subject.tag === "runtimeCommand" &&
+      a.subject.command === "endTurn" &&
+      a.subject.actorId === scene.attacker,
+  );
+  if (!end) throw Error("No discovered End Turn");
+  const result = settleBattleRuntimeTransaction({
+    session: v.session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject: end.subject, fills: [] },
+  });
+  expect(result.tag).toBe("settled");
+  if (result.tag === "settled")
+    expect(currentActorId(result.session.state)).toBe(scene.target);
+}
+function opening(self = false) {
+  const scene = interruptionScene();
+  const h = start(scene.session, scene.subject, openCast);
+  expect(cost(h.view().state, scene.attacker)).toEqual({
+    reaction: true,
+    slots: [0, 0, 0],
+    committed: false,
+  });
+  reply(h, aim(h.view().question, self ? scene.attacker : scene.target));
+  expect(h.view().state.currentTurnResources.actionTakenThisTurn).toBe(false);
+  question(h.view(), "orbType");
+  const v = reply(h, "acid");
+  expect(v.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+  expect(cost(v.state, scene.attacker).slots).toEqual([0, 0, 0]);
+  expect(v.session.state).toEqual(scene.session.state);
+  question(v, "counterFacts");
+  return { scene, h };
+}
+function reachAttack(h: Host, scene: Scene) {
+  facts(h);
+  reply(h, "decline");
+  const v = h.view();
+  question(v, "attack");
+  expect(cost(v.state, scene.attacker)).toEqual({
+    reaction: true,
+    slots: [1, 0, 0],
+    committed: true,
+  });
+  expect(cost(v.state, scene.counter)).toEqual({
+    reaction: true,
+    slots: [0, 0, 0],
+    committed: false,
+  });
+  expect(v.session.state).toEqual(scene.session.state);
+  return v;
+}
+
+for (const succeeded of [false, true])
+  test(`original Orb Counterspell save ${succeeded ? "succeeds" : "fails"}`, () => {
+    const { scene, h } = opening();
+    facts(h, 60);
+    choose(h, "counterspell");
+    const pending = h.view();
+    expect(pending.question).toMatchObject({
+      kind: "counterSave",
+      who: scene.attacker,
+    });
+    expect(cost(pending.state, scene.attacker).slots).toEqual([0, 0, 0]);
+    expect(cost(pending.state, scene.counter)).toEqual({
+      reaction: false,
+      slots: [0, 0, 1],
+      committed: true,
+    });
+    expect(pending.state.currentTurnResources.attackRollMadeThisTurn).toBe(
+      false,
+    );
+    let v = save(h, succeeded);
+    if (succeeded) {
+      question(v, "attack");
+      expect(cost(v.state, scene.attacker).slots).toEqual([1, 0, 0]);
+      v = reply(h, attack(v.question, 1));
+      expect(v.result).toEqual({ tag: "cast", hits: [] });
+      expect(v.state.currentTurnResources.attackRollMadeThisTurn).toBe(true);
+    } else {
+      expect(v.result).toEqual({ tag: "countered", hits: [] });
+      expect(cost(v.state, scene.attacker)).toEqual({
+        reaction: true,
+        slots: [0, 0, 0],
+        committed: false,
+      });
+      expect(v.state.currentTurnResources.attackRollMadeThisTurn).toBe(false);
+    }
+    expect(v.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+    expect(cost(v.state, scene.counter)).toEqual({
+      reaction: false,
+      slots: [0, 0, 1],
+      committed: true,
+    });
+    expect(v.state.combatants.get(scene.target)?.hp).toBe(40);
+    expect(cost(v.state, scene.target).reaction).toBe(true);
+    end(v, scene);
+  });
+
+for (const succeeded of [false, true])
+  test(`Shield Counterspell save ${succeeded ? "succeeds and same roll misses" : "fails and same roll hits"}`, () => {
+    const { scene, h } = opening();
+    reachAttack(h, scene);
+    let v = reply(h, attack(h.view().question));
+    expect(v.question).toMatchObject({ kind: "shield", who: scene.target });
+    expect(v.state.currentTurnResources.attackRollMadeThisTurn).toBe(true);
+    expect(v.state.combatants.get(scene.target)?.hp).toBe(40);
+    v = choose(h, "shield");
+    expect(cost(v.state, scene.target)).toEqual({
+      reaction: false,
+      slots: [0, 0, 0],
+      committed: false,
+    });
+    expect(v.question).toMatchObject({
+      kind: "counterFacts",
+      who: scene.counter,
+      casterId: scene.target,
+    });
+    facts(h);
+    v = choose(h, "counterspell");
+    expect(v.question).toMatchObject({
+      kind: "counterSave",
+      who: scene.target,
+    });
+    expect(cost(v.state, scene.counter)).toEqual({
+      reaction: false,
+      slots: [0, 0, 1],
+      committed: true,
+    });
+    expect(v.session.state).toEqual(scene.session.state);
+    v = save(h, succeeded);
+    expect(cost(v.state, scene.target)).toEqual({
+      reaction: false,
+      slots: [succeeded ? 1 : 0, 0, 0],
+      committed: succeeded,
+    });
+    if (succeeded) {
+      expect(v.result).toEqual({ tag: "cast", hits: [] });
+      expect(v.state.combatants.get(scene.target)?.hp).toBe(40);
+    } else {
+      question(v, "damage");
+      v = reply(h, [1, 2, 3]);
+      expect(v.result?.hits.map((x) => [x.target, x.dealt])).toEqual([
+        [scene.target, 6],
+      ]);
+      expect(v.state.combatants.get(scene.target)?.hp).toBe(34);
+    }
+    expect(cost(v.state, scene.attacker).slots).toEqual([1, 0, 0]);
+    expect(cost(v.state, scene.counter)).toEqual({
+      reaction: false,
+      slots: [0, 0, 1],
+      committed: true,
+    });
+    expect(v.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+    end(v, scene);
+  });
+
+for (const exclusion of ["decline", "unseen", "range"] as const)
+  test(`Counterspell ${exclusion} leaves Reaction and slots available at original and Shield casts`, () => {
+    const { scene, h } = opening();
+    facts(h, exclusion === "range" ? 61 : 30, exclusion !== "unseen");
+    if (exclusion === "decline") reply(h, "decline");
+    question(h.view(), "attack");
+    reply(h, attack(h.view().question));
+    choose(h, "shield");
+    facts(h, exclusion === "range" ? 61 : 30, exclusion !== "unseen");
+    const v = exclusion === "decline" ? reply(h, "decline") : h.view();
+    expect(v.result).toEqual({ tag: "cast", hits: [] });
+    expect(cost(v.state, scene.counter)).toEqual({
+      reaction: true,
+      slots: [0, 0, 0],
+      committed: false,
+    });
+    expect(cost(v.state, scene.target)).toEqual({
+      reaction: false,
+      slots: [1, 0, 0],
+      committed: true,
+    });
+    expect(v.state.combatants.get(scene.target)?.hp).toBe(40);
+    end(v, scene);
+  });
+
+test("Shield decline leaves its Reaction and slot available and the hit deals 6", () => {
+  const { scene, h } = opening();
+  reachAttack(h, scene);
+  reply(h, attack(h.view().question));
+  question(h.view(), "shield");
+  reply(h, "decline");
+  const v = reply(h, [1, 2, 3]);
+  expect(v.state.combatants.get(scene.target)?.hp).toBe(34);
+  expect(cost(v.state, scene.target)).toEqual({
+    reaction: true,
+    slots: [0, 0, 0],
+    committed: false,
+  });
+  end(v, scene);
+});
+
+test("self hit has no second slotted spell", () => {
+  const { scene, h } = opening(true);
+  reachAttack(h, scene);
+  const v = reply(h, attack(h.view().question));
+  question(v, "damage");
+  expect(cost(v.state, scene.attacker)).toEqual({
+    reaction: true,
+    slots: [1, 0, 0],
+    committed: true,
+  });
+  const done = reply(h, [1, 2, 3]);
+  expect(done.state.combatants.get(scene.attacker)?.hp).toBe(34);
+  expect(cost(done.state, scene.attacker)).toEqual({
+    reaction: true,
+    slots: [1, 0, 0],
+    committed: true,
+  });
+  end(done, scene);
+});
+
+test("facts name their reactor and caster; wrong subjects and invalid distances preserve the pending choice", () => {
+  const { scene, h } = opening();
+  const before = h.view();
+  const q = before.question;
+  if (q?.kind !== "counterFacts") throw Error("Missing facts");
+  for (const value of [
+    {
+      reactorId: scene.attacker,
+      casterId: q.casterId,
+      distanceFeet: 30,
+      reactorCanSeeCaster: true,
+    },
+    {
+      reactorId: q.who,
+      casterId: scene.target,
+      distanceFeet: 30,
+      reactorCanSeeCaster: true,
+    },
+    ...[-1, NaN, Infinity].map((distanceFeet) => ({
+      reactorId: q.who,
+      casterId: q.casterId,
+      distanceFeet,
+      reactorCanSeeCaster: true,
+    })),
+  ]) {
+    const v = h.reply({ id: q.id, who: q.who, value });
+    expect(v.rejected).toBe(true);
+    expect(v.state).toEqual(before.state);
+    expect(v.question).toEqual(before.question);
+  }
+  reachAttack(h, scene);
+  const done = reply(h, attack(h.view().question, 1));
+  end(done, scene);
+});

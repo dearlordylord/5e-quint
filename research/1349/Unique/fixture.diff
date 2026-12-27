@@ -1,0 +1,181 @@
+--- a/packages/battle-runtime/src/unique.test.ts
++++ b/packages/battle-runtime/src/unique.test.ts
+@@ -18,9 +18,9 @@
+ import { expect, test } from "vitest";
+ import {
+   battlePendingTransactionEnvelopeForSession,
+-  restoreBattleRuntimeContinuation,
++  restoreBattleRuntimeContinuation as restoreNative,
+   retainBattleRuntimeContinuation,
+-  settleBattleRuntimeTransaction,
++  settleBattleRuntimeTransaction as settleNative,
+   type BattleRuntimeTransactionResult,
+ } from "./battle-runtime-transaction.ts";
+ import {
+@@ -341,6 +341,7 @@
+ ])(
+   "the paid Vampiric Touch hit resumes after a readied Ray ($route, maintained $maintained, stale save $staleSave)",
+   ({ route, maintained, staleSave }) => {
++    log(route,maintained,staleSave); reset();
+     const seeking = route === "Seeking";
+     const casting = transactionDriver(interruptedTouchBattle(route));
+     const ready = findAct(casting.session(), {
+@@ -354,11 +355,7 @@
+       mode: { tag: "ready", trigger: "attackHit" },
+     });
+     expect(casting.subject(ready.subject).tag).toBe("settled");
+-    casting.subject({
+-      tag: "runtimeCommand",
+-      actorId: secondWizardId,
+-      command: "endTurn",
+-    });
++    casting.subject(endTurn(casting.session(),secondWizardId));
+     const procedureRef = requireCharacterSpellProcedureRefForTest(
+       casting.session(),
+       wizardId,
+@@ -404,7 +401,7 @@
+       throw new Error("Expected the paid hit to offer a Reaction.");
+     const offered = paidHit.resolution.envelope.frontier;
+     expectTouchResourcesPaid(casting.session(), route);
+-    let driver = restorePaidTouchHit(paidHit, seeking);
++    const paid = restorePendingTouch(paidHit); let driver = transactionDriver(paid.session, paid.transaction);
+     function playBoth(operation: TransactionOperation) {
+       const live = casting.settle(operation);
+       const recovered = driver.settle(operation);
+@@ -477,6 +474,7 @@
+       damageAmount: 4,
+     });
+     const restored = restorePendingTouch(atSave);
++    expect(counts()).toBe('0/0/0/0/0/0');
+     driver = transactionDriver(restored.session, restored.transaction);
+     if (staleSave) {
+       const rejected = driver.preview({
+@@ -493,6 +491,7 @@
+         throw new Error(
+           "Expected the stale Concentration save to be rejected and retryable.",
+         );
++      expect(counts()).toBe('0/0/0/0/0/0');
+       expect(rejected.resolution.reason).toBe("invalidFill");
+       expect(rejected.resolution.envelope).toEqual(atSave.resolution.envelope);
+       expect(rejected.resolution.session.state).toEqual(
+@@ -510,6 +509,7 @@
+     ]);
+     const resumed = pendingReadiedSpellHoles(atTouchDamage);
+     const damage = restorePendingTouch(atTouchDamage);
++    expect(counts()).toBe('0/1/0/1/1/0');
+     driver = transactionDriver(damage.session, damage.transaction);
+     expect(resumed.replaySubject).toEqual(cast.subject);
+     expect(resumed.holes.map(({ kind }) => kind)).toEqual(["rolledDice"]);
+@@ -526,16 +526,61 @@
+       false,
+     );
+     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
+-    const finished = answerBoth(resumed.replaySubject, [
+-      damageRollFillWithGroups(touchDamage, [[1, 2, 3]]),
+-    ]);
++    const key = route + '-' + maintained + '-' + staleSave;
++    record(key,'pending',driver.session());
++    expect(driver.session().state.interruptStack.map(f=>f.kind)).toEqual(['replayContinuation']);
++    const mismatch=settleBattleRuntimeTransaction({session:driver.session(),transaction:restored.transaction,operation:{kind:'ordinarySubject',subject:resumed.replaySubject,fills:[damageRollFillWithGroups(touchDamage,[[1,2,3]])]}});
++    expect(events).not.toHaveBeenCalled();
++    expect(mismatch).toMatchObject({tag:'defect',issue:{tag:'transactionSessionMismatch'}});
++    expect(counts()).toBe('0/0/0/0/0/0');
++    const repeated = driver.preview({kind:'ordinarySubject',subject:resumed.replaySubject,fills:[concentrationSavingThrowFill(con, maintained)]}); log(key,'repeated save',repeated.tag);
++    expect(repeated.tag).toBe('needsHoles');
++    expect(repeated.resolution.session.state).toStrictEqual(driver.session().state);
++    expect(repeated.resolution.envelope).toEqual(atTouchDamage.resolution.envelope);
++    const stale = driver.preview({kind:'ordinarySubject',subject:resumed.replaySubject,fills:[{...damageRollFillWithGroups(touchDamage,[[1,2,3]]),holeId:holeId('stale-parent-roll')}]});
++    if(stale.tag!=='invalid'||stale.transaction===null)throw Error('expected retryable refusal');
++    expect(counts()).toBe('0/0/0/0/0/0');
++    expect(events).not.toHaveBeenCalled();
++    expect(stale.resolution.reason).toBe('invalidFill');
++    expect(stale.resolution.session.state).toStrictEqual(casting.session().state);
++    expect(stale.resolution.envelope).toStrictEqual(atTouchDamage.resolution.envelope);
++    driver=transactionDriver(stale.resolution.session, stale.transaction);
++    log(key,'before retry', counts());
++    const fill=damageRollFillWithGroups(touchDamage, [[1,2,3]]);
++    reset();
++    const live=casting.subject(resumed.replaySubject,[fill]);
++    log(key,'live', counts(), 'caster', casting.session().state.combatants.get(wizardId)?.hp,'target',casting.session().state.combatants.get(fighterId)?.hp);
++    expect(casting.session().state.combatants.get(fighterId)?.hp).toBe(24);
++    expect(casting.session().state.combatants.get(wizardId)?.hp).toBe(17);
++    expect(counts()).toBe('1/0/1/1/1/1');
++    expect(live.tag).toBe('settled');
++    reset();
++    const finished=driver.subject(resumed.replaySubject,[fill]);
++    log(key,'restored retry', counts());
++    expect(counts()).toBe('1/0/1/1/1/1');
++    const current=linked.mock.calls[0]![0];
++    expect(current.interruptStack).toEqual([]);
++    expect(events).toHaveBeenCalledTimes(1);
++    expect(events.mock.calls[0]![0].primaryEvent).toMatchObject({damageSourceId:wizardId,damagedId:fighterId,damageAmount:6});
++    expect(current.combatants.get(wizardId)?.hp).toBe(14);
++    expect(Boolean(current.combatants.get(wizardId)?.concentration)).toBe(maintained);
++    expect(heal.mock.calls[0]![0].combatants.get(fighterId)?.hp).toBe(24);
++    expect(heal.mock.calls[0]![1]).toEqual({casterId:wizardId,dealtDamage:6});
++    expect(finished.resolution.envelope).toStrictEqual(live.resolution.envelope);
++    expect(driver.session().state).toStrictEqual(casting.session().state);
++    expect(driver.session().state.interruptStack).toEqual([]);
++    record(key,'finished',driver.session());
+     expect(finished.tag).toBe("settled");
+     expectTouchResourcesPaid(driver.session(), route);
+     expect(driver.session().state.combatants.get(wizardId)?.hp).toBe(17);
+     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(24);
+-    expectTouchContinuationOwnership(driver.session(), maintained);
+-    for (const actorId of [wizardId, fighterId, secondWizardId])
+-      answerBoth({ tag: "runtimeCommand", actorId, command: "endTurn" }, []);
++
++    for (const [actorId,nextId] of [[wizardId,fighterId],[fighterId,secondWizardId],[secondWizardId,wizardId]] as const){
++      const end=endTurn(driver.session(),actorId);
++      expect(answerBoth(end,[]).tag).toBe('settled');
++      endTurn(driver.session(),nextId);
++      record(key,'after-'+actorId,driver.session());
++    }
+     const retained = retainBattleRuntimeContinuation(driver.session(), null);
+     if (Result.isFailure(retained)) throw new Error(retained.failure);
+     const nextTurn = restoreBattleRuntimeContinuation(
+@@ -562,3 +607,44 @@
+   },
+ );
+ 
++
++import {vi} from 'vitest';
++import * as dmg from './battle-reducer/damage-helpers.ts';
++import * as spell from './battle-reducer/spells-damage-fills.ts';
++import * as after from './battle-reducer/spell-attack-after-damage-window.ts';
++import * as hp from './battle-reducer/damage-apply.ts';
++import {serialize,deserialize} from 'node:v8';
++import {appendFileSync,writeFileSync,readFileSync} from 'node:fs';
++const events=vi.spyOn(after,'openSpellAttackAfterDamageWindow');
++const linked=vi.spyOn(dmg,'damageTakenWithLinkedAmount');
++const generic=vi.spyOn(spell,'spellDamageApplication');
++const resolved=vi.spyOn(spell,'resolvedSpellDamageApplication');
++const prepare=vi.spyOn(hp,'prepareBattleHitPointDamage');
++const finish=vi.spyOn(hp,'finishBattleHitPointDamage');
++const heal=vi.spyOn(spell,'applyLinkedSpellSelfHealing');
++function counts(){return [linked,generic,resolved,prepare,finish,heal].map(v=>v.mock.calls.length).join('/')}
++function reset(){events.mockClear(); for(const v of [linked,generic,resolved,prepare,finish,heal])v.mockClear()}
++function endTurn(session:BattleRuntimeSession,actorId:typeof wizardId){
++ return findAct(session,{tag:'runtimeCommand',actorId,command:'endTurn'}).subject;
++}
++function record(key:string,phase:string,session:BattleRuntimeSession){
++ const file='/tmp/1349-neon/Unique/reference/'+key+'-'+phase;
++ const data=serialize({state:session.state,acts:discoverBattleActs(session)});
++ if(process.env.UNIQUE_MODE==='before')writeFileSync(file,data);
++ else expect(deserialize(data)).toStrictEqual(deserialize(readFileSync(file)));
++}
++
++function log(...args:unknown[]){appendFileSync('/tmp/1349-neon/Unique/'+process.env.UNIQUE_MODE+'.trace',args.join(' ')+'\n')}
++function restoreBattleRuntimeContinuation(...args:Parameters<typeof restoreNative>){
++ reset();
++ const result=restoreNative(...args);
++ log('restore',result._tag,counts());
++ return result;
++}
++function settleBattleRuntimeTransaction(...args:Parameters<typeof settleNative>){
++ reset();
++ const result=settleNative(...args);
++ const op=args[0].operation;
++ log('attempt',op.kind==='ordinarySubject'?op.fills.map(f=>f.kind).join(',')||op.subject.tag:op.kind,result.tag,counts());
++ return result;
++}

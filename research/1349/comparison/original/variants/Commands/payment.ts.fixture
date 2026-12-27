@@ -1,0 +1,145 @@
+import { Result } from "effect";
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import { combatantCanTakeReactions } from "../battle-reducer/creature-state-execution.ts";
+import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
+import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
+import { stateAfterSpellCastDeclared } from "../battle-reducer/spell-cast-declaration.ts";
+import { spendSpellCastAction } from "../battle-reducer/spellcasting-action-cost.ts";
+import { isTriggeredReactionSpellInvocation } from "../battle-reducer/spell-interrupt-procedure-kinds.ts";
+import {
+  spellHasAvailableSpend,
+  claimPendingSpellSlotUseThisTurn,
+  releasePendingSpellSlotUseThisTurn,
+  markSpellSlotExpendedThisTurn,
+} from "../battle-reducer/spell-turn-resources.ts";
+import { expendSpellSlot } from "../battle-reducer/spell-effects.ts";
+import { applyTriggeredArmorDefenseSpellActiveEffect } from "../battle-reducer/spells-active-effects.ts";
+import type { Casting, Refused } from "./casting.ts";
+
+type Battle = { read(): BattleState; write(next: BattleState): void };
+type Declare = Readonly<{
+  casterId: CombatantId;
+  procedure: Casting["invocation"]["procedure"];
+  procedureRef: Casting["invocation"]["sourceProcedureRef"];
+}>;
+type Settlement = { tag: "countered" } | { tag: "cast" };
+
+function refuse(reason: string): Refused {
+  return { tag: "refused", reason };
+}
+
+function declare(
+  state: BattleState,
+  { casterId, procedureRef, procedure }: Declare,
+) {
+  const actor = state.combatants.get(casterId);
+  const invocation = actor && creatureSpellProcedure(actor, procedureRef);
+  if (
+    !actor ||
+    !invocation ||
+    invocation.procedure !== procedure ||
+    invocation.resource.tag !== "spellSlot" ||
+    !spellHasAvailableSpend(state, actor, invocation)
+  )
+    return refuse("Unavailable spell for this caster");
+
+  let next = stateAfterSpellCastDeclared({ state, casterId, invocation });
+  if (isTriggeredReactionSpellInvocation(invocation)) {
+    if (!combatantCanTakeReactions(state, actor))
+      return refuse("Casting time unavailable");
+    next = spendReaction(next, casterId);
+  } else {
+    if (currentActorId(state) !== casterId)
+      return refuse("Casting time unavailable");
+    const spent = spendSpellCastAction(
+      next.currentTurnResources,
+      "magicAction",
+    );
+    if (Result.isFailure(spent)) return refuse(spent.failure);
+    next = { ...next, currentTurnResources: spent.success };
+  }
+  const pending = claimPendingSpellSlotUseThisTurn(
+    next.currentTurnResources,
+    casterId,
+  );
+  if (Result.isFailure(pending)) return refuse(pending.failure);
+  return {
+    tag: "declared" as const,
+    casting: { casterId, invocation },
+    state: { ...next, currentTurnResources: pending.success },
+  };
+}
+
+function settle(
+  state: BattleState,
+  { casterId, invocation }: Casting,
+  outcome: Settlement,
+) {
+  const resources = state.currentTurnResources;
+  if (
+    !resources.spellSlotUsesThisTurn.some(
+      (use) => use.kind === "pending" && use.combatantId === casterId,
+    )
+  )
+    return refuse("No pending spell slot");
+  if (outcome.tag === "countered")
+    return {
+      ...outcome,
+      state: {
+        ...state,
+        currentTurnResources: releasePendingSpellSlotUseThisTurn(
+          resources,
+          casterId,
+        ),
+      },
+    };
+  const actor = state.combatants.get(casterId);
+  const slot = invocation.resource;
+  if (
+    !actor ||
+    slot.tag !== "spellSlot" ||
+    !spellHasAvailableSpend(state, actor, invocation)
+  )
+    return refuse("Spell slot no longer available");
+  const committed = markSpellSlotExpendedThisTurn(resources, casterId);
+  if (Result.isFailure(committed)) return refuse(committed.failure);
+  const paid = {
+    ...expendSpellSlot(state, casterId, slot),
+    currentTurnResources: committed.success,
+  };
+  return {
+    ...outcome,
+    state:
+      invocation.procedure === "triggeredArmorDefense"
+        ? applyTriggeredArmorDefenseSpellActiveEffect(
+            paid,
+            casterId,
+            invocation,
+          )
+        : paid,
+  };
+}
+
+export function bindPayment({ read, write }: Battle) {
+  return (command: Declare) => {
+    const start = declare(read(), command);
+    if (start.tag === "refused") return start;
+    write(start.state);
+    const { casting } = start;
+    let settled = false;
+    return {
+      tag: start.tag,
+      casting,
+      settle(outcome: Settlement) {
+        if (settled) return refuse("Spell already settled");
+        const result = settle(read(), casting, outcome);
+        if (result.tag === "refused") return result;
+        settled = true;
+        write(result.state);
+        return outcome;
+      },
+    };
+  };
+}

@@ -1,0 +1,169 @@
+import { battleRuntimeSessionFollows } from "../battle-runtime-context.ts";
+import { test, expect } from "vitest";
+import { ask, askAll, start, restore } from "./engine.ts";
+import { markScene } from "./scene.ts";
+import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
+
+test("one opening owns the accepted branch and publishes once", () => {
+  const { session, subject, attacker, target } = markScene();
+  let completions = 0;
+  function open({ state }: BattleRuntimeSession) {
+    function* rule() {
+      const choice = yield* ask({ who: attacker }, (raw) =>
+        typeof raw === "boolean" ? raw : undefined,
+      );
+      yield* ask({ who: target }, (raw) => (raw === 1 ? raw : undefined));
+      completions++;
+      return choice;
+    }
+    return { rule: rule(), read: () => state };
+  }
+  const host = start(session, subject, open);
+  const first = host.view();
+  const sibling = restore(structuredClone(host.checkpoint()), open);
+  const foreign = start(session, subject, open).view();
+  const answer = { ...first.question!, value: false };
+  expect(host.reply({ ...answer, id: foreign.save }).rejected).toBe(true);
+  const twin = restore(host.checkpoint(), open);
+  expect(host.reload(first.save)).toEqual(first);
+  const next = host.reply(answer);
+  const sameChoice = twin.reply(answer);
+  expect(sameChoice.question).toEqual({
+    ...next.question,
+    id: sameChoice.save,
+  });
+  expect(sameChoice.save).not.toBe(next.save);
+  expect(host.reload(first.save)).toEqual({ ...next, rejected: true });
+  const other = sibling.reply({ ...answer, value: true });
+  expect(other.save).not.toBe(next.save);
+  const resumed = restore(structuredClone(host.checkpoint()), open);
+  expect(resumed.view().question).toEqual(next.question);
+  const last = { ...next.question!, value: 1 };
+  for (const bad of [
+    answer,
+    { ...last, id: other.save },
+    { ...last, who: attacker },
+    { ...last, value: 0 },
+    { ...last, value: Symbol() },
+    { ...last, id: sameChoice.save },
+  ]) {
+    expect(resumed.reply(bad)).toEqual({ ...next, rejected: true });
+  }
+  const done = resumed.reply(last);
+  expect(done.result).toBe(false);
+  expect(resumed.reply(last)).toEqual({ ...done, rejected: true });
+  expect(completions).toBe(1);
+});
+
+test("published session follows the live opening exactly once, previews cannot mutate it", () => {
+  const { session, subject, attacker } = markScene();
+  const host = start(session, subject, ({ state }) => {
+    function* rule() {
+      yield* ask({ who: attacker }, (v) => (v === true ? true : undefined));
+      return state.combatants.size;
+    }
+    return { rule: rule(), read: () => state };
+  });
+  const opening = host.view();
+  const size = session.state.combatants.size;
+  for (const state of [
+    opening.state,
+    opening.session.state,
+    host.checkpoint().opening.state,
+  ]) {
+    if (state.combatants instanceof Map) state.combatants.clear();
+  }
+  const answer = { ...opening.question!, value: true };
+  const terminal = host.reply(answer);
+  expect(terminal.result).toBe(size);
+  expect(battleRuntimeSessionFollows(terminal.session, session)).toBe(true);
+  const duplicate = host.reply(answer);
+  expect(duplicate.rejected).toBe(true);
+  expect(battleRuntimeSessionFollows(duplicate.session, session)).toBe(false);
+  expect(duplicate.session.state).toEqual(terminal.session.state);
+  expect(() => host.checkpoint()).toThrow();
+});
+
+test("recovery rejects a changed accepted or pending d6 source before resuming", () => {
+  const { session, subject, attacker } = markScene();
+  let published = 0;
+  function effects(first: string, second: string) {
+    return ({ state }: BattleRuntimeSession) => {
+      function* rule() {
+        for (const source of [first, second]) {
+          yield* ask({ who: attacker, source, dieSize: 6 }, (raw) =>
+            raw === 3 ? 3 : undefined,
+          );
+        }
+        published++;
+        return 6;
+      }
+      return { rule: rule(), read: () => state };
+    };
+  }
+  const host = start(session, subject, effects("mark", "fire"));
+  const initial = host.view();
+  const pending = host.reply({ id: initial.save, who: attacker, value: 3 });
+  const checkpoint = host.checkpoint();
+  expect(restore(checkpoint, effects("mark", "fire")).view().question).toEqual(
+    pending.question,
+  );
+  expect(() => restore(checkpoint, effects("fire", "mark"))).toThrow(
+    /question/i,
+  );
+  expect(() => restore(checkpoint, effects("mark", "cold"))).toThrow(
+    /question/i,
+  );
+  expect(published).toBe(0);
+});
+
+for (const first of [0, 1])
+  test(
+    "group returns declared order exactly once, first index " + first,
+    () => {
+      const { session, subject, attacker, target } = markScene();
+      let completions = 0;
+      function open({ state }: BattleRuntimeSession) {
+        function* rule() {
+          const values = yield* askAll(
+            [attacker, target].map((who) => ({
+              question: { who },
+              parse: (raw: unknown) =>
+                typeof raw === "boolean" ? raw : undefined,
+            })),
+          );
+          completions++;
+          return values;
+        }
+        return { rule: rule(), read: () => state };
+      }
+      const original = start(session, subject, open);
+      const questions = original.view().questions;
+      expect(questions.map((q) => q.who)).toEqual([attacker, target]);
+      const host = restore(original.checkpoint(), open);
+      const replies = questions.map((q, index) => ({
+        ...q,
+        value: index === 0,
+      }));
+      const initial = replies[first]!;
+      const last = replies[1 - first]!;
+      const partial = host.reply(initial);
+      expect(partial.questions).toEqual([questions[1 - first]]);
+      expect(partial.result).toBeNull();
+      const resumed = restore(structuredClone(host.checkpoint()), open);
+      expect(resumed.view()).toEqual(partial);
+      for (const bad of [
+        initial,
+        { ...last, who: initial.who },
+        { ...last, value: 0 },
+      ]) {
+        expect(resumed.reply(bad)).toEqual({ ...partial, rejected: true });
+      }
+      expect(completions).toBe(0);
+      const final = resumed.reply(last);
+      expect(final.questions).toEqual([]);
+      expect(final.result).toEqual([true, false]);
+      expect(resumed.reply(last)).toEqual({ ...final, rejected: true });
+      expect(completions).toBe(1);
+    },
+  );

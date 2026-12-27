@@ -1,0 +1,101 @@
+import { concentrationSavingThrowHole } from "../battle-reducer/damage-apply.ts";
+import { expect, test } from "vitest";
+import { concentrationSavingThrowFill } from "../battle-runtime.test-support.ts";
+import { bindBattle } from "./battle.ts";
+import { resolveHit } from "./hit.ts";
+import { markScene } from "./scene.ts";
+
+for (const pause of ["dice", "save", "obsolete save"] as const) {
+  test("interleave damage while waiting for " + pause, () => {
+    const { session, attacker, target } = markScene(true);
+    const battle = bindBattle(session.state);
+    const hp = () => battle.read().combatants.get(target)!.hp;
+    function begin(key: string) {
+      const rule = resolveHit(
+        battle,
+        attacker,
+        target,
+        { dice: 3, dieSize: 8, damageType: "acid" },
+        key,
+        false,
+      );
+      function prompt() {
+        const step = rule.next();
+        if (step.done || "tag" in step.value || step.value.length !== 1)
+          throw Error("Expected one pending question");
+        return step.value[0]!;
+      }
+      const dice = prompt();
+      expect(dice.question).toMatchObject({
+        kind: "damage",
+        target,
+        attackKey: key,
+      });
+      return (faces: number[]) => {
+        expect(dice.attempt(faces)).toBe(true);
+        const save = prompt();
+        const q = save.question;
+        if (q.kind !== "save") throw Error("Expected concentration save");
+        expect(q.who).toBe(target);
+        return (succeeded: boolean) => {
+          expect(
+            save.attempt(
+              concentrationSavingThrowFill(q.hole, {
+                succeeded,
+                naturalD20: succeeded ? 17 : 2,
+              }),
+            ),
+          ).toBe(true);
+          return rule.next();
+        };
+      };
+    }
+
+    const roll = begin("first");
+    const save = pause === "dice" ? undefined : roll([1, 2, 3]);
+    expect(hp()).toBe(24);
+    const intervening = begin("second")([1, 1, 1])(pause !== "obsolete save");
+    expect(intervening).toMatchObject({ done: true, value: { dealt: 3 } });
+    expect(hp()).toBe(21);
+    const before = battle.read();
+    const resumed = (save ?? roll([1, 2, 3]))(true);
+    if (pause === "obsolete save") {
+      expect(resumed).toMatchObject({ done: false, value: { tag: "refused" } });
+      expect(battle.read()).toBe(before);
+      expect(before.combatants.get(target)!.concentration).toBeNull();
+    } else {
+      expect(resumed).toMatchObject({ done: true, value: { dealt: 6 } });
+      expect(hp()).toBe(15);
+      expect(
+        battle.read().combatants.get(target)!.concentration,
+      ).not.toBeNull();
+    }
+    expect(session.state.combatants.get(target)!.hp).toBe(24);
+  });
+}
+
+test("a save for the same creature and a different DC cannot pay for this hit", () => {
+  const { session, attacker, target } = markScene(true);
+  const battle = bindBattle(session.state);
+  const defender = session.state.combatants.get(target)!;
+  const old = concentrationSavingThrowHole(session.state, defender, 22)!;
+  const current = concentrationSavingThrowHole(session.state, defender, 6)!;
+  expect(old.holeId).toBe(current.holeId);
+  expect(old.dc).not.toBe(current.dc);
+  const saved = concentrationSavingThrowFill(old, {
+    succeeded: true,
+    naturalD20: 17,
+  });
+  if (saved.kind !== "concentrationSavingThrow")
+    throw Error("Expected concentration save");
+  const result = battle.damage(
+    attacker,
+    target,
+    new Map([["acid", 6]]),
+    false,
+    [saved],
+    [old],
+  );
+  expect(result.tag).toBe("refused");
+  expect(battle.read()).toBe(session.state);
+});

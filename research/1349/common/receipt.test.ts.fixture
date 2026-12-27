@@ -1,0 +1,120 @@
+import { expect, test } from "vitest";
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import type { DamageType } from "@dnd/shared/types";
+import { battleId, characterSeed, fighterId, startBattleSessionRight, wizardId } from "../battle-runtime.test-support.ts";
+import { applyLinkedSpellSelfHealing } from "../battle-reducer/spells-damage-fills.ts";
+import { damageTakenWithLinkedAmount } from "../battle-reducer/damage-helpers.ts";
+import { bindBattle } from "./battle.ts";
+
+// Minimal Current fixture at the established post-Ray boundary: caster 14, target 30.
+const opening = () => startBattleSessionRight({
+  battleId: battleId("receipt-post-ray"),
+  combatants: [
+    characterSeed({ combatantId: wizardId, displayName: "Touch caster", initiative: 15, maxHp: 24, currentHp: 14, attack: null }),
+    characterSeed({ combatantId: fighterId, displayName: "Touch target", initiative: 10, maxHp: 30, currentHp: 30, attack: null }),
+  ],
+}).state;
+const hp = (state: BattleState, who: CombatantId) => state.combatants.get(who)?.hp;
+
+// Verbatim private adapter from Current/current-touch.test.ts.
+function currentHealingControl(initial: BattleState) {
+  let current = initial;
+  const heal = (dealtDamage: number) => {
+    current = applyLinkedSpellSelfHealing(current, {
+      casterId: wizardId,
+      dealtDamage,
+    });
+  };
+  return {
+    acceptProductionResponse(state: BattleState) {
+      current = state;
+    },
+    state: () => current,
+    rules: {
+      damage() {
+        const battle = bindBattle(current);
+        const applyHit = battle.bindHit(wizardId, fighterId, false);
+        const result = applyHit(new Map([["necrotic", 6]]), []);
+        if (result.tag !== "damaged")
+          throw Error("Expected damage without further saves");
+        current = battle.read();
+        return result.dealt;
+      },
+      heal,
+    },
+  };
+}
+function realHit(state: BattleState, from: CombatantId, to: CombatantId, amount: number) {
+  const battle = bindBattle(state);
+  const result = battle.bindHit(from, to, false)(new Map<DamageType, number>([["necrotic", amount]]), []);
+  if (result.tag !== "damaged") throw Error("Panic: fixture hit must finish without saves");
+  return { state: battle.read(), dealt: result.dealt };
+}
+
+// Trusted fixture wiring binds damage amounts. Ordinary rule code sees only rules.
+function receiptControl(initial: BattleState) {
+  let current = initial;
+  const bindDamage = (amount: number) => () => {
+    const target = current.combatants.get(fighterId);
+    if (!target) throw Error("Panic: fixture target absent");
+    const linked = damageTakenWithLinkedAmount(current, target, new Map<DamageType, number>([["necrotic", amount]]), "necrotic").linked;
+    current = realHit(current, wizardId, fighterId, amount).state;
+    let used = false;
+    return {
+      recover() {
+        if (used) return { tag: "refused", reason: "Recovery already used" } as const;
+        used = true;
+        current = applyLinkedSpellSelfHealing(current, { casterId: wizardId, dealtDamage: linked });
+        return { tag: "recovered" } as const;
+      },
+    };
+  };
+  return {
+    state: () => current,
+    rules: { six: bindDamage(6), four: bindDamage(4) },
+    intervene() { current = realHit(current, fighterId, wizardId, 4).state; },
+  };
+}
+
+test("today's adapter lets its caller heal twice from the same six-damage result", () => {
+  const control = currentHealingControl(opening());
+  const dealt = control.rules.damage();
+  expect(dealt).toBe(6);
+  expect(hp(control.state(), fighterId)).toBe(24);
+  control.rules.heal(dealt);
+  expect(hp(control.state(), wizardId)).toBe(17);
+  control.rules.heal(dealt);
+  expect(hp(control.state(), wizardId)).toBe(20);
+});
+test("today's adapter also accepts another real hit's four-damage amount", () => {
+  const control = currentHealingControl(opening());
+  expect(control.rules.damage()).toBe(6);
+  const other = realHit(control.state(), wizardId, fighterId, 4);
+  expect(other.dealt).toBe(4);
+  control.acceptProductionResponse(other.state);
+  control.rules.heal(other.dealt);
+  expect(hp(control.state(), fighterId)).toBe(20);
+  expect(hp(control.state(), wizardId)).toBe(16);
+});
+test("bound recovery uses its own linked amount once and reads current caster HP", () => {
+  const control = receiptControl(opening());
+  const six = control.rules.six();
+  expect(hp(control.state(), fighterId)).toBe(24);
+  control.intervene();
+  expect(hp(control.state(), wizardId)).toBe(10);
+  expect(six.recover()).toEqual({ tag: "recovered" });
+  expect(hp(control.state(), wizardId)).toBe(13);
+  expect(six.recover().tag).toBe("refused");
+  expect(hp(control.state(), wizardId)).toBe(13);
+  const four = control.rules.four();
+  expect(hp(control.state(), fighterId)).toBe(20);
+  expect(four.recover()).toEqual({ tag: "recovered" });
+  expect(hp(control.state(), wizardId)).toBe(15);
+  expect(four.recover().tag).toBe("refused");
+  expect(hp(control.state(), wizardId)).toBe(15);
+  if (false) {
+    // @ts-expect-error The caller cannot supply a different hit's or invented amount.
+    six.recover(400);
+  }
+});

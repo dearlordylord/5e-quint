@@ -1,0 +1,51 @@
+import { expect, test } from "vitest";
+import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import type { CombatantId } from "../identity.ts";
+import { spendReaction } from "../battle-reducer/interrupt-execution.ts";
+import { ask, refuse, startGame, type Rule } from "./engine.ts";
+import { interruptionScene } from "./interruption-scene.ts";
+
+test("State characterizes a yielded refusal as rollback and the same prompt", () => {
+  const { session, subject, target } = interruptionScene();
+  let observedReaction: boolean | undefined;
+  type Question = { kind: "probe"; who: CombatantId };
+  function open(opening: BattleRuntimeSession, _subject: BattleSubject) {
+    let state = opening.state;
+    function* rule(): Rule<never, Question> {
+      yield* ask({ kind: "probe", who: target }, (raw) =>
+        raw === true ? true : undefined,
+      );
+      state = spendReaction(state, target);
+      observedReaction = state.combatants.get(target)?.reactionAvailable;
+      return yield* refuse("Synthetic technical refusal");
+    }
+    return { rule: rule(), read: () => state };
+  }
+  expect(session.state.combatants.get(target)?.reactionAvailable).toBe(true);
+  const game = startGame(session, subject, open);
+  const before = game.view();
+  const prompt = before.question;
+  if (!prompt) throw Error("Expected synthetic prompt");
+  expect(observedReaction).toBeUndefined();
+  const answer = { id: prompt.id, who: prompt.who, value: true };
+  const after = game.reply(answer);
+  expect(observedReaction).toBe(false);
+  expect(after.rejected).toBe(true);
+  expect(after.refusal).toEqual({
+    tag: "refused",
+    reason: "Synthetic technical refusal",
+  });
+  expect(after.result).toBeNull();
+  expect(after.question).toEqual(prompt);
+  expect(after.state).toEqual(before.state);
+  expect(after.session.state).toEqual(session.state);
+  expect(after.session.state.combatants.get(target)?.reactionAvailable).toBe(true);
+  // Reusing the still-offered input invokes the rule again, rather than being
+  // refused as a stale terminal reply. It still cannot publish the Reaction.
+  const retry = game.reply(answer);
+  expect(retry.rejected).toBe(true);
+  expect(retry.refusal?.reason).toBe("Synthetic technical refusal");
+  expect(retry.question).toEqual(prompt);
+  expect(retry.session.state).toEqual(session.state);
+});

@@ -1,0 +1,23 @@
+import { expect, test } from "vitest";
+import { markScene, auraScene, shieldScene } from "./scene.ts";
+import { discoverBattleActs } from "../battle-runtime.test-support.ts";
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+for (const [name, build] of Object.entries({
+  markScene,
+  auraScene,
+  shieldScene,
+})) {
+  test(`${name} discovers an unstarted cast`, () => {
+    const scene = build();
+    expect(
+      discoverBattleActs(scene.session).some(
+        (a) =>
+          JSON.stringify(a.subject) === JSON.stringify(scene.subject) &&
+          battleActSpellPresentation(a)?.invocation.spellId === "chromatic_orb",
+      ),
+    ).toBe(true);
+    expect(
+      scene.session.state.currentTurnResources.attackRollMadeThisTurn,
+    ).toBe(false);
+  });
+}

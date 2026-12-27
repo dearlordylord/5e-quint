@@ -1,0 +1,47 @@
+import { expect, test } from "vitest";
+import { Hp } from "@dnd/shared/types";
+import { concentrationSavingThrowFill } from "../battle-runtime.test-support.ts";
+import { markScene } from "./scene.ts";
+import { bindDamage } from "./hit.ts";
+
+test("damage keeps intervening HP loss during a concentration save", () => {
+  const { session, attacker, target } = markScene();
+  let state = session.state;
+  const damage = bindDamage({
+    read: () => state,
+    write(next) {
+      state = next;
+    },
+  });
+  const pending = damage.apply({
+    attacker,
+    targetId: target,
+    critical: false,
+    totals: new Map([["acid", 6]]),
+  });
+  const first = pending.next();
+  if (first.done) throw Error("Expected concentration save");
+  const [prompt] = first.value;
+  if (prompt.question.kind !== "save")
+    throw Error("Expected concentration save");
+  const defender = state.combatants.get(target)!;
+  if (defender.positiveHpUnconscious !== null)
+    throw Error("Expected conscious defender");
+  state = {
+    ...state,
+    combatants: new Map(state.combatants).set(target, {
+      ...defender,
+      hp: Hp(defender.hp - 2),
+    }),
+  };
+  expect(
+    prompt.attempt(
+      concentrationSavingThrowFill(prompt.question.hole, {
+        succeeded: true,
+        naturalD20: 17,
+      }),
+    ),
+  ).toBe(true);
+  expect(pending.next()).toEqual({ done: true, value: 6 });
+  expect(state.combatants.get(target)?.hp).toBe(defender.hp - 8);
+});
