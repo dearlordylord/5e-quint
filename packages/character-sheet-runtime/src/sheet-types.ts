@@ -3159,7 +3159,6 @@ export type CharacterSheetWallOfForceInvocation = {
     readonly geometryOwner: "table";
     readonly initialCreaturePush: {
       readonly trigger: "wall_cuts_through_creature_space";
-      readonly distanceFeet: 5;
       readonly sideChoiceOwner: "caster_and_table";
     };
     readonly damageImmunity: "all_damage";
