@@ -1,4 +1,6 @@
 import { CONDITIONS, type Condition } from "@dnd/shared/types";
+import { elapsedTimeTicksFromMinutes } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import type {
   BattleSelectedSpellInvocation,
@@ -92,6 +94,9 @@ function isSharedSaveInvocation(
 }
 
 function withConditionSaveAdvantage(state: BattleState, condition: Condition) {
+  // This synthetic save-advantage effect lasts one minute in the fixture.
+  const duration = elapsedTimeTicksFromMinutes(1);
+  if (Result.isFailure(duration)) throw new Error("Expected one valid minute.");
   return battleStateWithAllocatedEffectForTest({
     state,
     ownerId: spellTargetId,
@@ -103,7 +108,11 @@ function withConditionSaveAdvantage(state: BattleState, condition: Condition) {
       sourceCombatantId: spellCasterId,
       condition,
       mode: "advantage",
-      expiresAt: { kind: "concentration", combatantId: spellCasterId },
+      expiresAt: {
+        kind: "concentration",
+        combatantId: spellCasterId,
+        durationTicks: duration.success,
+      },
     },
   });
 }

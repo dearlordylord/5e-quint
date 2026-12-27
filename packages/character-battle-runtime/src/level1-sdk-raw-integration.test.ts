@@ -4289,6 +4289,7 @@ function expectedLevelOneBlessEffectFacts(
     expiresAt: {
       kind: "concentration",
       combatantId: casterId,
+      durationTicks: requireSuccess(elapsedTimeTicksFromMinutes(1)),
     },
   };
 }
@@ -4418,6 +4419,7 @@ function expectedLevelOneShieldOfFaithEffectFacts(
     expiresAt: {
       kind: "concentration",
       combatantId: casterId,
+      durationTicks: requireSuccess(elapsedTimeTicksFromMinutes(10)),
     },
   };
 }

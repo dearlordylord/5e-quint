@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.druid-wild-shape-known-form
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
@@ -68,7 +69,10 @@ const syntheticSpellShapeShiftEffect = {
     kind: "runtimeCreatureForm",
     creatureSize: "large",
   },
-  expiresAt: { kind: "concentration", combatantId: spellShapeCasterId },
+  expiresAt: finiteConcentrationForTest(spellShapeCasterId, {
+    unit: "hour",
+    amount: 1,
+  }),
 } as const satisfies BattleActiveEffectOccurrenceTemplate;
 const replacementSpellShapeShiftEffect = {
   ...syntheticSpellShapeShiftEffect,

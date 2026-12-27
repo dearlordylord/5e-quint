@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { CompositeTargetBuffSpeedRatioSchema } from "./battle-reducer/spell-procedure-profiles/composite-target-buff.ts";
 import { givesCondition } from "./active-effect/condition-ledger.ts";
 import {
@@ -1928,10 +1929,10 @@ function stateWithSyntheticTargetConcentration(
     sourceCombatantId: spellTargetId,
     bonus: 1,
     negatesRepeatedDamageAllocation: false,
-    expiresAt: {
-      kind: "concentration",
-      combatantId: spellTargetId,
-    },
+    expiresAt: finiteConcentrationForTest(spellTargetId, {
+      unit: "minute",
+      amount: 10,
+    }),
   } as const;
   const concentratingState = {
     ...state,

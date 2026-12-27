@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION
@@ -285,7 +286,10 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
             ],
           },
         ],
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 10,
+        }),
       }),
     );
     expect(resolved.routeEvents).toEqual(
@@ -884,10 +888,10 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
                 ],
               },
             ] as const,
-            expiresAt: {
-              kind: "concentration" as const,
-              combatantId: spellCasterId,
-            },
+            expiresAt: finiteConcentrationForTest(spellCasterId, {
+              unit: "minute",
+              amount: 10,
+            }),
           },
         },
         {
@@ -926,10 +930,10 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
                 ],
               },
             ] as const,
-            expiresAt: {
-              kind: "concentration" as const,
-              combatantId: spellTargetId,
-            },
+            expiresAt: finiteConcentrationForTest(spellTargetId, {
+              unit: "minute",
+              amount: 10,
+            }),
           },
         },
       ],

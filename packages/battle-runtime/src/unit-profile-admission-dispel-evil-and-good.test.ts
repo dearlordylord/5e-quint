@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19E-02-L5-SAVE-CONDITION-CONTROL dispel_evil_and_good
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.creature-type-protection-and-charm
@@ -188,7 +189,10 @@ describe("L19E-02 Dispel Evil and Good creature-type protection subset", () => {
         protections: [
           { kind: "attack_rolls_against_target", mode: "disadvantage" },
         ],
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       }),
     );
 

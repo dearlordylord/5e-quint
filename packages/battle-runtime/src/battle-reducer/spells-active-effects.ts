@@ -1,3 +1,4 @@
+import { withSpellConcentrationDurationEffect } from "./spell-concentration-duration.ts";
 import {
   emanationAuraMembersEntry,
   emanationAuraMembersWithout,
@@ -3853,7 +3854,21 @@ export function applyFailedSaveAttackRollAdvantageEffects(
   area: BattleSpellAreaChoice | undefined,
   invocation: BattleExecutableSpellInvocation<SaveGatedAttackRollAdvantageInvocation>,
 ): BattleState {
-  const combatants = new Map(state.combatants);
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined) return state;
+  const duration = withSpellConcentrationDurationEffect({
+    state,
+    actor,
+    actorId,
+    effect: {
+      kind: "spellConcentrationDuration",
+      sourceProcedureRef: invocation.sourceProcedureRef,
+      sourceCombatantId: actorId,
+      expiresAt: invocation.effect.expiresAt,
+    },
+    replaceExistingSameSpellDuration: true,
+  });
+  const combatants = new Map(duration.state.combatants);
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     /* v8 ignore start -- @preserve -- Defensive internal guard: outline-effect failed-save target ids are validated against the current combatant map before effects are applied. */
@@ -3875,11 +3890,16 @@ export function applyFailedSaveAttackRollAdvantageEffects(
     });
   }
   return {
-    ...state,
+    ...duration.state,
     combatants,
     objectOutlines: [
       ...state.objectOutlines,
-      ...saveGatedTargetProjectionObjects(actorId, area, invocation),
+      ...saveGatedTargetProjectionObjects(
+        actorId,
+        area,
+        invocation,
+        duration.effect.effectRef,
+      ),
     ],
   };
 }
@@ -3929,6 +3949,7 @@ function saveGatedTargetProjectionObjects(
   actorId: CombatantId,
   area: BattleSpellAreaChoice | undefined,
   invocation: BattleExecutableSpellInvocation<SaveGatedAttackRollAdvantageInvocation>,
+  concentrationEffectRef: BattleObjectOutline["concentrationEffectRef"],
 ): readonly BattleObjectOutline[] {
   if (
     area?.kind !== "saveGatedTargetProjectionArea" ||
@@ -3939,9 +3960,10 @@ function saveGatedTargetProjectionObjects(
   return area.affectedObjectIds.map((objectId) => ({
     kind: "saveGatedTargetProjectionObject",
     objectId,
+    concentrationEffectRef,
     sourceProcedureRef: invocation.sourceProcedureRef,
     sourceCombatantId: actorId,
-    expiresAt: { kind: "concentration", combatantId: actorId },
+    expiresAt: invocation.effect.expiresAt,
   }));
 }
 
@@ -4146,10 +4168,7 @@ function expirationForNamedPostDamageRider(
     Match.when("endOfCasterNextTurn", () =>
       endOfNextTurnExpiration(state, casterId, END_OF_NEXT_TURN_DURING_TURN),
     ),
-    Match.when("concentration", () => ({
-      kind: "concentration" as const,
-      combatantId: casterId,
-    })),
+
     Match.when("endOfTargetNextTurn", () =>
       endOfNextTurnExpiration(state, targetId, END_OF_NEXT_TURN_DURING_TURN),
     ),

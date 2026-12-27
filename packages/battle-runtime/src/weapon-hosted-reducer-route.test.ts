@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { Round } from "@dnd/shared/types";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -809,7 +810,10 @@ describe("weapon-hosted reducer route call segments", () => {
       transfer: { kind: "awaitingTargetDrop", retargetTiming: "sameTurn" },
       abilityCheckBehavior: { kind: "none" },
       damage: { expr: { dice: 1, dieSize: 6 }, damageType: "force" },
-      expiresAt: { kind: "concentration", combatantId: spellCasterId },
+      expiresAt: finiteConcentrationForTest(spellCasterId, {
+        unit: "hour",
+        amount: 1,
+      }),
     };
     const state: BattleState = {
       ...shillelaghCast.state,

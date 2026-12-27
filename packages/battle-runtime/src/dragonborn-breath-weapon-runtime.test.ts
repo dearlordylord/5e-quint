@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -164,7 +165,10 @@ describe("Dragonborn Breath Weapon runtime", () => {
     const cast = {
       sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
       sourceCombatantId: secondTargetId,
-      expiresAt: { kind: "concentration", combatantId: secondTargetId },
+      expiresAt: finiteConcentrationForTest(secondTargetId, {
+        unit: "minute",
+        amount: 1,
+      }),
     } as const;
     const { state: base } = breathWeaponBattle({
       statBlockTarget: mediumAssassin,

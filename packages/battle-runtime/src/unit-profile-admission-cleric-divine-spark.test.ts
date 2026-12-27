@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-restore-or-save-damage
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH1256-CLERIC-DIVINE-SPARK cleric_divine_spark
 import {
@@ -1128,7 +1129,7 @@ type CastEffect = Parameters<
 const CAST_BY_ALLY = {
   sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
   sourceCombatantId: allyId,
-  expiresAt: { kind: "concentration", combatantId: allyId },
+  expiresAt: finiteConcentrationForTest(allyId, { unit: "minute", amount: 1 }),
 } as const;
 
 function withEffect(

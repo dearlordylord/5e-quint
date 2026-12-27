@@ -1,3 +1,4 @@
+import type { BattleActiveEffectExpiration } from "../../active-effect/expiration.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 import type { SpellDemiplaneTransport } from "../../active-effect/types.ts";
 import { optionalProperty } from "../../optional-property.ts";
@@ -94,6 +95,7 @@ import {
   type SpellProcedureAdmissionIssue,
   type SpellProcedureMechanicsEvidence,
   type SpellProcedureMechanicsInspection,
+  concentrationExpirationFromDuration,
 } from "./spell-mechanics-admission.ts";
 import {
   castingSaveDc,
@@ -3201,6 +3203,11 @@ export function saveGatedConditionImmunityInvocationsFromFacts(
   if (rangeFeet === null) {
     return [];
   }
+  const expiresAt = concentrationExpirationFromDuration(
+    input.sourceCombatantId,
+    input.facts.duration,
+  );
+  if (expiresAt === null) return [];
   const { facts, slotLevel, sourceCombatantId, ...castingFacts } = input;
   return [
     {
@@ -3211,7 +3218,10 @@ export function saveGatedConditionImmunityInvocationsFromFacts(
       dc: input.facts.dc,
       targeting: input.facts.targeting,
       targetCreatureTypes: input.facts.targetCreatureTypes,
-      activeEffects: conditionImmunityActiveEffectsFor(input.sourceCombatantId),
+      activeEffects: conditionImmunityActiveEffectsFor(
+        input.sourceCombatantId,
+        expiresAt,
+      ),
       rangeFeet,
     },
   ];
@@ -3501,19 +3511,23 @@ function saveGatedConditionImmunityMechanicsEvidence(
 
 function conditionImmunityActiveEffectsFor(
   sourceCombatantId: CombatantId,
+  expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  >,
 ): SaveGatedConditionImmunitySpellInvocation["activeEffects"] {
   return [
     {
       kind: "conditionImmunity",
       sourceCombatantId,
       condition: AREA_CONDITION_IMMUNITIES[0],
-      expiresAt: { kind: "concentration", combatantId: sourceCombatantId },
+      expiresAt,
     },
     {
       kind: "conditionImmunity",
       sourceCombatantId,
       condition: AREA_CONDITION_IMMUNITIES[1],
-      expiresAt: { kind: "concentration", combatantId: sourceCombatantId },
+      expiresAt,
     },
   ];
 }
@@ -3538,10 +3552,15 @@ function areaConditionImmunitySaveGateSpell(
   if (phase?.kind !== "save_gate") {
     return null;
   }
+  const expiresAt = concentrationExpirationFromDuration(
+    actorId,
+    spell.mechanics.duration,
+  );
+  if (expiresAt === null) return null;
   return {
     phase,
     ...facts,
-    activeEffects: conditionImmunityActiveEffectsFor(actorId),
+    activeEffects: conditionImmunityActiveEffectsFor(actorId, expiresAt),
   };
 }
 
@@ -4308,13 +4327,18 @@ export function areaSaveGatedAttackRollAdvantageSpell(
   if (phase?.kind !== "save_gate") {
     return null;
   }
+  const expiresAt = concentrationExpirationFromDuration(
+    actorId,
+    spell.mechanics.duration,
+  );
+  if (expiresAt === null) return null;
   return {
     phase,
     ...facts,
     effect: {
       kind: "saveGatedTargetProjection",
       sourceCombatantId: actorId,
-      expiresAt: { kind: "concentration", combatantId: actorId },
+      expiresAt,
     },
   };
 }
@@ -4381,6 +4405,11 @@ export function saveGatedAttackRollAdvantageInvocationsFromFacts(
   if (rangeFeet === null) {
     return [];
   }
+  const expiresAt = concentrationExpirationFromDuration(
+    input.sourceCombatantId,
+    input.facts.duration,
+  );
+  if (expiresAt === null) return [];
   const { facts, slotLevel, sourceCombatantId, ...castingFacts } = input;
   return [
     {
@@ -4392,10 +4421,7 @@ export function saveGatedAttackRollAdvantageInvocationsFromFacts(
       effect: {
         kind: "saveGatedTargetProjection",
         sourceCombatantId: input.sourceCombatantId,
-        expiresAt: {
-          kind: "concentration",
-          combatantId: input.sourceCombatantId,
-        },
+        expiresAt,
       },
       illumination: input.facts.illumination,
       rangeFeet,
@@ -5311,6 +5337,10 @@ export function persistentAreaRestrainedSaveGateConditionSpell(
   ) {
     return null;
   }
+  const durationTicks = saveGateConcentrationDurationTicksFromRuleFacts(
+    spell.mechanics.duration,
+  );
+  if (durationTicks === null) return null;
   return {
     phase,
     targeting: {
@@ -5321,7 +5351,7 @@ export function persistentAreaRestrainedSaveGateConditionSpell(
     effect: {
       kind: "fixed",
       condition: AREA_RESTRAINT_FAILED_SAVE_CONDITION,
-      expiresAt: "concentration",
+      expiresAt: { kind: "concentration", durationTicks },
       escape: {
         kind: "abilityCheck",
         ability: "str",

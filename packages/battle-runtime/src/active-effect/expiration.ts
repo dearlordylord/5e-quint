@@ -15,7 +15,7 @@ export type BattleActiveEffectExpiration =
   | {
       readonly kind: "concentration";
       readonly combatantId: CombatantId;
-      readonly durationTicks?: ElapsedTimeTicks;
+      readonly durationTicks: ElapsedTimeTicks;
     }
   | DurationBattleActiveEffectExpiration
   | {

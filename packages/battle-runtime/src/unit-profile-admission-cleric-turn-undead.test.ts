@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-save-gated-condition
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-CLERIC-TURN-UNDEAD cleric_turn_undead
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.feature-failed-save-damage-roll
@@ -620,7 +621,10 @@ describe("Sear Undead on a use of Turn Undead", () => {
     const cast = {
       sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
       sourceCombatantId: allyId,
-      expiresAt: { kind: "concentration", combatantId: allyId },
+      expiresAt: finiteConcentrationForTest(allyId, {
+        unit: "minute",
+        amount: 1,
+      }),
     } as const;
     const base = turnUndeadBattle([], LEVEL_5_SEAR_CLERIC);
     const session = battleRuntimeSessionForTest({

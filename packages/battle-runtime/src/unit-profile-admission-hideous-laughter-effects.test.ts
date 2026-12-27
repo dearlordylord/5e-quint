@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -1300,10 +1301,10 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
             ),
             sourceCombatantId: spellTargetId,
             amount: 3,
-            expiresAt: {
-              kind: "concentration",
-              combatantId: spellTargetId,
-            },
+            expiresAt: finiteConcentrationForTest(spellTargetId, {
+              unit: "minute",
+              amount: 1,
+            }),
           },
         },
       ],

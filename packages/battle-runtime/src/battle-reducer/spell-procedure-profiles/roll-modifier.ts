@@ -114,7 +114,7 @@ import {
   isSpellCanonicalDurationValue,
   spellOngoingOperationOccurrences,
   spellOngoingOperationUnsupportedFacts,
-  spellDurationTicksFromCanonicalValue,
+  spellActiveEffectExpiration,
   spellConsumedMaterialEvidencePaths,
   spellProcedureHasRedundantSignature,
   spellProcedureMapNonEmpty,
@@ -2151,18 +2151,6 @@ function rollModifierMechanicsAdmission(
   );
 }
 
-function rollModifierActiveEffectExpiration(
-  actorId: CombatantId,
-  duration: RollModifierDuration,
-): BattleActiveEffectExpiration {
-  return duration.kind === "concentration"
-    ? { kind: "concentration", combatantId: actorId }
-    : {
-        kind: "duration",
-        durationTicks: spellDurationTicksFromCanonicalValue(duration.value),
-      };
-}
-
 function rollModifierNumericActiveEffect(
   actorId: CombatantId,
   spell: BattleSpellExecutionSource,
@@ -2206,7 +2194,7 @@ function admitRollModifier(
   ctx: SpellAdmissionContext,
   facts: RollModifierMechanicsFacts,
 ): readonly RollModifierInvocation[] {
-  const expiresAt = rollModifierActiveEffectExpiration(
+  const expiresAt = spellActiveEffectExpiration(
     ctx.actor.combatantId,
     facts.duration,
   );

@@ -1,3 +1,4 @@
+import { withOutlinedObjectForTest } from "./finite-concentration.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.ROLL_MODE_COLLECTOR
@@ -187,19 +188,12 @@ function outlinedByWizard(
     findAct(session, magicSubject("fire_bolt")).initialHoles,
     "objectTargetChoice",
   );
-  return {
-    ...state,
-    objectOutlines: [
-      {
-        kind: "saveGatedTargetProjectionObject",
-        objectId,
-        sourceProcedureRef:
-          battleProcedureExecutionRefForSpellHoleForTest(hole),
-        sourceCombatantId: wizardId,
-        expiresAt: { kind: "concentration", combatantId: wizardId },
-      },
-    ],
-  };
+  return withOutlinedObjectForTest(
+    state,
+    wizardId,
+    battleProcedureExecutionRefForSpellHoleForTest(hole),
+    objectId,
+  );
 }
 
 // A synthetic ongoing feature: Advantage on the wizard's own attack rolls, with

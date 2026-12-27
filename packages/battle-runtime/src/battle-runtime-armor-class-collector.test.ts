@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.ARMOR_CLASS.COLLECTOR
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Armor Class": "If a rule
 // gives you another base AC calculation, you choose which calculation to use;
@@ -140,14 +141,20 @@ function withEffect(
             sourceCombatantId: fighterId,
             bonus: effect.bonus,
             negatesRepeatedDamageAllocation: false,
-            expiresAt: { kind: "concentration", combatantId: fighterId },
+            expiresAt: finiteConcentrationForTest(fighterId, {
+              unit: "minute",
+              amount: 10,
+            }),
           }
         : {
             kind: "spellArmorClassFloor",
             sourceProcedureRef: spellSource,
             sourceCombatantId: fighterId,
             floor: armorClass(effect.floor),
-            expiresAt: { kind: "concentration", combatantId: fighterId },
+            expiresAt: finiteConcentrationForTest(fighterId, {
+              unit: "hour",
+              amount: 1,
+            }),
           },
   });
 }

@@ -8,6 +8,20 @@ import type {
 } from "./expiration.ts";
 import { BattleRoundSchema } from "./round-codec.ts";
 
+type ConcentrationBattleActiveEffectExpiration = Extract<
+  BattleActiveEffectExpiration,
+  { readonly kind: "concentration" }
+>;
+
+export const ConcentrationBattleActiveEffectExpirationSchema =
+  exactSchema<ConcentrationBattleActiveEffectExpiration>()(
+    Schema.Struct({
+      kind: Schema.Literal("concentration"),
+      combatantId: CombatantId,
+      durationTicks: ElapsedTimeTicksSchema,
+    }),
+  );
+
 export const BattleActiveEffectExpirationSchema =
   exactSchema<BattleActiveEffectExpiration>()(
     Schema.Union([
@@ -20,11 +34,7 @@ export const BattleActiveEffectExpirationSchema =
         combatantId: CombatantId,
         round: BattleRoundSchema,
       }),
-      Schema.Struct({
-        kind: Schema.Literal("concentration"),
-        combatantId: CombatantId,
-        durationTicks: Schema.optionalKey(ElapsedTimeTicksSchema),
-      }),
+      ConcentrationBattleActiveEffectExpirationSchema,
       Schema.Struct({
         kind: Schema.Literal("duration"),
         durationTicks: ElapsedTimeTicksSchema,
@@ -38,19 +48,5 @@ export const DurationBattleActiveEffectExpirationSchema =
     Schema.Struct({
       kind: Schema.Literal("duration"),
       durationTicks: ElapsedTimeTicksSchema,
-    }),
-  );
-
-type ConcentrationBattleActiveEffectExpiration = Extract<
-  BattleActiveEffectExpiration,
-  { readonly kind: "concentration" }
->;
-
-export const ConcentrationBattleActiveEffectExpirationSchema =
-  exactSchema<ConcentrationBattleActiveEffectExpiration>()(
-    Schema.Struct({
-      kind: Schema.Literal("concentration"),
-      combatantId: CombatantId,
-      durationTicks: Schema.optionalKey(ElapsedTimeTicksSchema),
     }),
   );

@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { givesCondition } from "./active-effect/condition-ledger.ts";
@@ -706,10 +707,10 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
             ),
             sourceCombatantId: spellTargetId,
             amount: 3,
-            expiresAt: {
-              kind: "concentration" as const,
-              combatantId: spellTargetId,
-            },
+            expiresAt: finiteConcentrationForTest(spellTargetId, {
+              unit: "minute",
+              amount: 1,
+            }),
           },
         },
       ],

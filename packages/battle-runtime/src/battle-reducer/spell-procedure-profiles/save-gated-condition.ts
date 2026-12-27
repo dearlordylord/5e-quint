@@ -85,7 +85,7 @@ import {
 } from "../codec-building-blocks.ts";
 
 const SpellFailedSaveConditionExpirationExecutionSchema = Schema.Union([
-  Schema.Literals(["endOfCasterNextTurn", "concentration"]),
+  Schema.Literal("endOfCasterNextTurn"),
   Schema.Struct({
     kind: Schema.Literal("concentration"),
     durationTicks: ElapsedTimeTicksSchema,

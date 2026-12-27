@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "../finite-concentration.test-support.ts";
 import { describe, expect, test } from "vitest";
 
 import type { DamageType } from "@dnd/shared/types";
@@ -235,10 +236,10 @@ describe("spell damage fill projections", () => {
         sourceProcedureRef,
         sourceCombatantId: spellCasterId,
         amount: { dice: 1, dieSize: 8 },
-        expiresAt: {
-          kind: "concentration",
-          combatantId: spellCasterId,
-        },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     });
     const damageRoll = damageRollFillWithGroups(spellDamageHole(invocation), [

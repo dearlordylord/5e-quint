@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SAVING_THROW.MODIFIER_COLLECTOR
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Restrained": "You have
 // Disadvantage on Dexterity saving throws." "Advantage": "If circumstances
@@ -60,7 +61,10 @@ function withSaveAdvantage(
       sourceCombatantId: wizardId,
       ability,
       mode: "advantage",
-      expiresAt: { kind: "concentration", combatantId: wizardId },
+      expiresAt: finiteConcentrationForTest(wizardId, {
+        unit: "round",
+        amount: 3,
+      }),
     },
   });
 }

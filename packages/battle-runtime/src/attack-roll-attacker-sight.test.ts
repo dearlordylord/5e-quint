@@ -1,3 +1,7 @@
+import {
+  finiteConcentrationForTest,
+  withOutlinedObjectForTest,
+} from "./finite-concentration.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.ROLL_MODE_COLLECTOR
 // Whether the attacker sees what it attacks, through the shared sight decision.
 // RAW (SRD 5.2.1):
@@ -232,7 +236,10 @@ function outlinedByFaerieFire(
       kind: "saveGatedTargetProjection",
       sourceProcedureRef: retained.sourceProcedureRef,
       sourceCombatantId: casterId,
-      expiresAt: { kind: "concentration", combatantId: casterId },
+      expiresAt: finiteConcentrationForTest(casterId, {
+        unit: "minute",
+        amount: 1,
+      }),
     },
   });
 }
@@ -468,7 +475,10 @@ test.each(BLUR_SIGHT_CASES)(
         kind: "perceptionGatedAttackRollDefense",
         sourceProcedureRef: battleProcedureExecutionRefForTest("blur"),
         sourceCombatantId: goblinId,
-        expiresAt: { kind: "concentration", combatantId: goblinId },
+        expiresAt: finiteConcentrationForTest(goblinId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     });
     const contributions = attackRollModeContributions(state, {
@@ -507,18 +517,12 @@ function withOutlinedObject(
   );
   return battleRuntimeSessionForTest({
     ...session,
-    state: {
-      ...retained.state,
-      objectOutlines: [
-        {
-          kind: "saveGatedTargetProjectionObject",
-          objectId,
-          sourceProcedureRef: retained.sourceProcedureRef,
-          sourceCombatantId: casterId,
-          expiresAt: { kind: "concentration", combatantId: casterId },
-        },
-      ],
-    },
+    state: withOutlinedObjectForTest(
+      retained.state,
+      casterId,
+      retained.sourceProcedureRef,
+      objectId,
+    ),
   });
 }
 

@@ -639,6 +639,7 @@ export type BattleConcentration = {
 );
 export type BattleObjectOutline = BattleSpellEffectBase & {
   readonly kind: "saveGatedTargetProjectionObject";
+  readonly concentrationEffectRef: BattleEffectExecutionRef;
   readonly objectId: BattleObjectId;
   readonly expiresAt: Extract<
     BattleActiveEffectExpiration,
@@ -3429,7 +3430,12 @@ export type SpellSelectedFailedSaveConditionEffect =
     };
 export type SpellFailedSaveAttackRollEffect = BattleSpellActiveEffectTemplate<
   Extract<BattleActiveEffect, { readonly kind: "saveGatedTargetProjection" }>
->;
+> & {
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  >;
+};
 type StatBlockInitialAuthoredCastingFacts = {
   readonly access: { readonly tag: "statBlockCantrip" | "statBlockLeveled" };
 };

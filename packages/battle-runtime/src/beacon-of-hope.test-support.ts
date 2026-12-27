@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import type { BattleFill, BattleState, CombatantId } from "./index.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -159,7 +160,10 @@ export function withMaximizedHealing(
             "maximized-healing-source",
           ),
           sourceCombatantId: creatureId,
-          expiresAt: { kind: "concentration", combatantId: creatureId },
+          expiresAt: finiteConcentrationForTest(creatureId, {
+            unit: "minute",
+            amount: 1,
+          }),
         },
       ],
     }),

@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "./battle-reducer/spells-damage-fills.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -723,7 +724,10 @@ describe("battle replay and spell route frontiers", () => {
               sourceProcedureRef,
               sourceCombatantId: fighterId,
               amount: { dice: 1, dieSize: 8 },
-              expiresAt: { kind: "concentration", combatantId: fighterId },
+              expiresAt: finiteConcentrationForTest(fighterId, {
+                unit: "minute",
+                amount: 1,
+              }),
             },
           },
         ],

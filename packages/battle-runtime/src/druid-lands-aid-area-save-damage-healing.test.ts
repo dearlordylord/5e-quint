@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import {
   settleBattleRuntimeTransaction,
   battlePendingActionCancellationForSession,
@@ -756,7 +757,10 @@ type CastEffect = Parameters<
 const CAST_BY_HEALER = {
   sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
   sourceCombatantId: healingTargetId,
-  expiresAt: { kind: "concentration", combatantId: healingTargetId },
+  expiresAt: finiteConcentrationForTest(healingTargetId, {
+    unit: "minute",
+    amount: 1,
+  }),
 } as const;
 
 function withEffect(

@@ -364,6 +364,88 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
       await table.goesOn();
     });
   });
+  it("object-only Faerie Fire expires after 20 offered End Turn acts", async () => {
+    await Table.open(surface, async (table) => {
+      await startsMonsterBattle(table, "stat_block_drider");
+      // The table's scene contains a brass lantern in the selected cube;
+      // neither creature is in that cube. Report it only when asked.
+      const objectId = "brass-lantern";
+      await table.act(
+        ({ label }) => label.includes("Faerie Fire"),
+        [
+          (hole) =>
+            hole.kind === "savingThrowOutcome"
+              ? {
+                  value: {
+                    area: {
+                      kind: "saveGatedTargetProjectionArea",
+                      originAnchorId: "caster",
+                      affectedTargetIds: [],
+                      affectedObjectIds: [objectId],
+                    },
+                    outcomes: [],
+                  },
+                }
+              : undefined,
+        ],
+      );
+      const assertObjectClock = async (active: boolean) => {
+        const {
+          envelope: { checkpoint },
+        } = Schema.decodeUnknownSync(
+          Schema.Struct({
+            envelope: Schema.Struct({ checkpoint: PresentedCheckpointSchema }),
+          }),
+        )(await accepted(table, "read_battle_state", {}));
+        const caster = checkpoint.combatants.find(
+          ({ combatantId }) => combatantId === "caster",
+        );
+        expect(caster?.concentrating).toBe(active);
+        expect(
+          caster?.activeEffectOccurrences.filter(
+            ({ activeEffectKind }) =>
+              activeEffectKind === "spellConcentrationDuration",
+          ),
+        ).toHaveLength(active ? 1 : 0);
+        expect(checkpoint.lightEmitters).toEqual(
+          active
+            ? [
+                expect.objectContaining({
+                  kind: "spellLightEmitter",
+                  sourceCombatantId: "caster",
+                  attachment: { kind: "object", objectId },
+                  emission: { kind: "dim", radiusFeet: 10 },
+                }),
+              ]
+            : [],
+        );
+      };
+      await assertObjectClock(true);
+      const endTurn = () =>
+        table.act(
+          ({ label }) => label === "End Turn",
+          [
+            ifAsked((hole) => {
+              if (hole.kind !== "statBlockRechargeRoll") return undefined;
+              const { rechargeTargets } = Schema.decodeUnknownSync(
+                Schema.Struct({ rechargeTargets: Schema.Array(Schema.String) }),
+              )(hole);
+              return {
+                value: rechargeTargets.map((target) => ({ target, roll: 1 })),
+              };
+            }),
+          ],
+        );
+      for (let end = 0; end < 19; end++) {
+        await endTurn();
+        await assertObjectClock(true);
+      }
+      await endTurn();
+      await assertObjectClock(false);
+      const ended = await table.call("end_battle", {});
+      expect(ended.refused, ended.text).toBe(false);
+    });
+  });
   it("the Drider's Faerie Fire makes the outlined Ogre emit dim light", async () => {
     await Table.open(surface, async (table) => {
       await startsMonsterBattle(table, "stat_block_drider");

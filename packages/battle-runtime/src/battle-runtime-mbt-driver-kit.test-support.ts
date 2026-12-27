@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import {
   battleResolutionHolesForTest,
   rangedAttackEnemyProximityFactsForTest,
@@ -8068,10 +8069,10 @@ function stateWithPreexistingBlurConcentration(
       kind: "perceptionGatedAttackRollDefense",
       sourceProcedureRef,
       sourceCombatantId: fighterId,
-      expiresAt: {
-        kind: "concentration",
-        combatantId: fighterId,
-      },
+      expiresAt: finiteConcentrationForTest(fighterId, {
+        unit: "minute",
+        amount: 1,
+      }),
     },
   });
 }

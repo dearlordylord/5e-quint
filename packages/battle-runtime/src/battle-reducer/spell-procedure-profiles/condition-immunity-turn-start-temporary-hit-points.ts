@@ -100,6 +100,7 @@ import {
   type SpellProcedureMechanicsEvidence,
   type SpellProcedureMechanicsFacts,
   type SpellProcedureMechanicsInspection,
+  concentrationExpirationFromDuration,
 } from "./spell-mechanics-admission.ts";
 
 type ConditionImmunityTemporaryHitPointsInvocation = Extract<
@@ -1552,10 +1553,11 @@ function admitConditionImmunityAndTurnStartTemporaryHitPoints(
         { kind: "targetList", count: facts.targetCount },
         slot.spellLevel,
       ).maxTargets;
-      const expiresAt = {
-        kind: "concentration" as const,
-        combatantId: ctx.actor.combatantId,
-      };
+      const expiresAt = concentrationExpirationFromDuration(
+        ctx.actor.combatantId,
+        facts.duration,
+      );
+      if (expiresAt === null) return [];
       return [
         {
           ...slot.facts,

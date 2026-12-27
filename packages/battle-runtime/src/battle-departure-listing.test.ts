@@ -146,7 +146,7 @@ describe("Bless, which its caster concentrates on", () => {
         name: "Bless",
         on: fromCaster,
         concentration: true,
-        timeLeft: "while Concentration lasts",
+        timeLeft: "up to 1 minute, while Concentration lasts",
       },
       { name: "Bless", on: onTarget, from: { combatantId: spellCasterId } },
     ]);

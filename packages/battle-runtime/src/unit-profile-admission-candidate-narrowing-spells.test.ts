@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { Round } from "@dnd/shared/types";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV84A fire_bolt
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV84B sorcerous_burst
@@ -321,7 +322,10 @@ describe("QMBT15 Spell Unit admission candidate narrowing", () => {
       },
       abilityCheckBehavior: { kind: "none" },
       damage: { expr: { dice: 1, dieSize: 6 }, damageType: "force" as const },
-      expiresAt: { kind: "concentration" as const, combatantId: spellCasterId },
+      expiresAt: finiteConcentrationForTest(spellCasterId, {
+        unit: "hour",
+        amount: 1,
+      }),
     } satisfies SpellMarkedDamageRider;
     expect(
       validateSpellDamageFill(

@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -603,10 +604,10 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
               ],
             },
           ],
-          expiresAt: {
-            kind: "concentration",
-            combatantId: spellTargetId,
-          },
+          expiresAt: finiteConcentrationForTest(spellTargetId, {
+            unit: "minute",
+            amount: 10,
+          }),
         },
       }),
     });
@@ -710,10 +711,10 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
           sourceProcedureRef: immunityProcedureRef,
           sourceCombatantId: spellTargetId,
           condition: "charmed",
-          expiresAt: {
-            kind: "concentration",
-            combatantId: spellTargetId,
-          },
+          expiresAt: finiteConcentrationForTest(spellTargetId, {
+            unit: "minute",
+            amount: 1,
+          }),
         },
       }),
     });

@@ -85,6 +85,7 @@ import {
   type SpellProcedureMechanicsFacts,
   type SpellProcedureMechanicsInspection,
   type SpellProcedureValidation,
+  concentrationExpirationFromDuration,
 } from "./spell-mechanics-admission.ts";
 import { Match } from "effect";
 import {
@@ -1080,6 +1081,11 @@ function admitDamageReduction(
   ctx: SpellAdmissionContext,
   facts: DamageReductionMechanicsFacts,
 ): readonly DamageReductionSpellInvocation[] {
+  const expiresAt = concentrationExpirationFromDuration(
+    ctx.actor.combatantId,
+    facts.duration,
+  );
+  if (expiresAt === null) return [];
   const castingFacts = cantripSpellInvocationFacts(spell, ctx);
   if (castingFacts === null) return [];
 
@@ -1092,10 +1098,7 @@ function admitDamageReduction(
       targeting: facts.targeting,
       damageTypeChoices: facts.damageTypeChoices,
       amount: facts.amount,
-      expiresAt: {
-        kind: "concentration",
-        combatantId: ctx.actor.combatantId,
-      },
+      expiresAt,
       rangeFeet: facts.rangeFeet,
     },
   ];

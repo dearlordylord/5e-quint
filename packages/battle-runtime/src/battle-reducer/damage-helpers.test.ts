@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "../finite-concentration.test-support.ts";
 import { DAMAGE_TYPES, type DamageType } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import fc from "fast-check";
@@ -63,7 +64,10 @@ function availableSlashingReduction() {
       sourceCombatantId,
       damageType,
       usedThisTurn,
-      expiresAt: { kind: "concentration", combatantId: sourceCombatantId },
+      expiresAt: finiteConcentrationForTest(sourceCombatantId, {
+        unit: "minute",
+        amount: 1,
+      }),
     } satisfies Extract<
       BattleActiveEffect,
       { readonly kind: "spellDamageReduction" }
@@ -127,10 +131,10 @@ function availableSourceDamageRollPenalty() {
         ),
         sourceCombatantId: spellCasterId,
         amount: { dice: 1, dieSize: 8 },
-        expiresAt: {
-          kind: "concentration",
-          combatantId: spellCasterId,
-        },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     ],
   } satisfies typeof sourceWithoutPenalty;
@@ -246,10 +250,10 @@ describe("damage reduction helper boundaries", () => {
         "first-target-sourced-reduction",
       ),
       sourceCombatantId: first.target.combatantId,
-      expiresAt: {
-        kind: "concentration" as const,
-        combatantId: first.target.combatantId,
-      },
+      expiresAt: finiteConcentrationForTest(first.target.combatantId, {
+        unit: "minute",
+        amount: 1,
+      }),
     };
     const secondTarget = {
       ...secondAllocation.owner,

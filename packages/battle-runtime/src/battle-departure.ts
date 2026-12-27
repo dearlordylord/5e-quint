@@ -479,7 +479,7 @@ const effectsOfCause = (
 type Expiration = (BattleActiveEffect | BattleStoredLightEmitter)["expiresAt"];
 
 const ticksLeft = (expiresAt: Expiration): number =>
-  "durationTicks" in expiresAt ? Number(expiresAt.durationTicks ?? 0) : 0;
+  "durationTicks" in expiresAt ? Number(expiresAt.durationTicks) : 0;
 
 function expirationTimeLeft(
   session: BattleRuntimeSession,
@@ -489,10 +489,10 @@ function expirationTimeLeft(
     Match.when({ kind: "duration" }, ({ durationTicks }) =>
       formatTime(durationTicks),
     ),
-    Match.when({ kind: "concentration" }, ({ durationTicks }) =>
-      durationTicks === undefined
-        ? "while Concentration lasts"
-        : `up to ${formatTime(durationTicks)}, while Concentration lasts`,
+    Match.when(
+      { kind: "concentration" },
+      ({ durationTicks }) =>
+        `up to ${formatTime(durationTicks)}, while Concentration lasts`,
     ),
     Match.when(
       { kind: "startOfTurn" },

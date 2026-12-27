@@ -1,4 +1,5 @@
 // The Eldritch Blast battle shared by the ordinary test and the route replay.
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -451,10 +452,11 @@ export function battleWithConcentratingShieldOfFaithSource(): BattleState {
     sourceCombatantId: skeletonId,
     bonus: 2,
     negatesRepeatedDamageAllocation: false,
-    expiresAt: {
-      kind: "concentration",
-      combatantId: skeletonId,
-    },
+    // Shield of Faith: Concentration, up to 10 minutes.
+    expiresAt: finiteConcentrationForTest(skeletonId, {
+      unit: "minute",
+      amount: 10,
+    }),
   } as const;
   const concentratingState = {
     ...base,
