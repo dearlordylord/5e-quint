@@ -5,6 +5,26 @@ Use the owning pnpm scripts for the changed boundary. `pnpm typecheck:affected
 separate scripts and resource locks. A changed rules obligation needs its owning
 semantic witness, not only an import or coverage receipt.
 
+Before choosing focused checks, run `pnpm --silent plan:verification --base REVISION`,
+where REVISION is the base before the proposed changes, including on a clean
+integration branch. This reads the same package dependency graph as the affected
+typecheck. The JSON names changed files, owning packages and downstream consumers,
+then lists their public typecheck and full-package test commands. Check types
+before tests and expensive generation or API qualification; a passing test does
+not establish that its fixture typechecks. Each command records the owning package
+directory. Execute checks through the normal resource locks and isolated runner.
+Early checks with old generated inputs are diagnostic. After regeneration,
+qualify the inputs that changed; an unchanged test file alone cannot carry the
+earlier result.
+
+An input outside the current package inventory selects the whole workspace;
+`unownedPaths` explains why. Packages without a test script are named with
+`hasTests: false`. The plan executes no checks and is not a passing receipt.
+It does not select root-script checks, proof/model lanes, MCP play or semantic
+mutation witnesses, and package dependencies cannot reveal every data consumer.
+Review those boundaries explicitly rather than treating the plan as complete
+qualification or replacing full-package tests with a few matching filenames.
+
 `pnpm typecheck` checks the Node packages as one program, defined by
 [tsconfig.workspace.json](../../tsconfig.workspace.json), so shared sources are
 checked once. A package outside that file is checked alone. Each package's own
