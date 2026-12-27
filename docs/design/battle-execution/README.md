@@ -4,7 +4,7 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** Review [the difference between declining and rejecting an answer](#what-happens-when-the-player-says-no). The [hit trial](#what-must-survive-a-change-while-damage-waits) bound one application to its attacker and target. [Healing after a response](#which-world-should-a-heal-use) used current HP. We still need to decide who may create a hit and when a game event becomes visible outside the attempt.
+**Where we stopped.** [The Wizard and Fighter had the right HP, but the turn could not end](#can-the-wizard-end-the-turn). Keep one owner for the action through completion. The next test is whether a real rule can move into Core and delete its old calculation while that owner continues to offer the right next act. Separately, [a failure to report an accepted choice](#when-can-the-table-see-an-event) must never invite the player to submit it again.
 
 **Working choice for Core.** After [#1693](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765), try synchronous TypeScript generators. One reducer call runs until it needs more input or finishes. Delegation with `yield*` can return without ever asking the table. [Only external questions](#does-every-operation-need-a-command) need to suspend the call. Ordinary operations read current facts and apply changes. How to represent those changes remains open.
 
@@ -312,9 +312,27 @@ const dealt = ops.damage();
 ops.heal(dealt);
 ```
 
-Both save outcomes matched the production control with and without restoring the child transaction. The parent generator stayed live. This trial covered an Action cast. It leaves recovery of the whole procedure open.
+Both save outcomes matched the production control with and without restoring the child transaction. The parent generator stayed live. This trial covered an Action cast. It did not test recovery of the whole procedure.
+
+**What can the author get wrong?** The test adapter above let a caller pass the same 6 to `heal` twice, moving the Wizard from 14 to 17 to 20. It also accepted 4 from a different hit. This was a flaw in the experimental interface. The production call keeps both uses of the same calculation together.
+
+A rival returned `recover()` from the successful hit, with the amount and caster already bound. After an intervening hit took the Wizard from 14 to 10, recovery added 3 to reach 13. Reuse returned a typed refusal. A separate hit for 4 could heal 2, reaching 15. The procedure could no longer invent the amount. This probe used only necrotic damage and computed adjustments twice in its adapter. Do not copy that cost or assume the total damage equals the linked part. Prefer the simpler local calculation while damage and recovery stay together.
 
 **Still open.** A pure function can transform a private copy without listing every possible change. To inspect its effect we must run it. If another rule needs to inspect a proposal first, try typed commands, possibly with a separate set per domain. We have not tested inferring those sets through recursive calls. Persistent data structures could share unchanged parts of snapshots. No result here requires merging simultaneous worlds or keeping an audit log for every rule.
+
+#### Can the Wizard end the turn?
+
+We repeated the paid hit above at [7fc1b91ee8](https://github.com/dearlordylord/5e-quint/tree/7fc1b91ee8). Before each of eight answers the test discarded the parent and restored a detached checkpoint in the same process. It tried both outcomes of the Ray's Concentration save. Which battle should the parent return after the table rolls 1, 2 and 3 for the original hit?
+
+| What the experimental parent did                                                                            | Wizard / Fighter | What the table could do next                                                                          |
+| ----------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| Asked Runtime to settle for validation, then independently applied damage and healing to the pending battle | 17 / 24          | The battle still held the interrupted call. Full state comparison failed.                             |
+| Also asked the existing subject completion helper to finish that second result                              | 17 / 24          | The table still could not choose End Turn.                                                            |
+| Used the whole result of the existing transaction                                                           | 17 / 24          | End Turn was offered and succeeded. The next actor and full battle matched the uninterrupted control. |
+
+The first experiment calculated the same hit in two private worlds. It did not damage the Fighter twice in play. The pending world belonged to a call that had yet to return. The third experiment recovered the parent, but delegated every rule to Runtime. It earns no credit for moving a rule.
+
+**Keep one owner through the return.** Compare available acts and play the next one. Let a helper compute a consequence inside that call. Using settlement as an answer validator and discarding its result lost the return. [The production rehearsal](migration.md#production-rehearsal) tested the smaller change.
 
 #### What must survive a change while damage waits?
 
@@ -344,6 +362,14 @@ In the Orb trial, C can decline to counter A's Orb and still counter B's Shield.
 | The payment operation refuses an attempted settlement | No completed settlement                     | Discards the attempted answer and restores the previous question |
 
 The experiment kept ordered game events inside the attempt. Reconstructing a pending question recreated its events without publishing them again. Only the winning terminal reply from one live owner published the sequence. This tests one publication policy. A player can need to see a decision before the whole spell finishes. The game event and the timing of its delivery are separate design questions.
+
+#### When can the table see an event?
+
+C can pass on A's Orb, then face B's Shield. The current question already identified the caster and the public battle showed whether C could react. Two different choices of Orb target produced the same observation apart from the request token. That tells us what this view omits. It does not establish C's right to learn the target. A history of passes and a useful current question solve different problems.
+
+We tried reporting newly accepted events before completion. One observer kept a private copy of the last accepted view. Each advance had to preserve the previous events in order. It emitted only the suffix, so two equal decisions at different positions both counted. Opening a new call could emit events before its first question. Reattaching to an existing call, inspecting a question and rejecting a reply emitted nothing. A test with Warding Bond accepted the two saves in either order without inventing an event for each answer.
+
+**A reporting failure cannot turn a completed action into a refusal.** In the first version a caller could mutate an earlier view. The observer then reported rejection even though the target was already at 34 HP. The revised observer kept its own copy. If the histories genuinely differed, it reported the publication outcome and stopped accepting submissions through that observer. Explicit reattachment skipped missed output. This tested one live owner. It provides no guarantee of delivery after a crash. Keep the distinction between acceptance and observation. The prefix comparison, copying cost and recovery policy remain experimental.
 
 #### Is a countered spell a rejected input?
 
