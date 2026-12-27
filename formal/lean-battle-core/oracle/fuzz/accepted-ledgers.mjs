@@ -3,6 +3,8 @@ import { initialReactions, advanceReactions, assertReactions } from "./reaction-
 import { secondWindBinding, openResourceLedger, advanceResourceLedger, assertResourceLedger } from "./resource-ledger.mjs";
 import { initialDuration, advanceAcceptedDuration, assertDuration } from "./duration-ledger.mjs";
 
+import { initialAcceptedCast, advanceAcceptedCast, assertAcceptedCast } from "./cast-accepted.mjs";
+
 const HOLE = "battle:unit-feature:self-bonus-action-healing:healing-roll";
 const freeze = Object.freeze;
 const excluded = (reason, ledger = null, scopeRef = null) => freeze({ ledger, scopeRef, uncovered: reason });
@@ -72,7 +74,8 @@ function initialResource(roster, sheets, state, snapshot, opening) {
 export function initialAcceptedLedgers(roster, sheets, state, snapshot, admissions, opening) {
   return freeze({ reaction: initialReactions(roster, sheets, state, snapshot, admissions),
     resource: initialResource(roster, sheets, state, snapshot, opening),
-    duration: initialDuration(roster.map(({ id }) => id), state, opening?.snapshot) });
+    duration: initialDuration(roster.map(({ id }) => id), state, opening?.snapshot),
+    cast: initialAcceptedCast(roster, sheets, state) });
 }
 
 function advanceResource(resource, transition) {
@@ -111,11 +114,12 @@ function advanceResource(resource, transition) {
 
 export function advanceAcceptedLedgers(value, transition) {
   return freeze({ reaction: advanceReactions(value.reaction, transition), resource: advanceResource(value.resource, transition),
-    duration: advanceAcceptedDuration(value.duration, transition) });
+    duration: advanceAcceptedDuration(value.duration, transition), cast: advanceAcceptedCast(value.cast, transition) });
 }
 
 export function assertAcceptedLedgers(value) {
   assertReactions(value.reaction);
   if (value.resource.ledger) assertResourceLedger(value.resource.ledger);
   assertDuration(value.duration);
+  assertAcceptedCast(value.cast);
 }

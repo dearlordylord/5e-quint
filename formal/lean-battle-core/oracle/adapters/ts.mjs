@@ -1,6 +1,7 @@
 // Case file -> production TypeScript engine -> raw observation log.
 // Usage: node ts.mjs <engine.mjs> <case.json>...   One JSON document per case on stdout.
 import fs from "node:fs";
+import { isDeepStrictEqual as same } from "node:util";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -588,7 +589,26 @@ class Battle {
         && Object.keys(operation.subject).length === 3);
     const kind = transaction !== frontier ? "unknown" : transaction ? "pending" : relevant ? "fresh" : "other";
     return { kind, ...(kind === "fresh" && { acts: this.acts() }), sheets: this.sheets,
-      unit: sdk.unitLibrary.listUnits().find((record) => record.id === "fighter_second_wind") };
+      unit: sdk.unitLibrary.listUnits().find((record) => record.id === "fighter_second_wind"),
+      cast: this.castSubmission(operation) };
+  }
+
+  castSubmission(operation) {
+    const transaction = Boolean(this.pending?.transaction), frontier = Boolean(this.pending?.frontier);
+    if (transaction !== frontier) return { kind: "unknown" };
+    if (transaction) return { kind: "pending" };
+    if (operation.kind !== "ordinarySubject" || operation.subject?.tag !== "actionSpell") return { kind: "other" };
+    const matches = this.acts().filter((act) => same(act.subject, operation.subject));
+    if (matches.length !== 1) return { kind: "unknown" };
+    const subject = operation.subject;
+    const invocation = br.battleSelectedSpellInvocationForProcedure(this.session, subject.actorId, subject.procedureRef);
+    const origin = this.session.state.combatants.get(subject.actorId)?.origin;
+    if (!invocation || origin?.kind !== "character") return { kind: "unknown" };
+    return { kind: "fresh", subject: JSON.parse(JSON.stringify(matches[0].subject)),
+      admission: { spellId: invocation.spell.id, procedure: invocation.procedure,
+        access: invocation.access.tag, resource: invocation.resource.tag,
+        slotPool: invocation.resource.slotPool, slotLevel: Number(invocation.resource.slotLevel),
+        className: invocation.spell.castingSource.className, scopeRef: origin.execution.scopeRef } };
   }
 
   accept(after, operation, outcome, submission) {
