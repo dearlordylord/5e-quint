@@ -1,15 +1,18 @@
 -- Animate Dead — SRD 5.2.1 Spell, Level 3, Necromancy.
 -- §C4b validation ref — reanimated_creature family.
 --
--- Per-slot menu: slot N animates (or reasserts control over) a
--- scaling count of Skeletons/Zombies. Base 1 at slot 3; +2 per slot
--- above. Reassert caps at 4 at slot 3; +2 per slot above.
+-- The per-slot menu records newly animated Skeletons/Zombies:
+-- 1 at slot 3, plus 2 for each slot level above 3.
+-- Reasserting control has a separate limit: 4 at slot 3, plus 2
+-- for each slot level above 3.
 --
 -- PARTIAL.
---   • Distinction between "animate new" vs "reassert existing" is
---     caller-resolved — RAW states the same slot serves either
---     purpose. The menu records the count; reassertWindow bounds the
---     24-hour control cycle.
+--   • The caller distinguishes animating new creatures from reasserting
+--     control. The menu describes animation counts only. The schema's
+--     scalar maxReassertPerCast cannot encode the separate slot-scaled
+--     control limit; its value below records only the base slot's 4.
+--     The higher-slot limit is not implemented by that scalar.
+--     reassertWindow records the 24-hour control cycle.
 
 let animateDead =
       { kind = "spell"
@@ -85,6 +88,9 @@ let animateDead =
               }
           , reassertWindow =
               { hours = 24
+              -- Base slot 3 only. At slot N >= 3 the SRD control limit
+              -- is 4 + 2 * (N - 3), not the animation menu's
+              -- 1 + 2 * (N - 3). The scalar schema cannot encode this.
               , maxReassertPerCast = 4
               }
           }
