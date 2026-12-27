@@ -24,7 +24,22 @@ export function candidateStatus(report, semantic, mutations, suppressions) {
   };
 }
 
-export function runCandidate(root, paths = ["."]) {
+export function suppressionPolicyFiles(files) {
+  return files.filter(
+    (file) =>
+      /^packages\/(mcp|surface)\/.*\.(ts|tsx|mts|cts|js|mjs|cjs)$/.test(file) &&
+      !/(?:^|\/)(?:node_modules|dist|build|coverage|\.output|\.audit|\.artifacts|\.scratch|\.agents|\.quint-cache|\.references|\.turbo|\.worktrees)\//.test(
+        file,
+      ) &&
+      !/\.gen\./.test(file),
+  );
+}
+
+export function runCandidate(
+  root,
+  paths = ["."],
+  semanticCheck = checkExplicitCallResults,
+) {
   const result = spawnSync(
     "pnpm",
     [
@@ -66,7 +81,7 @@ export function runCandidate(root, paths = ["."]) {
   if (listed.error) throw listed.error;
   if (listed.status !== 0) throw new Error(listed.stderr);
   const files = [...new Set(listed.stdout.split("\0").filter(Boolean))];
-  const semantic = checkExplicitCallResults(root);
+  const semantic = semanticCheck(root);
   const mutationFiles = mutationPolicyFiles(
     root,
     files.map((file) => resolve(root, file)),
@@ -78,16 +93,7 @@ export function runCandidate(root, paths = ["."]) {
       )
     : [];
   const suppressions = inlineSuppressionDiagnostics(
-    files
-      .filter(
-        (file) =>
-          /^packages\/(mcp|surface)\/.*\.(ts|tsx|mts|cts|js|mjs|cjs)$/.test(
-            file,
-          ) &&
-          !/(?:^|\/)(?:dist|build)\//.test(file) &&
-          !/\.gen\./.test(file),
-      )
-      .map((file) => resolve(root, file)),
+    suppressionPolicyFiles(files).map((file) => resolve(root, file)),
   );
   return {
     ...report,
