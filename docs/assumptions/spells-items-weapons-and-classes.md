@@ -104,7 +104,7 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Assumption:** When every effect of a Concentration spell has ended on every creature (for example, every target of Sleep, Hypnotic Pattern, or Hideous Laughter has been woken, shaken, or saved), the caster's Concentration on that spell ends automatically.
 
-**Rules basis / gap:** `rules-glossary.md`, "Concentration" states break conditions and voluntary ending without addressing a spell with no remaining effects. The model ends Concentration because nothing remains to sustain.
+**Rules basis / gap:** `rules-glossary.md`, "Concentration" states break conditions and voluntary ending without addressing a spell with no remaining effects. The model ends Concentration because nothing remains to sustain. The death of a target is no such end: a dead creature keeps the effects on it (`rules-glossary.md`, "Dead"), and Hunter's Mark goes on after its target drops to 0 Hit Points.
 
 ## A91: Potent Spellcasting adds to a cantrip's own damage, not to a weapon attack the cantrip changes
 

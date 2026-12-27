@@ -2,6 +2,7 @@
 The rules themselves are in `Dnd/Features/AttackAction.lean`."""
 from core import Missing, maps
 from kinds.answers import answer
+from kinds.uses_use_count import number
 from lean import lst, where
 
 
@@ -97,10 +98,8 @@ def sacred_weapon(node, out):
     answer(out, 1, "radiant", ".attackHit", ".source", [], None, [".hasEffect effect.id"], "[[.attack 0, .withoutTag .ranged]]",
            aim=".target", alters="[.retype .radiant]")
     # Every use of the pool brings it along.
-    pool = record.library[spends["resourceUnitId"]]["mechanics"]["resource"]["cap"]
-    if pool["kind"] != "fixed":
-        raise Missing(f"uses:{pool['kind']}")
-    out.grants.append((f"srd-{record.word}", f"sharing ⟨{base}⟩ ⟨{record.ids[spends['resourceUnitId']][0]}⟩ {pool['uses']}"))
+    cap = type(node)(record.library[spends["resourceUnitId"]]["mechanics"]["resource"]["cap"], "", record)
+    out.grants.append((f"srd-{record.word}", f"fun c => sharing ⟨{base}⟩ ⟨{record.ids[spends['resourceUnitId']][0]}⟩ ({number(cap)}) c"))
 
 
 @maps("feature", "grappler")

@@ -281,8 +281,19 @@ structure Stake where
   ends : List EffectId := []
   deriving DecidableEq, Repr
 
+inductive Targeting
+  | self
+  /-- Between 1 and `max` creatures, different ones unless `repeats`: then a creature gets the body once for each time that it is
+  chosen. `dying` admits creatures at 0 Hit
+  Points that are not dead, which is what the SRD does unless a rule says otherwise. `others` keeps the actor from choosing itself. -/
+  | creatures (max : Nat) (dying : Bool := true) (others : Bool := false) (repeats : Bool := false)
+  deriving DecidableEq, Repr
+
+
 /-- What the caller says along with an input. -/
 structure Facts where
+  /-- Authored cast recipients, bound by the interpreter independently of procedure recipients. -/
+  castTargeting : Option Targeting := none
   said : List (CreatureId × Fact) := []
   /-- The player's choice: which of the source's attacks a weapon attack is made with, see
   `Creature.attack`. -/
@@ -1127,7 +1138,7 @@ def Creature.fresh (c : Creature) : TurnBudget := .fresh c.topSpeed c.legendaryA
 /-- SRD "Speed", "Using Different Speeds": whatever it has moved already counts against each Speed. The Speed is the one
 that it has now, so what changes it counts at once. -/
 def Creature.stepsLeft (c : Creature) (k : SpeedKind) : Nat :=
-  c.speedOf k + c.budget.dashed - c.budget.moved
+  if c.speedOf k = 0 then 0 else c.speedOf k + c.budget.dashed - c.budget.moved
 
 /-- At 0 Hit Points, but safe for now. It has no turns. -/
 def Creature.stable (c : Creature) : Bool := c.life == .dying && 3 ≤ c.deathSaves.passed
@@ -1446,13 +1457,6 @@ inductive Requirement
   | ownTurn
   deriving DecidableEq, Repr
 
-inductive Targeting
-  | self
-  /-- Between 1 and `max` creatures, different ones unless `repeats`: then a creature gets the body once for each time that it is
-  chosen. `dying` admits creatures at 0 Hit
-  Points that are not dead, which is what the SRD does unless a rule says otherwise. `others` keeps the actor from choosing itself. -/
-  | creatures (max : Nat) (dying : Bool := true) (others : Bool := false) (repeats : Bool := false)
-  deriving DecidableEq, Repr
 
 structure ActionSpec where
   id : ActionId
@@ -1468,6 +1472,8 @@ structure ActionSpec where
   requires : List Requirement := []
   cost : Cost
   targeting : Targeting
+  /-- When a spell procedure selects different recipients from its authored attachment. -/
+  castTargeting : Option Targeting := none
   /-- `(5, 2)` is "two from level 5 on": no more targets than that, whatever `targeting` allows. The steps go upwards. -/
   tiers : List (Nat × Nat) := []
   /-- "A number of creatures equal to your Charisma modifier", at least one. -/

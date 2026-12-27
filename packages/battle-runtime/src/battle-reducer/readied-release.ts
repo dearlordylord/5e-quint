@@ -26,10 +26,16 @@ import {
   readiedMovementBudgetForActor,
   readiedMovementHole,
 } from "./movement-holes.ts";
+import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
-import { currentInterruptCheckpoint } from "./interrupt-execution.ts";
+import {
+  currentInterruptCheckpoint,
+  interruptCheckpointFrame,
+} from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
+  BattleInterruptCheckpoint,
+  BattleInterruptedProcedure,
   BattleOrdinaryHole,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
@@ -249,7 +255,12 @@ export function resolveReleaseReadiedSpellCommand(
     { kind: "readiedSpell", invocation },
   );
   const releasedHoles = replayReadiedSpellHoles(
-    released,
+    withReleaseAsInterruptedWork(
+      released,
+      releaseSubject,
+      input.subject,
+      casterId,
+    ),
     input.subject,
     (hole) => announcingReleaseEnd(hole, targetQuestions),
   );
@@ -259,10 +270,8 @@ export function resolveReleaseReadiedSpellCommand(
   if (released.tag !== "resolved") {
     return released;
   }
-  const readiedSpells = new Map(released.state.readiedSpells);
-  readiedSpells.delete(casterId);
-  const withoutReadied = breakBattleConcentration(
-    { ...released.state, readiedSpells },
+  const withoutReadied = stateAfterReadiedSpellRelease(
+    released.state,
     casterId,
   );
   return {
@@ -271,6 +280,80 @@ export function resolveReleaseReadiedSpellCommand(
     snapshot: snapshotBattle(withoutReadied),
     ...releasedReports(released),
   };
+}
+
+/**
+ * A Reaction window that the released spell opens once its damage is dealt holds
+ * the release as the work it interrupted, not the spell: the Reactions to that
+ * damage, or an Opportunity Attack on a target that the spell sends away
+ * (Dissonant Whispers). The release has ended by then: a spell being released
+ * is no longer held (ASSUMPTIONS.md A190).
+ */
+function withReleaseAsInterruptedWork(
+  result: BattleResolutionResult,
+  spellSubject: BattleSubject,
+  release: BattleSubject,
+  casterId: CombatantId,
+): BattleResolutionResult {
+  if (result.tag !== "needsHoles") return result;
+  const stack = result.state.interruptStack;
+  const top = stack.at(-1);
+  if (top?.kind !== "interruptCheckpoint") return result;
+  const frame = releaseWindow(top.frame, spellSubject, release);
+  if (frame === undefined) return result;
+  const state = stateAfterReadiedSpellRelease(
+    {
+      ...result.state,
+      interruptStack: [...stack.slice(0, -1), interruptCheckpointFrame(frame)],
+    },
+    casterId,
+  );
+  return { ...result, state, snapshot: snapshotBattle(state) };
+}
+
+/** The window that the spell opens after its damage, with the release as its work. */
+function releaseWindow(
+  frame: BattleInterruptCheckpoint,
+  spellSubject: BattleSubject,
+  release: BattleSubject,
+): BattleInterruptCheckpoint | undefined {
+  if (frame.trigger !== "afterDamage" && frame.trigger !== "opportunityAttack")
+    return undefined;
+  const continuation = releaseWork(frame.continuation, spellSubject, release);
+  if (continuation === undefined) return undefined;
+  const next = { ...frame, continuation };
+  copyInterruptCheckpointIdentity(frame, next);
+  return next;
+}
+
+/** What is left of the spell once its damage is dealt, as the release's work. */
+function releaseWork(
+  continuation: BattleInterruptedProcedure,
+  spellSubject: BattleSubject,
+  release: BattleSubject,
+): BattleInterruptedProcedure | undefined {
+  if (
+    continuation.kind !== "afterDamageSequence" &&
+    continuation.kind !== "movementThenAfterDamageSequence" &&
+    continuation.kind !== "resolved"
+  )
+    return undefined;
+  return sameBattleSubject(continuation.subject, spellSubject)
+    ? { ...continuation, subject: release }
+    : undefined;
+}
+
+/**
+ * Once released, nothing is left of the readied spell (ASSUMPTIONS.md A190):
+ * the caster no longer holds it, and its Concentration on it ends.
+ */
+function stateAfterReadiedSpellRelease(
+  state: BattleState,
+  casterId: CombatantId,
+): BattleState {
+  const readiedSpells = new Map(state.readiedSpells);
+  readiedSpells.delete(casterId);
+  return breakBattleConcentration({ ...state, readiedSpells }, casterId);
 }
 
 /** What the release reports beside its state: objects hit, and pushes. */

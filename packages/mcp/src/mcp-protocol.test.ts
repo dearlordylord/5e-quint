@@ -1730,7 +1730,8 @@ describe("MCP protocol server", () => {
         ).find((act) => {
           const subject = act.subject;
           return (
-            act.summary === "Take the Attack action with Scimitar." &&
+            act.summary ===
+              "Take the Attack action with Scimitar (roll damage, roll damage)." &&
             isJsonObject(subject) &&
             subject.tag === "action" &&
             subject.action === "attack" &&

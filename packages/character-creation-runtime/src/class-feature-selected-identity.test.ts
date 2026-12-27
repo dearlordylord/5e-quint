@@ -55,7 +55,10 @@ import {
   type UnitChoiceKey,
 } from "./index.ts";
 import { progressionClassPath } from "./character-progression-types.ts";
-import { progressionFill } from "./supported-progression-fill.test-support.ts";
+import {
+  oneLoadoutQuestionPerSlot,
+  progressionFill,
+} from "./supported-progression-fill.test-support.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
@@ -734,7 +737,7 @@ function completeClassFeatureDraft(input: {
       draft,
       unitLibrary,
       expectedRevision: draft.revision,
-      fills: holes.map((hole) =>
+      fills: oneLoadoutQuestionPerSlot(holes).map((hole) =>
         supportProfileFillForHole({
           hole,
           progression: input.progression,

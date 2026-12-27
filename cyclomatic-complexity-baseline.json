@@ -387,7 +387,7 @@
       "module/binding:resolveObjectTargetSpellAttackCore": 32
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts": {
-      "module/binding:resolvePreparedSlotSpellAct": 40
+      "module/binding:resolvePreparedSlotSpellAct": 39
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts": {
       "module/binding:movableLightFillSetHasUnrelatedFills": 22,
@@ -434,7 +434,7 @@
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:resolveEndTurnCommandForParent": 34
+      "module/binding:resolveEndTurnCommandForParent": 26
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,

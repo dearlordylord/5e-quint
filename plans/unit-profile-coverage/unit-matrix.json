@@ -214,8 +214,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -223,7 +223,8 @@
       "id": "spell.invocation-sleet-storm-area-hazard",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -338,8 +339,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -366,6 +367,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
         }
       ]
     },
@@ -599,8 +604,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -706,6 +711,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/adrenaline-rush.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/adrenaline-rush.test.ts"
         }
       ]
     },
@@ -732,8 +741,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -833,8 +842,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -859,8 +868,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -885,8 +894,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -1249,8 +1258,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-attack-interrupt-boundaries.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -1525,8 +1534,8 @@
           "ownerPath": "packages/battle-runtime/src/slow-fall-reaction.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         },
         {
           "kind": "focused-mbt",
@@ -1560,8 +1569,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -1586,8 +1595,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -1782,8 +1791,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ]
     },
@@ -1856,8 +1865,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -1893,8 +1902,8 @@
           "ownerPath": "packages/battle-runtime/battle-runtime-armor-spell-tests.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -2418,6 +2427,42 @@
       ]
     },
     {
+      "id": "spell.invocation-held-light-emitter",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+        "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
+        "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-state-execution.ts"
+      ],
+      "sourceBoundary": "Runtime owns the spell source, combatant attachment, Bright/Dim radii, timed duration, recast replacement, persistence after a hurl, duration cleanup, and caller-supplied emitter projection facts for derived Bright/Dim/Darkness illumination to sight-obscurement and Darkvision-adjusted sight consequences. Map illumination rendering, opaque-cover suppression, automatic line-of-sight drawing, automatic map geometry/pathfinding derivation, and colored-light presentation remain outside this runtime boundary.",
+      "taskRefs": [
+        "SRDINV87A",
+        "SRDINV89C"
+      ],
+      "title": "Spell invocation creates a source-owned held light emitter",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-held-light-emitter-tests.qnt"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-held-light-duration-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-flaming-sphere-hazard-ram",
       "profileKind": "table-caller",
       "qntOwners": [
@@ -2466,38 +2511,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-persistent-area.test.ts"
-        }
-      ]
-    },
-    {
-      "id": "spell.invocation-held-light-emitter",
-      "profileKind": "spell-invocation",
-      "qntOwners": [
-        "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-        "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
-        "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt"
-      ],
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-state-execution.ts"
-      ],
-      "sourceBoundary": "Runtime owns the spell source, combatant attachment, Bright/Dim radii, timed duration, recast replacement, persistence after a hurl, duration cleanup, and caller-supplied emitter projection facts for derived Bright/Dim/Darkness illumination to sight-obscurement and Darkvision-adjusted sight consequences. Map illumination rendering, opaque-cover suppression, automatic line-of-sight drawing, automatic map geometry/pathfinding derivation, and colored-light presentation remain outside this runtime boundary.",
-      "taskRefs": [
-        "SRDINV87A",
-        "SRDINV89C"
-      ],
-      "title": "Spell invocation creates a source-owned held light emitter",
-      "verificationOwners": [
-        {
-          "kind": "qnt-proof",
-          "ownerPath": "packages/battle-runtime/battle-runtime-held-light-emitter-tests.qnt"
         },
         {
-          "kind": "qnt-proof",
-          "ownerPath": "packages/battle-runtime/battle-runtime-held-light-duration-tests.qnt"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/flaming-sphere-hazard-ram.mbt.test.ts"
         }
       ]
     },
@@ -3209,8 +3226,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ]
     },
@@ -3267,8 +3284,8 @@
           "ownerPath": "packages/battle-runtime/src/counterspell-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         },
         {
           "kind": "focused-mbt",
@@ -3303,8 +3320,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ]
     },
@@ -3415,6 +3432,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
         }
       ]
     },
@@ -4653,6 +4674,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/creature-perception-communication.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts"
         }
       ]
     },
@@ -4737,7 +4762,7 @@
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
       ],
-      "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder, explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
+      "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder (missing if the failed save also drops the target to 0 Hit Points, issue #1595), explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
       "taskRefs": [
         "L12G-FOLLOWUP-MOONBEAM-MOVABLE-ZONE-RUNTIME",
         "L12G-FOLLOWUP-MOONBEAM-SHAPESHIFT-AREA-SUPPRESSION",
@@ -4764,6 +4789,10 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/battle-runtime/battle-runtime-moonbeam-turn-end-tests.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts"
         }
       ]
     },
@@ -4874,7 +4903,8 @@
       "id": "spell.invocation-web-restraint-hazard",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-web-battle.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
@@ -5031,8 +5061,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.test.ts"
         }
       ]
     },
@@ -5348,8 +5378,7 @@
       "id": "spell.invocation-magic-suppression-action-interdiction",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -5371,10 +5400,6 @@
           "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts"
-        },
-        {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.test.ts"
         }
@@ -5384,8 +5409,7 @@
       "id": "spell.invocation-magic-suppression-magical-effect-interdiction",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/magic-suppression-magical-effect-interdiction.ts",
@@ -5403,10 +5427,6 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.mbt.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -6471,8 +6491,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ]
     },
@@ -8331,8 +8351,8 @@
           "ownerPath": "packages/battle-runtime/src/stat-block-spell-invocation.mbt.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -8367,8 +8387,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -8434,8 +8454,7 @@
       "sourceBoundary": "StatBlockRecord; original procedure isolated for admission evidence, whole-parent capability asserted separately",
       "taskRefs": [
         "SB-SPELLCASTING-LIMITED-GROUP-1",
-        "SB-SPELLCASTING-LIMITED-GROUP-2",
-        "SB-SPELLCASTING-LIMITED-GROUP-3"
+        "SB-SPELLCASTING-LIMITED-GROUP-2"
       ],
       "title": "Limited-use Stat Block spellcasting group",
       "verificationOwners": [
@@ -8446,10 +8465,6 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-spellcasting-limited-group.test.ts"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts"
         }
       ]
     },
@@ -8482,7 +8497,8 @@
       "taskRefs": [
         "SB-SPELLCASTING-AT-WILL-GROUP-1",
         "SB-SPELLCASTING-AT-WILL-GROUP-2",
-        "SB-SPELLCASTING-AT-WILL-GROUP-3"
+        "SB-SPELLCASTING-AT-WILL-GROUP-3",
+        "SB-SPELLCASTING-AT-WILL-GROUP-4"
       ],
       "title": "At-will Stat Block spellcasting group",
       "verificationOwners": [
@@ -8491,12 +8507,16 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-at-will-spellcasting-group-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts"
         }
       ]
     },
@@ -11384,7 +11404,8 @@
         "profileId": "spell.invocation-sleet-storm-area-hazard",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+          "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+          "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt"
         ]
       },
       {
@@ -12422,6 +12443,24 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
+          }
+        ],
+        "profileId": "spell.invocation-held-light-emitter",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+          "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
+          "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
             "runtime": "battle",
             "status": "covered",
@@ -12457,24 +12496,6 @@
           "packages/battle-runtime/battle-runtime-flaming-sphere-reposition.qnt",
           "packages/battle-runtime/battle-runtime-flaming-sphere-save-damage.qnt",
           "packages/battle-runtime/battle-runtime-flaming-sphere-turn-end.qnt"
-        ]
-      },
-      {
-        "joinStatus": "covered",
-        "obligations": [
-          {
-            "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
-            "runtime": "battle",
-            "status": "covered",
-            "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
-          }
-        ],
-        "profileId": "spell.invocation-held-light-emitter",
-        "profileKind": "spell-invocation",
-        "qntOwners": [
-          "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-          "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
-          "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt"
         ]
       },
       {
@@ -13054,12 +13075,6 @@
       {
         "joinStatus": "covered",
         "obligations": [
-          {
-            "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
-            "runtime": "battle",
-            "status": "covered",
-            "title": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage"
-          },
           {
             "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
             "runtime": "battle",
@@ -13798,6 +13813,7 @@
         "profileId": "spell.invocation-web-restraint-hazard",
         "profileKind": "spell-invocation",
         "qntOwners": [
+          "packages/battle-runtime/battle-runtime-web-battle.qnt",
           "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
         ]
       },
@@ -14017,7 +14033,6 @@
         "profileId": "spell.invocation-magic-suppression-action-interdiction",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
           "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
         ]
       },
@@ -14034,7 +14049,6 @@
         "profileId": "spell.invocation-magic-suppression-magical-effect-interdiction",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt",
           "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
         ]
       },
@@ -25271,6 +25285,7 @@
               "profileId": "spell.invocation-web-restraint-hazard",
               "profileKind": "spell-invocation",
               "qntOwners": [
+                "packages/battle-runtime/battle-runtime-web-battle.qnt",
                 "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
               ]
             }
@@ -31305,7 +31320,7 @@
       "taskId": "SB-SPELL-INVOCATION-UNRESTRICTED-2"
     },
     {
-      "claimKind": "runtime-parity",
+      "claimKind": "runtime-evidence",
       "note": "Canonical child-coordinate selection and transient caller-owned catalog admission retain source-free execution facts. All286 unrestricted references are audited:101 executable,182 unprofiled typed unsupported, and3 eligible profile references missing listed caster facts. Compound unowned aftermath remains unsupported. This capability does not make every parent actor or every child profile executable.",
       "profileIds": [
         "stat-block.spell-invocation.unrestricted"
@@ -31361,14 +31376,6 @@
       "taskId": "SB-SPELLCASTING-LIMITED-GROUP-2"
     },
     {
-      "claimKind": "runtime-parity",
-      "note": "All59 limited groups have canonical shared or injective each-invocation pool ownership, selected admission, single spending and recovery. Executable child admission remains independently bounded; owning a group never admits its unsupported children.",
-      "profileIds": [
-        "stat-block.spellcasting.limited-group"
-      ],
-      "taskId": "SB-SPELLCASTING-LIMITED-GROUP-3"
-    },
-    {
       "claimKind": "qnt-proof",
       "note": "All48 at-will groups retain no usage pools and mandatory source-section Action or Bonus Action cost. Canonical child execution uses the shared action owner and permits later-turn repetition; child admission remains independently bounded.",
       "profileIds": [
@@ -31377,7 +31384,7 @@
       "taskId": "SB-SPELLCASTING-AT-WILL-GROUP-1"
     },
     {
-      "claimKind": "runtime-parity",
+      "claimKind": "runtime-evidence",
       "note": "All48 at-will groups retain no usage pools and mandatory source-section Action or Bonus Action cost. Canonical child execution uses the shared action owner and permits later-turn repetition; child admission remains independently bounded.",
       "profileIds": [
         "stat-block.spellcasting.at-will-group"
@@ -31385,12 +31392,20 @@
       "taskId": "SB-SPELLCASTING-AT-WILL-GROUP-2"
     },
     {
-      "claimKind": "runtime-parity",
+      "claimKind": "runtime-evidence",
       "note": "All48 at-will groups retain no usage pools and mandatory source-section Action or Bonus Action cost. Canonical child execution uses the shared action owner and permits later-turn repetition; child admission remains independently bounded.",
       "profileIds": [
         "stat-block.spellcasting.at-will-group"
       ],
       "taskId": "SB-SPELLCASTING-AT-WILL-GROUP-3"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "All48 at-will groups retain no usage pools and mandatory source-section Action or Bonus Action cost. Canonical child execution uses the shared action owner and permits later-turn repetition; child admission remains independently bounded.",
+      "profileIds": [
+        "stat-block.spellcasting.at-will-group"
+      ],
+      "taskId": "SB-SPELLCASTING-AT-WILL-GROUP-4"
     },
     {
       "claimKind": "qnt-proof",
@@ -31425,7 +31440,7 @@
       "taskId": "SB-SPELLCASTING-CONCENTRATION-1"
     },
     {
-      "claimKind": "runtime-parity",
+      "claimKind": "runtime-evidence",
       "note": "Actual public-discovered Stat Block casts use existing source-generic Concentration replacement at start, voluntary end, damage-save failure, death, Incapacitated and maximum-duration cleanup; durable child source identity survives. The126 concentration references overlap other families (41 profiled,85 unprofiled), so this facet owns no additional pressure rows.",
       "profileIds": [
         "stat-block.spell-invocation.unrestricted"
@@ -33887,7 +33902,7 @@
           "taskId": "QMBT7"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT7"
         }
@@ -33973,8 +33988,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -34174,7 +34189,7 @@
           "taskId": "QMBT8"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -34260,8 +34275,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -34305,7 +34320,7 @@
           "taskId": "QMBT37"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -34336,6 +34351,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -34397,6 +34416,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -34455,6 +34478,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -34578,7 +34605,7 @@
           "taskId": "QMBT62"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-FIGHTER-TACTICAL-MIND"
         }
@@ -35107,7 +35134,7 @@
           "taskId": "QMBT8"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -35135,8 +35162,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -35486,7 +35513,7 @@
           "taskId": "L3-FOLLOWUP-BARBARIAN-FRENZY"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3-FOLLOWUP-BARBARIAN-FRENZY"
         }
@@ -35517,8 +35544,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -35653,7 +35680,7 @@
           "taskId": "QMBT8"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -35741,8 +35768,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -35867,7 +35894,7 @@
           "taskId": "QMBT7"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -35896,8 +35923,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -36026,7 +36053,7 @@
           "taskId": "L5-A01-BARBARIAN-EXTRA-ATTACK"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -36057,6 +36084,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -37189,7 +37220,7 @@
           "taskId": "QMBT65"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "reaction-interruption"
         }
@@ -37243,8 +37274,8 @@
               "ownerPath": "packages/battle-runtime/src/slow-fall-reaction.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -38090,8 +38121,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -39116,8 +39147,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -39760,7 +39791,7 @@
           "taskId": "L12G-FOLLOWUP-DRUID-WILD-SHAPE-D20-STAT-PROJECTION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MWILD-10-WILD-SHAPE-SELECTED-IDENTITY-AUDIT"
         },
@@ -39950,6 +39981,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/creature-perception-communication.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts"
             }
           ]
         }
@@ -40946,7 +40981,7 @@
           "taskId": "QMBT59"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "reaction-interruption"
         }
@@ -41017,7 +41052,7 @@
           "taskId": "QMBT7"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -41047,8 +41082,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -41090,7 +41125,7 @@
           "taskId": "L5-A06-MONK-EXTRA-ATTACK"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -41121,6 +41156,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -41567,8 +41606,8 @@
               "ownerPath": "packages/battle-runtime/src/slow-fall-reaction.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -42011,8 +42050,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -43078,7 +43117,7 @@
           "taskId": "QMBT8"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -43106,8 +43145,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -43149,7 +43188,7 @@
           "taskId": "QMBT7"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -43179,8 +43218,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -43385,7 +43424,7 @@
           "taskId": "QMBT8"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -43439,8 +43478,8 @@
               "ownerPath": "packages/battle-runtime/src/slow-fall-reaction.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -43783,7 +43822,7 @@
           "taskId": "L13UG-A18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-01-ROGUE-STEADY-AIM-RUNTIME"
         }
@@ -43817,8 +43856,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ]
         }
@@ -43860,7 +43899,7 @@
           "taskId": "QMBT8"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT9"
         }
@@ -43891,8 +43930,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -44293,7 +44332,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -44563,7 +44602,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -44814,8 +44853,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.test.ts"
             }
           ]
         },
@@ -46458,7 +46497,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -47741,7 +47780,7 @@
           "taskId": "QMBT27"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "passive-and-zero-hp-features"
         }
@@ -47770,8 +47809,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -47813,7 +47852,7 @@
           "taskId": "QMBT56"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-BOON-COMBAT-PROWESS"
         }
@@ -47884,7 +47923,7 @@
           "taskId": "QMBT18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "passive-and-zero-hp-features"
         }
@@ -47913,8 +47952,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -48502,7 +48541,7 @@
           "taskId": "QMBT31"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "QMBT31"
         }
@@ -48539,8 +48578,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-attack-interrupt-boundaries.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }
@@ -49650,7 +49689,7 @@
           "taskId": "QMBT37"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -49681,6 +49720,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -50138,8 +50181,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -50474,7 +50517,7 @@
           "taskId": "QMBT37"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -50505,6 +50548,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -51932,7 +51979,7 @@
           "taskId": "QMBT53"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/adrenaline-rush.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/adrenaline-rush.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-ORC-ADRENALINE-RUSH"
         }
@@ -52025,6 +52072,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/adrenaline-rush.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/adrenaline-rush.test.ts"
             }
           ]
         }
@@ -52094,7 +52145,7 @@
           "taskId": "QMBT47"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "passive-and-zero-hp-features"
         }
@@ -55709,8 +55760,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -55775,8 +55826,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -55930,8 +55981,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -56550,8 +56601,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -56767,7 +56818,7 @@
           "taskId": "QMBT14"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "spell-procedure-core"
         }
@@ -56818,8 +56869,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -56854,8 +56905,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -56874,7 +56925,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "acid_splash"
     },
@@ -57164,7 +57217,7 @@
           "taskId": "SRDINV30C"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/animal-friendship-selected-identity.mbt.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-ANIMAL-FRIENDSHIP"
         }
@@ -57215,6 +57268,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -57601,7 +57658,7 @@
           "taskId": "L12G-FOLLOWUP-ANTIMAGIC-FIELD-GENERIC-SUPPRESSION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/antimagic-field-ongoing-suppression.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/antimagic-field-ongoing-suppression.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B19-ANTIMAGIC-FIELD-IDENTITY-WITNESS"
         }
@@ -57651,8 +57708,7 @@
           "id": "spell.invocation-magic-suppression-action-interdiction",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-            "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
+            "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
@@ -57674,10 +57730,6 @@
               "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts"
-            },
-            {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.test.ts"
             }
@@ -57687,8 +57739,7 @@
           "id": "spell.invocation-magic-suppression-magical-effect-interdiction",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-            "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt"
+            "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/magic-suppression-magical-effect-interdiction.ts",
@@ -57706,10 +57757,6 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.mbt.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -58798,8 +58845,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -58834,8 +58881,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -59036,8 +59083,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -59072,8 +59119,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -59181,8 +59228,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -59201,7 +59248,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "chromatic_orb"
     },
@@ -60159,8 +60208,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -60790,7 +60839,7 @@
           "taskId": "QMBT32"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "healing-stabilization"
         }
@@ -60820,8 +60869,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -61170,6 +61219,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -61397,8 +61450,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -62881,8 +62934,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -62898,14 +62951,11 @@
       "sourceRecordPath": "packages/surface/content/fire_bolt.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "fire_bolt"
     },
@@ -63091,8 +63141,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -63324,8 +63374,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -63627,6 +63677,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/stat-block-persistent-area.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/flaming-sphere-hazard-ram.mbt.test.ts"
             }
           ]
         }
@@ -64191,8 +64245,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -64227,8 +64281,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -65048,8 +65102,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -65151,8 +65205,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -65187,8 +65241,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -65906,8 +65960,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -67334,8 +67388,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -67370,8 +67424,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -67425,7 +67479,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/spell-rest-benefit-application.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/spell-rest-benefit-application.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -67624,7 +67678,7 @@
           "taskId": "SRDINV60A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-PROTECTION-EVIL-GOOD"
         }
@@ -67675,6 +67729,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -67812,7 +67870,7 @@
           "taskId": "SRDINV87A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -67863,8 +67921,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -67905,6 +67963,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
             }
           ]
         }
@@ -68096,7 +68158,7 @@
           "taskId": "QMBT14"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "spell-procedure-core"
         }
@@ -68147,8 +68209,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -68183,8 +68245,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -68203,7 +68265,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "ray_of_frost"
     },
@@ -68282,8 +68346,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -68318,8 +68382,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -68931,8 +68995,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -68967,8 +69031,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -68987,7 +69051,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "sacred_flame"
     },
@@ -69632,8 +69698,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -69668,8 +69734,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -69774,8 +69840,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -69951,8 +70017,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -70518,8 +70584,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -70554,8 +70620,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -70749,8 +70815,8 @@
               "ownerPath": "packages/battle-runtime/battle-runtime-armor-spell-tests.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -70789,8 +70855,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -70869,7 +70935,7 @@
           "taskId": "QMBT14"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "spell-procedure-core"
         }
@@ -70920,8 +70986,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -70956,8 +71022,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -70976,7 +71042,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "magic_missile"
     },
@@ -71239,8 +71307,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -71396,7 +71464,7 @@
           "slot-scaled Radiant damage (2d10 base, +1d10 per slot level above 2)",
           "Magic-action beam reposition up to 60 feet via moonbeamReposition command with caller-supplied movement fill",
           "failed-save shape-shift rider through the shared shape-shift runtime state: supported class-feature and spell-effect shape-shifted targets revert to true form across all Moonbeam save triggers, and successful saves do not revert",
-          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder",
+          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder, except for a target that the failed save dropped to 0 Hit Points (issue #1595)",
           "explicit moonbeamCylinderExit cleanup and spell cleanup clear Moonbeam shape-shift suppression",
           "Concentration and duration cleanup removing the moonbeam effect and its area"
         ],
@@ -71438,7 +71506,7 @@
             "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder, explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
+          "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder (missing if the failed save also drops the target to 0 Hit Points, issue #1595), explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
           "taskRefs": [
             "L12G-FOLLOWUP-MOONBEAM-MOVABLE-ZONE-RUNTIME",
             "L12G-FOLLOWUP-MOONBEAM-SHAPESHIFT-AREA-SUPPRESSION",
@@ -71465,6 +71533,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-moonbeam-turn-end-tests.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts"
             }
           ]
         }
@@ -71529,7 +71601,7 @@
           "taskId": "QMBT34"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-MASS-CURE-WOUNDS"
         }
@@ -71559,8 +71631,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -71602,7 +71674,7 @@
           "taskId": "QMBT32"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-MASS-HEALING-WORD"
         }
@@ -71632,8 +71704,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -71675,7 +71747,7 @@
           "taskId": "QMBT25"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "healing-stabilization"
         }
@@ -71705,8 +71777,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             }
           ]
         }
@@ -71810,8 +71882,8 @@
               "ownerPath": "packages/battle-runtime/src/counterspell-reaction-spell.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -72007,8 +72079,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -72410,7 +72482,8 @@
           "id": "spell.invocation-sleet-storm-area-hazard",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+            "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+            "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
@@ -73744,8 +73817,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -74040,6 +74113,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -74151,6 +74228,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -74485,8 +74566,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -74506,7 +74587,8 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
-          "packages/mcp/src/mcp-rest-choice-resistances.test.ts"
+          "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]
       },
       "unitId": "hellish_rebuke"
@@ -74839,7 +74921,8 @@
           "id": "spell.invocation-web-restraint-hazard",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
+            "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
+            "packages/battle-runtime/battle-runtime-web-battle.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
@@ -80488,8 +80571,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -81655,7 +81738,7 @@
           "taskId": "QMBT21"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-MYCELIUM-STEP"
         },
@@ -81688,8 +81771,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
             }
           ]
         }

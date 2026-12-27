@@ -1,333 +1,191 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE
+
+// Replays the Web core against production battles. One step is one act, one
+// report of the table or one answer.
+//
+// The behavioral outcomes come from the core, whose header names the rules it
+// leaves out. The TypeScript driver also compares the area dimensions with
+// literal SRD expectations. This module opens the battle and draws the choices.
 
 module battleRuntimeWebRestraintHazardMbt {
-  import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
+  import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
+  import battleRuntimeStandingAreaTurn.* from "./battle-runtime-standing-area-turn"
+  import battleRuntimeWebBattle.* from "./battle-runtime-web-battle"
 
-  type Hole = str
+  var qBattle: WebBattle
+  var qObscurement: str
+  // What the battle offers between two questions.
+  var qCastLevels: Set[int]
+  var qSavesDue: Set[(AreaCreature, AreaEffectTriggerTiming)]
+  var qMovementLeft: int
+  var qCanDodge: bool
+  var qCanEscape: bool
+  var qCanLeave: bool
+  // The last step asked for more movement than was left.
+  var qRefusedMove: bool
+  // Scenario bound only: in half of the traces nothing but another casting ends
+  // the webs, so that they meet the creatures in several rounds.
+  var qCalm: bool
 
-  type WebRestraintHazardScenarioOutcome = | Init | Resolved | NeedsHoles | Restrained | Saved | EscapeFailed | Escaped | LeftArea | Moved | Removed
+  // spells.md:244, with an ability modifier of 3 and a Proficiency Bonus of 2.
+  pure val SPELL_SAVE_DC: int = 8 + 3 + 2
+  pure val SPEED_FEET: int = 30
+  // The lowest is too low for the spell.
+  pure val SLOT_LEVELS: Set[int] = Set(1, 2, 3, 9)
 
-
-  var qCurrentTurnRole: str
-  var qActionAvailable: bool
-  var qSpellAvailable: bool
-  var qHazardActive: bool
-  var qCasterConcentrating: bool
-  var qTargetRestrained: bool
-  var qSavedThisTurn: bool
-  var qMovementSpentFeet: int
-  var qProtocol: WitnessProtocol[Hole]
-  var qScenarioOutcome: WebRestraintHazardScenarioOutcome
-
-  pure def openHoles: Set[Hole] = qProtocol.holes
-  pure def scenarioOutcome: WebRestraintHazardScenarioOutcome = qScenarioOutcome
-
-  pure val casterTurnRole: str = "caster"
-  pure val targetTurnRole: str = "target"
-  pure val noHoles: Set[str] = Set()
-  pure val entrySavingThrowOutcomeHoles: Set[str] = Set("EntrySavingThrowOutcome")
-  pure val startTurnSavingThrowOutcomeHoles: Set[str] = Set("StartTurnSavingThrowOutcome")
-  pure val webMovementSpentFeet: int = 15
-
-  pure def webProtocolForProjection(
-    holes: Set[Hole],
-    scenarioOutcome: WebRestraintHazardScenarioOutcome,
-  ): WitnessProtocol[Hole] =
-    if (scenarioOutcome == Init) witnessInit("EntrySavingThrowOutcome")
-    else if (holes != Set()) witnessNeedsHoles(holes)
-    else witnessResolved("EntrySavingThrowOutcome")
-
-  action recordWebState(
-    currentTurnRole: str,
-    actionAvailable: bool,
-    spellAvailable: bool,
-    hazardActive: bool,
-    casterConcentrating: bool,
-    targetRestrained: bool,
-    savedThisTurn: bool,
-    movementSpentFeet: int,
-    holes: Set[str],
-    lastResult: WebRestraintHazardScenarioOutcome,
-  ): bool = all {
-    qCurrentTurnRole' = currentTurnRole,
-    qActionAvailable' = actionAvailable,
-    qSpellAvailable' = spellAvailable,
-    qHazardActive' = hazardActive,
-    qCasterConcentrating' = casterConcentrating,
-    qTargetRestrained' = targetRestrained,
-    qSavedThisTurn' = savedThisTurn,
-    qMovementSpentFeet' = movementSpentFeet,
-    qProtocol' = webProtocolForProjection(holes, lastResult),
-    qScenarioOutcome' = lastResult,
+  action become(battle: WebBattle, refusedMove: bool, calm: bool): bool = all {
+    qBattle' = battle,
+    qObscurement' = webAreaObscurement(battle),
+    qCastLevels' = webCastLevels(battle),
+    qSavesDue' = webSavesDue(battle),
+    qMovementLeft' = webMovementLeft(battle),
+    qCanDodge' = webActorCanAct(battle),
+    qCanEscape' = canEscapeWebs(battle),
+    qCanLeave' = canLeaveWebs(battle),
+    qRefusedMove' = refusedMove,
+    qCalm' = calm,
   }
 
-  action init = all {
-    recordWebState(
-      casterTurnRole,
-      true,
-      true,
+  action play(battle: WebBattle): bool = become(battle, false, qCalm)
+
+  action init = {
+    nondet calm = Set(true, false).oneOf()
+    become(
+      {
+        turn: newAreaTurn(AreaCaster),
+        spellSaveDc: SPELL_SAVE_DC,
+        speedFeet: SPEED_FEET,
+        slotLevels: SLOT_LEVELS,
+        webs: NoWebs,
+        question: NoWebQuestion,
+        restrained: Set(),
+        dodging: Set(),
+        lostDodge: Set(),
+      },
       false,
-      false,
-      false,
-      false,
-      0,
-      noHoles,
-      Init,
-    ),
+      calm,
+    )
   }
 
-  action doCastWeb = all {
-    qCurrentTurnRole == casterTurnRole,
-    qActionAvailable,
-    qSpellAvailable,
-    not(qHazardActive),
-    openHoles == noHoles,
-    recordWebState(
-      casterTurnRole,
-      false,
-      false,
-      true,
-      true,
-      false,
-      false,
-      qMovementSpentFeet,
-      noHoles,
-      Resolved,
-    ),
+  action doCast = {
+    nondet slotLevel = qCastLevels.oneOf()
+    play(castWeb(qBattle, slotLevel))
   }
 
-  action doEndCasterTurn = all {
-    qCurrentTurnRole == casterTurnRole,
-    qHazardActive,
-    qCasterConcentrating,
-    openHoles == noHoles,
-    recordWebState(
-      targetTurnRole,
-      true,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetRestrained,
-      qSavedThisTurn,
-      qMovementSpentFeet,
-      noHoles,
-      Resolved,
-    ),
+  action doDodge = all {
+    qCanDodge,
+    qCastLevels == Set() or websActive(qBattle),
+    play(dodgeWeb(qBattle)),
   }
 
-  action doDiscoverEntrySave = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    not(qSavedThisTurn),
-    openHoles == noHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetRestrained,
-      false,
-      qMovementSpentFeet,
-      entrySavingThrowOutcomeHoles,
-      NeedsHoles,
-    ),
+  // The battle takes a report of the turn's start all turn long. The table makes
+  // it before the creature does anything.
+  //
+  // Issue #1606: the engine restores Dodge after Speed recovers from 0. Igor
+  // ruled that these benefits stay lost until another Dodge. Exclude that
+  // mismatching save until the creature's next turn clears the old Dodge.
+  // Off-turn departure is separately excluded by the core (issue #1605).
+  action doReport = {
+    nondet report = qSavesDue.oneOf()
+    all {
+      report._2 != CreatureStartsTurnInArea or
+        qBattle.turn == newAreaTurn(qBattle.turn.acting),
+      not(qBattle.lostDodge.contains(report._1)) or qBattle.restrained.contains(report._1),
+      play(beginWebSave(qBattle, report._1, report._2)),
+    }
   }
 
-  action doDiscoverStartTurnSave = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    not(qSavedThisTurn),
-    openHoles == noHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetRestrained,
-      false,
-      qMovementSpentFeet,
-      startTurnSavingThrowOutcomeHoles,
-      NeedsHoles,
-    ),
+  action doAnswerSavingThrow = {
+    nondet succeeded = Set(true, false).oneOf()
+    match qBattle.question {
+      | WebSaveQuestion(_) => play(answerWebSave(qBattle, succeeded))
+      | _ => all { false, play(qBattle) }
+    }
   }
 
-  action doFillEntrySaveFailure = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == entrySavingThrowOutcomeHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      true,
-      true,
-      qMovementSpentFeet,
-      noHoles,
-      Restrained,
-    ),
+  action doEscape = all {
+    qCanEscape,
+    play(beginWebEscape(qBattle)),
   }
 
-  action doFillEntrySaveSuccess = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == entrySavingThrowOutcomeHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetRestrained,
-      true,
-      qMovementSpentFeet,
-      noHoles,
-      Saved,
-    ),
+  action doAnswerEscape = {
+    nondet total = Set(SPELL_SAVE_DC - 1, SPELL_SAVE_DC).oneOf()
+    match qBattle.question {
+      | WebEscapeQuestion(_) => play(answerWebEscape(qBattle, total))
+      | _ => all { false, play(qBattle) }
+    }
   }
 
-  action doFillStartTurnSaveFailure = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == startTurnSavingThrowOutcomeHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      true,
-      true,
-      qMovementSpentFeet,
-      noHoles,
-      Restrained,
-    ),
+  // Something moves the creature out of the webs. Its own Speed is 0.
+  action doLeave = all {
+    qCanLeave,
+    play(freeWebActor(qBattle)),
   }
 
-  action doFillStartTurnSaveSuccess = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == startTurnSavingThrowOutcomeHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetRestrained,
-      true,
-      qMovementSpentFeet,
-      noHoles,
-      Saved,
-    ),
+  // Up to 15 feet in the webs, and then outside them.
+  action doMove = {
+    nondet areaFeet = Set(5, 10, 15).oneOf()
+    nondet openFeet = Set(0, 5, 10).oneOf()
+    val refused = areaMovementCostFeet(false, areaFeet, openFeet) > qMovementLeft
+    all {
+      websActive(qBattle),
+      qMovementLeft > 0,
+      become(
+        if (refused) qBattle else moveThroughWebs(qBattle, areaFeet, openFeet),
+        refused,
+        qCalm,
+      ),
+    }
   }
 
-  action doEscapeWebFailure = all {
-    qCurrentTurnRole == targetTurnRole,
-    qActionAvailable,
-    qTargetRestrained,
-    openHoles == noHoles,
-    recordWebState(
-      targetTurnRole,
-      false,
-      qSpellAvailable,
-      qHazardActive,
-      qCasterConcentrating,
-      true,
-      qSavedThisTurn,
-      qMovementSpentFeet,
-      noHoles,
-      EscapeFailed,
-    ),
+  // spells.md:5919: nothing holds the webs, so "the spell ends at the start of
+  // your next turn."
+  action doCollapse = all {
+    not(qCalm),
+    websActive(qBattle),
+    qBattle.turn == newAreaTurn(AreaCaster),
+    webSettled(qBattle),
+    play(endWebs(qBattle)),
   }
 
-  action doEscapeWebSuccess = all {
-    qCurrentTurnRole == targetTurnRole,
-    qActionAvailable,
-    qTargetRestrained,
-    openHoles == noHoles,
-    recordWebState(
-      targetTurnRole,
-      false,
-      qSpellAvailable,
-      qHazardActive,
-      qCasterConcentrating,
-      false,
-      qSavedThisTurn,
-      qMovementSpentFeet,
-      noHoles,
-      Escaped,
-    ),
+  // rules-glossary.md:453: "at any time". The battle offers it on the caster's
+  // own turn only (issue #1540).
+  action doEndConcentration = all {
+    not(qCalm),
+    webSettled(qBattle),
+    websActive(qBattle),
+    qBattle.turn.acting == AreaCaster,
+    play(endWebs(qBattle)),
   }
 
-  action doNoLongerInArea = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    qTargetRestrained,
-    openHoles == noHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      false,
-      qSavedThisTurn,
-      qMovementSpentFeet,
-      noHoles,
-      LeftArea,
-    ),
+  // Scenario bound only: the caster doesn't let a turn pass that could bring
+  // webs.
+  action doEndTurn = all {
+    webSettled(qBattle),
+    qCastLevels == Set() or websActive(qBattle),
+    play(endWebTurn(qBattle)),
   }
 
-  action doMoveWithDifficultTerrain = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    not(qTargetRestrained),
-    qMovementSpentFeet == 0,
-    openHoles == noHoles,
-    recordWebState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetRestrained,
-      qSavedThisTurn,
-      webMovementSpentFeet,
-      noHoles,
-      Moved,
-    ),
-  }
-
-  action doRemoveArea = all {
-    qHazardActive,
-    openHoles == noHoles,
-    recordWebState(
-      qCurrentTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      false,
-      false,
-      false,
-      false,
-      qMovementSpentFeet,
-      noHoles,
-      Removed,
-    ),
-  }
-
+  // Quint picks among the enabled branches. The reports and the end of a turn
+  // stand here more than once, or the other acts would crowd them out.
   action step = any {
-    doCastWeb,
-    doEndCasterTurn,
-    doDiscoverEntrySave,
-    doDiscoverStartTurnSave,
-    doFillEntrySaveFailure,
-    doFillEntrySaveSuccess,
-    doFillStartTurnSaveFailure,
-    doFillStartTurnSaveSuccess,
-    doEscapeWebFailure,
-    doEscapeWebSuccess,
-    doNoLongerInArea,
-    doMoveWithDifficultTerrain,
-    doRemoveArea,
+    doCast,
+    doDodge,
+    doReport,
+    doReport,
+    doReport,
+    doReport,
+    doAnswerSavingThrow,
+    doEscape,
+    doEscape,
+    doAnswerEscape,
+    doLeave,
+    doMove,
+    doCollapse,
+    doEndConcentration,
+    doEndTurn,
+    doEndTurn,
+    doEndTurn,
   }
 }

@@ -148,8 +148,17 @@ function factsBeside(
     ...("spellAttackFactRequests" in hole
       ? ofKinds((hole.spellAttackFactRequests ?? []).map(({ kind }) => kind))
       : []),
+    ...grappleRangesAfterPush(hole).map((request) =>
+      requestedFactSchema(facts, request, definitions),
+    ),
   ];
 }
+
+/** The grapples whose range after a push the push question asks about. */
+const grappleRangesAfterPush = (hole: BattleHole) =>
+  (hole.kind === "targetChoice"
+    ? hole.pushRequest?.grappleRangeRequests
+    : undefined) ?? [];
 
 /** Who is near enough to react to a casting, which can be nobody. */
 function castReactionFacts(

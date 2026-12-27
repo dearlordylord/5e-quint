@@ -97,7 +97,7 @@ async function startsBattle(table: Table) {
 }
 
 const bite = ({ summary }: typeof ActSchema.Type) =>
-  summary === "Take the Attack action with Bite.";
+  summary === "Take the Attack action with Bite (roll damage).";
 
 const walks =
   (provokedOpportunityAttacks: readonly Json[]): Answer =>

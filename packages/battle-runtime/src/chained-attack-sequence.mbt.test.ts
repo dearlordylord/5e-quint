@@ -214,7 +214,7 @@ const chainedAttackDriverSchema = {
 
 type ChainedAttackDriverAction = Exclude<
   keyof typeof chainedAttackDriverSchema,
-  "init" | "step"
+  "init"
 >;
 
 const replaySequences = [

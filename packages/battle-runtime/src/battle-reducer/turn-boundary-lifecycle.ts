@@ -7969,42 +7969,6 @@ function resolveEndTurnCommandForParent(
       "invalidFill",
       "End Turn did not issue a Self-Restoration choice.",
     );
-  const missingInitialHoles = initialHoles.filter(
-    (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
-  );
-  if (isReadonlyArrayNonEmpty(missingInitialHoles)) {
-    return turnBoundaryNeedsHolesResult({
-      kind: "outgoingEndTurn",
-      state: input.state,
-      subject: input.subject,
-      endingActorId: actorId,
-      sourceTurn: outgoingFrontierSource,
-      holes: missingInitialHoles,
-    });
-  }
-
-  const deathSavingThrowFill = input.fills.find(
-    (fill) => fill.kind === "deathSavingThrow",
-  );
-  const rechargeRollFill = input.fills.find(
-    (fill) => fill.kind === "statBlockRechargeRoll",
-  );
-  const concentrationSavingThrowFills = input.fills.filter(
-    (
-      fill,
-    ): fill is Extract<
-      BattleFill,
-      { readonly kind: "concentrationSavingThrow" }
-    > => fill.kind === "concentrationSavingThrow",
-  );
-  const damageDispositionFills = input.fills.filter(
-    (
-      fill,
-    ): fill is Extract<
-      BattleFill,
-      { readonly kind: "attackDamageDisposition" }
-    > => fill.kind === "attackDamageDisposition",
-  );
   const savingThrowOutcomeFills = input.fills.filter(
     (
       fill,
@@ -8019,19 +7983,6 @@ function resolveEndTurnCommandForParent(
       input.state,
       "invalidFill",
       "Turn-boundary Saving Throw relationship facts were not requested.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fills.filter((fill) => fill.kind === "deathSavingThrow").length > 1 ||
-    input.fills.filter((fill) => fill.kind === "statBlockRechargeRoll").length >
-      1
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "End Turn received duplicate fills for a single requested hole.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -8080,6 +8031,78 @@ function resolveEndTurnCommandForParent(
   );
   const abilityD20TestEndTurnSaves =
     abilityD20TestEndTurnSaveCollection.resolved.map(({ fill }) => fill);
+  // Each answer is checked when it is sent: a wrong one kept while another
+  // question is open would make every later answer wrong.
+  const sentAnswerIssue =
+    endTurnSaveAnswersIssue({
+      actorId,
+      hitPointBudgetConditionRepeat:
+        hitPointBudgetConditionRepeatSaveCollection.resolved,
+      condition: conditionEndTurnSaveCollection.resolved,
+      countedCondition: conditionCountedEndTurnSaveCollection.resolved,
+      turnConstraint: turnConstraintEndTurnSaveCollection.resolved,
+      abilityD20TestRollMode: abilityD20TestEndTurnSaveCollection.resolved,
+    }) ??
+    endTurnDamageRollsIssue(
+      input.state,
+      actorId,
+      collectTurnBoundaryHoleFills(endTurnDamageRequests, (hole) =>
+        spellTurnEndDamageRollFor(input.fills, hole),
+      ).resolved.map(({ request, fill: roll }) => ({ ...request, roll })),
+      null,
+    );
+  if (sentAnswerIssue !== null) {
+    return invalidResult(input.state, "invalidFill", sentAnswerIssue);
+  }
+  const missingInitialHoles = initialHoles.filter(
+    (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
+  );
+  if (isReadonlyArrayNonEmpty(missingInitialHoles)) {
+    return turnBoundaryNeedsHolesResult({
+      kind: "outgoingEndTurn",
+      state: input.state,
+      subject: input.subject,
+      endingActorId: actorId,
+      sourceTurn: outgoingFrontierSource,
+      holes: missingInitialHoles,
+    });
+  }
+
+  const deathSavingThrowFill = input.fills.find(
+    (fill) => fill.kind === "deathSavingThrow",
+  );
+  const rechargeRollFill = input.fills.find(
+    (fill) => fill.kind === "statBlockRechargeRoll",
+  );
+  const concentrationSavingThrowFills = input.fills.filter(
+    (
+      fill,
+    ): fill is Extract<
+      BattleFill,
+      { readonly kind: "concentrationSavingThrow" }
+    > => fill.kind === "concentrationSavingThrow",
+  );
+  const damageDispositionFills = input.fills.filter(
+    (
+      fill,
+    ): fill is Extract<
+      BattleFill,
+      { readonly kind: "attackDamageDisposition" }
+    > => fill.kind === "attackDamageDisposition",
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    input.fills.filter((fill) => fill.kind === "deathSavingThrow").length > 1 ||
+    input.fills.filter((fill) => fill.kind === "statBlockRechargeRoll").length >
+      1
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "End Turn received duplicate fills for a single requested hole.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
   const missingEndTurnSaveHoles = firstMissingEndTurnSaveHoleFrontier({
     hitPointBudgetConditionRepeat:
       hitPointBudgetConditionRepeatSaveCollection.missingHoles,
@@ -8097,16 +8120,6 @@ function resolveEndTurnCommandForParent(
       sourceTurn: outgoingFrontierSource,
       holes: missingEndTurnSaveHoles,
     });
-  }
-  // The damage these saves call for is asked next, so they are checked first.
-  for (const { fill } of abilityD20TestEndTurnSaveCollection.resolved) {
-    const validation = validateConditionEndTurnSavingThrowOutcome(
-      fill.value,
-      actorId,
-    );
-    if (validation !== null) {
-      return invalidResult(input.state, "invalidFill", validation);
-    }
   }
   const dueEndTurnDamageRequests = [
     ...endTurnDamageRequests,
@@ -8278,51 +8291,6 @@ function resolveEndTurnCommandForParent(
     );
   }
   /* v8 ignore stop -- @preserve */
-  for (const { fill } of hitPointBudgetConditionRepeatSaveCollection.resolved) {
-    const validation = validateSingleTargetSavingThrowOutcome(
-      fill.value,
-      actorId,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (validation !== null) {
-      return invalidResult(input.state, "invalidFill", validation);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
-  for (const { fill } of turnConstraintEndTurnSaveCollection.resolved) {
-    const validation = validateTurnConstraintEndTurnSavingThrowOutcome(
-      fill.value,
-      actorId,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (validation !== null) {
-      return invalidResult(input.state, "invalidFill", validation);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
-  for (const { request, fill } of conditionEndTurnSaveCollection.resolved) {
-    const validation = validateConditionEndTurnSaveForHole(
-      fill.value,
-      actorId,
-      request.hole,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (validation !== null) {
-      return invalidResult(input.state, "invalidFill", validation);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
-  for (const { fill } of conditionCountedEndTurnSaveCollection.resolved) {
-    const validation = validateConditionEndTurnSavingThrowOutcome(
-      fill.value,
-      actorId,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (validation !== null) {
-      return invalidResult(input.state, "invalidFill", validation);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
   for (const fill of endTurnSaveGatedConditionWithRepeatDamageRepeatSaves) {
     const hole = endTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles.find(
       (candidate) => candidate.holeId === fill.holeId,
@@ -8435,6 +8403,45 @@ function resolveEndTurnCommandForParent(
     ),
   ];
   return resolveStartTurnAfterEndTurn(input, parent, outgoing, outgoingFills);
+}
+
+type ResolvedEndTurnSave = {
+  readonly fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>;
+};
+
+/** Why a save answered at End Turn is wrong. */
+function endTurnSaveAnswersIssue(input: {
+  readonly actorId: CombatantId;
+  readonly hitPointBudgetConditionRepeat: readonly ResolvedEndTurnSave[];
+  readonly condition: readonly (ResolvedEndTurnSave & {
+    readonly request: {
+      readonly hole: Extract<
+        BattleHole,
+        { readonly kind: "savingThrowOutcome" }
+      >;
+    };
+  })[];
+  readonly countedCondition: readonly ResolvedEndTurnSave[];
+  readonly turnConstraint: readonly ResolvedEndTurnSave[];
+  readonly abilityD20TestRollMode: readonly ResolvedEndTurnSave[];
+}): string | null {
+  const { actorId } = input;
+  const issues = [
+    ...input.hitPointBudgetConditionRepeat.map(({ fill }) =>
+      validateSingleTargetSavingThrowOutcome(fill.value, actorId),
+    ),
+    ...input.turnConstraint.map(({ fill }) =>
+      validateTurnConstraintEndTurnSavingThrowOutcome(fill.value, actorId),
+    ),
+    ...input.condition.map(({ fill, request }) =>
+      validateConditionEndTurnSaveForHole(fill.value, actorId, request.hole),
+    ),
+    ...[...input.countedCondition, ...input.abilityD20TestRollMode].map(
+      ({ fill }) =>
+        validateConditionEndTurnSavingThrowOutcome(fill.value, actorId),
+    ),
+  ];
+  return issues.find((issue) => issue !== null) ?? null;
 }
 
 /** Why the end-of-turn damage dice, or a Resistance die against them, are wrong. */

@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 289,
-    "covered": 273,
-    "open": 9,
+    "covered": 272,
+    "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
@@ -12,9 +12,9 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 273,
+      "covered": 272,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 4,
+      "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -197,9 +197,11 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
         "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
-        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
+        "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
-      "reason": "The promoted Sleet Storm runtime consumes caller-supplied area identity, movement facts, and entry/start-turn trigger subjects. Automatic geometry, pathfinding, area membership, and exposed-flame state are explicit table/environment boundaries.",
+      "reason": "The promoted Sleet Storm runtime consumes caller-supplied area identity, movement facts, and entry/start-turn trigger subjects. Automatic geometry, pathfinding, area membership, and exposed-flame state are explicit table/environment boundaries. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with and without a Dodge, the Prone condition and the lost Concentration of the caster and of another creature, crawling, standing up, the feet that Difficult Terrain leaves, the Heavily Obscured Cylinder, ten rounds of duration, and the end of the storm with the caster's Concentration. The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the Cylinder dimensions are literal SRD expectations in the driver. Attack-roll consequences of Prone and Dodge are not modelled. Traces expire the storm before a turn-start save, without exploring the choice in rules-glossary.md:1297. Consolidating the older proof core with the played core is tracked in issue #1608.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts",
@@ -237,9 +239,10 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
         "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
-        "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
-      "reason": "The promoted Insect Plague runtime consumes caller-supplied area identity, movement facts, appears-in-area, enters-area, and ends-turn-in-area trigger subjects, then owns Concentration duration, active Sphere effect state, Difficult Terrain and Lightly Obscured projections, one shared once-per-turn save ledger, Constitution save-for-half Piercing damage, slot scaling, and cleanup. Automatic Sphere geometry, pathfinding, area membership derivation, and environmental swarm presentation are explicit table/spatial boundaries. The identity-free persistent-area and trigger QNT semantic owners, SRD-named BattleState projection/proof witness, and connected MBT witness cover the reducer-owned lifecycle and its production projection.",
+      "reason": "The table supplies the Sphere's geometry, who is in it, and the path through it. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save when the swarm appears, is entered or a turn ends in it, one save a turn, the save's ability, DC and roll, damage dice and half damage, the feet that Difficult Terrain leaves, the Lightly Obscured Sphere, a hundred rounds of duration, and the end of the swarm with the caster's Concentration. It does not compare one damage roll for creatures that save at the same time: the battle rolls for each (issue #1541). The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the area dimensions are literal SRD expectations in the driver. End-of-turn reports are supplied by the table; their ordering after other acts is not checked. Death Saving Throws are answered with 10 between model steps.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
@@ -289,7 +292,7 @@
         "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
         "packages/battle-runtime/battle-runtime-cloudkill-area-hazard.qnt"
       ],
-      "reason": "The promoted Cloudkill runtime consumes caller-supplied Sphere area identity, appears/enters/ends-turn area membership trigger subjects, and occurrence-bound environmental strong-wind facts, then owns Concentration duration, active Sphere effect state, Heavily Obscured projection, one shared once-per-turn save ledger, Constitution save-for-half Poison damage, slot scaling, strong-wind cleanup, and Concentration/duration cleanup. The turn-boundary owner additionally requires one movement exactly at the start of each source turn, fixes the distance at 10 feet away from the source, preserves the caller-supplied affected-creature resolution order, asks the turn owner to order Cloudkill movement against simultaneous source-start effects, preserves exact interrupted affected-target progress through direct or delegated End Turn replay, and cancels remaining movement consequences deterministically if damage to the source or an intervening Reaction ends source Concentration. Affected-creature membership and resolution order remain table/spatial facts and cannot restate the fixed movement rule. The runtime and focused MBT witnesses cover both simultaneous orderings, reducer consequences, and the production projection; the contract witness checks table-owned movement and ordering hole/fill boundaries.",
+      "reason": "The promoted Cloudkill runtime consumes caller-supplied Sphere area identity, appears/enters/ends-turn area membership trigger subjects, and occurrence-bound environmental strong-wind facts, then owns Concentration duration, active Sphere effect state, Heavily Obscured projection, one shared once-per-turn save ledger, Constitution save-for-half Poison damage, slot scaling, strong-wind cleanup, and Concentration/duration cleanup. The turn-boundary owner additionally requires one movement exactly at the start of each source turn, fixes the distance at 10 feet away from the source, preserves the caller-supplied affected-creature resolution order, asks the turn owner to order Cloudkill movement against simultaneous source-start effects, preserves exact interrupted affected-target progress through direct or delegated End Turn replay, and cancels remaining movement consequences deterministically if damage to the source or an intervening Reaction ends source Concentration. Affected-creature membership and resolution order remain table/spatial facts and cannot restate the fixed movement rule. The focused MBT covers reducer consequences and the production projection over many turns, with the movement as the only source-start effect; the turn-boundary movement test covers both simultaneous orderings; the contract witness checks table-owned movement and ordering hole/fill boundaries.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -486,39 +489,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -527,6 +500,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "profiles": [],
@@ -552,7 +533,6 @@
         "packages/battle-runtime/battle-runtime-turn-order.qnt",
         "packages/battle-runtime/battle-runtime-weapon-attacks.qnt",
         "packages/battle-runtime/battle-runtime-timed-effects.qnt",
-        "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-roll-modes.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-critical-movement.qnt",
         "packages/battle-runtime/battle-runtime-open-hand-technique.qnt",
@@ -613,28 +593,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": [
@@ -666,10 +626,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": ["spell.invocation-damage-save-or-attack"],
@@ -709,10 +667,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": ["spell.readied-action-time-spell"],
@@ -770,10 +726,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": ["spell.hit-point-restoration"],
@@ -1077,8 +1031,11 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
         "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
-        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-web-battle.qnt",
+        "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
+      "reason": "The table supplies the Cube's geometry, who is in it, what holds the webs, and exposure to fire. The webs' 5-foot depth and 2d4 Fire damage are not modelled. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with a Dodge or the Restrained condition, the escape check and its action, a creature that leaves the webs on its own turn, the feet that Difficult Terrain leaves, the Lightly Obscured Cube, an hour of duration, and the end of the webs and their hold with the caster's Concentration. It does not compare a creature that leaves the webs on another creature's turn, whom the battle keeps Restrained until its own turn (issue #1605), nor a save after a lost Dodge whose benefits the battle gives back (issue #1606; Igor ruled that another Dodge is required). The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the Cube dimensions are literal SRD expectations in the driver. Attack-roll consequences of Dodge and Restrained are not modelled. Traces expire the webs before a turn-start save, without exploring the choice in rules-glossary.md:1297. Consolidating the older proof core with the played core is tracked in issue #1608.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
@@ -1329,10 +1286,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-quickened-spell-governor.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-cast-governor-quickened"],
@@ -1699,17 +1654,14 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.test.ts"
         }
       ],
       "profiles": ["spell.invocation-magic-suppression-action-interdiction"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -1733,10 +1685,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.test.ts"
         }
       ],
       "profiles": [
@@ -1744,8 +1694,7 @@
       ],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -1967,6 +1916,7 @@
         "packages/battle-runtime/battle-runtime-flaming-sphere-reposition.qnt",
         "packages/battle-runtime/battle-runtime-flaming-sphere-turn-end.qnt"
       ],
+      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn and after a ram (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a caster that the sphere burns twice in one turn, the Bonus Action and 30 feet of a movement, ten rounds of duration, and the end of the sphere with the caster's Concentration. The end of Concentration on another creature's turn waits for issue #1540. Positions, barriers, pits, light and burning objects belong to the table.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -1987,11 +1937,12 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
         }
       ],
       "profiles": ["spell.invocation-held-light-emitter"],
@@ -2278,6 +2229,7 @@
         "packages/battle-runtime/battle-runtime-moonbeam-reposition.qnt",
         "packages/battle-runtime/battle-runtime-moonbeam-turn-end.qnt"
       ],
+      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a Druid's reversion and, with the exception below, the shape-shifting that stays closed until the Druid leaves the Cylinder, the Magic action and 60 feet of a movement, ten rounds of duration, and the end of the beam with the caster's Concentration. It does not compare the saves when the Cylinder appears, moves onto a creature or is entered, nor the limit of one save a turn: the battle offers none of those saves (issue #1186), so no offered act reaches a second save. The admission test checks that limit in the reducer, with subjects that the battle doesn't offer. The exception is a known gap: if the failed save also drops the Druid to 0 Hit Points, the battle lets them shape-shift in the Cylinder (issue #1595), and the focused MBT leaves that case out. The end of Concentration on another creature's turn waits for issue #1540.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -2378,12 +2330,6 @@
           "ownerPath": "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
           "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -2426,17 +2372,15 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
         }
       ],
-      "profiles": [
-        "spell.creature-type-protection-and-charm",
-        "spell.invocation-save-gated-condition-immunity"
-      ],
+      "profiles": ["spell.creature-type-protection-and-charm"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
         "packages/battle-runtime/battle-runtime-creature-type-protection-attack-roll.qnt"
@@ -3039,24 +2983,6 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-grip.test.ts"
         },
@@ -3066,6 +2992,10 @@
           "ownerPath": "packages/battle-runtime/src/rule-core-attack-range.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/rule-core-attack-range.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ],
       "profiles": ["unit-feature.light-extra-attack-damage-ability-modifier"],
@@ -3135,16 +3065,24 @@
       "kind": "hole-frontier",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-flaming-sphere.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-moonbeam.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-flame-blade.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": [
@@ -3231,17 +3169,15 @@
       "kind": "hole-frontier",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T05 keeps attack damage disposition as a deterministic replay. The rule-core-attack-damage-disposition fixture is a closed two-case table over the attack-damage semantic core: accepted melee Knock Out and rejected ranged Knock Out. The replayed facts are computed in the QNT driver from resolveAttackProcedure and attackDamageDispositionIsLegal, while the TS witness supplies production reducer fills and compares to those QNT-owned q fields, so random branch interleavings are not the risk at this boundary. Zero-Hit-Point replacement stays on the sibling focused MBT witness in this parityWitnesses row because that path is selected by supported Unit feature state and unit-feature-zero-hit-point-core semantics rather than by the generic Knock Out table choice.",
+          "deterministicReplayRationale": "DRP-T05 keeps attack damage disposition as a deterministic replay. The rule-core-attack-damage-disposition fixture is a closed two-case table over the attack-damage semantic core: accepted melee Knock Out and rejected ranged Knock Out. The replayed facts are computed in the QNT driver from resolveAttackProcedure and attackDamageDispositionIsLegal, while the TS witness supplies production reducer fills and compares to those QNT-owned q fields, so random branch interleavings are not the risk at this boundary. Zero-Hit-Point replacement stays on the sibling runtime test in this parityWitnesses row because that path is selected by supported Unit feature state and unit-feature-zero-hit-point-core semantics rather than by the generic Knock Out table choice.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/rule-core-attack-damage-disposition.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/rule-core-attack-damage-disposition.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
         }
       ],
       "profiles": [
@@ -4825,13 +4761,6 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts"
         }
@@ -4852,7 +4781,7 @@
         "packages/battle-runtime/battle-runtime-replay-equivalence.qnt",
         "packages/battle-runtime/battle-runtime-interrupt-bridge.qnt"
       ],
-      "reason": "This row covers the reducer protocol shape beyond the single Reaction offer. The reaction-window owner projects trigger-discriminated interrupt frames through the existing rule-core ReactionWindowState depth, decline, and advance-continuation semantics. The focused attack-damage and triggered-reaction owners resume suspended non-spell procedures; the actor-parametric Opportunity Attack owner carries reactor and provoker direction through accepted movement continuations; the Hellish Rebuke owner carries damager and damaged-reactor direction through Reaction, Spell Slot, save-gated damage, close, and resume; Counterspell owners resume the exact triggering spell family; and the replay-equivalence owner combines the recorded continuation subject/fills with newly supplied suffix fills. The focused interrupt-stack witness covers nested decline, active Spell Effect mutation, and replay-from-root equivalence against the production reducer. The SRD anchors Reaction timing and the Attack Roll, Opportunity Attack, Critical Hit, damage, after-damage spell Reaction, and zero-Hit-Point consequence facts retained across this boundary; choosing concrete interrupt stack frames and replay calls is reducer protocol evidence, not a separate RAW ordering interpretation. The reaction Graze witness also checks fabricated and completed checkpoint-owned reaction subjects and nested resume without duplicate damage. Direct release of a held readied spell remains admitted without a checkpoint and is validated by its existing owner.",
+      "reason": "This row covers the reducer protocol shape beyond the single Reaction offer. The reaction-window owner projects trigger-discriminated interrupt frames through the existing rule-core ReactionWindowState depth, decline, and advance-continuation semantics. The focused attack-damage and triggered-reaction owners resume suspended non-spell procedures; the actor-parametric Opportunity Attack owner carries reactor and provoker direction through accepted movement continuations; the Hellish Rebuke owner carries damager and damaged-reactor direction through Reaction, Spell Slot, save-gated damage, close, and resume; Counterspell owners resume the exact triggering spell family; and the replay-equivalence owner combines the recorded continuation subject/fills with newly supplied suffix fills. The former replay took one step through three fixed cases, so it explored no sequence. interrupt-stack-resume.test.ts now checks nested decline, active Spell Effect mutation and replay-from-root equivalence on every change, and action-after-reaction.test.ts compares acts with and without a Reaction in between. The contract tests stay, but no model drives this rule. Issue #1349 decides whether a journal of the action replaces the suspended frames that these owners describe, so a model waits for that decision. The SRD anchors Reaction timing and the Attack Roll, Opportunity Attack, Critical Hit, damage, after-damage spell Reaction, and zero-Hit-Point consequence facts retained across this boundary; choosing concrete interrupt stack frames and replay calls is reducer protocol evidence, not a separate RAW ordering interpretation. The reaction Graze witness also checks fabricated and completed checkpoint-owned reaction subjects and nested resume without duplicate damage. Direct release of a held readied spell remains admitted without a checkpoint and is validated by its existing owner.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -4864,7 +4793,7 @@
         "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
         "packages/battle-runtime/src/battle-runtime-transaction.ts"
       ],
-      "status": "covered",
+      "status": "needs-parity-witness",
       "surfaceEvidence": [
         ".references/srd-5.2.1/playing-the-game.md#Reactions",
         ".references/srd-5.2.1/playing-the-game.md#Making-an-Attack",
@@ -5019,32 +4948,39 @@
         }
       ],
       "profiles": [],
-      "qntOwners": ["packages/battle-runtime/battle-runtime-concentration.qnt"],
-      "reason": "This bounded composition witness covers the reducer seam where damage to a concentrating combatant opens a Concentration Saving Throw continuation, a failed save breaks Concentration and tears down the active Spell Effect before any next command surface is inspected, voluntary Concentration end uses the same teardown owner, and casting another Concentration spell removes the prior Concentration Spell Effect before the replacement effect is active. Incapacitated and death-triggered breaks remain outside this slice; PPW-T14 owns the death path.",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt"
+      ],
+      "reason": "One Quint core says who concentrates on what, and derives every effect from that. The model plays two casters and a creature that damages them over several turns, and the production battle must open the same questions and, between them, show the same Concentration, effects, Armor Class, Hit Points, spell slots and offered acts, also for a dead creature. Of a question, the replay compares who saves, the ability, the d4 of Bless, the roll mode, and the damage and DC of a Concentration save. It covers the start of Concentration, a second Concentration spell that ends the first even if its target resists it, the save against damage with its DC, 0 Hit Points, Paralyzed, death, a spell that no longer affects anybody (A85), and the end by choice on the caster's own turn. The spells are Bless, Shield of Faith and Hold Person, and the damage is Cone of Cold's. Damage by weapon attacks, other spells and other Concentration effects isn't covered, and neither are an end on another creature's turn (#1540), an old Bless or Bane on the save against the caster's next spell (#1454) and features that ask for no save (#1427). Not compared are how long a spell lasts (#1241), the creatures while a question is open, so the end of the old spell when a casting starts is seen only after the save (#1454), the DC of a save against a spell, and the d4 of a Concentration save when the caster of Bless saves at the same time (#1593).",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/battle-reducer/concentration-procedures.ts",
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
         "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        ".references/srd-5.2.1/rules-glossary.md#Incapacitated",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/spells.md#Bless",
+        ".references/srd-5.2.1/spells.md#Shield of Faith",
+        ".references/srd-5.2.1/spells.md#Hold Person",
         "UBIQUITOUS_LANGUAGE.md#Concentration",
         "UBIQUITOUS_LANGUAGE.md#Spell Effect",
         "UBIQUITOUS_LANGUAGE.md#Saving Throw"
       ],
-      "title": "Battle protocol Concentration break teardown removes the broken Spell Effect before the next command or replacement Concentration effect proceeds"
+      "title": "Battle protocol Concentration over several turns ends every effect of the spell, and no effect of another caster's spell, when its caster loses Concentration"
     },
     {
       "id": "BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION",
       "kind": "composition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
+          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/zero-hit-point-mid-resolution.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt",
           "stepAction": "step"
@@ -5052,11 +4988,12 @@
       ],
       "profiles": [],
       "qntOwners": [
+        "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
         "packages/battle-runtime/battle-runtime-hit-points.qnt",
         "packages/battle-runtime/battle-runtime-concentration.qnt",
         "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt"
       ],
-      "reason": "This bounded composition witness covers the existing reducer order for same-resolution multi-target spell attack sequencing: Eldritch Blast's first beam damages the concentrating Shield of Faith source, the source succeeds on the damage-triggered Concentration Saving Throw, then dropping to 0 Hit Points applies Unconscious and clears Concentration through the Incapacitated chain. The linked Shield of Faith Armor Class Spell Effect is removed before the second beam attack is evaluated, so an attack total that would miss the shielded target's AC hits the post-teardown target and deals damage. It is fixture-world ordering evidence, not exhaustive multi-target sequencing coverage.",
+      "reason": "One Quint core gives what a beam of Eldritch Blast leaves for the next beam: damage, the drop to 0 Hit Points, Death Saving Throw failures, the end of the source's Concentration and with it the ally's Shield of Faith, and the Armor Class that the next attack roll meets. The model plays two or three beams with nondeterministic targets, rolls and Concentration saves over several turns, and the production battle must ask the same questions and end in the same state. Zero Hit Points in the middle of other spells and of weapon attacks isn't covered.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
@@ -6652,12 +6589,6 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-profiled-spell-execution.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-corpus.test.ts"
         },
@@ -6684,12 +6615,6 @@
           "ownerPath": "packages/battle-runtime/src/long-casting-lifecycle.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-spell-concentration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-persistent-area.test.ts"
         },
@@ -6700,6 +6625,14 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/long-casting-lifecycle-rejection.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts"
         }
       ],
       "profiles": ["stat-block.spell-invocation.unrestricted"],
@@ -6778,12 +6711,6 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-spellcasting-limited-group.test.ts"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-profiled-spell-execution.mbt.qnt",
-          "stepAction": "step"
         }
       ],
       "profiles": ["stat-block.spellcasting.limited-group"],
@@ -6826,16 +6753,16 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-at-will-spellcasting-group.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-profiled-spell-execution.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts"
         }
       ],
       "profiles": ["stat-block.spellcasting.at-will-group"],
@@ -7323,10 +7250,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-spell-concentration.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts"
         }
       ],
       "profiles": ["stat-block.spell-invocation.unrestricted"],
@@ -13671,10 +13596,7 @@
       "profileId": "spell.invocation-condition-immunity-turn-start-temporary-hit-points"
     },
     {
-      "obligationIds": [
-        "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
-        "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION"
-      ],
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE"],
       "profileId": "spell.invocation-save-gated-condition-immunity"
     },
     {
@@ -14686,7 +14608,6 @@
     {
       "evidence": "packages/battle-runtime/battle-runtime-concentration.qnt is the covered obligation QNT owner carrying executable reducer semantics.",
       "obligationIds": [
-        "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
         "BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION",
         "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
         "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
@@ -14737,7 +14658,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.qnt is the focused QNT owner carrying Flaming Sphere hazard and ram reducer semantics.",
+      "evidence": "The Flaming Sphere rules that the focused MBT compares with the battle: casting, the saves at the end of a turn and after a ram, movement, duration and Concentration.",
       "obligationIds": ["BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.qnt",
       "role": "semantic-core"
@@ -14768,12 +14689,6 @@
         }
       ],
       "role": "proof-only"
-    },
-    {
-      "evidence": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt is the focused Steady Aim literal projection witness for Bonus Action spend, movement rejection, next-attack Advantage, Speed 0, and end-turn cleanup.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-      "role": "mbt-fixture"
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-command-next-turn.qnt owns Command option application and next-turn procedure semantics, including delegated movement and reaction continuations.",
@@ -14938,7 +14853,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.qnt is the focused QNT owner carrying Moonbeam movable Cylinder reducer semantics.",
+      "evidence": "The Moonbeam rules that the focused MBT compares with the battle: casting, the save at the end of a turn, movement, reversion to true form, duration and Concentration.",
       "obligationIds": ["BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.qnt",
       "role": "semantic-core"
@@ -16823,7 +16738,19 @@
       "role": "proof-only"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt is the focused Concentration-break teardown literal projection witness for damage-save failure, voluntary end, and replacement by a second Concentration spell. It is MBT-only parity evidence, not qnt-proof verification evidence.",
+      "evidence": "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt is the rule core for who concentrates on which spell and what ends it.",
+      "obligationIds": ["BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-test proof owner for the Concentration core.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-concentration-lifecycle-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt replays the Concentration core against production battles.",
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
       "role": "mbt-fixture"
@@ -16835,7 +16762,19 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt is the focused zero-Hit-Point mid-resolution literal projection witness for a multi-target spell attack sequence where the first target drops to 0 HP, becomes Unconscious, ends Concentration despite a successful damage-triggered Concentration save, tears down a linked Shield of Faith Armor Class Spell Effect, and the later beam is evaluated against the post-teardown target. It is MBT-only parity evidence, not qnt-proof verification evidence.",
+      "evidence": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt is the rule core for what one beam leaves for the next.",
+      "obligationIds": ["BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-test proof owner for the beam core.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt replays the beam core against production battles.",
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt",
       "role": "mbt-fixture"
@@ -18128,20 +18067,6 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt is the focused Antimagic Field action-interdiction literal projection witness for aura-membership spellcasting and Magic Action blocking. It is MBT-only parity evidence, not qnt-proof verification evidence.",
-      "obligationIds": ["BATTLE.SPELL.ANTIMAGIC_FIELD_ACTION_INTERDICTION"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
-      "evidence": "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt is the focused Antimagic Field magical-effect interdiction literal projection witness for target and affected-creature blocking through shared aura-membership witnesses. It is MBT-only parity evidence, not qnt-proof verification evidence.",
-      "obligationIds": [
-        "BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION"
-      ],
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "Focused executable proof of generic suppression and interdiction boundaries.",
       "obligationIds": [
         "BATTLE.SPELL.ANTIMAGIC_FIELD_ACTION_INTERDICTION",
@@ -18186,7 +18111,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt is an SRD-named BattleState instantiation and projection proof for the identity-free persistent-area and trigger semantic cores.",
+      "evidence": "The Insect Plague rules that the focused MBT compares with the battle, over the identity-free persistent-area and trigger cores.",
       "obligationIds": ["BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
       "role": "proof-only"
@@ -19967,6 +19892,28 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "The turn rules that Insect Plague, Sleet Storm and Web share: who can save now, once per turn, and what a foot in the area costs.",
+      "obligationIds": [
+        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"
+      ],
+      "ownerPath": "packages/battle-runtime/battle-runtime-standing-area-turn.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "The Sleet Storm rules that the focused MBT compares with the battle: casting, saves, Prone, lost Concentration, Dodge, movement and duration.",
+      "obligationIds": ["BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
+      "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
+      "role": "semantic-core"
     }
   ],
   "qntRegistry": [
@@ -20093,6 +20040,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
       "role": "semantic-core"
     },
     {
@@ -20968,6 +20920,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-slow-fall.qnt",
       "role": "proof-only"
     },
@@ -21105,6 +21062,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-standing-area-turn.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-stat-block-action-ordering.qnt",
       "role": "semantic-core"
     },
@@ -21235,6 +21197,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
       "role": "semantic-core"
     },
@@ -21243,6 +21210,11 @@
       "classification": "exempt",
       "evidence": "Typed witness protocol vocabulary leaf for lightweight battle-runtime MBT witnesses.",
       "ownerPath": "packages/battle-runtime/battle-runtime-witness-protocol.qnt"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
+      "role": "semantic-core"
     },
     {
       "category": "leaf-type-vocabulary",
@@ -27478,20 +27450,22 @@
         "arithmetic",
         "comparison",
         "boolean-connective",
-        "all-block",
         "pattern-match",
         "set",
         "filter",
+        "map",
+        "fold",
         "exists",
         "set-operators",
         "membership"
       ],
       "obligationId": "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
       "proofOnly": [
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle-tests.qnt",
         "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt"
       ],
       "semanticCore": [
-        "packages/battle-runtime/battle-runtime-concentration.qnt"
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -27549,9 +27523,11 @@
       ],
       "obligationId": "BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION",
       "proofOnly": [
+        "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution-tests.qnt",
         "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt"
       ],
       "semanticCore": [
+        "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
         "packages/battle-runtime/battle-runtime-hit-points.qnt",
         "packages/battle-runtime/battle-runtime-concentration.qnt",
         "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt"

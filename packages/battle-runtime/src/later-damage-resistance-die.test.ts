@@ -498,6 +498,36 @@ describe("the Resistance die asked beside another damage roll", () => {
     // 8 acid lowered by 3, and 8 psychic.
     expect(hp(after)).toBe(hp(state) - 13);
   });
+
+  test("a wrong die sent after the other roll is refused", () => {
+    const state = wards(acidAndNightmare(), "acid");
+    const subject = endTurnOf(spellTargetId);
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject, fills });
+    const fills = openHoles(resolve([])).map((hole) =>
+      hole.kind === "savingThrowOutcome"
+        ? singleTargetSavingThrowOutcomeFill(hole, spellTargetId, false)
+        : damageRollFillWithGroups(requireHole([hole], "rolledDice"), [[4, 4]]),
+    );
+    const both = openHoles(resolve(fills));
+    const die = requireSpellDamageReductionHole(both);
+    const nightmare = requireHole(
+      both.filter((hole) => hole !== die),
+      "rolledDice",
+    );
+    const rolled = [
+      ...fills,
+      damageRollFillWithGroups(nightmare, [[2, 2, 2, 2]]),
+    ];
+    expect(openHoles(resolve(rolled))).toEqual([die]);
+    // A 5 on the d4, and two dice where one is asked.
+    expect(
+      resolve([...rolled, damageRollFillWithGroups(die, [[5]])]),
+    ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+    expect(
+      resolve([...rolled, damageRollFillWithGroups(die, [[3, 3]])]),
+    ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+  });
 });
 
 describe("the Resistance die on a standing area's damage", () => {

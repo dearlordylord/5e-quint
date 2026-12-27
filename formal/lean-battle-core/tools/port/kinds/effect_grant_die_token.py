@@ -16,6 +16,10 @@ def grant_die_token(node, place):
     eff.keep = True
     place.lasting(eff)
     rule.target_requires.append(".lacksEffect §0§.id")
+    # SRD classes.md:856 requires seeing OR hearing the Bard; Unconscious
+    # makes the target unaware (rules-glossary.md:1517). This is the necessary
+    # awareness admission only, not the separate contextual sight/hearing gate.
+    rule.target_requires.append(".hasNot .unconscious")
     die = by_level(node["die"])
     for name, trigger, role in (("save", ".saveFailed", ".target"), ("attack", ".attackMissed", ".source")):
         rule.derived.append((name, "ReactionSpec", {

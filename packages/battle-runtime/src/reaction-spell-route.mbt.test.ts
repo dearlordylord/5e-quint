@@ -4,16 +4,17 @@ import { type BattleReducerRouteEvent } from "./index.ts";
 import {
   decodeReducerRoute,
   defineDriver,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
   quintField,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
   reactionSpellBattle,
   srdSpellRecord,
@@ -33,7 +34,6 @@ const reactionPayloadRouteReplayDriverSchema = {
   doRouteAfterDamageSaveDamage: {},
   doRouteSpellInterruptionEnded: {},
   doRouteSpellInterruptionResumed: {},
-  step: {},
 } as const;
 
 type ReactionInterruptPayloadRouteSurface =
@@ -66,7 +66,7 @@ const reactionPayloadRouteSurfaceByQuintTag = {
 it(
   "compares reaction payload public reducer routes to copied qRoute",
   async () => {
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt",
@@ -76,12 +76,10 @@ it(
       driver: createReactionPayloadRouteReplayDriver(
         "reactionArmorClassEffect",
       ),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: focusedMbtMaxSteps(1),
+      maxSteps: 1,
       stateCheck: reactionPayloadRouteStateCheck,
     });
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt",
@@ -89,12 +87,10 @@ it(
       init: "init",
       step: "doRouteAfterDamageSaveDamage",
       driver: createReactionPayloadRouteReplayDriver("afterDamageSaveDamage"),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: focusedMbtMaxSteps(1),
+      maxSteps: 1,
       stateCheck: reactionPayloadRouteStateCheck,
     });
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt",
@@ -102,12 +98,10 @@ it(
       init: "init",
       step: "doRouteSpellInterruptionEnded",
       driver: createReactionPayloadRouteReplayDriver("spellInterruptionEnded"),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: focusedMbtMaxSteps(1),
+      maxSteps: 1,
       stateCheck: reactionPayloadRouteStateCheck,
     });
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt",
@@ -117,9 +111,7 @@ it(
       driver: createReactionPayloadRouteReplayDriver(
         "spellInterruptionResumed",
       ),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: focusedMbtMaxSteps(1),
+      maxSteps: 1,
       stateCheck: reactionPayloadRouteStateCheck,
     });
   },

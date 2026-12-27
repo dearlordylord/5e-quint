@@ -35,12 +35,18 @@ module battleRuntimeDeathSavingThrowMbt {
     targetDeathFailures: int,
     frontier: DeathSavingThrowHoleFrontier,
     protocol: WitnessProtocol[Hole],
+    // The faces that everyFaceStep has not rolled yet. The driver does not see them.
+    facesLeft: Set[int],
   }
 
   var qState: DeathSavingThrowWitnessState
 
   pure val actorTurnRole: str = "actor"
   pure val targetTurnRole: str = "target"
+
+  // SRD 5.2.1 "Death Saving Throws": both sides of each edge between natural 1
+  // (two failures), 2-9 (failure), 10-19 (success), and natural 20 (1 HP).
+  pure val deathSavingThrowFaces: Set[int] = Set(1, 2, 9, 10, 19, 20)
 
   pure val initialDeathSavingThrowState: DeathSavingThrowWitnessState = {
     currentTurnRole: actorTurnRole,
@@ -53,6 +59,7 @@ module battleRuntimeDeathSavingThrowMbt {
     targetDeathFailures: 1,
     frontier: NoHoleFrontier,
     protocol: witnessInit(DeathSavingThrow),
+    facesLeft: deathSavingThrowFaces,
   }
 
   pure def deathSavingThrowFilledState(
@@ -79,9 +86,9 @@ module battleRuntimeDeathSavingThrowMbt {
         .with("targetDead", true)
         .with("targetDeathSuccesses", 0)
         .with("targetDeathFailures", 3)
-    else if (roll == 5)
+    else if (2 <= roll and roll <= 9)
       resolved.with("targetDeathFailures", 2)
-    else if (roll == 10)
+    else if (10 <= roll and roll <= 19)
       resolved
         .with("targetStable", true)
         .with("targetDeathSuccesses", 0)
@@ -143,9 +150,7 @@ module battleRuntimeDeathSavingThrowMbt {
   }
 
   action doFillDeathSavingThrow = {
-    // SRD 5.2.1 "Death Saving Throws": sample the rule edges for natural 1
-    // (two failures), 2-9 (failure), 10-19 (success), and natural 20 (1 HP).
-    nondet roll = Set(1, 5, 10, 20).oneOf()
+    nondet roll = deathSavingThrowFaces.oneOf()
     all {
       qState.currentTurnRole == actorTurnRole,
       qState.protocol.holes == Set(DeathSavingThrow),
@@ -170,6 +175,33 @@ module battleRuntimeDeathSavingThrowMbt {
     doRejectStaleDeathSavingThrow,
     doRejectWrongActorEndTurnAfterResolved,
   }
+
+  // One battle for each face, so that every trace rolls all of them. One random
+  // face for each trace often left natural 1 out of a run. Natural 1 comes last,
+  // so that every trace also goes on after the target's death.
+  action doFillNextFace = {
+    val survivableFaces = qState.facesLeft.exclude(Set(1))
+    nondet roll =
+      (if (survivableFaces == Set()) qState.facesLeft else survivableFaces).oneOf()
+    all {
+      qState.protocol.holes == Set(DeathSavingThrow),
+      qState' = deathSavingThrowFilledState(qState, roll)
+        .with("facesLeft", qState.facesLeft.exclude(Set(roll))),
+    }
+  }
+  action doStartNextBattle = all {
+    qState.protocol.result == WResolved,
+    qState.facesLeft != Set(),
+    qState' = initialDeathSavingThrowState.with("facesLeft", qState.facesLeft),
+  }
+  action everyFaceStep = any {
+    doDiscoverEndTurnDeathSavingThrow,
+    doFillNextFace,
+    doStartNextBattle,
+    doStartActorTurnAfterDeath,
+    doEndTurnPastDeadTarget,
+  }
+
   action doRetryDiscover = all {
     qState.protocol.result == WInit,
     doDiscoverEndTurnDeathSavingThrow,

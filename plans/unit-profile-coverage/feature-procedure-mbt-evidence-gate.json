@@ -108,39 +108,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -148,39 +118,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -189,6 +129,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bardic-inspiration-grant",
@@ -213,39 +161,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -253,39 +171,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -294,6 +182,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bonus-action-ongoing-rage",
@@ -375,39 +271,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -415,39 +281,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -456,6 +292,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bardic-inspiration-failed-d20-test",
@@ -487,39 +331,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -527,39 +341,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -568,6 +352,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bardic-inspiration-grant",
@@ -590,39 +382,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -630,39 +392,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -671,6 +403,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.self-bonus-action-healing",
@@ -693,39 +433,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -733,39 +443,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -774,6 +454,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.martial-arts-attack-projection",
@@ -796,39 +484,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -836,39 +494,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -877,6 +505,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.touch-healing-pool",
@@ -899,39 +535,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -939,39 +545,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -980,6 +556,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.attack-damage-rider",
@@ -1006,39 +590,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1046,39 +600,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -1087,6 +611,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.innate-sorcery-activation",
@@ -1202,39 +734,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1242,39 +744,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -1283,6 +755,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bardic-inspiration-grant",
@@ -1362,39 +842,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1402,39 +852,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -1443,6 +863,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.passive-saving-throw-roll-mode",
@@ -1465,39 +893,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1505,39 +903,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -1546,6 +914,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bonus-action-ongoing-rage",
@@ -1568,39 +944,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1608,39 +954,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -1649,6 +965,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.first-attack-roll-reckless-advantage",
@@ -1730,39 +1054,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1770,39 +1064,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -1811,6 +1075,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bardic-inspiration-failed-d20-test",
@@ -1842,39 +1114,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1882,39 +1124,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -1923,6 +1135,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.bardic-inspiration-grant",
@@ -1945,39 +1165,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1985,39 +1175,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2026,6 +1186,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.action-surge-resource",
@@ -2048,39 +1216,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2088,39 +1226,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2129,6 +1237,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.self-bonus-action-healing",
@@ -2206,39 +1322,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2246,39 +1332,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2287,6 +1343,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.d20-test-feature-die",
@@ -2309,39 +1373,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2349,39 +1383,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2390,6 +1394,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.martial-arts-attack-projection",
@@ -2412,39 +1424,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2452,39 +1434,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2493,6 +1445,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.passive-speed-bonus",
@@ -2515,39 +1475,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2555,39 +1485,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2596,6 +1496,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.touch-healing-pool",
@@ -2618,39 +1526,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2658,39 +1536,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2699,6 +1547,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.alternate-action-cost",
@@ -2721,39 +1577,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2761,39 +1587,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2802,6 +1598,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.attack-damage-rider",
@@ -2828,39 +1632,9 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2868,39 +1642,9 @@
           "parityWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-              "stepAction": "step"
             },
             {
               "kind": "contract-test",
@@ -2909,6 +1653,14 @@
             {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ],
           "profileId": "unit-feature.innate-sorcery-activation",

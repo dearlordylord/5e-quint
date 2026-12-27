@@ -364,7 +364,12 @@ describe("manual MCP battle surface coverage", () => {
     );
     resolveAttack(sapRoot, "Longsword", "goblin", 18, 12, [[5]]);
     call(sapRoot, "end_turn", { actorId: "fighter" });
-    const goblinAttack = requireAct(sapRoot, "Attack", "Scimitar");
+    const goblinAttack = requireAct(
+      sapRoot,
+      "Attack",
+      "Scimitar",
+      "Take the Attack action with Scimitar (roll damage, roll damage).",
+    );
     const afterGoblinTarget = call(sapRoot, "fill_battle_hole", {
       subject: goblinAttack.subject,
       fill: attackTargetFill(
@@ -1273,7 +1278,12 @@ describe("manual MCP battle surface coverage", () => {
       ]),
     );
 
-    const goblinAttack = requireAct(root, "Attack", "Scimitar");
+    const goblinAttack = requireAct(
+      root,
+      "Attack",
+      "Scimitar",
+      "Take the Attack action with Scimitar (roll damage, roll damage).",
+    );
     const afterTarget = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
       fill: attackTargetFill(
@@ -1380,7 +1390,12 @@ describe("manual MCP battle surface coverage", () => {
       ]),
     );
 
-    const goblinAttack = requireAct(root, "Attack", "Scimitar");
+    const goblinAttack = requireAct(
+      root,
+      "Attack",
+      "Scimitar",
+      "Take the Attack action with Scimitar (roll damage, roll damage).",
+    );
     const attackTarget = attackTargetFill(
       "battle:attack:target",
       "goblin",
@@ -3041,6 +3056,7 @@ function requireAct(
   root: Root,
   label: string,
   attackName?: string,
+  expectedSummary = `Take the Attack action with ${attackName}.`,
 ): ExecutableBattleAct {
   const discovered = call(root, "discover_battle_acts", {});
   const matchingActs = requireBattleActFrontier(discovered).acts.filter(
@@ -3056,7 +3072,7 @@ function requireAct(
               candidate.subject.statBlockDamageSelection.every(
                 ({ notation }) => notation === "rolled",
               ))) &&
-          candidate.summary === `Take the Attack action with ${attackName}.`)),
+          candidate.summary === expectedSummary)),
   );
   const [act] = matchingActs;
   if (

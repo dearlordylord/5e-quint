@@ -310,6 +310,13 @@ const DEEDS = {
     attacks: 1,
   },
   longsword: { match: attackWith("Longsword"), answers: strikes, attacks: 1 },
+  drawnLongsword: {
+    match: ({ summary }) =>
+      summary ===
+      "Take the Attack action with Longsword. Draw the carried Longsword and equip it in the main hand before the attack.",
+    answers: strikes,
+    attacks: 1,
+  },
   shortsword: { match: attackWith("Shortsword"), answers: strikes, attacks: 1 },
   nick: { match: labelled("Nick Extra Attack"), answers: strikes, attacks: 1 },
   unarmed: {
@@ -372,6 +379,7 @@ async function attacksMade(
     "nick",
     "flurryStrike",
     "longsword",
+    "drawnLongsword",
     "unarmed",
     "grapple",
     "shove",
@@ -416,11 +424,11 @@ const TURNS: readonly (readonly [
   number,
   readonly Deed[],
 ])[] = [
-  ["Fighter 5", "nothing", 2, ["grapple", "longsword"]],
-  ["Fighter 5", "nothing", 2, ["longsword", "stow", "longsword"]],
-  ["Fighter 5", "nothing", 4, ["surge", "grapple", "longsword", "shove"]],
-  ["Fighter 5", "Abjure Foes", 2, ["grapple", "longsword"]],
-  ["Fighter 5", "Abjure Foes", 2, ["longsword", "stow", "longsword"]],
+  ["Fighter 5", "nothing", 2, ["grapple", "drawnLongsword"]],
+  ["Fighter 5", "nothing", 2, ["longsword", "stow", "drawnLongsword"]],
+  ["Fighter 5", "nothing", 4, ["surge", "grapple", "drawnLongsword", "shove"]],
+  ["Fighter 5", "Abjure Foes", 2, ["grapple", "drawnLongsword"]],
+  ["Fighter 5", "Abjure Foes", 2, ["longsword", "stow", "drawnLongsword"]],
   ["Fighter 5", "Abjure Foes", 2, ["surge", "shove"]],
   ["Fighter 5", "Slow", 1, ["grapple"]],
   ["Fighter 5 with Nick", "nothing", 3, ["shortsword", "nick"]],
@@ -431,7 +439,7 @@ const TURNS: readonly (readonly [
     "Paladin 5 / Fighter 2",
     "nothing",
     2,
-    ["sacred", "longsword", "stow", "longsword"],
+    ["sacred", "longsword", "stow", "drawnLongsword"],
   ],
   [
     "Paladin 5 / Fighter 2",
@@ -445,7 +453,7 @@ const TURNS: readonly (readonly [
     "Paladin 5 / Fighter 2",
     "Abjure Foes",
     2,
-    ["sacred", "longsword", "stow", "longsword"],
+    ["sacred", "longsword", "stow", "drawnLongsword"],
   ],
   ["Paladin 5 / Fighter 2", "Slow", 1, ["sacred"]],
   ["Paladin 5 / Fighter 2", "Slow", 1, ["surge", "sacred", "grapple"]],
@@ -490,7 +498,7 @@ describe.each(SURFACES)("a turn on the %s surface", (surface) => {
     await Table.play(surface, battle("Fighter 5", "nothing"), async (table) => {
       await does(table, "longsword", "nothing");
       await does(table, "stow", "nothing");
-      const struck = await table.act(DEEDS.longsword.match, [
+      const struck = await table.act(DEEDS.drawnLongsword.match, [
         attacksFrom(SKELETON, 5),
         hits,
         rollsTwos,

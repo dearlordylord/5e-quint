@@ -285,7 +285,12 @@ describe("end-user MCP vertical", () => {
       "End Turn",
     ]);
 
-    const goblinAttack = requireAttackAct(root, "goblin", "Scimitar");
+    const goblinAttack = requireAttackAct(
+      root,
+      "goblin",
+      "Scimitar",
+      "Take the Attack action with Scimitar (roll damage, roll damage).",
+    );
     const goblinTarget = fillBattleSubject(root, goblinAttack.subject, {
       kind: "targetChoice",
       holeId: "battle:attack:target",
@@ -857,6 +862,7 @@ describe("end-user MCP vertical", () => {
       root,
       "skeleton-b",
       "Shortsword",
+      "Take the Attack action with Shortsword (roll damage).",
     ).subject;
     expect(skeletonActs.envelope.frontier.acts).toEqual(
       expect.arrayContaining([
@@ -1186,6 +1192,7 @@ describe("end-user MCP vertical", () => {
     resolveWeaponAttack(root, {
       actorId: "goblin-b",
       attackName: "Scimitar",
+      expectedSummary: "Take the Attack action with Scimitar (roll damage, roll damage).",
       targetId: "bard",
       total: 16,
       naturalD20: 12,
@@ -1198,6 +1205,7 @@ describe("end-user MCP vertical", () => {
     resolveWeaponAttack(root, {
       actorId: "skeleton-b",
       attackName: "Shortsword",
+      expectedSummary: "Take the Attack action with Shortsword (roll damage).",
       targetId: "bard",
       total: 18,
       naturalD20: 15,
@@ -1250,6 +1258,7 @@ describe("end-user MCP vertical", () => {
     const criticalHit = resolveWeaponAttack(root, {
       actorId: "goblin-b",
       attackName: "Scimitar",
+      expectedSummary: "Take the Attack action with Scimitar (roll damage, roll damage).",
       targetId: "bard",
       total: 16,
       naturalD20: 12,
@@ -1299,6 +1308,7 @@ describe("end-user MCP vertical", () => {
     resolveWeaponAttack(root, {
       actorId: "goblin-b",
       attackName: "Scimitar",
+      expectedSummary: "Take the Attack action with Scimitar (roll damage, roll damage).",
       targetId: "fighter",
       total: 20,
       naturalD20: 18,
@@ -2271,6 +2281,7 @@ function requireAttackAct(
   root: ReturnType<typeof createMcpPlaySessionRoot>,
   actorId: string,
   attackName: string,
+  expectedSummary = `Take the Attack action with ${attackName}.`,
 ): BattleActView {
   const matchingActs = callTool(
     root,
@@ -2287,7 +2298,7 @@ function requireAttackAct(
           act.subject.statBlockDamageSelection.every(
             ({ notation }) => notation === "rolled",
           ))) &&
-      act.summary === `Take the Attack action with ${attackName}.`,
+      act.summary === expectedSummary,
   );
   const [act] = matchingActs;
   if (matchingActs.length !== 1 || act === undefined) {
@@ -2400,7 +2411,12 @@ function requireTriggeredSpellChoice(
 function resolveAttackWithShieldReaction(
   root: ReturnType<typeof createMcpPlaySessionRoot>,
 ) {
-  const act = requireAttackAct(root, "goblin-a", "Scimitar");
+  const act = requireAttackAct(
+    root,
+    "goblin-a",
+    "Scimitar",
+    "Take the Attack action with Scimitar (roll damage, roll damage).",
+  );
   const target = fillBattleSubject(root, act.subject, {
     kind: "targetChoice",
     holeId: requireHole(act.initialHoles, "targetChoice").holeId,
@@ -2527,13 +2543,19 @@ function resolveWeaponAttack(
   input: {
     readonly actorId: string;
     readonly attackName: string;
+    readonly expectedSummary?: string;
     readonly targetId: string;
     readonly total: number;
     readonly naturalD20: number;
     readonly damageGroups: readonly (readonly number[])[];
   },
 ) {
-  const act = requireAttackAct(root, input.actorId, input.attackName);
+  const act = requireAttackAct(
+    root,
+    input.actorId,
+    input.attackName,
+    input.expectedSummary,
+  );
   const target = fillBattleSubject(root, act.subject, {
     kind: "targetChoice",
     holeId: requireHole(act.initialHoles, "targetChoice").holeId,

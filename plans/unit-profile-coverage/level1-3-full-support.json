@@ -11630,6 +11630,7 @@
             "profileId": "spell.invocation-web-restraint-hazard",
             "profileKind": "spell-invocation",
             "qntOwners": [
+              "packages/battle-runtime/battle-runtime-web-battle.qnt",
               "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
             ]
           }
@@ -12858,11 +12859,21 @@
         "group": "class-starting-equipment-unit-refs",
         "label": "SRD class concrete equipment refs",
         "metrics": {
-          "denominator": 12,
-          "numerator": 12,
+          "denominator": 31,
+          "numerator": 31,
           "percent": "100%"
         },
         "rows": [
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_greataxe.json",
+            "status": "installed",
+            "unitId": "weapon_greataxe"
+          },
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
@@ -12873,6 +12884,17 @@
             "sourceRecordPath": "packages/surface/content/weapon_handaxe.json",
             "status": "installed",
             "unitId": "weapon_handaxe"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_bard",
+            "quantity": 2,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_dagger.json",
+            "status": "installed",
+            "unitId": "weapon_dagger"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -12928,6 +12950,26 @@
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
             "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_greatsword.json",
+            "status": "installed",
+            "unitId": "weapon_greatsword"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_flail.json",
+            "status": "installed",
+            "unitId": "weapon_flail"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
             "quantity": 8,
             "ready": true,
             "relation": "startingEquipment.option_a.unit_ref",
@@ -12948,6 +12990,67 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_b.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_scimitar.json",
+            "status": "installed",
+            "unitId": "weapon_scimitar"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_b.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_shortsword.json",
+            "status": "installed",
+            "unitId": "weapon_shortsword"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_b.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_longbow.json",
+            "status": "installed",
+            "unitId": "weapon_longbow"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_monk",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_spear.json",
+            "status": "installed",
+            "unitId": "weapon_spear"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_monk",
+            "quantity": 5,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_dagger.json",
+            "status": "installed",
+            "unitId": "weapon_dagger"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_longsword.json",
+            "status": "installed",
+            "unitId": "weapon_longsword"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
             "ownerUnitId": "class_paladin",
             "quantity": 6,
             "ready": true,
@@ -12955,6 +13058,36 @@
             "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
             "status": "installed",
             "unitId": "weapon_javelin"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_ranger",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_scimitar.json",
+            "status": "installed",
+            "unitId": "weapon_scimitar"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_ranger",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_shortsword.json",
+            "status": "installed",
+            "unitId": "weapon_shortsword"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_ranger",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_longbow.json",
+            "status": "installed",
+            "unitId": "weapon_longbow"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -12969,12 +13102,75 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
+            "ownerUnitId": "class_rogue",
+            "quantity": 2,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_dagger.json",
+            "status": "installed",
+            "unitId": "weapon_dagger"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_shortsword.json",
+            "status": "installed",
+            "unitId": "weapon_shortsword"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_shortbow.json",
+            "status": "installed",
+            "unitId": "weapon_shortbow"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_sorcerer",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_spear.json",
+            "status": "installed",
+            "unitId": "weapon_spear"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_sorcerer",
+            "quantity": 2,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_dagger.json",
+            "status": "installed",
+            "unitId": "weapon_dagger"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
             "ownerUnitId": "class_warlock",
             "ready": true,
             "relation": "startingEquipment.option_a.unit_ref",
             "sourceRecordPath": "packages/surface/content/weapon_sickle.json",
             "status": "installed",
             "unitId": "weapon_sickle"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_warlock",
+            "quantity": 2,
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_dagger.json",
+            "status": "installed",
+            "unitId": "weapon_dagger"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -12989,7 +13185,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 12
+          "installed": 31
         }
       },
       {
@@ -12999,8 +13195,8 @@
         "group": "starting-equipment-concrete-unit-refs",
         "label": "Unique SRD concrete equipment refs",
         "metrics": {
-          "denominator": 13,
-          "numerator": 13,
+          "denominator": 20,
+          "numerator": 20,
           "percent": "100%"
         },
         "rows": [
@@ -13068,6 +13264,36 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_flail.json",
+            "status": "installed",
+            "unitId": "weapon_flail"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_greataxe.json",
+            "status": "installed",
+            "unitId": "weapon_greataxe"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_greatsword.json",
+            "status": "installed",
+            "unitId": "weapon_greatsword"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
             "ownerUnitId": "class_barbarian",
             "quantity": 4,
             "ready": true,
@@ -13086,6 +13312,26 @@
             "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
             "status": "installed",
             "unitId": "weapon_javelin"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_b.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_longbow.json",
+            "status": "installed",
+            "unitId": "weapon_longbow"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_longsword.json",
+            "status": "installed",
+            "unitId": "weapon_longsword"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -13110,12 +13356,32 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_b.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_scimitar.json",
+            "status": "installed",
+            "unitId": "weapon_scimitar"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
             "ownerUnitId": "background_soldier",
             "ready": true,
             "relation": "startingEquipment.option_a.unit_ref",
             "sourceRecordPath": "packages/surface/content/weapon_shortbow.json",
             "status": "installed",
             "unitId": "weapon_shortbow"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_fighter",
+            "ready": true,
+            "relation": "startingEquipment.option_b.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_shortsword.json",
+            "status": "installed",
+            "unitId": "weapon_shortsword"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -13139,13 +13405,13 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 13
+          "installed": 20
         }
       }
     ],
     "metrics": {
-      "denominator": 131,
-      "numerator": 131,
+      "denominator": 157,
+      "numerator": 157,
       "percent": "100%"
     },
     "openBlockerCount": 0

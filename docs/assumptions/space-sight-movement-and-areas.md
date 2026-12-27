@@ -100,6 +100,14 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `rules-glossary.md`, "Opportunity Attacks" lets a creature react when one "that you can see leaves your reach", with "one melee attack with a weapon or an Unarmed Strike". `equipment.md`, "Reach" adds 5 feet "when determining your reach for Opportunity Attacks with it", so each attack has its own reach. The rules don't say which attack the creature uses, so it chooses, nor whether a monster's natural attack, such as a Bite, is a weapon; the model takes it as one.
 
+## A204: A push asks whether a third creature's grapple is still in range, and Open Hand Technique's Push counts from 5 feet
+
+**Assumption:** When the Push mastery property or Repelling Blast pushes a creature that a creature other than the pusher grapples, or that grapples a creature other than the pusher, the question where the pushed creature ends also lists each of those grapples with its range in feet. The table answers for each whether the two are still within the grapple's range; a grapple out of range ends. A blocked push moves nobody and keeps every grapple. Open Hand Technique's Push ends a grapple between the Monk and the target when the 5 feet between them before the push, added to the push, exceed the grapple's range.
+
+**Rules basis / gap:** `rules-glossary.md`, "Ending a Grapple": the grapple ends "if the distance between the Grappled target and the grappler exceeds the grapple's range". The model has no positions. A push straight away from the pusher tells the distance to the pusher only, not to a third creature, so the table states it. `classes.md`, "Open Hand Technique", says how far the push goes but not how far apart the two were. The hit is an Unarmed Strike, which reaches "a target within 5 feet of you" (`rules-glossary.md`, "Unarmed Strike"), and 5 feet is also the least distance between two creatures (A88).
+
+**Implementation limit:** Open Hand Technique's Push, a Shove, Brutal Strike's push, a Stat Block attack's push or pull, and a spell's area push don't ask about a third creature's grapple yet. A Shove and a spell's area push, such as Thunderwave's, also leave a grapple between the pusher and the target.
+
 ### Auras, Emanations, and Persistent Areas
 
 ## A97: A creature in several Auras of Protection keeps the one it chose until it chooses again

@@ -2722,7 +2722,6 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
       state = resolved.state;
       lastResult = "thunderwaveSavePushObjectsBoom";
     },
-    step: () => {},
     getState: () =>
       projectLevel1SpatialWitnessSelectedIdentityState(
         state,

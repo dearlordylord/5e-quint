@@ -2538,10 +2538,33 @@ describe("character creation hole discovery", () => {
       weaponHoleIds(discoverCreationHoles({ draft, unitLibrary })),
     ).toEqual(
       [
+        testLoadoutHoleId("weapon_flail", "weapon"),
         testLoadoutHoleId("weapon_javelin", "weapon"),
         testLoadoutHoleId("weapon_quarterstaff", "weapon"),
       ].sort(),
     );
+
+    expect(
+      fillCreationHoles({
+        draft,
+        unitLibrary,
+        expectedRevision: draft.revision,
+        fills: ["weapon_flail", "weapon_javelin"].map((weapon) =>
+          choiceFill(testLoadoutHoleId(weapon, "weapon"), "wielded_one_handed"),
+        ),
+      }),
+    ).toMatchObject({
+      tag: "rejected",
+      issues: [
+        {
+          code: "duplicateFill",
+          fillIndex: 1,
+          message: expect.stringContaining(
+            "The weapon slot already has a loadout answer.",
+          ),
+        },
+      ],
+    });
 
     const equipped = requireAcceptedBatch(
       fillCreationHoles({

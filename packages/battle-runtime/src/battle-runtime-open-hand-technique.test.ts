@@ -14,6 +14,7 @@ import {
   battleId,
   characterSeed,
   damageRollFill,
+  difficultyClass,
   discoverBattleActCandidates,
   fighterAttackSubject,
   fighterId,
@@ -273,6 +274,42 @@ describe("battle runtime: Open Hand Technique", () => {
         "prone",
       ),
     ).toBe(false);
+  });
+
+  test("a Push out of the Monk's reach ends the Monk's grapple of the target, a blocked one doesn't", () => {
+    const session = openHandTechniqueBattle();
+    const grappled = battleRuntimeSessionForTest({
+      ...session,
+      state: {
+        ...session.state,
+        grapples: [
+          {
+            grapplerId: fighterId,
+            targetId: goblinId,
+            hand: "left",
+            escapeDc: difficultyClass(13),
+            reachFeet: movementFeet(5),
+          },
+        ],
+      },
+    });
+    const grapplesAfter = (push: NonNullable<BattlePushAwayOutcome>) =>
+      resolveOpenHandSave("pushAwayOnFailedSave", false, push, grappled)
+        .resolved.state.grapples;
+
+    expect(grapplesAfter(openHandPush(5))).toEqual([]);
+    expect(grapplesAfter(openHandPush(15))).toEqual([]);
+    expect(
+      grapplesAfter({
+        targetId: goblinId,
+        disposition: {
+          kind: "blocked",
+          distanceFeet: movementFeet(0),
+          reason: "blocked",
+          provokesOpportunityAttacks: false,
+        },
+      }),
+    ).toHaveLength(1);
   });
 
   test("a successful Push save rejects a stale failed-save disposition", () => {
@@ -535,8 +572,9 @@ function resolveOpenHandSave(
   choice: "pushAwayOnFailedSave" | "applyConditionOnFailedSave",
   succeeded: boolean,
   push?: NonNullable<BattlePushAwayOutcome>,
+  session?: BattleRuntimeSession,
 ) {
-  const window = openHandTechniqueHitWindow();
+  const window = openHandTechniqueHitWindow(session);
   const save = requireHole(
     resolveBattleSubject({
       state: window.state,

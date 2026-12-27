@@ -41,7 +41,10 @@ import {
   type UnitChoiceKey,
 } from "./index.ts";
 import { progressionClassPath } from "./character-progression-types.ts";
-import { progressionFill } from "./supported-progression-fill.test-support.ts";
+import {
+  oneLoadoutQuestionPerSlot,
+  progressionFill,
+} from "./supported-progression-fill.test-support.ts";
 import { CLASS_FEATURE_PROFICIENCY_CHOICE_KEY } from "./phase1-manifest.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
 import {
@@ -528,7 +531,7 @@ function completeSupportedProgressionDraft(input: {
         draft,
         unitLibrary,
         expectedRevision: draft.revision,
-        fills: holes.map((hole) =>
+        fills: oneLoadoutQuestionPerSlot(holes).map((hole) =>
           supportProfileFillForHole({
             hole,
             progression: input.progression,

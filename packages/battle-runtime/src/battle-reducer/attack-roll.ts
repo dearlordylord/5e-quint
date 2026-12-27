@@ -775,7 +775,6 @@ export function tacticalMasterAttackWithReplacement<
   if (input.decision === undefined || input.decision.value === "decline") {
     return { tag: "ok", attack: input.attack };
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!isTacticalMasterReplacementMasteryProperty(input.decision.value)) {
     return {
       tag: "invalid",
@@ -783,7 +782,6 @@ export function tacticalMasterAttackWithReplacement<
         "Tactical Master replacement choice is not one of the supported mastery options.",
     };
   }
-  /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!selection.replacementProperties.includes(input.decision.value)) {
     return {
@@ -1587,11 +1585,9 @@ function tacticalMasterReplacementSelection(
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
 ): TacticalMasterReplacementSelection | null {
-  // The replacement is offered with the attacker's own attack decisions, so
-  // only on the attacker's turn.
-  if (attack.kind !== "weapon" || currentActorId(state) !== attackerId) {
-    return null;
-  }
+  // classes.md, Tactical Master: "When you attack with a weapon whose mastery
+  // property you can use". That is on any turn: a Reaction attack too.
+  if (attack.kind !== "weapon") return null;
   const attacker = state.combatants.get(attackerId);
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;

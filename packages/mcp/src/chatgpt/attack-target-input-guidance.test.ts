@@ -730,6 +730,13 @@ test("a chosen Cleave's target question says how to answer that there is no targ
   );
 });
 
+const PUSHED_AWAY = {
+  kind: "pushed",
+  distanceFeet: movementFeet(10),
+  destinationId: battleTablePositionId("pushed-away"),
+  provokesOpportunityAttacks: false,
+} as const;
+
 // SRD 5.2.1 equipment.md:104 (Push): "you can push the creature up to 10 feet
 // straight away from yourself if it is Large or smaller."
 test("a push's question takes no answer without where its target ends", () => {
@@ -749,23 +756,51 @@ test("a push's question takes no answer without where its target ends", () => {
   const validate = createDraft2020JsonSchemaValidator().getValidator(
     requireJsonSchema(guidance?.fillSchema, "push fill"),
   );
-  const disposition = {
-    kind: "pushed",
-    distanceFeet: movementFeet(10),
-    destinationId: battleTablePositionId("pushed-away"),
-    provokesOpportunityAttacks: false,
-  } as const;
-  const pushed = pushedTargetFill(question, disposition);
+  const pushed = pushedTargetFill(question, PUSHED_AWAY);
   const pushedByAnother = pushedTargetFill(
     {
       ...question,
       pushRequest: { ...question.pushRequest, pusherId: goblinId },
     },
-    disposition,
+    PUSHED_AWAY,
   );
   expect(validate(pushed).valid).toBe(true);
   expect(validate({ ...pushed, spatialFacts: [] }).valid).toBe(false);
   expect(validate(pushedByAnother).valid).toBe(false);
+});
+
+// SRD 5.2.1 rules-glossary.md:842 (Ending a Grapple): "if the distance between
+// the Grappled target and the grappler exceeds the grapple's range."
+test("a push's question takes the range of the grapple it lists, and of no other", () => {
+  const asksAbout = (grapplerId: string) =>
+    ({
+      kind: "targetChoice",
+      holeId: holeId("push"),
+      holeInstanceKey: holeInstanceKey("push"),
+      label: "Push, where does the target end after the push?",
+      choices: [goblinId],
+      pushRequest: {
+        pusherId: fighterId,
+        targetId: goblinId,
+        upToFeet: movementFeet(10),
+        grappleRangeRequests: [
+          {
+            kind: "grappleRangeAfterPush",
+            grapplerId: combatantId(grapplerId),
+            targetId: goblinId,
+            rangeFeet: movementFeet(10),
+          },
+        ],
+      },
+    }) as const;
+  const [guidance] = battleInputGuidance(asksAbout("bugbear"));
+  const validate = createDraft2020JsonSchemaValidator().getValidator(
+    requireJsonSchema(guidance?.fillSchema, "push fill"),
+  );
+  const about = (grapplerId: string) =>
+    pushedTargetFill(asksAbout(grapplerId), PUSHED_AWAY);
+  expect(validate(about("bugbear")).valid).toBe(true);
+  expect(validate(about("ogre")).valid).toBe(false);
 });
 
 // SRD 5.2.1 classes.md:5180 (Deflect Attacks): "choose a creature you can see

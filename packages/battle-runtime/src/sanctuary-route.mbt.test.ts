@@ -3,18 +3,18 @@ import { describe, expect, it } from "vitest";
 import { battleReducerStartRouteEvent } from "./index.ts";
 import {} from "./battle-act-composition.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   decodeReducerRoute,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {} from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
@@ -49,7 +49,6 @@ const sanctuaryRouteDriverSchema = {
   doEndWardOnWardedAttackRoll: {},
   doEndWardOnWardedSpellCast: {},
   doEndWardOnWardedDamageDealt: {},
-  step: {},
 } as const;
 
 const sanctuaryRouteStateCheck = stateCheck(
@@ -64,7 +63,7 @@ describe("Sanctuary selected identity public reducer route replay", () => {
   it(
     "observes copied warded-target interdiction qRoute through public reducer entrypoints",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-sanctuary-selected-identity.route.mbt.qnt",
@@ -72,9 +71,7 @@ describe("Sanctuary selected identity public reducer route replay", () => {
         init: "init",
         step: "step",
         driver: createSanctuaryRouteReplayDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: sanctuaryRouteStateCheck,
       });
     },
@@ -116,7 +113,6 @@ function createSanctuaryRouteReplayDriver() {
       doEndWardOnWardedDamageDealt: () => {
         projection = observeDamageEarlyEndRoute();
       },
-      step: () => {},
       getState: () => projection,
     };
   });

@@ -11,11 +11,7 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  positiveIntegerFromEnvironment,
-} from "@dnd/shared/mbt-runner";
+import { MBT_TEST_TIMEOUT_MS, mbtSpecPath } from "@dnd/shared/mbt-runner";
 import {
   battleActSpellPresentation,
   battleActSpellSlotPresentation,
@@ -23,7 +19,6 @@ import {
 } from "./battle-act-composition.ts";
 import {
   defineDriver,
-  run,
   stateCheck,
   transformITFValue,
 } from "@firfi/quint-connect";
@@ -191,7 +186,6 @@ export {
   ITFTuple,
   ITFVariant,
   defineDriver,
-  run,
   stateCheck,
   transformITFValue,
 };
@@ -208,8 +202,6 @@ export {
  * - BattleResolutionResult recording is battle-runtime-specific, so this kit
  *   folds the production union into the witness protocol in one place.
  */
-
-export const MBT_DEFAULT_TRACE_COUNT = 1;
 
 export const MBT_WITNESS_LAST_RESULTS = [
   "init",
@@ -269,20 +261,6 @@ export const mbtPickSchemas = {
     ...values: Values
   ) => Schema.toStandardSchemaV1(Schema.Literals(values)),
 } as const;
-
-export function mbtTraceCount(): number {
-  return (
-    positiveIntegerFromEnvironment(process.env, "MBT_TRACES") ??
-    MBT_DEFAULT_TRACE_COUNT
-  );
-}
-
-export function focusedMbtMaxSteps(domainMaxSteps: number): number {
-  return Math.min(
-    positiveIntegerFromEnvironment(process.env, "MBT_STEPS") ?? domainMaxSteps,
-    domainMaxSteps,
-  );
-}
 
 export function quintStateRecord(
   raw: unknown,
@@ -1078,7 +1056,7 @@ type ActiveFeatureSpellBenefitRouteProjection = {
 };
 type ActiveFeatureSpellBenefitSourceClassName = "sorcerer" | "wizard";
 
-export type RogueSteadyAimMbtProjection = {
+export type RogueSteadyAimProjection = {
   readonly bonusActionAvailable: boolean;
   readonly actorSpeedFeet: number;
   readonly nextAttackAdvantageActive: boolean;
@@ -1086,6 +1064,7 @@ export type RogueSteadyAimMbtProjection = {
   readonly attackRollMode: "normal" | "advantage";
   readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
+  readonly lastInvalidMessage: string;
 };
 
 type ScalarBuffMbtProjection = {
@@ -1421,15 +1400,14 @@ export type ExtraAttackDriverAction = Exclude<
   | "initOneAdditionalAttack"
   | "initTwoAdditionalAttacks"
   | "initThreeAdditionalAttacks"
-  | "step"
 >;
 export type AdrenalineRushDriverAction = Exclude<
   keyof typeof adrenalineRushDriverSchema,
-  "init" | "step"
+  "init"
 >;
 export type RogueSteadyAimDriverAction = Exclude<
   keyof typeof rogueSteadyAimDriverSchema,
-  "init" | "step"
+  "init"
 >;
 type ExtraAttackSelectedUnitId =
   | "barbarian_extra_attack"
@@ -1485,7 +1463,7 @@ export type RogueSteadyAimSelectedUnitIdentityReplay = {
   readonly actions: readonly RogueSteadyAimDriverAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence<
     RogueSteadyAimDriverAction,
-    RogueSteadyAimMbtProjection
+    RogueSteadyAimProjection
   >[];
 };
 export type SelectedUnitIdentityReplay =
@@ -5245,6 +5223,7 @@ export function createExtraAttackDriver(
       },
       doResolveFirstExtraAttackMiss: resolveAttackMiss,
       doMoveBetweenExtraAttackSlots: () => {
+        recordExtraAttackBoundaryFromState(state, currentUnitId);
         subject = moveSubject();
         const result = resolveBattleSubject({ state, subject, fills: [] });
         if (result.tag !== "needsHoles") {
@@ -5795,8 +5774,9 @@ function createScalarBuffDriverWithRoute<const IncludeRoute extends boolean>(
 
 export function createAdrenalineRushDriver(
   schema: typeof adrenalineRushDriverSchema = adrenalineRushDriverSchema,
+  observeRefusal?: (refusal: AdrenalineRushRefusal) => void,
 ) {
-  return createAdrenalineRushDriverWithRoute(false, schema);
+  return createAdrenalineRushDriverWithRoute(false, schema, observeRefusal);
 }
 
 export function createAdrenalineRushRouteDriver(
@@ -5804,6 +5784,11 @@ export function createAdrenalineRushRouteDriver(
 ) {
   return createAdrenalineRushDriverWithRoute(true, schema);
 }
+
+type AdrenalineRushRefusal = Pick<
+  Extract<BattleResolutionResult, { readonly tag: "invalid" }>,
+  "reason" | "message"
+>;
 
 const UNIT_FEATURE_BONUS_ACTION_ROUTE_SUBJECT =
   "unitFeatureBonusAction" satisfies ReducerRouteSubjectFamily;
@@ -5819,7 +5804,11 @@ const FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS = [
 
 function createAdrenalineRushDriverWithRoute<
   const IncludeRoute extends boolean,
->(includeRoute: IncludeRoute, schema: typeof adrenalineRushDriverSchema) {
+>(
+  includeRoute: IncludeRoute,
+  schema: typeof adrenalineRushDriverSchema,
+  observeRefusal?: (refusal: AdrenalineRushRefusal) => void,
+) {
   return defineDriver(schema, () => {
     let session = adrenalineRushBattle();
     let state = session.state;
@@ -5900,14 +5889,18 @@ function createAdrenalineRushDriverWithRoute<
         );
       },
       doRejectSecondDash: () => {
-        recordResult(
-          resolveBattleSubject({
-            state,
-            subject: adrenalineRushDashSubject(session),
-            fills: [],
-          }),
-          FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS,
-        );
+        const result = resolveBattleSubject({
+          state,
+          subject: adrenalineRushDashSubject(session),
+          fills: [],
+        });
+        if (result.tag === "invalid") {
+          observeRefusal?.({
+            reason: result.reason,
+            message: result.message,
+          });
+        }
+        recordResult(result, FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS);
       },
       getState: () => {
         const projection = projectAdrenalineRushMbtState({
@@ -6169,9 +6162,9 @@ export function createRogueSteadyAimDriver(
     let session = rogueSteadyAimBattle();
     let state = session.state;
     let steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
-    let lastResult: RogueSteadyAimMbtProjection["lastResult"] = "init";
-    let lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"] =
-      "";
+    let lastResult: RogueSteadyAimProjection["lastResult"] = "init";
+    let lastInvalidReason: RogueSteadyAimProjection["lastInvalidReason"] = "";
+    let lastInvalidMessage = "";
 
     function reset(): void {
       session = rogueSteadyAimBattle();
@@ -6179,6 +6172,7 @@ export function createRogueSteadyAimDriver(
       steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
       lastResult = "init";
       lastInvalidReason = "";
+      lastInvalidMessage = "";
     }
 
     function recordResult(result: BattleResolutionResult): void {
@@ -6186,14 +6180,17 @@ export function createRogueSteadyAimDriver(
       if (result.tag === "resolved") {
         state = result.state;
         lastInvalidReason = "";
+        lastInvalidMessage = "";
         return;
       }
       if (result.tag === "needsHoles") {
         state = result.state;
         lastInvalidReason = "";
+        lastInvalidMessage = "";
         return;
       }
       lastInvalidReason = mbtInvalidReason(result.reason);
+      lastInvalidMessage = result.message;
     }
 
     function resolveAttack(): void {
@@ -6282,11 +6279,12 @@ export function createRogueSteadyAimDriver(
         }
       },
       getState: () =>
-        projectRogueSteadyAimMbtState({
+        projectRogueSteadyAimState({
           state,
           steadyAimRef,
           lastResult,
           lastInvalidReason,
+          lastInvalidMessage,
         }),
     };
   });
@@ -7228,45 +7226,6 @@ function adrenalineRushUnexpectedHole(raw: unknown): never {
   );
 }
 
-function normalizeRogueSteadyAimQuintState(
-  raw: unknown,
-): RogueSteadyAimMbtProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: rogueSteadyAimUnexpectedHole,
-  });
-  if (protocol.holes.length !== 0) {
-    throw new Error("Expected Rogue Steady Aim witness holes to be empty.");
-  }
-
-  return {
-    bonusActionAvailable: booleanField(state, "qBonusActionAvailable"),
-    actorSpeedFeet: numberFromQuintInt(
-      state["qActorSpeedFeet"],
-      "qActorSpeedFeet",
-    ),
-    nextAttackAdvantageActive: booleanField(
-      state,
-      "qNextAttackAdvantageActive",
-    ),
-    speedZeroActive: booleanField(state, "qSpeedZeroActive"),
-    attackRollMode: booleanField(state, "qAttackRollAdvantage")
-      ? "advantage"
-      : "normal",
-    lastResult: mbtLastResult(protocol.lastResult),
-    lastInvalidReason: mbtLastInvalidReason(protocol.lastInvalidReason),
-  };
-}
-
-function rogueSteadyAimUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Rogue Steady Aim witness does not expect holes; received ${String(raw)}.`,
-  );
-}
-
 function normalizeScalarBuffQuintState(raw: unknown): ScalarBuffMbtProjection {
   const state = quintRecordField(quintStateRecord(raw), "qState");
   const protocol = decodeWitnessProtocolState({
@@ -7591,13 +7550,7 @@ export const reducerRoutedAdrenalineRushStateCheck = stateCheck(
     return true;
   },
 );
-export const rogueSteadyAimStateCheck = stateCheck(
-  normalizeRogueSteadyAimQuintState,
-  (spec: RogueSteadyAimMbtProjection, impl: RogueSteadyAimMbtProjection) => {
-    expect(impl).toEqual(spec);
-    return true;
-  },
-);
+
 export const scalarBuffStateCheck = stateCheck(
   normalizeScalarBuffQuintState,
   (spec: ScalarBuffMbtProjection, impl: ScalarBuffMbtProjection) => {
@@ -8241,19 +8194,20 @@ function projectAdrenalineRushMbtState(input: {
   };
 }
 
-function projectRogueSteadyAimMbtState(input: {
+function projectRogueSteadyAimState(input: {
   readonly state: BattleState;
   readonly steadyAimRef: BattleProcedureExecutionRef;
-  readonly lastResult: RogueSteadyAimMbtProjection["lastResult"];
-  readonly lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"];
-}): RogueSteadyAimMbtProjection {
+  readonly lastResult: RogueSteadyAimProjection["lastResult"];
+  readonly lastInvalidReason: RogueSteadyAimProjection["lastInvalidReason"];
+  readonly lastInvalidMessage: string;
+}): RogueSteadyAimProjection {
   const snapshot = snapshotBattle(input.state);
   const actor = snapshot.combatants.find(
     (combatant) => combatant.combatantId === fighterId,
   );
   const actorState = input.state.combatants.get(fighterId);
   if (actor == null || actorState === undefined) {
-    throw new Error("Expected Steady Aim MBT actor.");
+    throw new Error("Expected Steady Aim actor.");
   }
   const nextAttackAdvantageActive = actorState.activeEffects.some(
     (effect) =>
@@ -8275,6 +8229,7 @@ function projectRogueSteadyAimMbtState(input: {
     attackRollMode: nextAttackAdvantageActive ? "advantage" : "normal",
     lastResult: input.lastResult,
     lastInvalidReason: input.lastInvalidReason,
+    lastInvalidMessage: input.lastInvalidMessage,
   };
 }
 
@@ -9280,7 +9235,7 @@ function rogueSteadyAimBattleWithMovementSpent(): BattleRuntimeSession {
   const state = session.state;
   const actor = state.combatants.get(fighterId);
   if (actor === undefined) {
-    throw new Error("Expected Steady Aim MBT actor.");
+    throw new Error("Expected Steady Aim actor.");
   }
   return battleRuntimeSessionForTest({
     state: {

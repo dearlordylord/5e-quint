@@ -4014,7 +4014,10 @@ export const BackgroundAbilityScoreIncreaseSchema = Schema.Struct({
   ]),
 });
 
-export const STARTING_EQUIPMENT_SPELLCASTING_FOCUS_KINDS = ["arcane"] as const;
+export const STARTING_EQUIPMENT_SPELLCASTING_FOCUS_KINDS = [
+  "arcane",
+  "druidic",
+] as const;
 
 export const StartingEquipmentItemRefSchema = Schema.Union([
   Schema.Struct({

@@ -207,7 +207,7 @@ describe("Movement and compelled movement public reducer route replay", () => {
 
 type MovementCompelledMovementRouteAction = Exclude<
   keyof typeof movementCompelledMovementRouteDriverSchema,
-  "init" | "step"
+  "init"
 >;
 
 function movementCompelledMovementRouteProjection(
