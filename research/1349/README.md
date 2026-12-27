@@ -9,6 +9,8 @@ This research branch keeps the running game at `7fc1b91ee804172f2656438545a92fa7
 - Compare [a declined offer](common/decline-refusal-judge.test.ts.fixture) and [a failure to report an accepted choice](common/accepted-observer.ts.fixture). Neither justifies asking the player to decide again.
 - For the separate production bug, see [#1708](https://github.com/dearlordylord/5e-quint/issues/1708) and [its seven-row reproduction](1708/all-routes.patch).
 
+Compare [which caster can still use Shield](slot-use/README.md) when the casting cost comes from a spell slot or Magic Initiate. The experiment reverses the payment sources to catch a separate assumption in the offer query.
+
 ## Reproduce the comparison
 
 Use Node 24.22.3 and an installed pnpm checkout. Run these commands separately from the repository root.

@@ -1,0 +1,113 @@
+import type {
+  BattleExecutableSpellInvocation,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import {
+  combatantCanTakeReactions,
+  isCharacterBattleCreatureState,
+} from "../battle-reducer/creature-state-execution.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "../battle-reducer/magic-suppression-action-interdiction.ts";
+import { triggeredReactionSpellTurnResourceAvailable } from "../battle-reducer/reaction-triggered-spells.ts";
+import {
+  spellCastInterruptionReactionCapableReactors,
+  spellCastReactionFactsHole,
+  type SpellCastInterruptionCapableReactor,
+} from "../battle-reducer/spell-cast-interruption-reaction-discovery.ts";
+import { spellHasAvailableSpend } from "../battle-reducer/spell-turn-resources.ts";
+import { supportedSpellActs } from "../battle-reducer/supported-spell-acts.ts";
+
+export function shieldOffers(state: BattleState, defenderId: CombatantId) {
+  const defender = state.combatants.get(defenderId);
+  if (
+    !isCharacterBattleCreatureState(defender) ||
+    !combatantCanTakeReactions(state, defender) ||
+    combatantInsideActiveMagicSuppressionEmanation(state, defenderId)
+  )
+    return [];
+  return supportedSpellActs(state, defender).flatMap((invocation) => {
+    if (
+      invocation.procedure !== "triggeredArmorDefense" ||
+      (invocation.resource.tag !== "spellSlot" &&
+        invocation.resource.tag !== "spellAccessFreeCast") ||
+      !spellHasAvailableSpend(state, defender, invocation) ||
+      !triggeredReactionSpellTurnResourceAvailable(
+        state,
+        defenderId,
+        invocation,
+      )
+    )
+      return [];
+    return [{ invocation, payment: invocation.resource }];
+  });
+}
+
+export function counterspellCandidates(
+  state: BattleState,
+  casterId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+) {
+  const reactors = spellCastInterruptionReactionCapableReactors(state);
+  const hole = spellCastReactionFactsHole({ casterId, invocation, reactors });
+  if (!hole) return [];
+  return reactors.flatMap(({ combatantId: who, invocations }) => {
+    const offers = invocations.flatMap((reaction) => {
+      if (
+        reaction.resource.tag !== "spellSlot" ||
+        !hole.spellCastReactionRequests.some(
+          (request) =>
+            request.reactorId === who &&
+            request.sourceProcedureRef === reaction.sourceProcedureRef,
+        )
+      )
+        return [];
+      return [{ invocation: reaction, slot: reaction.resource }];
+    });
+    return offers.length ? [{ who, offers }] : [];
+  });
+}
+
+export type CounterspellFacts = Readonly<{
+  reactorId: CombatantId;
+  casterId: CombatantId;
+  distanceFeet: number;
+  reactorCanSeeCaster: boolean;
+}>;
+
+export function parseCounterspellFacts(
+  raw: unknown,
+  reactorId: CombatantId,
+  casterId: CombatantId,
+): CounterspellFacts | undefined {
+  if (
+    typeof raw !== "object" ||
+    raw === null ||
+    !("reactorId" in raw) ||
+    raw.reactorId !== reactorId ||
+    !("casterId" in raw) ||
+    raw.casterId !== casterId ||
+    !("distanceFeet" in raw) ||
+    typeof raw.distanceFeet !== "number" ||
+    !Number.isFinite(raw.distanceFeet) ||
+    raw.distanceFeet < 0 ||
+    !("reactorCanSeeCaster" in raw) ||
+    typeof raw.reactorCanSeeCaster !== "boolean"
+  )
+    return;
+  return {
+    reactorId,
+    casterId,
+    distanceFeet: raw.distanceFeet,
+    reactorCanSeeCaster: raw.reactorCanSeeCaster,
+  };
+}
+
+export function counterspellInRange(
+  facts: CounterspellFacts,
+  invocation: SpellCastInterruptionCapableReactor["invocations"][number],
+) {
+  return (
+    facts.distanceFeet <= invocation.rangeFeet &&
+    (!invocation.triggerRequiresVisibleCaster || facts.reactorCanSeeCaster)
+  );
+}

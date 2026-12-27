@@ -1,0 +1,165 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts b/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts
+index adce3dd201..8b9c8d3b62 100644
+--- a/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts
++++ b/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts
+@@ -63,6 +63,7 @@ import { invalidResult } from "./result-helpers.ts";
+ import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
+ import {
+   claimPendingSpellSlotUseThisTurn,
++  combatantHasSpellSlotUseThisTurn,
+   pendingSpellSlotCaster,
+ } from "./spell-turn-resources.ts";
+ import {
+@@ -770,12 +771,43 @@ export function interruptWindowProgress(
+   );
+ }
+
+-function checkpointWindowProgress(
++function bindCastSlot(
+   state: BattleState,
+   frame: BattleInterruptCheckpointInput,
++): BattleInterruptCheckpointInput {
++  if (frame.trigger !== "attackHit" && frame.trigger !== "afterDamage")
++    return frame;
++  const replay = frame.continuation;
++  if (replay.kind !== "replay" || replay.glyphStoredSpellReleaseReplay)
++    return frame;
++  const { subject } = replay;
++  if (
++    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
++    subject.mode.tag !== "cast"
++  )
++    return frame;
++  const source =
++    frame.trigger === "attackHit" ? frame.attackerId : frame.damageSourceId;
++  if (
++    source !== subject.actorId ||
++    combatantHasSpellSlotUseThisTurn(state.currentTurnResources, source)
++  )
++    return frame;
++  const caster = state.combatants.get(source);
++  const invocation =
++    caster && creatureSpellProcedure(caster, subject.procedureRef);
++  return invocation?.resource.tag === "spellSlot"
++    ? { ...frame, paymentCommitment: { kind: "pendingCasterSpellSlot" } }
++    : frame;
++}
++
++function checkpointWindowProgress(
++  state: BattleState,
++  inputFrame: BattleInterruptCheckpointInput,
+   handledInterruptTrigger: BattleInterruptTrigger | undefined,
+   battleObserverSenses: BattleObserverSenses | undefined,
+ ): BattleInterruptWindowProgress {
++  const frame = bindCastSlot(state, inputFrame);
+   if (frame.trigger === handledInterruptTrigger) {
+     return { tag: "interruptionsCleared" };
+   }
+diff --git a/packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts b/packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts
+index c93ee5ef9e..68a7f5d4c0 100644
+--- a/packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts
++++ b/packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts
+@@ -220,10 +220,12 @@ export function pendingSpellSlotCaster(
+   )
+     return frame.casterId;
+   if (
+-    frame.trigger === "afterDamage" &&
++    (frame.trigger === "afterDamage" || frame.trigger === "attackHit") &&
+     frame.paymentCommitment?.kind === "pendingCasterSpellSlot"
+   )
+-    return frame.damageSourceId;
++    return frame.trigger === "attackHit"
++      ? frame.attackerId
++      : frame.damageSourceId;
+   return undefined;
+ }
+
+diff --git a/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts b/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts
+index 1f5695ea43..839330596e 100644
+--- a/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts
++++ b/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts
+@@ -1293,10 +1293,6 @@ function chainedSpellDamageReaction(
+     {
+       trigger: "afterDamage",
+       ...hit,
+-      ...(act.spendsCastResources !== false &&
+-      act.invocation.resource.tag === "spellSlot"
+-        ? { paymentCommitment: { kind: "pendingCasterSpellSlot" as const } }
+-        : {}),
+       continuation: spellAttackSequenceReplay(
+         spellReplayContinuation(act.input),
+         progress,
+diff --git a/packages/battle-runtime/src/battle-state-execution.ts b/packages/battle-runtime/src/battle-state-execution.ts
+index 0e1257d5d8..4b74a05a8f 100644
+--- a/packages/battle-runtime/src/battle-state-execution.ts
++++ b/packages/battle-runtime/src/battle-state-execution.ts
+@@ -1693,20 +1693,27 @@ type BattleInterruptCheckpointWithContinuationBase =
+   BattleInterruptCheckpointBase & {
+     readonly continuation: BattleInterruptedProcedure;
+   };
++type InterruptedCastSlot = {
++  readonly paymentCommitment?: Extract<
++    BattleSpellCastPaymentCommitment,
++    { kind: "pendingCasterSpellSlot" }
++  >;
++};
+ export type BattleInterruptCheckpoint =
+-  | (BattleInterruptCheckpointWithContinuationBase & {
+-      readonly trigger: "attackHit";
+-      readonly continuation: BattleAttackHitContinuation;
+-      readonly attackRollHoleId: BattleHoleId;
+-      readonly attackRollDependentFillHoleIds: readonly BattleHoleId[];
+-      readonly attackerId: CombatantId;
+-      readonly targetId: CombatantId;
+-      readonly attackRoll: BattleAttackRollResult;
+-      readonly attackKind: BattleAttackKindForRedirect;
+-      /** The facts of the attack that hit, which after-hit triggers read. */
+-      readonly attackOutcomeFacts: AttackOutcomeFacts;
+-      readonly damageTypes: readonly DamageType[];
+-    })
++  | (BattleInterruptCheckpointWithContinuationBase &
++      InterruptedCastSlot & {
++        readonly trigger: "attackHit";
++        readonly continuation: BattleAttackHitContinuation;
++        readonly attackRollHoleId: BattleHoleId;
++        readonly attackRollDependentFillHoleIds: readonly BattleHoleId[];
++        readonly attackerId: CombatantId;
++        readonly targetId: CombatantId;
++        readonly attackRoll: BattleAttackRollResult;
++        readonly attackKind: BattleAttackKindForRedirect;
++        /** The facts of the attack that hit, which after-hit triggers read. */
++        readonly attackOutcomeFacts: AttackOutcomeFacts;
++        readonly damageTypes: readonly DamageType[];
++      })
+   | (BattleInterruptCheckpointBase & {
+       readonly trigger: "attackDamage";
+       readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
+@@ -1745,19 +1752,15 @@ export type BattleInterruptCheckpoint =
+       readonly sourceProcedureRef?: BattleProcedureExecutionRef;
+       readonly effectRef?: BattleEffectExecutionRef;
+     })
+-  | (BattleInterruptCheckpointWithContinuationBase & {
+-      readonly trigger: "afterDamage";
+-      /** A casting still has attacks left and pays when it finishes. */
+-      readonly paymentCommitment?: Extract<
+-        BattleSpellCastPaymentCommitment,
+-        { kind: "pendingCasterSpellSlot" }
+-      >;
+-      readonly distanceAfterPushFeet?: BattleAfterDamageEvent["distanceAfterPushFeet"];
+-      readonly damageSourceId: CombatantId;
+-      readonly damagedId: CombatantId;
+-      readonly damageAmount: DamageAmount;
+-      readonly reactionSpellTargetFacts: readonly BattleTargetSpatialFact[];
+-    })
++  | (BattleInterruptCheckpointWithContinuationBase &
++      InterruptedCastSlot & {
++        readonly trigger: "afterDamage";
++        readonly distanceAfterPushFeet?: BattleAfterDamageEvent["distanceAfterPushFeet"];
++        readonly damageSourceId: CombatantId;
++        readonly damagedId: CombatantId;
++        readonly damageAmount: DamageAmount;
++        readonly reactionSpellTargetFacts: readonly BattleTargetSpatialFact[];
++      })
+   | (BattleInterruptCheckpointWithContinuationBase & {
+       readonly trigger: "creatureFalls";
+       readonly fallingCreatureId: CombatantId;

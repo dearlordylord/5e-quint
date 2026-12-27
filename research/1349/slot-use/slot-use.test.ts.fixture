@@ -1,0 +1,251 @@
+import { test, expect, assert } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
+import { unitLibrary } from "../unit-profile-admission-catalog.test-support.ts";
+import { spellBattle } from "../unit-profile-admission-spell-battle.test-support.ts";
+import { spellRecord } from "../unit-profile-admission-spell-record.test-support.ts";
+import {
+  attackRollFill,
+  discoverBattleActs,
+  targetFill,
+  savingThrowOutcomeFill,
+  wizardSpellcasting,
+} from "../battle-runtime.test-support.ts";
+import { start, restore } from "./engine.ts";
+import { openCast } from "./cast.ts";
+
+const CHROMATIC_ORB = "chromatic_orb";
+function magicInitiateBattle(
+  countered: boolean,
+  grant: typeof CHROMATIC_ORB | "shield",
+) {
+  const feat = unitLibrary.requireUnit("feat_magic_initiate_wizard");
+  const wizard = unitLibrary.requireUnit("class_wizard");
+  if (
+    feat.kind !== "feat" ||
+    wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
+    wizard.spellcasting?.kind !== "wizard_spellcasting_creation"
+  )
+    throw new Error(
+      "Expected Magic Initiate (Wizard) and the Wizard spell list.",
+    );
+  const granted = spellRecord(grant);
+  return spellBattle({
+    ...(countered
+      ? {
+          targetClassLevels: [{ className: "wizard" as const, level: 5 }],
+          targetSpellcasting: wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord("counterspell")],
+            spellSlots: [{ spellLevel: 3, count: 2 }],
+          }),
+        }
+      : {}),
+    casterHp: 40,
+    casterMaxHp: 40,
+    preparedSpells: [
+      spellRecord(grant === "shield" ? CHROMATIC_ORB : "shield"),
+    ],
+    spellSlots: [{ spellLevel: 1, count: 2 }],
+    casterUnitRefs: [{ unit: feat, supportProfiles: [] }],
+    casterResources: [
+      {
+        unit: feat,
+        spellAccessFreeCast: { spellId: granted.id, count: 1 },
+        usesRemaining: 1,
+      },
+    ],
+    casterSpellAccesses: [
+      {
+        source: {
+          tag: "feat",
+          sourceUnit: feat,
+          spellList: {
+            className: wizard.className,
+            ...classSpellListForSpellcastingClassRecord(wizard),
+          },
+        },
+        spellcastingAbilityModifier: 3,
+        cantrips: [spellRecord("acid_splash"), spellRecord("light")],
+        levelOneSpell: granted,
+      },
+    ],
+  });
+}
+
+test.each([
+  { grant: CHROMATIC_ORB, payment: "spellAccessFreeCast", countered: false },
+  { grant: CHROMATIC_ORB, payment: "spellSlot", countered: false },
+  { grant: CHROMATIC_ORB, payment: "spellAccessFreeCast", countered: true },
+  { grant: "shield", payment: "spellSlot", countered: false },
+] as const)(
+  "Magic Initiate $grant, Orb paid by $payment against its caster, countered = $countered",
+  ({ grant, payment, countered }) => {
+    const session = magicInitiateBattle(countered, grant);
+    const act = discoverBattleActs(session).find(
+      ({ subject, presentation }) =>
+        subject.tag === "actionSpell" &&
+        subject.mode.tag === "cast" &&
+        presentation.kind === "spell" &&
+        presentation.invocation.spellId === CHROMATIC_ORB &&
+        presentation.invocation.tag === payment,
+    );
+    assert.isDefined(act);
+    const who = act.subject.actorId;
+    const free = payment === "spellAccessFreeCast";
+    const costs = (state: typeof session.state) => {
+      const caster = state.combatants.get(who);
+      assert(caster?.origin.kind === "character");
+      const [feat] = caster.origin.resources;
+      assert.isDefined(feat);
+      return {
+        hp: caster.hp,
+        uses: feat.usesRemaining,
+        action: state.currentTurnResources.actionTakenThisTurn,
+        slot: caster.origin.spellcasting?.spellSlots[0]?.expended,
+        slotUses: state.currentTurnResources.spellSlotUsesThisTurn,
+        reaction: caster.reactionAvailable,
+      };
+    };
+    const before = {
+      hp: 40,
+      uses: 1,
+      action: false,
+      slot: 0,
+      slotUses: [],
+      reaction: true,
+    };
+    const committed = {
+      slot: 1,
+      slotUses: [{ kind: "committed", combatantId: who }],
+    };
+    const paid = {
+      ...before,
+      action: true,
+      ...(free ? { uses: 0 } : committed),
+    };
+    const shield = free || grant === "shield";
+    const ready = {
+      ...paid,
+      ...committed,
+      uses: shield ? 0 : 1,
+      reaction: !shield,
+    };
+    expect(costs(session.state)).toEqual(before);
+
+    const live = start(session, act.subject, openCast);
+    const target = live.view().question;
+    assert(target?.kind === "target");
+    const type = live.reply({
+      id: target.id,
+      who,
+      value: targetFill(target.hole, who, [
+        {
+          kind: "spellTarget",
+          casterId: who,
+          targetId: who,
+          sourceProcedureRef:
+            target.hole.spellTargetSpatialFactRequest!.sourceProcedureRef,
+          distanceFeet: movementFeet(0),
+        },
+      ]),
+    }).question;
+    assert(type?.kind === "orbType");
+    const cast = live.reply({ id: type.id, who, value: "fire" });
+    expect(cast.refusal).toBeUndefined();
+    if (countered) {
+      const sight = cast.question;
+      assert(sight?.kind === "counterFacts");
+      const enemy = sight.who;
+      const offer = live.reply({
+        id: sight.id,
+        who: enemy,
+        value: {
+          reactorId: enemy,
+          casterId: who,
+          distanceFeet: 20,
+          reactorCanSeeCaster: true,
+        },
+      }).question;
+      assert(offer?.kind === "counterspell");
+      const save = live.reply({
+        id: offer.id,
+        who: enemy,
+        value: offer.choices[0]!.procedureRef,
+      }).question;
+      assert(save?.kind === "counterSave");
+      const restored = restore(structuredClone(live.checkpoint()), openCast);
+      const done = restored.reply({
+        id: save.id,
+        who,
+        value: savingThrowOutcomeFill(save.hole, [
+          { targetId: who, succeeded: false, naturalD20: 2 },
+        ]),
+      });
+      expect(done.result).toEqual({ tag: "countered", hits: [] });
+      expect(done.outcome.tag).toBe("published");
+      expect(done.publishedEvents).toEqual([
+        expect.objectContaining({ tag: "castCountered", casterId: who }),
+      ]);
+      expect(costs(done.session.state)).toEqual({
+        ...before,
+        action: true,
+        uses: 0,
+        slotUses: [{ kind: "committed", combatantId: enemy }],
+      });
+      expect(done.session.state.combatants.get(enemy)).toMatchObject({
+        reactionAvailable: false,
+        origin: {
+          spellcasting: { spellSlots: [{ spellLevel: 3, expended: 1 }] },
+        },
+      });
+      return;
+    }
+    expect(costs(cast.state)).toEqual(paid);
+    expect(costs(cast.session.state)).toEqual(before);
+    const attack = cast.question;
+    assert(attack?.kind === "attack");
+    const hit = live.reply({
+      id: attack.id,
+      who,
+      value: attackRollFill(attack.hole, {
+        naturalD20: 20,
+        total: 20 + Number(attack.hole.attackBonus),
+      }),
+    });
+    expect(hit.question?.kind).toBe(shield ? "shield" : "damage");
+    const resumed = restore(structuredClone(live.checkpoint()), openCast);
+    expect(resumed.view().question).toEqual(hit.question);
+    if (shield) {
+      const q = resumed.view().question;
+      assert(q?.kind === "shield");
+      const rejected = resumed.reply({ id: q.id, who, value: "not offered" });
+      expect(rejected.outcome.tag).toBe("refused");
+      expect(rejected.publishedEvents).toEqual([]);
+      expect(rejected.question).toEqual(q);
+      expect(costs(rejected.state)).toEqual(paid);
+      expect(costs(rejected.session.state)).toEqual(before);
+      expect(q.choices.map((c) => c.spellLevel)).toEqual([1]);
+      if (grant === "shield") {
+        expect(q.choices.map((c) => c.payment)).toEqual([
+          "spellAccessFreeCast",
+        ]);
+      }
+      resumed.reply({ id: q.id, who, value: q.choices[0]!.procedureRef });
+    }
+    const damage = restore(structuredClone(resumed.checkpoint()), openCast);
+    const pending = damage.view();
+    const q = pending.question;
+    assert(q?.kind === "damage");
+    expect(costs(pending.state)).toEqual(ready);
+    expect(costs(pending.session.state)).toEqual(before);
+    const bad = damage.reply({ id: q.id, who, value: [1, 2, 3] });
+    expect(bad.rejected).toBe(true);
+    expect(costs(bad.state)).toEqual(ready);
+    const retry = restore(structuredClone(damage.checkpoint()), openCast);
+    const done = retry.reply({ id: q.id, who, value: [1, 2, 3, 4, 5, 6] });
+    expect(done.result?.hits[0]?.dealt).toBe(21);
+    expect(costs(done.session.state)).toEqual({ ...ready, hp: 19 });
+  },
+);

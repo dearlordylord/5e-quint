@@ -1,0 +1,45 @@
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import { ask } from "./engine.ts";
+import type { Cast } from "./casting.ts";
+import { spellInvocationCastLevel } from "../battle-reducer/spells-effective-level.ts";
+import { shieldOffers } from "./offers.ts";
+
+function shieldQuestion(
+  who: CombatantId,
+  offers: ReturnType<typeof shieldOffers>,
+) {
+  return {
+    kind: "shield",
+    who,
+    choices: offers.map(({ invocation, payment }) => ({
+      procedureRef: invocation.sourceProcedureRef,
+      spellLevel: spellInvocationCastLevel(invocation),
+      payment: payment.tag,
+    })),
+  } as const;
+}
+
+export type ShieldQuestion = ReturnType<typeof shieldQuestion>;
+
+export function* defendHit(
+  read: () => BattleState,
+  casterId: CombatantId,
+  cast: Cast,
+) {
+  const offers = shieldOffers(read(), casterId);
+  if (!offers.length) return;
+  const selected = yield* ask(shieldQuestion(casterId, offers), (answer) =>
+    answer === "decline"
+      ? null
+      : offers.find(
+          ({ invocation }) => invocation.sourceProcedureRef === answer,
+        ),
+  );
+  if (!selected) {
+    cast.record({ tag: "shieldDeclined", who: casterId });
+    return;
+  }
+  const { invocation } = selected;
+  yield* cast({ casterId, invocation });
+}
