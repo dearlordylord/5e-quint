@@ -1,0 +1,13 @@
+{
+  "actual": {
+    "contentLedgerSha256": "74738592bc86b4f7983df94390091d5892d0ff357eecfe4818d961d6e45a314b",
+    "measure": {
+      "bytes": 11011656,
+      "files": 480
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d"
+  },
+  "all480HashesEqualToRun02": true,
+  "cache": "miss",
+  "matchesReview": true
+}

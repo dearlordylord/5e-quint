@@ -1,0 +1,101 @@
+{
+  "status": "verified",
+  "childExits": [
+    0,
+    1,
+    0
+  ],
+  "actualResults": {
+    "clean": {
+      "selected": 41,
+      "pass": 41,
+      "fail": 0,
+      "failedAssertions": []
+    },
+    "omitted": {
+      "selected": 41,
+      "pass": 24,
+      "fail": 17,
+      "failedAssertions": [
+        {
+          "title": "rejects invalid feet distance -1",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid feet distance 1.5",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid feet distance 9007199254740992",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid normal distance -1",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid normal distance 1.5",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid normal distance 9007199254740992",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid long distance -1",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid long distance 1.5",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid long distance 9007199254740992",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid charge casting minLevel -1",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid charge casting minLevel 1.5",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid charge casting minLevel 10",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid charge casting maxLevel -1",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid charge casting maxLevel 1.5",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects invalid charge casting maxLevel 10",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects additional choice threshold 21",
+          "message": "AssertionError: expected [Function] to throw an error"
+        },
+        {
+          "title": "rejects total choice threshold 21",
+          "message": "AssertionError: expected [Function] to throw an error"
+        }
+      ]
+    },
+    "restored": {
+      "selected": 41,
+      "pass": 41,
+      "fail": 0,
+      "failedAssertions": []
+    }
+  },
+  "exactRestoration": true,
+  "sourceAndInstalledMapsStable": true,
+  "omittedFields": 7,
+  "limits": "runtime decoder causal proof only; no types/API/full generation/public play"
+}

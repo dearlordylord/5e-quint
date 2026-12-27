@@ -1,0 +1,41 @@
+{
+  "sourceCommit": "5b44fcb162ed19c138d145076a6f1ade08536b34",
+  "tree": "7f29ace9e69c38322265d9710fa7820e2ecf096f",
+  "baseCommit": "7b6252fdcbcbf6fc3bf53778e9be69e516a64608",
+  "files": {
+    "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts": "1d1a87dba6fa5b20f48ac26dae8ecf11be545f9406e52f195c4f417f9b6f88d6",
+    "packages/character-creation-runtime/src/class-level-scaling.test.ts": "bb6c9d41f373ee71ebeaf5785c03ffa08b7e240ebc963ff5c3cb120fb393756e",
+    "packages/character-creation-runtime/src/discovery-branch-boundaries.test.ts": "428572da28c17ba16004786488d1a4e39aebb8eea403ef4f34ea814641e15799",
+    "packages/mcp/src/checked-numeric-boundaries-play.test.ts": "697c25faf357705a2eb268088e1d3de5e7213c5612780791cbe619a8ab9d3678",
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts": "bdf9fd3f52d386d1caf57723b26668ef02969ccf1bfa529034822fc925cf1202",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json": "7de8c04037152d6926fa07fe85eb15693f805aa625500949b29ca32bea255aa7",
+    "packages/surface/portable-cases/srd-surface-independent-expectations.json": "fca5b824abe3e68e92f7671e47fd0b7a54383160a0b2f0202ab46bef149689dc",
+    "packages/surface/publication/srd-surface.schema.json": "ce86281524674b0fe722899099d67c6b899326cb19a5e5b047f6065281402512",
+    "packages/surface/src/interpreter/tracer-rule-labels.test.ts": "65538be948ef622db20ef9b999dda395dca8142e7b9990bfc64764bb68bbe773",
+    "packages/surface/src/surface/schema-base.test.ts": "b63b02cee60d79e813f8d78915786e8dacc3a26611cde3aa4bb14bc246f1676e",
+    "packages/surface/src/surface/schema-base.ts": "b04883a197069d712989612fcadd834539f6c6e1607847bd5aacb1db7bfae32e",
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json": "91f726a207b79ac1920c9275336f32202ed231f5057ee229e5da6df6e093d1e7"
+  },
+  "artifacts": {
+    "composition/full-source-code-review.md": "8b753b8028c3ed15ab01fbbd9bad903b4e0304d9fd14a395c905e607ca5c4d29",
+    "composition/full-source-rule-review.md": "f219e40384be3749a5a633bf48b0514276fe9a961355a628352a48ccd6fa543f",
+    "composition/schema-pin-code-review.md": "cb92057b9a661e1443ab455de56cef93bb18968dac2ae6fc36291ffdce443c5b",
+    "composition/schema-pin-rule-review.md": "c2b1b293458197fa5f3e39b5a184e839f164220a6562902d7357ef0606c0cd49",
+    "composition/generated-first-code-review.md": "86abbde8b84c8a7ba06c03e751ab6bf2d920edb1277a5deb6ccba42eae5b8d2c",
+    "composition/generated-first-rule-review.md": "bc1fe82e2cf639577aae100c565e62d06819c4a44b2403f0b3b6f755b292c894",
+    "api-preparation/api-code-review.md": "cd276137cb27deb13034b7ea74a1dafa3d8b8201bfff15e41dba3ae2e51c11e3",
+    "api-preparation/api-rule-review.md": "26e87f41a232b49eed81997dd5987cbc1c862d20c8e5f1dce59fee4868e7495d",
+    "api-preparation/run-03/root-verification.json": "50da40b32aa39ff667e586cf7e5b7968dee51154ca80e53dc7b11f89dc04fe16",
+    "api-preparation/run-03/receipt.json": "2f9b412cca4eabf2fb3e4bf0535cc1c29cd0d1cc7068da5abc1d4dd4a9de8eca",
+    "api-preparation/run-03/head-confirmation-identical.json": "556ae75d82933439f45a821a9000a44f47b442d46b588c3a8d5e4aad2ace61f3",
+    "api-preparation/run-02/receipt.json": "f9303043bdbc934db4c48004452d1b428e95e402f00b42c3a313812da5fe2003",
+    "regen-pair/run-02/root-verification.json": "f8e8268ea1f2c57c17925b83776b1320b5546fbbb7226489e52de3dba5a5031c",
+    "causal-runner/causal-01/root-verification.json": "3caf759fdfa332234a33a4cc793446163b6c4484adefa83e81746446394d88af",
+    "qualification/types-01/root-verification.json": "8d6424b1742063dc37cdfaa702ccbeb77e6c528a464237688cb53a9e57ac4cff",
+    "qualification/types-01/receipt.json": "f430cf8cfe7146ff6759162075869e2da089cf992771a487058f91441dd5fbe7",
+    "qualification/focused-01/root-verification.json": "804b7524ead9e871d80fab1898f162539621765b503e9e3d215e7b7c5abbc43d",
+    "qualification/public-01/root-verification.json": "d920cbbfc08b83eb7ec432e2df42d366677b46f8db47c96c0504e73831d72690",
+    "qualification/public-01/menu-collision-audit.json": "9c18213ce580e6c9d333f3034c69b5d23ae17451281dd9699b46fda804d50c49",
+    "qualification/public-01/receipt.json": "272e8e5a83555ef0241b500b4ddffffad092832d63468b8679d7fce6ea8e269b"
+  }
+}

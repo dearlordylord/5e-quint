@@ -1,0 +1,18 @@
+{
+  "status": "verified",
+  "actualStageExits": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "sourceIndexAndInstalledStable": true,
+  "nativeCompilerVersions": {
+    "@dnd/battle-runtime": "Version 7.1.2",
+    "@dnd/character-creation-runtime": "Version 7.1.2",
+    "@dnd/mcp": "Version 7.1.2",
+    "@dnd/surface": "Version 7.1.2"
+  },
+  "rawNamedResultCachesRetained": true
+}

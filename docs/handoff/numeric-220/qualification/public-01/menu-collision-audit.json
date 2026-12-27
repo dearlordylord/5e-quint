@@ -1,0 +1,526 @@
+{
+  "sourceHEAD": "6169452c1866219c5790b3adfbd461b31b86ffd6",
+  "mergeHEAD": "7b6252fdcbcbf6fc3bf53778e9be69e516a64608",
+  "index": "ba3bcd29ef934c1daca8b7dcdf29891e99036195",
+  "files": {
+    "chatgpt-expertise.json": {
+      "sha256": "62c44e328317c7c20cfe2b8e6b4aec820b1f89836d6ed6910304d41aa56202fa",
+      "callCount": 29,
+      "lastTool": "inspect_character_session",
+      "lastRefused": false,
+      "collisionMenus": [],
+      "rangeRefusalCalls": [],
+      "cancellations": [],
+      "endTurns": []
+    },
+    "chatgpt-throw.json": {
+      "sha256": "1712532e089660aa108e058b4ef5463bb2d0c076333a7e2ff14792909a2bbd50",
+      "callCount": 30,
+      "lastTool": "end_battle",
+      "lastRefused": false,
+      "collisionMenus": [
+        {
+          "callIndex": 25,
+          "entryCount": 12,
+          "label": "Equip or Unequip Weapon",
+          "summary": "Use Equip or Unequip Weapon.",
+          "subjects": [
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "stow",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "drop",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin#2",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_spear",
+                "slot": "offWeapon"
+              }
+            }
+          ],
+          "initialHoles": [
+            [],
+            [
+              {
+                "holeInstanceKey": "battle:attack-weapon-change:drop-position",
+                "holeId": "battle:attack-weapon-change:drop-position:thrower:main:weapon_flail",
+                "kind": "weaponDropPosition",
+                "actorId": "thrower",
+                "objectId": "main:weapon_flail",
+                "label": "Where does the dropped weapon land?"
+              }
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "callIndex": 26,
+          "entryCount": 12,
+          "label": "Equip or Unequip Weapon",
+          "summary": "Use Equip or Unequip Weapon.",
+          "subjects": [
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "stow",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "drop",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin#2",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_spear",
+                "slot": "offWeapon"
+              }
+            }
+          ],
+          "initialHoles": [
+            [],
+            [
+              {
+                "holeInstanceKey": "battle:attack-weapon-change:drop-position",
+                "holeId": "battle:attack-weapon-change:drop-position:thrower:main:weapon_flail",
+                "kind": "weaponDropPosition",
+                "actorId": "thrower",
+                "objectId": "main:weapon_flail",
+                "label": "Where does the dropped weapon land?"
+              }
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "callIndex": 27,
+          "entryCount": 12,
+          "label": "Equip or Unequip Weapon",
+          "summary": "Use Equip or Unequip Weapon.",
+          "subjects": [
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "stow",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "drop",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin#2",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_spear",
+                "slot": "offWeapon"
+              }
+            }
+          ],
+          "initialHoles": [
+            [],
+            [
+              {
+                "holeInstanceKey": "battle:attack-weapon-change:drop-position",
+                "holeId": "battle:attack-weapon-change:drop-position:thrower:main:weapon_flail",
+                "kind": "weaponDropPosition",
+                "actorId": "thrower",
+                "objectId": "main:weapon_flail",
+                "label": "Where does the dropped weapon land?"
+              }
+            ],
+            [],
+            [],
+            []
+          ]
+        }
+      ],
+      "rangeRefusalCalls": [
+        13
+      ],
+      "cancellations": [
+        {
+          "callIndex": 16,
+          "refused": false,
+          "result": {
+            "tag": "battleActionCancelled",
+            "cancelledSelectionId": "battle-action-selection:1",
+            "next": {
+              "tool": "read_battle_state"
+            }
+          }
+        }
+      ],
+      "endTurns": [
+        {
+          "callIndex": 28,
+          "refused": false
+        }
+      ]
+    },
+    "regular-expertise.json": {
+      "sha256": "29e1fd02e64d877ab793eaab2c27a065c9ade396dc190e1f85fa861112950ba8",
+      "callCount": 29,
+      "lastTool": "inspect_character_session",
+      "lastRefused": false,
+      "collisionMenus": [],
+      "rangeRefusalCalls": [],
+      "cancellations": [],
+      "endTurns": []
+    },
+    "regular-throw.json": {
+      "sha256": "ce0d0ba9fd4c811d3776514ec172e54ceb48030dd73c3cef8f57f5e0a8424819",
+      "callCount": 28,
+      "lastTool": "end_battle",
+      "lastRefused": false,
+      "collisionMenus": [
+        {
+          "callIndex": 23,
+          "entryCount": 12,
+          "label": "Equip or Unequip Weapon",
+          "summary": "Use Equip or Unequip Weapon.",
+          "subjects": [
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "stow",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "drop",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin#2",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_spear",
+                "slot": "offWeapon"
+              }
+            }
+          ],
+          "initialHoles": [
+            [],
+            [
+              {
+                "holeInstanceKey": "battle:attack-weapon-change:drop-position",
+                "holeId": "battle:attack-weapon-change:drop-position:thrower:main:weapon_flail",
+                "kind": "weaponDropPosition",
+                "actorId": "thrower",
+                "objectId": "main:weapon_flail",
+                "label": "Where does the dropped weapon land?"
+              }
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "callIndex": 24,
+          "entryCount": 12,
+          "label": "Equip or Unequip Weapon",
+          "summary": "Use Equip or Unequip Weapon.",
+          "subjects": [
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "stow",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "drop",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin#2",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_spear",
+                "slot": "offWeapon"
+              }
+            }
+          ],
+          "initialHoles": [
+            [],
+            [
+              {
+                "holeInstanceKey": "battle:attack-weapon-change:drop-position",
+                "holeId": "battle:attack-weapon-change:drop-position:thrower:main:weapon_flail",
+                "kind": "weaponDropPosition",
+                "actorId": "thrower",
+                "objectId": "main:weapon_flail",
+                "label": "Where does the dropped weapon land?"
+              }
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "callIndex": 25,
+          "entryCount": 12,
+          "label": "Equip or Unequip Weapon",
+          "summary": "Use Equip or Unequip Weapon.",
+          "subjects": [
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "stow",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "drop",
+                "objectId": "main:weapon_flail"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_javelin#2",
+                "slot": "offWeapon"
+              }
+            },
+            {
+              "tag": "runtimeCommand",
+              "actorId": "thrower",
+              "command": "changeWeaponAfterAttack",
+              "weaponChange": {
+                "kind": "equip",
+                "objectId": "main:weapon_spear",
+                "slot": "offWeapon"
+              }
+            }
+          ],
+          "initialHoles": [
+            [],
+            [
+              {
+                "holeInstanceKey": "battle:attack-weapon-change:drop-position",
+                "holeId": "battle:attack-weapon-change:drop-position:thrower:main:weapon_flail",
+                "kind": "weaponDropPosition",
+                "actorId": "thrower",
+                "objectId": "main:weapon_flail",
+                "label": "Where does the dropped weapon land?"
+              }
+            ],
+            [],
+            [],
+            []
+          ]
+        }
+      ],
+      "rangeRefusalCalls": [
+        12
+      ],
+      "cancellations": [
+        {
+          "callIndex": 15,
+          "refused": false,
+          "result": {
+            "tag": "battleActionCancelled",
+            "cancelledSelectionId": "battle-action-selection:1",
+            "next": {
+              "tool": "read_battle_state"
+            }
+          }
+        }
+      ],
+      "endTurns": [
+        {
+          "callIndex": 26,
+          "refused": false
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Four test scenarios, not four whole capabilities.",
+    "Two throw tests fail final menu uniqueness after prior behavioral assertions; no readiness claim.",
+    "Outer refused=false does not mean every supplied fill accepted; nested result must be inspected.",
+    "Two Javelin object identities remain distinct; no copy deduplication or opaque-ID interpretation.",
+    "Call counts count only recorded Table wrapper calls. Direct inspect_catalog_unit calls and auxiliary SDK character setup are not part of these arrays; successful test assertions cover those steps without a complete raw transcript here."
+  ]
+}

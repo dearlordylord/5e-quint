@@ -1,0 +1,40 @@
+{
+  "status": "verified",
+  "actualRoundExits": [
+    0,
+    0
+  ],
+  "fullStagesPerRound": 14,
+  "firstChanges": [
+    {
+      "path": "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+      "firstSHA256": "bdf9fd3f52d386d1caf57723b26668ef02969ccf1bfa529034822fc925cf1202",
+      "bytes": 2281115,
+      "oldBytes": 2281108
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-trace.schema.json",
+      "firstSHA256": "7de8c04037152d6926fa07fe85eb15693f805aa625500949b29ca32bea255aa7",
+      "bytes": 2033712,
+      "oldBytes": 2033312
+    },
+    {
+      "path": "packages/surface/publication/srd-surface.schema.json",
+      "firstSHA256": "ce86281524674b0fe722899099d67c6b899326cb19a5e5b047f6065281402512",
+      "bytes": 2206343,
+      "oldBytes": 2206151
+    }
+  ],
+  "secondSameTrackedBytes": true,
+  "terminalSameBytes": true,
+  "sourceFileEntries": 11290,
+  "protectedUnchanged": 5004,
+  "installedFileAndLinkEntries": 58750,
+  "installedMapsAllIdentical": true,
+  "indexFixed": "346fff90c211fd3af9d88cb8aa4374054523201d",
+  "independentCasesUntouched": 47,
+  "metadataOnlyReviewedPin": true,
+  "elapsedBodySeconds": 613.5357023151591,
+  "signal": 0,
+  "limits": "full regeneration/repeatability only; types/API/current public play pending"
+}

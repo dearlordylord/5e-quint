@@ -1,0 +1,31 @@
+{
+  "status": "verified",
+  "actualStageExits": [
+    0,
+    0
+  ],
+  "sourceIndexAndInstalledStable": true,
+  "nativeCompilerVersions": null,
+  "rawNamedResultCachesRetained": true,
+  "files": [
+    {
+      "path": "packages/character-creation-runtime/src/class-level-scaling.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "packages/character-creation-runtime/src/discovery-branch-boundaries.test.ts",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts",
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "totalFocusedPassed": 91
+}

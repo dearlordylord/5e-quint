@@ -1,0 +1,17 @@
+{
+  "elapsedSeconds": 123.19686386198737,
+  "executionBudgetMs": 900000,
+  "exit": 0,
+  "finishedUTC": "2026-12-27T07:10:17.020820+00:00",
+  "headStable": true,
+  "preflight": false,
+  "privateTMPDIR": "/home/node/.cache/d220api/run-03",
+  "stages": [
+    {
+      "exit": 0,
+      "label": "head",
+      "pid": 880518,
+      "startedUTC": "2026-12-27T07:08:27.238719+00:00"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "HEAD": "6169452c1866219c5790b3adfbd461b31b86ffd6",
+  "MERGE_HEAD": "7b6252fdcbcbf6fc3bf53778e9be69e516a64608",
+  "elapsedBodySeconds": 48.634244441986084,
+  "evidenceDirectory": "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/220-resumption/qualification/public-01/public-calls",
+  "executionBudgetMs": 900000,
+  "exit": 1,
+  "finishedUTC": "2026-12-27T06:37:26.332430+00:00",
+  "indexTree": "ba3bcd29ef934c1daca8b7dcdf29891e99036195",
+  "indexTreeAfter": "ba3bcd29ef934c1daca8b7dcdf29891e99036195",
+  "installedStable": true,
+  "mode": "public",
+  "nativeCompilerEntrySha256": "2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd",
+  "node": "v24.22.3",
+  "nodeSha256": "8f9c2a55879e9705cb285b6cdd649d95df642c6720f052cb30f300d2677da99f",
+  "pnpm": "10.29.3",
+  "projectNode": "v24.22.3",
+  "receivedSignal": 0,
+  "sourceStable": true,
+  "stages": [
+    {
+      "childPID": 661561,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "test",
+        "src/checked-numeric-boundaries-play.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile",
+        "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/220-resumption/qualification/public-01/public-four.vitest.json"
+      ],
+      "exit": 1,
+      "finishedUTC": "2026-12-27T06:37:15.678718+00:00",
+      "label": "public-four",
+      "startedUTC": "2026-12-27T06:36:55.880678+00:00"
+    }
+  ],
+  "startedUTC": "2026-12-27T06:36:37.698220+00:00",
+  "unstagedAfter": ""
+}

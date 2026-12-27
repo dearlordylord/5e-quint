@@ -1,0 +1,9 @@
+# First generated delta CODE review
+
+**ACCEPT first-pass derived delta only.** Read immutable `regen-pair/run-02/first-derived` files, never changing live generated output. All three full-file SHA256 values independently match manifest. Seven-field source and schema-pin verdicts remain the same CODE role, count once. No execution or source edits by reviewer.
+
+Surface schema has46 structural leaves, exactly the previously approved inlined class-level/distance/casting-level constraints; fingerprint input remains JSON.stringify without newline. Oracle trace30 leaves are repeated distance integer/min0/MAX_SAFE constraints, not new trace event or rule semantics. MCP descriptor full JSON parsed independently: exactly seven field edges change from number398 to existing DistanceFeet1154, ClassLevel1160 and closed casting union3673. Existing descriptor imports/refinement-predicate prefix is byte-identical to indexed baseline. DistanceFeet/ClassLevel nodes retain existing schema refinements34/35 imported from canonical shared types; casting union uses existing0..9 literal members. No new primitive, fallback or identity field is generated. Contexts are range normal/long, class-choice atLevel twice, charge max/min and restriction feet.
+
+Exact hashes: MCP `bdf9fd3f52d386d1caf57723b26668ef02969ccf1bfa529034822fc925cf1202`; Oracle trace `7de8c04037152d6926fa07fe85eb15693f805aa625500949b29ca32bea255aa7`; Surface `ce86281524674b0fe722899099d67c6b899326cb19a5e5b047f6065281402512`.
+
+First14-stage exit0 is reported generation evidence only. Second-run stability is pending and must not be called pairPASS. Protected authored fields and approved metadata are not approved for further mutation. Current owning types, full API output and actual public plays remain pending; old MCP failures are retained. No readiness/whole#220/CI approval follows from this first-pass derived ACCEPT.

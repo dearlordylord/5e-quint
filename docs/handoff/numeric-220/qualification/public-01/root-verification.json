@@ -1,0 +1,169 @@
+{
+  "wrapperExit": 1,
+  "sourceStable": true,
+  "installedStable": true,
+  "indexStable": true,
+  "receivedSignal": 0,
+  "actualTestCounts": {
+    "numTotalTests": 4,
+    "numPassedTests": 2,
+    "numFailedTests": 2,
+    "numPendingTests": 0
+  },
+  "tests": [
+    {
+      "name": "Checked numeric boundaries on the regular surface discovers and plays Rogue Expertise's noninitial level-six threshold",
+      "status": "passed",
+      "failureMessages": []
+    },
+    {
+      "name": "Checked numeric boundaries on the regular surface rejects an out-of-range throw, cancels, resumes its saved retry and deals damage through a Reaction",
+      "status": "failed",
+      "failureMessages": [
+        "AssertionError: Full offered menus must have unique label/summary pairs; policy exception is pending.: expected [ \u2026(4) ] to deeply equal []\n    at /workspace/typescript/igor-a-220-current/packages/mcp/src/checked-numeric-boundaries-play.test.ts:377:15\n    at recorded (/workspace/typescript/igor-a-220-current/packages/mcp/src/checked-numeric-boundaries-play.test.ts:58:5)\n    at Table.open (/workspace/typescript/igor-a-220-current/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (/workspace/typescript/igor-a-220-current/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (/workspace/typescript/igor-a-220-current/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at /workspace/typescript/igor-a-220-current/packages/mcp/src/checked-numeric-boundaries-play.test.ts:265:9\n    at file:///workspace/typescript/igor-a-220-current/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "name": "Checked numeric boundaries on the chatgpt surface discovers and plays Rogue Expertise's noninitial level-six threshold",
+      "status": "passed",
+      "failureMessages": []
+    },
+    {
+      "name": "Checked numeric boundaries on the chatgpt surface rejects an out-of-range throw, cancels, resumes its saved retry and deals damage through a Reaction",
+      "status": "failed",
+      "failureMessages": [
+        "AssertionError: Full offered menus must have unique label/summary pairs; policy exception is pending.: expected [ \u2026(4) ] to deeply equal []\n    at /workspace/typescript/igor-a-220-current/packages/mcp/src/checked-numeric-boundaries-play.test.ts:377:15\n    at recorded (/workspace/typescript/igor-a-220-current/packages/mcp/src/checked-numeric-boundaries-play.test.ts:58:5)\n    at Table.open (/workspace/typescript/igor-a-220-current/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (/workspace/typescript/igor-a-220-current/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (/workspace/typescript/igor-a-220-current/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at /workspace/typescript/igor-a-220-current/packages/mcp/src/checked-numeric-boundaries-play.test.ts:265:9\n    at file:///workspace/typescript/igor-a-220-current/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    }
+  ],
+  "rawAudit": "menu-collision-audit.json",
+  "resourceClaims": "RELEASED; no compiler or Vitest queued/acquired/reserved",
+  "nextAction": "Isolated presentation diagnosis and owner reconciliation; numeric source unchanged; native API pair remains unexecuted.",
+  "throwBehaviorRawAudit": {
+    "regular-throw": {
+      "range121Result": {
+        "tag": "invalid",
+        "reason": "invalidFill",
+        "message": "Attack target is outside the selected attack's supported target constraint."
+      },
+      "savedReopenedFrontierEqual": true,
+      "wizardHPBefore": 32,
+      "wizardHPAfter": 27,
+      "wizardReactionBefore": true,
+      "wizardReactionAfter": false,
+      "resolvedThrow": {
+        "tag": "resolved",
+        "droppedObjects": [
+          {
+            "kind": "objectDropped",
+            "actorId": "thrower",
+            "objectId": "main:weapon_javelin",
+            "source": {
+              "kind": "thrownWeaponAttack",
+              "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:checked-thrown-distance\\\",\\\"combatantId\\\":\\\"thrower\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}"
+            }
+          }
+        ]
+      },
+      "endBattle": {
+        "tool": "end_battle",
+        "refused": false,
+        "endedBattleId": "battle:checked-thrown-distance"
+      },
+      "allPrecedingTestAssertionsPassed": true,
+      "finalUniquenessPassed": false
+    },
+    "chatgpt-throw": {
+      "range121Result": {
+        "tag": "invalid",
+        "reason": "invalidFill",
+        "message": "Attack target is outside the selected attack's supported target constraint."
+      },
+      "savedReopenedFrontierEqual": true,
+      "wizardHPBefore": 32,
+      "wizardHPAfter": 27,
+      "wizardReactionBefore": true,
+      "wizardReactionAfter": false,
+      "resolvedThrow": {
+        "tag": "resolved",
+        "droppedObjects": [
+          {
+            "kind": "objectDropped",
+            "actorId": "thrower",
+            "objectId": "main:weapon_javelin",
+            "source": {
+              "kind": "thrownWeaponAttack",
+              "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:checked-thrown-distance\\\",\\\"combatantId\\\":\\\"thrower\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}"
+            }
+          }
+        ]
+      },
+      "endBattle": {
+        "tool": "end_battle",
+        "refused": false,
+        "endedBattleId": "battle:checked-thrown-distance"
+      },
+      "allPrecedingTestAssertionsPassed": true,
+      "finalUniquenessPassed": false
+    }
+  },
+  "rawTraceScope": "Recorded Table wrapper calls only, not every direct catalog or auxiliary SDK setup call. No full-transcript claim.",
+  "expertiseRawAudit": {
+    "regular-expertise": {
+      "beforeExpertise": [
+        "athletics",
+        "intimidation"
+      ],
+      "directLevel6Expertise": [
+        "athletics",
+        "intimidation",
+        "acrobatics",
+        "deception"
+      ],
+      "repeatChoiceRefused": true,
+      "refusalPreservedExactDetail": true,
+      "afterExpertise": [
+        "athletics",
+        "intimidation",
+        "acrobatics",
+        "deception"
+      ],
+      "afterSavedReopenExpertise": [
+        "athletics",
+        "intimidation",
+        "acrobatics",
+        "deception"
+      ],
+      "advanceRefused": false,
+      "displayNameAfter": "Human Soldier Rogue 6"
+    },
+    "chatgpt-expertise": {
+      "beforeExpertise": [
+        "athletics",
+        "intimidation"
+      ],
+      "directLevel6Expertise": [
+        "athletics",
+        "intimidation",
+        "acrobatics",
+        "deception"
+      ],
+      "repeatChoiceRefused": true,
+      "refusalPreservedExactDetail": true,
+      "afterExpertise": [
+        "athletics",
+        "intimidation",
+        "acrobatics",
+        "deception"
+      ],
+      "afterSavedReopenExpertise": [
+        "athletics",
+        "intimidation",
+        "acrobatics",
+        "deception"
+      ],
+      "advanceRefused": false,
+      "displayNameAfter": "Human Soldier Rogue 6"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "baseStable": true,
+  "elapsedSeconds": 368.60486549395137,
+  "executionBudgetMs": 900000,
+  "exit": 1,
+  "finishedUTC": "2026-12-27T06:59:32.445200+00:00",
+  "headStable": true,
+  "preflight": false,
+  "privateTMPDIR": "/home/node/.cache/d220api/run-02",
+  "stages": [
+    {
+      "exit": 0,
+      "label": "base",
+      "pid": 735920,
+      "startedUTC": "2026-12-27T06:53:43.844171+00:00"
+    },
+    {
+      "exit": 1,
+      "label": "head",
+      "pid": 770271,
+      "startedUTC": "2026-12-27T06:57:33.779374+00:00"
+    }
+  ]
+}
