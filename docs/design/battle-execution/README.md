@@ -4,9 +4,9 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** [Chromatic Orb and Conjure Minor Elementals](procedures.md#is-surface-already-a-dag) both describe a damage-type choice. Orb keeps its choice across leaps. Elementals lets the caster choose on each qualifying attack. Can we derive when to choose and how long to keep the result from the enclosing Surface constructs? Could Trace and execution share that interpretation?
+**Where we stopped.** The [Orb experiment](#what-survives-the-leap-to-f) worked with existing Surface data. Adding Uncanny Dodge changed shared attack handling and left both spell interpreters alone. [What makes a good design?](#what-makes-a-good-design) asks whether that separation holds when the next rule arrives.
 
-First check those two Surface descriptions. Then [sketch the Core procedures](procedures.md#where-should-we-resume). Use Orb to test local values, nested Counterspell to test returns and costs, and Brutal Strike with Topple and a Reaction to test independent rules on one attack. Then [compare restoration methods](#which-decisions-remain). We deferred automatic TypeScript transformation until we know what the compiler would have to guarantee. No execution mechanism has been chosen.
+**Next question.** Can [Brutal Strike keep its accepted roll through Shield](#where-should-implementation-start) without a rule-specific replay check? The investigating agent recommended trying TypeScript generators, ordinary typed returns and a small interpreter that replays Runtime's accepted answers. Keep replay replaceable. Borrow ideas from Effect and defer compiler work. This is a proposed first implementation, pending a product test and an architecture decision.
 
 ### What we agreed to require
 
@@ -33,7 +33,7 @@ Our working hypothesis is that ordinary nested calls, typed game values, control
 
 ### What still needs a decision
 
-The Core procedure interface and storage mechanism remain open. See the [Effect and handler findings and the outstanding question about BattleState](#what-the-study-left-open). Keep these questions from #1349 on the agenda.
+The production interface and storage mechanism remain open. [Replay matched continuous play](#what-did-replay-reproduce) in a simplified world. See the [Effect and handler findings and the outstanding question about BattleState](#what-the-study-left-open). Keep these questions from #1349 on the agenda.
 
 - Which mistakes can types, language restrictions or lint prevent, especially reading a stale battle or accepting an answer for the wrong occurrence?
 - What does a saved battle contain? Can MCP restore an open Reaction and reject a bad answer without losing progress?
@@ -56,9 +56,93 @@ A Reaction can change the conditions under which an action began. The engine has
 | Effect.ts, generators, invalid answers                         | [Live execution probes](procedures.md#what-did-effect-and-the-generator-actually-buy)                                                                                   |
 | Applicative, selective and monadic composition, optics         | [When to read HP](procedures.md#which-branches-can-we-inspect-before-play)                                                                                              |
 | Chromatic Orb, DAG, Trace, shared hole names                   | [Which orb can leap?](procedures.md#which-orb-can-leap)                                                                                                                 |
+| Missing Elementals damage, delayed Rebuke, #1659, #1660        | [The leap to F](#what-survives-the-leap-to-f)                                                                                                                           |
+| Design criteria, Uncanny Dodge, stale choices                  | [Extension test](#what-did-adding-uncanny-dodge-cost) and [limits on authority](#which-mistakes-can-a-rule-make)                                                        |
 | How to write Core procedures                                   | [Ideas that work together](#which-ideas-work-together) and [open questions](#what-the-study-left-open)                                                                  |
 
 This design rationale records the investigation in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349). The examples describe the linked revisions. For the current protocol, see [Battle Runtime](../../../packages/battle-runtime/README.md), [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md).
+
+## What makes a good design?
+
+**Add a source of extra damage that existing Surface constructs already express. Which attack procedures must change?** The target is zero. An ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray], each [Chromatic Orb][rule-orb] hit and every other supported attack should pick it up whenever it qualifies. An ineligible attack should ask no extra questions. Try this with all Reactions declined. A missing bonus already exposes a problem with how rules find one another.
+
+This is a proposed test for the design. The prototype exercised Orb. It didn't establish coverage across those attack paths.
+
+| Change or mistake                             | What to look for                                                                                                                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Describe a new Unit using supported mechanics | [A Dhall edit suffices](procedures.md#who-authors-content). The construct should also exclude impossible uses, such as requiring an attack hit on falling damage.                            |
+| Add a new kind of interaction                 | Core may need a new decision point. Check which unrelated rules the developer had to understand or edit. [Uncanny Dodge](#what-did-adding-uncanny-dodge-cost) tested this independently.     |
+| Call another procedure                        | Pass the action down and return the game result the caller needs. Orb can make an attack and inspect its own dice. It needs no permission to subtract HP, end Concentration or cause a fall. |
+| Pause inside that call                        | The caller keeps its local values. Each rule reads changing facts when it needs them. No rule inspects a parent's stack, guesses which answers were accepted or knows how to restore itself. |
+
+Core can ask for typed contributions to this hit at the point where it resolves damage. The execution mechanism only needs to run the calls. The experiment supplied a list of rules explicitly. Its setup already knew which caster had Elementals active. Whether to maintain a registry or derive applicable rules from the current world remains open.
+
+### What survives the leap to F?
+
+The scratch prototype used the published [Orb][rule-orb] and [Conjure Minor Elementals][rule-elementals] JSON with hand-written TypeScript interpreters, fixed combatants and scripted answers. A already concentrates on level 4 Elementals. B, E and F are 5, 10 and 15 feet from A. Each has AC 15. A spends a level 2 slot on Orb, allowing two leaps, and chooses Thunder once.
+
+```text
+A attacks B (12 + 5 = 17)
+  B spends a Reaction on Shield
+    C spends a Reaction and a level 3 slot on Counterspell
+    B rolls 7 against DC 15 → Shield fails → B keeps the slot
+  17 still hits. Orb [2,2,7,8] + Acid [1,6] → B takes 26
+  Two 2s on Orb → A chooses E
+
+A attacks E (15 + 5 = 20)
+  Orb [3,3,4,6] + Cold [5,8] → E takes 29
+  E sees A and spends a Reaction and a level 1 slot on Hellish Rebuke
+    A fails the Dexterity save (6) → takes 15 fire damage [7,8]
+    A makes a DC 10 Concentration save
+  Two 3s on Orb → A chooses F
+
+A attacks F (13 + 5 = 18)
+  Save  5 → Elementals ended → Thunder [1,2,3,4] alone → 10
+  Save 15 → Choose again → Thunder [1,2,3,4] + Lightning [2,2] → 14
+```
+
+Both endings ran. The first two hits stand in either branch. E can cast [Hellish Rebuke][rule-hellish-rebuke] because E still has a Reaction. B has spent theirs. If C declines Counterspell instead, B spends the Shield slot, AC rises to 20 and the first attack misses. The same miss occurred when C cast Counterspell and B saved with a 16. In that case C still spent the Reaction and slot. No damage or leap question follows.
+
+**Who owns the dice?** With leaps still available, Orb rolled `[1,2,3,4]`. Neither an extra `[5,5]` nor an extra `[4,5]` allowed a leap. The first pair belongs entirely to Elementals. The second would match only across sources. Core applies the combined damage once and returns Orb's own faces.
+
+**Who owns the choice?** The interpreter checked Orb's `same_choice_as` reference and kept Thunder outside the loop. It ran Elementals' `attack_hit` rule afresh on each hit, checking Concentration and range before asking. The existing data supported both readings. The interpreter supplied the timing. [Deriving it once for Trace and execution](procedures.md#is-surface-already-a-dag) remains unproven.
+
+Two findings from inspecting the engine at `825b369ca` explain why this case matters. [#1659](https://github.com/dearlordylord/5e-quint/issues/1659) describes damage events held until the chain ends, too late for Rebuke to change the attack on F. [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) describes Orb collecting curse damage while missing Elementals. Each needs its own product regression test. The trace above comes from the prototype.
+
+### What did adding Uncanny Dodge cost?
+
+An independent agent added [Uncanny Dodge][rule-uncanny-dodge] without editing the Orb or Elementals interpreters. Their source and the original eight scenarios' output stayed byte-for-byte identical. **Core did change.** It needed to ask the defender after confirming a hit and before rolling damage, spend the Reaction there and apply the chosen modification once the total was known. Giving Dodge control of the remaining attack would make it responsible for continuing exactly once and preserving later Reaction opportunities.
+
+| Five additional scripted cases            | Observed result                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| E sees A and uses Dodge on a hit worth 17 | E takes 8. The spent Reaction rules out Rebuke. Orb can still leap. |
+| Orb deals 13 and Elementals adds 5        | E takes 9. Rounding each half down separately would give 6 + 2 = 8. |
+| E cannot see A                            | No Dodge question. E takes 17.                                      |
+| E declines Dodge                          | E takes 17 and can then cast Rebuke.                                |
+| A misses                                  | No damage or Reaction spent.                                        |
+
+### Which mistakes can a rule make?
+
+Prefer a construct that excludes the mistake, then a type that rejects it, then a shared runtime check. A separate guard in every rule or a convention developers have to remember needs a concrete justification. This is a working preference for practical limits on authority.
+
+- **TypeScript** gave the extra damage rule no operation to change HP directly, see future answers, inspect Orb's dice or reenter the parent attack.
+- **Runtime** rejected an expired choice operation, a reused question and a contribution from another hit. A type alone can't tell which hit is current.
+- **Still possible** — a provider captured the plain value `cold` in a closure and used it on the next hit without asking. The old operation had expired but the string remained valid. Keep mutable state out of shared providers and test the actual questions across hits. This result alone doesn't justify adding linear types.
+
+### What did replay reproduce?
+
+A separate runner started from the initial world with a JSON copy of the accepted answers at each question. It compared that run with continuous play, then submitted the next valid answer to both. The five scripts covered both Concentration outcomes, a Shield miss and the two extra-dice cases above.
+
+All **65 question positions and five completed runs** matched on the pending question or result, history, HP, Concentration, slots, Reactions and event order. At each question the runner rejected both a null answer and an answer addressed to the next occurrence without changing state, history or the question. The corrected answer still worked. These were fresh executions in one process. They shared the same simplified rules, so a wrong ruling could agree in both.
+
+### Where should implementation start?
+
+The investigation recommends this sequence for [#1349](https://github.com/dearlordylord/5e-quint/issues/1349). It leaves the current ADRs in force.
+
+1. Start at [resolveSelectedAttackBeforeDamage](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/attack-main.ts#L1972). Keep the reducer interface and ADR 0010 question projection. Give Runtime the initial state and accepted answers. Run [Brutal Strike → roll → Shield](#why-does-the-attack-procedure-check-for-replay) through a generator. Both outcomes must work without `replayingChosenBrutalStrikeRoll` or `attackRollModeWasEstablishedBeforeReplay`. **Stop if the rule needs a replacement flag to recognize its own past.**
+2. Check [all three nested Counterspell outcomes](#nested-counterspell) through MCP with a fresh process at every question. Check corrections and costs. Model the observable behavior in Quint and compare it with the reducer.
+3. Move the Orb scene and Dodge extension into product tests for shared damage. Check the [other attack paths](#what-makes-a-good-design) with the same new contribution.
+4. Remove special recovery paths as their procedures move over. [Measure history length and call depth independently](#how-to-test-a-candidate-after-comparison) before deciding whether replay needs replacing.
 
 ## Why does the engine reject an answer to its own question?
 
@@ -119,7 +203,7 @@ function* endTurn(target) {
 }
 ```
 
-When the table answers, both calls are still on the stack. The outer call is waiting for the inner one to finish.
+In this uninterrupted run, both calls are still on the stack when the table answers. The outer call is waiting for the inner one to finish.
 
 ```text
 flee          Command fulfilled, waiting for endTurn to return
@@ -551,7 +635,7 @@ For a TypeScript transformation, the question is whether the convenience for rul
 
 ### How to test a candidate after comparison
 
-Once the procedure sketches expose the requirements, compare restoration methods and decide which merit a prototype. For each selected candidate, use the same [three-ray scenario](#how-can-three-rays-test-restoration).
+Start with the [recommended replay trial](#where-should-implementation-start). For each selected candidate, use the same [three-ray scenario](#how-can-three-rays-test-restoration).
 
 1. Play every Scorching Ray branch without restarting. Check hits, damage, Reactions, and slots against the tables. Two identical runs can share a mistake, as the rejected save in #1335 illustrates.
 2. Repeat each branch with the same answers. Restart the process at each question in turn. Check the outcomes against the tables. Report the first difference in questions, battle state, or resource use compared with uninterrupted play.
@@ -567,14 +651,16 @@ We still need to define acceptable latency. If replay costs too much, compare a 
 
 The [live probes](procedures.md#what-did-effect-and-the-generator-actually-buy) now show how each interpreter handles a bad Shield answer. The [hit isolation test](procedures.md#why-should-the-trace-be-a-null-b-null-a) shows why a typed service alone is insufficient.
 
-The proposed vocabulary was `ReadFact`, `RequestInput` and `ApplyConsequence`. For the third Shield decision a live handler waits for the table. A replay handler would consume the third accepted decision at the matching occurrence, leaving the earlier refusals attached to their own rays. That replay path remains a design requirement for a log implementation. The live probes did not exercise it.
+The proposed vocabulary was `ReadFact`, `RequestInput` and `ApplyConsequence`. For the third Shield decision a live handler waits for the table. A replay handler would consume the third accepted decision at the matching occurrence, leaving the earlier refusals attached to their own rays. That replay path remains a design requirement for a log implementation. The live probes did not exercise it. The [later replay experiment](#what-did-replay-reproduce) checked occurrence matching on Orb, leaving the three rays open.
 
 ### WARNING · What would restricting direct reads of BattleState buy?
 
-The read interface remains open. The initial proposal barred procedures from reading battle state directly. A later version allowed controlled reads of the current immutable state without letting procedures replace it at will. The [AC example](#what-changes-during-one-call) shows when to read a value again. What guarantee would a complete ban add, and would it justify a separate operation for each kind of read?
+The [hit experiment](#which-mistakes-can-a-rule-make) limited what an extra damage rule could do. It did not compare read interfaces for all of Core. The initial proposal barred procedures from reading battle state directly. A later version allowed controlled reads of the current immutable state without letting procedures replace it at will. The [AC example](#what-changes-during-one-call) shows when to read a value again. What guarantee would a complete ban add, and would it justify a separate operation for each kind of read?
 
 Rules examples draw on [SRD 5.2.1 by Wizards of the Coast LLC](../../../.references/srd-5.2.1/attribution.md), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The examples and diagrams adapt the rules to illustrate the design questions.
 
+[rule-orb]: ../../../packages/surface/content/chromatic_orb.dhall
+[rule-elementals]: ../../../packages/surface/content/conjure_minor_elementals.dhall
 [rule-brutal-strike]: https://5e.tools/classes.html#barbarian_xphb,state:feature=s8-0
 [rule-command]: https://5e.tools/spells.html#command_xphb
 [rule-counterspell]: https://5e.tools/spells.html#counterspell_xphb
