@@ -88,7 +88,8 @@ async function releasesWhispers(table: Table, runs: readonly Answer[]) {
   );
   await table.endTurn();
   const struck = await table.act(
-    ({ summary }) => summary === "Take the Attack action with Greatclub.",
+    ({ summary }) =>
+      summary === "Take the Attack action with Greatclub (roll damage).",
     [attacksFrom(BARBARIAN, 5), hits],
   );
   const released = await table.react(struck, "releaseReadiedSpell", [
