@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 export function complexityResults(
@@ -40,11 +41,18 @@ export function complexityResults(
     const filePath = resolve(root, diagnostic.filename);
     const messages = files.get(filePath) ?? [];
     const span = diagnostic.labels[0]?.span;
+    if (!Number.isInteger(span?.offset) || span.offset < 0) {
+      throw new Error("Complexity diagnostic has no source offset");
+    }
+    const prefix = readFileSync(filePath)
+      .subarray(0, span?.offset)
+      .toString("utf8");
+    const lines = prefix.split("\n");
     messages.push({
       ruleId: "complexity",
       message: diagnostic.message,
-      line: span?.line,
-      column: span?.column,
+      line: lines.length,
+      column: lines.at(-1).length + 1,
     });
     files.set(filePath, messages);
   }
