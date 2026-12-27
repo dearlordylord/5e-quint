@@ -109,4 +109,6 @@ jobs:
           name: formal-engine-controls-nightly-reactions
           if-no-files-found: ignore
           include-hidden-files: true
-          path: formal/lean-battle-core/oracle/.engine/reactions-*
+          path: |
+            formal/lean-battle-core/oracle/.engine/reactions-*
+            formal/lean-battle-core/oracle/.engine/shield-*

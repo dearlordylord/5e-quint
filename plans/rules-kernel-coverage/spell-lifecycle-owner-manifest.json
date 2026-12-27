@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "9c573bec07b3781a358fd86fa33283bed1b9ef68cdb6e2a5ac2d7684cd84449f"
+        "sha256": "060f133266e01e0a2cd169af7fa496cadb7f0a954bfb4006958f3c0c4231ed51"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -784,7 +784,6 @@
     "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
     "packages/battle-runtime/src/counterspell-reaction-spell.test.ts",
     "packages/battle-runtime/src/creature-size-change-lifecycle.mbt.test.ts",
-    "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
     "packages/battle-runtime/src/death-ward-donor-oracle.test.ts",
     "packages/battle-runtime/src/direct-condition-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
@@ -801,7 +800,7 @@
     "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
-    "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts",
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
     "packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
@@ -809,6 +808,7 @@
     "packages/battle-runtime/src/mirror-image-hit-interception.mbt.test.ts",
     "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts",
     "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
+    "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts",
     "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/reaction-casting-time.test.ts",
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
@@ -863,6 +863,8 @@
     "packages/battle-runtime/src/unit-profile-admission-moonbeam.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts",
@@ -891,7 +893,6 @@
     "packages/battle-runtime/battle-runtime-cloudkill-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
     "packages/battle-runtime/battle-runtime-creature-size-change-lifecycle.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-direct-condition-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dragons-breath-granted-action.mbt.qnt",
@@ -902,7 +903,6 @@
     "packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-mirror-image-hit-interception.mbt.qnt",
@@ -1166,8 +1166,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 316,
-    "parityOrFixture": 134,
-    "qntFixtureSpec": 38,
+    "parityOrFixture": 136,
+    "qntFixtureSpec": 36,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

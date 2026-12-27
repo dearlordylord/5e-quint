@@ -11,6 +11,7 @@ export class Battle {
     this.session = { state: { combatants: new Map(setup.roster.map(({ id, sheet }) => [id, { reactionAvailable: !(sheet === "fault" && id === "actor" && startsSpent()) }])) } };
   }
   observe() { return { actor: "actor", creatures: {} }; }
+  reactionAdmissions() { return []; }
 }
 export function opening(battle) {
   const sheet = battle.setup.roster[0].sheet;

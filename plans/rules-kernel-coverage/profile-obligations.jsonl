@@ -83,7 +83,7 @@
 {"profileId":"spell.creature-type-protection-and-charm","obligationIds":["BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION"]}
 {"profileId":"spell.invocation-attack-roll-advantage-save","obligationIds":["BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE"]}
 {"profileId":"spell.invocation-condition-immunity-turn-start-temporary-hit-points","obligationIds":["BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS"]}
-{"profileId":"spell.invocation-save-gated-condition-immunity","obligationIds":["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE","BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION"]}
+{"profileId":"spell.invocation-save-gated-condition-immunity","obligationIds":["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE"]}
 {"profileId":"spell.scalar-buff","obligationIds":["BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS"]}
 {"profileId":"spell.invocation-hideous-laughter-repeat-save-lifecycle","obligationIds":["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE"]}
 {"profileId":"spell.invocation-hypnotic-pattern-control","obligationIds":["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE"]}

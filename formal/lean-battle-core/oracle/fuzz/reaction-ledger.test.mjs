@@ -12,7 +12,7 @@ const offered = { kind: "interruptDecision", decisionHole: { holeId: "decision" 
 const resolve = { kind: "interruptDecision", fill: { holeId: "decision", value: { kind: "resolve", responderId: "goblin", choice: { kind: "opportunityAttack", selection: weapon, fills: [] } } } };
 const transition = (operation = resolve, available = false) => ({ before: state(), after: state(available),
   beforeSnapshot: snapshot, afterSnapshot: snapshot, offered, operation, outcome: { tag: "needsHoles", frontier: { kind: "ordinaryHoles" } } });
-const initial = initialReactions(roster, sheets, state(), snapshot);
+const initial = initialReactions(roster, sheets, state(), snapshot, []);
 function freeze(value) {
   if (!value || typeof value !== "object") return;
   for (const child of Object.values(value)) freeze(child);

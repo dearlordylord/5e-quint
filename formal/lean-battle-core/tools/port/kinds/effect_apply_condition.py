@@ -25,8 +25,7 @@ def apply_condition(node, place):
     terms = condition_terms(node["condition"], place.rule)
     own = node.get("duration", "spell_duration")
     if terms == [".prone"]:
-        # It stays until the creature stands up, whatever the duration of the spell is.
-        place.op(".applyEffect prone .target")
+        place.before.append(("prone", None))
         return
     if ".prone" in terms:
         raise Missing("condition:prone with others")

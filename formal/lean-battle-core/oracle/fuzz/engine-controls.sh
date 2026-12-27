@@ -6,6 +6,9 @@ bash scripts/assert-resource-lock.sh broad
 fuzz="$repo/formal/lean-battle-core/oracle/fuzz"
 mkdir -p "$fuzz/.work/engine-controls"
 logs=$(mktemp -d "$fuzz/.work/engine-controls/run.XXXXXXXX")
+export SURGE_EVIDENCE="$logs/surge"
+export REQUESTED_FACTS_EVIDENCE="$logs/requested-facts.transactions.json"
+export REQUESTED_FACTS_ADAPTER="$repo/formal/lean-battle-core/oracle/adapters/ts.mjs"
 export TMPDIR="$logs/tmp"
 mkdir -p "$TMPDIR"
 summary="$logs/steps.tsv"
@@ -37,6 +40,8 @@ files=(
   repeated-question-engine.test.mjs
   reaction-ledger.test.mjs
   reaction-engine.test.mjs
+  shield-ledger.test.mjs
+  shield-engine.test.mjs
   supervisor.test.mjs
   checkpoint.test.mjs
   unarmed-start.test.mjs
@@ -44,6 +49,9 @@ files=(
   downed-source-engine.test.mjs
   opening-law-report.test.mjs
   laws.test.mjs
+  attack-surge-engine.test.mjs
+  requested-facts-engine.test.mjs
+  opposed-roll-adapter.test.mjs
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then
@@ -60,10 +68,16 @@ run head git rev-parse HEAD
 sha256sum "${files[@]/#/$fuzz/}" > "$logs/control-inputs.sha256"
 run bundle bash formal/lean-battle-core/oracle/setup-ts.sh
 [[ -s "$ORACLE_ENGINE" ]] || { reason="the engine was not built"; exit 66; }
+cp "$ORACLE_ENGINE" "$logs/engine.mjs"
+cp "$repo/formal/lean-battle-core/oracle/.engine/commit" "$logs/engine.commit"
 run port bash -c 'cd formal/lean-battle-core && python3 tools/port/port.py --generate'
 mkdir -p "$fuzz/.work"
 run pool bash -c 'cd formal/lean-battle-core && python3 oracle/fuzz/pool.py oracle/fuzz/.work/pool.json'
 [[ -s "$fuzz/.work/pool.json" ]] || { reason="the pool was not written"; exit 66; }
+sha256sum "$REQUESTED_FACTS_ADAPTER" "$fuzz/requested-facts-engine.test.mjs" \
+  "$fuzz/test-support/requested-facts-cases.json" "$ORACLE_ENGINE" > "$logs/requested-facts-inputs.sha256"
+sha256sum "$repo/formal/lean-battle-core/oracle/adapters/ts.mjs" "$fuzz/opposed-roll-adapter.test.mjs" \
+  "$fuzz/test-support/opposed-dodge-reckless.json" "$ORACLE_ENGINE" > "$logs/opposed-roll-inputs.sha256"
 # A red check does not hide the ones after it: all of them run, and the last line names the red ones.
 red=()
 for file in "${files[@]}"; do

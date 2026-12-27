@@ -16,13 +16,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 128,
-          "numerator": 40,
-          "percent": "31.3%"
+          "numerator": 37,
+          "percent": "28.9%"
         },
         "openGapRows": {
           "denominator": 128,
-          "numerator": 88,
-          "percent": "68.8%"
+          "numerator": 91,
+          "percent": "71.1%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -263,6 +263,45 @@
           "runtime": "battle",
           "tag": "obligation-evidence",
           "unitId": "acid_splash"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
+            }
+          ],
+          "profileId": "spell.creature-type-protection-and-charm",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection-attack-roll.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "animal_friendship"
         },
         {
           "evidenceStatus": "gap",
@@ -3418,6 +3457,88 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-held-light-emitter",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "produce_flame"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
+            }
+          ],
+          "profileId": "spell.creature-type-protection-and-charm",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection-attack-roll.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "protection_from_evil_and_good"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
@@ -5418,32 +5539,30 @@
           "unitId": "acid_splash"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
             }
           ],
           "profileId": "spell.creature-type-protection-and-charm",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
@@ -10670,32 +10789,30 @@
           "unitId": "produce_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
             }
           ],
           "profileId": "spell.invocation-held-light-emitter",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
@@ -10715,32 +10832,30 @@
           "unitId": "produce_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
             }
           ],
           "profileId": "spell.creature-type-protection-and-charm",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
@@ -13277,13 +13392,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 129,
-          "numerator": 41,
-          "percent": "31.8%"
+          "numerator": 38,
+          "percent": "29.5%"
         },
         "openGapRows": {
           "denominator": 129,
-          "numerator": 88,
-          "percent": "68.2%"
+          "numerator": 91,
+          "percent": "70.5%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -13524,6 +13639,45 @@
           "runtime": "battle",
           "tag": "obligation-evidence",
           "unitId": "acid_splash"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
+            }
+          ],
+          "profileId": "spell.creature-type-protection-and-charm",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection-attack-roll.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "animal_friendship"
         },
         {
           "evidenceStatus": "gap",
@@ -16679,6 +16833,88 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-held-light-emitter",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "produce_flame"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
+            }
+          ],
+          "profileId": "spell.creature-type-protection-and-charm",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection-attack-roll.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "protection_from_evil_and_good"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
@@ -18679,32 +18915,30 @@
           "unitId": "acid_splash"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
             }
           ],
           "profileId": "spell.creature-type-protection-and-charm",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
@@ -24002,32 +24236,30 @@
           "unitId": "produce_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
             }
           ],
           "profileId": "spell.invocation-held-light-emitter",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
@@ -24047,32 +24279,30 @@
           "unitId": "produce_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
             }
           ],
           "profileId": "spell.creature-type-protection-and-charm",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",

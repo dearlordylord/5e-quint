@@ -1,5 +1,6 @@
 // Hurling the flame does not put it out: the light stays until the spell ends
 // (.references/srd-5.2.1/spells.md:4386-4388).
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-held-light-emitter
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay level1-spatial-witness produce_flame
 // UNIT-IDENTITY-REPLAY: level1-spatial-witness produce_flame doProduceFlameHeldLightProjectionHurlPersistence
@@ -25,13 +26,12 @@ import {
   type BattleState,
   type CombatantId,
 } from "./index.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   attackRollFill,
   damageRollFillWithGroups,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   type SpellLightEmitter,
   requireElapsedMinutes,
@@ -180,70 +180,67 @@ function produceFlameCombatant(state: BattleState, id: CombatantId) {
   return combatant;
 }
 
-defineSelectedIdentityReplayAndQntReplay({
+const selectedUnitIdentityReplays = [
+  {
+    taskId: "level1-spatial-witness",
+    unitId: "produce_flame",
+    actions: ["doProduceFlameHeldLightProjectionHurlPersistence"],
+    sequences: [
+      {
+        name: "held-light-projects-and-stays-after-the-flame-is-hurled",
+        actions: ["doProduceFlameHeldLightProjectionHurlPersistence"],
+        expected: {
+          lightEmitterCount: 1,
+          dimLightEmitterCount: 0,
+          outlinedCreatureCount: 0,
+          outlinedObjectCount: 0,
+          heldLightInstalled: true,
+          durationTicks: 100,
+          brightProjectionIllumination: "brightLight",
+          hurlOffered: true,
+          hurlTargetDamaged: true,
+          hurlPreservedEmitter: true,
+          durationCleanupClearedEmitter: true,
+          projectedIllumination: "dimLight",
+          ordinarySightObscurement: "lightlyObscured",
+          darkvisionSightObscurement: "unobscured",
+          mismatchedWitnessIllumination: "darkness",
+          obscurementZoneCount: 0,
+          casterConcentrating: false,
+          magicActionAvailable: true,
+          bonusActionAvailable: false,
+        },
+      },
+    ],
+  },
+] as const;
+
+defineSelectedIdentityReplayWitness({
   describeLabel: "Produce Flame held light selected identity replay",
   taskId: "level1-spatial-witness",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      ProduceFlameHeldLightProjectionHurlPersistence:
-        "produceFlameHeldLightProjectionHurlPersistence",
-    },
+  initialProjection: projectProduceFlameState(produceFlameBattle()),
+  expectedInitialProjection: {
+    lightEmitterCount: 0,
+    dimLightEmitterCount: 0,
+    outlinedCreatureCount: 0,
+    outlinedObjectCount: 0,
+    projectedIllumination: "darkness",
+    ordinarySightObscurement: "heavilyObscured",
+    darkvisionSightObscurement: "lightlyObscured",
+    mismatchedWitnessIllumination: "darkness",
+    obscurementZoneCount: 0,
+    casterConcentrating: false,
+    magicActionAvailable: true,
+    bonusActionAvailable: true,
   },
-  projectionSchema: {
-    lightEmitterCount: "int",
-    dimLightEmitterCount: "int",
-    outlinedCreatureCount: "int",
-    outlinedObjectCount: "int",
-    heldLightInstalled: "bool",
-    durationTicks: "int",
-    brightProjectionIllumination: "str",
-    hurlOffered: "bool",
-    hurlTargetDamaged: "bool",
-    hurlPreservedEmitter: "bool",
-    durationCleanupClearedEmitter: "bool",
-    projectedIllumination: "str",
-    ordinarySightObscurement: "str",
-    darkvisionSightObscurement: "str",
-    mismatchedWitnessIllumination: "str",
-    obscurementZoneCount: "int",
-    casterConcentrating: "bool",
-    magicActionAvailable: "bool",
-    bonusActionAvailable: "bool",
-    lastResult: "variant",
-  },
-  initialProjection: projectProduceFlameState(
-    produceFlameBattle(),
-    {
-      heldLightInstalled: false,
-      durationTicks: 0,
-      brightProjectionIllumination: "darkness",
-      hurlOffered: false,
-      hurlTargetDamaged: false,
-      hurlPreservedEmitter: false,
-      durationCleanupClearedEmitter: false,
-    },
-    "init",
-  ),
-  units: [
-    {
-      unitId: "produce_flame",
-      procedures: [
-        {
-          actionName: "doProduceFlameHeldLightProjectionHurlPersistence",
-          discover: replayProduceFlameHeldLight,
-        },
-      ],
-    },
-  ],
+  units: selectedUnitIdentityReplays.map((replay) => ({
+    unitId: replay.unitId,
+    procedures: replay.sequences.map((sequence) => ({
+      actionName: sequence.actions[0],
+      projectionAfter: sequence.expected,
+      discover: replayProduceFlameHeldLight,
+    })),
+  })),
 });
 
 type ProduceFlameLifecycle = {
@@ -350,18 +347,10 @@ function replayProduceFlameHeldLight() {
       produceFlameHeldLightEffect(cleanupSecondTurn) === undefined &&
       produceFlameHeldLightEmitters(cleanupSecondTurn).length === 0,
   };
-  return projectProduceFlameState(
-    lit.state,
-    lifecycle,
-    "produceFlameHeldLightProjectionHurlPersistence",
-  );
+  return { ...projectProduceFlameState(lit.state), ...lifecycle };
 }
 
-function projectProduceFlameState(
-  state: BattleState,
-  lifecycle: ProduceFlameLifecycle,
-  lastResult: "init" | "produceFlameHeldLightProjectionHurlPersistence",
-) {
+function projectProduceFlameState(state: BattleState) {
   const { lightEmitters } = snapshotBattle(state);
   const litPoint = projectionFactsAt(
     lightEmitters,
@@ -380,7 +369,6 @@ function projectProduceFlameState(
     ).length,
     outlinedCreatureCount: saveGatedTargetProjectedCreatureCount(state),
     outlinedObjectCount: saveGatedTargetProjectedObjectCount(state),
-    ...lifecycle,
     projectedIllumination,
     ordinarySightObscurement: battleSightObscurement(projectedIllumination),
     darkvisionSightObscurement: battleSightObscurement(projectedIllumination, {
@@ -397,6 +385,5 @@ function projectProduceFlameState(
       produceFlameCombatant(state, casterId).concentration !== null,
     magicActionAvailable: canSpendAction(state.currentTurnResources, "magic"),
     bonusActionAvailable: canSpendBonusAction(state.currentTurnResources),
-    lastResult,
   };
 }

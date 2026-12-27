@@ -201,7 +201,7 @@
         "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
         "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
-      "reason": "The promoted Sleet Storm runtime consumes caller-supplied area identity, movement facts, and entry/start-turn trigger subjects. Automatic geometry, pathfinding, area membership, and exposed-flame state are explicit table/environment boundaries. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with and without a Dodge, the Prone condition and the lost Concentration of the caster and of another creature, crawling, standing up, the feet that Difficult Terrain leaves, the Heavily Obscured Cylinder, ten rounds of duration, and the end of the storm with the caster's Concentration. The end of Concentration on another creature's turn waits for issue #1540.",
+      "reason": "The promoted Sleet Storm runtime consumes caller-supplied area identity, movement facts, and entry/start-turn trigger subjects. Automatic geometry, pathfinding, area membership, and exposed-flame state are explicit table/environment boundaries. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with and without a Dodge, the Prone condition and the lost Concentration of the caster and of another creature, crawling, standing up, the feet that Difficult Terrain leaves, the Heavily Obscured Cylinder, ten rounds of duration, and the end of the storm with the caster's Concentration. The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the Cylinder dimensions are literal SRD expectations in the driver. Attack-roll consequences of Prone and Dodge are not modelled. Traces expire the storm before a turn-start save, without exploring the choice in rules-glossary.md:1297. Consolidating the older proof core with the played core is tracked in issue #1608.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts",
@@ -242,7 +242,7 @@
         "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
         "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
-      "reason": "The table supplies the Sphere's geometry, who is in it, and the path through it. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save when the swarm appears, is entered or a turn ends in it, one save a turn, the save's ability, DC and roll, damage dice and half damage, the feet that Difficult Terrain leaves, the Lightly Obscured Sphere, a hundred rounds of duration, and the end of the swarm with the caster's Concentration. It does not compare one damage roll for creatures that save at the same time: the battle rolls for each (issue #1541). The end of Concentration on another creature's turn waits for issue #1540.",
+      "reason": "The table supplies the Sphere's geometry, who is in it, and the path through it. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save when the swarm appears, is entered or a turn ends in it, one save a turn, the save's ability, DC and roll, damage dice and half damage, the feet that Difficult Terrain leaves, the Lightly Obscured Sphere, a hundred rounds of duration, and the end of the swarm with the caster's Concentration. It does not compare one damage roll for creatures that save at the same time: the battle rolls for each (issue #1541). The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the area dimensions are literal SRD expectations in the driver. End-of-turn reports are supplied by the table; their ordering after other acts is not checked. Death Saving Throws are answered with 10 between model steps.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
@@ -1035,7 +1035,7 @@
         "packages/battle-runtime/battle-runtime-web-battle.qnt",
         "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
-      "reason": "The table supplies the Cube's geometry, who is in it, what holds the webs, and fire in them. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with a Dodge or the Restrained condition, the escape check and its action, a creature that leaves the webs on its own turn, the feet that Difficult Terrain leaves, the Lightly Obscured Cube, an hour of duration, and the end of the webs and their hold with the caster's Concentration. It does not compare a creature that leaves the webs on another creature's turn, whom the battle keeps Restrained until its own turn, nor a save after a lost Dodge whose benefits the battle gives back. The end of Concentration on another creature's turn waits for issue #1540.",
+      "reason": "The table supplies the Cube's geometry, who is in it, what holds the webs, and exposure to fire. The webs' 5-foot depth and 2d4 Fire damage are not modelled. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with a Dodge or the Restrained condition, the escape check and its action, a creature that leaves the webs on its own turn, the feet that Difficult Terrain leaves, the Lightly Obscured Cube, an hour of duration, and the end of the webs and their hold with the caster's Concentration. It does not compare a creature that leaves the webs on another creature's turn, whom the battle keeps Restrained until its own turn (issue #1605), nor a save after a lost Dodge whose benefits the battle gives back (issue #1606; Igor ruled that another Dodge is required). The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the Cube dimensions are literal SRD expectations in the driver. Attack-roll consequences of Dodge and Restrained are not modelled. Traces expire the webs before a turn-start save, without exploring the choice in rules-glossary.md:1297. Consolidating the older proof core with the played core is tracked in issue #1608.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
@@ -1937,11 +1937,12 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
         }
       ],
       "profiles": ["spell.invocation-held-light-emitter"],
@@ -2371,17 +2372,15 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
         }
       ],
-      "profiles": [
-        "spell.creature-type-protection-and-charm",
-        "spell.invocation-save-gated-condition-immunity"
-      ],
+      "profiles": ["spell.creature-type-protection-and-charm"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-creature-type-protection.qnt",
         "packages/battle-runtime/battle-runtime-creature-type-protection-attack-roll.qnt"
@@ -13589,10 +13588,7 @@
       "profileId": "spell.invocation-condition-immunity-turn-start-temporary-hit-points"
     },
     {
-      "obligationIds": [
-        "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
-        "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION"
-      ],
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE"],
       "profileId": "spell.invocation-save-gated-condition-immunity"
     },
     {

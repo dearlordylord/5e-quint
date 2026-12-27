@@ -717,8 +717,12 @@ class Battle {
     if (test) hole = test.from;
     const target = test ? test.by : this.saver(hole);
     const only = (l) => (l ?? []).filter((x) => x.targetId === undefined || x.targetId === target);
-    const modes = new Set(// Brutal Strike gives up the Advantage of Reckless Attack.
-      [(this.brutal ? undefined : this.activation(hole)?.rollMode) ?? hole.rollMode, ...only(hole.targetRollModes).map((m) => m.rollMode)].filter((m) => m && m !== "normal"));
+    // Brutal Strike gives up the Advantage of Reckless Attack. Explicit normal already contains opposing sources.
+    const activationMode = this.brutal ? undefined : this.activation(hole)?.rollMode;
+    const activatedMode = activationMode === "advantage" && ["normal", "disadvantage"].includes(hole.rollMode)
+      ? "normal" : activationMode ?? hole.rollMode;
+    const modes = new Set(
+      [activatedMode, ...only(hole.targetRollModes).map((m) => m.rollMode)].filter((m) => m && m !== "normal"));
     const mode = modes.size === 1 ? [...modes][0] : "normal";
     const extra = [...only(hole.d20RollModifiers), ...only(hole.targetBonuses), ...only(hole.targetRollModifiers)]
       .map((m) => m.delta ?? m.bonus ?? m).filter((d) => d.dieSize ?? d.dice);
@@ -872,6 +876,28 @@ class Battle {
     return (this.offer?.choices ?? []).map((choice) => ({
       choice, responder: br.interruptChoiceResponderId(choice), word: this.reactionWord(choice),
     }));
+  }
+
+  reactionAdmissions() {
+    const shield = sdk.unitLibrary.listUnits().find((u) => u.id === "shield" && u.kind === "spell");
+    const admissions = [];
+    for (const [id, combatant] of this.session.state.combatants) {
+      const origin = combatant.origin;
+      if (!shield || this.sheets[id].class !== "wizard" || this.sheets[id].level !== 5 || origin.kind !== "character"
+        || origin.classLevels.length !== 1 || origin.classLevels[0].className !== "wizard" || Number(origin.classLevels[0].level) !== 5) continue;
+      for (const binding of origin.execution.procedureBindings) {
+        if (binding.procedure.kind !== "spellInvocation") continue;
+        const invocation = br.battleSelectedSpellInvocationForProcedure(this.session, id, binding.procedureRef);
+        if (invocation?.spell.id !== shield.id
+          || invocation.procedure !== "triggeredArmorDefense" || invocation.access.tag !== "prepared"
+          || invocation.resource.tag !== "spellSlot" || invocation.resource.slotPool !== "spellcasting" || Number(invocation.resource.slotLevel) !== 1
+          || invocation.spell.castingSource.tag !== "classSpellcasting" || invocation.spell.castingSource.className !== "wizard") continue;
+        admissions.push({ responder: id, procedureRef: binding.procedureRef, scopeRef: origin.execution.scopeRef,
+          spellId: shield.id, access: invocation.access.tag, slotPool: invocation.resource.slotPool,
+          slotLevel: Number(invocation.resource.slotLevel), className: "wizard", classLevel: 5 });
+      }
+    }
+    return admissions;
   }
 
   /** A spell that answers something has a word in Lean for its own level only: `status.json` lists the higher slots as left out. So the adapter
@@ -1051,12 +1077,14 @@ class Battle {
     }];
   }
 
-  /** The engine asks for the facts of a damage Reaction when the target is chosen. */
-  damageFacts(damageSourceId) {
-    return this.reactionSpells("hellish_rebuke", damageSourceId).map(({ reactorId, ref }) => ({
-      kind: "damageSourceWithinReactionRange", reactorId, damageSourceId, sourceProcedureRef: ref,
-      rangeFeet: types.movementFeet(60), reactorCanSeeSource: true,
-    }));
+  /** Hellish Rebuke's existing in-range convention answers only currently requested reactions. */
+  damageFacts(hole) {
+    const rebukes = this.reactionSpells("hellish_rebuke");
+    return (hole.damageTakenReactionRequests ?? [])
+      .filter((request) => rebukes.some(({ ref, reactorId }) => reactorId === request.reactorId && ref === request.sourceProcedureRef))
+      .map(({ kind, reactorId, damageSourceId, sourceProcedureRef, rangeFeet }) => ({
+        kind, reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource: true,
+      }));
   }
 
   decide(value, p) {
@@ -1273,14 +1301,33 @@ const REACTIONS = [...vocabulary.reactions, ...vocabulary.choices, "searing-smit
   "elemental-fury", "brutal-strike", "grappler", "empowered-strikes", "retaliation", "superior-hunters-prey"];
 const ROLLS = new Set(["grappleOutcome", "shoveOutcome", "statBlockRechargeRoll", "attackRoll", "rolledDice", "savingThrowOutcome", "concentrationSavingThrow", "deathSavingThrow", "spellcastingAbilityCheck"]);
 
-/** Every target is 30 feet away, or as far as the spell goes if that is less: 5 feet for a touch. The distance is said where
-the engine asks for it, and to a melee spell attack always, because it wants it as soon as a creature has special senses. */
-const spellTarget = (hole, p, targetId) => ({
-  kind: "spellTarget", ...((({ requiresExactDistance, rangeFeet } = {}) => (requiresExactDistance || rangeFeet === 5) && {
-    distanceFeet: types.movementFeet(Math.min(30, rangeFeet ?? 30)), cover: "none", attackerCover: "none" })(hole.spellTargetSpatialFactRequest)),
+const spellTargetIdentity = (hole, p, targetId) => ({
   casterId: rollerOf(p), targetId,
   sourceProcedureRef: hole.sourceProcedureRef ?? p.frontier.replaySubject.procedureRef,
 });
+
+/** Every target is within range. Only a question asking its exact distance gets that number;
+cover and the attacker's cover are separate requests, including for a Touch spell. */
+function spellTarget(hole, p, targetId) {
+  const request = hole.spellTargetSpatialFactRequest ?? {};
+  const asks = (field) => hole.spellAttackFactRequests?.some((r) => r.kind === "spellTarget" && r.field === field);
+  return { kind: "spellTarget", ...spellTargetIdentity(hole, p, targetId),
+    ...((request.requiresExactDistance || request.endsReactionIfImpossible || asks("distanceFeet"))
+      && { distanceFeet: types.movementFeet(Math.min(30, request.rangeFeet ?? 30)) }),
+    ...((request.asksForCover || request.endsReactionIfImpossible || asks("cover")) && { cover: "none" }),
+    ...(asks("attackerCover") && { attackerCover: "none" }),
+  };
+}
+
+/** A same-team assumption can answer willingness only when the current question asks for it. */
+function willingSpellTarget(hole, p, targetId, battle) {
+  const request = hole.spellTargetSpatialFactRequest ?? {};
+  const asked = hole.requiresKnownWillingTargets || hole.requiresKnownWillingTarget || hole.asksWhetherTargetIsWilling
+    || request.requiresKnownWillingTarget || request.asksWhetherTargetIsWilling;
+  const casterId = rollerOf(p);
+  const willing = targetId === casterId || (battle.teams[casterId] !== undefined && battle.teams[targetId] === battle.teams[casterId]);
+  return asked && willing ? [{ kind: "spellTargetKnownWilling", ...spellTargetIdentity(hole, p, targetId) }] : [];
+}
 
 /** Ranged weapons that lie somewhere after the attack. */
 const THROWN = new Set(["dart"]);
@@ -1348,9 +1395,9 @@ const TABLE_FACTS = {
       const { selection } = hole.attack, far = hole.attack.targetConstraint, feet = hole.attack.straightMovementRiderMinimumFeet;
       const charged = battle.charged && feet ? [{ kind: "attackerMovedStraightTowardTarget", attackerId: actorId, targetId, movedFeet: feet }] : [];
       // A ranged weapon attack is made from 30 feet, or as far as the weapon goes, with no enemy near.
-      if (far?.kind !== "rangedRange") return sdk.attackTargetFill(hole, actorId, targetId, selection, [...battle.damageFacts(actorId), ...charged]);
+      if (far?.kind !== "rangedRange") return sdk.attackTargetFill(hole, actorId, targetId, selection, [...battle.damageFacts(hole), ...charged]);
       const { procedureRef } = p.frontier.replaySubject;
-      return sdk.attackTargetFill(hole, actorId, targetId, selection, [...battle.damageFacts(actorId),
+      return sdk.attackTargetFill(hole, actorId, targetId, selection, [...battle.damageFacts(hole),
         { kind: "rangedAttackEnemyProximity", attackerId: actorId, enemies: [], procedureRef },
         ...(THROWN.has(battle.sheets[actorId].weapon) ? [{ kind: "thrownWeaponLanding", attackerId: actorId, procedureRef, positionId: "there" }] : [])],
         types.movementFeet(Math.min(30, far.normalFeet)));
@@ -1363,13 +1410,12 @@ const TABLE_FACTS = {
         sourceProcedureRef: hole.procedureRef, forcePositionId: PROXY, reachFeet: types.movementFeet(5) }] };
     return { kind: "targetChoice", holeId: hole.holeId, value: targetId, spatialFacts: [
       spellTarget(hole, p, targetId),
-      // Whoever is in the same team is willing.
-      ...(hole.spellTargetSpatialFactRequest && battle.teams[targetId] === battle.teams[actorId] ? [{ ...spellTarget(hole, p, targetId), kind: "spellTargetKnownWilling" }] : []),
+      ...willingSpellTarget(hole, p, targetId, battle),
       // Nobody hostile stands within 5 feet of the caster.
       ...(hole.spellTargetSpatialFactRequest?.requiresEnemyProximityQualification
         ? [{ kind: "rangedAttackEnemyProximity", attackerId: actorId, enemies: [],
           procedureRef: hole.spellTargetSpatialFactRequest.sourceProcedureRef }] : []),
-      ...battle.damageFacts(actorId),
+      ...battle.damageFacts(hole),
       // "You both wear the rings", and nobody has walked off.
       ...(p.word.startsWith("warding-bond") ? [{ ...spellTarget(hole, p, targetId), kind: "linkedEffectPairedWornComponents" }, { kind: "linkedEffectCreaturesDistance",
         casterId: actorId, targetId, sourceProcedureRef: spellTarget(hole, p, targetId).sourceProcedureRef, distanceFeet: types.movementFeet(5) }] : []),
@@ -1382,11 +1428,10 @@ const TABLE_FACTS = {
     if (hole.holeId.includes(":save-protected-creatures:")) return { kind: "spellTargetList", holeId: hole.holeId, value: { targetIds: [] }, spatialFacts: [] };
     const value = (p.targets.length ? p.targets : [rollerOf(p)]).map((t) => br.combatantId(t));
     return { kind: "spellTargetList", holeId: hole.holeId, value: { targetIds: value }, spatialFacts: [
-      ...value.map((t) => spellTarget(hole, p, t)),
-      ...value.filter((t) => battle.teams[t] === battle.teams[rollerOf(p)]).map((t) => ({ ...spellTarget(hole, p, t), kind: "spellTargetKnownWilling" })),
+      ...(hole.spellTargetSpatialFactRequest ? value.map((t) => spellTarget(hole, p, t)) : []),
+      ...value.flatMap((t) => willingSpellTarget(hole, p, t, battle)),
       // All targets are in one area.
-      ...(hole.spatialTargeting?.kind === "pointOriginSphere" ? [{ kind: "spellTargetsInPointOriginSphere", casterId: rollerOf(p),
-        targetIds: value, sourceProcedureRef: hole.sourceProcedureRef, radiusFeet: hole.spatialTargeting.radiusFeet, areaId: "area" }] : []),
+      ...(hole.sphereTargetsFactRequest ? [{ ...hole.sphereTargetsFactRequest, targetIds: value, areaId: "area" }] : []),
     ] };
   },
   /** Magic Missile: the case names a target for each dart, as for a ray. */
