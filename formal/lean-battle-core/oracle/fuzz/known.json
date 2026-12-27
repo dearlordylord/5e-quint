@@ -98,7 +98,6 @@
  {"finding": "F109", "match": "magic-missile\\S*: the engine alone asks about (counterspell\\|)?shield$", "why": "The engine offers Shield against Magic Missile to somebody whom no dart is aimed at, if the window for Counterspell is open. Fixed in production by b3caef6a8."},
  {"finding": "F109", "match": "magic-missile\\S*: TS \\[\\+ X has shield; X.ac: N -> N; X.reaction: true -> false; X.slot: N -> N\\] Lean \\[\\]$", "on": "said shield", "why": "The same, and it was cast."},
  {"finding": "F110", "match": ": TS \\[- X has invisible; - X has \\S+\\] Lean \\[\\]$", "on": "actor invisib.*said counterspell", "why": "A countered spell ends the caster's Invisibility in the engine only."},
- {"finding": "F111", "match": "^(move|leave-reach): TS \\[(asks: command; )?rejected: not-available\\] Lean \\[(.*; )?accepted; turn.movement: N -> N\\]$", "on": "before (dash|cunning-action|adrenaline|monks-focus|expeditious)", "why": "After a Dash Lean lets a creature fly or swim that has no such Speed."},
  {"finding": "F52", "match": "magic-missile\\S*: TS \\[(.*; )?accepted\\] Lean \\[(.*; )?rejected: unexpected-input\\]$", "on": "said shield", "why": "The same, with some darts at others."},
  {"finding": "order", "match": "magic-missile\\S*: Lean alone asks about shield once more$", "why": "The engine asks once about Counterspell and Shield together."},
  {"finding": "H7", "match": "^sacred-weapon: TS \\[asks: reaction by X \\w+-smite\\] Lean ", "why": "The same behind Sacred Weapon."},

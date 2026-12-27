@@ -1621,12 +1621,13 @@ theorem speedOf_le_top (c : Creature) (k : SpeedKind) : c.speedOf k ≤ c.topSpe
 
 /-- At the start of its turn a creature has each of its Speeds in full, and none that it lacks. -/
 theorem fresh_steps (c : Creature) (k : SpeedKind) : c.refreshBudget.stepsLeft k = c.speedOf k := by
-  change c.speedOf k + 0 - 0 = _; omega
+  change (if c.speedOf k = 0 then 0 else c.speedOf k + 0 - 0) = _
+  split <;> omega
 
-/-- Dash adds its steps to each Speed, a step takes one off each, and what an effect does to the Speed shows at once. -/
+/-- Dash adds its steps to each available Speed, a step takes one off each, and current modifiers apply at once. -/
 theorem steps_left (c : Creature) (k : SpeedKind) (n : Nat) :
-    (c.gain .movement n).stepsLeft k = c.speedOf k + (c.budget.dashed + n) - c.budget.moved ∧
-      ∀ x : Creature, x.budget = c.budget → x.stepsLeft k = x.speedOf k + c.budget.dashed - c.budget.moved :=
+    (c.gain .movement n).stepsLeft k = (if c.speedOf k = 0 then 0 else c.speedOf k + (c.budget.dashed + n) - c.budget.moved) ∧
+      ∀ x : Creature, x.budget = c.budget → x.stepsLeft k = (if x.speedOf k = 0 then 0 else x.speedOf k + c.budget.dashed - c.budget.moved) :=
   ⟨rfl, fun x h => by unfold Creature.stepsLeft; rw [h]⟩
 
 /-- What one effect that counts does to each Speed that the creature has: more or fewer steps, half, double. And nothing gives a
@@ -1663,8 +1664,8 @@ theorem steps_paid {p : Cost} (h : c.lacks p = none) (k : SpeedKind) :
     (c.pay p).stepsLeft k = c.stepsLeft k - c.stepsDue p ∧
       (c.stepsDue p = 0 ∨ c.stepsDue p ≤ c.stepsLeft p.by_) := by
   refine ⟨?_, (canPay_iff.mp h).movement⟩
-  change c.speedOf k + c.budget.dashed - (c.budget.moved + c.stepsDue p) = c.speedOf k + c.budget.dashed - c.budget.moved - c.stepsDue p
-  omega
+  change (if c.speedOf k = 0 then 0 else c.speedOf k + c.budget.dashed - (c.budget.moved + c.stepsDue p)) = (if c.speedOf k = 0 then 0 else c.speedOf k + c.budget.dashed - c.budget.moved) - c.stepsDue p
+  split <;> omega
 
 /-- SRD "Prone": standing up takes half the Speed, rounded down to whole steps, and a creature without
 any movement left stays down. -/
