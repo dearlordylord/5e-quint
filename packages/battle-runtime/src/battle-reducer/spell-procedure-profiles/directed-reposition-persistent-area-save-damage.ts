@@ -972,12 +972,7 @@ function movablePersistentAreaMechanicsAdmission(
 function resolveNarrowedMovablePersistentArea(
   input: MovablePersistentAreaResolveInput,
 ): BattleResolutionResult {
-  return resolveMovablePersistentAreaSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveMovablePersistentAreaSpellAct(input);
 }
 
 export function resolveMovablePersistentArea(

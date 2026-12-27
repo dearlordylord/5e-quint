@@ -1,3 +1,4 @@
+import { optionalProperty } from "../../optional-property.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-magic-suppression-emanation
@@ -912,6 +913,7 @@ function resolveMagicSuppressionEmanation(
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") {
     return resourced;
@@ -962,8 +964,7 @@ function trackedOngoingSpellEffectKeys(
       combatant.activeEffects.flatMap((effect) =>
         effect.kind === "spellObjectContactDamage" ||
         effect.kind === "spatialMeleeSpellAttackProxy" ||
-        effect.kind === "spellDamageZeroHitPointProtection" ||
-        effect.kind === "soundlessArea"
+        effect.kind === "spellDamageZeroHitPointProtection"
           ? [
               ongoingSpellEffectRefKey(
                 magicSuppressionOngoingSpellEffectRefForActiveEffect(effect),

@@ -17,7 +17,6 @@ import { describe, expect, test } from "vitest";
 import {
   atNextTurnOf,
   castSilence,
-  levelTwoSlotsSpent,
   onlySilence,
   requireSettled,
   silenceAreaId,
@@ -32,7 +31,10 @@ import {
   SOUNDLESS_AREA_FAILED_FACTS,
   soundlessAreaProfile,
 } from "./battle-reducer/spell-procedure-profiles/soundless-area.ts";
-import { assertBattleSnapshotCodecRoundTripForTest } from "./battle-runtime.test-support.ts";
+import {
+  assertBattleSnapshotCodecRoundTripForTest,
+  expendedSlotsForSpellLevel,
+} from "./battle-runtime.test-support.ts";
 import { battleAreaId, combatantId } from "./identity.ts";
 import { BattleFillSchema } from "./index.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
@@ -204,7 +206,7 @@ describe("casting a soundless area", () => {
       effectKind: "spellEffect",
     });
     expect(state.currentTurnResources.actionTakenThisTurn).toBe(true);
-    expect(levelTwoSlotsSpent(state, spellCasterId)).toBe(1);
+    expect(expendedSlotsForSpellLevel(state, spellCasterId, 2)).toBe(1);
     expect(snapshot.soundlessAreas).toEqual([
       {
         sourceCombatantId: spellCasterId,

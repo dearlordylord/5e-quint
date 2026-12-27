@@ -112,37 +112,74 @@ const DIRECT_SPELL_ATTACK_DAMAGE_RESOLUTION = {
 } as const;
 
 const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
-  abilityD20TestRollModeSaveGate: { executionClass: "actionCast" },
+  abilityD20TestRollModeSaveGate: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   afterHitDamage: { executionClass: "attackHitBonusAction" },
   afterHitDamageAndIllumination: { executionClass: "attackHitBonusAction" },
   afterHitSaveGatedCondition: { executionClass: "attackHitBonusAction" },
   afterHitTimedDamageAndSave: { executionClass: "attackHitBonusAction" },
-  magicSuppressionEmanation: { executionClass: "actionCast" },
+  magicSuppressionEmanation: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   attackBurstSaveDamage: {
     executionClass: "actionCast",
     resolution: ACTION_COST_OVERRIDE_RESOLUTION,
   },
-  perceptionGatedAttackRollDefense: { executionClass: "actionCast" },
+  perceptionGatedAttackRollDefense: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   chainedSpellAttackDamage: {
     executionClass: "actionCast",
     resolution: ACTION_COST_OVERRIDE_RESOLUTION,
   },
-  chosenDamageResistance: { executionClass: "actionCast" },
-  meleeHitRetaliatoryDamage: { executionClass: "actionCast" },
-  spellEmanationAura: { executionClass: "actionCast" },
-  persistentAreaSaveDamage: { executionClass: "actionCast" },
+  chosenDamageResistance: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  meleeHitRetaliatoryDamage: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  spellEmanationAura: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  persistentAreaSaveDamage: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   compelledNextTurnBehavior: {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
   conditionImmunityAndTurnStartTemporaryHitPoints: {
     executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
-  conditionRemovalProtection: { executionClass: "actionCast" },
-  spellDamageZeroHitPointProtection: { executionClass: "actionCast" },
-  unhinderedMovement: { executionClass: "actionCast" },
-  saveGatedCurse: { executionClass: "actionCast" },
-  savingThrowAdvantageAndMaximizedHealing: { executionClass: "actionCast" },
+  conditionRemovalProtection: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  spellDamageZeroHitPointProtection: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  unhinderedMovement: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  saveGatedCurse: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  savingThrowAdvantageAndMaximizedHealing: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   spellCastInterruptionReaction: {
     executionClass: "triggeredReactionOrActionCast",
   },
@@ -154,9 +191,18 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     executionClass: "actionCast",
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
   },
-  creatureTypeProtection: { executionClass: "actionCast" },
-  damageReduction: { executionClass: "actionCast" },
-  movableLightManifestation: { executionClass: "actionCostCast" },
+  creatureTypeProtection: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  damageReduction: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  movableLightManifestation: {
+    executionClass: "actionCostCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   directCondition: {
     executionClass: "actionCast",
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
@@ -167,12 +213,18 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
   },
   grantedAreaSaveDamageAction: { executionClass: "bonusActionCast" },
-  repeatableAreaSaveDamage: { executionClass: "actionCast" },
+  repeatableAreaSaveDamage: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   grantedAlternateActionCost: { executionClass: "bonusActionDash" },
   fallingCreatureMitigationReaction: {
     executionClass: "triggeredReactionOrActionCast",
   },
-  persistentAreaTrait: { executionClass: "actionCast" },
+  persistentAreaTrait: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   persistentAreaSaveCondition: {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
@@ -181,7 +233,10 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
-  compositeTargetBuffWithAftermath: { executionClass: "actionCast" },
+  compositeTargetBuffWithAftermath: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   heldLight: { executionClass: "bonusActionCast" },
   heldLightHurl: {
     executionClass: "actionCast",
@@ -196,23 +251,53 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
   fixedCostMovementReplacement: { executionClass: "bonusActionCast" },
-  controlledVerticalSuspension: { executionClass: "actionCast" },
+  controlledVerticalSuspension: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   weaponAttackDamageEnhancement: { executionClass: "bonusActionCast" },
-  magicalDarknessPointOrigin: { executionClass: "actionCast" },
-  soundlessArea: { executionClass: "actionCast" },
-  makeStable: { executionClass: "actionCast" },
-  reviveDeadCreature: { executionClass: "actionCast" },
+  magicalDarknessPointOrigin: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  soundlessArea: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  makeStable: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  reviveDeadCreature: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   markedDamageRider: { executionClass: "bonusActionCast" },
-  duplicateHitInterception: { executionClass: "actionCast" },
-  objectContactDamage: { executionClass: "actionCast" },
+  duplicateHitInterception: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  objectContactDamage: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   objectContactDamageRepeat: { executionClass: "bonusActionCast" },
   objectLight: {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
-  ongoingSpellEnd: { executionClass: "actionCast" },
-  persistentArmorEffect: { executionClass: "actionCast" },
-  repeatedDamageAllocation: { executionClass: "actionCast" },
+  ongoingSpellEnd: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  persistentArmorEffect: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  repeatedDamageAllocation: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   rollModifier: {
     executionClass: "actionCast",
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
@@ -238,13 +323,28 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     executionClass: "actionCostCast",
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
   },
-  seeInvisibleObserverSight: { executionClass: "actionCast" },
+  seeInvisibleObserverSight: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   selfTeleport: { executionClass: "bonusActionCast" },
-  selfTransformationMode: { executionClass: "actionCast" },
+  selfTransformationMode: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   triggeredArmorDefense: { executionClass: "triggeredReactionOrActionCast" },
-  saveGatedTurnConstraintBundle: { executionClass: "actionCast" },
-  saveGatedRolledTurnBehavior: { executionClass: "actionCast" },
-  persistentAreaSaveComposite: { executionClass: "actionCast" },
+  saveGatedTurnConstraintBundle: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  saveGatedRolledTurnBehavior: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  persistentAreaSaveComposite: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   stagedSaveCondition: {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
@@ -263,17 +363,32 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: SHARED_SPELL_ATTACK_ACTION_COST_OVERRIDE_RESOLUTION,
   },
   spellCreatedHeldObjectReEvoke: { executionClass: "bonusActionCast" },
-  spellHostedWeaponAttack: { executionClass: "actionCast" },
-  areaMovementDistanceDamage: { executionClass: "actionCast" },
+  spellHostedWeaponAttack: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  areaMovementDistanceDamage: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   spatialMeleeSpellAttackProxy: {
     executionClass: "bonusActionCast",
     resolution: DIRECT_SPELL_ATTACK_DAMAGE_RESOLUTION,
   },
-  temporaryAbilityCheckRollMode: { executionClass: "actionCast" },
-  linkedDefenseResistanceDamageShare: { executionClass: "actionCast" },
+  temporaryAbilityCheckRollMode: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
+  linkedDefenseResistanceDamageShare: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   weaponAttackOverride: { executionClass: "bonusActionCast" },
   weaponDamageRider: { executionClass: "bonusActionCast" },
-  persistentAreaSaveConditionEscape: { executionClass: "actionCast" },
+  persistentAreaSaveConditionEscape: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
 } as const satisfies {
   readonly [P in BattleSpellProcedureKey]: SpellProcedureExecutionFacts;
 };

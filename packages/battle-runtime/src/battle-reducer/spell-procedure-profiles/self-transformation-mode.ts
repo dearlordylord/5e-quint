@@ -1,3 +1,4 @@
+import { optionalProperty } from "../../optional-property.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { spellAdmissionAttackBonus } from "./profile.ts";
@@ -1075,7 +1076,6 @@ function resolveSelfTransformationMode(
     input,
     [input.actorId],
     { kind: "magicAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -1116,6 +1116,7 @@ function resolveSelfTransformationMode(
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   return resolutionFromStateResult(resourced);
 }

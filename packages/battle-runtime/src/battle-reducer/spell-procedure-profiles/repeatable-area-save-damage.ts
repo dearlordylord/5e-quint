@@ -21,6 +21,7 @@
 //   - UBIQUITOUS_LANGUAGE.md: Magic Action, Concentration, Spell Slot,
 //     Saving Throw, Spell Save DC, Area of Effect.
 
+import { optionalProperty } from "../../optional-property.ts";
 import { PositiveInteger, type MovementFeet } from "@dnd/shared/types";
 import type { DcSource, SpellMechanics } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
@@ -573,12 +574,9 @@ function resolveRepeatableAreaSaveDamage(
       "The caster must see the point the storm area appears at.",
     );
   }
-  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(
-    input,
-    [],
-    { kind: "magicAction" },
-    undefined,
-  );
+  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(input, [], {
+    kind: "magicAction",
+  });
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }
@@ -595,6 +593,7 @@ function resolveRepeatableAreaSaveDamage(
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (cast.tag === "invalid") return cast;
   const effect = castGrantedStrikeEffect(

@@ -712,7 +712,6 @@ function resolveFixedCostMovementReplacement(
     input,
     targetIds,
     { kind: "bonusAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;

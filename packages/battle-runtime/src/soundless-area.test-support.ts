@@ -182,21 +182,6 @@ export function silencedBy(
   }).state;
 }
 
-export function levelTwoSlotsSpent(
-  state: BattleState,
-  creatureId: CombatantId,
-): number {
-  const { origin } = requireCombatant(state, creatureId);
-  if (origin.kind !== "character" || origin.spellcasting === undefined) {
-    throw new Error("Expected a character spellcaster.");
-  }
-  const slot = origin.spellcasting.spellSlots.find(
-    ({ spellLevel }) => Number(spellLevel) === 2,
-  );
-  if (slot === undefined) throw new Error("Expected a level 2 Spell Slot.");
-  return Number(slot.expended);
-}
-
 export function onlySilence(state: BattleState) {
   const [area, ...others] = soundlessAreas(state);
   if (area === undefined || others.length > 0) {

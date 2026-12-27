@@ -15,10 +15,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  magicSuppressionOngoingSpellEffectRefForActiveEffect,
-  ongoingSpellEffectSuppressedByMagicSuppressionEmanation,
-} from "./magic-suppression-ongoing-effect.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 
 export type SoundlessAreaEffect = Extract<
   BattleActiveEffect,
@@ -27,7 +24,7 @@ export type SoundlessAreaEffect = Extract<
 
 type SoundlessAreaBattle = Pick<BattleState, "combatants">;
 
-/** Every soundless area in the battle, also one that Antimagic Field suppresses. */
+/** Every soundless area in the battle. */
 export function soundlessAreas(
   state: SoundlessAreaBattle,
 ): readonly SoundlessAreaEffect[] {
@@ -36,18 +33,20 @@ export function soundlessAreas(
   );
 }
 
-/** Whether the creature is entirely inside a soundless area in effect now. */
+/**
+ * Whether a soundless area has its effect on the creature: it is entirely
+ * inside, and not in the aura of an Antimagic Field. That suppresses ongoing
+ * spells "in the area" of its Emanation, not on the creatures outside of it
+ * (.references/srd-5.2.1/spells.md, "Antimagic Field").
+ */
 export function combatantInsideSoundlessArea(
   state: SoundlessAreaBattle,
   creatureId: CombatantId,
 ): boolean {
-  return soundlessAreas(state).some(
-    (area) =>
-      area.insideIds.includes(creatureId) &&
-      !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(
-        state,
-        magicSuppressionOngoingSpellEffectRefForActiveEffect(area),
-      ),
+  return (
+    soundlessAreas(state).some(({ insideIds }) =>
+      insideIds.includes(creatureId),
+    ) && !combatantInsideActiveMagicSuppressionEmanation(state, creatureId)
   );
 }
 

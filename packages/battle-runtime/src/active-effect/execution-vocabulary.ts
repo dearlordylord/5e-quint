@@ -117,7 +117,14 @@ export type SpellConditionRepeatSave = {
 type BattleSuppressionActiveEffectKind =
   | "spellObjectContactDamage"
   | "spatialMeleeSpellAttackProxy"
-  | "spellDamageZeroHitPointProtection"
+  | "spellDamageZeroHitPointProtection";
+
+/**
+ * Spell effects that Dispel Magic ends and that an Antimagic Field isn't given
+ * by name: it takes a soundless area's effect from the creatures in its aura.
+ */
+type BattleOnlyDispelledActiveEffectKind =
+  | "spellEndTargetState"
   | "soundlessArea";
 
 type BattleSpellIlluminationEmitterRef = {
@@ -126,7 +133,9 @@ type BattleSpellIlluminationEmitterRef = {
 };
 
 type BattleOngoingSpellActiveEffectRef<
-  Kind extends BattleSuppressionActiveEffectKind | "spellEndTargetState",
+  Kind extends
+    | BattleSuppressionActiveEffectKind
+    | BattleOnlyDispelledActiveEffectKind,
 > = {
   readonly kind: "spellActiveEffect";
   readonly activeEffectKind: Kind;
@@ -140,7 +149,7 @@ export type BattleMagicSuppressionOngoingSpellEffectRef =
 export type BattleOngoingSpellOccurrenceRef =
   | BattleSpellIlluminationEmitterRef
   | BattleOngoingSpellActiveEffectRef<
-      BattleSuppressionActiveEffectKind | "spellEndTargetState"
+      BattleSuppressionActiveEffectKind | BattleOnlyDispelledActiveEffectKind
     >;
 
 export type BattleOngoingSpellEffectRef =

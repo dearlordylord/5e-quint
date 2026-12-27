@@ -5,8 +5,8 @@
 // turns, both with Silence, Shatter, Command and Hypnotic Pattern. The
 // Sorcerer also knows Subtle Spell. One step is one act or one report of the table.
 //
-// Left out: an Antimagic Field over an area, and the end after 100 rounds, which
-// is too long for a random trace. Both have a runtime test.
+// Left out: an Antimagic Field, which neither creature can cast, and the end after
+// 100 rounds, which is too long for a random trace. Both have a runtime test.
 
 module battleRuntimeSoundlessAreaMbt {
   import spellSoundlessAreaCore.* from "../shared-algebras/proofs/rule-core/spell-soundless-area-core"
@@ -34,10 +34,10 @@ module battleRuntimeSoundlessAreaMbt {
       Set()
     else
       Set("hypnotic pattern").union(
-        if (canCast(areas, acting, { hasVerbalComponent: true, subtle: false }))
+        if (canCast(withoutAntimagic(areas), acting, { hasVerbalComponent: true, subtle: false }))
           Set("command")
         else if (acting == "sorcerer" and
-          canCast(areas, acting, { hasVerbalComponent: true, subtle: true }))
+          canCast(withoutAntimagic(areas), acting, { hasVerbalComponent: true, subtle: true }))
           Set("subtle command")
         else
           Set())
@@ -46,7 +46,7 @@ module battleRuntimeSoundlessAreaMbt {
     qAreas' = areas,
     qActing' = acting,
     qActionAvailable' = actionAvailable,
-    qDeafened' = CREATURES.filter(creature => deafenedByArea(areas, creature)),
+    qDeafened' = CREATURES.filter(creature => deafenedByArea(withoutAntimagic(areas), creature)),
     qOffered' = offeredCasts(areas, acting, actionAvailable),
   }
 
@@ -60,7 +60,7 @@ module battleRuntimeSoundlessAreaMbt {
   action castWithSlot(areas: Set[Area]): bool = all {
     qActionAvailable,
     qLevelTwoSlots.get(qActing) > 0,
-    canCast(qAreas, qActing, { hasVerbalComponent: true, subtle: false }),
+    canCast(withoutAntimagic(qAreas), qActing, { hasVerbalComponent: true, subtle: false }),
     become(areas, qActing, false),
     qLevelTwoSlots' = qLevelTwoSlots.setBy(qActing, slots => slots - 1),
   }
@@ -78,7 +78,7 @@ module battleRuntimeSoundlessAreaMbt {
   action doCastShatter = {
     nondet keepsConcentration = Set(true, false).oneOf()
     val target = other(qActing)
-    val taken = damageTaken(qAreas, target, "thunder", SHATTER_DAMAGE)
+    val taken = damageTaken(withoutAntimagic(qAreas), target, "thunder", SHATTER_DAMAGE)
     all {
       qHitPoints.get(target) > SHATTER_DAMAGE,
       castWithSlot(

@@ -551,6 +551,42 @@ describe("Subtle Spell inside a soundless area", () => {
     );
   });
 
+  // SRD 5.2.1 spells.md, "Counterspell": a Reaction "when you see a creature
+  // within 60 feet of yourself casting a spell with Verbal, Somatic, or Material
+  // components".
+  test("leaves Counterspell nothing to react to", () => {
+    const session = withSilence(
+      silenceBattle(["blur"], {
+        ...subtleSorcerer(1),
+        spellSlots: [{ spellLevel: 2, count: 2 }],
+        targetSpellcasting: counterspellTargetSpellcasting(),
+      }),
+      [],
+    );
+    const castsBlur = (
+      battle: BattleRuntimeSession,
+      spatialFacts: readonly ReturnType<typeof counterspellSeesCasterFact>[],
+    ) =>
+      submitToBattle(battle, null, {
+        kind: "ordinarySubject",
+        subject: spellAct({ session: battle, spellId: "blur" }).subject,
+        fills: [
+          {
+            kind: "targetSpatialFacts",
+            holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+            spatialFacts,
+          },
+        ],
+      });
+    const seen = [counterspellSeesCasterFact(session)];
+    expect(castsBlur(session, seen).tag).toBe("needsHoles");
+    const silenced = requireSettled(
+      reportInside(session, [spellCasterId]),
+    ).session;
+    expect(castsBlur(silenced, seen).tag).toBe("invalid");
+    expect(castsBlur(silenced, []).tag).toBe("settled");
+  });
+
   test("needs a Sorcery Point", () => {
     const session = withSilence(
       silenceBattle(["command"], {
@@ -687,61 +723,63 @@ describe("other magic against a soundless area", () => {
     expect(soundlessAreas(state)).toEqual([]);
   });
 
-  test("Antimagic Field suppresses it, for casting too", () => {
-    const session = withSilence(
-      silenceBattle(["antimagic_field", "command"], {
-        targetSpellcasting: {
-          ...counterspellTargetSpellcasting(),
-          preparedSpells: [spellRecord("antimagic_field")],
-          spellSlots: [{ spellLevel: 8, count: 1 }],
-        },
-      }),
-      [spellCasterId],
-    );
-    expect(deafened(session.state, spellCasterId)).toBe(true);
-    const targetTurn = atNextTurnOf(session, spellTargetId);
-    const act = spellAct({
-      session: targetTurn,
-      spellId: "antimagic_field",
-      slotLevel: 8,
-    });
-    const { state } = requireResolved(
-      resolveBattleSubject({
-        state: targetTurn.state,
-        subject: act.subject,
-        fills: [
-          {
-            kind: "spellAreaChoice",
-            holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
-            value: {
-              kind: "magicSuppressionSelfEmanation",
-              areaId: battleAreaId("suppression"),
-              auraMembership: {
-                kind: "magicSuppressionEmanationMembership",
-                originIncluded: true,
-                nonOriginCombatantIds: [],
-              },
-              affectedOngoingSpellEffects: [
-                {
-                  kind: "magicSuppressionAffectedOngoingSpellEffect",
-                  effect: {
-                    kind: "spellActiveEffect",
-                    activeEffectKind: "soundlessArea",
-                    effectRef: onlySilence(targetTurn.state).effectRef,
-                  },
-                  sourceKind: "ordinarySpell",
-                },
-              ],
+  // SRD 5.2.1 spells.md, "Antimagic Field": "Areas of effect created by spells or
+  // other magic can't extend into the aura".
+  test.each([
+    { inAura: [spellTargetId], deafenedIds: [spellCasterId] },
+    { inAura: [spellTargetId, spellCasterId], deafenedIds: [] },
+  ])(
+    "it does nothing to a creature in an Antimagic Field: $inAura",
+    ({ inAura, deafenedIds }) => {
+      const targetTurn = atNextTurnOf(
+        withSilence(
+          silenceBattle(["antimagic_field"], {
+            targetSpellcasting: {
+              ...counterspellTargetSpellcasting(),
+              preparedSpells: [spellRecord("antimagic_field")],
+              spellSlots: [{ spellLevel: 8, count: 1 }],
             },
-          },
-        ],
-      }),
-    );
-    expect(soundlessAreas(state)).toHaveLength(1);
-    expect(deafened(state, spellCasterId)).toBe(false);
-    const casterTurn = atNextTurnOf(withState(session, state), spellCasterId);
-    expect(
-      maybeSpellAct({ session: casterTurn, spellId: "command" }),
-    ).toBeDefined();
-  });
+          }),
+          [spellCasterId],
+        ),
+        spellTargetId,
+      );
+      const act = spellAct({
+        session: targetTurn,
+        spellId: "antimagic_field",
+        slotLevel: 8,
+      });
+      const cast = requireSettled(
+        submitToBattle(targetTurn, null, {
+          kind: "ordinarySubject",
+          subject: act.subject,
+          fills: [
+            {
+              kind: "spellAreaChoice",
+              holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
+              value: {
+                kind: "magicSuppressionSelfEmanation",
+                areaId: battleAreaId("suppression"),
+                auraMembership: {
+                  kind: "magicSuppressionEmanationMembership",
+                  originIncluded: true,
+                  nonOriginCombatantIds: inAura.filter(
+                    (id) => id !== spellTargetId,
+                  ),
+                },
+                affectedOngoingSpellEffects: [],
+              },
+            },
+          ],
+        }),
+      );
+      const bothInside = [spellCasterId, spellTargetId];
+      const { state } = requireSettled(
+        reportInside(cast.session, bothInside),
+      ).session;
+      expect(bothInside.filter((id) => deafened(state, id))).toEqual(
+        deafenedIds,
+      );
+    },
+  );
 });

@@ -893,6 +893,7 @@ type StagedSaveConditionSpellActInput = {
     { readonly procedure: "stagedSaveCondition" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 };
 
 function stagedSaveConditionFillIssue(
@@ -933,6 +934,7 @@ function resolveFilledStagedSaveConditionSpellAct(
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") {
     return resourced;
@@ -1167,6 +1169,7 @@ export function resolveAbilityD20TestRollModeSaveGateSpellAct(input: {
     { readonly procedure: "abilityD20TestRollModeSaveGate" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const targetHole = spellTargetListHole(
     input.input.state,
@@ -1260,6 +1263,7 @@ export function resolveAbilityD20TestRollModeSaveGateSpellAct(input: {
     invocation: input.invocation,
     errorState: input.input.state,
     startConcentration: true,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") {
     return resourced;

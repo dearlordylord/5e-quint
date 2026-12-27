@@ -37,12 +37,12 @@ import {
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   concentrationSavingThrowFill,
+  expendedSlotsForSpellLevel,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { battleAreaId } from "./identity.ts";
 import { discoverBattleActs } from "./index.ts";
 import {
-  levelTwoSlotsSpent,
   reportInsideArea,
   requireSettled,
   silenceBattle,
@@ -272,7 +272,8 @@ function projection(play: BattlePlay): Projection {
     ),
     levelTwoSlots: CREATURES.map(
       (creature) =>
-        LEVEL_TWO_SLOTS - levelTwoSlotsSpent(state, CREATURE_IDS[creature]),
+        LEVEL_TWO_SLOTS -
+        expendedSlotsForSpellLevel(state, CREATURE_IDS[creature], 2),
     ),
     offered: offeredCasts(play),
   };

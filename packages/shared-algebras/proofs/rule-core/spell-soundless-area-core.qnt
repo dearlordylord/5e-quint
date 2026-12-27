@@ -4,23 +4,31 @@
 
 module spellSoundlessAreaCore {
   // SRD 5.2.1 spells.md, Silence. The table says which creatures are entirely
-  // inside each area, and an Antimagic Field can suppress an area's magic. An
-  // area lasts by its caster's Concentration, so a creature keeps up one at most.
-  type Area = { caster: str, inside: Set[str], suppressed: bool, roundsLeft: int }
+  // inside each area. An area lasts by its caster's Concentration, so a creature
+  // keeps up one at most.
+  type Area = { caster: str, inside: Set[str], roundsLeft: int }
+
+  // Where the magic of an area reaches: the areas there are, and the creatures in
+  // the aura of an Antimagic Field ("Areas of effect created by spells or other
+  // magic can't extend into the aura").
+  type Place = { areas: Set[Area], inAntimagic: Set[str] }
+
+  pure def withoutAntimagic(areas: Set[Area]): Place = { areas: areas, inAntimagic: Set() }
 
   type Cast = { hasVerbalComponent: bool, subtle: bool }
 
-  pure def silenced(areas: Set[Area], creature: str): bool =
-    areas.exists(area => not(area.suppressed) and area.inside.contains(creature))
+  pure def silenced(place: Place, creature: str): bool =
+    place.areas.exists(area => area.inside.contains(creature)) and
+      not(place.inAntimagic.contains(creature))
 
   // "Any creature or object entirely inside the Sphere has Immunity to Thunder
   // damage".
-  pure def damageTaken(areas: Set[Area], creature: str, damageType: str, amount: int): int =
-    if (damageType == "thunder" and silenced(areas, creature)) 0 else amount
+  pure def damageTaken(place: Place, creature: str, damageType: str, amount: int): int =
+    if (damageType == "thunder" and silenced(place, creature)) 0 else amount
 
   // "creatures have the Deafened condition while entirely inside it".
-  pure def deafenedByArea(areas: Set[Area], creature: str): bool =
-    silenced(areas, creature)
+  pure def deafenedByArea(place: Place, creature: str): bool =
+    silenced(place, creature)
 
   // classes.md, Subtle Spell: "you can spend 1 Sorcery Point to cast it without
   // any Verbal, Somatic, or Material components".
@@ -28,19 +36,18 @@ module spellSoundlessAreaCore {
     cast.hasVerbalComponent and not(cast.subtle)
 
   // "Casting a spell that includes a Verbal component is impossible there."
-  pure def canCast(areas: Set[Area], caster: str, cast: Cast): bool =
-    not(silenced(areas, caster) and takesVerbalComponent(cast))
+  pure def canCast(place: Place, caster: str, cast: Cast): bool =
+    not(silenced(place, caster) and takesVerbalComponent(cast))
 
   // "Concentration, up to 10 minutes".
   pure val durationRounds = 100
 
-  // rules-glossary.md, Concentration: it "ends the moment you start casting
-  // another spell that requires Concentration".
+  // rules-glossary.md, Another Concentration Effect: "You lose Concentration on an
+  // effect the moment you start casting a spell that requires Concentration".
   pure def areasAfterCast(areas: Set[Area], caster: str, inside: Set[str]): Set[Area] =
     areasWithoutConcentration(areas, caster).union(Set({
       caster: caster,
       inside: inside,
-      suppressed: false,
       roundsLeft: durationRounds,
     }))
 

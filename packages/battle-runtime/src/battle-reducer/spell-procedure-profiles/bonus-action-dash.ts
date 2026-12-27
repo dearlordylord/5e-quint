@@ -628,7 +628,6 @@ function resolveGrantedAlternateActionCost(
     input,
     [subject.actorId],
     { kind: "bonusAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;

@@ -39,7 +39,6 @@ import type {
   SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
 import type { CombatantId } from "../../identity.ts";
-import { optionalProperty } from "../../optional-property.ts";
 import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
 import { soundlessAreas } from "../soundless-area.ts";
 import { soundlessAreaInsideIdsIssue } from "../soundless-area-report.ts";
@@ -337,7 +336,6 @@ function resolveSoundlessArea(
         areaChoice,
         input.invocation,
       ),
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
 }
 

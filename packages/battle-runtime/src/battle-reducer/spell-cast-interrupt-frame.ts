@@ -38,7 +38,7 @@ type SpellCastInterruptFrameInput = {
 );
 
 export function spellCastMetamagicApplicationsInput(
-  applications: readonly CharacterBattleMetamagicOptionFact[],
+  applications: readonly CharacterBattleMetamagicOptionFact[] = [],
 ):
   | { readonly metamagicApplications?: never }
   | {

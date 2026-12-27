@@ -292,9 +292,6 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts": {
       "module/binding:resolveCreatureSizeChange": 11
     },
-    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts": {
-      "module/binding:resolveDirectHitPointRestoration": 9
-    },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/levitated-creature.ts": {
       "module/binding:resolveControlledVerticalSuspension": 13
     },

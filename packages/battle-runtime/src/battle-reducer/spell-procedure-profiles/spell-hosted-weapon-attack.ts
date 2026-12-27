@@ -1079,6 +1079,10 @@ function resolveSpellHostedWeaponAttack(
                 state,
                 actorId,
                 attack: acceptedAttack,
+                ...optionalProperty(
+                  "metamagicApplications",
+                  input.metamagicApplications,
+                ),
               })
             : state,
         actorId,

@@ -1,3 +1,4 @@
+import { optionalProperty } from "../../optional-property.ts";
 import { cantripSpellInvocationScalingFacts } from "./profile.ts";
 import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.ts";
 import { actionSpellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
@@ -727,7 +728,6 @@ function resolveMakeStable(
     input,
     [targetSelection.targetId],
     { kind: "magicAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -763,6 +763,7 @@ function resolveMakeStable(
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
 }
 

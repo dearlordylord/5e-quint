@@ -1,3 +1,4 @@
+import { optionalProperty } from "../../optional-property.ts";
 import { admittedSpellInvocationCastingFacts } from "./profile.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
@@ -1087,6 +1088,7 @@ function resolvePersistentArmorEffect(
     invocation: input.invocation,
     errorState: originalState,
     startConcentration: false,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
 }
 

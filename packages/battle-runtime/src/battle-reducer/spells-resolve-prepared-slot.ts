@@ -1,3 +1,4 @@
+import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
 // Prepared-slot repeated-damage-allocation spell resolution extracted from spells-resolve.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
@@ -74,7 +75,10 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
+import {
+  spellCastInterruptFrame,
+  spellCastMetamagicApplicationsInput,
+} from "./spell-cast-interrupt-frame.ts";
 import {
   allocationsWithMovedTarget,
   fillsWithMovedTarget,
@@ -131,6 +135,7 @@ export function resolvePreparedSlotSpellAct(input: {
     { readonly procedure: "repeatedDamageAllocation" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly opensSpellCastReactionWindow?: boolean;
   readonly spendsCastResources?: boolean;
   readonly opensAfterDamageReactionWindow?: boolean;
@@ -230,6 +235,10 @@ export function resolvePreparedSlotSpellAct(input: {
             actorId: input.actorId,
             invocation: input.invocation,
             errorState: input.input.state,
+            ...optionalProperty(
+              "metamagicApplications",
+              input.metamagicApplications,
+            ),
           });
     }
 
@@ -329,6 +338,7 @@ export function resolvePreparedSlotSpellAct(input: {
         castingResource: spellCastingTimeResourceForSpellCast({
           invocation: input.invocation,
         }),
+        ...spellCastMetamagicApplicationsInput(input.metamagicApplications),
         continuation: spellReplayContinuation(input.input),
       }),
       input.input,
@@ -829,6 +839,10 @@ function paidPreparedSlotSpell(
         actorId: input.actorId,
         invocation: input.invocation,
         errorState: input.input.state,
+        ...optionalProperty(
+          "metamagicApplications",
+          input.metamagicApplications,
+        ),
       });
 }
 

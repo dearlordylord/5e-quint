@@ -565,7 +565,7 @@
   Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
   Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
-  Person, Geas, Greater Restoration, Remove Curse, Silence, Suggestion or
+  Person, Geas, Greater Restoration, Remove Curse, Suggestion or
   Telepathic Bond prepared can enter battle. None of these spells has a battle
   procedure, so none is offered there; until now each was taken for an
   unsupported form of a spell that has one, and stopped the battle from

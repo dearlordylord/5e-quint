@@ -168,6 +168,10 @@ describe.each(SURFACES)("Silence played on the %s surface", (surface) => {
         expect(reactionIsAvailable(struck, SORCERER)).toBe(true);
         await table.endTurn();
 
+        const wordings = (await table.acts()).map(
+          ({ label, summary }) => `${label}: ${summary}`,
+        );
+        expect(new Set(wordings).size).toBe(wordings.length);
         const silenced = await spellActs(table, "Thunderwave");
         expect(silenced).toHaveLength(3);
         expect(silenced.filter((act) => !act.includes("Subtle"))).toEqual([]);
@@ -241,6 +245,13 @@ describe.each(SURFACES)("Silence played on the %s surface", (surface) => {
             }),
           ]),
         ).rejects.toThrow("The spell's area is a soundlessArea");
+        for (const [tool, args] of [
+          ["end_turn", { actorId: BARD }],
+          ["end_battle", {}],
+        ] as const) {
+          const early = await table.call(tool, args);
+          expect(early.refused, early.text).toBe(true);
+        }
         await cancelsAction(table);
         await table.act(casts("Silence"), [silences([OGRE])]);
         for (const { insideIds, message } of wrong) {
@@ -251,6 +262,16 @@ describe.each(SURFACES)("Silence played on the %s surface", (surface) => {
         expect(await spellActs(table, REPORT)).toEqual([
           `${REPORT}: Report which creatures are entirely inside the soundless area of ${BARD}. Last report: ${OGRE}.`,
         ]);
+        // The Bard's turn, the Ogre's and the Sorcerer's.
+        await table.endTurn();
+        await table.endTurn();
+        await table.endTurn();
+        await expect(
+          table.act(casts("Silence"), [silences([])]),
+        ).rejects.toThrow(
+          "A soundless area must have a name no other one has.",
+        );
+        await cancelsAction(table);
         await table.endTurn();
         const { refused, text, json } = await table.call("end_battle", {});
         expect(refused, text).toBe(false);

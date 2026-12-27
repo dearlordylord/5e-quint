@@ -1,3 +1,4 @@
+import { optionalProperty } from "../../optional-property.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
@@ -911,6 +912,7 @@ function resolveControlledVerticalSuspension(
       invocation: input.invocation,
       errorState: input.input.state,
       startConcentration: false,
+      ...optionalProperty("metamagicApplications", input.metamagicApplications),
     });
     return resolutionFromStateResult(resourced);
   }
@@ -950,6 +952,7 @@ function resolveControlledVerticalSuspension(
     ...(input.storedGlyphRelease !== undefined
       ? { startConcentration: false }
       : {}),
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   return resolutionFromStateResult(resourced);
 }

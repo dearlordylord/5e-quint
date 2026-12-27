@@ -19,14 +19,16 @@ type TrackedMagicSuppressionOngoingSpellActiveEffect = Extract<
     readonly kind:
       | "spellObjectContactDamage"
       | "spatialMeleeSpellAttackProxy"
-      | "spellDamageZeroHitPointProtection"
-      | "soundlessArea";
+      | "spellDamageZeroHitPointProtection";
   }
 >;
 
 type TrackedOngoingSpellActiveEffect =
   | TrackedMagicSuppressionOngoingSpellActiveEffect
-  | Extract<BattleActiveEffect, { readonly kind: "spellEndTargetState" }>;
+  | Extract<
+      BattleActiveEffect,
+      { readonly kind: "spellEndTargetState" | "soundlessArea" }
+    >;
 
 export function ongoingSpellEffectRefForEmitter(
   emitter: BattleTrackedOngoingSpellLightEmitter,
@@ -159,7 +161,7 @@ export function magicSuppressionOngoingSpellEffectKeys(
 }
 
 export function ongoingSpellEffectSuppressedByMagicSuppressionEmanation(
-  state: Pick<BattleState, "combatants">,
+  state: BattleState,
   effect: BattleMagicSuppressionOngoingSpellEffectRef,
 ): boolean {
   return magicSuppressionOngoingSpellEffectKeys(state).has(
