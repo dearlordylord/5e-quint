@@ -4,15 +4,15 @@
 
 ## Current frontier
 
-**[Phase 0 review](#phase-0-review) authorizes a bounded [phase 1 trial](https://github.com/dearlordylord/5e-quint/issues/1663).** No production procedure has switched. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. Start with regression tests against the existing Runtime. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
+**Review the Core design before widening the trial.** In [#1703](https://github.com/dearlordylord/5e-quint/issues/1703), [the same casting procedure](README.md#what-does-counterspell-interrupt) handled the original spell, a defense and the spell interrupting it. The execution engine stayed unchanged. The old route still showed an unused slot after the table declined to interrupt the orb. It also offered the caster a [second slotted spell](https://github.com/dearlordylord/5e-quint/issues/1702). Keep production migration paused.
 
-The first test is a **failed Concentration save inside the readied Ray**. Compare uninterrupted play with play restored at the save and again at Touch damage. Reject a mismatched answer before accepting the correct one. Check who owns the next question, then actually answer it. A restored snapshot can match while the next answer goes to the wrong call.
+Review the actual code for three decisions. Can the author of a spell ignore recovery? Can a response change only the resources and effects that it owns? Can a new damage source use the shared hit procedure without changing the caller? After that review, inventory the SRD for unsupported rules and interactions. Keep unfamiliar combinations aside to test the design after the first implementation.
 
-- [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) identified [two entries to switch together](#paid-cast-review).
-- [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) found a [candidate handoff](#mixed-call-review). Use one Runtime history. Test an existing caller with a converted child as well.
-- [#1671](https://github.com/dearlordylord/5e-quint/issues/1671) measured the [existing behavior](#phase-0-review). Compare the candidate against the same workload and current master before switching.
+Before adopting this path, extract the common defense eligibility check and replace the old target and damage-choice fill scans with operations on one target and one hit. Retain the spatial checks and the identity of each source. Require one transaction owner across all entry points. A restored attempt must lose the right to publish when another reply advances the same game, even if a sibling question stays open.
 
-Update this section after each review. Name the last verified revision, active and candidate procedures, remaining legacy callers, temporary crossings and their removal conditions, unresolved differences and the next test. Track remaining procedure families, special recovery records, crossings and changes to the interpreter required by new rules.
+When migration resumes, first consider retiring the duplicate direct Runtime API. If it stays, [#1691](https://github.com/dearlordylord/5e-quint/issues/1691) must account for its [dependence on the payment checkpoint](#phase-1-transaction-review). Track [the Peerless Aim failure](https://github.com/dearlordylord/5e-quint/issues/1692) before [#1677](https://github.com/dearlordylord/5e-quint/issues/1677) assesses readiness.
+
+Both initial cast entries and the readied release still use the existing implementation in production. Only the isolated prototype crosses between implementations. Remove each adapter when both sides use the same call protocol. Compare against current master and record the decision in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) before switching. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
 
 ## How two implementations can coexist
 
@@ -129,3 +129,35 @@ All three [production Runtime cases](https://github.com/dearlordylord/5e-quint/b
 Still missing are a failed save with Seeking, the Quickened route in this scene, rejection followed by correction on restored calls, a fresh process through both MCP surfaces and a Quint driver comparing this sequence against production. The [related MBT work](https://github.com/dearlordylord/5e-quint/issues/1585) needs the actual transaction, including the answer after the save. An independent expectation must catch a repeated spend even if both executions agree.
 
 [Timing baseline and reproduction](experiments/paid-hit/README.md). At the nested save, restoring the existing transaction took a median 50.4 ms without Seeking. Submitting the failed save to an already live transaction took 5.5 ms. These operations serve different purposes. Measure ordinary answers separately from restoration before deciding whether to reconstruct on each answer.
+
+### Phase 1 return review
+
+**[Single return experiment](https://github.com/dearlordylord/5e-quint/issues/1676), `0fb3e19da3` with the [paid hit fixtures](https://github.com/dearlordylord/5e-quint/pull/1680). Adjust.** The [retry fix](https://github.com/dearlordylord/5e-quint/pull/1678) let the table correct a stale save. All seven paid hit cases reached damage on the original cast. A failed save removed only the next turn's repeat. Shield, declining the Reaction and having no offer covered three more paths.
+
+The candidate ran Touch through the existing readied release into converted damage. The eleventh case began with an existing Ray caller. It rejected the other Ray's answer despite identical dice. Counting returns exposed an earlier version where the converted child never ran. Forcing a second delivery failed the guard. These crossings used one interrupt.
+
+The candidate rebuilt the entire transaction prefix for every live answer. It kept one history and omitted the initial cast's dedicated payment record, but the rule still branched on interruption. It bypassed independent layer checks to restore the paid parent's question. [Separate deriving the question from validating it](README.md#who-can-ask-for-damage-after-a-reaction). Repeat the failed save with a corrupt inner layer and a valid outer session. Stop if accepting the correct save requires weakening validation. Live cost, fresh-process recovery and production parity remain open.
+
+### Phase 1 procedure review
+
+**[Integrated experiment](https://github.com/dearlordylord/5e-quint/issues/1682), `79820ff94c`. Adjust.** A synchronous generator took over after the roll and payment. The existing cast, Seeking and readied release stayed in place. Ray, Shield, declining and having no offer all used the new procedure. The first integration matched ten recorded scenarios, but its driver repeated the rule's sequence and looked up callbacks in module state.
+
+The next experiment dispatched the operations the procedure requested. The waiting call carried its own binding. Saving removed the callbacks and retained the chosen route. Restoration rebuilt the binding from accepted operations. A missing binding rejected the reply. Two branches from one paid hit could independently accept Shield and decline it.
+
+A [test with two defense reads](README.md#which-world-does-a-reconstructed-call-read) exposed a lost local value. Another test asked twice for identical damage dice. The adapter refused the second request before applying damage. The next test must reach that second question, restore there, reject a stale first answer and accept a fresh answer with the same dice. Use a test procedure to vary question order without changing the driver or adding a rule to the spell.
+
+### Phase 1 Core comparison
+
+**[Standalone experiments](https://github.com/dearlordylord/5e-quint/issues/1690), based on `79820ff94c`. Continue with a narrow integration test.** Each author added the same previously unseen procedure to the other design. Both passed. The generator variant reused the existing operations. The other needed a new combination of grants because healing was available only after a particular spell's response.
+
+The [combined design](README.md#what-does-a-procedure-need-to-yield) preserved the generator loop and bound grants outside the procedure. Four finite scenarios covered 214 pending prefixes and 2,795 completed paths. These include a simplified paid hit and synthetic procedures. The next test should keep the rule unchanged while replacing the standalone question adapter with a real transaction boundary. Verify that only the current occurrence can accept a reply after a detached restore. Stop if the procedure has to count previous answers or the adapter needs to know the rule's order.
+
+### Phase 1 transaction review
+
+**[Boundary experiment](https://github.com/dearlordylord/5e-quint/issues/1682), `79820ff94c`. Adjust.** On `314b8d829c` with [the retry fix](https://github.com/dearlordylord/5e-quint/pull/1678) and [the regression tests](https://github.com/dearlordylord/5e-quint/pull/1680), the candidate matched all ten recorded scenarios. Two identical d6 questions could pause separately on a real transaction. An answer to the first could not satisfy the second. Retrying from the rejected result and branching from a detached save both worked. A synthetic child could also change HP before asking again. These scenarios used test grants and accepted one answer at a time.
+
+The same synchronous loop handled damage from a readied Ray under an existing caller. On the return path to the original cast, restarting from the wrong state [undid the Ray](README.md#which-world-does-a-reconstructed-call-read). The corrected adapter starts the waiting request after the response. A separate case targeted a concentrating creature. While the table owed its save, the target and caster still had 12 and 18 HP. After either answer they had 6 and 21. The original caller healed only after the damage procedure returned.
+
+Deleting the code that writes `siphoningSpellCastCommitCheckpoint` left the tested transaction routes green. A direct call to `resolveBattleRuntimeSubject` followed by `resolveBattleRuntimeInterrupt` then rejected a declined Shield because the slot had already been spent. Keep the checkpoint until the direct call has an owner for the waiting procedure. The adapter also still expects a particular damage and healing sequence. A common generator loop alone cannot establish that a new rule needs no changes to the adapter.
+
+A replacement that turns a miss into a hit differs from a reroll. Peerless Aim changed the result of a roll that still missed on its own. On unmodified `314b8d829c`, declining Shield made the engine [ask whether the spent ability was available again](https://github.com/dearlordylord/5e-quint/issues/1692). [The next experiment](https://github.com/dearlordylord/5e-quint/issues/1691) must preserve the accepted decision while allowing the attack to consult defenses that can still change. Also try a caller that uses the same damage procedure and ends without healing. Check what has to change outside that caller.
