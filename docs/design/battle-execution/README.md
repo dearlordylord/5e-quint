@@ -6,7 +6,7 @@
 
 **Working decision after [#1693](https://github.com/dearlordylord/5e-quint/issues/1693).** Use synchronous TypeScript generators. A procedure delegates with `yield*` and [asks Runtime only for external input](#does-every-operation-need-a-command). Read current facts and apply changes through ordinary operations bound to the relevant creatures. The same approach [worked for a ritual outside Battle](#who-validates-a-ritual-answer).
 
-**Latest test.** [A marked target and a leaping orb](#which-dice-survive-a-hit) exposed two missing damage sources in production. The isolated comparison also [lost the ability to end the turn](#who-still-owns-the-spell) even when HP and costs were right. The [next implementation step](https://github.com/dearlordylord/5e-quint/issues/1701) starts at the offered cast and checks the next legal action after settlement.
+**Latest test.** Starting at the offered cast let the new procedure [resolve the first attack and every leap](#where-does-the-first-attack-start) and leave End Turn available. A self-hit then exposed [why payment and publication need different checks](#when-does-a-spell-slot-become-unavailable).
 
 Both standalone designs reproduced [all three Counterspell outcomes](#nested-counterspell). The [migration review](migration.md#current-frontier) leaves the direct Runtime API question for later. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
 
@@ -302,13 +302,43 @@ The first comparison started with the state at the old damage question. The new 
 
 Starting from the original world required another step. The existing resolver established a legal initial hit in a separate control. The initial state alone lost `attackRollMadeThisTurn`. The candidate recorded that attack using the existing helper. Every field then matched the control except which procedure was pending.
 
-The shared hit procedure asked for the rolls and save and returned the spell's own faces. The outer cast alone could spend the slot and Action. With a pair, it rejected a target without the leap range fact, accepted the correction and continued through a miss. With or without a leap, both save outcomes allowed a discovered End Turn through the transaction API. [The next step](https://github.com/dearlordylord/5e-quint/issues/1701) is to execute the first attack itself and handle a successful leap. Only then can we tell whether the new owner carries forward everything that happened without borrowing facts from a control.
+The shared hit procedure asked for the rolls and save and returned the spell's own faces. The outer cast alone could spend the slot and Action. With a pair, it rejected a target without the leap range fact, accepted the correction and continued through a miss. With or without a leap, both save outcomes allowed a discovered End Turn through the transaction API.
+
+### Where does the first attack start?
+
+In [#1701](https://github.com/dearlordylord/5e-quint/issues/1701), the table chose an offered cast before either implementation had started the spell. The new procedure asked for a target, an orb type and an attack roll. An opening miss and a hit turned into a miss by Shield both recorded the attack. Neither requested damage. When a stronger roll still hit through Shield, the attack used the original roll against current AC. The table could end the turn after the spell finished.
+
+The spell kept its Acid choice through three successful attacks from one level 2 slot. Conjure Minor Elementals added Acid on the first target and Cold on the second. The third target stood outside the Emanation. It took only the orb's damage. Even a pair there could not earn a fourth attack. The spell knew its leap limit and its own faces. The hit procedure found the current damage sources afresh. Runtime counted neither attacks nor leaps.
+
+The old implementation provided a useful comparison and a bad expected answer. Against a marked target at 24 HP, it asked for the orb's 6 damage and skipped the extra die. The new procedure also asked for the mark's 3 damage and left 15 HP. Rolling 1, 2, 3 or 2, 2, 2 gave that result. Only the second roll allowed a leap. See [#1699](https://github.com/dearlordylord/5e-quint/issues/1699).
+
+### When does a spell slot become unavailable?
+
+A Wizard targeted themself with Chromatic Orb and rolled a natural 20. The prototype waited until all damage resolved to pay for the spell. That left the Wizard apparently free to cast Shield with a slot on the same turn. The defense succeeded. Paying for the orb then failed.
+
+Three decisions belong to different owners.
+
+- **Can this cast proceed?** The casting procedure handles any interruption that could prevent the expenditure. A declaration alone cannot settle this question.
+- **Can another spell use a slot now?** Once the first cast commits, nested calls must see the cost in the working state. This also applies when a nested call belongs to the original caster. A different defender can still cast Shield.
+- **May this attempt update the game?** Runtime must check that the transaction still owns the current revision. Two copies restored at one attack could each produce a valid successor. Rejecting a second click on either copy did nothing to prevent the other from finishing.
+
+In this trial, the outer cast spent the Action and slot in its private state after the target and type were chosen, before rolling the attack. The ordinary availability check then excluded a second slot-funded spell by that caster. No self-target exception was needed. In the [existing engine](https://github.com/dearlordylord/5e-quint/issues/1702), the table received an offer and then a refusal when it selected Shield.
+
+The trial also gave two attempts the same pending attack under one Runtime owner. The first answer advanced the game. The second attempt saw the current state and could not change it. End Turn succeeded on the winning session. An independent simulation had its own game. This test did not arbitrate between processes or between old and new implementations.
+
+In a separate recovery check, one Node process saved the game at the damage roll for a second target. The first attack had hit through Shield. A new process read the trusted V8 checkpoint, recovered the same question, applied the second hit and ended the turn. Shield, the spent Reaction and the first hit survived. This tested reconstruction on the same Node version. The file did not grant permission to update a shared session.
+
+**Next test.** [Interrupt either the orb or Shield with Counterspell](https://github.com/dearlordylord/5e-quint/issues/1703). The interrupted spell can cost an Action or Reaction and leave its slot available. The isolated trial had no interruption before a cast took effect. Its placement of the payment must not become a universal rule.
 
 ### Which answers can travel together?
 
 Two casts using the same battle ID, creatures, dice and previous answers accepted one another's replies in the prototype. A renamed mark even produced the same retained mechanics. The corrected driver took identifiers for the invocation and immutable starting snapshot from the caller. It rejected a foreign reply and accepted the correction. Independent production code still has to own that binding.
 
 A separate synthetic test let two creatures answer independent saves in either order. One bad answer left the other creature's accepted answer intact. A group of three identical questions to one owner still needed three distinct request identities. The driver had to remember which member each answer satisfied. Only the procedure knew whether the combined outcome required another question. The synthetic test did not exercise production damage sharing.
+
+The next comparison used Warding Bond. One hit dealt 9 Acid damage before resistance. The protected creature and the caster each took 4. Both were concentrating on separate spells. Damage handling asked for two saves together. Either creature could answer first. The remaining question kept its identity across a partial answer and recovery. HP stayed at 24 and 32 until both answered, then fell to 20 and 28. Each failed save ended only that creature's Concentration.
+
+This is why a question ID cannot serve as the transaction revision. The second question stays valid while the game records the first answer. The revision must advance even though the second ID stays the same. Group requests only when answering one cannot change what the other creature must decide.
 
 ## Why does the engine reject an answer to its own question?
 

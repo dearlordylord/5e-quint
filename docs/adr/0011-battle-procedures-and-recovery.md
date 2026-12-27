@@ -51,6 +51,15 @@ A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
 
+### Who sees a cost before the call returns?
+
+Once a spell spends a slot, nested calls must see that expenditure.
+In the [self-hit trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable),
+waiting for the outer call to return allowed a Wizard to spend a second
+slot on Shield. The casting procedure decides when a cost takes effect.
+Runtime keeps that change visible to the rest of the attempt and decides
+whether the attempt can update the game.
+
 ### Which calls reach the interpreter?
 
 For the first implementation, only a request for table input needs to
@@ -113,6 +122,11 @@ Runtime retains which answer belongs to which request. A rejected second
 answer leaves the first intact. Resume the procedure when all required
 answers arrive. If one result determines whether to ask the next question,
 use two successive calls.
+
+A pending question can keep its identity while another answer advances
+the transaction. Check the current revision separately. If two attempts
+restore the same revision, at most one may advance it. The other must
+observe the current state before trying again.
 
 Within one attempt, use the result of a successful check directly.
 For example, if advancing a ritual returns the updated character sheet,
@@ -200,9 +214,10 @@ families. If replay costs too much, test another recovery method against
 the same procedures before expanding the migration.
 
 The [Battle Execution Design Rationale (BEDR)][bedr] records the worked
-examples, alternatives and experiments behind this proposal. Its replay
-experiment compared fresh executions in one process. Recovery through MCP
-and calls between old and new procedures still need product tests.
+examples, alternatives and experiments behind this proposal. The [Orb trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable)
+recovered one unfinished cast in a second Node process. Recovery through
+MCP, exclusive publication after restart and calls between old and new
+procedures still need product tests.
 
 [operations]: https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L397-L414
 [touch-test]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487

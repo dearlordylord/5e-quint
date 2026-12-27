@@ -4,7 +4,9 @@
 
 ## Current frontier
 
-**Migration is paused.** [#1694](https://github.com/dearlordylord/5e-quint/issues/1694) showed that [the old caller can still prevent End Turn](README.md#who-still-owns-the-spell) after the new one has applied damage and paid. [#1701](https://github.com/dearlordylord/5e-quint/issues/1701) tests one owner from the initial attack through the next legal action, in isolation.
+**Continue the Core design. Keep production migration paused.** In [#1701](https://github.com/dearlordylord/5e-quint/issues/1701), one caller took the offered cast all the way through damage, recovery and a legal End Turn. A [self-hit](README.md#when-does-a-spell-slot-become-unavailable) exposed a cost that nested calls could not see. Paying before the attack fixed this example. [#1703](https://github.com/dearlordylord/5e-quint/issues/1703) tests which costs survive Counterspell against the original spell and against a nested defense.
+
+Before adopting this path, extract the common defense eligibility check and replace the old target and damage-choice fill scans with operations on one target and one hit. Retain the spatial checks and the identity of each source. Require one transaction owner across all entry points. A restored attempt must lose the right to publish when another reply advances the same game, even if a sibling question stays open.
 
 When migration resumes, first consider retiring the duplicate direct Runtime API. If it stays, [#1691](https://github.com/dearlordylord/5e-quint/issues/1691) must account for its [dependence on the payment checkpoint](#phase-1-transaction-review). Track [the Peerless Aim failure](https://github.com/dearlordylord/5e-quint/issues/1692) before [#1677](https://github.com/dearlordylord/5e-quint/issues/1677) assesses readiness.
 
