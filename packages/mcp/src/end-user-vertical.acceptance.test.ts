@@ -703,8 +703,8 @@ describe("end-user MCP vertical", () => {
       "Drop Prone",
       "Interact with an Object",
       // The attack before Action Surge left a stow or drop of the weapon.
-      "Equip or Unequip Weapon",
-      "Equip or Unequip Weapon",
+      "Stow Flail held in the main hand",
+      "Drop Flail held in the main hand",
       "Ready",
       "End Turn",
     ]);
