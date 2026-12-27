@@ -147,13 +147,20 @@ export function protectedCreaturesFill(
     kind: "spellTargetList",
     holeId: hole.holeId,
     value: { targetIds },
-    spatialFacts: targetIds.map((targetId) => ({
-      kind: "spellTarget",
-      casterId: wizardId,
-      targetId,
-      sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
-      ...(sight === undefined ? {} : spellTargetSight(sight)),
-    })),
+    // Careful Spell doesn't ask what the caster sees.
+    spatialFacts:
+      hole.kind === "spellTargetList" &&
+      (hole.targetSightRequest ?? hole.spellTargetSpatialFactRequest) !==
+        undefined
+        ? targetIds.map((targetId) => ({
+            kind: "spellTarget",
+            casterId: wizardId,
+            targetId,
+            sourceProcedureRef:
+              battleProcedureExecutionRefForSpellHoleForTest(hole),
+            ...(sight === undefined ? {} : spellTargetSight(sight)),
+          }))
+        : [],
   };
 }
 

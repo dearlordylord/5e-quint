@@ -1,0 +1,8 @@
+{
+ "about": "Each hit takes 10 feet more.",
+ "roster": [
+  {"id": "frost-giant", "sheet": "srd-frost-giant", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": ["multiattack", ["great-bow-again fighter:far", "d20 18", "dice 1 1 1 1"], ["great-bow-again fighter:far", "d20 18", "dice 1 1 1 1"], "end", "move", "move", "move", "end", "end", "move", "end"]
+}

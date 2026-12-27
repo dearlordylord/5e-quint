@@ -1,0 +1,58 @@
+grant 1 guiding-bolt
+grant 1 guiding-bolt
+grant 3 shield
+end
+dodge
+end
+end
+guiding-bolt 3
+d20 14 12
+shield
+guiding-bolt 3
+end
+attack 3
+d20 3 2
+end
+dodge
+end
+end
+guiding-bolt 3
+d20 16 15
+decline
+dice 8
+end
+attack 3
+d20 2
+end
+end
+end
+guiding-bolt 2
+d20 20
+dice 8
+end
+end
+end
+end
+end
+attack 2
+d20 2
+end
+end
+end
+guiding-bolt 0
+d20 15
+dice 4
+end
+end
+end
+attack 0
+d20 18 2
+dice 1 1
+end
+end
+end
+attack 0
+d20 2
+end
+end
+guiding-bolt 2

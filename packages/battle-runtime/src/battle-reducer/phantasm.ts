@@ -13,7 +13,7 @@
 //   - SRD 5.2.1, spells.md, Combining Spell Effects: castings of one spell
 //     don't combine. Phantasms aren't more or less potent than each other, so
 //     the most recent applies.
-//   - ASSUMPTIONS.md A185.
+//   - ASSUMPTIONS.md A207.
 import {
   holeId,
   holeInstanceKey,

@@ -1,0 +1,42 @@
+{
+ "about": "The control for the next one: a Humanoid at the same distance, with the same facts.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "hold-person"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "goblin",
+   "sheet": "srd-goblin-warrior",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "bandit",
+   "sheet": "srd-bandit",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "hold-person bandit",
+   "d20 1"
+  ],
+  "end",
+  "end",
+  [
+   "end",
+   "d20 20"
+  ],
+  "end"
+ ]
+}

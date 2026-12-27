@@ -164,6 +164,13 @@ export function supportedSpellInvocationRef(
             "spatialMeleeSpellAttackProxy",
           ),
         ),
+        Match.when("movableLightManifestation", () =>
+          spellEffectInvocationRef(
+            value.spell.id,
+            value.access.sourceCombatantId,
+            "movableLightManifestation",
+          ),
+        ),
         Match.when("spellCreatedHeldObjectAttack", () =>
           spellEffectInvocationRef(
             value.spell.id,

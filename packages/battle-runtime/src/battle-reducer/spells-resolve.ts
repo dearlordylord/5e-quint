@@ -78,14 +78,12 @@ import { Result, Match } from "effect";
 import {
   belongsToMarkedSecondaryDamage,
   settleAttributedCreatureDamage,
-  type BattleDeferredMarkedSecondaryDamage,
 } from "./marked-secondary-damage.ts";
 import {
   applyLinkedSpellSelfHealing,
   resolvedSpellDamageApplication,
   spellDamageApplication,
 } from "./spells-damage-fills.ts";
-import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import {
   cantripDamageTemporaryHitPointsFillsReceived,
   creaturesDealtDamage,
@@ -97,7 +95,6 @@ import {
   type AdmittedBonusActionDashSpellBattleResolutionInput,
   type AdmittedBonusActionSpellBattleResolutionInput,
   type ActionSpellBattleResolutionInput,
-  type BattleAfterDamageEvent,
   type BattleAttackRollResult,
   type BattleSpellAttackRerollDecision,
   type BattleCreatureState,
@@ -105,6 +102,7 @@ import {
   type BattleResolutionResult,
   type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint,
   type BattleSiphoningSpellCastCommitCheckpoint,
+  type BattleShovePushOutcome,
   type BattleState,
   type BattleExecutableSpellInvocation,
   type BonusActionSpellBattleResolutionInput,
@@ -124,16 +122,22 @@ import {
 } from "./attack-resolution.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
+  cantripHitPushOfferFor,
+  distanceAfterCantripPushes,
+  NO_PUSH,
+  type NoPush,
+} from "./cantrip-hit-push.ts";
+import {
   spellAttackMeleeHit,
   type MeleeHitOnCreature,
 } from "./melee-hit-on-creature.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import {
-  maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
   maybeOpenAttackHitReactionWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import { openSpellAttackAfterDamageWindow } from "./spell-attack-after-damage-window.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
@@ -381,10 +385,7 @@ import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { resolveReadySpellAct } from "./spells-resolve-release.ts";
-import {
-  resolveDirectCastObjectTarget,
-  stateAfterResolvedHeldLightHurl,
-} from "./spells-resolve-object-target.ts";
+import { resolveDirectCastObjectTarget } from "./spells-resolve-object-target.ts";
 import type { SpellProcedureProfileResolveInput } from "./spell-procedure-profiles/execution-profile.ts";
 import { clearPendingAttackRollMissToHitReplacementSelection } from "./statblock-attacks.ts";
 
@@ -487,6 +488,8 @@ type SpellDamageResolutionContext = {
     Extract<SpellFillSet, { readonly tag: "ok" }>["damageRoll"]
   >;
   readonly attackOutcome: SpellDamageAttackOutcome;
+  /** The creatures the hit pushed (Repelling Blast). */
+  readonly shovePushes: readonly BattleShovePushOutcome[];
 };
 
 type SpellActInternalInput =
@@ -2548,11 +2551,6 @@ function resolveSpellActInternal(
     );
   }
   if (
-    !(
-      lane.tag === "action" &&
-      lane.input.replayingInterruptedProcedure === true &&
-      invocation.procedure === "heldLightHurl"
-    ) &&
     !spellAttackCommitAlreadyApplied &&
     !spellInvocationCasterPrerequisiteIsMet(actor, invocation)
   ) {
@@ -3007,11 +3005,7 @@ function resolveSpellActInternal(
     /* v8 ignore stop -- @preserve */
     if (interdictionCheck.tag === "lost") {
       return spendSpellActResolutionResources({
-        state: stateAfterResolvedHeldLightHurl(
-          castingState,
-          subject.actorId,
-          invocationForResolution,
-        ),
+        state: castingState,
         actorId: subject.actorId,
         invocation: invocationForResolution,
         errorState: input.state,
@@ -3082,7 +3076,6 @@ function resolveSpellActInternal(
           ...input,
           fills: fillsWithMovedTarget({
             fills: input.fills,
-            outcomeFill: interdictionCheck.outcomeFill,
             originalFill: originalTargetFill,
             movedFill: replacementTargetFill,
           }),
@@ -3254,15 +3247,10 @@ function resolveSpellActInternal(
         attackRoll: effectiveAttackRoll,
       },
     );
-    const attackRolledStateAfterHurl = stateAfterResolvedHeldLightHurl(
-      attackRolledState,
-      subject.actorId,
-      invocationForResolution,
-    );
     const attackRolledStateWithSpatialMeleeSpellAttackProxyCast = hit
       ? stateAfterSpatialMeleeSpellAttackProxyCastProxyCreatedBeforeImmediateAttack(
           {
-            state: attackRolledStateAfterHurl,
+            state: attackRolledState,
             actorId: subject.actorId,
             invocation: invocationForResolution,
             errorState: input.state,
@@ -3283,10 +3271,10 @@ function resolveSpellActInternal(
         )
       : {
           tag: "resolved" as const,
-          state: attackRolledStateAfterHurl,
-          snapshot: snapshotBattle(attackRolledStateAfterHurl),
+          state: attackRolledState,
+          snapshot: snapshotBattle(attackRolledState),
         };
-    /* v8 ignore start -- @preserve -- Availability is checked before attack resolution; intervening attack-roll and held-hurl reducers do not spend or remove the slot or Bonus Action, so this defensive resource result is unreachable for an admitted replay. */
+    /* v8 ignore start -- @preserve -- Availability is checked before attack resolution; intervening attack-roll reducers do not spend or remove the slot or Bonus Action, so this defensive resource result is unreachable for an admitted replay. */
     if (
       attackRolledStateWithSpatialMeleeSpellAttackProxyCast.tag !== "resolved"
     ) {
@@ -3325,10 +3313,18 @@ function resolveSpellActInternal(
       );
     }
     /* v8 ignore stop -- @preserve */
+    // A hit on the target can push it; one on a duplicate can't.
+    const targetPush = cantripHitPushOfferFor({
+      invocation: invocationForResolution,
+      casterId: subject.actorId,
+      targetId: target.combatantId,
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+    });
     const resolveHitUses = (
       state: typeof attackRolledStateBeforeHitContinuations,
       meleeHit: MeleeHitOnCreature | null,
       criticalHit: boolean,
+      push: typeof targetPush | NoPush,
     ) =>
       resolveAnyAttackHitUsesForSubject({
         state,
@@ -3341,6 +3337,7 @@ function resolveSpellActInternal(
         hit,
         criticalHit,
         fills: fillSet.triggeredUseFills,
+        ...push,
       });
     if (hit) {
       const duplicateInterceptionAttacker =
@@ -3403,6 +3400,7 @@ function resolveSpellActInternal(
             null,
             // The duplicate has none of the target's conditions.
             attackRollIsCriticalHit(effectiveAttackRoll),
+            NO_PUSH,
           ),
         ).pipe(
           Match.when({ tag: "result" }, ({ result }) => result),
@@ -3518,6 +3516,7 @@ function resolveSpellActInternal(
         targetSpatialFacts: fillSet.targetSpatialFacts,
       }),
       critical,
+      targetPush,
     );
     if (hitUses.tag === "result") return hitUses.result;
     const spellResolutionState = hitUses.state;
@@ -3567,7 +3566,7 @@ function resolveSpellActInternal(
         "spatialMeleeSpellAttackProxy"
         ? stateAfterSpatialMeleeSpellAttackProxyCastProxyCreatedBeforeImmediateAttack(
             {
-              state: attackRolledStateAfterHurl,
+              state: attackRolledState,
               actorId: subject.actorId,
               invocation: invocationForResolution,
               errorState: input.state,
@@ -3587,7 +3586,7 @@ function resolveSpellActInternal(
             },
           )
         : spendSpellActResolutionResources({
-            state: attackRolledStateAfterHurl,
+            state: attackRolledState,
             actorId: subject.actorId,
             invocation: invocationForResolution,
             errorState: input.state,
@@ -3618,6 +3617,7 @@ function resolveSpellActInternal(
     return {
       tag: "damageContext" as const,
       spellResolutionState,
+      shovePushes: hitUses.shovePushes,
       metamagicApplicationsForDamageAndSpend,
       damageRoll: fillSet.damageRoll,
       attackOutcome: hit
@@ -4075,14 +4075,9 @@ function resolveSpellActInternal(
         invocationForResolution,
       )
     : damagedWithRiderUses;
-  const stateAfterDamageAndHurl = stateAfterResolvedHeldLightHurl(
-    effected,
-    subject.actorId,
-    invocationForResolution,
-  );
   const spentResources = siphoningInitialCast
     ? finalizePaidSiphoningSpellHit({
-        state: stateAfterDamageAndHurl,
+        state: effected,
         errorState: input.state,
         actorId: subject.actorId,
         empoweredApplication,
@@ -4090,11 +4085,11 @@ function resolveSpellActInternal(
     : invocationForResolution.procedure === "spatialMeleeSpellAttackProxy"
       ? {
           tag: "resolved" as const,
-          state: stateAfterDamageAndHurl,
-          snapshot: snapshotBattle(stateAfterDamageAndHurl),
+          state: effected,
+          snapshot: snapshotBattle(effected),
         }
       : spendSpellActResolutionResources({
-          state: stateAfterDamageAndHurl,
+          state: effected,
           actorId: subject.actorId,
           invocation: invocationForResolution,
           errorState: input.state,
@@ -4127,6 +4122,7 @@ function resolveSpellActInternal(
   return openSpellAttackAfterDamageWindow({
     input,
     state: granted.state,
+    shovePushes: spellDamageContext.shovePushes,
     primaryEvent: {
       damageSourceId: subject.actorId,
       damagedId: target.combatantId,
@@ -4136,47 +4132,15 @@ function resolveSpellActInternal(
         damagedId: target.combatantId,
         damageSourceId: subject.actorId,
       }),
+      ...distanceAfterCantripPushes({
+        casterId: subject.actorId,
+        damagedId: target.combatantId,
+        facts: fillSet.targetSpatialFacts,
+        pushes: spellDamageContext.shovePushes,
+      }),
     },
     deferredMarkedSecondary: applied.deferredMarkedSecondary,
   });
-}
-
-/** The reactions to a resolved spell attack's damage, or the resolved cast. */
-function openSpellAttackAfterDamageWindow(after: {
-  readonly input: Pick<
-    SpellActInternalInput,
-    "subject" | "handledInterruptTrigger"
-  >;
-  readonly state: BattleState;
-  readonly primaryEvent: BattleAfterDamageEvent;
-  readonly deferredMarkedSecondary:
-    | BattleDeferredMarkedSecondaryDamage
-    | undefined;
-}): BattleResolutionResult {
-  const { input, state, primaryEvent } = after;
-  if (after.deferredMarkedSecondary !== undefined) {
-    return openAfterDamageSequenceInterruptWindow({
-      state,
-      subject: input.subject,
-      events: [primaryEvent],
-      deferredMarkedSecondary: after.deferredMarkedSecondary,
-      objectDamages: [],
-      objectIgnitions: [],
-      droppedObjects: [],
-      handledInterruptTrigger: input.handledInterruptTrigger,
-    });
-  }
-  return (
-    maybeOpenInterruptWindow(
-      state,
-      {
-        trigger: "afterDamage",
-        ...primaryEvent,
-        continuation: { kind: "resolved", subject: input.subject },
-      },
-      input.handledInterruptTrigger,
-    ) ?? { tag: "resolved", state, snapshot: snapshotBattle(state) }
-  );
 }
 
 function spellMissToHitReplacementIssue(

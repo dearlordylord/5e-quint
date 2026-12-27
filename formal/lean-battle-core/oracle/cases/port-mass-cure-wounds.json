@@ -1,0 +1,9 @@
+{
+  "about": "One roll of 5d8 + 3 for all, or one for each? The SRD says it only of damage.",
+  "known": {"finding": "F23", "says": "at input 1 \"mass-cure-wounds cleric a & dice 1 1 1 1 1 & dice 1 1 1 1 1\": TS [rejected: unexpected-input] Lean [accepted]"},
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["mass-cure-wounds"], "cantrips": []}, "hp": 20},
+    {"id": "a", "sheet": "srd-ogre", "init": 5, "hp": 10}
+  ],
+  "inputs": [["mass-cure-wounds cleric a", "dice 1 1 1 1 1", "dice 1 1 1 1 1"]]
+}

@@ -20,16 +20,17 @@ import type {
   AuthoredExecutableProcedure,
   StatBlockRecord,
 } from "@dnd/surface/surface/types";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
@@ -37,7 +38,6 @@ import {
   reducerRouteDiscoverBattleActs,
   reducerRouteResolveBattleSubject,
   reducerRouteStartBattle,
-  run,
   stateCheck,
   type MbtWitnessLastInvalidReason,
   type MbtWitnessLastResult,
@@ -112,7 +112,6 @@ const driverSchema = {
   doFillTargetChoice: {},
   doFillHitAttackRoll: {},
   doResolveDamage: {},
-  step: {},
 } as const;
 
 function createSizeGatedConditionRiderDriver() {
@@ -277,7 +276,6 @@ function createSizeGatedConditionRiderDriverWithProjection<State>(
           routeOwner: "battleHitPoint",
         });
       },
-      step: () => {},
       getState: () => {
         const projection = projectSizeGatedConditionRiderState({
           state,
@@ -331,7 +329,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
   it(
     "replays a hit applying Prone to a Medium-or-smaller target",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-size-gated-condition-rider.mbt.qnt",
@@ -339,10 +337,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
         init: "initMediumOrSmallerTarget",
         step: "step",
         driver: createSizeGatedConditionRiderDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(sizeGatedConditionRiderDefaultMbtSteps),
+        maxSteps: sizeGatedConditionRiderDefaultMbtSteps,
         stateCheck: sizeGatedConditionRiderStateCheck,
       });
     },
@@ -352,7 +347,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
   it(
     "replays a hit withholding Prone from a larger target",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-size-gated-condition-rider.mbt.qnt",
@@ -360,10 +355,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
         init: "initLargerTarget",
         step: "step",
         driver: createSizeGatedConditionRiderDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(sizeGatedConditionRiderDefaultMbtSteps),
+        maxSteps: sizeGatedConditionRiderDefaultMbtSteps,
         stateCheck: sizeGatedConditionRiderStateCheck,
       });
     },
@@ -373,7 +365,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
   it(
     "replays a hit withholding Prone from an immune Medium-or-smaller target",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-size-gated-condition-rider.mbt.qnt",
@@ -381,10 +373,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
         init: "initMediumOrSmallerProneImmuneTarget",
         step: "step",
         driver: createSizeGatedConditionRiderDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(sizeGatedConditionRiderDefaultMbtSteps),
+        maxSteps: sizeGatedConditionRiderDefaultMbtSteps,
         stateCheck: sizeGatedConditionRiderStateCheck,
       });
     },
@@ -394,7 +383,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
   it(
     "routes a hit applying Prone to a Medium-or-smaller target",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-size-gated-condition-rider.route.mbt.qnt",
@@ -402,10 +391,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
         init: "initMediumOrSmallerTarget",
         step: "step",
         driver: createSizeGatedConditionRiderRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(sizeGatedConditionRiderDefaultMbtSteps),
+        maxSteps: sizeGatedConditionRiderDefaultMbtSteps,
         stateCheck: sizeGatedConditionRiderRouteStateCheck,
       });
     },
@@ -415,7 +401,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
   it(
     "routes a hit withholding Prone from a larger target",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-size-gated-condition-rider.route.mbt.qnt",
@@ -423,10 +409,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
         init: "initLargerTarget",
         step: "step",
         driver: createSizeGatedConditionRiderRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(sizeGatedConditionRiderDefaultMbtSteps),
+        maxSteps: sizeGatedConditionRiderDefaultMbtSteps,
         stateCheck: sizeGatedConditionRiderRouteStateCheck,
       });
     },
@@ -436,7 +419,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
   it(
     "routes a hit withholding Prone from an immune Medium-or-smaller target",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-size-gated-condition-rider.route.mbt.qnt",
@@ -444,10 +427,7 @@ describe("Stat Block size-gated condition rider focused MBT", () => {
         init: "initMediumOrSmallerProneImmuneTarget",
         step: "step",
         driver: createSizeGatedConditionRiderRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(sizeGatedConditionRiderDefaultMbtSteps),
+        maxSteps: sizeGatedConditionRiderDefaultMbtSteps,
         stateCheck: sizeGatedConditionRiderRouteStateCheck,
       });
     },

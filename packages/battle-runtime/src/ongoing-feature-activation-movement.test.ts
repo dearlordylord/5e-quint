@@ -219,6 +219,9 @@ describe("ongoing feature activation movement commands", () => {
   });
   test("ordinary Opportunity Attacks interrupt committed activation movement", () => {
     const fixture = movementFixture();
+    expect(fixture.movement).toMatchObject({
+      opportunityAttackReactors: [{ reactorId: skeletonId, reachesFeet: [5] }],
+    });
     const attack = opportunityAttackExecutionCandidates(
       fixture.state,
       skeletonId,
@@ -253,6 +256,7 @@ describe("ongoing feature activation movement commands", () => {
       fixture.state,
       { reactorId: skeletonId, moverId: actorId },
       (resolve) => resolve.subject(fixture.subject, [fixture.decision, move]),
+      (resolve) => resolve.subject(fixture.subject, [fixture.decision]),
     );
     expect(interrupted.state.currentTurnResources.currentHasBonusAction).toBe(
       false,

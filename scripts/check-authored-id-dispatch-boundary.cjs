@@ -148,7 +148,7 @@ const EXECUTION_IDENTITY_BOUNDARIES = [
 
 // These are mechanics words which happen to be complete authored spell names.
 // Each semantic exemption is an exact AST role + identifier collision. The
-// finite site-count certificate below additionally binds those collisions to
+// finite site-count certificate additionally binds those collisions to
 // their reviewed source paths, normalized owning statements, and cardinalities.
 // A new occurrence therefore fails even when it copies an otherwise legitimate
 // identifier.
@@ -384,6 +384,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "BattleMovableLightPlacementValueSchema",
     "BattleMovableLightRepositionPlacementSchema",
     "BattleObjectInvisibleRevealLightEmitterFacts",
+    "BattleObjectLightTargetFactRequest",
     "BattleProjectedObjectInvisibleRevealLightEmitterSchema",
     "BattleProjectedSpellLightEmitterFields",
     "BattleProjectedSpellLightEmitterSchema",
@@ -403,7 +404,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "HeldLightInvocationSchema",
     "LIGHT_EXTRA_ATTACK_DAMAGE_ABILITY_MODIFIER_SUPPORT_PROFILE",
     "LIGHT_OBJECT_MAX_SIZE",
-    "LightCantripObjectTargetFact",
     "MOVABLE_LIGHT_DIM_LIGHT_RADIUS_FEET",
     "MOVABLE_LIGHT_DURATION_MINUTES",
     "MOVABLE_LIGHT_RANGE_FEET",
@@ -420,7 +420,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "ObjectLightSpellCantripSource",
     "ObjectLightSpellSlotSource",
     "ObjectLightSpellSource",
-    "ObjectLightTargetSize",
     "RAM_MOVABLE_PERSISTENT_AREA_LIGHT_BRIGHT_RADIUS_FEET",
     "RAM_MOVABLE_PERSISTENT_AREA_LIGHT_DIM_ADDITIONAL_FEET",
     "SerializedLightEmitterSource",
@@ -479,6 +478,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "objectInvisibleRevealLightEmitterWasAdded",
     "objectLight",
     "objectLightEmitterDeniesInvisibleBenefit",
+    "objectLightTargetFactRequest",
     "outlineLightEmitters",
     "paladinSacredWeaponLightEmitters",
     "placedLightIds",
@@ -839,7 +839,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "applyMovableLightSpellEffect",
     "repositionMovableLightSpellEffect",
     "movableLightFromEffect",
-    "endHeldLightSpellEffect",
     "trackedOngoingSpellLightEmittersByEffectRef",
     "movableLightFillSetHasUnrelatedFills",
     "spellMovableLightPlacementHole",
@@ -933,7 +932,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "MovableLightCastPlan",
     "MovableLightRepositionPlan",
     "isDimLightEmissionRiderShape",
-    "stateAfterResolvedHeldLightHurl",
     "resolveMovableLightCastSpellAct",
     "resolveMovableLightRepositionSpellAct",
     "ObjectLightTargetFact",
@@ -1277,11 +1275,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     [
       {
         identifier: "teleportDestination",
-        roles: [
-          "discriminant-literal",
-          "registry-key",
-          "schema-discriminant-literal",
-        ],
+        roles: ["registry-key", "schema-discriminant-literal"],
       },
     ],
     "teleport names the generic relocation destination mechanic",
@@ -2961,11 +2955,10 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
   ),
 );
 
-const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "bd81f1cd61d15e1f526b96249c987fa280056757eddaa3f7858b20be0067b535",
-  siteCount: 1914,
-  violationCount: 2079,
-};
+const EXECUTION_IDENTITY_COLLISION_CERTIFICATE_PATH = path.join(
+  __dirname,
+  "authored-id-collision-sites.jsonl",
+);
 
 function escapeForRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -3881,7 +3874,7 @@ function battleReplayAstViolations(sourceText, relativePath) {
         new Set([
           "StatBlockSpellcastingGroupSchema",
           "spellcastingInvocationCoordinatesAreCanonical",
-          "serializedStatBlockAuthoritativeExecutionReferences",
+          "serializedStatBlockSpellInvocationProcedureRefs",
         ]),
       ],
       [
@@ -4436,6 +4429,32 @@ function assertBattleReplayAstSelfTests() {
     ),
     "An invocationOrdinal field alone must not disguise positional damage identity.",
   );
+  const codecPath =
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.ts";
+  const canonicalCoordinate =
+    "return statBlockSpellInvocationProcedureRef({ procedureRef: binding.procedureRef, groupOrdinal: group.groupOrdinal, invocationOrdinal: invocation.invocationOrdinal }, facts.procedure);";
+  assert.equal(
+    battleReplayAstViolations(
+      `function serializedStatBlockSpellInvocationProcedureRefs(execution) { ${canonicalCoordinate} }`,
+      codecPath,
+    ).length,
+    0,
+    "Canonical invocation traversal is admitted in its extracted owner.",
+  );
+  for (const owner of [
+    "serializedStatBlockAuthoritativeExecutionReferences",
+    "arbitraryPositionalReplay",
+  ]) {
+    assert.ok(
+      battleReplayAstViolations(
+        `function ${owner}(execution) { ${canonicalCoordinate} }`,
+        codecPath,
+      ).some((violation) =>
+        violation.endsWith("damage-die replay identity is positional"),
+      ),
+      `Positional coordinates remain forbidden in ${owner}.`,
+    );
+  }
   const positionalFixture = `type Die = { dieOrdinal: number }`;
   assert.ok(
     battleReplayAstViolations(
@@ -5291,20 +5310,40 @@ function collisionSiteCountEvidence(violations) {
   const sites = [...counts.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .map(([site, count]) => ({ site: JSON.parse(site), count }));
-  const canonicalSites = JSON.stringify(sites);
   return {
-    sha256: createHash("sha256").update(canonicalSites).digest("hex"),
+    certificate: renderCollisionSiteCertificate(sites),
     siteCount: sites.length,
     violationCount: violations.length,
   };
 }
 
+function renderCollisionSiteCertificate(sites) {
+  return sites.map((site) => `${JSON.stringify(site)}\n`).join("");
+}
+
 function sameCollisionSiteEvidence(left, right) {
-  return (
-    left.sha256 === right.sha256 &&
-    left.siteCount === right.siteCount &&
-    left.violationCount === right.violationCount
+  return left.certificate === right.certificate;
+}
+
+function collisionCertificateDiagnostics(expected, observed) {
+  const diagnostics = [];
+  if (expected === null) diagnostics.push("  - certificate file is missing");
+  const expectedLines = (expected ?? "").split("\n");
+  const observedLines = observed.split("\n");
+  const unmatched = [...expectedLines];
+  for (const line of observedLines) {
+    const index = unmatched.indexOf(line);
+    if (index === -1) diagnostics.push(`  - missing row: ${line}`);
+    else unmatched.splice(index, 1);
+  }
+  for (const line of unmatched) diagnostics.push(`  - stale row: ${line}`);
+  const firstDifference = expectedLines.findIndex(
+    (line, index) => line !== observedLines[index],
   );
+  diagnostics.push(
+    `  - first differing line: ${firstDifference === -1 ? expectedLines.length + 1 : firstDifference + 1}`,
+  );
+  return diagnostics;
 }
 
 function applyExecutionIdentityCollisionExemptions(
@@ -5633,6 +5672,97 @@ function runExecutionIdentityCohortSelfTest() {
     ).siteEvidenceMatches,
     false,
     "cohort scanner accepted surplus exempt occurrences at an allowed site",
+  );
+
+  const surplusEvidence = applyExecutionIdentityCollisionExemptions(
+    surplusCollision,
+    [collisionExemption],
+    collisionEvidence,
+  );
+  assert.deepEqual(surplusEvidence.remaining, []);
+  assert.deepEqual(surplusEvidence.stale, []);
+  const surplusRows = surplusEvidence.siteEvidence.certificate
+    .trim()
+    .split("\n");
+  const missingRow = surplusRows.find(
+    (row) => `${row}\n` !== collisionEvidence.certificate,
+  );
+  assert.ok(
+    collisionCertificateDiagnostics(
+      collisionEvidence.certificate,
+      surplusEvidence.siteEvidence.certificate,
+    ).includes(`  - missing row: ${missingRow}`),
+    "certificate did not identify a new site still using the same semantic exemption",
+  );
+  assert.ok(
+    collisionCertificateDiagnostics(
+      surplusEvidence.siteEvidence.certificate,
+      collisionEvidence.certificate,
+    ).includes(`  - stale row: ${missingRow}`),
+    "certificate did not identify a removed site while its semantic exemption remains used",
+  );
+
+  const copiedCollision = dedupeExecutionIdentityViolations(
+    executionIdentityViolationsForFile(
+      fixturePath,
+      `${collisionSource}\n${collisionSource}`,
+      lexicon,
+    ),
+  );
+  const copiedEvidence = collisionSiteCountEvidence(copiedCollision);
+  const reviewedCopyEvidence = collisionSiteCountEvidence(
+    dedupeExecutionIdentityViolations(collision),
+  );
+  const reviewedRows = reviewedCopyEvidence.certificate
+    .trim()
+    .split("\n")
+    .map(JSON.parse);
+  assert.equal(copiedEvidence.siteCount, reviewedCopyEvidence.siteCount);
+  assert.equal(
+    copiedEvidence.violationCount,
+    reviewedCopyEvidence.violationCount * 2,
+  );
+  assert.equal(
+    copiedEvidence.certificate,
+    renderCollisionSiteCertificate(
+      reviewedRows.map((row) => ({ ...row, count: row.count * 2 })),
+    ),
+    "copying the reviewed statement must change only its occurrence count",
+  );
+  const countDiagnostics = collisionCertificateDiagnostics(
+    reviewedCopyEvidence.certificate,
+    copiedEvidence.certificate,
+  );
+  assert.ok(
+    countDiagnostics.some((line) => line.startsWith("  - missing row: ")),
+  );
+  assert.ok(
+    countDiagnostics.some((line) => line.startsWith("  - stale row: ")),
+  );
+  for (const changedText of [
+    collisionEvidence.certificate.trimEnd(),
+    `${collisionEvidence.certificate}\n`,
+    collisionEvidence.certificate.replaceAll("\n", "\r\n"),
+    copiedEvidence.certificate + copiedEvidence.certificate,
+  ]) {
+    assert.equal(
+      sameCollisionSiteEvidence(collisionEvidence, {
+        certificate: changedText,
+      }),
+      false,
+    );
+  }
+  assert.equal(
+    sameCollisionSiteEvidence(surplusEvidence.siteEvidence, {
+      certificate: `${[...surplusRows].reverse().join("\n")}\n`,
+    }),
+    false,
+    "certificate accepted reordered rows",
+  );
+  assert.equal(renderCollisionSiteCertificate([]), "");
+  assert.equal(
+    sameCollisionSiteEvidence({ certificate: "" }, { certificate: null }),
+    false,
   );
 
   const triggeredArmorDefensePath =
@@ -7279,18 +7409,24 @@ function main() {
   const uniqueExecutionIdentityViolations = dedupeExecutionIdentityViolations(
     executionIdentityViolations,
   );
+  const expectedCertificate = fs.existsSync(
+    EXECUTION_IDENTITY_COLLISION_CERTIFICATE_PATH,
+  )
+    ? fs.readFileSync(EXECUTION_IDENTITY_COLLISION_CERTIFICATE_PATH, "utf8")
+    : null;
   const executionIdentityExemptionResult =
     applyExecutionIdentityCollisionExemptions(
       uniqueExecutionIdentityViolations,
       EXECUTION_IDENTITY_COLLISION_EXEMPTIONS,
-      EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE,
+      {
+        certificate: expectedCertificate,
+      },
     );
 
   if (
     uniqueViolations.length > 0 ||
     executionIdentityExemptionResult.remaining.length > 0 ||
-    executionIdentityExemptionResult.stale.length > 0 ||
-    !executionIdentityExemptionResult.siteEvidenceMatches
+    executionIdentityExemptionResult.stale.length > 0
   ) {
     if (uniqueViolations.length > 0) {
       console.error("authored-identity dispatch boundary violation(s) found:");
@@ -7342,19 +7478,29 @@ function main() {
         console.error(staleExecutionIdentityExemptionDiagnostic(exemption));
       }
     }
-    if (!executionIdentityExemptionResult.siteEvidenceMatches) {
-      console.error("authored-identity collision site evidence changed:");
-      console.error(
-        `  - expected ${JSON.stringify(EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE)}`,
-      );
-      console.error(
-        `  - observed ${JSON.stringify(executionIdentityExemptionResult.siteEvidence)}`,
-      );
-      console.error(
-        "Every exempt occurrence is bound to its reviewed relative path, normalized owning statement, and count; review the added, removed, or copied collision before updating this certificate.",
-      );
-    }
     process.exit(1);
+  }
+
+  if (!executionIdentityExemptionResult.siteEvidenceMatches) {
+    if (process.argv.includes("--write")) {
+      fs.writeFileSync(
+        EXECUTION_IDENTITY_COLLISION_CERTIFICATE_PATH,
+        executionIdentityExemptionResult.siteEvidence.certificate,
+      );
+      console.log("authored-identity collision site certificate written");
+    } else {
+      console.error("authored-identity collision site certificate changed:");
+      for (const diagnostic of collisionCertificateDiagnostics(
+        expectedCertificate,
+        executionIdentityExemptionResult.siteEvidence.certificate,
+      )) {
+        console.error(diagnostic);
+      }
+      console.error(
+        "Review added, removed, or copied collision sites, then run pnpm check:authored-id-dispatch --write.",
+      );
+      process.exit(1);
+    }
   }
 
   const excludedTotal = Array.from(stats.excluded.values()).reduce(

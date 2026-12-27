@@ -26,6 +26,7 @@ module battleRuntimeFillKinds {
     | DirectedMoveDirectionChoiceFillKind
     | DirectionalPersistentAreaDirectionChoiceFillKind
     | HitPointHealingDistributionFillKind
+    | HealingPoolTouchFillKind
     | InterruptDecisionFillKind
     | ControlledVerticalSuspensionAltitudeChangeFillKind
     | ControlledVerticalSuspensionInitialRiseFillKind

@@ -948,6 +948,7 @@ export function spellProcedureExecution(
             rangeFeet: value.rangeFeet,
             spellCombiningKey: value.spell.spellCombiningKey,
             targeting: value.targeting,
+            ...optionalProperty("hitPush", value.hitPush),
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({
@@ -978,6 +979,7 @@ export function spellProcedureExecution(
             procedure: value.procedure,
             rangeFeet: value.rangeFeet,
             targeting: value.targeting,
+            ...optionalProperty("hitPush", value.hitPush),
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({

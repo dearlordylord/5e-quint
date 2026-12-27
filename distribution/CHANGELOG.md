@@ -2,25 +2,225 @@
 
 ## 0.2.0 — unreleased
 
-- Phantasmal Force runs in battle (new spell procedure `saveGatedPhantasm`, new
+- Added: Phantasmal Force runs in battle (new spell procedure `saveGatedPhantasm`, new
   active effect `phantasm`). A target that fails its Intelligence save perceives
   a phantasm while the caster concentrates. It can take the new action
   `studyPhantasm` (MCP tool `study_phantasm`), whose Intelligence (Investigation)
   check ends the spell. Once on each of its turns the caster can use the new
   command `dealPhantasmDamage` (MCP tool `deal_phantasm_damage`) for 2d8 Psychic
   damage, and the table says whether the phantasm is dangerous and how far the
-  target is from it. The readings are in ASSUMPTIONS A185.
+  target is from it. Dispel Magic can end it. The readings are in ASSUMPTIONS A207.
+- Fixed: a battle with Dispel Magic's ability check open on a creature with Death
+  Ward couldn't be saved and opened again.
+- Changed: a `triggeredUseDecision` after a hit names its spell or feature in
+  `label`, and what a casting of the spell costs: "Use Sneak Attack with this
+  hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's
+  damage roll", "Cast Ensnaring Strike (Level 1 Spell Slot) on the creature this
+  hit struck". A `simultaneousEffectOrder` lists them by the same names. A use
+  whose spell or feature has no name keeps the old text.
+- Breaking: a table fact that the open question doesn't ask for is refused by its
+  name, and the question stays open. A field that is asked for on its own counts
+  too, such as `cover`, `distanceFeet` or `targetSightFacts`. In an answer about
+  Counterspell, Hellish Rebuke or Retaliation each fact has to copy one of the
+  question's entries. Answers in a saved game aren't checked again.
+- Added: an attack's `factRequests` has `attackTargetDistance` with the fields
+  `cover` and `attackerCover`. A spell's `spellTargetSpatialFactRequest` has
+  `asksForCover`, also for the new target after Sanctuary. `spellAreaChoice` has
+  `requiresCasterSight`, and `spellTargetList` has `requiresCasterAmongTargets`
+  (Pass without Trace) and `targetSpatialFactRequest` (Feather Fall).
+- Breaking: some spell questions name their fact by new fields. The question that
+  ends a Warding Bond has `casterId` and `maxDistanceFeet` in
+  `linkedEffectSeparation`, instead of `sourceCombatantId` and `rangeFeet`.
+  Levitate's altitude question has `targetRangeFactRequest`, a fact to copy,
+  instead of `requiresTargetWithinRangeFact`. Dispel Magic's fact is a copy of
+  `targetSpatialFactRequest`: a `rangeFeet` below the spell's 120 is refused.
+- Breaking: the fact `weaponMasteryPushDisposition` is removed. An attack's target
+  question no longer takes the Push mastery's push. Once "Use Push" is chosen, a
+  `targetChoice` with `pushRequest` asks where the target ends, as for Repelling
+  Blast, and takes one `attackForcedMovement` fact. Punch and Grab, when it asks
+  again after a move, takes only the `attackTargetDistance` fact that its
+  `targetSpatialFactRequest` names, no longer a `grappleTargetWithinReach` fact.
+- Changed: a Monk 10's Step of the Wind asks first whether the Monk carries
+  somebody (`unitFeatureDecision`: `use` or `decline`), and only after `use`
+  for the creature. The act has no initial question any more, and a host that
+  sent the carried creature as its first answer is refused. When nobody Large
+  or smaller is there, nothing is asked.
+- Fixed: Sneak Attack from an ally beside the target, Pack Tactics, and the
+  Advantage or Disadvantage of an unseen attacker or target came up only when the
+  table volunteered the fact. An attack's target question now asks: `attack` has
+  the optional `factRequests`, which names each wanted fact by its kind:
+  `attackerAllyWithin5FeetOfTarget` (only for an attacker whose Pack Tactics or
+  unspent Sneak Attack can use an ally), `attackTargetDistance` with its field
+  `targetSightFacts`, and `attackTargetCannotSeeAttacker`. The MCP tools say how
+  to answer each one, and leaving the fact out still means no.
+  A wrong id in an answer about an ally or about sight is refused by its name.
+- Fixed: an Invisible attacker had Advantage against a target whose Blindsight
+  reaches it, unless the table named the attacker's cover. And a target that
+  takes the Dodge action no longer hinders an attacker that it can't see.
+- Fixed: Sneak Attack from an ally beside the target never came up on a readied
+  attack, even when the table named the ally.
+- Fixed: a dead creature named as the ally beside the target gave Pack Tactics and
+  Sneak Attack, and the question for an ally still came when only the dead were
+  left.
+- Changed: `fill_battle_hole` names the wrong fact of an attack's target when the
+  distance is right. It used to blame the distance.
+
+- Fixed: the declared `Encoded` type of `BattleFillSchema` lacked fields that the
+  schema accepts, such as `spellDamageReroll` and a saving throw's
+  `spatialFacts`, and had one that it refuses. What the schema accepts is
+  unchanged.
+- Fixed: a character in armor with the Defense feat read one less Armor Class on
+  the sheet than it had in battle. The sheet now counts the feat.
+- Breaking: `characterArmorClassState` is removed from
+  `@dearlordylord/dnd-sdk/character-battle`, and
+  `passiveArmorClassBonusProfileForUnit` from `@dearlordylord/dnd-sdk/battle`.
+  Use `characterSheetArmorClassState` from
+  `@dearlordylord/dnd-sdk/character-sheet`, which counts Defense and fails with a
+  `CharacterSheetIssue`. A host that added Defense to the sheet's Armor Class
+  itself must stop, or it counts twice.
+- Fixed: when an action is played again after a Reaction, `resolveBattleSubject`
+  took a repeated answer for the earlier one even when it had changed, such as
+  Great Weapon Fighting's choice, a target's distance or a saving throw's cover,
+  and the battle went on with the earlier answer. The changed answer is refused
+  now. A list whose order says nothing may come in another order. Two changes
+  still go unnoticed: in the answers from before the damage once the damage is
+  dealt, and in the facts about a target that Sanctuary replaced or its
+  replacement.
+- Fixed: a saved game couldn't be opened again once a spell with Transmuted,
+  Extended or Subtle Spell waited for another creature's Reaction, or while a
+  Warlock shared the senses of an Imp or another familiar whose Darkvision
+  magical Darkness doesn't impede.
+- Fixed: a battle could get stuck when a creature dropped to 0 Hit Points in the
+  middle of its own spell or attack, such as a caster hit by its own Scorching
+  Ray before somebody could answer the next ray with Shield. The spell or the
+  weapon attack goes on now, and Cleave or Horde Breaker no longer follows once
+  the attacker is down.
+- Fixed: with several creatures saving at once, a reroll decision for one that has
+  none was accepted, and the battle was stuck. It is refused now, and
+  `undecidedRollerIds` in the question names who still has something to decide.
+- A call whose game couldn't be opened again is refused with the reason
+  `gameWouldNotReopen`, and the saved game stays as it was before the call.
+- Opening a saved game, and checking that one can be opened again, is faster.
+- Fixed: over MCP, a walk out of a creature's reach offered no Opportunity
+  Attack unless the host built one from internal references. The movement
+  question now names in `opportunityAttackReactors` each creature that could
+  make one, and in its `reachesFeet` the reaches of its melee attacks. The table
+  lists in `provokedOpportunityAttacks` each reach the walk leaves, with only
+  `reactorId` and `distanceFeet`. The battle then offers that creature an
+  Opportunity Attack with each melee attack of that reach, its Unarmed Strike
+  included, and it chooses one or lets it pass. The `fill_battle_hole` input, the
+  ChatGPT movement input and `describe_mcp_workflow` explain both steps
+  (ASSUMPTIONS A194).
+- A Paladin 3 can use Divine Sense in a battle, for a Bonus Action and one use
+  of Channel Divinity. The reply (`divineSense`) names each Celestial, Fiend and
+  Undead in the battle with its creature type; the table says which are within
+  60 feet, and which consecrated or desecrated places are. It lasts 10 minutes
+  and ends when the Paladin has the Incapacitated condition. Over ChatGPT the
+  tool is `sense_creature_types` (ASSUMPTIONS A195).
+- Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
+  while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
+  Petrified character. `end_battle` and `removeCombatant` now work whenever no
+  question is open. The new `leftToTable` lists each effect that still ran, on
+  whom, who caused it and how long it had left; the battle no longer tracks
+  these, the table does. That includes grapples, potions, conditions with a time
+  limit and what a removed combatant gave to others. `ammunitionLeft` says how
+  much ammunition each character has left.
+- Fixed: a Sorcerer who spent a spell slot of a level that also had a slot created
+  with Font of Magic couldn't end the battle. The ordinary slots are spent first.
+- Fixed: the damage type a Fiend Warlock 10 chooses for Fiendish Resilience,
+  and the one a Circle of the Land Druid 10's current land gives with Nature's
+  Ward, now halve that damage in a battle, and Nature's Ward keeps the Druid from
+  being Poisoned there. The battle's procedure bindings show the Resistance as a
+  `passiveDamageResistance` whose damage type is
+  `{ kind: "restChoice", holeId, value }`, and the immunity as the new
+  `passiveConditionImmunity`. `battleCreatureInitFromCharacterBuild` takes the
+  sheet's `fiendishResilience` as it takes `druidCircleLand`.
+- Fixed: a Fiend Warlock can reach level 10 over MCP, and one can be created at
+  level 10. A new character has already rested, so `finalize_character` asks for
+  the damage type of Fiendish Resilience in the new `fiendishResilience`
+  argument, `{ damageType }` of any type but Force. A Warlock who gains level 10
+  in play chooses it with `fiendishResilienceDamageType` beside the level gain.
+  `fiendishResilienceDamageTypeChoicesForBuild` lists the choices.
+- Fixed: a Druid can gain levels 2, 3, 4 and 8 over MCP. The level gain takes
+  `druidWildShapeKnownFormStatBlockIds` at 2, 4 and 8, and
+  `druidCircleLandChoice` when Circle of the Land is gained.
+- Added: an MCP character sheet projection lists in the new `passiveDefenses`
+  the damage types and conditions the character always resists or is immune to,
+  by its species, its features and the magic items it wears. The SDK exports
+  `characterFeatureDamageResistances` for the first two and
+  `characterSheetPassiveDefenseProjection`, which reads rest choices, Aura of
+  Courage, Aura of Devotion and worn items. A Paladin's auras stop while the
+  Paladin is Incapacitated. The Nature's Ward record
+  (`druid_natures_ward`) now carries the Resistance of each land.
+- Fixed: a character who ends a battle Prone leaves it standing. Before, the
+  sheet kept Prone through a Long Rest, and the next battle started with the
+  character Prone. `leftProne` in `leftToTable` names each such character, who
+  gets up as soon as nothing holds their Speed at 0. Prone stays only when the
+  sheet also keeps a condition with a Speed of 0: Paralyzed, Petrified or
+  Restrained. Other conditions and Exhaustion stay on the sheet as before.
+- A Cleric 2 can use Divine Spark in a battle, as a Magic action that spends
+  one use of the Cleric's Channel Divinity. The Cleric chooses to restore Hit
+  Points or to deal Necrotic or Radiant damage, then chooses another creature it
+  can see within 30 feet, then rolls 1d8 plus its Wisdom modifier: 2d8 at Cleric
+  level 7, 3d8 at 13 and 4d8 at 18. Damage takes a Constitution save against the
+  Cleric's spell save DC, and half on a success. It asks the usual damage
+  questions, such as Concentration, Hellish Rebuke and the dice of the
+  Resistance cantrip and Ray of Enfeeblement. The ChatGPT tool is
+  `heal_or_damage_creature`. A Cleric with no use left isn't offered it, and
+  uses spent in a battle stay spent after it (ASSUMPTIONS A188). Not in a battle
+  yet, so the table rules on them: Supreme Healing at Cleric level 17, whether
+  the Cleric holds its Holy Symbol, and Heroic Inspiration on the die.
+- Abjure Foes and Divine Spark can't target a creature behind Total Cover, even
+  one that its user sees, for example through a window.
+- Fixed: a Warlock's Agonizing Blast, Eldritch Spear and Repelling Blast had no
+  effect in battle. They now work on each cantrip the Warlock took them for that
+  makes its own spell attack, when it is cast as a Warlock cantrip. True Strike's
+  weapon attack takes neither Agonizing Blast nor Repelling Blast yet, and
+  character creation says so at the choice. Agonizing Blast adds the Charisma
+  modifier to each damage roll, once per beam, not doubled on a Critical Hit,
+  and not below 0 (ASSUMPTIONS A191). Eldritch Spear adds 30 feet per Warlock
+  level to the range: a Warlock 5's Eldritch Blast reaches 270 feet. Repelling
+  Blast offers a triggered use at each hit on a Large or smaller creature. A
+  chosen use asks a `targetChoice` hole with `pushRequest`, which takes one
+  `attackForcedMovement` fact: a push of up to 10 feet, or a blocked one of 0
+  feet. A later beam goes by where the earlier pushes left the creature: for a
+  Prone, Paralyzed or Unconscious target, for a grapple and for an enemy within 5
+  feet. Only its range isn't measured again. The resolved result reports the push
+  in `shovePushes`, also after a Reaction such as Shield and from a readied
+  cantrip's release. The push comes before the beam's damage (ASSUMPTIONS A193).
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
-  Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
-  SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,
-  and the ChatGPT tool `spend_limited_use`. The next battle starts with the uses
-  that are left. The sheet keeps the Temporary Hit Points of Adrenaline Rush, and
-  the table tracks the other benefits. They don't carry into a battle: to have
-  them there, start the battle first and use the feature in it. A use is refused
-  when none is left, in Heavy armor for Rage, and for an Incapacitated character
-  or one at 0 Hit Points. Every other limited use is refused outside a battle,
-  and so is Innate Sorcery for 2 Sorcery Points. A Berserker's Mindless Rage
-  doesn't end the sheet's Charmed or Frightened condition (ASSUMPTIONS A178).
+  Flight, Large Form or Stonecunning outside a battle:
+  `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`
+  with the result `limitedUseSpent` over MCP, and the ChatGPT tool
+  `spend_limited_use`. The next battle starts with the uses that are left. The
+  sheet keeps the Temporary Hit Points of Adrenaline Rush, and the table tracks
+  the other benefits. They don't carry into a battle: to have them there, start
+  the battle first and use the feature in it. A use is refused when none is left,
+  in Heavy armor for Rage, and for an Incapacitated character or one at 0 Hit
+  Points. Every other limited use is refused outside a battle, and so is Innate
+  Sorcery for 2 Sorcery Points. A Berserker's Mindless Rage doesn't end the
+  sheet's Charmed or Frightened condition (ASSUMPTIONS A178).
+- Fixed: a Monk's Unarmored Movement bonus stayed at 10 feet. It now grows
+  with the Monk level, as the Monk Features table shows: +15 feet at level 6,
+  +20 at 10, +25 at 14 and +30 at 18, in the battle's Speed and in Dash. A
+  character with levels in other classes gets the bonus of its Monk level.
+  Armor or a Shield still removes all of it. The `modify_speed` grant of a
+  Surface record can carry `scaling`, the class levels where the bonus grows.
+- Fixed: a character with Extra Attack keeps the other attacks of its Attack
+  action when the first attack is a Grapple or a Shove, whether the target
+  saves or not. Before, the Grapple or Shove spent the whole action. A Grapple
+  or Shove made with an attack that is already owed, or with a Flurry of Blows
+  strike, still opens no new attacks.
+- Fixed: a creature that can take only an action or a Bonus Action (Slow), or do
+  only one of move, action or Bonus Action (Abjure Foes), keeps what goes on with
+  the one it takes. Under Abjure Foes that is the other attacks of its Attack
+  action, and under both a Grapple or Shove as a strike of a Flurry of Blows.
+- Fixed: Counterspell isn't offered against a spell cast with Subtle Spell, unless
+  the spell keeps a Material component that it consumes or that has a cost.
+- Fixed: a slowed creature with the Nick mastery made two attacks in its Attack
+  action. Slow allows one.
+- Fixed: an attack that first equips a stowed melee weapon is offered, such as a
+  Longsword put away after the first attack and drawn for the second.
 - Fixed: a Monk with Empowered Strikes in a Wild Shape form had only the
   form's Bludgeoning Unarmed Strike. Wild Shape keeps class features, so the
   form's Unarmed Strike now offers Bludgeoning and Force, named "Unarmed Strike
@@ -50,6 +250,27 @@
   refuse the choice. An area spell's opening hole doesn't count Blindsight or
   Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
   spell can affect.
+- Fixed: nobody could give a Bardic Inspiration die on the ChatGPT surface. The
+  call for the act was refused with "requires a target creature", and no question
+  followed. It now asks for the target. On both surfaces the question names the
+  facts it needs: `targetSpatialFactRequest` for the target's range and
+  `targetHearingFactRequest` for a target that hears the Bard. Copy each into
+  `spatialFacts` and add the `targetId`.
+- The questions of Grapple, Shove, Shake Awake, Preserve Life and the creature
+  that a Monk carries with Step of the Wind name their fact in the same
+  `targetSpatialFactRequest`. Before, a host had to know its name.
+- The creation question for a Bard's prepared spells says how many of them may
+  come from other classes' lists (Magical Secrets): the hole has
+  `addedSpellListOptions` with `max` and the `optionIds` it counts. An answer with
+  more is refused with the number while the question is open. Before, it was
+  accepted, and the character couldn't be finished or corrected.
+- The creation question for Metamagic and the Sorcerer's level gain say which
+  options a battle offers for only a few spells so far: Distant, Empowered,
+  Extended, Subtle and Twinned Spell.
+- Fixed: a Bard who took Alarm, Arcane Lock, Create or Destroy Water, Floating
+  Disk, Gentle Repose, Goodberry, Phantom Steed or Purify Food and Drink through
+  Magical Secrets couldn't enter any battle. The battle leaves such a spell out,
+  and `classSpellBattleSupport` marks it `spellRecordUnavailable`.
 - Fixed: the spells a subclass always has prepared (Life Domain, Oath of
   Devotion, Draconic Sorcery, Fiend Patron, Circle of the Land) and the other
   always-prepared spells of class features are offered in battle with Spell
@@ -58,6 +279,46 @@
 - Breaking: `unitIsSupportedClassFeatureSpellFreeCastResource` is removed from
   `@dearlordylord/dnd-sdk/battle`. Use `characterBattleResourceSupportedForUnit`
   to ask whether battle supports a Unit's resource.
+- Added: a raging Barbarian of level 3 or higher is offered Strength, with Rage's
+  Advantage, for a battle check with Acrobatics, Intimidation, Perception,
+  Stealth or Survival (Primal Knowledge): Hide, Search, an Acrobatics check to
+  escape a Grapple, and any other check of those skills that a battle asks for.
+  The question lists it under `abilitySubstitutions` with the roll mode it has
+  with Strength; the answer is still the total (ASSUMPTIONS A184). Over MCP only
+  the escape can be played yet: no tool input says where a creature can hide, so
+  a battle there offers neither Hide nor Search.
+- Added: a Bard of level 7 has Countercharm. When the Bard or another creature
+  fails the save of a spell that makes it Charmed or Frightened, the save's
+  question is asked again with the new `failedSavingThrowReactionRerolls`: the
+  Bard can take a Reaction to reroll the save, and the new roll has Advantage
+  unless a Disadvantage cancels it. The new roll stands. For another creature,
+  the answer says `reactorWithinRange: true`, the table's word that it is within
+  30 feet. One save is rerolled this way once, so a second Bard can't react to the
+  same save. The question's new `failedSaveConditions` names the conditions a
+  failed save surely applies; without it the question doesn't say, and the effect
+  can still apply one. Hypnotic Pattern, Abjure Foes, Turn Undead and the repeated
+  saves of Fear, Dominate Beast and Compulsion don't offer it yet (ASSUMPTIONS
+  A185).
+- Added: Stonecunning for a Dwarf. As a Bonus Action the Dwarf gains Tremorsense
+  with a range of 60 feet for 10 minutes, Proficiency Bonus times per Long Rest.
+  The sheet lists the uses, and a use spent in battle stays spent until a Long
+  Rest. The Tremorsense works only while the Dwarf is on or touching stone. It
+  isn't sight, and no question of a battle uses it yet, so the table judges what it
+  pinpoints; the act says so. An SDK host can ask `combatantSightOfTarget`, whose
+  `spatial` facts take the new optional `observerTouchingStone`. Nothing ends the
+  Tremorsense early: a battle that ends sooner names it in `leftToTable` with the
+  time it has left.
+- Added: Giant Ancestry for a Goliath. Creation asks for one of the six benefits,
+  and the build keeps it in `speciesChoiceFacts.giantAncestry`. The benefits don't
+  run in a battle yet. The question says so, and so does the sheet's inspection
+  over MCP, in the new optional `benefitsLeftToTable`. The sheet counts no uses of
+  a benefit until something can spend them.
+- Fixed: Sacred Weapon no longer uses up the Attack action. The Paladin still
+  has every attack of that action after it, one, or two with Extra Attack, and
+  they get the bonus. Only attacks can follow, and Sacred Weapon is offered only
+  before the first attack of the action. Its act now reads "Start the Attack
+  action with Sacred Weapon.", so it no longer has the same summary as the act
+  that ends it, "Use Sacred Weapon.".
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
@@ -91,8 +352,8 @@
   includes acts such as Move or Levitate's Altitude Control. Each open question says
   so in its cancellation's new `instruction`. Breaking: the reason `acceptedInput`
   is now `acceptedOutcome`. An act can't be cancelled while a question tells how
-  the chosen target is defended, such as the save against Sanctuary: the new reason
-  is `revealedDefense`.
+  the chosen target is defended, such as the save against Sanctuary or against a
+  ram of Flaming Sphere: the new reason is `revealedDefense`.
 - Fixed: a battle could get stuck when a readied Magic Missile was released and
   nobody could be a target, for example with everybody behind Total Cover. An
   allocation to nobody now ends the release in the same way, and the question says
@@ -117,8 +378,15 @@
   such as Legendary Resistance. Such a save is now refused with its question open.
 - Fixed: Cleave, Horde Breaker and Deflect Attacks' redirect can't be declined any
   more once their target is named. The SDK accepted that, and the battle could get
-  stuck. It still accepts a decline of Deflect Attacks' redirect that is sent
-  after a save which is asked again.
+  stuck.
+- Fixed: while a roll is asked again for a decision after it, such as Heroic
+  Inspiration, the SDK accepted answers to questions that weren't open yet, and
+  the battle could get stuck. They are now refused, and the roll's question stays
+  open. An answer to a question asked together with the roll is still accepted.
+- Fixed: Dispel Magic on a spell of a higher level than its Spell Slot couldn't be
+  finished with the ChatGPT tools: the question about the check was an error.
+- A call in a saved game is faster, because the check of the saved state takes less
+  time.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has
@@ -176,6 +444,26 @@
   the Reaction isn't offered, as before. The questions of an attack's or a
   damaging spell's targets and of a damaging spell's area have the field, only
   while such a Reaction could be taken.
+- Fixed: Heat Metal's first question didn't say what it needs, so a table that only
+  answers what is asked couldn't cast the spell. It now has `targetSpatialFactRequest`,
+  as other questions about a chosen target do: copy it into `spatialFacts` with the
+  `objectId`.
+- Fixed: Heat Metal never told the table to say whether a creature holds or wears
+  the glowing object, so nobody had to save to keep hold of it and nobody got
+  Disadvantage. The question about who touches the object now carries
+  `requestsHoldingOrWearing`, at the cast and on each later Bonus Action, and the
+  MCP instructions name the `spellObjectHoldingOrWearing` fact that answers it.
+- Fixed: a Fiend Warlock never got the Temporary Hit Points of Dark One's Blessing
+  when somebody else dropped an enemy within 10 feet, because no question asked
+  how near the enemy was. The `damageRelationshipDecisions` question that comes
+  when a creature drops to 0 Hit Points now comes then too, and its new
+  `targetWithinFeetOfBeneficiary` gives the distance: answer true only for an
+  enemy that near. Not covered yet, not even for the Warlock's own kill: a lasting
+  spell's later damage (its area, a ram of Flaming Sphere, the start or end of a
+  turn), damage shared through Warding Bond, a Cloaker or a Rug of Smothering, and
+  damage from an area that a spell grants or stores, such as Dragon's Breath, Call
+  Lightning's later bolts and Glyph of Warding. Breaking: the unasked fact
+  `enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange` is gone.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new
   `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a

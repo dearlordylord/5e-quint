@@ -1,0 +1,85 @@
+{
+ "about": "Found by the fuzzer at seed 351.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "with": {
+    "content": true,
+    "class": "cleric",
+    "level": 9,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "wis",
+     "cha"
+    ],
+    "ac": 12,
+    "speed": 30,
+    "maxHp": 66,
+    "features": [
+     "disciple-of-life",
+     "blessed-healer",
+     "preserve-life",
+     "blessed-strikes/divine-strike"
+    ],
+    "slots": [
+     4,
+     3,
+     3,
+     3,
+     1
+    ],
+    "subclass": "cleric_life_domain",
+    "answers": [
+     "blessed-strikes"
+    ],
+    "picked": [
+     "cleric_blessed_strikes/divine_strike"
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "uses": {},
+    "cantrips": [],
+    "spells": [
+     "cure-wounds"
+    ]
+   },
+   "init": 25,
+   "team": "party",
+   "hp": 52
+  },
+  {
+   "id": "ranger",
+   "sheet": "srd-ogre",
+   "init": 10,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "cure-wounds ranger",
+   "dice 1 1",
+   "blessed-healer/1"
+  ]
+ ],
+ "known": {
+  "finding": "F86",
+  "says": "at input 1 \"cure-wounds ranger & dice 1 1 & blessed-healer/1\": TS [] Lean [cleric.hp: 52 -> 55]"
+ }
+}

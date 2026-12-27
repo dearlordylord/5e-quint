@@ -1,0 +1,35 @@
+grant 0 srd-half-dragon/cold
+grant 1 srd-elephant
+grant 2 srd-worg
+grant 3 srd-giant-toad
+multiattack
+attack-again 1
+d20 18
+dice 2 5
+attack-again 1
+d20 2
+end
+attack 0
+d20 18
+dice 3 3
+end
+attack 1
+d20 18
+dice 3
+end
+attack 0:charged-elephant
+d20 18
+dice 4
+end
+stand-up
+attack 1
+d20 2
+end
+attack 0
+d20 2 3
+end
+end
+end
+escape
+d20 20
+stand-up

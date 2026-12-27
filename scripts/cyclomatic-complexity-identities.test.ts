@@ -151,3 +151,15 @@ const resolvers = {
     expect(first).not.toBe(second);
   });
 });
+
+test("an object property arrow owns its complexity instead of its enclosing function", () => {
+  const source = `function enclosing() { return match(value, {
+    onSuccess: (value) => value ? 1 : 2,
+  }); }`;
+  const identity = complexityIdentityResolver()(
+    sourceFixture(source),
+    diagnosticAt(source, "(value) =>"),
+  );
+  expect(identity).toContain("module/binding:enclosing/");
+  expect(identity).toContain("binding:onSuccess");
+});

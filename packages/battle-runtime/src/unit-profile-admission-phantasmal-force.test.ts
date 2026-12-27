@@ -22,6 +22,7 @@ import {
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   abilityCheckFill,
+  assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   battleStateWithAllocatedEffectForTest,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
@@ -335,6 +336,7 @@ describe("casting Phantasmal Force", () => {
         disbeliefCheck: { ability: "int", skill: "investigation" },
         damage: { expr: { dice: 2, dieSize: 8 }, damageType: "psychic" },
         damageWithinFeet: 5,
+        sourceSpellLevel: 2,
         castOn: { actorId: spellCasterId, round: 1 },
         lastDamagedOn: null,
         expiresAt: {
@@ -459,7 +461,10 @@ describe("casting Phantasmal Force", () => {
     test("Careful Spell protects another creature, not the caster itself", () => {
       const { session, act } = metamagicCasting(CAREFUL_METAMAGIC_EFFECT_KIND);
       const cast = casting(session, act);
-      expect(cast.resolve(cast.save(false))).toMatchObject(REFUSED);
+      const rolledFailure = savingThrowOutcomeFill(cast.saveHole, [
+        { targetId: spellTargetId, succeeded: false, naturalD20: 5 },
+      ]);
+      expect(cast.resolve(rolledFailure)).toMatchObject(REFUSED);
       const { state } = requireResolved(cast.resolve(cast.save(true)));
       expect(targetPhantasms(state)).toEqual([]);
       const onSelf = spellTargetFill(
@@ -879,4 +884,123 @@ describe("a phantasm that doesn't apply", () => {
     expect(damageActs(suppressed)).toEqual([]);
     expect(studyActs(afterTurnOf(suppressed, spellCasterId))).toEqual([]);
   });
+});
+
+describe("Dispel Magic", () => {
+  /** A phantasm on a target whose turn it is, and which can cast Dispel Magic. */
+  function phantasmOnDispeller(slotLevel: 2 | 4): BattleState {
+    const session = phantasmBattle({
+      spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+      targetSpellcasting: {
+        ...counterspellTargetSpellcasting(),
+        preparedSpells: [spellRecord("dispel_magic")],
+      },
+    });
+    const cast = casting(
+      session,
+      spellAct({ session, spellId: phantasmalForceUnitId, slotLevel }),
+    );
+    return afterTurnOf(
+      requireResolved(cast.resolve(cast.save(false))).state,
+      spellCasterId,
+    );
+  }
+
+  /** The target's Dispel Magic, a step at a time. */
+  function dispelling(state: BattleState) {
+    const { subject } = only(
+      discoverBattleActCandidates(state).filter(
+        (act) => act.subject.tag === "actionSpell",
+      ),
+    );
+    const hole = requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "ongoingSpellTargetChoice",
+    );
+    const resolve = (
+      target: (typeof hole.choices)[number],
+      ...fills: readonly BattleFill[]
+    ) =>
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          {
+            kind: "ongoingSpellTargetChoice",
+            holeId: hole.holeId,
+            value: target,
+            spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+          },
+          ...fills,
+        ],
+      });
+    return { hole, resolve };
+  }
+
+  const ONE_WITH_PHANTASM = {
+    kind: "combatant",
+    combatantId: spellTargetId,
+  } as const;
+
+  test("offers the phantasm beside the creatures, and either choice ends it and the Concentration", () => {
+    const state = phantasmOnDispeller(2);
+    const { hole, resolve } = dispelling(state);
+    const phantasm = {
+      kind: "magicalEffect",
+      effect: {
+        kind: "spellActiveEffect",
+        activeEffectKind: "phantasm",
+        effectRef: requirePhantasm(state).effectRef,
+      },
+    } as const;
+    expect(hole.choices).toEqual([
+      { kind: "combatant", combatantId: spellCasterId },
+      ONE_WITH_PHANTASM,
+      phantasm,
+    ]);
+    for (const target of [ONE_WITH_PHANTASM, phantasm]) {
+      const ended = requireResolved(resolve(target)).state;
+      expect(targetPhantasms(ended)).toEqual([]);
+      expect(requireCombatant(ended, spellCasterId).concentration).toBeNull();
+    }
+  });
+
+  test("on the caster leaves the phantasm", () => {
+    const state = phantasmOnDispeller(2);
+    const { resolve } = dispelling(state);
+    const after = requireResolved(
+      resolve({ kind: "combatant", combatantId: spellCasterId }),
+    ).state;
+    expect(targetPhantasms(after)).toEqual(targetPhantasms(state));
+  });
+
+  test.each([
+    { total: 14, left: 0 },
+    { total: 13, left: 1 },
+  ])(
+    "from a level 3 slot needs a check of 14 against a phantasm cast at level 4: $total leaves $left",
+    ({ total, left }) => {
+      const { resolve } = dispelling(phantasmOnDispeller(4));
+      const asked = resolve(ONE_WITH_PHANTASM);
+      if (asked.tag !== "needsHoles" || asked.frontier.kind !== "holes")
+        throw new Error("Expected the spellcasting ability check.");
+      const check = requireResultHole(asked, "spellcastingAbilityCheck");
+      expect(check).toMatchObject({
+        dc: 14,
+        spellcastingAbilityCheck: { contestedSpellLevel: 4 },
+      });
+      assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+        snapshot: asked.snapshot,
+        subject: asked.frontier.replaySubject,
+        holes: asked.frontier.holes,
+      });
+      const after = requireResolved(
+        resolve(
+          ONE_WITH_PHANTASM,
+          abilityCheckFill(check, { total, naturalD20: 10 }),
+        ),
+      ).state;
+      expect(targetPhantasms(after)).toHaveLength(left);
+    },
+  );
 });

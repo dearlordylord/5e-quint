@@ -20,6 +20,7 @@ const {
   buildMatrix,
   renderReport,
 } = require("./unit-profile-coverage-report.cjs");
+const { checkTablePlays } = require("./table-plays.cjs");
 const {
   buildLevel1FullSupport,
   buildLevel12FullSupport,
@@ -73,10 +74,10 @@ const {
   renderFeatureProcedureMbtEvidenceGate,
 } = require("./feature-procedure-mbt-evidence-gate.cjs");
 const { scanClaimFiles } = require("./unit-profile-coverage-claim-scan.cjs");
-const { runSelfTest } = require("./unit-profile-coverage-self-test.cjs");
 const {
-  validateCoverageInputs,
-} = require("./unit-profile-coverage-validation.cjs");
+  validateCoverageInputsAndLane,
+} = require("./selected-identity-evidence-lane.cjs");
+const { runSelfTest } = require("./unit-profile-coverage-self-test.cjs");
 const { buildKernelCoverage } = require("./rules-kernel-coverage-check.cjs");
 
 const path = require("node:path");
@@ -207,7 +208,7 @@ function validateLevelSevenRogueEvasionEvidence({
       row.unitId === rogueEvasionUnitId &&
       row.evidence?.tag === selectedIdentityReplayEvidenceTag &&
       row.evidence.ownerPath ===
-        "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+        "packages/battle-runtime/src/rule-core-features.test.ts",
   );
   if (!hasSelectedIdentityReplayEvidence) {
     issues.push(
@@ -282,7 +283,7 @@ function main() {
     sharedAlgebraOwnerEvidence,
   });
   const scannedClaims = scanClaimFiles(root);
-  const issues = validateCoverageInputs(
+  const issues = validateCoverageInputsAndLane(
     {
       root,
       collections,
@@ -303,6 +304,12 @@ function main() {
   );
   issues.push(...validateSrdUnitInventory(srdUnitInventory, unitClaims));
   issues.push(...validateMcpScenarioEvidence(mcpScenarioEvidence, { root }));
+  // The plays join claims with their profiles, so both have to be valid first.
+  const tablePlays =
+    issues.length === 0
+      ? checkTablePlays({ root, unitClaims, profiles, write })
+      : { rows: [], issues: [] };
+  issues.push(...tablePlays.issues);
   if (issues.length > 0) {
     for (const issue of issues)
       console.error(`unit-profile-coverage: ${issue}`);
@@ -318,6 +325,7 @@ function main() {
       profiles,
       unitClaims,
       unitEvidence,
+      tablePlays: tablePlays.rows,
       taskClaims,
       rulesKernelObligations,
       rulesKernelProfileObligations,

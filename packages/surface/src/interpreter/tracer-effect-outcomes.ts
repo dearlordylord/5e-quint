@@ -6,6 +6,7 @@ import {
   describeDc,
   describeDelta,
   describeDiceAmount,
+  describeDurationValue,
   describeModifyAcSetBase,
   describeResistanceSourceFilter,
 } from "./tracer-rule-labels.ts";
@@ -54,6 +55,16 @@ export type OutcomeEffectAtom = Extract<
       | "retaliatory_damage";
   }
 >;
+
+function describeConditionDuration(
+  duration: NonNullable<
+    Extract<OutcomeEffectAtom, { readonly kind: "apply_condition" }>["duration"]
+  >,
+): string {
+  return typeof duration === "string"
+    ? `until: ${duration}`
+    : `duration: ${describeDurationValue(duration)}`;
+}
 
 export function traceOutcomeEffectAtom(
   e: OutcomeEffectAtom,
@@ -395,7 +406,10 @@ export function traceOutcomeEffectAtom(
     }
     case "apply_condition": {
       const id = ids("cond");
-      const duration = e.duration === undefined ? "" : `\nuntil: ${e.duration}`;
+      const duration =
+        e.duration === undefined
+          ? ""
+          : `\n${describeConditionDuration(e.duration)}`;
       const label = `apply_condition\n${describeConditionChoice(e.condition)}${duration}`;
       nodes.push({
         id,

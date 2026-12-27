@@ -1,7 +1,6 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import type { SimpleActionMap, SimpleDriver } from "@firfi/quint-connect";
 import {
   buildUnitCatalog,
@@ -10,6 +9,12 @@ import {
 import type { Skill } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+  type MbtSampling,
+} from "@dnd/shared/mbt-runner";
 
 import {
   BACKGROUND_ABILITY_SCORE_INCREASE_CHOICE_KEY,
@@ -106,8 +111,6 @@ import {
   SRD_ROGUE_CLASS_UNIT_ID,
 } from "./phase1-manifest.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
-
-const MBT_TEST_TIMEOUT_MS = 120_000;
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -301,14 +304,13 @@ const runtimeRouteDriverSchema = {
   doRejectWrongKindPrimaryClass: {},
   doRejectClosedInitialProgressionHole: {},
   doRejectUnknownLoadoutArmor: {},
-  step: {},
+  doStartNextDraft: {},
 } as const;
 
 const classFeatureProjectionRouteDriverSchema = {
   init: {},
   doProjectMonkFocusAndUncannyMetabolism: {},
   doProjectSorcererFontAndMetamagic: {},
-  step: {},
 } as const;
 
 const classFeatureSelectedIdentityRouteDriverSchema = {
@@ -325,7 +327,6 @@ const classFeatureSelectedIdentityRouteDriverSchema = {
   doProjectWarlockPactMagic: {},
   doSelectWizardScholar: {},
   doSelectWizardEvocationSavant: {},
-  step: {},
 } as const;
 
 const clericDruidOrderRouteDriverSchema = {
@@ -334,7 +335,6 @@ const clericDruidOrderRouteDriverSchema = {
   doSelectClericThaumaturgeOrder: {},
   doSelectDruidMagicianOrder: {},
   doSelectDruidWardenOrder: {},
-  step: {},
 } as const;
 
 const fighterFightingStyleRouteDriverSchema = {
@@ -347,13 +347,11 @@ const fighterFightingStyleRouteDriverSchema = {
   doReplaceDefenseWithArcheryOnFighterLevelGain: {},
   doReplaceDefenseWithGreatWeaponFightingOnFighterLevelGain: {},
   doReplaceDefenseWithTwoWeaponFightingOnFighterLevelGain: {},
-  step: {},
 } as const;
 
 const rogueExpertiseRouteDriverSchema = {
   init: {},
   doSelectLevelOneOwnedSkillExpertise: {},
-  step: {},
 } as const;
 
 const warlockInvocationRouteDriverSchema = {
@@ -364,7 +362,6 @@ const warlockInvocationRouteDriverSchema = {
   doReplaceRepeatableInvocationByChoice: {},
   doRejectPrerequisiteRetainedInvocationReplacement: {},
   doRejectDuplicateInvocationSelections: {},
-  step: {},
 } as const;
 
 const weaponMasteryRouteDriverSchema = {
@@ -374,7 +371,6 @@ const weaponMasteryRouteDriverSchema = {
   doFinalizePaladinWeaponMastery: {},
   doFinalizeRangerWeaponMastery: {},
   doFinalizeRogueWeaponMastery: {},
-  step: {},
 } as const;
 
 const routeStateCheck = stateCheck(
@@ -392,7 +388,36 @@ describe("character creation reducer route connector MBT", () => {
       await runRouteMbt({
         specFileName: "character-creation-runtime.route.mbt.qnt",
         driver: createRuntimeRouteDriver(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "routes the four fills of the manifest path in order",
+    async () => {
+      await runRouteMbt({
+        specFileName: "character-creation-runtime.route.mbt.qnt",
+        step: "manifestPathStep",
+        driver: createRuntimeRouteDriver(),
+        maxSteps: 4,
+        needsAllSteps: true,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "routes the branches that leave an open draft, one draft for each",
+    async () => {
+      await runRouteMbt({
+        specFileName: "character-creation-runtime.route.mbt.qnt",
+        step: "openDraftStep",
+        driver: createRuntimeRouteDriver(),
+        // Nine actions, and a new draft between two of the seven drafts.
+        maxSteps: 15,
+        needsAllSteps: true,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -489,7 +514,7 @@ describe("character creation reducer route connector MBT", () => {
               projectSorcererFontAndMetamagicBuildFactsRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -522,7 +547,7 @@ describe("character creation reducer route connector MBT", () => {
               retainSelectedReferenceWithFactsRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -546,7 +571,7 @@ describe("character creation reducer route connector MBT", () => {
             doSelectDruidWardenOrder: retainAndProjectSelectedReferenceRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -590,7 +615,7 @@ describe("character creation reducer route connector MBT", () => {
               }),
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -603,7 +628,7 @@ describe("character creation reducer route connector MBT", () => {
         specFileName:
           "character-creation-rogue-expertise-selected-identity.route.mbt.qnt",
         driver: createRogueExpertiseReducerRouteDriver(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -640,7 +665,7 @@ describe("character creation reducer route connector MBT", () => {
               rejectedDuplicateInvocationSelectionsRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -663,7 +688,7 @@ describe("character creation reducer route connector MBT", () => {
             doFinalizeRogueWeaponMastery: retainSelectedReferenceRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -728,7 +753,7 @@ function createRuntimeRouteDriver() {
         appendFinalizationRoute(session);
       },
       doRejectStaleInitialManifest: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "staleRevision", {
           fills: initialManifestFills(session.holes),
           owner: "characterDraft",
           expectedRevision: draftRevision(999),
@@ -740,7 +765,7 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectDuplicateLanguage: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "invalidChoice", {
           fills: [
             choiceFill(
               choiceHoleByDraftPath(session.holes, "draft.languages"),
@@ -751,13 +776,13 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectDuplicateFill: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "duplicateFill", {
           fills: duplicateLanguageHoleFills(session.holes),
           owner: "characterDraft",
         });
       },
       doRejectTooFewLanguages: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "tooFewChoices", {
           fills: [
             choiceFill(
               choiceHoleByDraftPath(session.holes, "draft.languages"),
@@ -768,27 +793,41 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectWrongKindPrimaryClass: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "wrongFillKind", {
           fills: [wrongKindAbilityScoreFill()],
           owner: "characterDraft",
         });
       },
       doRejectClosedInitialProgressionHole: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "unknownHole", {
           fills: closedInitialProgressionHoleFills(),
           owner: "creationHoleFrontier",
         });
       },
       doRejectUnknownLoadoutArmor: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "unknownHole", {
           fills: [choiceFillForKnownProtocolLoadoutArmor(["worn"])],
           owner: "creationHoleFrontier",
         });
       },
-      step: () => {},
+      doStartNextDraft: reset,
       getState: (): RouteProjection => ({ route: session.route }),
     };
   });
+}
+
+function submitRejectedFillBatch(
+  session: RouteReducerSession,
+  code: string,
+  batch: Parameters<typeof submitCreationFillBatch>[1],
+): void {
+  const { draft } = session;
+  const result = submitCreationFillBatch(session, batch);
+  if (result.tag !== "rejected") {
+    throw new Error(`Expected a rejection with ${code}, got ${result.tag}.`);
+  }
+  expect(result.issues.map((issue) => issue.code)).toEqual([code]);
+  expect(result.draft).toEqual(draft);
 }
 
 function createCompletedReducerRouteDriver<
@@ -807,10 +846,6 @@ function createCompletedReducerRouteDriver<
         };
         continue;
       }
-      if (actionName === "step") {
-        handlers[actionName] = () => {};
-        continue;
-      }
       const routeForAction = actionRoutes[actionName];
       handlers[actionName] =
         routeForAction === undefined
@@ -820,8 +855,8 @@ function createCompletedReducerRouteDriver<
             };
     }
 
-    // Every schema key receives a handler in the loop above, including init
-    // and step, so the partial builder is complete at the driver boundary.
+    // Every schema key receives a handler in the loop above, including
+    // init, so the partial builder is complete at the driver boundary.
     return {
       ...(handlers as Record<keyof Schema, () => void>),
       getState: (): RouteProjection => ({ route }),
@@ -1772,7 +1807,6 @@ function createRogueExpertiseReducerRouteDriver() {
       doSelectLevelOneOwnedSkillExpertise: () => {
         route = retainLevelOneRogueExpertiseSelectedReferenceRoute();
       },
-      step: () => {},
       getState: (): RouteProjection => ({ route }),
     };
   });
@@ -2425,36 +2459,23 @@ function finalizeCharacterDraft(input: {
   };
 }
 
-async function runRouteMbt<Actions extends SimpleActionMap>(input: {
+async function runRouteMbt<Actions extends SimpleActionMap>({
+  specFileName,
+  step = "step",
+  ...options
+}: {
   readonly specFileName: string;
+  readonly step?: string;
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
-}): Promise<void> {
-  await run({
-    spec: path.resolve(import.meta.dirname, "..", input.specFileName),
+} & MbtSampling): Promise<void> {
+  await runMbt({
+    ...options,
+    spec: mbtSpecPath(import.meta.dirname, specFileName),
     init: "init",
-    step: "step",
-    driver: input.driver,
-    backend: "typescript",
-    nTraces: mbtTraceCount(),
-    maxSteps: input.maxSteps,
+    step,
     stateCheck: routeStateCheck,
   });
-}
-
-function mbtTraceCount(): number {
-  return numberFromEnv("MBT_TRACES", 1);
-}
-
-function focusedMbtMaxSteps(domainMaxSteps: number): number {
-  return Math.min(numberFromEnv("MBT_STEPS", domainMaxSteps), domainMaxSteps);
-}
-
-function numberFromEnv(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (raw === undefined) return fallback;
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 function normalizeCharacterCreationRouteQuintState(

@@ -1,0 +1,9 @@
+{
+  "about": "One attack at level 1. An owed attack is not an action.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "veteran", "sheet": "fighter5", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["attack goblin", "d20 2", "attack-again goblin", "end", "attack goblin", "d20 2", "dodge", "attack goblin", "end"]
+}

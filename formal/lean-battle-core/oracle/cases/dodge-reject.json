@@ -1,0 +1,8 @@
+{
+  "about": "Dodge costs the action.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["attack goblin", "d20 2", "dodge", "end"]
+}

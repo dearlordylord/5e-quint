@@ -64,6 +64,7 @@ import type {
 import { Schema } from "effect";
 import {
   AttackBonus,
+  CantripHitPushSchema,
   CantripSpellAccessSchema,
   MovementFeet,
   CantripSpellInvocationResourceSchema,
@@ -77,6 +78,7 @@ import {
 } from "../codec-building-blocks.ts";
 import {
   SpellRuleExecutionFactsSchema,
+  cantripHitPushFacts,
   spellProcedureExecutionSchema,
 } from "./profile.ts";
 
@@ -99,7 +101,10 @@ function admitSpellAttackDamage(
       ...castingFacts,
       spellcastingAbilityModifier: ctx.castingSource.abilityModifier,
       attackBonus: casterAttackBonus,
-    });
+    }).map((invocation) => ({
+      ...invocation,
+      ...cantripHitPushFacts(spell, ctx),
+    }));
   }
   return leveledSpellInvocationOptions(spell, ctx).flatMap(
     (slot): readonly SpellAttackDamageInvocation[] =>
@@ -248,6 +253,7 @@ export const SpellAttackDamageInvocationSchema = Schema.Union([
       ...SpellAttackDamageInvocationCommonFields,
       access: CantripSpellAccessSchema,
       resource: CantripSpellInvocationResourceSchema,
+      hitPush: Schema.optionalKey(CantripHitPushSchema),
     }),
   ),
   spellProcedureExecutionSchema(

@@ -52,7 +52,7 @@ import {
   interruptCheckpointFrame,
   stateWithRevisedActiveInterrupt,
   interruptChoices,
-  interruptedProcedureSupportsAttackDamageChanges,
+  interruptedProcedureReplaysItsAct,
   spendOpportunityAttackReaction,
   spendReaction,
 } from "./interrupt-execution.ts";
@@ -713,14 +713,11 @@ function resolveReactionRollOrDamageReduction(input: {
   readonly execution: InterruptLifecycleExecution;
 }): BattleResolutionResult {
   const reactor = input.state.combatants.get(input.choice.responderId);
-  const sourceProcedure =
-    reactor?.origin.kind === "character"
-      ? reactor.origin.execution.procedureBindings.find(
-          (binding) =>
-            binding.procedureRef === input.choice.modifier.procedureRef,
-        )?.procedure
-      : undefined;
-  if (sourceProcedure?.kind !== "unitFeature") {
+  const sourceProcedure = reactionModifierSourceProcedure(
+    reactor,
+    input.choice,
+  );
+  if (sourceProcedure === undefined) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -767,6 +764,23 @@ function resolveReactionRollOrDamageReduction(input: {
     responderId: input.choice.responderId,
     execution: input.execution,
   });
+}
+
+/** The responder's bound feature or support profile that offered the modifier. */
+function reactionModifierSourceProcedure(
+  reactor: BattleCreatureState | undefined,
+  choice: BattleInterruptProcedureModifierChoice,
+) {
+  const procedure =
+    reactor?.origin.kind === "character"
+      ? reactor.origin.execution.procedureBindings.find(
+          (binding) => binding.procedureRef === choice.modifier.procedureRef,
+        )?.procedure
+      : undefined;
+  return procedure?.kind === "unitFeature" ||
+    procedure?.kind === "unitSupportProfile"
+    ? procedure
+    : undefined;
 }
 
 /**
@@ -1292,7 +1306,7 @@ const frameAfterAttackDamageReduction: ReactionModifierFrameChange<
   "attackDamageReduction"
 > = ({ frame, reactorId, choice, reduction }) =>
   frame.trigger !== "attackHit" ||
-  !interruptedProcedureSupportsAttackDamageChanges(frame.continuation)
+  !interruptedProcedureReplaysItsAct(frame.continuation)
     ? frame
     : {
         ...frame,
@@ -1392,6 +1406,11 @@ function reactionLoweredContinuation(
   );
 }
 
+type BattleInterruptResolveDecision = Extract<
+  BattleInterruptDecision,
+  { readonly kind: "resolve" }
+>;
+
 type AdmittedInterruptChoice =
   | {
       readonly tag: "modifier";
@@ -1413,19 +1432,22 @@ type AdmittedInterruptChoice =
       >;
     };
 
+/** The offered choice that the decision takes. */
+export const interruptChoiceTaken = (
+  choices: readonly BattleInterruptProcedureChoice[],
+  { responderId, choice }: BattleInterruptResolveDecision,
+): BattleInterruptProcedureChoice | undefined =>
+  choices.find(
+    (candidate) =>
+      interruptChoiceResponderId(candidate) === responderId &&
+      sameInterruptProcedureChoice(candidate, responderId, choice),
+  );
+
 function admittedInterruptChoice(
   frame: BattleInterruptCheckpoint,
-  decision: Extract<BattleInterruptDecision, { readonly kind: "resolve" }>,
+  decision: BattleInterruptResolveDecision,
 ): AdmittedInterruptChoice | null {
-  const choice = frame.choices.find(
-    (candidate) =>
-      interruptChoiceResponderId(candidate) === decision.responderId &&
-      sameInterruptProcedureChoice(
-        candidate,
-        decision.responderId,
-        decision.choice,
-      ),
-  );
+  const choice = interruptChoiceTaken(frame.choices, decision);
   if (choice === undefined) {
     return null;
   }

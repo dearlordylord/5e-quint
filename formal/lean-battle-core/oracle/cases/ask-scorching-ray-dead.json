@@ -1,0 +1,42 @@
+{
+ "about": "The first ray kills the ogre, and the second one was meant for it too.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "scorching-ray"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes",
+   "hp": 3
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "scorching-ray ogre ogre giant",
+  "d20 20",
+  "dice 1 1 1 1",
+  "d20 19",
+  "dice 1 1",
+  "end"
+ ],
+ "known": {
+  "finding": "F13",
+  "says": "at input 3 \"dice 1 1 1 1\": TS [asks: attack-roll by wizard against ogre] Lean [asks: attack-roll by wizard against giant]"
+ }
+}

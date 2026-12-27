@@ -58,6 +58,7 @@ import {
   spellSavingThrowOutcomeHoleId,
   spellTargetHole,
 } from "../spells-holes-fills.ts";
+import { spellInvocationEffectiveSpellLevel } from "../spells-effective-level.ts";
 import { spellFillSetTargetSelection } from "../spells-resolve-fill-set.ts";
 import {
   isStoredGlyphSpellRelease,
@@ -402,6 +403,7 @@ function stateWithPhantasm(
         sourceCombatantId: actorId,
         sourceProcedureRef: invocation.sourceProcedureRef,
         spellCombiningKey: invocation.spellCombiningKey,
+        sourceSpellLevel: spellInvocationEffectiveSpellLevel(invocation),
         disbeliefCheck: invocation.disbeliefCheck,
         damage: invocation.damage,
         damageWithinFeet: invocation.damageWithinFeet,

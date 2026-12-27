@@ -10,6 +10,8 @@ import {
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Match, Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { characterToolDefinitionsByName } from "./character-tool-definitions.ts";
+import { CHATGPT_EXECUTION_TOOLS } from "./chatgpt/tool-surface.ts";
 import { createMcpPlaySessionRoot } from "./composition-root.ts";
 import { handleToolCall } from "./server.ts";
 import { jsonContentPayload } from "./tool-content.ts";
@@ -189,6 +191,41 @@ describe("creation input guidance", () => {
         holeId: expect.stringContaining("eldritch_invocations"),
       }),
     ]);
+  });
+  test("a Sorcerer's Metamagic question and level gain name the options that run for few spells", () => {
+    const { unitLibrary } = createMcpPlaySessionRoot();
+    const draft = createCharacterDraft({ unitLibrary });
+    const progression = discoverCreationHoles({ draft, unitLibrary }).find(
+      (candidate) => candidate.kind === "progression",
+    );
+    if (progression === undefined)
+      throw new Error("Expected a progression hole.");
+    const { holes } = fillCreationHoles({
+      draft,
+      unitLibrary,
+      expectedRevision: draft.revision,
+      fills: [
+        {
+          kind: "progression",
+          holeId: progression.holeId,
+          classPath: [unitId("class_sorcerer"), unitId("class_sorcerer")],
+        },
+      ],
+    });
+    const sentence =
+      "Distant Spell for Light, Extended Spell for Enlarge/Reduce";
+    expect(
+      creationInputGuidance(holes).filter(({ instructions }) =>
+        instructions.includes(sentence),
+      ),
+    ).toEqual([
+      expect.objectContaining({ holeId: expect.stringContaining("metamagic") }),
+    ]);
+    for (const { inputSchema } of [
+      characterToolDefinitionsByName.apply_character_session_operation,
+      CHATGPT_EXECUTION_TOOLS.advance_class_level.definition,
+    ])
+      expect(JSON.stringify(inputSchema)).toContain(sentence);
   });
   test("current choices publish complete decoder-compatible fill contracts on every continuation", () => {
     const root = createMcpPlaySessionRoot();

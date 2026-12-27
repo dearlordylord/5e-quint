@@ -7,6 +7,7 @@
   , { level = 2, unitId = "bard_jack_of_all_trades" }
   , { level = 4, unitId = "bard_ability_score_improvement_l4" }
   , { level = 5, unitId = "bard_font_of_inspiration" }
+  , { level = 7, unitId = "bard_countercharm" }
   , { level = 8, unitId = "bard_ability_score_improvement_l4" }
   , { level = 9, unitId = "bard_expertise" }
   , { level = 10, unitId = "bard_magical_secrets" }
@@ -300,19 +301,10 @@
   [ { coinsGp = 19
     , id = "option_a"
     , items = Some
-      [ { itemName = "Leather Armor"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Dagger", kind = "draft_owned_item", quantity = Some 2 }
-      , { itemName = "Musical Instrument"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Entertainer's Pack"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
+      [ { itemName = Some "Leather Armor", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      , { itemName = None Text, kind = "unit_ref", quantity = Some 2, unitId = Some "weapon_dagger" }
+      , { itemName = Some "Musical Instrument", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      , { itemName = Some "Entertainer's Pack", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
       ]
     , kind = "item_bundle"
     }
@@ -320,7 +312,7 @@
     , id = "option_b"
     , items =
         None
-          (List { itemName : Text, kind : Text, quantity : Optional Natural })
+          (List { itemName : Optional Text, kind : Text, quantity : Optional Natural, unitId : Optional Text })
     , kind = "coin_grant"
     }
   ]

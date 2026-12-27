@@ -1,0 +1,73 @@
+{
+  "testPath": "packages/mcp/src/giant-ancestry-after-hit-play.test.ts",
+  "plays": [
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "battle",
+      "profileIds": [
+        "unit-feature.giant-ancestry-after-hit"
+      ],
+      "withRecord": "7 damage",
+      "withoutRecord": "5 damage",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "battle",
+      "profileIds": [
+        "unit-feature.giant-ancestry-after-hit"
+      ],
+      "withRecord": "Speed 30",
+      "withoutRecord": "Speed 40",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "battle",
+      "profileIds": [
+        "unit-feature.giant-ancestry-after-hit"
+      ],
+      "withRecord": [
+        "prone"
+      ],
+      "withoutRecord": [],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "sheet",
+      "profileIds": [
+        "character-sheet.class-feature-use-count-resource"
+      ],
+      "withRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_goliath_giant_ancestry",
+        "count": 2,
+        "expended": 2
+      },
+      "withoutRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_goliath_giant_ancestry",
+        "count": 2,
+        "expended": 0
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

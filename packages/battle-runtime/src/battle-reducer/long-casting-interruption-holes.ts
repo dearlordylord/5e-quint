@@ -7,21 +7,19 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { spellCastReactionFactsHole } from "./spell-cast-interrupt-frame.ts";
 import {
-  spellCastCanTriggerSpellCastInterruption,
   spellCastInterruptionReactionCapableReactors,
+  spellCastReactionFactsHole,
 } from "./spell-cast-interruption-reaction-discovery.ts";
 export function longCastingInterruptionHoles(
   state: BattleState,
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
 ) {
-  return spellCastCanTriggerSpellCastInterruption({
+  const hole = spellCastReactionFactsHole({
     casterId: actorId,
     invocation,
     reactors: spellCastInterruptionReactionCapableReactors(state),
-  })
-    ? ([spellCastReactionFactsHole({ casterId: actorId, invocation })] as const)
-    : ([] as const);
+  });
+  return hole === null ? ([] as const) : ([hole] as const);
 }

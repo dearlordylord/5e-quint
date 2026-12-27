@@ -119,13 +119,19 @@ type BattleSuppressionActiveEffectKind =
   | "spatialMeleeSpellAttackProxy"
   | "spellDamageZeroHitPointProtection";
 
+/** The effects Dispel Magic can end. */
+type BattleOngoingSpellActiveEffectKind =
+  | BattleSuppressionActiveEffectKind
+  | "spellEndTargetState"
+  | "phantasm";
+
 type BattleSpellIlluminationEmitterRef = {
   readonly kind: "spellLightEmitter";
   readonly effectRef: BattleEffectExecutionRef;
 };
 
 type BattleOngoingSpellActiveEffectRef<
-  Kind extends BattleSuppressionActiveEffectKind | "spellEndTargetState",
+  Kind extends BattleOngoingSpellActiveEffectKind,
 > = {
   readonly kind: "spellActiveEffect";
   readonly activeEffectKind: Kind;
@@ -138,9 +144,7 @@ export type BattleMagicSuppressionOngoingSpellEffectRef =
 
 export type BattleOngoingSpellOccurrenceRef =
   | BattleSpellIlluminationEmitterRef
-  | BattleOngoingSpellActiveEffectRef<
-      BattleSuppressionActiveEffectKind | "spellEndTargetState"
-    >;
+  | BattleOngoingSpellActiveEffectRef<BattleOngoingSpellActiveEffectKind>;
 
 export type BattleOngoingSpellEffectRef =
   | BattleOngoingSpellOccurrenceRef

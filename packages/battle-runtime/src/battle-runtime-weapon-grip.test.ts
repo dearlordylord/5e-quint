@@ -6,6 +6,7 @@ import type { CharacterBattleLoadoutRef } from "./character-creature-execution-f
 import type { BattleState } from "./battle-state-execution.ts";
 import type { BattleObjectId } from "./identity.ts";
 import {
+  pushedTargetFill,
   admitCharacterWeaponAttackExecutionWeapon,
   admittedWeaponMasteryUnitRef,
   attackDamageHoleAfterHit,
@@ -384,21 +385,7 @@ describe("changing a weapon grip during a battle", () => {
       destinationId: battleTablePositionId("greatclub-push-destination"),
       provokesOpportunityAttacks: false,
     } as const;
-    const target = attackTargetFill(
-      targetHole,
-      fighterId,
-      goblinId,
-      selection,
-      [
-        {
-          kind: "weaponMasteryPushDisposition",
-          attackerId: fighterId,
-          targetId: goblinId,
-          ...selection,
-          disposition,
-        },
-      ],
-    );
+    const target = attackTargetFill(targetHole, fighterId, goblinId, selection);
     const rollHole = requireHole(
       resolveBattleSubject({ state: twoHanded, subject, fills: [target] }),
       "attackRoll",
@@ -429,7 +416,12 @@ describe("changing a weapon grip during a battle", () => {
       label: "Use Push",
       point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
     });
-    const fills = [...hitFills, triggeredUseDecisionFill(push, "use")];
+    const used = [...hitFills, triggeredUseDecisionFill(push, "use")];
+    const pushed = requireHole(
+      resolveBattleSubject({ state: twoHanded, subject, fills: used }),
+      "targetChoice",
+    );
+    const fills = [...used, pushedTargetFill(pushed, disposition)];
     const damage = requireHole(
       resolveBattleSubject({ state: twoHanded, subject, fills }),
       "rolledDice",

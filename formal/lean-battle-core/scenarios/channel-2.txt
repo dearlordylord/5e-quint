@@ -1,0 +1,54 @@
+grant 0 srd-ogre
+grant 0 srd-fighter-second-wind
+grant 0 srd-fighter-tactical-shift
+grant 0 srd-barbarian-reckless-attack
+grant 0 srd-barbarian-brutal-strike
+grant 1 srd-cleric-preserve-life
+grant 1 srd-druid-lands-aid
+grant 1 srd-paladin-abjure-foes
+grant 2 srd-ogre
+grant 3 srd-ogre
+srd-fighter-tactical-shift
+dice 5
+end
+attack 0
+d20 19
+dice 16
+end
+attack 0
+d20 20
+dice 32
+end
+srd-cleric-preserve-life 0:share-9
+srd-cleric-preserve-life 0:share-5
+end
+end
+end
+end
+srd-druid-lands-aid 2 3 @0:healed-by-srd-druid-lands-aid
+dice 6
+d20 2
+dice 7
+d20 20
+end
+srd-barbarian-reckless-attack
+attack-again 2 @0:forgoes
+d20 15
+decline
+srd-barbarian-brutal-strike/hamstring
+dice 8 5
+end
+end
+end
+srd-paladin-abjure-foes 2 3
+srd-paladin-abjure-foes 2
+d20 2
+end
+end
+end
+decline
+srd-paladin-abjure-foes/action
+move
+attack 0
+d20 2 2
+end

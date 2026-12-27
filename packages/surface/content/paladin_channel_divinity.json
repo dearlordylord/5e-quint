@@ -24,8 +24,15 @@
     },
     "resource": {
       "cap": {
-        "kind": "fixed",
-        "uses": 2
+        "axis": "class",
+        "base": 2,
+        "kind": "threshold_tiers",
+        "tiers": [
+          {
+            "atLevel": 11,
+            "value": 3
+          }
+        ]
       },
       "kind": "use_count"
     }
@@ -33,6 +40,6 @@
   "name": "Channel Divinity",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "classes.md:5661-5676"
+    "section": "classes.md:5661-5666,5674-5676"
   }
 }

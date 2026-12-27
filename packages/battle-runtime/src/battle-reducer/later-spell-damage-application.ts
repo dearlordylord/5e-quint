@@ -22,10 +22,10 @@ import {
   applyAvailableSpellDamageReduction,
   damageAmountByTypeEntriesToMap,
   damageByTypeWithCurseDamage,
-  sourceDamageRollPenaltyRollForDamageRoll,
-  spellDamageReductionRollForTarget,
   damageTakenByTarget,
   type DamageTaken,
+  applySourceDamageRollPenaltyFromRolls,
+  applySpellDamageReductionFromRolls,
 } from "./damage-helpers.ts";
 import {
   damageLifecycleAnswers,
@@ -123,18 +123,8 @@ function adjustedDamage(
   const rolled = damageAmountByTypeEntriesToMap([
     { damageType: damageRoll.damage.damageType, amount: rolledDamage },
   ]);
-  const penaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
-    rolls,
-    source,
-    rolled,
-    roll.holeId,
-  );
-  const penalized = applyAvailableSourceDamageRollPenalty(
-    source,
-    rolled,
-    roll.holeId,
-    penaltyRoll,
-  );
+  const { roll: penaltyRoll, result: penalized } =
+    applySourceDamageRollPenaltyFromRolls(source, rolled, roll.holeId, rolls);
   if (penalized.tag !== "ok")
     return { tag: "result", result: damageChangeResult(input, penalized) };
   const withCurses = damageByTypeWithCurseDamage(
@@ -142,16 +132,8 @@ function adjustedDamage(
     penalized.damageByType,
     curseDamage,
   );
-  const reductionRoll = spellDamageReductionRollForTarget(
-    rolls,
-    target,
-    withCurses,
-  );
-  const reduced = applyAvailableSpellDamageReduction(
-    target,
-    withCurses,
-    reductionRoll,
-  );
+  const { roll: reductionRoll, result: reduced } =
+    applySpellDamageReductionFromRolls(target, withCurses, rolls);
   if (reduced.tag !== "ok")
     return { tag: "result", result: damageChangeResult(input, reduced) };
   return {

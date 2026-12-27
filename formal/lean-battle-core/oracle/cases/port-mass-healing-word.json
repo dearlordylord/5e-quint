@@ -1,0 +1,8 @@
+{
+  "about": "A Bonus Action. Everybody rolls 2d4 + 3.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["mass-healing-word"], "cantrips": []}, "hp": 50},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["mass-healing-word cleric", "dice 1 1", "mass-healing-word cleric"]
+}

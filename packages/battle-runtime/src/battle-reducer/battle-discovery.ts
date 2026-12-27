@@ -150,7 +150,6 @@ import {
 } from "./hole-helpers.ts";
 import {
   combatantCanMoveInState,
-  movementHoleHasRemainingBudget,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import {
@@ -229,7 +228,11 @@ import {
   selfDetachableAttachments,
 } from "./detach-monster-policy.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
-import { movementHole, ordinaryMoveHole } from "./movement-holes.ts";
+import {
+  fixedCostMovementReplacementHole,
+  movementHole,
+  withCarriedCreature,
+} from "./movement-holes.ts";
 import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
 import { characterSpellProcedure } from "../character-execution-queries.ts";
 import {
@@ -383,7 +386,7 @@ function discoverStandaloneFrameAct(
           command: "resolveGrantedFlightEnd",
           targetId: frame.targetId,
         },
-        initialHoles: [grantedFlightEndDispositionHole(frame)],
+        initialHoles: [grantedFlightEndDispositionHole(state, frame)],
       },
     ];
   }
@@ -402,6 +405,7 @@ function compelledBehaviorPendingActs(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): readonly BattleActDiscoveryCandidate[] | null {
   const pendingEffects = compelledNextTurnBehaviorEffectsForActor(
     input.state,
@@ -505,6 +509,7 @@ function compelledMovementActs(
     readonly state: BattleState;
     readonly actorId: CombatantId;
     readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
+    readonly battleObserverSenses: BattleObserverSenses | undefined;
   },
   effects: readonly (BattleActiveEffect & ReplayAddressableActiveEffect)[],
   option: "approach" | "flee",
@@ -517,6 +522,7 @@ function compelledMovementActs(
         input.actorId,
         effect,
         option,
+        input.battleObserverSenses,
       );
       return {
         subject: {
@@ -889,6 +895,7 @@ function discoverBattleActsWithoutRouteEvents(
     actorId,
     acts,
     tableEventActs,
+    battleObserverSenses,
   });
   if (compelledActs !== null) return compelledActs;
   acts.push(...selfTransformationModeReplacementActs(state, actorId));
@@ -900,7 +907,7 @@ function discoverBattleActsWithoutRouteEvents(
   appendOrdinaryAttackActs(state, actorId, acts);
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
-    acts.push(...movementActs(state, actorId));
+    acts.push(...movementActs(state, actorId, battleObserverSenses));
     acts.push(...escapeGrappleWithMovementActs(state, actorId));
     acts.push(...proneTransitionActs(state, actor));
     acts.push(...detachFromCreatureActs(state, actorId));
@@ -914,7 +921,12 @@ function discoverBattleActsWithoutRouteEvents(
       subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
       initialHoles: [],
     });
-    return actsWithPendingDirectedMove(state, actorId, acts);
+    return actsWithPendingDirectedMove(
+      state,
+      actorId,
+      acts,
+      battleObserverSenses,
+    );
   }
   acts.push(...statBlockMultiattackActs(state, actorId));
   if (
@@ -1063,7 +1075,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...casterMovedPackRepositionActs(state, actorId));
   acts.push(...directionalPersistentAreaDirectionChangeActs(state, actorId));
   acts.push(...designateDirectedMoveActs(state, actorId));
-  acts.push(...movementActs(state, actorId));
+  acts.push(...movementActs(state, actorId, battleObserverSenses));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));
@@ -1107,7 +1119,12 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...readiedSpellReleaseActs(state, actorId));
   acts.push(...discoverLegendaryActionActs(state));
 
-  return actsWithPendingDirectedMove(state, actorId, acts).filter(
+  return actsWithPendingDirectedMove(
+    state,
+    actorId,
+    acts,
+    battleObserverSenses,
+  ).filter(
     ({ subject }) =>
       rolledTurnBehaviorSuppressionIssue(state, subject) === null,
   );
@@ -1358,7 +1375,10 @@ function spawnedCompanionTouchSpellProxyAct(
           companionId: input.companionId,
           rangeFeet: input.lifecycle.touchSpellProxy.companionRangeFeet,
         }),
-        ...spawnedCompanionTouchDeliveryTargetHoles(act.initialHoles),
+        ...spawnedCompanionTouchDeliveryTargetHoles(
+          act.initialHoles,
+          input.companionId,
+        ),
       ],
     },
   ];
@@ -1409,7 +1429,7 @@ function controlledVerticalSuspensionAltitudeControlActs(
     actorId,
   ).flatMap(({ targetId, effect }) => {
     const sourceProcedure = spellProcedureBoundToActiveEffect(state, effect);
-    return sourceProcedure?.procedure === "controlledVerticalSuspension"
+    return sourceProcedure.procedure === "controlledVerticalSuspension"
       ? [
           {
             subject: {
@@ -1421,10 +1441,9 @@ function controlledVerticalSuspensionAltitudeControlActs(
             },
             initialHoles: [
               controlledVerticalSuspensionAltitudeChangeHole({
-                actorId,
                 targetId,
-                effectRef: effect.effectRef,
-                maxDistanceFeet: sourceProcedure.maxAltitudeChangeFeet,
+                effect,
+                sourceProcedure,
               }),
             ],
           },
@@ -2316,20 +2335,24 @@ function linkedDefenseResistanceDamageShareSeparationAct(
 export function movementActs(
   state: BattleState,
   actorId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  const movementHoleForActor = movementHole(state, actorId);
   if (
     !combatantCanMoveInState(state, actorId) ||
-    !canSpendMovement(state.currentTurnResources) ||
-    !movementHoleHasRemainingBudget(movementHoleForActor)
+    !canSpendMovement(state.currentTurnResources)
   ) {
     return [];
   }
+  const movementHoleForActor = movementHole(
+    state,
+    actorId,
+    battleObserverSenses,
+  );
 
   return [
     {
       subject: { tag: "runtimeCommand", actorId, command: "move" },
-      initialHoles: [ordinaryMoveHole(state, actorId)],
+      initialHoles: [withCarriedCreature(state, movementHoleForActor)],
     },
     ...fixedCostMovementReplacementActs(state, actorId, movementHoleForActor),
   ];
@@ -2338,7 +2361,7 @@ export function movementActs(
 function fixedCostMovementReplacementActs(
   state: BattleState,
   actorId: CombatantId,
-  movementHoleForActor: ReturnType<typeof movementHole>,
+  hole: ReturnType<typeof movementHole>,
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (actor === undefined) {
@@ -2358,8 +2381,7 @@ function fixedCostMovementReplacementActs(
       );
       if (
         boundEffect === undefined ||
-        Number(movementHoleForActor.movementBudgetFeet) <
-          Number(boundEffect.movementCostFeet)
+        Number(hole.movementBudgetFeet) < Number(boundEffect.movementCostFeet)
       ) {
         return [];
       }
@@ -2371,7 +2393,9 @@ function fixedCostMovementReplacementActs(
             command: "fixedCostMovementReplacement" as const,
             effectRef: spellActiveEffectExecutionRef(effect),
           },
-          initialHoles: [movementHoleForActor],
+          initialHoles: [
+            fixedCostMovementReplacementHole(state, hole, boundEffect),
+          ],
         },
       ];
     },

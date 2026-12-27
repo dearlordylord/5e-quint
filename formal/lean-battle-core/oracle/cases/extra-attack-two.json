@@ -1,0 +1,9 @@
+{
+  "about": "The Attack action has two attacks at level 5.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["attack goblin", "d20 10", "dice 1", "attack-again skeleton", "d20 2", "attack-again skeleton", "end"]
+}

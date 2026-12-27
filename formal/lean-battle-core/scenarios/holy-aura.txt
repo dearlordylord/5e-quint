@@ -1,0 +1,24 @@
+grant 0 srd-ghast
+grant 1 srd-holy-aura.wis
+grant 2 srd-ghast
+grant 3 srd-ogre
+end
+attack 1
+d20 2
+end
+end
+srd-holy-aura.wis
+end
+attack 1 @1:in-srd-holy-aura.wis
+d20 18 17
+dice 1 2
+d20 1 20
+d20 1
+end
+end
+attack 0
+d20 2 3
+end
+end
+end
+attack 0 @1:in-srd-holy-aura.wis
