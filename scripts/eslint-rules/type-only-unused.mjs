@@ -41,6 +41,11 @@ export default {
               ),
             );
             if (!definition || variable.eslintUsed) continue;
+            if (
+              definition.type === "Parameter" &&
+              definition.node.type.startsWith("TS")
+            )
+              continue;
             const declaration = definition.node;
             const statement = declaration.parent;
             if (
@@ -75,8 +80,13 @@ export default {
               reference.isRead(),
             );
             if (
-              !reads.length ||
-              reads.some((reference) => !inTypeQuery(reference.identifier))
+              !reads.some((reference) => inTypeQuery(reference.identifier)) ||
+              reads.some(
+                (reference) =>
+                  !inTypeQuery(reference.identifier) &&
+                  (reference.identifier.range[0] < declaration.range[0] ||
+                    reference.identifier.range[1] > declaration.range[1]),
+              )
             )
               continue;
             context.report({

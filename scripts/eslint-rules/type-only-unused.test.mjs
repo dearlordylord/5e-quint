@@ -78,3 +78,21 @@ test("after-used includes destructured and defaulted later parameters", () => {
   ])
     assert.deepEqual(lintRuleWithOxlint(source, "type-only-unused"), []);
 });
+
+for (const source of [
+  "function value(){return value()} export type T=typeof value;",
+  "class Value{static create(){return new Value()}} export type T=typeof Value;",
+  "const value=()=>value(); export type T=typeof value;",
+])
+  test(`self-reference does not make a type-only declaration used ${source}`, () => {
+    assert.equal(lintRuleWithOxlint(source, "type-only-unused").length, 1);
+  });
+test("type signatures declare no runtime arguments", () => {
+  assert.deepEqual(
+    lintRuleWithOxlint(
+      "export type Change=(combatant:number)=>typeof combatant;",
+      "type-only-unused",
+    ),
+    [],
+  );
+});
