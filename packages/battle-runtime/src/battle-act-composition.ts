@@ -2111,9 +2111,8 @@ function selectedEffectContinuation(
         : undefined;
     case "movableLightManifestation":
       return execution.operation === "reposition" ? execution : undefined;
-    default:
-      return undefined;
   }
+  return undefined;
 }
 
 function directSpellPresentationInvocation(

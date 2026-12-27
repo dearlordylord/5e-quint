@@ -56,9 +56,8 @@ function isInitialStatBlockSpellProcedure(
       return execution.action !== "transfer";
     case "spatialMeleeSpellAttackProxy":
       return execution.operation !== "repositionAndAttack";
-    default:
-      return true;
   }
+  return true;
 }
 
 export function isStatBlockSpellCastProcedureExecution(
