@@ -1,0 +1,44 @@
+grant 1 bane
+grant 1 shield
+end
+end
+end
+bane 0 1 2 3
+bane 2 3 0
+d20 13 -1
+d20 13
+d20 15
+d20 13
+bane 2
+end
+dodge
+end
+attack 1
+d20 14
+d20 14 -2
+shield
+end
+attack 0
+d20 19 18 -4
+dice 1
+end
+sacred-flame 3
+d20 11 -2
+dice 2
+end
+attack 3
+d20 2
+end
+attack 1
+d20 20 -4
+decline
+dice 9
+end
+attack 0
+d20 5
+end
+d20 10
+end
+attack 0
+d20 13
+dice 1

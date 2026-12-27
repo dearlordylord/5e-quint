@@ -11,11 +11,10 @@ import {
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { ESLint } from "eslint";
-import ts from "typescript";
+import { lintLive } from "./live-oxlint-test-support.mjs";
+import { API } from "@typescript/native/sync";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const eslint = new ESLint({ cwd: root });
 
 for (const filePath of [
   "packages/battle-runtime/src/index.ts",
@@ -31,15 +30,15 @@ for (const filePath of [
     const cases = [
       {
         code: "export const value: any = undefined;",
-        expectedRule: "@typescript-eslint/no-explicit-any",
+        expectedRule: "typescript(no-explicit-any)",
       },
       {
         code: "export const value = undefined as unknown as string;",
-        expectedRule: "no-restricted-syntax",
+        expectedRule: "standard-policy(double-assertion)",
       },
       {
         code: "export function supported(value: number): value is 4 { return ([4] as const).includes(value as 4); }",
-        expectedRule: "dnd/asserted-membership",
+        expectedRule: "dnd(asserted-membership)",
       },
       { code: "export const value: unknown = undefined;" },
     ];
@@ -52,23 +51,18 @@ for (const filePath of [
         return { ...probe, path };
       });
       for (const { path, expectedRule } of probes) {
-        const [result] = await eslint.lintFiles([path]);
-        assert.equal(
-          result.fatalErrorCount,
-          0,
-          JSON.stringify(result.messages),
-        );
-        const policyErrors = result.messages.filter(
-          ({ ruleId, severity }) =>
-            severity === 2 &&
-            (ruleId === "@typescript-eslint/no-explicit-any" ||
-              ruleId === "no-restricted-syntax" ||
-              ruleId === "dnd/asserted-membership"),
+        const result = lintLive(readFileSync(path, "utf8"), path);
+        const policyErrors = result.diagnostics.filter((item) =>
+          [
+            "typescript(no-explicit-any)",
+            "standard-policy(double-assertion)",
+            "dnd(asserted-membership)",
+          ].includes(item.code),
         );
         assert.deepEqual(
-          policyErrors.map(({ ruleId }) => ruleId),
+          policyErrors.map((item) => item.code),
           expectedRule === undefined ? [] : [expectedRule],
-          JSON.stringify(result.messages),
+          JSON.stringify(result),
         );
       }
     } finally {
@@ -78,51 +72,29 @@ for (const filePath of [
 }
 
 function implicitAnyDiagnostics(configPath, cliOptions, sourceText) {
-  const config = ts.getParsedCommandLineOfConfigFile(
-    configPath,
-    {},
-    {
-      ...ts.sys,
-      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
-        throw new Error(
-          ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"),
-        );
-      },
-    },
-  );
-  assert(config, configPath);
-  assert.equal(
-    config.errors.length,
-    0,
-    ts.formatDiagnostics(config.errors, {
-      getCanonicalFileName: (path) => path,
-      getCurrentDirectory: () => root,
-      getNewLine: () => "\n",
-    }),
-  );
-  const options = {
-    ...config.options,
-    ...cliOptions,
-    noEmit: true,
-    noLib: true,
-    lib: undefined,
-    types: [],
-    incremental: false,
-    composite: false,
-  };
-  const fixture = join(root, "__instruction_type_probe__.ts");
-  const source = ts.createSourceFile(
-    fixture,
-    sourceText,
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  const host = ts.createCompilerHost(options);
-  host.getSourceFile = (path) => (path === fixture ? source : undefined);
-  const program = ts.createProgram([fixture], options, host);
-  return program
-    .getSemanticDiagnostics(source)
-    .filter(({ code }) => code === 7006);
+  const api = new API();
+  const directory = mkdtempSync(join(root, ".scratch-type-probe-"));
+  const fixture = join(directory, "fixture.ts");
+  let program;
+  try {
+    const config = api.parseConfigFile(configPath);
+    assert.equal(config.errors.length, 0, JSON.stringify(config.errors));
+    writeFileSync(fixture, sourceText);
+    program = api.createProgram([fixture], {
+      ...config.options,
+      ...cliOptions,
+      noEmit: true,
+      noLib: true,
+      types: [],
+      incremental: false,
+      composite: false,
+    });
+    return program.getSemanticDiagnostics().filter(({ code }) => code === 7006);
+  } finally {
+    program?.dispose();
+    api.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 for (const directory of readdirSync(join(root, "packages"), {
@@ -148,9 +120,11 @@ for (const directory of readdirSync(join(root, "packages"), {
       "tsc",
       "Resolve the effective compiler invocation before testing its options.",
     );
-    const cli = ts.parseCommandLine(
+    const cliApi = new API();
+    const cli = cliApi.parseCommandLine(
       command.slice(1).filter((argument) => argument !== "--singleThreaded"),
     );
+    cliApi.close();
     assert.equal(cli.errors.length, 0, JSON.stringify(cli.errors));
     const actualConfig =
       cli.options.project === undefined
@@ -166,10 +140,7 @@ for (const directory of readdirSync(join(root, "packages"), {
       1,
       "Expected TS7006 for an untyped parameter.",
     );
-    assert.match(
-      ts.flattenDiagnosticMessageText(rejected[0].messageText, "\n"),
-      /value/,
-    );
+    assert.match(JSON.stringify(rejected[0]), /value/);
     assert.equal(
       implicitAnyDiagnostics(
         actualConfig,

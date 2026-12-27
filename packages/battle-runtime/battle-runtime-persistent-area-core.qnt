@@ -18,7 +18,25 @@
 //   Movement, Saving Throw, Damage Type, and Boundary Crossing.
 
 module battleRuntimePersistentAreaCore {
+  import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
   import spellSaveGate.* from "../shared-algebras/proofs/rule-core/spell-save-gate"
+
+  // What changes the d20 of a creature's save against the area.
+  type PersistentAreaSaveRoll = {
+    rollMode: D20TestRollMode,
+    bonuses: Set[int],
+    succeedsAutomatically: bool,
+    failsAutomatically: bool,
+  }
+
+  // playing-the-game.md:399: Advantage and Disadvantage come from special
+  // abilities and actions. A save that none of them touches is a plain d20.
+  pure val persistentAreaPlainSaveRoll: PersistentAreaSaveRoll = {
+    rollMode: NormalD20TestRoll,
+    bonuses: Set(),
+    succeedsAutomatically: false,
+    failsAutomatically: false,
+  }
 
   type PersistentAreaIdentity[a] = {
     activeEffectAreaId: a,

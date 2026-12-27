@@ -1,0 +1,9 @@
+{
+  "about": "A failed save against damage can be made a success: half the damage. Four times a day.",
+  "leanDeclines": [122340, 122341],
+  "roster": [
+    {"id": "wizard", "sheet": "evoker5", "init": 25},
+    {"id": "lich", "sheet": "lich", "init": 18}
+  ],
+  "inputs": [["fireball lich", "dice 6 6 6 6 6 6 6 5", "d20 2", "legendary-resistance"], "end", "end", ["fireball lich", "dice 6 6 6 6 6 6 6 5", "d20 3", "decline"], "end"]
+}

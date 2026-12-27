@@ -144,6 +144,9 @@ module attackOutcomeTriggerCore {
     | MadeWithWeapon(AttackWithWeapon)
     | MadeWithUnarmedStrike
     | MadeWithWildShapeFormAttack
+    // A character's own Unarmed Strike, made with the Beast form's body: both an
+    // Unarmed Strike and a Beast form's attack (ASSUMPTIONS.md A198).
+    | MadeWithWildShapeFormUnarmedStrike
     | MadeWithStatBlockAttack
     | MadeWithSpellAttack
 
@@ -223,6 +226,7 @@ module attackOutcomeTriggerCore {
     | MadeWithWeapon(attack) => attack.mastery
     | MadeWithUnarmedStrike => NoWeaponMastery
     | MadeWithWildShapeFormAttack => NoWeaponMastery
+    | MadeWithWildShapeFormUnarmedStrike => NoWeaponMastery
     | MadeWithStatBlockAttack => NoWeaponMastery
     | MadeWithSpellAttack => NoWeaponMastery
   }
@@ -249,6 +253,8 @@ module attackOutcomeTriggerCore {
       | MadeWithWeapon(_) => required == WeaponAttack
       | MadeWithUnarmedStrike => required == UnarmedStrikeAttack
       | MadeWithWildShapeFormAttack => required == WildShapeFormAttack
+      | MadeWithWildShapeFormUnarmedStrike =>
+        required == UnarmedStrikeAttack or required == WildShapeFormAttack
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
     }
@@ -310,6 +316,7 @@ module attackOutcomeTriggerCore {
     | OnlyWeaponCategory(required) => match madeWith {
       | MadeWithUnarmedStrike => false
       | MadeWithWildShapeFormAttack => false
+      | MadeWithWildShapeFormUnarmedStrike => false
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.category == required
@@ -324,6 +331,7 @@ module attackOutcomeTriggerCore {
     | OnlyWeaponUsage(required) => match madeWith {
       | MadeWithUnarmedStrike => false
       | MadeWithWildShapeFormAttack => false
+      | MadeWithWildShapeFormUnarmedStrike => false
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.usage == required
@@ -338,6 +346,7 @@ module attackOutcomeTriggerCore {
     | AllWeaponProperties(required) => match madeWith {
       | MadeWithUnarmedStrike => false
       | MadeWithWildShapeFormAttack => false
+      | MadeWithWildShapeFormUnarmedStrike => false
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => required.subseteq(attack.weapon.properties)

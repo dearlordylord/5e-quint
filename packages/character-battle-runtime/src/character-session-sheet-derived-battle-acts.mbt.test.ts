@@ -52,7 +52,8 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { MBT_TEST_TIMEOUT_MS, runMbt } from "@dnd/shared/mbt-runner";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -149,7 +150,6 @@ const driverSchema = {
   doRejectStaleSpellFillWithoutSecondSpend: {},
   doSettleSpellSlotExpenditure: {},
   doRejectExhaustedSlotRediscovery: {},
-  step: {},
 } as const;
 
 const unitCatalogResult = buildUnitCatalog({
@@ -169,9 +169,6 @@ const sheetDerivedBattleActsSpec = path.resolve(
   import.meta.dirname,
   "../character-session-sheet-derived-battle-acts.mbt.qnt",
 );
-const happyPathSeed = "1";
-const missingSelectedSpellSeed = "3";
-const missingWieldedWeaponSeed = "6";
 
 const sheetDerivedStateCheck = stateCheck(
   normalizeSheetDerivedQuintState,
@@ -179,53 +176,56 @@ const sheetDerivedStateCheck = stateCheck(
 );
 
 describe("Character Session sheet-derived battle acts deterministic QNT replay", () => {
-  it("replays sheet-derived weapon and spell battle acts through settlement", async () => {
-    await run({
-      spec: sheetDerivedBattleActsSpec,
-      init: "init",
-      step: "step",
-      driver: createSheetDerivedBattleActsDriver({
-        initialBranch: "happy-path",
-      }),
-      backend: "typescript",
-      seed: happyPathSeed,
-      nTraces: 1,
-      maxSteps: 8,
-      stateCheck: sheetDerivedStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays sheet-derived weapon and spell battle acts through settlement",
+    async () => {
+      await runMbt({
+        spec: sheetDerivedBattleActsSpec,
+        init: "init",
+        step: "step",
+        driver: createSheetDerivedBattleActsDriver({
+          initialBranch: "happy-path",
+        }),
+        maxSteps: 8,
+        stateCheck: sheetDerivedStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 
-  it("replays missing wielded weapon rejection through the semantic branch", async () => {
-    await run({
-      spec: sheetDerivedBattleActsSpec,
-      init: "init",
-      step: "step",
-      driver: createSheetDerivedBattleActsDriver({
-        initialBranch: "missing-wielded-weapon",
-      }),
-      backend: "typescript",
-      seed: missingWieldedWeaponSeed,
-      nTraces: 1,
-      maxSteps: 1,
-      stateCheck: sheetDerivedStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays missing wielded weapon rejection through the semantic branch",
+    async () => {
+      await runMbt({
+        spec: sheetDerivedBattleActsSpec,
+        init: "init",
+        step: "doRejectMissingWieldedWeaponCapability",
+        driver: createSheetDerivedBattleActsDriver({
+          initialBranch: "missing-wielded-weapon",
+        }),
+        maxSteps: 1,
+        stateCheck: sheetDerivedStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 
-  it("replays missing selected spell rejection through the semantic branch", async () => {
-    await run({
-      spec: sheetDerivedBattleActsSpec,
-      init: "init",
-      step: "step",
-      driver: createSheetDerivedBattleActsDriver({
-        initialBranch: "missing-selected-spell",
-      }),
-      backend: "typescript",
-      seed: missingSelectedSpellSeed,
-      nTraces: 1,
-      maxSteps: 1,
-      stateCheck: sheetDerivedStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays missing selected spell rejection through the semantic branch",
+    async () => {
+      await runMbt({
+        spec: sheetDerivedBattleActsSpec,
+        init: "init",
+        step: "doRejectMissingSelectedSpellAttackCapability",
+        driver: createSheetDerivedBattleActsDriver({
+          initialBranch: "missing-selected-spell",
+        }),
+        maxSteps: 1,
+        stateCheck: sheetDerivedStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function createSheetDerivedBattleActsDriver(input: {
@@ -438,7 +438,11 @@ function createSheetDerivedBattleActsDriver(input: {
           subject,
           fills: [],
         });
-        expect(result).toMatchObject({ tag: "invalid" });
+        expect(result).toMatchObject({
+          tag: "invalid",
+          reason: "staleSubject",
+          message: "Magic action is no longer available for the current actor.",
+        });
         expect(levelOneSlotsRemaining(requireCharacterCombatant(state))).toBe(
           1,
         );
@@ -466,7 +470,11 @@ function createSheetDerivedBattleActsDriver(input: {
           subject,
           fills: acceptedSpellFills,
         });
-        expect(result).toMatchObject({ tag: "invalid" });
+        expect(result).toMatchObject({
+          tag: "invalid",
+          reason: "staleSubject",
+          message: "Magic action is no longer available for the current actor.",
+        });
         expect(levelOneSlotsRemaining(requireCharacterCombatant(state))).toBe(
           1,
         );
@@ -547,7 +555,6 @@ function createSheetDerivedBattleActsDriver(input: {
           replayIndex: 8,
         };
       },
-      step: () => {},
       getState: () => projection,
     };
   });

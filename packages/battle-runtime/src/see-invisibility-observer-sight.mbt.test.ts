@@ -12,21 +12,21 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue as booleanFromQuint,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
   mbtPickSchemas,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import {
@@ -117,7 +117,6 @@ const driverSchema = {
   },
   doMakeObserverEffectNearlyExpired: {},
   doDurationTick: {},
-  step: {},
 } as const;
 
 function initialRuntimeState(
@@ -236,7 +235,6 @@ function createSeeInvisibilityObserverSightDriver() {
           },
         };
       },
-      step: () => {},
       getState: () => seeInvisibilityObserverSightProjection(state),
     };
   });
@@ -271,7 +269,7 @@ describe("See Invisibility observer-sight MBT parity", () => {
     });
   });
 
-  it("keeps Hidden and caller witness facts authoritative", () => {
+  it("sees a hidden creature but keeps caller witness facts authoritative", () => {
     const cast = castSeeInvisibilityInRuntimeState(
       initialRuntimeState({
         targetHasInvisibleCondition: true,
@@ -290,7 +288,7 @@ describe("See Invisibility observer-sight MBT parity", () => {
     );
 
     expect(seeInvisibilityObserverSightProjection(cast)).toMatchObject({
-      projectedTargetVisibleToObserver: false,
+      projectedTargetVisibleToObserver: true,
       projectedObjectVisibleToObserver: false,
       projectedEtherealVisibleToObserver: false,
     });
@@ -318,7 +316,7 @@ describe("See Invisibility observer-sight MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-see-invisibility-observer-sight.mbt.qnt",
@@ -326,9 +324,7 @@ describe("See Invisibility observer-sight MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSeeInvisibilityObserverSightDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: seeInvisibilityObserverSightStateCheck,
       });
     },

@@ -1,0 +1,25 @@
+grant 0 srd-potion-of-giant-strength-hill
+grant 0 srd-weapon-longsword
+grant 1 srd-sorcerer-innate-sorcery
+grant 1 srd-fire-bolt.cha
+grant 1 srd-burning-hands.cha
+grant 2 srd-ogre
+grant 3 srd-ogre
+srd-potion-of-giant-strength-hill 0
+attack 2
+d20 5
+dice 1
+grapple 3
+end
+end
+srd-potion-of-giant-strength-hill 2
+end
+srd-sorcerer-innate-sorcery
+srd-fire-bolt.cha 3
+d20 10 11
+dice 1
+end
+grapple 3
+d20 9
+d20 10
+end

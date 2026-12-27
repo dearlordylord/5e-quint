@@ -1,0 +1,60 @@
+grant 0 srd-lich
+grant 0 srd-storm-of-vengeance.wis
+grant 1 srd-cure-wounds.wis
+grant 2 srd-ogre
+grant 3 srd-aboleth
+srd-storm-of-vengeance.wis 2 3
+dice 6
+d20 1
+d20 20
+end
+decline
+end @3:underwater @2:in-aboleth-mucus
+d20 1
+decline
+end
+decline
+decline
+srd-cure-wounds.wis 2
+decline
+dice 10
+end @2:in-srd-storm-of-vengeance.wis
+decline
+decline
+dice 10
+end
+decline
+end
+decline
+end
+decline
+decline
+end @2:into-srd-storm-of-vengeance.wis
+decline
+decline
+dice 20
+d20 1
+end
+decline
+end
+decline
+end
+decline
+decline
+srd-cure-wounds.wis 2:underwater
+dice 10
+end @2:in-srd-storm-of-vengeance.wis
+decline
+decline
+dice 7
+end
+decline
+end
+decline
+end
+decline
+decline
+end @3:in-srd-storm-of-vengeance.wis @2:in-srd-storm-of-vengeance.wis
+decline
+decline
+dice 3

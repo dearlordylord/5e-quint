@@ -1,0 +1,14 @@
+grant 2 srd-wolf
+grant 3 srd-wolf
+end
+attack 0:ally-near
+d20 3 15
+dice 2
+end
+attack 0:ally-near:long-range
+d20 2
+end
+attack 3
+d20 11
+dice 1
+end

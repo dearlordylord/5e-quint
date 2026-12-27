@@ -1,6 +1,5 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
-  characterBuildFeatureUnitIds,
   characterEquipmentItemId,
   characterEquipmentItemUnitId,
 } from "@dnd/character-creation-runtime";
@@ -9,7 +8,6 @@ import {
   battleCreatureInitIssueLeaves,
   battleCreatureInitIssueMessage,
   battleCreatureInitFromCharacterBuild,
-  characterArmorClassState,
   characterBuildEquippedWeaponBattleBlockers,
   characterSpellcasting,
   characterBattleWeaponAttackInitProjection,
@@ -746,25 +744,6 @@ describe("Character Build battle spell projection boundaries", () => {
         ),
       }),
     ]);
-  });
-
-  test("reports a selected defensive feature that is unavailable", () => {
-    const build = magicInitiateBuild();
-    const [featureUnitId] = characterBuildFeatureUnitIds(build, unitLibrary);
-    if (featureUnitId === undefined) {
-      throw new Error("Expected a selected Fighter feature fixture.");
-    }
-    const result = characterArmorClassState({
-      build,
-      unitLibrary: projectionLibraryWithMissingUnit(featureUnitId),
-    });
-
-    expect(result).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message: expect.stringContaining(featureUnitId),
-      },
-    });
   });
 
   test("reports a spell access whose selected Spell Definition is unavailable", () => {

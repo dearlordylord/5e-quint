@@ -1,0 +1,9 @@
+{
+ "about": "Whoever begins the battle starts a turn as well: a Champion of level 10 has Heroic Inspiration from its first turn on.",
+ "roster": [
+  {"id": "champion", "sheet": "fighter5", "init": 25, "team": "party", "with": {"content": true, "level": 10, "maxHp": 84, "features": ["extra-attack", "heroic-warrior"], "uses": {}, "subclass": "fighter_champion", "answers": ["heroic-warrior"]}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 20, "team": "foes", "with": {"spells": ["hold-person"], "cantrips": []}}
+ ],
+ "inputs": ["end", "hold-person champion", "d20 2", "heroic-warrior", "d20 20", "end", "end"],
+ "known": {"finding": "F63", "says": "at input 3 \"d20 2\": TS [asks: reaction by champion heroic-warrior] Lean [+ champion has hold-person; + champion has incapacitated; + champion has paralyzed; turn.action: 1 -> 0; + wizard has concentrating; wizard.slot2: 3 -> 2; asks: command]"}
+}

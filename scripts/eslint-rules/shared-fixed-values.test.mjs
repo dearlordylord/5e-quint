@@ -1,20 +1,8 @@
+import { lintRuleWithOxlint } from "./oxlint-rule-test-support.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Linter } from "eslint";
-import parser from "@typescript-eslint/parser";
-import rule from "./shared-fixed-values.mjs";
 
-const lint = (code) =>
-  new Linter().verify(
-    code,
-    {
-      files: ["**/*.ts"],
-      languageOptions: { parser },
-      plugins: { dnd: { rules: { "shared-fixed-values": rule } } },
-      rules: { "dnd/shared-fixed-values": "error" },
-    },
-    { filename: "fixture.ts" },
-  );
+const lint = (code) => lintRuleWithOxlint(code, "shared-fixed-values");
 
 const invalid = {
   "real MBT result vocabulary": `export const MBT_WITNESS_LAST_RESULTS = ["init", "needsHoles", "resolved", "invalid"] as const; type MbtLastResult = "init" | "needsHoles" | "resolved" | "invalid";`,

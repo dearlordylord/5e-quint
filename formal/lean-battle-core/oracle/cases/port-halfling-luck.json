@@ -1,0 +1,8 @@
+{
+ "about": "A natural 1 on a save is rolled again, a 2 is not.",
+ "roster": [
+  {"id": "fighter", "sheet": "fighter5", "init": 5, "with": {"content": true, "level": 8, "maxHp": 68, "features": ["luck"], "uses": {}, "species": "halfling", "answers": ["luck"]}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["hold-person"], "cantrips": []}, "team": "foes"}
+ ],
+ "inputs": ["hold-person fighter", "d20 1", "luck", "d20 20", "end", "end", "hold-person fighter", "d20 2", "end", "end", "d20 20", "end"]
+}

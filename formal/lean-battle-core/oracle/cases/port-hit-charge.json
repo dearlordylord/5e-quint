@@ -1,0 +1,8 @@
+{
+ "about": "Prone if the elephant moved 20 feet straight toward the target, and not without that.",
+ "roster": [
+  {"id": "elephant", "sheet": "srd-elephant", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["gore fighter", "d20 18", "dice 1 1"], "end", "end", ["gore fighter:charged-elephant", "d20 18", "dice 1 1"], "end", "stand-up", "end"]
+}

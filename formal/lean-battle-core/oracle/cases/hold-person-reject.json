@@ -1,0 +1,9 @@
+{
+  "about": "Only a Humanoid.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["hold-person goblin", "end"],
+  "known": {"finding": "F40", "says": "at input 1 \"hold-person goblin\": TS [rejected: bad-target] Lean [accepted; cleric.slot2: 2 -> 1; turn.action: 1 -> 0]"}
+}

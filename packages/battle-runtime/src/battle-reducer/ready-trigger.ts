@@ -6,7 +6,7 @@ import type {
   BattleResolutionResult,
 } from "../battle-state-execution.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { maybeOpenSightReactionWindow } from "./interrupt-execution.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 
 export function resolveReportReadyTriggerCommand(
@@ -40,7 +40,7 @@ export function resolveReportReadyTriggerCommand(
     );
   }
   return (
-    maybeOpenInterruptWindow(
+    maybeOpenSightReactionWindow(
       input.state,
       {
         trigger: "reportedReadyTrigger",
@@ -49,6 +49,7 @@ export function resolveReportReadyTriggerCommand(
         continuation: { kind: "resolved", subject: input.subject },
       },
       undefined,
+      input.battleObserverSenses,
     ) ?? resolvedResult(input.state)
   );
 }

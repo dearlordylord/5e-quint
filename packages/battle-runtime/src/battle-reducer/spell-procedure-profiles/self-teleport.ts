@@ -99,7 +99,7 @@ type SelfTeleportMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly maxDistanceFeet: ReturnType<typeof movementFeet>;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for SelfTeleportFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for SelfTeleportFailedFact.
 const SELF_TELEPORT_FAILED_FACTS = [
   "level",
   "school",

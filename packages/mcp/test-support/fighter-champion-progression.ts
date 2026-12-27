@@ -7,6 +7,7 @@ import {
   advanceAfterRejection,
   expectMatchesDirectCreation,
   inspectCharacter,
+  type AcceptanceConnection,
 } from "./character-advancement-acceptance.ts";
 import {
   battleActByLabel,
@@ -27,11 +28,6 @@ import {
   testCharacterId,
   type JsonObject,
 } from "./mcp-acceptance-scenarios.ts";
-
-type AcceptanceConnection = {
-  readonly client: Client;
-  readonly close: () => Promise<void>;
-};
 
 export async function verifyFighterChampionLevelProgression(
   connectToSavedPlaySessions: () => Promise<AcceptanceConnection>,

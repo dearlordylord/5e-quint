@@ -1,5 +1,10 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE BATTLE.REACTION.OFFER_DECLINE_RESUME
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import { NonNegativeInteger } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
@@ -40,15 +45,12 @@ import {
 } from "./battle-reducer/triggered-use-stage.ts";
 import { needsHolesResult } from "./battle-reducer/needs-holes-result.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  mbtSpecPath,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -337,7 +339,6 @@ function interpreter(damageFirst: boolean) {
       phase = "Done";
       pending = null;
     },
-    step: () => {},
     getState: (): Projection => ({ phase, ...executions }),
   };
 }
@@ -370,11 +371,10 @@ describe("hit order suspension production-interpreter parity", () => {
           doResumeSave: {},
           doDamage: {},
           doResumeLast: {},
-          step: {},
         } as const,
         () => interpreter(damageFirst),
       );
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-hit-order-suspension.mbt.qnt",
@@ -382,10 +382,8 @@ describe("hit order suspension production-interpreter parity", () => {
         init: damageFirst ? "initDamageFirst" : "init",
         step: "step",
         driver,
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"] ?? "1",
-        nTraces: 1,
-        maxSteps: 8,
+        maxSteps: 7,
+        needsAllSteps: true,
         stateCheck: stateCheck(
           normalize,
           (spec: Projection, impl: Projection) => {

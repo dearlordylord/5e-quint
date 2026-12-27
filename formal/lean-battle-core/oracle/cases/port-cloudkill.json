@@ -1,0 +1,44 @@
+{
+ "about": "Whoever ends a turn in the cloud saves, and whoever steps in, once per turn.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "cloudkill"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "cloudkill ogre",
+   "dice 1 1 1 1 1",
+   "d20 2"
+  ],
+  "end",
+  [
+   "end @ogre:in-srd-cloudkill.int",
+   "d20 2",
+   "dice 1 1 1 1 1"
+  ],
+  "end",
+  "end"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "about": "10 feet less until the end of the next turn of the target.",
+ "roster": [
+  {"id": "merfolk-skirmisher", "sheet": "srd-merfolk-skirmisher", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["ocean-spear fighter", "d20 18", "dice 1 1"], "end", "move", "end", "end", "move", "end"]
+}

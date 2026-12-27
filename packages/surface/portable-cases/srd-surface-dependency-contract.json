@@ -122,6 +122,13 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.phases[].effects[].spellId",
+      "fieldName": "spellId",
+      "targetKind": "unit",
+      "relation": "spell-reference"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.preparedSpellFreeCast.sourceUnitId",
       "fieldName": "sourceUnitId",
       "targetKind": "unit",

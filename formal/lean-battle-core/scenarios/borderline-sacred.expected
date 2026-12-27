@@ -1,0 +1,4 @@
+ok awaiting=command round=1 actor=0 creatures=68/0/alive,68/0/alive,10/0/alive,13/0/alive
+ok awaiting=command round=1 actor=0 creatures=68/0/alive,68/0/alive,10/0/alive,13/0/alive
+ok awaiting=attack-roll:0>1 round=1 actor=0 creatures=68/0/alive,68/0/alive,10/0/alive,13/0/alive
+ok awaiting=reaction:srd-paladin-sacred-weapon.radiant:0 round=1 actor=0 creatures=68/0/alive,68/0/alive,10/0/alive,13/0/alive

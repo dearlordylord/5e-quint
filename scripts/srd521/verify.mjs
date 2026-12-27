@@ -73,10 +73,6 @@ const assertions = [
     "hooves melee attack roll +4 reach 5 ft hit 4 1d4 + 2",
   ],
   ["Giant Octopus Wisdom save", "wis 10 +0 +0"],
-  [
-    "Telekinesis PDF ending",
-    "telekinetic grip such as manipulating a simple tool telepathic bond",
-  ],
 ];
 
 for (const [label, phrase] of assertions) {
@@ -88,10 +84,17 @@ for (const [label, phrase] of assertions) {
   }
 }
 
-const forbidden =
-  "opening a door or a container stowing or retrieving an item from an open container or pouring the contents from a vial";
-if (corpusText.includes(forbidden)) {
-  throw new Error("Telekinesis contains text absent from the official PDF");
+// The official PDF breaks off in the last sentence of Telekinesis. The corpus
+// completes it from SRD 5.1 and says so in place.
+const telekinesisPdfEnding =
+  "telekinetic grip such as manipulating a simple tool telepathic bond";
+if (!pdfText.includes(telekinesisPdfEnding)) {
+  throw new Error("The official PDF no longer breaks off in Telekinesis");
+}
+const telekinesisCompletion =
+  "such as manipulating a simple tool opening a door or a container stowing or retrieving an item from an open container or pouring the contents from a vial bracketed words completed from srd 5 1";
+if (!corpusText.includes(telekinesisCompletion)) {
+  throw new Error("Telekinesis lacks its marked completion from SRD 5.1");
 }
 
 const words = (text) => text.split(" ").filter(Boolean);
