@@ -61383,7 +61383,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "broader ongoing Spell Effect occurrence model",
-              "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model."
+              "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model."
             },
             "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
             "mechanic": "ongoing spell effects outside the tracked dispellable families, including additional creature-attached, area, and object effects and spell-specific dispel exceptions or immunities such as force barriers"
@@ -61426,6 +61426,8 @@
           "higher-level tracked Spiritual Weapon active-effect occurrences require the same spellcasting ability check gate or a higher-level slot",
           "creature or exact magical-effect targeting ends an eligible concentrated Haste occurrence, applying the same automatic and checked source-level rules and promoting Haste's lethargy through the canonical Concentration teardown",
           "creature or exact magical-effect targeting can end a tracked Death Ward damage-to-zero protection occurrence under the same source-level slot and spellcasting ability check rules",
+          "creature or exact magical-effect targeting can end Blink under the same source-level slot and spellcasting ability check rules",
+          "the target has to be one of the offered ones, which leave out a creature that is not on the battlefield and the tracked spell effects on it",
           "ending the final tracked Concentration active-effect occurrence clears the source caster's Concentration through the shared spell-effect cleanup owner",
           "object-attached Continual Flame cleanup is handled through generic tracked spell-light emitter facts, not a Continual Flame-specific remover registry",
           "magical-effect targeting leaves an active Antimagic Field aura active through a typed no-effect exception matched by stable area identity and source combatant identity"
