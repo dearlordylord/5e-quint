@@ -1,4 +1,4 @@
-{"toolCount":151,"totalBytes":271230,"definitionCount":166,"responseBytes":271264}
+{"toolCount":151,"totalBytes":271305,"definitionCount":166,"responseBytes":271339}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":4121,"inputBytes":3738,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"d6f8e43d8e4d82838228ea606a607f45713ea71a04098942b63ba57f52bad1bb"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -36,7 +36,7 @@
 {"name":"disengage","totalBytes":2175,"inputBytes":1666,"outputBytes":0,"descriptionBytes":248,"definitionCount":2,"sha256":"ce593ddab6ebdd4d138e800749092788829bea33a0abc76be26141019af9ab2a"}
 {"name":"dismiss_companion","totalBytes":1266,"inputBytes":651,"outputBytes":0,"descriptionBytes":338,"definitionCount":0,"sha256":"8041a76ff899ad07b08a949e0b0b51190d79ae08514ab88409d7d6674487bdc9"}
 {"name":"dismiss_weapon_imbuement","totalBytes":1283,"inputBytes":651,"outputBytes":0,"descriptionBytes":341,"definitionCount":0,"sha256":"cdd08c5731134d0f65124954a46803cc3cae11d32be775b4ac746fe03eef4d13"}
-{"name":"disperse_spell_area","totalBytes":1282,"inputBytes":651,"outputBytes":0,"descriptionBytes":350,"definitionCount":0,"sha256":"4d3f5c4d0aea13019dddd67deeae0732c8617784fa9bf6358ec03998342576c9"}
+{"name":"disperse_spell_area","totalBytes":1357,"inputBytes":651,"outputBytes":0,"descriptionBytes":425,"definitionCount":0,"sha256":"ecb519e54dafc87cf50cb8dcaaed1e7e3f1e9ac57a59f2887259f3ad54ff9054"}
 {"name":"dodge","totalBytes":2163,"inputBytes":1666,"outputBytes":0,"descriptionBytes":244,"definitionCount":2,"sha256":"a006f90296c6f50eb8bab390076d7d524ba944e8a94f9ddea14fbbbd21326d63"}
 {"name":"drop_prone","totalBytes":1249,"inputBytes":651,"outputBytes":0,"descriptionBytes":335,"definitionCount":0,"sha256":"a66062b7d7ab2411a2b986c62b939e3f0233db88536d9e9666f3d4abaddacac6"}
 {"name":"end_battle","totalBytes":1786,"inputBytes":368,"outputBytes":0,"descriptionBytes":1156,"definitionCount":0,"sha256":"a2b40bbd78a34a814bcff00fcf9631761d48b6766404c3d185556c2394e259ff"}
