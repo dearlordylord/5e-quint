@@ -4,7 +4,7 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** [The Wizard and Fighter had the right HP, but the turn could not end](#can-the-wizard-end-the-turn). Keep one owner for the action through completion. The [shared hit procedure](#when-does-the-attacker-choose-cold) can now ask a question on the production branch. The remaining problem is keeping answers with the attack that asked for them. Separately, [a failure to report an accepted choice](#when-can-the-table-see-an-event) must never invite the player to submit it again.
+**Where we stopped.** [The Wizard and Fighter had the right HP, but the turn could not end](#can-the-wizard-end-the-turn). Keep one owner for the action through completion. The [shared hit procedure](#when-does-the-attacker-choose-cold) can now ask a question on the production branch. The [next attack](#what-can-change-before-the-orb-leaps) must wait for the first target’s response. While waiting, reject premature answers and prevent the caster from using a second slot. Separately, [a failure to report an accepted choice](#when-can-the-table-see-an-event) must never invite the player to submit it again.
 
 **Working choice for Core.** After [#1693](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765), try synchronous TypeScript generators. One reducer call runs until it needs more input or finishes. Delegation with `yield*` can return without ever asking the table. [Only external questions](#does-every-operation-need-a-command) need to suspend the call. Ordinary operations read current facts and apply changes. How to represent those changes remains open.
 
@@ -117,7 +117,7 @@ Both endings ran. The first two hits stand in either branch. E can cast [Hellish
 
 **Who owns the choice?** The interpreter checked Orb's `same_choice_as` reference and kept Thunder outside the loop. It ran Elementals' `attack_hit` rule afresh on each hit, checking Concentration and range before asking. The existing data supported both readings. The interpreter supplied the timing. The [SRD entry](../../../.references/srd-5.2.1/spells.md#conjure-minor-elementals) ties the choice to making the attack. Asking on `attack_hit` in this probe does not settle the exact timing relative to the roll. [Deriving it once for Trace and execution](procedures.md#is-surface-already-a-dag) remains unproven.
 
-Two findings from inspecting the engine at `825b369ca` explain why this case matters. [#1659](https://github.com/dearlordylord/5e-quint/issues/1659) describes damage events held until the chain ends, too late for Rebuke to change the attack on F. [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) describes Orb collecting curse damage while missing Elementals. The trace above comes from the prototype. The [Elementals trial](#when-does-the-attacker-choose-cold) covers the choice on each hit. Rebuke between hits remains open.
+Two findings from inspecting the engine at `825b369ca` explain why this case matters. [#1659](https://github.com/dearlordylord/5e-quint/issues/1659) describes damage events held until the chain ends, too late for Rebuke to change the attack on F. [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) describes Orb collecting curse damage while missing Elementals. The trace above comes from the prototype. The [Elementals trial](#when-does-the-attacker-choose-cold) covers the choice on each hit. The [damage response trial](#what-can-change-before-the-orb-leaps) isolates Rebuke between hits from the longer trace above.
 
 ### Can we reuse the first hit's bonus?
 
@@ -451,6 +451,25 @@ The [sequential prototype](https://github.com/dearlordylord/5e-quint/tree/77afee
 The [transaction](https://github.com/dearlordylord/5e-quint/blob/75f46eccca/packages/battle-runtime/src/battle-runtime-transaction.ts) checks each new damage type against the questions open after the preceding answers. A misplaced answer is a technical refusal. Declining Shield is a game decision and advances play. The distinction also matters for [repeated saves](migration.md#can-the-table-correct-the-last-answer).
 
 The separation is incomplete. The parent still filters out choices handled by the hit, and the transaction knows which kinds of answers need this check. A blanket check broke [the release of a readied attack](https://github.com/dearlordylord/5e-quint/tree/77afeea390/research/1349/choice-timing). Test that caller alongside the next new choice before generalizing admission.
+
+#### What can change before the Orb leaps?
+
+**The first hit stands. The next attack reads the battle after the response.** The caster chooses Thunder for the Orb. The first target takes 19 Thunder from the Orb and 7 Acid from Conjure Minor Elementals. The matching Orb dice allow a leap. The target casts Hellish Rebuke and the Wizard takes 8 Fire damage.
+
+| What the Wizard does         | What happens on the next hit                                      |
+| ---------------------------- | ----------------------------------------------------------------- |
+| Fails the Concentration save | The Orb deals 18 Thunder. Nobody asks about a bonus.              |
+| Keeps Concentration          | The attacker chooses Cold. The hit deals 18 Thunder plus 13 Cold. |
+
+In the [sequential trial](https://github.com/dearlordylord/5e-quint/tree/37b826cc5a61db8bf130e4223176a6834ffa117d/research/1349/damage-response), the attack waits for responses before returning the hit. The spell keeps its original type and dice. The response can end an effect without erasing the hit. The same call gives the final target a chance to react even if no leap follows.
+
+```text
+const hit = yield* ops.damage(roll, extras);
+yield* ops.afterDamage(hit);
+return hit;
+```
+
+The [attack and Orb loop](https://github.com/dearlordylord/5e-quint/blob/37b826cc5a61db8bf130e4223176a6834ffa117d/research/1349/damage-response/cast.ts.fixture#L83-L132) show the division of work. Adding the response left the loop and interpreter untouched. Binding the response to the damaged creature, checking reported visibility and resolving the save still took work. The trial uses a placeholder continuation to discover eligible responses and cannot handle another damage Reaction to Rebuke itself. See the [production comparison](migration.md#damage-before-the-next-target) for the consequences of suspending a real cast.
 
 ### What did a new source of damage force us to change?
 
