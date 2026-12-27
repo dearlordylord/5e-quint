@@ -126,13 +126,23 @@ const WRONG_ROLLS: readonly (readonly [unknown, string])[] = [
 ];
 
 /** Ends the turn up to the roll, which takes no wrong answer and no way out. */
-async function insistsOnTheRoll(table: Table): Promise<Played> {
+async function insistsOnTheRoll(
+  table: Table,
+  surface: (typeof SURFACES)[number],
+): Promise<Played> {
   let roll: Json = {};
   const asks: Answer = (hole) => {
     roll = { kind: hole.kind, holeId: hole.holeId };
     return undefined;
   };
-  const ends = (await table.acts()).find(({ label }) => label === "End Turn");
+  const endTurn = (await table.acts()).find(({ label }) => label === "End Turn")
+    ?.readyCalls?.[0];
+  // ChatGPT ends a turn with the act's own key, which the roll has outdated.
+  const [again, refusal] =
+    surface === "regular"
+      ? [{ actorId: CASTER }, "BATTLE_FILLS_PENDING"]
+      : [endTurn?.arguments, "BATTLE_ACT_KEY_NOT_AVAILABLE"];
+  if (again === undefined) throw new Error("Expected End Turn's call.");
   await expect(endsTurn(table, asks)).rejects.toThrow("Nobody answers");
   const open = await table.played("read_battle_state", {});
   const { replaySubject } = open.operation.result.envelope.frontier;
@@ -150,13 +160,7 @@ async function insistsOnTheRoll(table: Table): Promise<Played> {
       expectedSelectionId: "battle-action-selection:2",
     }),
   ).rejects.toThrow("This Battle continuation cannot be cancelled");
-  await expect(
-    accepted(
-      table,
-      "end_turn",
-      ends?.readyCalls?.[0]?.arguments ?? { actorId: CASTER },
-    ),
-  ).rejects.toThrow(/BATTLE_FILLS_PENDING|BATTLE_ACT_KEY_NOT_AVAILABLE/);
+  await expect(accepted(table, "end_turn", again)).rejects.toThrow(refusal);
   await expect(accepted(table, "end_battle", {})).rejects.toThrow(
     "Cannot end battle with pending battle fills.",
   );
@@ -186,7 +190,9 @@ describe.each(SURFACES)("Blink played on the %s surface", (surface) => {
         const vanishes = face >= 4;
         const ogresTurn =
           turn === 0
-            ? await table.settle(await insistsOnTheRoll(table), [onD6(face)])
+            ? await table.settle(await insistsOnTheRoll(table, surface), [
+                onD6(face),
+              ])
             : await endsTurn(table, onD6(face));
         expect(awayPlaceOf(ogresTurn)).toBe(
           vanishes ? "etherealPlane" : undefined,

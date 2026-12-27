@@ -18,6 +18,7 @@ import {
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   battleStateWithAllocatedEffectForTest,
+  battleStateWithAllocatedEffectOccurrencesForTest,
   characterAttackSubjectForTest,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -53,7 +54,11 @@ import type {
   BattleState,
   CombatantId,
 } from "./index.ts";
-import { battleAreaId, combatantId } from "./identity.ts";
+import {
+  battleAreaId,
+  battleSpellEffectOccurrenceId,
+  combatantId,
+} from "./identity.ts";
 import {
   damageTypeChoiceFill,
   directionalPersistentAreaEndTurnSaveAct,
@@ -63,6 +68,7 @@ import {
   endTurn,
   holeId,
   inspectRegisteredSpellMechanicsForTest,
+  knownWillingSpellTargetFill,
   linkedDefenseResistanceDamageShareSpellTargetFill,
   movementFeet,
   notTakenFill,
@@ -1238,7 +1244,8 @@ describe("Dispel Magic", () => {
   function dispelling(state: BattleState) {
     const { subject } = only(
       discoverBattleActCandidates(state).filter(
-        (act) => act.subject.tag === "actionSpell",
+        ({ initialHoles }) =>
+          initialHoles?.[0]?.kind === "ongoingSpellTargetChoice",
       ),
     );
     const hole = requireResultHole(
@@ -1318,6 +1325,98 @@ describe("Dispel Magic", () => {
         reason: "invalidFill",
       });
     }
+  });
+
+  test("can't reach another's Haste on a caster that is away", () => {
+    const session = battle({
+      extraTargetIds: [allyId],
+      targetSpellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord("haste"), spellRecord("dispel_magic")],
+        spellSlots: [
+          { spellLevel: 3, count: 1 },
+          { spellLevel: 4, count: 1 },
+        ],
+      }),
+    });
+    const blinking = endCastersTurn(castBlink(session), STAYS);
+    const haste = spellAct({
+      session: battleRuntimeSessionWithState(session, blinking),
+      spellId: "haste",
+      slotLevel: 4,
+    });
+    const hastened = untilCastersTurn(
+      resolved(
+        resolveBattleSubject({
+          state: blinking,
+          subject: haste.subject,
+          fills: [
+            knownWillingSpellTargetFill(
+              requireHole(haste.initialHoles, "targetChoice"),
+              "haste",
+              spellTargetId,
+              spellCasterId,
+            ),
+          ],
+        }),
+      ).state,
+    );
+    const effectsOffered = (state: BattleState) =>
+      dispelling(state).hole.choices.flatMap((choice) =>
+        choice.kind === "magicalEffect" &&
+        choice.effect.kind === "spellActiveEffect"
+          ? [choice.effect.activeEffectKind]
+          : [],
+      );
+
+    expect(effectsOffered(endCastersTurn(hastened, STAYS))).toEqual([
+      "turnEndEtherealPhase",
+      "spellEndTargetState",
+    ]);
+    expect(effectsOffered(endCastersTurn(hastened, VANISHES))).toEqual([]);
+  });
+
+  test("can't reach a light on a caster that is away", () => {
+    const lit = (face: number) => {
+      const state = blinkBeforeDispeller(3, face);
+      const blink = requireCombatant(state, spellCasterId).activeEffects.find(
+        (effect) => effect.kind === "turnEndEtherealPhase",
+      );
+      if (blink === undefined) throw new Error("Expected Blink.");
+      return battleStateWithAllocatedEffectOccurrencesForTest({
+        state,
+        occurrences: [
+          {
+            kind: "storedLightEmitter",
+            ownerId: spellTargetId,
+            emitter: {
+              kind: "spellLightEmitter",
+              sourceProcedureRef: blink.sourceProcedureRef,
+              sourceCombatantId: spellTargetId,
+              sourceSpellLevel: blink.sourceSpellLevel,
+              sourceEffectId: battleSpellEffectOccurrenceId("light"),
+              attachment: { kind: "combatant", combatantId: spellCasterId },
+              emission: {
+                kind: "brightAndDim",
+                brightRadiusFeet: movementFeet(20),
+                dimAdditionalFeet: movementFeet(20),
+              },
+              opaqueCoverInteraction: { kind: "blocksEmission" },
+              expiresAt: { kind: "untilDispelled" },
+            },
+          },
+        ],
+      }).state;
+    };
+    const lightsOffered = (state: BattleState) =>
+      dispelling(state).hole.choices.filter(
+        (choice) =>
+          choice.kind === "magicalEffect" &&
+          choice.effect.kind === "spellLightEmitter",
+      );
+
+    expect(lightsOffered(lit(STAYS))).toHaveLength(1);
+    expect(lightsOffered(lit(VANISHES))).toEqual([]);
   });
 
   test.each([

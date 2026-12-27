@@ -429,6 +429,19 @@ export function resolveObserverSight(
   return resolveObserverSightBy(facts, OBSERVER_SIGHT_MEANS);
 }
 
+/** Whether the observer's senses reach from its plane to the Ethereal Plane. */
+export function seesIntoEtherealPlane(
+  facts: Pick<
+    ObserverSightFacts,
+    "observerSeesInvisibleAndEthereal" | "senses"
+  >,
+): boolean {
+  return (
+    facts.observerSeesInvisibleAndEthereal ||
+    observerSenseRangeFeet(facts.senses, "truesight") !== undefined
+  );
+}
+
 /**
  * Whether the target is within the observer's line of sight: an open line with
  * no Darkness its senses can't see through. Neither Blinded nor an Invisible

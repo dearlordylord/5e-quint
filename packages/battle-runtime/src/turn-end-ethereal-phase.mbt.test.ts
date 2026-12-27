@@ -47,10 +47,10 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 
 /** In Initiative order: the model names a creature by its place in it. */
 const CREATURES = [spellCasterId, spellTargetId] as const;
-/** More than a creature can use in the steps of one trace. */
+/** One for each casting that a trace has room for: 7, one every 3 steps. */
 const BLINK_SLOTS = [
   { spellLevel: 3, count: 3 },
-  { spellLevel: 4, count: 3 },
+  { spellLevel: 4, count: 4 },
 ] as const;
 /** Dispel Magic from these ends every one of the castings without a check. */
 const DISPEL_SLOTS = [

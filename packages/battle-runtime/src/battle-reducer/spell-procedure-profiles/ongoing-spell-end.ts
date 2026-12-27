@@ -1480,6 +1480,13 @@ function ongoingSpellTargetChoices(
     if (!isTrackedOngoingSpellLightEmitter(emitter)) {
       continue;
     }
+    if (
+      emitter.attachment.kind === "combatant" &&
+      combatantOnBattlefield(state, emitter.attachment.combatantId) ===
+        undefined
+    ) {
+      continue;
+    }
     if (emitter.attachment.kind === "object") {
       pushUniqueOngoingSpellTarget(choices, {
         kind: "object",
@@ -1505,6 +1512,11 @@ function ongoingSpellTargetChoices(
   return choices;
 }
 
+/**
+ * How Dispel Magic can name an effect. A spell on a creature that isn't on the
+ * battlefield is as far out of reach as the creature (ASSUMPTIONS.md A119 and
+ * A173). What a creature's spell left on an object or as a weapon isn't.
+ */
 function activeEffectOngoingSpellTargets(
   state: BattleState,
   ownerId: CombatantId,
@@ -1518,9 +1530,10 @@ function activeEffectOngoingSpellTargets(
       },
     ];
   }
+  const ownerIsAway = combatantOnBattlefield(state, ownerId) === undefined;
   if (effect.kind === "spellEndTargetState") {
-    return concentratedTargetBuffWithAftermathSource(state, effect) ===
-      undefined
+    return ownerIsAway ||
+      concentratedTargetBuffWithAftermathSource(state, effect) === undefined
       ? []
       : [
           {
@@ -1537,9 +1550,7 @@ function activeEffectOngoingSpellTargets(
   if (effect.kind === "spellObjectContactDamage")
     return [{ kind: "object", objectId: effect.objectId }, targetedEffect];
   if (isSpellOnItsTarget(effect))
-    // A spell on a creature that isn't on the battlefield is as far out of
-    // reach as the creature (ASSUMPTIONS.md A119 and A173).
-    return combatantOnBattlefield(state, ownerId) === undefined
+    return ownerIsAway
       ? []
       : [{ kind: "combatant", combatantId: ownerId }, targetedEffect];
   return [targetedEffect];

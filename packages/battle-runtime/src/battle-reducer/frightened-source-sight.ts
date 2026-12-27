@@ -22,8 +22,9 @@ import { awayFromBattlefieldPlace } from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { combatantStateSenses } from "./observer-senses.ts";
 import {
-  combatantHasSeeInvisibleAndEtherealEffect,
+  gatherObserverFacts,
   resolveObserverLineOfSight,
+  seesIntoEtherealPlane,
 } from "./observer-sight.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 
@@ -77,10 +78,13 @@ export function canBeWithinLineOfSight(
   return (
     place === null ||
     (place === "etherealPlane" &&
-      (combatantHasSeeInvisibleAndEtherealEffect(observer) ||
-        combatantStateSenses(state, observer).some(
-          ({ kind }) => kind === "truesight",
-        )))
+      seesIntoEtherealPlane(
+        gatherObserverFacts(
+          state,
+          observer,
+          combatantStateSenses(state, observer),
+        ),
+      ))
   );
 }
 
