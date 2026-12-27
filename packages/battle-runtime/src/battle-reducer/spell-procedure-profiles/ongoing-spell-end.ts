@@ -1010,10 +1010,6 @@ type OngoingSpellEndDispelException =
     }
   | {
       readonly kind: "notException";
-    }
-  | {
-      readonly kind: "invalid";
-      readonly message: string;
     };
 
 function ongoingSpellTargetChoiceHole(
@@ -1117,6 +1113,17 @@ function resolveOngoingSpellEndSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const selectedTarget = input.fillSet.ongoingSpellTarget.target;
+  if (
+    !ongoingSpellTargetChoices(input.input.state).some((choice) =>
+      ongoingSpellTargetEquals(choice, selectedTarget),
+    )
+  ) {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      "Ongoing spell target must be one of the offered targets.",
+    );
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !input.fillSet.ongoingSpellTarget.spatialFacts.some((fact) =>
@@ -1146,19 +1153,7 @@ function resolveOngoingSpellEndSpellAct(input: {
     return spellCastReactionWindow;
   }
 
-  const dispelException = ongoingSpellEndDispelException(
-    input.input.state,
-    selectedTarget,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (dispelException.kind === "invalid") {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      dispelException.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  const dispelException = ongoingSpellEndDispelException(selectedTarget);
   if (dispelException.kind === "magicSuppressionAuraNoEffect") {
     return resolveOngoingSpellEndDispelException({
       state: input.input.state,
@@ -1375,7 +1370,6 @@ function battleWithoutDispelledEffects(
 }
 
 function ongoingSpellEndDispelException(
-  state: BattleState,
   target: BattleOngoingSpellTarget,
 ): OngoingSpellEndDispelException {
   if (target.kind !== "magicalEffect") {
@@ -1384,31 +1378,7 @@ function ongoingSpellEndDispelException(
   if (target.effect.kind !== "magicSuppressionEmanation") {
     return { kind: "notException" };
   }
-  return activeMagicSuppressionAuraMatchesTarget(state, target.effect)
-    ? {
-        kind: "magicSuppressionAuraNoEffect",
-        effect: target.effect,
-      }
-    : {
-        kind: "invalid",
-        message:
-          "Ongoing-spell ending suppression target must reference an active aura.",
-      };
-}
-
-function activeMagicSuppressionAuraMatchesTarget(
-  state: BattleState,
-  target: MagicSuppressionEmanationOngoingSpellEffectRef,
-): boolean {
-  const source = state.combatants.get(target.sourceCombatantId);
-  const effect = source?.activeEffects.find(
-    (candidate) => candidate.effectRef === target.effectRef,
-  );
-  return (
-    effect?.kind === "magicSuppressionEmanation" &&
-    effect.areaId === target.areaId &&
-    effect.sourceCombatantId === target.sourceCombatantId
-  );
+  return { kind: "magicSuppressionAuraNoEffect", effect: target.effect };
 }
 
 function resolveOngoingSpellEndDispelException(input: {

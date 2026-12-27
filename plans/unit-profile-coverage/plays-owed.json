@@ -61,6 +61,7 @@
   "black_tentacles spell.invocation-restraining-area-save-damage battle subset",
   "bless spell.invocation-roll-modifier battle",
   "blight spell.invocation-damage-save-or-attack battle subset",
+  "blink spell.invocation-turn-end-ethereal-phase battle subset",
   "blur spell.invocation-blur-attack-roll-defense battle",
   "burning_hands spell.invocation-damage-save-or-attack battle",
   "burning_hands spell.readied-action-time-spell battle",

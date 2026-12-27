@@ -56,6 +56,11 @@ module spellTurnEndEtherealPhase {
 
   pure def affects(actor: Plane, other: Plane): bool = actor == other
 
+  // "Dispel Magic" ends the spell on a creature that its caster can reach.
+  pure def dispelledFrom(caster: Caster, dispeller: Plane): Caster =
+    if (affects(dispeller, caster.plane)) { ...caster, turnEndsLeft: 0 }
+    else caster
+
   pure def isPerceived(
     caster: Caster, observer: Plane, observerSeesEtherealPlane: bool
   ): bool =

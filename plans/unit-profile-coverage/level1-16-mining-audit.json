@@ -30,8 +30,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 22,
-      "catalog-installed-owner-evidence-present": 83,
-      "catalog-only/dead-for-now": 42,
+      "catalog-installed-owner-evidence-present": 84,
+      "catalog-only/dead-for-now": 41,
       "missing-authored-record": 29,
       "missing-authored-runtime-closed": 6
     },
@@ -50,8 +50,8 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 753,
-      "accepted-no-battle-effect": 457,
+      "accepted": 755,
+      "accepted-no-battle-effect": 455,
       "battle-runtime-required": 60,
       "owner-evidence-required": 105
     },
@@ -72,9 +72,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 51,
-      "catalog-installed-owner-evidence-present": 757,
+      "catalog-installed-owner-evidence-present": 759,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 252,
+      "catalog-only/dead-for-now": 250,
       "class-progression-follow-up-required": 50,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 9,
@@ -123,9 +123,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 172,
-      "profile-subset-supported": 223,
+      "profile-subset-supported": 225,
       "supported-profile": 404,
-      "unsupported-profile": 576
+      "unsupported-profile": 574
     }
   },
   "rows": [
@@ -50582,22 +50582,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52436,22 +52436,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -72021,22 +72021,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

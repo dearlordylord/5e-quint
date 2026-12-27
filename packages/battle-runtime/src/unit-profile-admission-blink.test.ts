@@ -12,6 +12,8 @@ import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import blinkInput from "../../surface/content/blink.json";
 import {
+  abilityCheckFill,
+  assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
@@ -96,6 +98,13 @@ function battle(input: Partial<SpellBattleInput> = {}): BattleRuntimeSession {
   });
 }
 
+function only<Item>(items: readonly Item[]): Item {
+  const [item, ...others] = items;
+  if (item === undefined || others.length > 0)
+    throw new Error(`Expected one, got ${items.length}.`);
+  return item;
+}
+
 function resolved(result: BattleResolutionResult) {
   if (result.tag !== "resolved") {
     throw new Error(
@@ -107,8 +116,11 @@ function resolved(result: BattleResolutionResult) {
   return result;
 }
 
-function castBlink(session: BattleRuntimeSession = battle()): BattleState {
-  const { subject } = spellAct({ session, spellId: blinkUnitId, slotLevel: 3 });
+function castBlink(
+  session: BattleRuntimeSession = battle(),
+  slotLevel = 3,
+): BattleState {
+  const { subject } = spellAct({ session, spellId: blinkUnitId, slotLevel });
   return resolved(
     resolveBattleSubject({ state: session.state, subject, fills: [] }),
   ).state;
@@ -993,6 +1005,137 @@ function turnEndInArea(state: BattleState): BattleResolutionResult {
     fills: [],
   });
 }
+
+describe("Dispel Magic", () => {
+  /** Blink on its caster, on the turn of a creature that can dispel it. */
+  function blinkBeforeDispeller(slotLevel: 3 | 4, face: number): BattleState {
+    const session = battle({
+      spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+      targetSpellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord("dispel_magic")],
+        spellSlots: [{ spellLevel: 3, count: 1 }],
+      }),
+    });
+    return endCastersTurn(castBlink(session, slotLevel), face);
+  }
+
+  /** The target's Dispel Magic, a step at a time. */
+  function dispelling(state: BattleState) {
+    const { subject } = only(
+      discoverBattleActCandidates(state).filter(
+        (act) => act.subject.tag === "actionSpell",
+      ),
+    );
+    const hole = requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "ongoingSpellTargetChoice",
+    );
+    const resolve = (
+      target: (typeof hole.choices)[number],
+      ...fills: readonly BattleFill[]
+    ) =>
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          {
+            kind: "ongoingSpellTargetChoice",
+            holeId: hole.holeId,
+            value: target,
+            spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+          },
+          ...fills,
+        ],
+      });
+    return { hole, resolve };
+  }
+
+  const BLINKING_CREATURE = {
+    kind: "combatant",
+    combatantId: spellCasterId,
+  } as const;
+  const DISPELLER = { kind: "combatant", combatantId: spellTargetId } as const;
+
+  function blinkOf(state: BattleState) {
+    const effect = only(
+      requireCombatant(state, spellCasterId).activeEffects.filter(
+        ({ kind }) => kind === "turnEndEtherealPhase",
+      ),
+    );
+    return {
+      kind: "magicalEffect",
+      effect: {
+        kind: "spellActiveEffect",
+        activeEffectKind: "turnEndEtherealPhase",
+        effectRef: effect.effectRef,
+      },
+    } as const;
+  }
+
+  test("is offered the spell beside the creatures, and either choice ends it", () => {
+    const state = blinkBeforeDispeller(3, STAYS);
+    const { hole, resolve } = dispelling(state);
+    expect(hole.choices).toEqual([
+      BLINKING_CREATURE,
+      DISPELLER,
+      blinkOf(state),
+    ]);
+    for (const target of [BLINKING_CREATURE, blinkOf(state)]) {
+      const ended = resolved(resolve(target)).state;
+      expect(effectKinds(ended)).toEqual([]);
+      // The caster's turn ends without a roll.
+      expect(currentActorId(endOtherTurn(untilCastersTurn(ended)))).toBe(
+        spellTargetId,
+      );
+    }
+    expect(effectKinds(resolved(resolve(DISPELLER)).state)).toEqual([
+      "turnEndEtherealPhase",
+    ]);
+  });
+
+  test("can't reach the spell while its caster is away", () => {
+    const state = blinkBeforeDispeller(3, VANISHES);
+    const { hole, resolve } = dispelling(state);
+    expect(hole.choices).toEqual([DISPELLER]);
+    for (const target of [BLINKING_CREATURE, blinkOf(state)]) {
+      expect(resolve(target)).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+      });
+    }
+  });
+
+  test.each([
+    { total: 14, left: [] },
+    { total: 13, left: ["turnEndEtherealPhase"] },
+  ])(
+    "from a level 3 slot needs a check of 14 against a level 4 casting: $total leaves $left",
+    ({ total, left }) => {
+      const { resolve } = dispelling(blinkBeforeDispeller(4, STAYS));
+      const asked = resolve(BLINKING_CREATURE);
+      if (asked.tag !== "needsHoles" || asked.frontier.kind !== "holes")
+        throw new Error("Expected the spellcasting ability check.");
+      const check = requireResultHole(asked, "spellcastingAbilityCheck");
+      expect(check).toMatchObject({
+        dc: 14,
+        spellcastingAbilityCheck: { contestedSpellLevel: 4 },
+      });
+      assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+        snapshot: asked.snapshot,
+        subject: asked.frontier.replaySubject,
+        holes: asked.frontier.holes,
+      });
+      const after = resolved(
+        resolve(
+          BLINKING_CREATURE,
+          abilityCheckFill(check, { total, naturalD20: 10 }),
+        ),
+      ).state;
+      expect(effectKinds(after)).toEqual(left);
+    },
+  );
+});
 
 describe("The mechanics Blink is admitted by", () => {
   const { mechanics } = blinkInput;

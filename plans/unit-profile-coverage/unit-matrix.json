@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 248,
-      "numerator": 237,
+      "denominator": 249,
+      "numerator": 238,
       "percent": "95.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 294,
-      "numerator": 280,
-      "percent": "95.2%"
+      "denominator": 295,
+      "numerator": 281,
+      "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 294,
-      "numerator": 292,
+      "denominator": 295,
+      "numerator": 293,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11080,6 +11080,34 @@
       ]
     },
     {
+      "id": "spell.invocation-turn-end-ethereal-phase",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits an ongoing self spell by shape: one operation at the end of the caster's turn whose random table has two rows that cover the die, the lower without an effect and the upper an Ethereal phase. The runtime owns the duration, the roll, what a creature on the Ethereal Plane can do and be the target of, who can see it, and its return at the start of its next turn. The table supplies the space the caster returns to (ASSUMPTIONS A173).",
+      "taskRefs": [
+        "SPELLS-L3-BLINK-QNT",
+        "SPELLS-L3-BLINK"
+      ],
+      "title": "Spell invocation rolls at the end of each of its caster's turns and on a high roll takes the caster to the Ethereal Plane until its next turn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.spell-save-protected-creatures",
       "profileKind": "battle-procedure",
       "qntOwners": [
@@ -11349,13 +11377,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 294,
-        "numerator": 280,
-        "percent": "95.2%"
+        "denominator": 295,
+        "numerator": 281,
+        "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 294,
-        "numerator": 292,
+        "denominator": 295,
+        "numerator": 293,
         "percent": "99.3%"
       }
     },
@@ -16353,6 +16381,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell rolls a die at the end of each of its caster's turns, and on a high roll takes the caster to the Ethereal Plane, out of reach, until the start of its next turn"
+          }
+        ],
+        "profileId": "spell.invocation-turn-end-ethereal-phase",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
         ]
       },
       {
@@ -32703,6 +32747,22 @@
       "taskId": "GH569-MONK-EMPOWERED-STRIKES-QNT"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The model rolls at the end of ten of the caster's turns, takes it to the Ethereal Plane on 4 to 6 and returns it as its next turn starts, also after the last roll, and keeps creatures on different planes from affecting each other.",
+      "profileIds": [
+        "spell.invocation-turn-end-ethereal-phase"
+      ],
+      "taskId": "SPELLS-L3-BLINK-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Blink from its Surface record, ask for the d6 after the turn's other saves, refuse wrong rolls, keep the caster on 1 to 3 and take it away on 4 to 6, refuse attacks on it there, end its grapples, show it only to a creature with See Invisibility, take its Emanation along, return it at the start of its turn even when the minute has run out, combine with Banishment, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-turn-end-ethereal-phase"
+      ],
+      "taskId": "SPELLS-L3-BLINK"
+    },
+    {
       "claimKind": "runtime-evidence",
       "note": "Battle tests put a Druid 2 / Monk 6 in Wolf form, offer its Unarmed Strike as Bludgeoning and Force only with Empowered Strikes, name each strike with its damage type, deal Bludgeoning damage doubled by a Skeleton's Vulnerability and Force damage without it, and reject a forged damage type and a strike without the damage type it has to choose.",
       "profileIds": [
@@ -32983,14 +33043,14 @@
         "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 244,
-        "profileSubsetSupportedUnits": 82,
+        "profileFactDenominator": 245,
+        "profileSubsetSupportedUnits": 83,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 72
+        "unsupportedOrOtherUnits": 71
       },
       {
         "executableUnitDenominator": 157,
@@ -58640,27 +58700,108 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity."
+          "owner": "battle-runtime turn-end Ethereal phase owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the roll, the time away and the return. The space where the caster reappears (one of its choice that it can see within 10 feet of the one it left, or the nearest unoccupied one) and what it sees within 60 feet while away remain table facts, which the tools ask the table to settle with the roll."
         },
-        "followUpTasks": [
+        "deferredMechanics": [
           {
-            "id": "L3-FOLLOWUP-BLINK-PLANAR-PHASE-LIFECYCLE",
-            "mechanic": "Promote Blink's typed planar phase lifecycle as a Spell Effect using Surface phase-transition facts, caster-turn-end random-table branch, already-on-Ethereal spell-ending predicate, origin-space tracking, Ethereal-only interaction limits, start-of-next-turn and spell-end return placement, caller/table-supplied plane occupancy, visible-unoccupied return choices, and nearest-unoccupied fallback witnesses.",
-            "owner": "future planar phase lifecycle Spell Effect owner plus table/spatial plane-position witness owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Blink claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the planar phase lifecycle without storing durable map or plane-position state and without dispatching on Blink id, name, or provenance.",
-            "title": "Blink Planar Phase Lifecycle"
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owner for Antimagic Field",
+              "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1."
+            },
+            "mechanic": "Antimagic Field suppressing the spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table owner of creatures on the Ethereal Plane",
+              "reason": "The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime."
+            },
+            "mechanic": "the spell ending at once when the caster is already on the Ethereal Plane, and other creatures there"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime readied-spell owner",
+              "reason": "The readied-spell owner admits only the spell procedures it releases, and this one isn't among them."
+            },
+            "mechanic": "readying the spell"
           }
         ],
-        "reason": "Blink is authored and installed as an SRD Surface Spell Definition with Action Spell Slot casting, Self range, V/S components, a timed 1-minute duration, a caster-turn-end d6 random table whose 4-6 branch enters an Ethereal Plane phase, typed already-on-Ethereal spell-ending, origin-space tracking, 60-foot gray-origin-plane perception, Ethereal-only interaction, and start-of-next-turn or spell-end return placement to a caster-chosen visible unoccupied space within 10 feet of the space left or the nearest unoccupied space when none is available. No promoted battle-runtime profile is claimed because promoted runtime still needs a planar phase lifecycle owner that consumes table/spatial plane occupancy, origin-space, visible-unoccupied availability, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-turn-end-ethereal-phase"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Blink admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Blink Unit on the caster for 1 minute, without Concentration",
+          "a d6 at the end of each of the caster's turns, ten in all with the turn of the casting, after everything else that ends with the turn; a second casting replaces the first",
+          "on a 4 to 6 the caster is on the Ethereal Plane until the start of its next turn, even when the minute runs out first",
+          "while it is away the caster can't be targeted or affected and can't act on the battlefield, its grapples end, it leaves every aura, its light and the areas that start from it are gone, and its Warding Bond shares no damage with it (ASSUMPTIONS A173)",
+          "creatures on the battlefield can't see it there, except one that sees the Ethereal Plane with See Invisibility or Truesight; a creature it frightens has no line of sight to it otherwise",
+          "Dispel Magic ends the spell on its caster, with a check against a higher spell level, but not while the caster is away"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-BLINK"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-turn-end-ethereal-phase",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
+            "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits an ongoing self spell by shape: one operation at the end of the caster's turn whose random table has two rows that cover the die, the lower without an effect and the upper an Ethereal phase. The runtime owns the duration, the roll, what a creature on the Ethereal Plane can do and be the target of, who can see it, and its return at the start of its next turn. The table supplies the space the caster returns to (ASSUMPTIONS A173).",
+          "taskRefs": [
+            "SPELLS-L3-BLINK-QNT",
+            "SPELLS-L3-BLINK"
+          ],
+          "title": "Spell invocation rolls at the end of each of its caster's turns and on a high roll takes the caster to the Ethereal Plane until its next turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/blink.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [
+          {
+            "place": "battle",
+            "profileId": "spell.invocation-turn-end-ethereal-phase"
+          }
+        ],
+        "status": "owed",
+        "testPaths": []
+      },
       "unitId": "blink"
     },
     {

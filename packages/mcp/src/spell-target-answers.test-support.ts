@@ -1,5 +1,6 @@
 // Answers about a spell's targets, and about where Deflect Attacks sends damage.
 import { Schema } from "effect";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import type { Answer } from "./damage-reaction-table.test-support.ts";
 
 const SpellTargetListSchema = Schema.Struct({
@@ -40,3 +41,19 @@ export const redirectsAt =
           ],
         }
       : undefined;
+
+/** The caster of Dispel Magic aims at a magical effect within its range. */
+export const dispelsEffect: Answer = (hole) => {
+  if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
+  const { choices, targetSpatialFactRequest } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      choices: Schema.Array(JsonSchema),
+      targetSpatialFactRequest: JsonSchema,
+    }),
+  )(hole);
+  const target = choices.find(({ kind }) => kind === "magicalEffect");
+  return {
+    value: target,
+    spatialFacts: [{ ...targetSpatialFactRequest, target }],
+  };
+};

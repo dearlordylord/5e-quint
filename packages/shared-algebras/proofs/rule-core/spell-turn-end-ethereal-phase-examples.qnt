@@ -63,6 +63,14 @@ module spellTurnEndEtherealPhaseExamples {
     }
   }
 
+  run test_ethereal_phase_is_dispelled_only_within_reach = {
+    val away = turnEnds(BLINKING, BLINK_ROLL, 4)
+    all {
+      assert(not(rollsAtTurnEnd(dispelledFrom(BLINKING, OriginPlane)))),
+      assert(dispelledFrom(away, OriginPlane) == away),
+    }
+  }
+
   run test_ethereal_phase_puts_the_caster_out_of_reach_and_sight = {
     val away = turnEnds(BLINKING, BLINK_ROLL, 5)
     all {
