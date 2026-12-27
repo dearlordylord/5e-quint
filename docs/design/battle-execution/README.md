@@ -6,7 +6,7 @@
 
 **Working decision after [#1693](https://github.com/dearlordylord/5e-quint/issues/1693).** Use synchronous TypeScript generators. A procedure delegates with `yield*` and [asks Runtime only for external input](#does-every-operation-need-a-command). Read current facts and apply changes through ordinary operations bound to the relevant creatures. The same approach [worked for a ritual outside Battle](#who-validates-a-ritual-answer).
 
-**Latest test.** Starting at the offered cast let the new procedure [resolve the first attack and every leap](#where-does-the-first-attack-start) and leave End Turn available. A self-hit then exposed [why payment and publication need different checks](#when-does-a-spell-slot-become-unavailable).
+**Design review.** [Follow a single attack through Shield and Counterspell](#what-does-counterspell-interrupt). Read the two procedures and follow the same roll through both outcomes. The execution engine from the previous trial stayed unchanged.
 
 Both standalone designs reproduced [all three Counterspell outcomes](#nested-counterspell). The [migration review](migration.md#current-frontier) leaves the direct Runtime API question for later. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
 
@@ -328,7 +328,116 @@ The trial also gave two attempts the same pending attack under one Runtime owner
 
 In a separate recovery check, one Node process saved the game at the damage roll for a second target. The first attack had hit through Shield. A new process read the trusted V8 checkpoint, recovered the same question, applied the second hit and ended the turn. Shield, the spent Reaction and the first hit survived. This tested reconstruction on the same Node version. The file did not grant permission to update a shared session.
 
-**Next test.** [Interrupt either the orb or Shield with Counterspell](https://github.com/dearlordylord/5e-quint/issues/1703). The interrupted spell can cost an Action or Reaction and leave its slot available. The isolated trial had no interruption before a cast took effect. Its placement of the payment must not become a universal rule.
+### What does Counterspell interrupt?
+
+The [#1703 trial](https://github.com/dearlordylord/5e-quint/issues/1703) separates **declaring a spell**, **spending its slot** and **applying its effect**. A Wizard can lose the Action or Reaction used to cast a spell and keep the slot. A creature that successfully casts Counterspell spends a Reaction and a slot even if the other creature succeeds on its save.
+
+Start with [Chromatic Orb](../../../packages/surface/content/chromatic_orb.dhall), [Shield](../../../packages/surface/content/shield.dhall) and [Counterspell](../../../packages/surface/content/counterspell.dhall). Their authored rules describe what repeats, what changes AC and which casting can be interrupted. Core decides when to evaluate them. The table supplies current distance and sight when an eligible observer needs them.
+
+```mermaid
+flowchart LR
+  D["Dhall Unit"] --> S["Surface record"]
+  S --> A["Admitted spell procedure"]
+  A --> C["Core calls and local values"]
+  C -->|bound operations| W["Private working state"]
+  C -->|question| R["Runtime"]
+  R -->|accepted reply| C
+  R <-->|ask and answer| T["Table"]
+  W -->|result| R
+  R -->|current revision only| G["Next session"]
+```
+
+In this example C sees A casting the orb and declines to interrupt. A rolls a provisional hit against B. The roll is high enough to hit B without Shield and low enough to miss if Shield takes effect.
+
+```mermaid
+sequenceDiagram
+  participant A as A · Orb
+  participant R as Attack
+  participant B as B · Shield
+  participant C as C · Counterspell
+  A->>R: Orb spends its slot. Roll once.
+  R->>B: This roll would hit. Respond?
+  B->>C: B spends a Reaction. Interrupt Shield?
+  C-->>B: C spends a Reaction and a slot. B makes a Constitution save.
+  alt B fails
+    B-->>R: Keep B's slot. No AC change.
+    R-->>A: Same roll hits. Deal 6 damage.
+  else B succeeds
+    B-->>R: Spend B's slot. AC increases by 5.
+    R-->>A: Same roll misses. No damage.
+  end
+```
+
+C could instead have interrupted the orb. If A failed that save, A lost the Action and kept the slot. No attack roll, Shield decision or damage question followed.
+
+#### Read the procedures in play order
+
+The declaration spends the Action or Reaction and reserves this turn's use of a slot. It returns a function that either releases that reservation or spends the slot. That function reads the world **after** any response. Using the world from before the call would erase C's expenditure.
+
+```ts
+function* cast(casting: Casting): Rule<Outcome, InterruptionQuestion> {
+  const settle = declare(casting);
+  const countered = yield* interrupted(read, casting, cast);
+  return settle(countered);
+}
+```
+
+An attack keeps the original roll in a local variable. It records that an attack happened even if Shield later makes it miss. Only a confirmed hit can trigger Multiattack Defense against the same attacker.
+
+```ts
+function* spellAttack<Roll>(ops: {
+  roll(): Rule<Roll, Question>;
+  hits(roll: Roll): boolean;
+  record(): void;
+  confirm(): void;
+  respond(): Rule<void, Question>;
+  damage(roll: Roll): Rule<Hit, Question>;
+}): Rule<Hit | null, Question> {
+  const roll = yield* ops.roll();
+  const provisional = ops.hits(roll);
+  ops.record();
+  if (!provisional) return null;
+  yield* ops.respond();
+  if (!ops.hits(roll)) return null;
+  ops.confirm();
+  return yield* ops.damage(roll);
+}
+```
+
+This distinction caught a mistake in the previous prototype. A Ranger had already gained protection against another attack while the table was still deciding whether to cast Shield. The protection persisted after Shield turned the hit into a miss. Separating the two operations kept the attack on record and removed the unearned protection.
+
+#### What does a developer change?
+
+| Change                                           | Owner                                           | Check                                                                                                                         |
+| ------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Describe another Unit using supported constructs | Dhall author                                    | The admitted profile retains the trigger, target and effect.                                                                  |
+| Handle a new way to interrupt a casting          | Core developer working on the casting procedure | Try it against both an Action and a Reaction. The interrupted caller uses the same result.                                    |
+| Change how pending calls are stored              | Runtime developer                               | Resume at the save, reject a stale reply and finish the turn from the only winning session. No spell procedure should change. |
+
+The execution engine from #1701 ran unchanged. It stored accepted answers, rebuilt calls on a private copy and checked the current revision before accepting a competing reply. The rules supplied the questions. The engine never chose a defender, a spell or a save result.
+
+A fourth Wizard tested the same procedure one level deeper. D interrupted C's Counterspell. Restoring at C's save gave two branches. When C failed, C lost the Reaction and kept the slot. Shield took effect and B kept 40 HP. When C succeeded and B then failed, Shield dissipated and B finished at 34 HP. Both branches reached End Turn.
+
+#### What does a restart reconstruct?
+
+```mermaid
+flowchart TD
+  O["Original session and offered action"] --> P["Run the same Core procedures privately"]
+  H["Accepted answers in order"] --> P
+  P --> V{"Same actor, question and choices?"}
+  V -->|no| X["Stop before changing the session"]
+  V -->|yes| Q["Resume at B's save"]
+  Q -->|wrong owner or stale answer| Q
+  Q -->|valid answer| N["Resolve Shield and reuse A's roll"]
+```
+
+The trial retained the opening and accepted answers. It reconstructed the attack roll and the function returned by declaration. It did not serialize a JavaScript closure. Reconstructing an attempt gave it no authority to overwrite a newer game revision.
+
+#### What still needs work?
+
+An internal test passed B's Shield to another caster who also knew Shield. The first version accepted it. The revised binding looks up the offered procedure on the actor and checks the available resource and Reaction before changing anything. The caller still has to establish a valid trigger.
+
+The prototype also grants some operations permission to replace the entire battle state. Target admission and damage choices still reconstruct existing fills, and Shield eligibility repeats some checks because the production query expects a continuation. Retire each workaround against a concrete case. Try to change an unrelated creature's HP, swap two damage sources or offer a second Reaction. Keep the checks that reject those mistakes when the adapter goes away.
 
 ### Which answers can travel together?
 

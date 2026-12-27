@@ -4,7 +4,9 @@
 
 ## Current frontier
 
-**Continue the Core design. Keep production migration paused.** In [#1701](https://github.com/dearlordylord/5e-quint/issues/1701), one caller took the offered cast all the way through damage, recovery and a legal End Turn. A [self-hit](README.md#when-does-a-spell-slot-become-unavailable) exposed a cost that nested calls could not see. Paying before the attack fixed this example. [#1703](https://github.com/dearlordylord/5e-quint/issues/1703) tests which costs survive Counterspell against the original spell and against a nested defense.
+**Review the Core design before widening the trial.** In [#1703](https://github.com/dearlordylord/5e-quint/issues/1703), [the same casting procedure](README.md#what-does-counterspell-interrupt) handled the original spell, a defense and the spell interrupting it. The execution engine stayed unchanged. The old route still showed an unused slot after the table declined to interrupt the orb. It also offered the caster a [second slotted spell](https://github.com/dearlordylord/5e-quint/issues/1702). Keep production migration paused.
+
+Review the actual code for three decisions. Can the author of a spell ignore recovery? Can a response change only the resources and effects that it owns? Can a new damage source use the shared hit procedure without changing the caller? After that review, inventory the SRD for unsupported rules and interactions. Keep unfamiliar combinations aside to test the design after the first implementation.
 
 Before adopting this path, extract the common defense eligibility check and replace the old target and damage-choice fill scans with operations on one target and one hit. Retain the spatial checks and the identity of each source. Require one transaction owner across all entry points. A restored attempt must lose the right to publish when another reply advances the same game, even if a sibling question stays open.
 

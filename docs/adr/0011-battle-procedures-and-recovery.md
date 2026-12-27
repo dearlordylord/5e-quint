@@ -60,6 +60,13 @@ slot on Shield. The casting procedure decides when a cost takes effect.
 Runtime keeps that change visible to the rest of the attempt and decides
 whether the attempt can update the game.
 
+Separate the cost of attempting a spell from the cost of completing it.
+In the [Counterspell trial](../design/battle-execution/README.md#what-does-counterspell-interrupt),
+a failed save cost the caster an Action or Reaction but left the slot
+available. The same casting procedure handled an interruption of the
+original spell and an interruption of Shield. Recording an attack roll
+also remained separate from applying effects that require a confirmed hit.
+
 ### Which calls reach the interpreter?
 
 For the first implementation, only a request for table input needs to
