@@ -938,391 +938,409 @@ describe("Marked secondary damage replays", () => {
 
   // The damage of the released Acid Splash opens another Reaction, and the
   // attack that it interrupted goes on after it.
-  test("replays paid Ready children before and between marked damage Reactions", () => {
-    const initial = breathWeaponBattle({
-      markedSecondaryDamage: true,
-      damageReactions: true,
-      readiedChildren: true,
-    });
-    const withState = (state: BattleState) =>
-      battleRuntimeSessionForTest({ state, context: initial.context });
-    const advance = (state: BattleState, actorId: CombatantId) =>
-      requireResolved(endTurn({ state, actorId })).state;
-    function ready(input: {
-      state: BattleState;
-      caster: CombatantId;
-      spell: Parameters<typeof cantripSpellInvocationRef>;
-      trigger: "attackHit" | "afterDamage";
-    }) {
-      return requireResolved(
-        resolveReadySpellForTest({
-          state: input.state,
-          actorId: input.caster,
-          procedureRef: requireCharacterSpellProcedureRefForTest(
-            withState(input.state),
-            input.caster,
-            cantripSpellInvocationRef(...input.spell),
-          ),
-          trigger: input.trigger,
-        }),
-      ).state;
-    }
-    function mark(
-      state: BattleState,
-      actorId: CombatantId,
-      recipient: CombatantId,
-    ) {
-      const cast = discoverBattleActs(withState(state)).find(
-        ({ subject }) =>
-          subject.tag === "bonusActionSpell" && subject.actorId === actorId,
-      );
-      if (cast === undefined) throw new Error("Expected the owned mark cast.");
-      return requireResolved(
-        resolveBattleSubject({
-          state,
-          subject: cast.subject,
-          fills: [
-            targetFill(
-              requireHole(cast.initialHoles, "targetChoice"),
-              recipient,
-            ),
-          ],
-        }),
-      ).state;
-    }
-    const firstReady = ready({
-      state: advance(
-        mark(initial.state, secondTargetId, spellTargetId),
-        secondTargetId,
-      ),
-      caster: earlyReadiedCasterId,
-      spell: ["acid_splash", "saveGatedDamage"],
-      trigger: "attackHit",
-    });
-    const secondReady = ready({
-      state: advance(firstReady, earlyReadiedCasterId),
-      caster: lateReadiedCasterId,
-      spell: ["ray_of_frost", "spellAttackDamage"],
-      trigger: "afterDamage",
-    });
-    const state = mark(
-      advance(secondReady, lateReadiedCasterId),
-      spellCasterId,
-      spellTargetId,
-    );
-    const session = withState(state);
-    const attack = characterAttackSubjectForTest(
-      state,
-      spellCasterId,
-      "Longsword",
-    );
-    type Pending = Extract<
-      BattleRuntimeTransactionResult,
-      { readonly tag: "needsHoles" }
-    >;
-    function pending(result: BattleRuntimeTransactionResult): Pending {
-      if (result.tag !== "needsHoles")
-        throw new Error("Expected an owned continuation, got " + result.tag);
-      return result;
-    }
-    function ordinary<K extends BattleHole["kind"]>(owner: Pending, kind: K) {
-      const frontier = owner.resolution.envelope.frontier;
-      if (frontier.kind !== "holes")
-        throw new Error("Expected an ordinary frontier.");
-      return requireHole(frontier.holes, kind);
-    }
-    const submit = (owner: Pending, fills: readonly BattleFill[]) => {
-      const frontier = owner.resolution.envelope.frontier;
-      if (frontier.kind !== "holes")
-        throw new Error("Expected an ordinary subject.");
-      return settleBattleRuntimeTransaction({
-        session: owner.resolution.session,
-        transaction: owner.transaction,
-        operation: {
-          kind: "ordinarySubject",
-          subject: frontier.replaySubject,
-          fills,
-        },
+  test(
+    "replays paid Ready children before and between marked damage Reactions",
+    () => {
+      const initial = breathWeaponBattle({
+        markedSecondaryDamage: true,
+        damageReactions: true,
+        readiedChildren: true,
       });
-    };
-    function release(owner: Pending, responderId: CombatantId) {
-      const frontier = owner.resolution.envelope.frontier;
-      if (frontier.kind !== "interruptDecision")
-        throw new Error("Expected a Ready Reaction window.");
-      const choice = frontier.choices.find(
-        (entry) =>
-          entry.kind === "nestedProcedure" &&
-          entry.subject.command === "releaseReadiedSpell" &&
-          entry.subject.readiedSpellCasterId === responderId,
+      const withState = (state: BattleState) =>
+        battleRuntimeSessionForTest({ state, context: initial.context });
+      const advance = (state: BattleState, actorId: CombatantId) =>
+        requireResolved(endTurn({ state, actorId })).state;
+      function ready(input: {
+        state: BattleState;
+        caster: CombatantId;
+        spell: Parameters<typeof cantripSpellInvocationRef>;
+        trigger: "attackHit" | "afterDamage";
+      }) {
+        return requireResolved(
+          resolveReadySpellForTest({
+            state: input.state,
+            actorId: input.caster,
+            procedureRef: requireCharacterSpellProcedureRefForTest(
+              withState(input.state),
+              input.caster,
+              cantripSpellInvocationRef(...input.spell),
+            ),
+            trigger: input.trigger,
+          }),
+        ).state;
+      }
+      function mark(
+        state: BattleState,
+        actorId: CombatantId,
+        recipient: CombatantId,
+      ) {
+        const cast = discoverBattleActs(withState(state)).find(
+          ({ subject }) =>
+            subject.tag === "bonusActionSpell" && subject.actorId === actorId,
+        );
+        if (cast === undefined)
+          throw new Error("Expected the owned mark cast.");
+        return requireResolved(
+          resolveBattleSubject({
+            state,
+            subject: cast.subject,
+            fills: [
+              targetFill(
+                requireHole(cast.initialHoles, "targetChoice"),
+                recipient,
+              ),
+            ],
+          }),
+        ).state;
+      }
+      const firstReady = ready({
+        state: advance(
+          mark(initial.state, secondTargetId, spellTargetId),
+          secondTargetId,
+        ),
+        caster: earlyReadiedCasterId,
+        spell: ["acid_splash", "saveGatedDamage"],
+        trigger: "attackHit",
+      });
+      const secondReady = ready({
+        state: advance(firstReady, earlyReadiedCasterId),
+        caster: lateReadiedCasterId,
+        spell: ["ray_of_frost", "spellAttackDamage"],
+        trigger: "afterDamage",
+      });
+      const state = mark(
+        advance(secondReady, lateReadiedCasterId),
+        spellCasterId,
+        spellTargetId,
       );
-      if (
-        choice?.kind !== "nestedProcedure" ||
-        choice.subject.command !== "releaseReadiedSpell"
-      )
-        throw new Error("Expected the selected Ready release.");
-      return pending(
-        settleBattleRuntimeTransaction({
+      const session = withState(state);
+      const attack = characterAttackSubjectForTest(
+        state,
+        spellCasterId,
+        "Longsword",
+      );
+      type Pending = Extract<
+        BattleRuntimeTransactionResult,
+        { readonly tag: "needsHoles" }
+      >;
+      function pending(result: BattleRuntimeTransactionResult): Pending {
+        if (result.tag !== "needsHoles")
+          throw new Error("Expected an owned continuation, got " + result.tag);
+        return result;
+      }
+      function ordinary<K extends BattleHole["kind"]>(owner: Pending, kind: K) {
+        const frontier = owner.resolution.envelope.frontier;
+        if (frontier.kind !== "holes")
+          throw new Error("Expected an ordinary frontier.");
+        return requireHole(frontier.holes, kind);
+      }
+      const submit = (owner: Pending, fills: readonly BattleFill[]) => {
+        const frontier = owner.resolution.envelope.frontier;
+        if (frontier.kind !== "holes")
+          throw new Error("Expected an ordinary subject.");
+        return settleBattleRuntimeTransaction({
+          session: owner.resolution.session,
+          transaction: owner.transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: frontier.replaySubject,
+            fills,
+          },
+        });
+      };
+      function release(owner: Pending, responderId: CombatantId) {
+        const frontier = owner.resolution.envelope.frontier;
+        if (frontier.kind !== "interruptDecision")
+          throw new Error("Expected a Ready Reaction window.");
+        const choice = frontier.choices.find(
+          (entry) =>
+            entry.kind === "nestedProcedure" &&
+            entry.subject.command === "releaseReadiedSpell" &&
+            entry.subject.readiedSpellCasterId === responderId,
+        );
+        if (
+          choice?.kind !== "nestedProcedure" ||
+          choice.subject.command !== "releaseReadiedSpell"
+        )
+          throw new Error("Expected the selected Ready release.");
+        return pending(
+          settleBattleRuntimeTransaction({
+            session: owner.resolution.session,
+            transaction: owner.transaction,
+            operation: {
+              kind: "interruptDecision",
+              fill: interruptDecisionFill(frontier.decisionHole, {
+                kind: "resolve",
+                responderId,
+                choice: {
+                  kind: "releaseReadiedSpell",
+                  procedureRef: choice.subject.procedureRef,
+                  fills: [],
+                },
+              }),
+            },
+          }),
+        );
+      }
+      function damageCheckpoint(owner: Pending, damagedId: CombatantId) {
+        const frame = owner.resolution.session.state.interruptStack.at(-1);
+        if (frame?.kind !== "interruptCheckpoint")
+          throw new Error("Expected a damage interrupt checkpoint.");
+        expect(frame.frame).toMatchObject({
+          trigger: "afterDamage",
+          damagedId,
+        });
+        return frame.frame;
+      }
+      function decline(owner: Pending, responderId: CombatantId) {
+        const frontier = owner.resolution.envelope.frontier;
+        if (frontier.kind !== "interruptDecision")
+          throw new Error("Expected a damage Reaction window.");
+        expect(frontier.decisionHole.eligibleResponders).toEqual([responderId]);
+        return settleBattleRuntimeTransaction({
           session: owner.resolution.session,
           transaction: owner.transaction,
           operation: {
             kind: "interruptDecision",
             fill: interruptDecisionFill(frontier.decisionHole, {
-              kind: "resolve",
+              kind: "decline",
               responderId,
-              choice: {
-                kind: "releaseReadiedSpell",
-                procedureRef: choice.subject.procedureRef,
-                fills: [],
-              },
             }),
           },
-        }),
-      );
-    }
-    function damageCheckpoint(owner: Pending, damagedId: CombatantId) {
-      const frame = owner.resolution.session.state.interruptStack.at(-1);
-      if (frame?.kind !== "interruptCheckpoint")
-        throw new Error("Expected a damage interrupt checkpoint.");
-      expect(frame.frame).toMatchObject({ trigger: "afterDamage", damagedId });
-      return frame.frame;
-    }
-    function decline(owner: Pending, responderId: CombatantId) {
-      const frontier = owner.resolution.envelope.frontier;
-      if (frontier.kind !== "interruptDecision")
-        throw new Error("Expected a damage Reaction window.");
-      expect(frontier.decisionHole.eligibleResponders).toEqual([responderId]);
-      return settleBattleRuntimeTransaction({
-        session: owner.resolution.session,
-        transaction: owner.transaction,
-        operation: {
-          kind: "interruptDecision",
-          fill: interruptDecisionFill(frontier.decisionHole, {
-            kind: "decline",
-            responderId,
-          }),
-        },
-      });
-    }
-    function reopened(
-      owner: Pending,
-      paidTarget: CombatantId,
-      paidHp: number,
-    ): Pending {
-      const archive = Result.getOrThrow(
-        retainBattleRuntimeContinuation(
-          owner.resolution.session,
-          owner.transaction,
-        ),
-      );
-      const forged = structuredClone(archive);
-      for (const snapshot of forged.sessions) {
-        const victim = snapshot.state.combatants.get(paidTarget);
-        if (victim?.hp === paidHp)
-          Object.assign(victim, { hp: Hp(paidHp + 1) });
+        });
       }
-      expect(restoreBattleRuntimeContinuation(forged)).toEqual(
-        Result.fail(
-          "Saved pending Battle transaction differs from its replayed predecessor.",
-        ),
-      );
-      const restored = Result.getOrThrow(
-        restoreBattleRuntimeContinuation(structuredClone(archive)),
-      );
-      if (restored.transaction === null)
-        throw new Error("Expected the original pending owner.");
-      expect(restored.session.state).toEqual(owner.resolution.session.state);
-      const published = battlePendingTransactionEnvelopeForSession(
-        restored.transaction,
-        restored.session,
-      );
-      if (published.tag !== "valid")
-        throw new Error("Expected the restored public frontier.");
-      expect(published.envelope).toEqual(owner.resolution.envelope);
-      return {
-        ...owner,
-        transaction: restored.transaction,
-        resolution: {
-          ...owner.resolution,
-          session: restored.session,
-        },
-      };
-    }
-    const selected = pending(
-      settleBattleRuntimeTransaction({
-        session,
-        transaction: null,
-        operation: { kind: "ordinarySubject", subject: attack, fills: [] },
-      }),
-    );
-    const baseTarget = attackTargetFill(
-      ordinary(selected, "targetChoice"),
-      spellCasterId,
-      spellTargetId,
-    );
-    const targeted = pending(
-      submit(selected, [
-        {
-          ...baseTarget,
-          spatialFacts: [
-            ...(baseTarget.spatialFacts ?? []),
-            ...reactionFacts(ordinary(selected, "targetChoice"), spellTargetId),
-          ],
-        },
-      ]),
-    );
-    const hit = pending(
-      submit(targeted, [
-        attackRollFill(ordinary(targeted, "attackRoll"), {
-          naturalD20: 20,
-          total: 23,
+      function reopened(
+        owner: Pending,
+        paidTarget: CombatantId,
+        paidHp: number,
+      ): Pending {
+        const archive = Result.getOrThrow(
+          retainBattleRuntimeContinuation(
+            owner.resolution.session,
+            owner.transaction,
+          ),
+        );
+        const forged = structuredClone(archive);
+        for (const snapshot of forged.sessions) {
+          const victim = snapshot.state.combatants.get(paidTarget);
+          if (victim?.hp === paidHp)
+            Object.assign(victim, { hp: Hp(paidHp + 1) });
+        }
+        expect(restoreBattleRuntimeContinuation(forged)).toEqual(
+          Result.fail(
+            "Saved pending Battle transaction differs from its replayed predecessor.",
+          ),
+        );
+        const restored = Result.getOrThrow(
+          restoreBattleRuntimeContinuation(structuredClone(archive)),
+        );
+        if (restored.transaction === null)
+          throw new Error("Expected the original pending owner.");
+        expect(restored.session.state).toEqual(owner.resolution.session.state);
+        const published = battlePendingTransactionEnvelopeForSession(
+          restored.transaction,
+          restored.session,
+        );
+        if (published.tag !== "valid")
+          throw new Error("Expected the restored public frontier.");
+        expect(published.envelope).toEqual(owner.resolution.envelope);
+        return {
+          ...owner,
+          transaction: restored.transaction,
+          resolution: {
+            ...owner.resolution,
+            session: restored.session,
+          },
+        };
+      }
+      const selected = pending(
+        settleBattleRuntimeTransaction({
+          session,
+          transaction: null,
+          operation: { kind: "ordinarySubject", subject: attack, fills: [] },
         }),
-      ]),
-    );
-    const acid = release(hit, earlyReadiedCasterId);
-    const acidDamage = pending(
-      submit(acid, [
-        {
-          kind: "savingThrowOutcome",
-          holeId: ordinary(acid, "savingThrowOutcome").holeId,
-          value: {
-            area: {
-              originAnchorId: earlyReadiedCasterId,
-              affectedTargetIds: [earlyReadiedVictimId],
-            },
-            outcomes: [
-              {
-                targetId: earlyReadiedVictimId,
-                succeeded: false,
-                withoutRoll: true,
-              },
+      );
+      const baseTarget = attackTargetFill(
+        ordinary(selected, "targetChoice"),
+        spellCasterId,
+        spellTargetId,
+      );
+      const targeted = pending(
+        submit(selected, [
+          {
+            ...baseTarget,
+            spatialFacts: [
+              ...(baseTarget.spatialFacts ?? []),
+              ...reactionFacts(
+                ordinary(selected, "targetChoice"),
+                spellTargetId,
+              ),
             ],
           },
-        },
-      ]),
-    );
-    const acidWindow = pending(
-      submit(acidDamage, [
-        damageRollFillWithGroups(ordinary(acidDamage, "rolledDice"), [[4]]),
-      ]),
-    );
-    damageCheckpoint(acidWindow, earlyReadiedVictimId);
-    const heldRay =
-      acidWindow.resolution.session.state.readiedSpells.get(
-        lateReadiedCasterId,
-      );
-    if (heldRay === undefined)
-      throw new Error("Expected the held Ray of Frost.");
-    const resumedAttack = pending(decline(acidWindow, lateReadiedCasterId));
-    const attackState = resumedAttack.resolution.session.state;
-    expect(attackState.readiedSpells.get(lateReadiedCasterId)).toEqual(heldRay);
-    expect(
-      attackState.combatants.get(lateReadiedCasterId)?.reactionAvailable,
-    ).toBe(true);
-    expect(attackState.readiedSpells.has(earlyReadiedCasterId)).toBe(false);
-    expect(
-      attackState.combatants.get(earlyReadiedCasterId)?.reactionAvailable,
-    ).toBe(false);
-    expect(attackState.combatants.get(earlyReadiedVictimId)?.hp).toBe(16);
-    const primary = damageRollFillWithGroups(
-      ordinary(resumedAttack, "rolledDice"),
-      [
-        [2, 2],
-        [2, 2],
-      ],
-    );
-    const markedDecision = pending(submit(resumedAttack, [primary]));
-    const use = unitFeatureDecisionFill(
-      ordinary(markedDecision, "unitFeatureDecision"),
-      "use",
-    );
-    const markedTarget = pending(submit(markedDecision, [use]));
-    const markedSelection = markedSecondaryTargetFill(
-      ordinary(markedTarget, "targetChoice"),
-      30,
-      reactionFacts(ordinary(markedTarget, "targetChoice"), secondTargetId),
-    );
-    const markedDice = pending(submit(markedTarget, [markedSelection]));
-    const markedRoll = rolledDiceFill(ordinary(markedDice, "rolledDice"), [6]);
-    const primaryWindow = pending(
-      submit(resumedAttack, [primary, use, markedSelection, markedRoll]),
-    );
-    expect(damageCheckpoint(primaryWindow, spellTargetId)).toMatchObject({
-      continuation: {
-        deferredMarkedSecondary: { originalTargetId: spellTargetId },
-      },
-    });
-    expect(
-      primaryWindow.resolution.session.state.combatants.get(spellTargetId)?.hp,
-    ).toBe(12);
-    expect(
-      primaryWindow.resolution.session.state.combatants.get(secondTargetId)?.hp,
-    ).toBe(20);
-
-    function lateAndSettle(origin: Pending, restore: boolean) {
-      const ray = release(origin, lateReadiedCasterId);
-      const aim = pending(
-        submit(ray, [
-          spellTargetFill(
-            ordinary(ray, "targetChoice"),
-            "ray_of_frost",
-            lateReadiedCasterId,
-            lateReadiedVictimId,
-          ),
         ]),
       );
-      const rayDamage = pending(
-        submit(aim, [
-          attackRollFill(ordinary(aim, "attackRoll"), {
-            naturalD20: 15,
-            total: 20,
+      const hit = pending(
+        submit(targeted, [
+          attackRollFill(ordinary(targeted, "attackRoll"), {
+            naturalD20: 20,
+            total: 23,
           }),
         ]),
       );
-      const returned = pending(
-        submit(rayDamage, [
-          damageRollFillWithGroups(ordinary(rayDamage, "rolledDice"), [[4]]),
+      const acid = release(hit, earlyReadiedCasterId);
+      const acidDamage = pending(
+        submit(acid, [
+          {
+            kind: "savingThrowOutcome",
+            holeId: ordinary(acid, "savingThrowOutcome").holeId,
+            value: {
+              area: {
+                originAnchorId: earlyReadiedCasterId,
+                affectedTargetIds: [earlyReadiedVictimId],
+              },
+              outcomes: [
+                {
+                  targetId: earlyReadiedVictimId,
+                  succeeded: false,
+                  withoutRoll: true,
+                },
+              ],
+            },
+          },
         ]),
       );
-      const postRay = returned.resolution.session.state;
-      expect(postRay.readiedSpells.has(lateReadiedCasterId)).toBe(false);
+      const acidWindow = pending(
+        submit(acidDamage, [
+          damageRollFillWithGroups(ordinary(acidDamage, "rolledDice"), [[4]]),
+        ]),
+      );
+      damageCheckpoint(acidWindow, earlyReadiedVictimId);
+      const heldRay =
+        acidWindow.resolution.session.state.readiedSpells.get(
+          lateReadiedCasterId,
+        );
+      if (heldRay === undefined)
+        throw new Error("Expected the held Ray of Frost.");
+      const resumedAttack = pending(decline(acidWindow, lateReadiedCasterId));
+      const attackState = resumedAttack.resolution.session.state;
+      expect(attackState.readiedSpells.get(lateReadiedCasterId)).toEqual(
+        heldRay,
+      );
       expect(
-        postRay.combatants.get(lateReadiedCasterId)?.reactionAvailable,
+        attackState.combatants.get(lateReadiedCasterId)?.reactionAvailable,
+      ).toBe(true);
+      expect(attackState.readiedSpells.has(earlyReadiedCasterId)).toBe(false);
+      expect(
+        attackState.combatants.get(earlyReadiedCasterId)?.reactionAvailable,
       ).toBe(false);
-      expect(postRay.combatants.get(lateReadiedVictimId)?.hp).toBe(16);
-      damageCheckpoint(returned, spellTargetId);
-      const secondarySave = pending(decline(returned, spellTargetId));
-      const saveOwner = restore
-        ? reopened(secondarySave, lateReadiedVictimId, 16)
-        : secondarySave;
-      const secondaryWindow = pending(
-        submit(saveOwner, [
-          concentrationSavingThrowFill(
-            ordinary(saveOwner, "concentrationSavingThrow"),
-            true,
-          ),
-        ]),
+      expect(attackState.combatants.get(earlyReadiedVictimId)?.hp).toBe(16);
+      const primary = damageRollFillWithGroups(
+        ordinary(resumedAttack, "rolledDice"),
+        [
+          [2, 2],
+          [2, 2],
+        ],
       );
-      damageCheckpoint(secondaryWindow, secondTargetId);
-      const finish = decline(
-        restore
-          ? reopened(secondaryWindow, lateReadiedVictimId, 16)
-          : secondaryWindow,
-        secondTargetId,
+      const markedDecision = pending(submit(resumedAttack, [primary]));
+      const use = unitFeatureDecisionFill(
+        ordinary(markedDecision, "unitFeatureDecision"),
+        "use",
       );
-      if (finish.tag !== "settled")
-        throw new Error("Expected the marked attack to settle.");
-      const final = finish.session.state;
-      expect(final.combatants.get(spellTargetId)?.hp).toBe(12);
-      expect(final.combatants.get(secondTargetId)?.hp).toBe(14);
-      expect(final.combatants.get(earlyReadiedVictimId)?.hp).toBe(16);
-      expect(final.combatants.get(lateReadiedVictimId)?.hp).toBe(16);
+      const markedTarget = pending(submit(markedDecision, [use]));
+      const markedSelection = markedSecondaryTargetFill(
+        ordinary(markedTarget, "targetChoice"),
+        30,
+        reactionFacts(ordinary(markedTarget, "targetChoice"), secondTargetId),
+      );
+      const markedDice = pending(submit(markedTarget, [markedSelection]));
+      const markedRoll = rolledDiceFill(
+        ordinary(markedDice, "rolledDice"),
+        [6],
+      );
+      const primaryWindow = pending(
+        submit(resumedAttack, [primary, use, markedSelection, markedRoll]),
+      );
+      expect(damageCheckpoint(primaryWindow, spellTargetId)).toMatchObject({
+        continuation: {
+          deferredMarkedSecondary: { originalTargetId: spellTargetId },
+        },
+      });
       expect(
-        final.currentTurnResources.markedDamageSecondaryTargetUses,
-      ).toHaveLength(1);
-      return final;
-    }
-    expect(
-      lateAndSettle(reopened(primaryWindow, earlyReadiedVictimId, 16), true),
-    ).toEqual(lateAndSettle(primaryWindow, false));
-  });
+        primaryWindow.resolution.session.state.combatants.get(spellTargetId)
+          ?.hp,
+      ).toBe(12);
+      expect(
+        primaryWindow.resolution.session.state.combatants.get(secondTargetId)
+          ?.hp,
+      ).toBe(20);
+
+      function lateAndSettle(origin: Pending, restore: boolean) {
+        const ray = release(origin, lateReadiedCasterId);
+        const aim = pending(
+          submit(ray, [
+            spellTargetFill(
+              ordinary(ray, "targetChoice"),
+              "ray_of_frost",
+              lateReadiedCasterId,
+              lateReadiedVictimId,
+            ),
+          ]),
+        );
+        const rayDamage = pending(
+          submit(aim, [
+            attackRollFill(ordinary(aim, "attackRoll"), {
+              naturalD20: 15,
+              total: 20,
+            }),
+          ]),
+        );
+        const returned = pending(
+          submit(rayDamage, [
+            damageRollFillWithGroups(ordinary(rayDamage, "rolledDice"), [[4]]),
+          ]),
+        );
+        const postRay = returned.resolution.session.state;
+        expect(postRay.readiedSpells.has(lateReadiedCasterId)).toBe(false);
+        expect(
+          postRay.combatants.get(lateReadiedCasterId)?.reactionAvailable,
+        ).toBe(false);
+        expect(postRay.combatants.get(lateReadiedVictimId)?.hp).toBe(16);
+        damageCheckpoint(returned, spellTargetId);
+        const secondarySave = pending(decline(returned, spellTargetId));
+        const saveOwner = restore
+          ? reopened(secondarySave, lateReadiedVictimId, 16)
+          : secondarySave;
+        const secondaryWindow = pending(
+          submit(saveOwner, [
+            concentrationSavingThrowFill(
+              ordinary(saveOwner, "concentrationSavingThrow"),
+              true,
+            ),
+          ]),
+        );
+        damageCheckpoint(secondaryWindow, secondTargetId);
+        const finish = decline(
+          restore
+            ? reopened(secondaryWindow, lateReadiedVictimId, 16)
+            : secondaryWindow,
+          secondTargetId,
+        );
+        if (finish.tag !== "settled")
+          throw new Error("Expected the marked attack to settle.");
+        const final = finish.session.state;
+        expect(final.combatants.get(spellTargetId)?.hp).toBe(12);
+        expect(final.combatants.get(secondTargetId)?.hp).toBe(14);
+        expect(final.combatants.get(earlyReadiedVictimId)?.hp).toBe(16);
+        expect(final.combatants.get(lateReadiedVictimId)?.hp).toBe(16);
+        expect(
+          final.currentTurnResources.markedDamageSecondaryTargetUses,
+        ).toHaveLength(1);
+        return final;
+      }
+      expect(
+        lateAndSettle(reopened(primaryWindow, earlyReadiedVictimId, 16), true),
+      ).toEqual(lateAndSettle(primaryWindow, false));
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
