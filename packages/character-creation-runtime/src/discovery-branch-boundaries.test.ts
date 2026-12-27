@@ -1,4 +1,5 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import { ClassLevel } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -60,7 +61,7 @@ const syntheticOriginFeat = {
         choiceCount: {
           kind: "class_level_additional_choices",
           initial: 2,
-          increases: [{ atLevel: 9, choose: 2 }],
+          increases: [{ atLevel: ClassLevel.make(9), choose: 2 }],
         },
         skills: { kind: "owned_skill_proficiencies_without_expertise" },
       },
