@@ -1532,9 +1532,8 @@ test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
     }
     expectTouchResourcesPaid(driver.session(), route);
 
-    const atTouchDamage = answerBoth(save.replaySubject, [
-      concentrationSavingThrowFill(con, maintained),
-    ]);
+    const completedRaySave = concentrationSavingThrowFill(con, maintained);
+    const atTouchDamage = answerBoth(save.replaySubject, [completedRaySave]);
     const resumed = pendingReadiedSpellHoles(atTouchDamage);
     const damage = restorePendingTouch(atTouchDamage);
     driver = transactionDriver(damage.session, damage.transaction);
@@ -1553,9 +1552,32 @@ test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
       false,
     );
     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
-    const finished = answerBoth(resumed.replaySubject, [
-      damageRollFillWithGroups(touchDamage, [[1, 2, 3]]),
-    ]);
+    const operation: TransactionOperation = {
+      kind: "ordinarySubject",
+      subject: resumed.replaySubject,
+      fills: [damageRollFillWithGroups(touchDamage, [[1, 2, 3]])],
+    };
+    const cleanLive = casting.preview(operation);
+    const cleanDetached = driver.preview(operation);
+    expect(cleanLive.tag).toBe("settled");
+    expect(cleanDetached.tag).toBe("settled");
+    const repeated = answerBoth(resumed.replaySubject, [completedRaySave]);
+    expect(repeated.tag).toBe("needsHoles");
+    if (repeated.tag !== "needsHoles")
+      throw new Error("Expected the repeated save to leave Touch damage open.");
+    expect(repeated.resolution.session.state).toEqual(damage.session.state);
+    expect(repeated.resolution.envelope.frontier).toEqual(resumed);
+    const returned = restorePendingTouch(repeated);
+    driver = transactionDriver(returned.session, returned.transaction);
+    const finished = playBoth(operation);
+    if (finished.tag === "settled" && cleanLive.tag === "settled") {
+      expect(finished.session.state).toEqual(cleanLive.session.state);
+      expect(discoverBattleActs(finished.session)).toEqual(
+        discoverBattleActs(cleanLive.session),
+      );
+    }
+    if (finished.tag === "settled" && cleanDetached.tag === "settled")
+      expect(finished.session.state).toEqual(cleanDetached.session.state);
     expect(finished.tag).toBe("settled");
     expectTouchResourcesPaid(driver.session(), route);
     expect(driver.session().state.combatants.get(wizardId)?.hp).toBe(17);
