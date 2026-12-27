@@ -3,7 +3,6 @@ import {
   combatantId,
   discoverBattleActs,
   initiativeScore,
-  resolveBattleRuntimeSubject,
   snapshotBattle,
   spellSaveDcForCaster,
   type BattleRuntimeSession,
@@ -13,6 +12,10 @@ import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
+import {
+  openedPlay,
+  playedThrough,
+} from "../../battle-runtime/src/battle-play.test-support.ts";
 import { spellTargetListFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
 import { created } from "../../character-creation-runtime/src/new-class-level-gain.test-support.ts";
 import { mixedClassBuild } from "../../character-creation-runtime/src/two-caster-build.test-support.ts";
@@ -25,8 +28,6 @@ import {
   monsterBattleInput,
   requireCharacterCombatant,
   requireSuccess,
-  resolvedRuntimeSubject,
-  runtimeResolutionHole,
   srdStatBlock,
   statBlockCatalog,
   unitLibrary,
@@ -68,14 +69,12 @@ function featureProcedureRef(session: BattleRuntimeSession, feature: string) {
   return ref;
 }
 
-const featureSubject = (session: BattleRuntimeSession, feature: string) => {
+const featureAct = (session: BattleRuntimeSession, feature: string) => {
   const procedureRef = featureProcedureRef(session, feature);
-  const act = discoverBattleActs(session).find(
+  return discoverBattleActs(session).find(
     ({ subject }) =>
       subject.tag === "unitFeature" && subject.procedureRef === procedureRef,
   );
-  if (act === undefined) throw new Error(`Expected a ${feature} act.`);
-  return act.subject;
 };
 
 const spellActs = (session: BattleRuntimeSession) =>
@@ -83,34 +82,37 @@ const spellActs = (session: BattleRuntimeSession) =>
     (act) => battleActSpellPresentation(act) !== undefined,
   );
 
+type Act = ReturnType<typeof discoverBattleActs>[number];
+
+/** Takes the act, answering what the battle asks, and gives the battle after it. */
+const after = (
+  session: BattleRuntimeSession,
+  act: Act | undefined,
+  answer: Parameters<typeof playedThrough>[2] = ({ kind }) => {
+    throw new Error(`Expected no question, got ${kind}.`);
+  },
+): BattleRuntimeSession => {
+  if (act === undefined) throw new Error("The battle doesn't offer the act.");
+  return playedThrough(openedPlay(session), act, answer).session;
+};
+
 /** Attacks the skeleton with an Unarmed Strike and misses. */
 function missSkeleton(session: BattleRuntimeSession) {
   const attackName = "Unarmed Strike";
-  const subject = discoverBattleActs(session).find(
+  const act = discoverBattleActs(session).find(
     ({ presentation, subject: { tag, ...details } }) =>
       tag === "action" &&
       presentation.kind === "attack" &&
       presentation.name === attackName &&
       !("weaponChange" in details),
-  )?.subject;
-  if (subject === undefined) throw new Error("Expected an Unarmed Strike.");
-  const target = attackTargetFill(
-    runtimeResolutionHole(
-      resolveBattleRuntimeSubject({ session, subject, fills: [] }),
-      "targetChoice",
-    ),
-    heroId,
-    skeletonId,
-    attackName,
   );
-  const roll = runtimeResolutionHole(
-    resolveBattleRuntimeSubject({ session, subject, fills: [target] }),
-    "attackRoll",
-  );
-  return resolvedRuntimeSubject(session, subject, [
-    target,
-    attackRollFill(roll, { total: 1, naturalD20: 1 }),
-  ]);
+  return after(session, act, (hole) => {
+    if (hole.kind === "targetChoice")
+      return attackTargetFill(hole, heroId, skeletonId, attackName);
+    if (hole.kind === "attackRoll")
+      return attackRollFill(hole, { total: 1, naturalD20: 1 });
+    throw new Error(`Expected a target or an attack roll, got ${hole.kind}.`);
+  });
 }
 
 // SRD 5.2.1 character-creation.md "Multiclassing", "Class Features".
@@ -122,8 +124,8 @@ describe("a mixed-class character in battle", () => {
         ["paladin", 5],
       ]),
     );
-    const extraAttacks = (after: BattleRuntimeSession) =>
-      snapshotBattle(after.state).turn.actionResources;
+    const extraAttacks = ({ state }: BattleRuntimeSession) =>
+      snapshotBattle(state).turn.actionResources;
 
     const first = missSkeleton(session);
     expect(extraAttacks(first)).toEqual([
@@ -140,31 +142,16 @@ describe("a mixed-class character in battle", () => {
     const bless = spellActs(session).find(
       (act) => battleActSpellPresentation(act)?.invocation.spellId === "bless",
     );
-    if (bless === undefined) throw new Error("Expected a Bless act.");
-    const blessed = resolvedRuntimeSubject(session, bless.subject, [
-      spellTargetListFill(
-        runtimeResolutionHole(
-          resolveBattleRuntimeSubject({
-            session,
-            subject: bless.subject,
-            fills: [],
-          }),
-          "spellTargetList",
-        ),
-        heroId,
-        "bless",
-        [heroId],
-      ),
-    ]);
+    const blessed = after(session, bless, (hole) => {
+      if (hole.kind !== "spellTargetList")
+        throw new Error(`Expected Bless's targets, got ${hole.kind}.`);
+      return spellTargetListFill(hole, heroId, "bless", [heroId]);
+    });
     expect(
       requireCharacterCombatant(blessed.state, heroId).concentration,
     ).not.toBeNull();
 
-    const raging = resolvedRuntimeSubject(
-      blessed,
-      featureSubject(blessed, "barbarian_rage"),
-      [],
-    );
+    const raging = after(blessed, featureAct(blessed, "barbarian_rage"));
     expect(
       requireCharacterCombatant(raging.state, heroId).concentration,
     ).toBeNull();
