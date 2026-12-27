@@ -249,7 +249,9 @@ describe.each(SURFACES)("Blink played on the %s surface", (surface) => {
       const { leftToTable } = Schema.decodeUnknownSync(EndedSchema)(
         await accepted(table, "end_battle", {}),
       );
-      expect(leftToTable.effects).toEqual([]);
+      expect(leftToTable.effects).toMatchObject([
+        { name: "Blink", on: { combatantId: CASTER }, timeLeft: "1 minute" },
+      ]);
     },
   );
 });

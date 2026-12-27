@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "4c3f091ab880c6fc69584e3cac04d3325d6be323a839d1b4bd5a023f1beaf9df"
+        "sha256": "9f4f101d3cc9c3ece32b592ed94fe597bfc21d1ff4e3cae46eab411db530752a"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "707e1415a5abc1bb321b20ca541076541e24ae489c14e7bc9253bf816a49d169"
+        "sha256": "85a4a18ccd1746a1f33502ec73efa213b09f8134ebd357fb72107f38fec3d677"
       }
     ]
   },
@@ -773,6 +773,7 @@
     "packages/battle-runtime/battle-runtime-spell-lifecycle-bridge.qnt",
     "packages/battle-runtime/battle-runtime-spell-rider-bridge.qnt",
     "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt",
+    "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
     "packages/battle-runtime/battle-runtime-warding-bond.qnt",
     "packages/battle-runtime/src/acid-arrow-timing.mbt.test.ts",
     "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
@@ -838,6 +839,7 @@
     "packages/battle-runtime/src/stat-block-persistent-area.test.ts",
     "packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts",
     "packages/battle-runtime/src/turn-boundary-effect-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/turn-end-ethereal-phase.mbt.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-alter-self.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts",
@@ -929,6 +931,7 @@
     "packages/battle-runtime/battle-runtime-spell-created-held-object-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
@@ -939,11 +942,11 @@
     "counts": {
       "semanticCore": 159,
       "bridge": 4,
-      "mbtFixture": 1,
+      "mbtFixture": 2,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 176
+      "totalResolvedOwnerPaths": 177
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1114,7 +1117,8 @@
         "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt"
       ],
       "mbtFixture": [
-        "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt"
       ],
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-actor-combatants.qnt",
@@ -1179,8 +1183,8 @@
   "pathCounts": {
     "obligationCount": 79,
     "sourceOrPure": 321,
-    "parityOrFixture": 137,
-    "qntFixtureSpec": 36,
+    "parityOrFixture": 139,
+    "qntFixtureSpec": 37,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

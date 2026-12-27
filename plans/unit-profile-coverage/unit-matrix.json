@@ -58793,14 +58793,11 @@
       "sourceRecordPath": "packages/surface/content/blink.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-turn-end-ethereal-phase"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/blink-played.test.ts"
+        ]
       },
       "unitId": "blink"
     },
@@ -61477,14 +61474,11 @@
       "sourceRecordPath": "packages/surface/content/dispel_magic.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-ongoing-spell-ending"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/blink-played.test.ts"
+        ]
       },
       "unitId": "dispel_magic"
     },
@@ -72014,6 +72008,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/blink-played.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",

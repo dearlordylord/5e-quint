@@ -10338,13 +10338,20 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/turn-end-ethereal-phase.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts"
         }
       ],
       "profiles": ["spell.invocation-turn-end-ethereal-phase"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
+        "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -19703,16 +19710,22 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models the caster's own turns under the spell: which turn ends roll, what the roll does to the plane it is on, its return as its next turn starts, and who can affect and perceive it meanwhile.",
+      "evidence": "Models the caster's own turns under the spell: which turn ends roll, what the roll does to the plane it is on, its return as its next turn starts, who can affect and perceive it meanwhile, and a Dispel Magic that reaches it.",
       "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Run-block evidence for both halves of the d6, the return at the start of the next turn, ten rolls in one minute with the last one able to take the caster away, a second casting, a dead caster, and reach and sight between the planes.",
+      "evidence": "Run-block evidence for both halves of the d6, the return at the start of the next turn, ten rolls in one minute with the last one able to take the caster away, a second casting, a dead caster, reach and sight between the planes, and Dispel Magic only within reach.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of the caster and one other creature, from a new casting and from one near the end of its minute: rolls, castings, Dispel Magic within and out of reach, and See Invisibility, checked against the Ethereal phase model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+      "role": "mbt-fixture"
     },
     {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt carries shared rule-core facts for unit-feature.ability-check-ability-substitution without importing authored Unit catalog rows or battle-runtime reducers.",
