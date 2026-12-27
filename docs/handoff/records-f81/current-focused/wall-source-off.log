@@ -1,0 +1,81 @@
+
+ RUN  v4.1.11 /tmp/igor-a-records-current-focused
+
+ ❯ packages/character-sheet-runtime/src/wall-of-force.test.ts (9 tests | 4 failed) 127ms
+     ✓ rejects missing creation without spending a slot 28ms
+     ✓ rejects invented push without spending a slot 29ms
+     ✓ rejects missing ethereal block without spending a slot 18ms
+     × admits the actual corrected Dhall record, spends its slot, and states no push distance 37ms
+     × replays selected Unit identities deterministically 6ms
+     × Wall of Force spends a level-5 prepared spell slot and returns a table-facing barrier contract 3ms
+     × Wall of Force accepts the globe-or-dome shape facts 2ms
+     ✓ Wall of Force rejects oversized globe-or-dome radius before spending a spell slot 1ms
+     ✓ Wall of Force requires prepared class Spell Access 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/character-sheet-runtime/src/wall-of-force.test.ts > Character Sheet runtime / Wall of Force > admits the actual corrected Dhall record, spends its slot, and states no push distance
+AssertionError: Wall of Force requires the supported barrier creation profile.: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/character-sheet-runtime/src/wall-of-force.test.ts:174:7
+    172|       Result.isSuccess(result),
+    173|       Result.isFailure(result) ? result.failure.message : "",
+    174|     ).toBe(true);
+       |       ^
+    175|     const success = requireSuccess(result);
+    176|     expect(success.sheet.spellSlotExpenditures).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/character-sheet-runtime/src/wall-of-force.test.ts > Character Sheet runtime / Wall of Force > replays selected Unit identities deterministically
+Error: Expected Result success, got {"tag":"characterSheetIssue","message":"Wall of Force requires the supported barrier creation profile."}.
+ ❯ requireSuccess packages/character-sheet-runtime/src/test-support.test-support.ts:922:9
+    920| export function requireSuccess<A, E>(result: Result.Result<A, E>): A {
+    921|   if (Result.isSuccess(result)) return result.success;
+    922|   throw new Error(
+       |         ^
+    923|     `Expected Result success, got ${JSON.stringify(result.failure)}.`,
+    924|   );
+ ❯ Object.doCastWallOfForce packages/character-sheet-runtime/src/wall-of-force.test.ts:312:20
+ ❯ packages/character-sheet-runtime/src/wall-of-force.test.ts:194:69
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/character-sheet-runtime/src/wall-of-force.test.ts > Character Sheet runtime / Wall of Force > Wall of Force spends a level-5 prepared spell slot and returns a table-facing barrier contract
+Error: Expected Result success, got {"tag":"characterSheetIssue","message":"Wall of Force requires the supported barrier creation profile."}.
+ ❯ requireSuccess packages/character-sheet-runtime/src/test-support.test-support.ts:922:9
+    920| export function requireSuccess<A, E>(result: Result.Result<A, E>): A {
+    921|   if (Result.isSuccess(result)) return result.success;
+    922|   throw new Error(
+       |         ^
+    923|     `Expected Result success, got ${JSON.stringify(result.failure)}.`,
+    924|   );
+ ❯ packages/character-sheet-runtime/src/wall-of-force.test.ts:207:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/character-sheet-runtime/src/wall-of-force.test.ts > Character Sheet runtime / Wall of Force > Wall of Force accepts the globe-or-dome shape facts
+Error: Expected Result success, got {"tag":"characterSheetIssue","message":"Wall of Force requires the supported barrier creation profile."}.
+ ❯ requireSuccess packages/character-sheet-runtime/src/test-support.test-support.ts:922:9
+    920| export function requireSuccess<A, E>(result: Result.Result<A, E>): A {
+    921|   if (Result.isSuccess(result)) return result.success;
+    922|   throw new Error(
+       |         ^
+    923|     `Expected Result success, got ${JSON.stringify(result.failure)}.`,
+    924|   );
+ ❯ packages/character-sheet-runtime/src/wall-of-force.test.ts:255:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed (9)
+   Start at  17:25:32
+   Duration  4.92s (transform 3.47s, setup 0ms, import 4.71s, tests 127ms, environment 0ms)
+

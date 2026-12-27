@@ -1,0 +1,52 @@
+--- base/packages/character-sheet-runtime/src/sheet-types.d.ts
++++ head/packages/character-sheet-runtime/src/sheet-types.d.ts
+@@ -2170,7 +2170,6 @@
+         readonly geometryOwner: "table";
+         readonly initialCreaturePush: {
+             readonly trigger: "wall_cuts_through_creature_space";
+-            readonly distanceFeet: 5;
+             readonly sideChoiceOwner: "caster_and_table";
+         };
+         readonly damageImmunity: "all_damage";
+--- base/packages/surface/src/surface/schema-spell.d.ts
++++ head/packages/surface/src/surface/schema-spell.d.ts
+@@ -26054,7 +26054,7 @@
+ }>;
+ export declare const TemplatedCapacitySchema: Schema.Struct<{
+     readonly kind: Schema.Literal<"caster_ability_modifier">;
+-    readonly ability: Schema.Literals<readonly ["str", "dex", "con", "int", "wis", "cha"]>;
++    readonly ability: Schema.Union<readonly [Schema.Literals<readonly ["str", "dex", "con", "int", "wis", "cha"]>, Schema.Literal<"caster_spellcasting_ability">]>;
+ }>;
+ export declare const TemplatedSizeTierSchema: Schema.Struct<{
+     readonly size: Schema.Literals<readonly ["tiny", "small", "medium", "large", "huge", "gargantuan"]>;
+@@ -26209,7 +26209,7 @@
+     readonly family: Schema.Literal<"templated_multi_spawn">;
+     readonly capacity: Schema.Struct<{
+         readonly kind: Schema.Literal<"caster_ability_modifier">;
+-        readonly ability: Schema.Literals<readonly ["str", "dex", "con", "int", "wis", "cha"]>;
++        readonly ability: Schema.Union<readonly [Schema.Literals<readonly ["str", "dex", "con", "int", "wis", "cha"]>, Schema.Literal<"caster_spellcasting_ability">]>;
+     }>;
+     readonly baseStatBlock: Schema.Struct<CreatureStatBlockProjectionFieldSchemas>;
+     readonly sizeTiers: Schema.NonEmptyArray<Schema.Struct<{
+@@ -26351,7 +26351,9 @@
+ }>>;
+ export declare const ReanimationReassertWindowSchema: Schema.Struct<{
+     readonly hours: Schema.Number;
+-    readonly maxReassertPerCast: Schema.Number;
++    readonly maxReassertPerCast: Schema.Union<readonly [Schema.Number, Schema.Struct<{
++        readonly kind: Schema.Literal<"creation_menu">;
++    }>]>;
+ }>;
+ export declare const ReanimatedCreatureMechanicsSchema: Schema.Struct<{
+     readonly level: Schema.Literals<readonly [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]>;
+@@ -26436,7 +26438,9 @@
+     }>;
+     readonly reassertWindow: Schema.Struct<{
+         readonly hours: Schema.Number;
+-        readonly maxReassertPerCast: Schema.Number;
++        readonly maxReassertPerCast: Schema.Union<readonly [Schema.Number, Schema.Struct<{
++            readonly kind: Schema.Literal<"creation_menu">;
++        }>]>;
+     }>;
+     readonly nightOnly: Schema.optionalKey<Schema.Literal<true>>;
+ }>;

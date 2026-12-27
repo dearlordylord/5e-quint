@@ -1,0 +1,186 @@
+{
+  "head": "f81e73851b31c7856088093841ac23c0a2ba819b",
+  "base": "76c1147941c7ae4468d713f2fb9fc73692ad6b12",
+  "files": [
+    {
+      "path": "packages/character-sheet-runtime/src/sheet-types.ts",
+      "sha256": "93772cb338f03366e1a9e537523adafc5830fcfbd65347aafe6bb86dae06b632",
+      "same76c": true
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/wall-of-force.test.ts",
+      "sha256": "24589c1507da44524baf3d6dd396b20880f71bafb1acbc0e07b0ed1dadf37df6",
+      "same76c": true
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/wall-of-force.ts",
+      "sha256": "92d62bff387ca9547a41499cd2bb1eefe6cecba3b3a220d9afdc0284441690f4",
+      "same76c": true
+    },
+    {
+      "path": "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+      "sha256": "515182d97fd3f43bc9e0cd6cd8287f72047fc0bf40f1ae50ff392a84cac438fc",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/animate_dead.dhall",
+      "sha256": "81210f0c4fdc2849151018432c98a2e771765eab35272e81facf95a49ffbcd69",
+      "same76c": false
+    },
+    {
+      "path": "packages/surface/content/animate_objects.dhall",
+      "sha256": "e31e057947fcec7d4e4dd10499ed8ac617c77fc06384de004a3cd758922d1d26",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/animate_objects.json",
+      "sha256": "7a568aa7e42752a317b9c58aed58322ef267034b2d296e15d4c04d9fece3592a",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/bless.dhall",
+      "sha256": "eb1c3caa49b37365784934665e3b4540319c7866c63e95984fcf7327261d5ed4",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/bless.json",
+      "sha256": "365ceea44d285862167c86ff0e9756dc5a7ef986a9cb9ad4056be7273763489d",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/create_food_and_water.dhall",
+      "sha256": "21e51d89659ea89a9fd22635180b930d1b123163d1a4f83ac477a63f71609985",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/create_food_and_water.json",
+      "sha256": "55f9c8079b4b24139a8d619dddf5ce246a98d9dcdb29a35ae474a9cff47286a1",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/create_undead.dhall",
+      "sha256": "09002de9ceac088c679f344e696101692342d9ad8399f9e5bee7d12fef9edef9",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/create_undead.json",
+      "sha256": "e06adb842ef586704aee4a4f4ca62289309c66be814dcf99864df2feb0f4b09d",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/project_image.dhall",
+      "sha256": "aa2348b71c24199a6a49f8dba13c18e834d731e4eedc97f84792162a6b592eda",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/project_image.json",
+      "sha256": "d63191552583125dc6eb197a2d8b77a3540281a6054a53f9007033bf7840259b",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/stat_block_giant_owl.dhall",
+      "sha256": "a2f6faea15190f6f4ec613a0da5324990ee1c967318fce1c143e6a236202d3c9",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/stat_block_giant_owl.json",
+      "sha256": "eeea5fb6916d6a4576c15568c37f1d3636c4852c8e5b494900576652c8167359",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/stat_block_unicorn.dhall",
+      "sha256": "b2d83cbcdf862317963630522c1b616ca6802649a158be5e1c9f278186eb9ee7",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/stat_block_unicorn.json",
+      "sha256": "1dba1e36017f355f760e129c10261d3e1882baf833018569b8eef3b87f19c261",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/summon_dragon.dhall",
+      "sha256": "e26b15780b2839fab3c168c1ba0a7374df9e97bcafc1fe0b99d56f083cd61fd4",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/summon_dragon.json",
+      "sha256": "80d27514749396c2d40094b3a117cfb2e8d86c4c644bc72446174d114cbe1ec2",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/wall_of_force.dhall",
+      "sha256": "887bc5532151d730f2ba4b39e182f489653b3de7790732aed5aa0aed6b2d46fb",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/content/wall_of_force.json",
+      "sha256": "9c8f30b9ed81ae5ffc2ce0fdefc5d1d93ec7b7decb24262e546e9bfa3e23330d",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/portable-cases/srd-surface-cases.json",
+      "sha256": "9a9079b86dc70477a5aec459eaf22619eb6f6ed67e13c53ecea563d020a3a71d",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/portable-cases/srd-surface-independent-expectations.json",
+      "sha256": "3ea0fcf05156fa5007c511d62249eac43c3834680a26657752b53c49c94e1e08",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/publication/srd-surface.json",
+      "sha256": "682b4c42c484b31eee86e5d6da87ce17f8e0d97a55615bd5b13bbf53d3c930e8",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/publication/srd-surface.schema.json",
+      "sha256": "016317432c3c9a1a0caaf43b900e9b1699310d0136901e033241b51eca305a6e",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/src/interpreter/tracer-spell-spawned-creatures.ts",
+      "sha256": "095f05bdcf2e0a38faced00508b9e677b1a9a6d5983b96999ca545394dab9e1b",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/src/surface/schema-spell.ts",
+      "sha256": "a94748f64bf01d6dada0521f4842e2dde9627dfa1c1c9859f011a429b915af00",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/src/surface/spell-records-1390-1236.test.ts",
+      "sha256": "9097f4295ddebfdf02a198d2360d67ed18052085792a31524e8c7e796497c7c5",
+      "same76c": true
+    },
+    {
+      "path": "packages/surface/src/surface/stat-block-animals-procedure-fidelity.test.ts",
+      "sha256": "2440a2cc2216f5261386618d7888536af4c6932bae836eafd5d93bd8e03d7ba2",
+      "same76c": true
+    },
+    {
+      "path": "plans/stat-block-execution-reconciliation/REPORT.sha256",
+      "sha256": "bd6485c0a8a533ba473c8e1fcef129e3ab5b3c8f60b65ff3b149554106d082c1",
+      "same76c": true
+    },
+    {
+      "path": "plans/stat-block-execution-reconciliation/inventory.json",
+      "sha256": "9c294520b142287c3d409401eef4ed703ddb497d92fe59e41e0f990811054299",
+      "same76c": true
+    },
+    {
+      "path": "plans/stat-block-procedure-pressure/REPORT.sha256",
+      "sha256": "963834823081674fffc98bf0a7cd288c74988897dde3c8d8d38104f223fcea9d",
+      "same76c": true
+    },
+    {
+      "path": "plans/stat-block-procedure-pressure/inventory.json",
+      "sha256": "338cca854d3a4091f58e4001c3b05b42b0cd54f68b0d008c5fa4e5cf0e69296e",
+      "same76c": true
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/public-declaration-manifest.json",
+      "sha256": "13ddb28548c8b56cb7edfb2fcfe0950f82e6e89ada4d25ea36073b3dd945a35b",
+      "same76c": true
+    }
+  ]
+}

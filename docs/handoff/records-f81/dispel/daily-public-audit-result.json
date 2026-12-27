@@ -1,0 +1,99 @@
+{
+  "gameSession": 39086,
+  "gameControllerExit": 1,
+  "analysisOnly": true,
+  "surfaces": {
+    "regular": {
+      "refreshedWardAbsent": true,
+      "passOffered": true,
+      "passResolved": true,
+      "before": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        3
+      ],
+      "after": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        3
+      ],
+      "publicSelectedRecipe": {
+        "kind": "d20RollModifier",
+        "on": [
+          "ability_check"
+        ],
+        "delta": {
+          "dice": 10,
+          "dieSize": 1,
+          "sign": "+"
+        },
+        "skillFilter": {
+          "kind": "fixed",
+          "skill": "stealth"
+        },
+        "sourceMatchesCaster": true,
+        "concentrationExpiryMatchesCaster": true
+      },
+      "freshOccurrenceKind": "d20RollModifier",
+      "activeOccurrencePayloadExposed": false,
+      "concentrating": true
+    },
+    "chatgpt": {
+      "refreshedWardAbsent": true,
+      "passOffered": true,
+      "passResolved": true,
+      "before": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        3
+      ],
+      "after": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        3
+      ],
+      "publicSelectedRecipe": {
+        "kind": "d20RollModifier",
+        "on": [
+          "ability_check"
+        ],
+        "delta": {
+          "dice": 10,
+          "dieSize": 1,
+          "sign": "+"
+        },
+        "skillFilter": {
+          "kind": "fixed",
+          "skill": "stealth"
+        },
+        "sourceMatchesCaster": true,
+        "concentrationExpiryMatchesCaster": true
+      },
+      "freshOccurrenceKind": "d20RollModifier",
+      "activeOccurrencePayloadExposed": false,
+      "concentrating": true
+    }
+  },
+  "originalFailurePreserved": true,
+  "rawSha256": {
+    "regular-call-010-end_turn.json": "033730d47b68099baf0235c0f94cc2ce068a924a4ea60810aaf8c327cbaddee8",
+    "regular-fill_battle_hole.json": "1bd88d8da1d782cf9eb6ee9c51493fec1450d7338240130cdcce5369252d95c0",
+    "chatgpt-call-024-end_turn.json": "f15ba195d7f7f4578ab7b68a3820132b2707ec893190193960de5985ede9a730",
+    "chatgpt-provide_battle_input.json": "3de8e5cd09cceab5d36c80fdd70af7477360161efc3f56ee1048ebe12ea0c991",
+    "receipt.json": "5ce79cc852494c0f9ed0cf6d0e755d5897ef77d2f898b397383d0ba0992484bf",
+    "daily-controller-assertions.json": "a364d0c7e3dcd7a1b6388721a48e0cb2a0b09fded8fb209752658d39c4de96b9"
+  },
+  "limits": "Public selected executable recipe + resolved Pass + fresh projected effect kind + different use cost; NOT full active payload linkage, actual Stealth contribution, reset/expiry or global readiness. Analysis exit0 is not game controller exit0."
+}

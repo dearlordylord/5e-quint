@@ -1,0 +1,70 @@
+{
+  "session": 66439,
+  "head": "76c1147941c7ae4468d713f2fb9fc73692ad6b12",
+  "wrapperExit": 0,
+  "children": {
+    "hostExit": 0,
+    "controllerExit": 0
+  },
+  "sourceStable": true,
+  "dependenciesStable": true,
+  "surfaces": {
+    "regular": {
+      "mechanics": "ASSERTED_BY_CURRENT_PUBLIC_CHECKPOINTS",
+      "poolDeltas": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "concentrating": true,
+      "attack": {
+        "questions": [
+          "targetChoice",
+          "attackRoll"
+        ],
+        "rollMode": "disadvantage",
+        "declaredDice": [
+          1,
+          2
+        ],
+        "random": false,
+        "hpBefore": 97,
+        "hpAfter": 97
+      },
+      "end": true,
+      "readNone": true
+    },
+    "chatgpt": {
+      "mechanics": "ASSERTED_BY_CURRENT_PUBLIC_CHECKPOINTS",
+      "poolDeltas": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "concentrating": true,
+      "attack": {
+        "questions": [
+          "targetChoice",
+          "attackRoll"
+        ],
+        "rollMode": "disadvantage",
+        "declaredDice": [
+          1,
+          2
+        ],
+        "random": false,
+        "hpBefore": 97,
+        "hpAfter": 97
+      },
+      "end": true,
+      "readNone": true
+    }
+  },
+  "limits": "Declared [1,2] disadvantaged natural1 miss only, not random, damage, expiry, pool identity, all innate spells or global readiness. Generic catalog host STOP_INCOMPLETE/NOT_ASSERTED remains unchanged; dedicated controller assertions supply bounded consequence proof. Prior41771/7692 retained; no product edits."
+}

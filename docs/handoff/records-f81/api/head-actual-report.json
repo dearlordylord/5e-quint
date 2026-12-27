@@ -1,0 +1,29 @@
+{
+  "actual": {
+    "contentLedgerSha256": "15932c474573c3e35a0cd1b1a81f35c0a2d49010c63219260d4e010fc770424d",
+    "measure": {
+      "bytes": 11008656,
+      "files": 480
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d"
+  },
+  "cache": "miss",
+  "declarationsDirectory": "/home/node/.local/share/dnd-api-emission/records-20261227/outputs/head/emission/declarations",
+  "durationMilliseconds": 88554.677239,
+  "matchesReview": true,
+  "mode": "emit",
+  "reviewed": {
+    "comparisonBaseline": {
+      "bytes": 4667450,
+      "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+      "files": 530,
+      "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+    },
+    "contentLedgerSha256": "15932c474573c3e35a0cd1b1a81f35c0a2d49010c63219260d4e010fc770424d",
+    "measure": {
+      "bytes": 11008656,
+      "files": 480
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d"
+  }
+}

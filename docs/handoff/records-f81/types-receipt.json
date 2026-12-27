@@ -1,0 +1,21 @@
+{
+  "head": "76c1147941c7ae4468d713f2fb9fc73692ad6b12",
+  "childExits": {
+    "surface": 0,
+    "shared-algebras": 0,
+    "character-creation-runtime": 0,
+    "character-sheet-runtime": 0,
+    "battle-runtime": 0,
+    "character-battle-runtime": 0,
+    "mcp": 0,
+    "opaque-oracle": 0,
+    "app": 0,
+    "publication": 0,
+    "complexity": 0
+  },
+  "wrapperExit": 0,
+  "sourceDependenciesPrePostEqual": true,
+  "protected8Unchanged": true,
+  "jobs": 0,
+  "localTscClaim": 0
+}

@@ -1,0 +1,56 @@
+{
+  "session": 39086,
+  "head": "76c1147941c7ae4468d713f2fb9fc73692ad6b12",
+  "wrapperExit": 1,
+  "children": {
+    "hostExit": 0,
+    "controllerExit": 1
+  },
+  "sourceStable": true,
+  "dependenciesStable": true,
+  "surfaces": {
+    "regular": {
+      "mechanics": "INCOMPLETE",
+      "started": true,
+      "failure": "TypeError: Cannot read properties of undefined (reading 'filter')",
+      "end": true,
+      "readNone": true
+    },
+    "chatgpt": {
+      "mechanics": "INCOMPLETE",
+      "started": true,
+      "failure": "TypeError: Cannot read properties of undefined (reading 'filter')",
+      "end": true,
+      "readNone": true
+    }
+  },
+  "actualPostPassBoth": {
+    "costVectorBefore": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      3
+    ],
+    "afterWard": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      3
+    ],
+    "afterPass": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      3
+    ],
+    "concentrating": true,
+    "publicEffectOccurrenceKind": "d20RollModifier"
+  },
+  "boundary": "Notes assertion uses absent checkpoint.activeEffects; actual public checkpoint exposes activeEffectOccurrences. Actual Pass resolved/different daily debit; Stealth+10/source binding not established by this failed assertion. No product RED or automatic retry."
+}

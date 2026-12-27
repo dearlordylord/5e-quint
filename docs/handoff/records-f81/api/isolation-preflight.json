@@ -1,0 +1,40 @@
+{
+  "base": {
+    "dependencies": {
+      "pnpm-lock.yaml": "78afb877f12c1e463d077523532288d9cd859389f7670b01becaca728e8a97b6",
+      "node_modules/.modules.yaml": "cc3b878fe02232fcc73c38fa090aa582782c428b90d9fe3a3efd012c36f0ca52",
+      "node_modules/.pnpm/lock.yaml": "78afb877f12c1e463d077523532288d9cd859389f7670b01becaca728e8a97b6"
+    },
+    "explicitOwnerConfigCopiedRealpaths": {
+      "scripts/raw-swarm/sdk-player/consumer-distribution.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/base/scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+      "scripts/raw-swarm/sdk-player/declaration-cache.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/base/scripts/raw-swarm/sdk-player/declaration-cache.ts",
+      "scripts/raw-swarm/transcript.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/base/scripts/raw-swarm/transcript.ts",
+      "scripts/raw-swarm/sdk-player/declarations.tsconfig.json": "/home/node/.local/share/dnd-api-emission/records-20261227/base/scripts/raw-swarm/sdk-player/declarations.tsconfig.json",
+      "packages/shared/src/non-empty-array.d.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/base/packages/shared/src/non-empty-array.d.ts",
+      "package.json": "/home/node/.local/share/dnd-api-emission/records-20261227/base/package.json",
+      "pnpm-lock.yaml": "/home/node/.local/share/dnd-api-emission/records-20261227/base/pnpm-lock.yaml",
+      "pnpm-workspace.yaml": "/home/node/.local/share/dnd-api-emission/records-20261227/base/pnpm-workspace.yaml"
+    },
+    "nativeDiscovery": "NOTRUN; additional trace lookup inputs unknown",
+    "cohortFile": "/home/node/.local/share/dnd-api-emission/records-20261227/evidence/base-toolchain.json"
+  },
+  "head": {
+    "dependencies": {
+      "pnpm-lock.yaml": "78afb877f12c1e463d077523532288d9cd859389f7670b01becaca728e8a97b6",
+      "node_modules/.modules.yaml": "31b9f34804bff9a6e3f9a6353ea5ae6847e4e8ebb5fa77e9f78bb5dd1aee5d89",
+      "node_modules/.pnpm/lock.yaml": "78afb877f12c1e463d077523532288d9cd859389f7670b01becaca728e8a97b6"
+    },
+    "explicitOwnerConfigCopiedRealpaths": {
+      "scripts/raw-swarm/sdk-player/consumer-distribution.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/head/scripts/raw-swarm/sdk-player/consumer-distribution.ts",
+      "scripts/raw-swarm/sdk-player/declaration-cache.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/head/scripts/raw-swarm/sdk-player/declaration-cache.ts",
+      "scripts/raw-swarm/transcript.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/head/scripts/raw-swarm/transcript.ts",
+      "scripts/raw-swarm/sdk-player/declarations.tsconfig.json": "/home/node/.local/share/dnd-api-emission/records-20261227/head/scripts/raw-swarm/sdk-player/declarations.tsconfig.json",
+      "packages/shared/src/non-empty-array.d.ts": "/home/node/.local/share/dnd-api-emission/records-20261227/head/packages/shared/src/non-empty-array.d.ts",
+      "package.json": "/home/node/.local/share/dnd-api-emission/records-20261227/head/package.json",
+      "pnpm-lock.yaml": "/home/node/.local/share/dnd-api-emission/records-20261227/head/pnpm-lock.yaml",
+      "pnpm-workspace.yaml": "/home/node/.local/share/dnd-api-emission/records-20261227/head/pnpm-workspace.yaml"
+    },
+    "nativeDiscovery": "NOTRUN; additional trace lookup inputs unknown",
+    "cohortFile": "/home/node/.local/share/dnd-api-emission/records-20261227/evidence/head-toolchain.json"
+  }
+}

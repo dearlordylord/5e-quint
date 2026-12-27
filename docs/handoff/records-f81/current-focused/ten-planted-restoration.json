@@ -1,0 +1,52 @@
+[
+  {
+    "path": "packages/surface/content/animate_objects.json",
+    "expected76c": "7a568aa7e42752a317b9c58aed58322ef267034b2d296e15d4c04d9fece3592a",
+    "actual": "7a568aa7e42752a317b9c58aed58322ef267034b2d296e15d4c04d9fece3592a"
+  },
+  {
+    "path": "packages/surface/content/wall_of_force.json",
+    "expected76c": "9c8f30b9ed81ae5ffc2ce0fdefc5d1d93ec7b7decb24262e546e9bfa3e23330d",
+    "actual": "9c8f30b9ed81ae5ffc2ce0fdefc5d1d93ec7b7decb24262e546e9bfa3e23330d"
+  },
+  {
+    "path": "packages/surface/content/create_undead.json",
+    "expected76c": "e06adb842ef586704aee4a4f4ca62289309c66be814dcf99864df2feb0f4b09d",
+    "actual": "e06adb842ef586704aee4a4f4ca62289309c66be814dcf99864df2feb0f4b09d"
+  },
+  {
+    "path": "packages/surface/content/create_food_and_water.json",
+    "expected76c": "55f9c8079b4b24139a8d619dddf5ce246a98d9dcdb29a35ae474a9cff47286a1",
+    "actual": "55f9c8079b4b24139a8d619dddf5ce246a98d9dcdb29a35ae474a9cff47286a1"
+  },
+  {
+    "path": "packages/surface/content/bless.json",
+    "expected76c": "365ceea44d285862167c86ff0e9756dc5a7ef986a9cb9ad4056be7273763489d",
+    "actual": "365ceea44d285862167c86ff0e9756dc5a7ef986a9cb9ad4056be7273763489d"
+  },
+  {
+    "path": "packages/surface/content/project_image.json",
+    "expected76c": "d63191552583125dc6eb197a2d8b77a3540281a6054a53f9007033bf7840259b",
+    "actual": "d63191552583125dc6eb197a2d8b77a3540281a6054a53f9007033bf7840259b"
+  },
+  {
+    "path": "packages/surface/content/summon_dragon.json",
+    "expected76c": "80d27514749396c2d40094b3a117cfb2e8d86c4c644bc72446174d114cbe1ec2",
+    "actual": "80d27514749396c2d40094b3a117cfb2e8d86c4c644bc72446174d114cbe1ec2"
+  },
+  {
+    "path": "packages/surface/content/stat_block_unicorn.json",
+    "expected76c": "1dba1e36017f355f760e129c10261d3e1882baf833018569b8eef3b87f19c261",
+    "actual": "1dba1e36017f355f760e129c10261d3e1882baf833018569b8eef3b87f19c261"
+  },
+  {
+    "path": "packages/surface/content/stat_block_giant_owl.json",
+    "expected76c": "eeea5fb6916d6a4576c15568c37f1d3636c4852c8e5b494900576652c8167359",
+    "actual": "eeea5fb6916d6a4576c15568c37f1d3636c4852c8e5b494900576652c8167359"
+  },
+  {
+    "path": "packages/character-sheet-runtime/src/wall-of-force.ts",
+    "expected76c": "92d62bff387ca9547a41499cd2bb1eefe6cecba3b3a220d9afdc0284441690f4",
+    "actual": "92d62bff387ca9547a41499cd2bb1eefe6cecba3b3a220d9afdc0284441690f4"
+  }
+]

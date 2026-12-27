@@ -1,0 +1,21 @@
+{
+  "changedPaths": [
+    "packages/character-sheet-runtime/src/sheet-types.d.ts",
+    "packages/surface/src/surface/schema-spell.d.ts"
+  ],
+  "finalExit": 0,
+  "reports": {
+    "base": {
+      "cache": "miss",
+      "exit": 0,
+      "matchesReview": true,
+      "scope": "actual emission; review mismatch is not approval"
+    },
+    "head": {
+      "cache": "miss",
+      "exit": 0,
+      "matchesReview": true,
+      "scope": "actual emission; review mismatch is not approval"
+    }
+  }
+}

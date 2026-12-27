@@ -1,0 +1,1034 @@
+
+ RUN  v4.1.11 /tmp/igor-a-records-current-focused
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts (24 tests | 21 failed) 65ms
+   × undefined: full authored Stat Block ('monsters-A-Z.md:17343–17442') 16ms
+   × undefined: full authored Stat Block ('animals.md:2888–2965') 7ms
+     × undefined: complete intended mechanics ('spells.md:396–471') 3ms
+     × undefined: complete intended mechanics ('spells.md:5804–5813; panel envelope a…') 2ms
+     × undefined: complete intended mechanics ('spells.md:1529–1542') 1ms
+     × undefined: complete intended mechanics ('spells.md:1501–1508; quantity, spoila…') 0ms
+     × undefined: complete intended mechanics ('spells.md:802–812') 1ms
+     × undefined: complete intended mechanics ('spells.md:4412–4419; remote senses/mo…') 1ms
+     × undefined: complete intended mechanics ('spells.md:5262–5343; KNOWN-INCORRECT …') 3ms
+     × Summon Dragon material value, spells.md:5266 0ms
+     × undefined: exact spell groups and resource binding ('monsters-A-Z.md:17423–17425;17431') 6ms
+     × undefined: exact spell groups and resource binding ('animals.md:2963–2965') 2ms
+     ✓ traces casting ability and fixed ability without exposing selector literals 2ms
+     ✓ traces numeric and current-slot-menu reassertion with unrestricted base count 1ms
+     ✓ fixed abilities and both reassert forms remain expressible 1ms
+   × undefined: per-path Stat Block mutation receipt ('monsters-A-Z.md:17343–17442') 2ms
+   × undefined: per-path Stat Block mutation receipt ('animals.md:2888–2965') 2ms
+   × undefined: per-path mechanics mutation receipt ('spells.md:396–471') 3ms
+   × undefined: per-path mechanics mutation receipt ('spells.md:5804–5813; panel envelope a…') 3ms
+   × undefined: per-path mechanics mutation receipt ('spells.md:1529–1542') 1ms
+   × undefined: per-path mechanics mutation receipt ('spells.md:1501–1508; quantity, spoila…') 0ms
+   × undefined: per-path mechanics mutation receipt ('spells.md:802–812') 4ms
+   × undefined: per-path mechanics mutation receipt ('spells.md:4412–4419; remote senses/mo…') 0ms
+   × undefined: per-path mechanics mutation receipt ('spells.md:5262–5343; KNOWN-INCORRECT …') 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: full authored Stat Block ('monsters-A-Z.md:17343–17442')
+AssertionError: expected { …(18) } to deeply equal { …(18) }
+
+- Expected
++ Received
+
+@@ -106,68 +106,15 @@
+        "resourceRefs": {
+          "kind": "none",
+        },
+      },
+      {
+-       "kind": "executable",
+-       "procedure": {
+-         "ability": "cha",
+-         "components": {
+-           "m": false,
+-           "s": false,
+-           "v": false,
+-         },
+-         "groups": [
+-           {
+-             "kind": "at_will",
+-             "resourceRefs": {
+-               "kind": "none",
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "detect_evil_and_good",
+-               },
+-               {
+-                 "spellId": "druidcraft",
+-               },
+-             ],
+-           },
+-           {
+-             "kind": "limited",
+-             "resourceRefs": {
+-               "kind": "some",
+-               "ordinals": [
+-                 2,
+-               ],
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "calm_emotions",
+-               },
+-               {
+-                 "spellId": "dispel_evil_and_good",
+-               },
+-               {
+-                 "spellId": "entangle",
+-               },
+-               {
+-                 "spellId": "pass_without_trace",
+-               },
+-               {
+-                 "spellId": "word_of_recall",
+-               },
+-             ],
+-           },
+-         ],
+-         "kind": "spellcasting",
++       "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
++       "kind": "textOnly",
+        "name": "Spellcasting",
+-         "spellSaveDc": {
+-           "dc": 14,
+-           "kind": "fixed",
+-         },
+-       },
+        "procedureOrdinal": 4,
++       "reason": "unsupported_action_shape",
+        "resourceRefs": {
+          "kind": "none",
+        },
+      },
+    ],
+@@ -258,18 +205,10 @@
+          "kind": "daily",
+          "uses": 3,
+        },
+        "ordinal": 1,
+        "ownership": "shared",
+-     },
+-     {
+-       "limit": {
+-         "kind": "daily",
+-         "uses": 1,
+-       },
+-       "ordinal": 2,
+-       "ownership": "each",
+      },
+    ],
+    "savingThrowModifiers": [
+      {
+        "ability": "cha",
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:342:30
+    340|   "$0.id: full authored Stat Block ($1)",
+    341|   (record, _source, expected) => {
+    342|     expect(record.statBlock).toEqual(expected);
+       |                              ^
+    343|     expect(decodeStatBlockRecordSync(record).statBlock).toEqual(expect…
+    344|   },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: full authored Stat Block ('animals.md:2888–2965')
+AssertionError: expected { …(17) } to deeply equal { …(17) }
+
+- Expected
++ Received
+
+@@ -46,54 +46,23 @@
+        "resourceRefs": {
+          "kind": "none",
+        },
+      },
+      {
+-       "kind": "executable",
+-       "procedure": {
+-         "ability": "wis",
+-         "components": {
+-           "m": false,
+-           "s": false,
+-           "v": false,
+-         },
+-         "groups": [
+-           {
+-             "kind": "at_will",
+-             "resourceRefs": {
+-               "kind": "none",
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "detect_evil_and_good",
+-               },
+-               {
+-                 "spellId": "detect_magic",
+-               },
+-             ],
+-           },
+-           {
+-             "kind": "limited",
++       "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:
++
++ At Will: *Detect Evil and Good*, *Detect Magic*
++ 1/Day: *Clairvoyance*",
++       "kind": "textOnly",
++       "name": "Spellcasting",
++       "procedureOrdinal": 2,
++       "reason": "unsupported_procedure_family",
+        "resourceRefs": {
+          "kind": "some",
+          "ordinals": [
+            1,
+          ],
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "clairvoyance",
+-               },
+-             ],
+-           },
+-         ],
+-         "kind": "spellcasting",
+-         "name": "Spellcasting",
+-       },
+-       "procedureOrdinal": 2,
+-       "resourceRefs": {
+-         "kind": "none",
+        },
+      },
+    ],
+    "alignment": {
+      "morality": "neutral",
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:342:30
+    340|   "$0.id: full authored Stat Block ($1)",
+    341|   (record, _source, expected) => {
+    342|     expect(record.statBlock).toEqual(expected);
+       |                              ^
+    343|     expect(decodeStatBlockRecordSync(record).statBlock).toEqual(expect…
+    344|   },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > undefined: complete intended mechanics ('spells.md:396–471')
+AssertionError: expected { baseStatBlock: { …(11) }, …(11) } to deeply equal { …(12) }
+
+- Expected
++ Received
+
+@@ -76,11 +76,11 @@
+          "kind": "walk",
+        },
+      ],
+    },
+    "capacity": {
+-     "ability": "caster_spellcasting_ability",
++     "ability": "cha",
+      "kind": "caster_ability_modifier",
+    },
+    "castingTime": {
+      "kind": "action",
+    },
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:758:32
+    756|     "$0.id: complete intended mechanics ($1)",
+    757|     (record, _source, expected) => {
+    758|       expect(record.mechanics).toEqual(expected);
+       |                                ^
+    759|       expect(decodeSpellRecordSync(record).mechanics).toEqual(expected…
+    760|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > undefined: complete intended mechanics ('spells.md:5804–5813; panel envelope a…')
+AssertionError: expected { attachment: { …(4) }, …(9) } to deeply equal { family: 'ongoing_effect', …(9) }
+
+- Expected
++ Received
+
+@@ -88,10 +88,15 @@
+                    "radiusFeet": 10,
+                  },
+                ],
+              },
+            },
++           {
++             "distanceFeet": 5,
++             "kind": "force_move",
++             "movementKind": "push",
++           },
+          ],
+          "kind": "composite",
+        },
+      ],
+      "kind": "direct",
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:758:32
+    756|     "$0.id: complete intended mechanics ($1)",
+    757|     (record, _source, expected) => {
+    758|       expect(record.mechanics).toEqual(expected);
+       |                                ^
+    759|       expect(decodeSpellRecordSync(record).mechanics).toEqual(expected…
+    760|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > undefined: complete intended mechanics ('spells.md:1529–1542')
+AssertionError: expected { …(12) } to deeply equal { Object (family, level, ...) }
+
+- Expected
++ Received
+
+@@ -86,12 +86,10 @@
+      "feet": 10,
+      "kind": "point",
+    },
+    "reassertWindow": {
+      "hours": 24,
+-     "maxReassertPerCast": {
+-       "kind": "creation_menu",
+-     },
++     "maxReassertPerCast": 3,
+    },
+    "school": "necromancy",
+    "targetKind": "corpse_of_small_or_medium_humanoid",
+  }
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:758:32
+    756|     "$0.id: complete intended mechanics ($1)",
+    757|     (record, _source, expected) => {
+    758|       expect(record.mechanics).toEqual(expected);
+       |                                ^
+    759|       expect(decodeSpellRecordSync(record).mechanics).toEqual(expected…
+    760|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > undefined: complete intended mechanics ('spells.md:1501–1508; quantity, spoila…')
+AssertionError: expected { …(8) } to deeply equal { Object (family, level, ...) }
+
+- Expected
++ Received
+
+@@ -17,11 +17,17 @@
+        "attachment": {
+          "kind": "self",
+        },
+        "effects": [
+          {
+-           "kind": "none",
++           "consumable": true,
++           "kind": "create_object",
++           "maxSize": "medium",
++         },
++         {
++           "kind": "create_object",
++           "maxSize": "large",
+          },
+        ],
+        "kind": "direct",
+      },
+    ],
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:758:32
+    756|     "$0.id: complete intended mechanics ($1)",
+    757|     (record, _source, expected) => {
+    758|       expect(record.mechanics).toEqual(expected);
+       |                                ^
+    759|       expect(decodeSpellRecordSync(record).mechanics).toEqual(expected…
+    760|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > undefined: complete intended mechanics ('spells.md:802–812')
+AssertionError: expected { attachment: { …(4) }, …(8) } to deeply equal { family: 'ongoing_effect', …(8) }
+
+- Expected
++ Received
+
+@@ -22,11 +22,10 @@
+    "castingTime": {
+      "kind": "action",
+    },
+    "components": {
+      "m": "a Holy Symbol worth 5+ GP",
+-     "materialCostGp": 5,
+      "s": true,
+      "v": true,
+    },
+    "duration": {
+      "kind": "concentration",
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:758:32
+    756|     "$0.id: complete intended mechanics ($1)",
+    757|     (record, _source, expected) => {
+    758|       expect(record.mechanics).toEqual(expected);
+       |                                ^
+    759|       expect(decodeSpellRecordSync(record).mechanics).toEqual(expected…
+    760|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > undefined: complete intended mechanics ('spells.md:4412–4419; remote senses/mo…')
+AssertionError: expected { …(8) } to deeply equal { Object (family, level, ...) }
+
+- Expected
++ Received
+
+@@ -2,11 +2,10 @@
+    "castingTime": {
+      "kind": "action",
+    },
+    "components": {
+      "m": "a statuette of yourself worth 5+ GP",
+-     "materialCostGp": 5,
+      "s": true,
+      "v": true,
+    },
+    "duration": {
+      "kind": "concentration",
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:758:32
+    756|     "$0.id: complete intended mechanics ($1)",
+    757|     (record, _source, expected) => {
+    758|       expect(record.mechanics).toEqual(expected);
+       |                                ^
+    759|       expect(decodeSpellRecordSync(record).mechanics).toEqual(expected…
+    760|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > undefined: complete intended mechanics ('spells.md:5262–5343; KNOWN-INCORRECT …')
+AssertionError: expected { …(10) } to deeply equal { family: 'spawned_creature', …(9) }
+
+- Expected
++ Received
+
+@@ -2,11 +2,10 @@
+    "castingTime": {
+      "kind": "action",
+    },
+    "components": {
+      "m": "an object with the image of a dragon engraved on it worth 500+ GP",
+-     "materialCostGp": 500,
+      "s": true,
+      "v": true,
+    },
+    "control": {
+      "commandCost": {
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:758:32
+    756|     "$0.id: complete intended mechanics ($1)",
+    757|     (record, _source, expected) => {
+    758|       expect(record.mechanics).toEqual(expected);
+       |                                ^
+    759|       expect(decodeSpellRecordSync(record).mechanics).toEqual(expected…
+    760|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD records #1390 > Summon Dragon material value, spells.md:5266
+AssertionError: expected { …(3) } to deeply equal { v: true, s: true, …(2) }
+
+- Expected
++ Received
+
+  {
+    "m": "an object with the image of a dragon engraved on it worth 500+ GP",
+-   "materialCostGp": 500,
+    "s": true,
+    "v": true,
+  }
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:764:41
+    762|
+    763|   test("Summon Dragon material value, spells.md:5266", () => {
+    764|     expect(dragon.mechanics.components).toEqual({
+       |                                         ^
+    765|       v: true,
+    766|       s: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD Spellcasting #1236 > undefined: exact spell groups and resource binding ('monsters-A-Z.md:17423–17425;17431')
+AssertionError: expected { kind: 'textOnly', …(5) } to deeply equal { kind: 'executable', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "executable",
+-   "procedure": {
+-     "ability": "cha",
+-     "components": {
+-       "m": false,
+-       "s": false,
+-       "v": false,
+-     },
+-     "groups": [
+-       {
+-         "kind": "at_will",
+-         "resourceRefs": {
+-           "kind": "none",
+-         },
+-         "spells": [
+-           {
+-             "spellId": "detect_evil_and_good",
+-           },
+-           {
+-             "spellId": "druidcraft",
+-           },
+-         ],
+-       },
+-       {
+-         "kind": "limited",
+-         "resourceRefs": {
+-           "kind": "some",
+-           "ordinals": [
+-             2,
+-           ],
+-         },
+-         "spells": [
+-           {
+-             "spellId": "calm_emotions",
+-           },
+-           {
+-             "spellId": "dispel_evil_and_good",
+-           },
+-           {
+-             "spellId": "entangle",
+-           },
+-           {
+-             "spellId": "pass_without_trace",
+-           },
+-           {
+-             "spellId": "word_of_recall",
+-           },
+-         ],
+-       },
+-     ],
+-     "kind": "spellcasting",
++   "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
++   "kind": "textOnly",
+    "name": "Spellcasting",
+-     "spellSaveDc": {
+-       "dc": 14,
+-       "kind": "fixed",
+-     },
+-   },
+    "procedureOrdinal": 4,
++   "reason": "unsupported_action_shape",
+    "resourceRefs": {
+      "kind": "none",
+    },
+  }
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:818:9
+    816|           (entry) => entry.procedureOrdinal === ordinal,
+    817|         ),
+    818|       ).toEqual({
+       |         ^
+    819|         kind: "executable",
+    820|         procedureOrdinal: ordinal,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > SRD Spellcasting #1236 > undefined: exact spell groups and resource binding ('animals.md:2963–2965')
+AssertionError: expected { kind: 'textOnly', …(5) } to deeply equal { kind: 'executable', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "executable",
+-   "procedure": {
+-     "ability": "wis",
+-     "components": {
+-       "m": false,
+-       "s": false,
+-       "v": false,
+-     },
+-     "groups": [
+-       {
+-         "kind": "at_will",
+-         "resourceRefs": {
+-           "kind": "none",
+-         },
+-         "spells": [
+-           {
+-             "spellId": "detect_evil_and_good",
+-           },
+-           {
+-             "spellId": "detect_magic",
+-           },
+-         ],
+-       },
+-       {
+-         "kind": "limited",
++   "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:
++
++ At Will: *Detect Evil and Good*, *Detect Magic*
++ 1/Day: *Clairvoyance*",
++   "kind": "textOnly",
++   "name": "Spellcasting",
++   "procedureOrdinal": 2,
++   "reason": "unsupported_procedure_family",
+    "resourceRefs": {
+      "kind": "some",
+      "ordinals": [
+        1,
+      ],
+-         },
+-         "spells": [
+-           {
+-             "spellId": "clairvoyance",
+-           },
+-         ],
+-       },
+-     ],
+-     "kind": "spellcasting",
+-     "name": "Spellcasting",
+-   },
+-   "procedureOrdinal": 2,
+-   "resourceRefs": {
+-     "kind": "none",
+    },
+  }
+
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:818:9
+    816|           (entry) => entry.procedureOrdinal === ordinal,
+    817|         ),
+    818|       ).toEqual({
+       |         ^
+    819|         kind: "executable",
+    820|         procedureOrdinal: ordinal,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path Stat Block mutation receipt ('monsters-A-Z.md:17343–17442')
+AssertionError: expected { …(18) } to deeply equal { …(18) }
+
+- Expected
++ Received
+
+@@ -106,68 +106,15 @@
+        "resourceRefs": {
+          "kind": "none",
+        },
+      },
+      {
+-       "kind": "executable",
+-       "procedure": {
+-         "ability": "cha",
+-         "components": {
+-           "m": false,
+-           "s": false,
+-           "v": false,
+-         },
+-         "groups": [
+-           {
+-             "kind": "at_will",
+-             "resourceRefs": {
+-               "kind": "none",
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "detect_evil_and_good",
+-               },
+-               {
+-                 "spellId": "druidcraft",
+-               },
+-             ],
+-           },
+-           {
+-             "kind": "limited",
+-             "resourceRefs": {
+-               "kind": "some",
+-               "ordinals": [
+-                 2,
+-               ],
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "calm_emotions",
+-               },
+-               {
+-                 "spellId": "dispel_evil_and_good",
+-               },
+-               {
+-                 "spellId": "entangle",
+-               },
+-               {
+-                 "spellId": "pass_without_trace",
+-               },
+-               {
+-                 "spellId": "word_of_recall",
+-               },
+-             ],
+-           },
+-         ],
+-         "kind": "spellcasting",
++       "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
++       "kind": "textOnly",
+        "name": "Spellcasting",
+-         "spellSaveDc": {
+-           "dc": 14,
+-           "kind": "fixed",
+-         },
+-       },
+        "procedureOrdinal": 4,
++       "reason": "unsupported_action_shape",
+        "resourceRefs": {
+          "kind": "none",
+        },
+      },
+    ],
+@@ -258,18 +205,10 @@
+          "kind": "daily",
+          "uses": 3,
+        },
+        "ordinal": 1,
+        "ownership": "shared",
+-     },
+-     {
+-       "limit": {
+-         "kind": "daily",
+-         "uses": 1,
+-       },
+-       "ordinal": 2,
+-       "ownership": "each",
+      },
+    ],
+    "savingThrowModifiers": [
+      {
+        "ability": "cha",
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1103:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path Stat Block mutation receipt ('animals.md:2888–2965')
+AssertionError: expected { …(17) } to deeply equal { …(17) }
+
+- Expected
++ Received
+
+@@ -46,54 +46,23 @@
+        "resourceRefs": {
+          "kind": "none",
+        },
+      },
+      {
+-       "kind": "executable",
+-       "procedure": {
+-         "ability": "wis",
+-         "components": {
+-           "m": false,
+-           "s": false,
+-           "v": false,
+-         },
+-         "groups": [
+-           {
+-             "kind": "at_will",
+-             "resourceRefs": {
+-               "kind": "none",
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "detect_evil_and_good",
+-               },
+-               {
+-                 "spellId": "detect_magic",
+-               },
+-             ],
+-           },
+-           {
+-             "kind": "limited",
++       "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:
++
++ At Will: *Detect Evil and Good*, *Detect Magic*
++ 1/Day: *Clairvoyance*",
++       "kind": "textOnly",
++       "name": "Spellcasting",
++       "procedureOrdinal": 2,
++       "reason": "unsupported_procedure_family",
+        "resourceRefs": {
+          "kind": "some",
+          "ordinals": [
+            1,
+          ],
+-             },
+-             "spells": [
+-               {
+-                 "spellId": "clairvoyance",
+-               },
+-             ],
+-           },
+-         ],
+-         "kind": "spellcasting",
+-         "name": "Spellcasting",
+-       },
+-       "procedureOrdinal": 2,
+-       "resourceRefs": {
+-         "kind": "none",
+        },
+      },
+    ],
+    "alignment": {
+      "morality": "neutral",
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1103:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path mechanics mutation receipt ('spells.md:396–471')
+AssertionError: expected { baseStatBlock: { …(11) }, …(11) } to deeply equal { …(12) }
+
+- Expected
++ Received
+
+@@ -76,11 +76,11 @@
+          "kind": "walk",
+        },
+      ],
+    },
+    "capacity": {
+-     "ability": "caster_spellcasting_ability",
++     "ability": "cha",
+      "kind": "caster_ability_modifier",
+    },
+    "castingTime": {
+      "kind": "action",
+    },
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1107:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path mechanics mutation receipt ('spells.md:5804–5813; panel envelope a…')
+AssertionError: expected { attachment: { …(4) }, …(9) } to deeply equal { family: 'ongoing_effect', …(9) }
+
+- Expected
++ Received
+
+@@ -88,10 +88,15 @@
+                    "radiusFeet": 10,
+                  },
+                ],
+              },
+            },
++           {
++             "distanceFeet": 5,
++             "kind": "force_move",
++             "movementKind": "push",
++           },
+          ],
+          "kind": "composite",
+        },
+      ],
+      "kind": "direct",
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1107:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path mechanics mutation receipt ('spells.md:1529–1542')
+AssertionError: expected { …(12) } to deeply equal { Object (family, level, ...) }
+
+- Expected
++ Received
+
+@@ -86,12 +86,10 @@
+      "feet": 10,
+      "kind": "point",
+    },
+    "reassertWindow": {
+      "hours": 24,
+-     "maxReassertPerCast": {
+-       "kind": "creation_menu",
+-     },
++     "maxReassertPerCast": 3,
+    },
+    "school": "necromancy",
+    "targetKind": "corpse_of_small_or_medium_humanoid",
+  }
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1107:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path mechanics mutation receipt ('spells.md:1501–1508; quantity, spoila…')
+AssertionError: expected { …(8) } to deeply equal { Object (family, level, ...) }
+
+- Expected
++ Received
+
+@@ -17,11 +17,17 @@
+        "attachment": {
+          "kind": "self",
+        },
+        "effects": [
+          {
+-           "kind": "none",
++           "consumable": true,
++           "kind": "create_object",
++           "maxSize": "medium",
++         },
++         {
++           "kind": "create_object",
++           "maxSize": "large",
+          },
+        ],
+        "kind": "direct",
+      },
+    ],
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1107:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path mechanics mutation receipt ('spells.md:802–812')
+AssertionError: expected { attachment: { …(4) }, …(8) } to deeply equal { family: 'ongoing_effect', …(8) }
+
+- Expected
++ Received
+
+@@ -22,11 +22,10 @@
+    "castingTime": {
+      "kind": "action",
+    },
+    "components": {
+      "m": "a Holy Symbol worth 5+ GP",
+-     "materialCostGp": 5,
+      "s": true,
+      "v": true,
+    },
+    "duration": {
+      "kind": "concentration",
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1107:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path mechanics mutation receipt ('spells.md:4412–4419; remote senses/mo…')
+AssertionError: expected { …(8) } to deeply equal { Object (family, level, ...) }
+
+- Expected
++ Received
+
+@@ -2,11 +2,10 @@
+    "castingTime": {
+      "kind": "action",
+    },
+    "components": {
+      "m": "a statuette of yourself worth 5+ GP",
+-     "materialCostGp": 5,
+      "s": true,
+      "v": true,
+    },
+    "duration": {
+      "kind": "concentration",
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1107:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  packages/surface/src/surface/spell-records-1390-1236.test.ts > undefined: per-path mechanics mutation receipt ('spells.md:5262–5343; KNOWN-INCORRECT …')
+AssertionError: expected { …(10) } to deeply equal { family: 'spawned_creature', …(9) }
+
+- Expected
++ Received
+
+@@ -2,11 +2,10 @@
+    "castingTime": {
+      "kind": "action",
+    },
+    "components": {
+      "m": "an object with the image of a dragon engraved on it worth 500+ GP",
+-     "materialCostGp": 500,
+      "s": true,
+      "v": true,
+    },
+    "control": {
+      "commandCost": {
+
+ ❯ audit packages/surface/src/surface/spell-records-1390-1236.test.ts:1002:25
+    1000| ): void {
+    1001|   const root = objectAt(record);
+    1002|   expect(root[section]).toEqual(expected);
+       |                         ^
+    1003|   const id = String(root.id);
+    1004|   const rows: MutationRow[] = [];
+ ❯ packages/surface/src/surface/spell-records-1390-1236.test.ts:1107:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  21 failed | 3 passed (24)
+   Start at  17:25:30
+   Duration  1.23s (transform 529ms, setup 0ms, import 1.04s, tests 65ms, environment 0ms)
+

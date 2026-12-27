@@ -1,0 +1,19 @@
+{
+  "activeChild": null,
+  "completedChildren": [
+    {
+      "exit": 0,
+      "round": "first"
+    },
+    {
+      "exit": 0,
+      "round": "second"
+    }
+  ],
+  "exit": 0,
+  "head": "f81e73851b31c7856088093841ac23c0a2ba819b",
+  "installedStable": true,
+  "pairComplete": true,
+  "qualification": "generation only; interrupted/partial children never a completed pair",
+  "terminalMapsSaved": true
+}

@@ -1,0 +1,36 @@
+{
+  "status": "verified",
+  "head": "f81e73851b31c7856088093841ac23c0a2ba819b",
+  "passExits": [
+    0,
+    0
+  ],
+  "patchBytes": [
+    0,
+    0
+  ],
+  "allStoredSourceLockAndInstalledMapsMatch": true,
+  "worktreeClean": true,
+  "protectedPaths": 6937,
+  "qualification": "generation consistency; no new public capability credit",
+  "artifacts": {
+    "terminal-receipt.json": "7d80eae62fdb0cf930e7061ef50697ac7b1e080cefb759a1ef7c111d61fb78f1",
+    "before-maps.json": "24e4e1038cfb962777418044da6d7242fa605b4a105b93f5db2572ec13895303",
+    "before-installed-map.json": "ebab7a37269a25e0a552e87ba11362eee99570081dd521b6467995e7afae4848",
+    "before.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first.log": "c291a4b757a643d2af11ec79443b8b7047db94a63403a05c8eafb06fd6fd6ed9",
+    "first.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "first-maps.json": "24e4e1038cfb962777418044da6d7242fa605b4a105b93f5db2572ec13895303",
+    "first-installed-map.json": "ebab7a37269a25e0a552e87ba11362eee99570081dd521b6467995e7afae4848",
+    "first.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "second.log": "c291a4b757a643d2af11ec79443b8b7047db94a63403a05c8eafb06fd6fd6ed9",
+    "root-first-review.json": "22e4640cdf640164cddb6560a208246a570d05410e50c77be14a698aa829d256",
+    "second.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "second-maps.json": "24e4e1038cfb962777418044da6d7242fa605b4a105b93f5db2572ec13895303",
+    "second-installed-map.json": "ebab7a37269a25e0a552e87ba11362eee99570081dd521b6467995e7afae4848",
+    "second.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "terminal-maps.json": "24e4e1038cfb962777418044da6d7242fa605b4a105b93f5db2572ec13895303",
+    "terminal-installed-map.json": "ebab7a37269a25e0a552e87ba11362eee99570081dd521b6467995e7afae4848",
+    "terminal.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

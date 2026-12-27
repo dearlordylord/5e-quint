@@ -1,0 +1,48 @@
+{
+  "head": "76c1147941c7ae4468d713f2fb9fc73692ad6b12",
+  "children": {
+    "hostExit": 0,
+    "controllerExit": 0
+  },
+  "castsResolved": 0,
+  "spellConsequencesVerified": false,
+  "surfaces": {
+    "regular": {
+      "offeredEntries": 15,
+      "duplicateLabelSummaryPairs": 0,
+      "unsupportedSpellInvocations": 3,
+      "reason": "unsupportedProfile",
+      "ended": true,
+      "readNone": true,
+      "status": "BOUNDED_FRONTIER_ONLY"
+    },
+    "chatgpt": {
+      "offeredEntries": 15,
+      "duplicateLabelSummaryPairs": 0,
+      "unsupportedSpellInvocations": 3,
+      "reason": "unsupportedProfile",
+      "ended": true,
+      "readNone": true,
+      "status": "BOUNDED_FRONTIER_ONLY"
+    }
+  },
+  "sourceStable": true,
+  "installedStable": true,
+  "rawDeliverySha256": {
+    "regular-delivery-0.json": "cf3ea4ff4257fb9702e5211b23e3fb07a54e7f1cdb8f5c513ef7c62f2feea70c",
+    "regular-delivery-1.json": "4b067314033732b72f47df6f48456c2938d3e17b8be450938e9a52de889fa554",
+    "regular-delivery-2.json": "e19cc40e0fb3486cd5625531d3cfe0e9bc06f582a2f8ea9b78228cb4ca7ee8f7",
+    "regular-delivery-3.json": "65a1844d84d7887daf1c470039e9e3ff77cfe83684ac4d75417cf51900d4a91f",
+    "regular-delivery-4.json": "af6920cb0c39d456d4578ca5e5e4afa20876c0b0c979bda66d55387d0ea53989",
+    "regular-delivery-5.json": "7e986fda52675a75b6f61515bfc0aa8370c4aa30fabb0dc7168a7bb950c8255b",
+    "regular-delivery-6.json": "8fd20f52abd6d30c7816665fd4420889de8ef09f593b24301c2d15bcb712f9d9",
+    "chatgpt-delivery-0.json": "f50997f017be4ba75d51e1cd85b37f1deb94a7aed33e0aaf183e08ebca5ccc1e",
+    "chatgpt-delivery-1.json": "ee23b81f5f4099e0b27897d669fcb9246711074b65976ef0ba0ef9ab4b1f6a04",
+    "chatgpt-delivery-2.json": "ce3fa65ba2640347529e65da5689babef8dff4ba9ab8719d9f7d57cba47b4e7f",
+    "chatgpt-delivery-3.json": "4c2328de10ad6f442d3c5b3eaac758031154f382f2af3e8da4d02b420ccc3900",
+    "chatgpt-delivery-4.json": "443cb6af4d94c833cb390f68481f39465a32ca3a6df783ce1dd1f81a0c88285f",
+    "chatgpt-delivery-5.json": "f61fa40875936e52c26ef69d0dfacde3785900cae281017db50b40b0dfc151ce",
+    "chatgpt-delivery-6.json": "c65ceb3a07dcacd283a517b60f36aece2d5a46e917027168ea628f9af608df77"
+  },
+  "limits": "Two bounded initial-frontier diagnostics, zero casts; three unsupported profiles per surface, not universal MCP impossibility or spell readiness. Generic host STOP_INCOMPLETE retained."
+}

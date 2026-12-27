@@ -1,0 +1,60 @@
+{
+  "source": "76c1147941c7ae4468d713f2fb9fc73692ad6b12",
+  "baseline": "65bf7a679662ca56b02425bac8eaa258b001317e",
+  "worktree": "/tmp/igor-a-records-current-focused",
+  "stages": [
+    {
+      "name": "positive",
+      "exit": 0,
+      "files": 3,
+      "passed": 43
+    },
+    {
+      "name": "json-source-off",
+      "exit": 1,
+      "selected": 24,
+      "assertionFailures": 21,
+      "passed": 3
+    },
+    {
+      "name": "wall-source-off",
+      "exit": 1,
+      "selected": 9,
+      "behaviorFailures": 4,
+      "passed": 5
+    },
+    {
+      "name": "restored-positive",
+      "exit": 0,
+      "files": 3,
+      "passed": 43
+    }
+  ],
+  "initialWrapperExit": 98,
+  "initialWrapperLimitation": "Strict dependency map stopped before final run because Vitest generated its results cache; source and all other deps unchanged. Raw failure preserved.",
+  "finalOnlyWrapperExit": 0,
+  "sourceFilesUnchanged": 11269,
+  "restoredPlantedFiles": 10,
+  "soleAllowedDependencyChange": "node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+  "claims": "released",
+  "limits": [
+    "Focused record fidelity and Wall consumer sensitivity only.",
+    "No types/API/public play/full touched-package/whole1390/1236/CI qualification.",
+    "Per-path mutation audit codec rejections are not counted as these baseline behavioral failures."
+  ],
+  "artifacts": {
+    "positive.log": "a5a55abb65335e0141f318211614f636d320876e35aacb3a419f134e48ccc112",
+    "json-source-off.log": "3b9d520d02444af87198f16a72e8298bb265b8de032a635321b764c7980a8fc0",
+    "wall-source-off.log": "f1dc45d9f439e0eaf4201acf65c3a8b4e21e85e93daf9e335e2ebfdc59020023",
+    "restored-positive.log": "7b563a50b0d80a8585cc6df7fe8c37a8f2cbca438e3cfe354fecaebf9dddd9fc",
+    "wrapper.log": "0017b7054a0a3588eb9de13a53e31b0286a60703b1740b54e03c2ddd02690336",
+    "restored-only-wrapper.log": "c57b8c5e5547badef32fbb51e7071b2e49729d2966557cd8a540d94a2a1b723f",
+    "before-map.json": "0e473de7c270567428c61c8415b637b72f9b2047af72508607a13c6758161d53",
+    "exit-map.json": "6b6d0877ea36f75706b2715c3a43203a73dd1d72cb5b49e58ee4c73766920c22",
+    "restored-only-after-map.json": "56f96d30e600cf1dd162c84c89e03dec125f735885f12d2c366adece3f99562e",
+    "ten-planted-restoration.json": "28e49cb50d15466a33df4c57641b1d3bdf25c91441ee6187ebcf2f2eb7ce634b",
+    "final-map-comparison.json": "30fe34d3825179d66bb3eac9c3b0ddf0b5f78556496ed5915e67928bdc3efebd",
+    "compare.py": "abf15a9dc29dae8b3bc8900b0056ab954fd9c61dfecce11b1582eb22593c9aee",
+    "summary.log": "bcf42544c07b75461f68ab028591288ea85e319a9e4ff921cbd181ed40421dcb"
+  }
+}
