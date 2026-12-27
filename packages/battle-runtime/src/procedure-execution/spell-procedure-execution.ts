@@ -570,17 +570,25 @@ export type CombinedMovableLightManifestationSpellProcedureExecution =
 
 type RepositionMovableLightManifestationSpellProcedureExecutionShape =
   SpellRuleExecutionFactsOwner & {
-    readonly access: CantripSpellAccess;
-    readonly actionCost: "magicAction" | "bonusAction";
     readonly activeEffectRef: BattleEffectExecutionRef;
     readonly sourceManifestationProcedureRef: BattleProcedureExecutionRef;
     readonly maxMoveFeet: MovementFeet;
     readonly procedure: "movableLightManifestation";
     readonly operation: "reposition";
     readonly rangeFeet: MovementFeet;
-    readonly resource: CantripSpellInvocationResource;
     readonly spacingFeet: MovementFeet;
-  };
+  } & (
+      | {
+          readonly access: CantripSpellAccess;
+          readonly resource: CantripSpellInvocationResource;
+          readonly actionCost: "magicAction" | "bonusAction";
+        }
+      | {
+          readonly access: SpellEffectSpellAccess;
+          readonly resource: NoSpellInvocationResource;
+          readonly actionCost: "bonusAction";
+        }
+    );
 
 export type RepositionMovableLightManifestationSpellProcedureExecution =
   CorrelatedSpellExecution<RepositionMovableLightManifestationSpellProcedureExecutionShape>;

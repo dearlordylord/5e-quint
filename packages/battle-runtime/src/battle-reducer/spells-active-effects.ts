@@ -1480,7 +1480,7 @@ export function applyMovableLightSpellEffect(
   plan: MovableLightCastPlan,
 ): BattleState {
   const caster = state.combatants.get(actorId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: action-spell admission preserves the character caster through movable-light manifestation cast application. */
+  /* v8 ignore start -- @preserve -- Defensive internal guard: action-spell admission preserves its caster through movable-light manifestation cast application. */
   if (caster === undefined) {
     return state;
   }
@@ -1496,10 +1496,26 @@ export function applyMovableLightSpellEffect(
     },
   });
   const owner = allocation.owner;
-  /* v8 ignore start -- @preserve -- Defensive internal guard: the movable-light manifestation invocation is admitted only for a character spellcaster, and active-effect allocation preserves origin kind. */
-  if (owner.origin.kind !== "character") return state;
-  /* v8 ignore stop -- @preserve */
   const activeEffect = allocation.effect;
+  const effectOwner = {
+    ...owner,
+    activeEffects: [
+      ...owner.activeEffects.filter(
+        (effect) =>
+          effect.kind !== "movableLightManifestation" ||
+          !activeEffectSourceMatches(effect, activeEffect),
+      ),
+      activeEffect,
+    ],
+  };
+  // Stat Block continuations derive from the owned live effect and retained
+  // casting procedure, rather than adding Character execution bindings.
+  if (owner.origin.kind === "statBlock") {
+    return {
+      ...state,
+      combatants: new Map(state.combatants).set(actorId, effectOwner),
+    };
+  }
   const castingFacts = Match.value(invocation).pipe(
     Match.when({ access: { tag: "classCantrip" } }, (selected) => ({
       spellRuleFacts: selected.spellRuleFacts,
@@ -1530,15 +1546,7 @@ export function applyMovableLightSpellEffect(
   return {
     ...state,
     combatants: new Map(state.combatants).set(actorId, {
-      ...owner,
-      activeEffects: [
-        ...owner.activeEffects.filter(
-          (effect) =>
-            effect.kind !== "movableLightManifestation" ||
-            !activeEffectSourceMatches(effect, activeEffect),
-        ),
-        activeEffect,
-      ],
+      ...effectOwner,
       origin: {
         ...owner.origin,
         execution: characterExecutionWithMovableLightReposition(

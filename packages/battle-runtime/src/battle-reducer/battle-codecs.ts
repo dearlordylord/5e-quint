@@ -11,6 +11,7 @@ import { BattleHoleIdSchema } from "../identity.ts";
 import { StatBlockSpellInvocationDeltasSchema } from "@dnd/surface/surface/schema";
 import { statBlockSpellDispatchBindingsAreValid } from "../stat-block-spell-invocation-selection.ts";
 import { statBlockSpellInvocationProcedureRef } from "../identity.ts";
+import { statBlockSpellChildSelector } from "../stat-block-spell-invocation-dispatch.ts";
 import {
   StatBlockSpellcastingGroupOrdinal,
   StatBlockSpellcastingInvocationOrdinal,
@@ -10969,7 +10970,7 @@ function serializedStatBlockSpellInvocationProcedureRefs(
                       groupOrdinal: group.groupOrdinal,
                       invocationOrdinal: invocation.invocationOrdinal,
                     },
-                    facts.procedure,
+                    statBlockSpellChildSelector(facts),
                   ),
                 ),
           ),
