@@ -1747,11 +1747,6 @@ export type BattleInterruptCheckpoint =
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "afterDamage";
-      /** A casting still has attacks left and pays when it finishes. */
-      readonly paymentCommitment?: Extract<
-        BattleSpellCastPaymentCommitment,
-        { kind: "pendingCasterSpellSlot" }
-      >;
       readonly distanceAfterPushFeet?: BattleAfterDamageEvent["distanceAfterPushFeet"];
       readonly damageSourceId: CombatantId;
       readonly damagedId: CombatantId;

@@ -228,7 +228,7 @@ function stateForOpeningInterruptCheckpoint(
     frame.concentrationCommitment.kind === "breakExisting"
       ? breakBattleConcentration(actionDeclaredState, frame.casterId)
       : actionDeclaredState;
-  const combatantId = pendingSpellSlotCaster(frame);
+  const combatantId = pendingSpellSlotCaster(state, frame);
   if (combatantId === undefined) return castingState;
   if (
     castingState.currentTurnResources.spellSlotUsesThisTurn.some(

@@ -1293,10 +1293,6 @@ function chainedSpellDamageReaction(
     {
       trigger: "afterDamage",
       ...hit,
-      ...(act.spendsCastResources !== false &&
-      act.invocation.resource.tag === "spellSlot"
-        ? { paymentCommitment: { kind: "pendingCasterSpellSlot" as const } }
-        : {}),
       continuation: spellAttackSequenceReplay(
         spellReplayContinuation(act.input),
         progress,

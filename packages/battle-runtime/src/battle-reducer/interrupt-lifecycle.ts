@@ -1167,7 +1167,7 @@ function stateForContinuingInterruptCheckpoint(
   state: BattleState,
   frame: BattleInterruptCheckpoint,
 ): BattleState {
-  const casterId = pendingSpellSlotCaster(frame);
+  const casterId = pendingSpellSlotCaster(state, frame);
   if (casterId === undefined) return state;
   return {
     ...state,

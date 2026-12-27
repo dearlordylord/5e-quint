@@ -12,13 +12,17 @@ import { Match, Result } from "effect";
 
 import type {
   BattleCreatureState,
+  BattleState,
   BattleInterruptCheckpointInput,
+  BattleInterruptedProcedure,
   BattleExecutableSpellInvocation,
   BattleTurnResources,
   BattleTurnSpellSlotUse,
   SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
 import { resourceHasUsesRemaining } from "../character-battle-resource-execution.ts";
+import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { heldItemSpellcastingPool } from "./held-item-spell-charges.ts";
@@ -212,19 +216,61 @@ export function markSpellSlotExpendedThisTurn(
 
 /** The caster cannot use a second slot during Reactions to this casting. */
 export function pendingSpellSlotCaster(
+  state: BattleState,
   frame: BattleInterruptCheckpointInput,
 ): CombatantId | undefined {
-  if (
-    frame.trigger === "spellCast" &&
-    frame.paymentCommitment.kind === "pendingCasterSpellSlot"
-  )
-    return frame.casterId;
-  if (
-    frame.trigger === "afterDamage" &&
-    frame.paymentCommitment?.kind === "pendingCasterSpellSlot"
-  )
-    return frame.damageSourceId;
+  if (frame.trigger === "spellCast")
+    return frame.paymentCommitment.kind === "pendingCasterSpellSlot"
+      ? frame.casterId
+      : undefined;
+  if (frame.trigger === "attackHit")
+    return pendingAttackSlot(state, frame.attackerId, frame.continuation);
+  if (frame.trigger === "afterDamage")
+    return pendingAttackSlot(state, frame.damageSourceId, frame.continuation);
   return undefined;
+}
+
+/** A slotted attack spell can open Reactions before it pays for the cast. */
+function pendingAttackSlot(
+  state: BattleState,
+  sourceId: CombatantId,
+  continuation: BattleInterruptedProcedure,
+): CombatantId | undefined {
+  if (
+    continuation.kind !== "replay" ||
+    continuation.glyphStoredSpellReleaseReplay !== undefined ||
+    combatantHasCommittedSpellSlotUseThisTurn(
+      state.currentTurnResources,
+      sourceId,
+    )
+  )
+    return undefined;
+  return isSlottedCastBy(state.combatants.get(sourceId), continuation.subject)
+    ? sourceId
+    : undefined;
+}
+
+/** Look up the original binding even if the caster can no longer start this spell. */
+function isSlottedCastBy(
+  caster: BattleCreatureState | undefined,
+  subject: BattleSubject,
+): boolean {
+  if (
+    caster === undefined ||
+    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
+    subject.mode.tag !== "cast" ||
+    subject.actorId !== caster.combatantId
+  )
+    return false;
+  const invocation = creatureRetainedSpellProcedureExecution(
+    caster,
+    subject.procedureRef,
+  );
+  return (
+    invocation !== undefined &&
+    "resource" in invocation &&
+    invocation.resource.tag === "spellSlot"
+  );
 }
 
 export function claimPendingSpellSlotUseThisTurn(

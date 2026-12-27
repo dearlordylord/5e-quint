@@ -474,6 +474,7 @@ describe("Reactions to Chromatic Orb", () => {
   test.each([
     { mode: "live", free: false },
     { mode: "restored", free: false },
+    { mode: "live", free: true },
     { mode: "restored", free: true },
   ])(
     "Shield against the caster's own critical hit requires an unused slot this turn ($mode, free Orb: $free)",
@@ -540,6 +541,7 @@ describe("Reactions to Chromatic Orb", () => {
         hp: 19,
         reactionAvailable: !free,
         origin: {
+          ...(free ? { resources: [{ usesRemaining: 0 }] } : {}),
           spellcasting: { spellSlots: [{ spellLevel: 1, expended: 1 }] },
         },
       });
@@ -1203,9 +1205,15 @@ describe("a saved Chromatic Orb", () => {
       ({ sessions }) => openWindowProgress(sessions).length > 0,
     );
     if (!archive) throw new Error("Expected the damage Reaction.");
-    const entry = archive.sessions
-      .flatMap(({ state }) => state.interruptStack)
-      .find((frame) => frame.kind === "interruptCheckpoint");
+    const pending = archive.sessions.find(({ state }) =>
+      state.interruptStack.some(
+        (frame) => frame.kind === "interruptCheckpoint",
+      ),
+    );
+    assert.isDefined(pending);
+    const entry = pending.state.interruptStack.find(
+      (frame) => frame.kind === "interruptCheckpoint",
+    );
     if (
       entry?.kind !== "interruptCheckpoint" ||
       entry.frame.continuation.kind !== "replay"
@@ -1217,8 +1225,12 @@ describe("a saved Chromatic Orb", () => {
     assert.isDefined(roll);
     switch (change) {
       case "no pending slot":
-        expect(entry.frame).toHaveProperty("paymentCommitment");
-        Reflect.deleteProperty(entry.frame, "paymentCommitment");
+        expect(
+          pending.state.currentTurnResources.spellSlotUsesThisTurn,
+        ).toContainEqual({ kind: "pending", combatantId: attackerId });
+        Object.assign(pending.state.currentTurnResources, {
+          spellSlotUsesThisTurn: [],
+        });
         break;
       case "empty dice":
         Object.assign(roll, { value: [] });
