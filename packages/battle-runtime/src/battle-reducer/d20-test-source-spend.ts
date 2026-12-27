@@ -230,7 +230,7 @@ export function battleStateWithD20TestSourceTaken<
 }
 
 /** The kinds of decision a roller makes on a costed D20 Test source. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for D20TestDecisionKind.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for D20TestDecisionKind.
 const D20_TEST_DECISION_KINDS = [
   "decline",
   "reroll",

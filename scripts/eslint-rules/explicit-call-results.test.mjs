@@ -1,45 +1,90 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "node:path";
-import ts from "typescript";
-import parser from "@typescript-eslint/parser";
-import tseslint from "typescript-eslint";
-import { Linter } from "eslint";
-import plugin from "./explicit-call-results.mjs";
+import { API, ScriptTarget } from "@typescript/native/sync";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+import {
+  explicitCallResults,
+  typedDiscardExemptions,
+} from "./explicit-call-results-native.mjs";
+import { filterTypedDiscardDiagnostics } from "./typed-discard-exemptions.mjs";
 
 function lint(code) {
-  const filename = resolve("scripts/eslint-rules/fixture.ts");
-  const options = {
-    strict: true,
-    noEmit: true,
-    noUnusedLocals: false,
-    noUnusedParameters: true,
-    types: [],
-    target: ts.ScriptTarget.ES2022,
-  };
-  const host = ts.createCompilerHost(options);
-  const getSourceFile = host.getSourceFile.bind(host);
-  host.getSourceFile = (file, ...args) =>
-    file === filename
-      ? ts.createSourceFile(file, code, options.target, true)
-      : getSourceFile(file, ...args);
-  const program = ts.createProgram([filename], options, host);
-  const messages = new Linter().verify(
-    code,
-    [
-      {
-        files: ["**/*.ts"],
-        languageOptions: { parser, parserOptions: { programs: [program] } },
-        plugins: { dnd: plugin, "@typescript-eslint": tseslint.plugin },
+  const directory = mkdtempSync(resolve(tmpdir(), "dnd-call-integration-"));
+  const filename = resolve(directory, "fixture.ts");
+  const config = resolve(directory, "oxlint.json");
+  const api = new API();
+  let program;
+  try {
+    writeFileSync(filename, code);
+    writeFileSync(
+      config,
+      JSON.stringify({
+        categories: { correctness: "off" },
+        jsPlugins: [
+          {
+            name: "dnd",
+            specifier: resolve("scripts/eslint-rules/domain-oxlint.mjs"),
+          },
+        ],
         rules: {
-          "dnd/explicit-call-results": "error",
-          "@typescript-eslint/no-unused-vars": "error",
+          "no-unused-vars": ["error", { varsIgnorePattern: "^$" }],
+          "dnd/typed-discards": "error",
         },
-      },
-    ],
-    { filename },
-  );
-  return { messages, diagnostics: ts.getPreEmitDiagnostics(program) };
+      }),
+    );
+    program = api.createProgram([filename], {
+      strict: true,
+      noEmit: true,
+      noUnusedLocals: false,
+      noUnusedParameters: true,
+      types: [],
+      target: ScriptTarget.ES2022,
+    });
+    const source = program.getSourceFile(filename);
+    const result = spawnSync(
+      process.execPath,
+      [
+        resolve("node_modules/oxlint/bin/oxlint"),
+        "--config",
+        config,
+        "--format",
+        "json",
+        filename,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.ok([0, 1].includes(result.status), result.stderr);
+    const report = JSON.parse(result.stdout);
+    const exemptions = typedDiscardExemptions(source).map((item) => ({
+      ...item,
+      filename:
+        report.diagnostics.find((d) => d.code === "eslint(no-unused-vars)")
+          ?.filename ?? filename,
+    }));
+    const unused = filterTypedDiscardDiagnostics(
+      report.diagnostics,
+      exemptions,
+    ).map((item) => ({
+      ruleId:
+        item.code === "dnd(typed-discards)"
+          ? "dnd/explicit-call-results"
+          : "no-unused-vars",
+      messageId: item.code === "dnd(typed-discards)" ? "untyped" : undefined,
+      message: item.message,
+    }));
+    const messages = [
+      ...explicitCallResults(source, program.getProject().checker),
+      ...unused,
+    ];
+    return { messages, diagnostics: program.getSemanticDiagnostics() };
+  } finally {
+    program?.dispose();
+    api.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 for (const expression of [
@@ -82,9 +127,7 @@ test("accepts used results and explicit typed discards without weakening unused-
   );
   assert.ok(unused.messages.some((message) => message.messageId === "untyped"));
   assert.ok(
-    unused.messages.some(
-      (message) => message.ruleId === "@typescript-eslint/no-unused-vars",
-    ),
+    unused.messages.some((message) => message.ruleId === "no-unused-vars"),
   );
 });
 

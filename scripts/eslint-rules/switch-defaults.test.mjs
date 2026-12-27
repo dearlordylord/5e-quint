@@ -1,22 +1,10 @@
+import { lintRuleWithOxlint } from "./oxlint-rule-test-support.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ESLint, Linter } from "eslint";
-import parser from "@typescript-eslint/parser";
-import rule from "./switch-defaults.mjs";
+import { lintLive } from "./live-oxlint-test-support.mjs";
 
-const root = fileURLToPath(new URL("../../", import.meta.url));
-function lint(code, path = "packages/example/src/index.ts") {
-  return new Linter({ cwd: root }).verify(
-    code,
-    {
-      files: ["**/*.ts"],
-      languageOptions: { parser },
-      plugins: { dnd: { rules: { "switch-defaults": rule } } },
-      rules: { "dnd/switch-defaults": "error" },
-    },
-    { filename: root + path },
-  );
+function lint(code, file = "packages/battle-runtime/src/index.ts") {
+  return lintRuleWithOxlint(code, "switch-defaults", file);
 }
 
 test("rejects a newly introduced fallback branch", () => {
@@ -56,29 +44,28 @@ for (const path of [
   "packages/surface/src/interpreter/tracer-rule-labels.ts",
 ]) {
   test(`ordinary root config rejects a new default in ${path}`, async () => {
-    const eslint = new ESLint({ cwd: root });
-    const [result] = await eslint.lintText(
+    const result = lintLive(
       "export function read(value: string) { switch (value) { default: return value; } }",
-      { filePath: path },
+      path,
     );
     assert.equal(
-      result.messages.filter((message) => message.fatal).length,
-      0,
-      JSON.stringify(result.messages),
-    );
-    assert.equal(
-      result.messages.filter(
-        (message) => message.ruleId === "dnd/switch-defaults",
-      ).length,
+      result.diagnostics.filter((item) => item.code === "dnd(switch-defaults)")
+        .length,
       1,
+      JSON.stringify(result),
     );
   });
 }
 
-test("app config keeps the new-default rule enabled alongside its typed parser", async () => {
-  const eslint = new ESLint({ cwd: root });
-  const config = await eslint.calculateConfigForFile(
-    "packages/app/src/entry.tsx",
+test("App config rejects defaults alongside TypeScript checks", () => {
+  const result = lintLive(
+    "export function read(value:string){switch(value){default:return value}}",
+    "packages/app/src/switch-default-control.ts",
   );
-  assert.equal(config.rules["dnd/switch-defaults"][0], 2);
+  assert.equal(
+    result.diagnostics.filter((item) => item.code === "dnd(switch-defaults)")
+      .length,
+    1,
+    JSON.stringify(result),
+  );
 });

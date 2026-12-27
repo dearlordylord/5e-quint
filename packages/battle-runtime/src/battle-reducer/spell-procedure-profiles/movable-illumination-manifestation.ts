@@ -237,7 +237,7 @@ type MovableLightMechanics = Extract<
 >;
 type MovableLightMechanicsFacts = SpellProcedureMechanicsFacts &
   MovableLightSpellProfile;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for MovableLightFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for MovableLightFailedFact.
 const MOVABLE_LIGHT_FAILED_FACTS = [
   "mechanics",
   "level",

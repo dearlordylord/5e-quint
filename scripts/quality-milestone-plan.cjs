@@ -103,7 +103,7 @@ const BUILD_DEPENDENT_CHECKS = Object.freeze([
   ]),
   builtCheck("unit-profile-coverage", ["unit-profile-coverage:check"]),
   builtCheck("circular", ["circular"]),
-  builtCheck("lint", ["lint"], ["eslint-rules-self-test"]),
+  builtCheck("lint", ["lint:body"], ["eslint-rules-self-test"]),
   builtCheck("deployment-lifecycle", [
     "run",
     "smoke:deployment-lifecycle:body",

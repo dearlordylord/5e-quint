@@ -40,7 +40,7 @@
   "scripts": {
     "generate:mushroom-publication": "tsx src/mushroom-publication.ts --write",
     "check:mushroom-publication": "tsx src/mushroom-publication.ts --check",
-    "lint": "eslint --no-inline-config -c eslint.config.mjs src && prettier --check src",
+    "lint": "pnpm --dir ../.. lint:oxlint packages/surface/src && prettier --check src",
     "circular": "madge --extensions ts --circular src",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

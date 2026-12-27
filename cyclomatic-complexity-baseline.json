@@ -558,7 +558,7 @@
     },
     "packages/character-battle-runtime/src/battle-character-build-projection.ts": {
       "module/binding:bookOfShadowsSpellAccess": 15,
-      "module/binding:characterBattleLoadoutFromBuild": 9,
+      "module/binding:characterBattleLoadoutFromBuild/owner:call:Result.match:argument-1:selector-78d530400e02/owner:object:anonymous/binding:onSuccess": 9,
       "module/binding:characterPactBladeBondedWeaponItemId": 13
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
