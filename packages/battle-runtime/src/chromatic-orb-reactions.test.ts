@@ -5,7 +5,7 @@ import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts"
 import { Match } from "effect";
 import { assert, describe, expect, test } from "vitest";
 import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
-import { movementFeet } from "@dnd/shared/types";
+import { DieRollResult, movementFeet } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   settleBattleRuntimeTransaction,
@@ -51,6 +51,7 @@ import {
 } from "./spell-cast-reactions.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
+  greaseAreaId,
   rayOfFrostUnitId,
   unitLibrary,
   spellCasterId as wizardId,
@@ -298,6 +299,28 @@ function readiedOrb(
       actorId: attackerId,
       readiedSpellCasterId: attackerId,
       procedureRef: subject.procedureRef,
+    } as const,
+  };
+}
+
+function wizardTurnWithReadiedOrb(ready: ReturnType<typeof readiedOrb>) {
+  const session = battleRuntimeSessionForTest({
+    ...ready.session,
+    state: [attackerId, allyId, guardId].reduce(
+      (state, actorId) => requireResolved(endTurn({ state, actorId })).state,
+      ready.session.state,
+    ),
+  });
+  return {
+    session,
+    release: {
+      kind: "resolve",
+      responderId: attackerId,
+      choice: {
+        kind: "releaseReadiedSpell",
+        procedureRef: ready.subject.procedureRef,
+        fills: [],
+      },
     } as const,
   };
 }
@@ -930,14 +953,7 @@ describe("Reactions to Chromatic Orb", () => {
         1,
         "spellCast",
       );
-      const session = battleRuntimeSessionForTest({
-        ...ready.session,
-        state: [attackerId, allyId, guardId].reduce(
-          (state, actorId) =>
-            requireResolved(endTurn({ state, actorId })).state,
-          ready.session.state,
-        ),
-      });
+      const { session, release } = wizardTurnWithReadiedOrb(ready);
       const ray = spellAct({ session, spellId: rayOfFrostUnitId });
       const orb = orbAnswers(at(wizardId, allyId));
       const order: string[] = [];
@@ -965,15 +981,7 @@ describe("Reactions to Chromatic Orb", () => {
             order.push("Rebuke");
             return nobodyReacts(id);
           }
-          return {
-            kind: "resolve",
-            responderId: id,
-            choice: {
-              kind: "releaseReadiedSpell",
-              procedureRef: ready.subject.procedureRef,
-              fills: [],
-            },
-          };
+          return release;
         },
         answer(hole) {
           if (
@@ -994,6 +1002,118 @@ describe("Reactions to Chromatic Orb", () => {
           (id) => hitPoints(session.state, id) - hitPoints(result.state, id),
         ),
       ).toEqual([4, 4, 2]);
+    },
+  );
+
+  test.each([
+    ["the Grease caster", wizardId],
+    ["another Wizard", allyId],
+  ] as const)(
+    "a Readied Orb targets %s after a failed save against Grease",
+    (_, victim) => {
+      const ready = readiedOrb(
+        orbBattle({
+          wizardSpells: ["grease", "shield"],
+          allySpells: ["shield"],
+        }),
+        1,
+        "saveFailed",
+      );
+      const { session, release } = wizardTurnWithReadiedOrb(ready);
+      const grease = spellAct({ session, spellId: "grease", slotLevel: 1 });
+      const save = requireHole(grease.initialHoles, "savingThrowOutcome");
+      const orb = orbAnswers(at(victim));
+      const protectedByShield = victim === allyId;
+      const cast = castThroughReactions({
+        session,
+        subject: grease.subject,
+        firstFills: [
+          {
+            kind: "savingThrowOutcome",
+            holeId: save.holeId,
+            value: {
+              area: {
+                kind: "persistentAreaSaveConditionArea",
+                areaId: greaseAreaId,
+                originAnchorId: wizardId,
+                affectedTargetIds: [attackerId],
+              },
+              outcomes: [
+                {
+                  targetId: attackerId,
+                  succeeded: false,
+                  d20TestRoll: { tag: "single", naturalD20: DieRollResult(2) },
+                },
+              ],
+            },
+          },
+        ],
+        reopen: reopenedCast,
+        decide(id, state) {
+          if (id !== attackerId) {
+            // Grease already uses its caster's slot for this turn.
+            expect(id).toBe(allyId);
+            return castReactionSpell(id, state);
+          }
+          return release;
+        },
+        answer(hole) {
+          if (hole.kind === "attackRoll")
+            return attackRollFill(hole, {
+              naturalD20: 9,
+              total: 9 + Number(hole.attackBonus),
+            });
+          if (hole.kind === "rolledDice")
+            return damageRollFillWithGroups(hole, [[1, 2, 3]]);
+          return orb(hole);
+        },
+      });
+      expect(cast.outcome).toBe("settled");
+      expect(cast.windows).toEqual(
+        protectedByShield ? [attackerId, allyId] : [attackerId],
+      );
+      expect(
+        hitPoints(session.state, victim) - hitPoints(cast.state, victim),
+      ).toBe(protectedByShield ? 0 : 6);
+      expect(cast.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+      expect(cast.state.currentTurnResources.spellSlotUsesThisTurn).toEqual(
+        (protectedByShield ? [allyId, wizardId] : [wizardId]).map(
+          (combatantId) => ({ kind: "committed", combatantId }),
+        ),
+      );
+      expect(cast.state.combatants.get(wizardId)).toMatchObject({
+        reactionAvailable: true,
+        origin: {
+          spellcasting: { spellSlots: [{ spellLevel: 1, expended: 1 }] },
+        },
+        activeEffects: expect.arrayContaining([
+          expect.objectContaining({
+            kind: "persistentAreaSaveCondition",
+            areaId: greaseAreaId,
+          }),
+        ]),
+      });
+      expect(cast.state.combatants.get(allyId)).toMatchObject({
+        reactionAvailable: !protectedByShield,
+        origin: {
+          spellcasting: {
+            spellSlots: [
+              { spellLevel: 1, expended: protectedByShield ? 1 : 0 },
+            ],
+          },
+        },
+      });
+      expect(cast.state.combatants.get(attackerId)).toMatchObject({
+        reactionAvailable: false,
+        origin: {
+          spellcasting: {
+            spellSlots: [
+              { spellLevel: 1, expended: 1 },
+              { spellLevel: 2, expended: 0 },
+            ],
+          },
+        },
+      });
     },
   );
 
