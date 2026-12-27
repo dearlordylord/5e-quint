@@ -55,7 +55,8 @@ function fresh(node, checker) {
   const receiver = node.expression.expression;
   const type = checker.getTypeAtLocation(receiver);
   return (
-    freshMethods.has(name) ||
+    (freshMethods.has(name) &&
+      (builtin(type, "Array") || builtin(type, "Set"))) ||
     (builtin(type, "ArrayConstructor") && ["from", "of"].includes(name)) ||
     (builtin(type, "ObjectConstructor") &&
       [
