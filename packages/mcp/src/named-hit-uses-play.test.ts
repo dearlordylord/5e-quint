@@ -119,7 +119,9 @@ async function usesAsked(table: Table) {
 }
 
 const daggerAttack = ({ label, summary }: { label: string; summary: string }) =>
-  label === "Attack" && summary === "Take the Attack action with Dagger.";
+  label === "Attack" &&
+  summary ===
+    "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack.";
 
 describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
   it(
