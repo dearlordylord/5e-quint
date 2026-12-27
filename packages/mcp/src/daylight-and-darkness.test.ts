@@ -1,107 +1,111 @@
-import { combatantId } from "@dnd/battle-runtime";
-import { unitId } from "@dnd/shared/game-facts";
+// .references/srd-5.2.1/spells.md, "Daylight" and "Darkness", played from the
+// casting to the end of the battle, with characters that the tools make.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { characterSheet } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
-  classChoice,
-  createClassLevelPathBuild,
-} from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
-import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
+  says,
+  seesTheCasting,
+} from "./cancelled-battle-action.test-support.ts";
 import {
-  CLASS_PREPARED_SPELL_CHOICE_KEY,
-  WIZARD_PREPARED_SPELL_CHOICE_KEY,
-  WIZARD_SPELLBOOK_CHOICE_KEY,
-} from "../../character-creation-runtime/src/phase1-manifest.ts";
-import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
-import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
-import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
-import { battleOf } from "./damage-reaction-battle.test-support.ts";
+  type CharacterWishes,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
+import { attacksFrom, rolls } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
-  type Battle,
   type Json,
+  OGRE,
   SURFACES,
   Table,
   casts,
+  hitPointsOf,
+  ifAsked,
 } from "./damage-reaction-table.test-support.ts";
+import { castsSpell } from "./impossible-spell-battle.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const CLERIC = "cleric";
-const WIZARD = "wizard";
-const SECOND_WIZARD = "second-wizard";
+const SORCERER = "sorcerer";
+const SECOND_SORCERER = "second-sorcerer";
 const LAMP = "lamp";
 const CLEARING = "clearing";
 const HOLLOW = "hollow";
 const CELLAR = "cellar";
 
-const wizardClassId = unitId("class_wizard");
+const COMMON = ["background_soldier", "species_human", "option_b"];
 
-const clericWithDaylight = {
-  ...clericLevelPathScenario,
-  levels: {
-    ...clericLevelPathScenario.levels,
-    9: {
-      choices: [
-        classChoice(
-          unitId("class_cleric"),
-          CLASS_PREPARED_SPELL_CHOICE_KEY,
-        )(["daylight", "freedom_of_movement"]),
-      ],
-    },
-  },
+/** A Cleric 5 with Daylight. */
+const cleric: CharacterWishes = {
+  name: CLERIC,
+  classPath: [
+    "class_cleric",
+    "class_cleric",
+    "class_cleric",
+    "class_cleric",
+    "class_cleric",
+  ],
+  abilityScores: { str: 13, dex: 8, con: 14, int: 10, wis: 15, cha: 12 },
+  options: [...COMMON, "two_and_one:wis:con", "daylight"],
 };
 
-const wizardWithDarkness = {
-  ...wizardLevelPathScenario,
-  levels: {
-    ...wizardLevelPathScenario.levels,
-    9: {
-      choices: [
-        classChoice(
-          wizardClassId,
-          WIZARD_SPELLBOOK_CHOICE_KEY,
-        )(["darkness", "wall_of_force"]),
-        classChoice(
-          wizardClassId,
-          WIZARD_PREPARED_SPELL_CHOICE_KEY,
-        )(["darkness", "wall_of_force"]),
-      ],
-    },
-  },
-};
+/** A Sorcerer 5 with Darkness, Counterspell and Shield. */
+const sorcererNamed = (name: string): CharacterWishes => ({
+  name,
+  classPath: [
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+  ],
+  abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
+  options: [
+    ...COMMON,
+    "two_and_one:cha:con",
+    "darkness",
+    "counterspell",
+    "shield",
+  ],
+});
 
-/** A Cleric 9 with Daylight, and Wizards 9 with Darkness and Counterspell. */
-const tableOf = (initiatives: readonly (readonly [string, number])[]): Battle =>
-  battleOf({
-    battleIdText: "battle:daylight",
-    characters: initiatives.map(([id, initiative]) =>
-      characterSheet({
-        characterIdText: `character:${id}`,
-        combatantId: combatantId(id),
-        build: createClassLevelPathBuild(
-          id === CLERIC ? clericWithDaylight : wizardWithDarkness,
-          unitLibrary,
-          9,
-        ),
-        initiative,
-        unitLibrary,
-      }),
-    ),
-    monsters: [],
+type Name = typeof CLERIC | typeof SORCERER | typeof SECOND_SORCERER;
+
+/** The tools make these characters, and they take their turns in this order. */
+const plays = (
+  surface: (typeof SURFACES)[number],
+  order: readonly (Name | typeof OGRE)[],
+  play: (table: Table) => Promise<void>,
+): Promise<void> =>
+  Table.openSaved(surface, async (table) => {
+    const initialCombatants = [];
+    for (const [index, name] of order.entries())
+      initialCombatants.push({
+        ...(name === OGRE
+          ? {
+              kind: "statBlock",
+              statBlockId: "stat_block_ogre",
+              admissionSource: { kind: "encounterParticipant" },
+            }
+          : {
+              kind: "characterSession",
+              characterId: await createsCharacter(
+                table,
+                name === CLERIC ? cleric : sorcererNamed(name),
+              ),
+            }),
+        combatantId: name,
+        initiative: 20 - index,
+        ammunitionStocks: [],
+      });
+    await table.played("start_battle", {
+      battleId: "battle:daylight",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants,
+    });
+    await play(table);
   });
-
-const clericFirst = () =>
-  tableOf([
-    [CLERIC, 20],
-    [WIZARD, 1],
-  ]);
-const wizardFirst = () =>
-  tableOf([
-    [WIZARD, 20],
-    [CLERIC, 1],
-  ]);
 
 const AreaHoleSchema = Schema.Struct({
   spellCreatedDarknessOverlapChoices: Schema.optionalKey(
@@ -198,14 +202,6 @@ async function lightAndDarkness(table: Table) {
   };
 }
 
-/** A battle can't end while the Wizard concentrates on its Darkness. */
-async function wizardEndsTheDarkness(table: Table) {
-  await table.endTurn();
-  await table.act(({ label }) => label === "End Concentration", []);
-  expect((await lightAndDarkness(table)).darkness).toEqual([]);
-  await table.goesOn();
-}
-
 const FillSchema = Schema.Struct({ value: JsonSchema });
 
 /** The same answer with a changed value. */
@@ -260,6 +256,10 @@ const CancellableSchema = Schema.Struct({
   ),
 });
 
+/** Nobody sees the cast, which leaves the question about the area. */
+const nobodySees: Answer = ({ kind }) =>
+  kind === "targetSpatialFacts" ? { spatialFacts: [] } : undefined;
+
 /** Each answer is refused with the question still open; then nothing was cast. */
 async function refusesThenCancels(
   table: Table,
@@ -267,10 +267,7 @@ async function refusesThenCancels(
   wrong: readonly Answer[],
 ) {
   const before = await lightAndDarkness(table);
-  // Nobody sees the cast, which leaves the question about the area.
-  const nobodySees: Answer = ({ kind }) =>
-    kind === "targetSpatialFacts" ? { spatialFacts: [] } : undefined;
-  await expect(table.act(casts(spell), [nobodySees])).rejects.toThrow(
+  await expect(table.act(castsSpell(spell), [nobodySees])).rejects.toThrow(
     "Nobody answers",
   );
   for (const answer of wrong) {
@@ -295,43 +292,16 @@ async function refusesThenCancels(
   );
   expect(refused, text).toBe(false);
   expect(await lightAndDarkness(table)).toEqual(before);
-  expect((await table.acts()).some(casts(spell))).toBe(true);
+  expect((await table.acts()).some(castsSpell(spell))).toBe(true);
 }
-
-/** The Wizard sees the Cleric cast, near enough for Counterspell. */
-const wizardSeesTheCasting =
-  ({ session }: Battle): Answer =>
-  (hole) =>
-    hole.kind === "targetSpatialFacts"
-      ? {
-          spatialFacts: [
-            {
-              kind: "spellCasterWithinReactionRange",
-              reactorId: WIZARD,
-              casterId: CLERIC,
-              sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-                session,
-                combatantId(WIZARD),
-                spellSlotInvocationRef(
-                  "counterspell",
-                  3,
-                  "spellCastInterruptionReaction",
-                ),
-              ),
-              rangeFeet: 60,
-              reactorCanSeeCaster: true,
-            },
-          ],
-        }
-      : undefined;
 
 // .references/srd-5.2.1/spells.md (Daylight): "If any of this spell's area
 // overlaps with an area of Darkness created by a spell of level 3 or lower,
 // that other spell is dispelled."
 describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
   it("sheds sunlight from a point until the battle ends", async () => {
-    await Table.play(surface, clericFirst(), async (table) => {
-      const cast = await table.act(casts("Daylight"), [
+    await plays(surface, [CLERIC, SORCERER], async (table) => {
+      const cast = await table.act(castsSpell("Daylight"), [
         shedsSunlight({ kind: "point", areaId: CLEARING }, () => false),
       ]);
       expect(cast.operation.result.result?.tag).toBe("resolved");
@@ -344,11 +314,11 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
   });
 
   it("asks which standing Darkness it reaches, and dispels it", async () => {
-    await Table.play(surface, wizardFirst(), async (table) => {
-      await table.act(casts("Darkness"), [fillsWithDarkness(() => false)]);
+    await plays(surface, [SORCERER, CLERIC], async (table) => {
+      await table.act(castsSpell("Darkness"), [fillsWithDarkness(() => false)]);
       expect((await lightAndDarkness(table)).darkness).toEqual([HOLLOW]);
       await table.endTurn();
-      await table.act(casts("Daylight"), [
+      await table.act(castsSpell("Daylight"), [
         shedsSunlight(onTheLamp, (areaId) => areaId === HOLLOW),
       ]);
       expect(await lightAndDarkness(table)).toEqual({
@@ -360,13 +330,13 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
   });
 
   it("is listed when Darkness is cast, and dispels one that appears in it", async () => {
-    await Table.play(surface, clericFirst(), async (table) => {
-      await table.act(casts("Daylight"), [
+    await plays(surface, [CLERIC, SORCERER], async (table) => {
+      await table.act(castsSpell("Daylight"), [
         shedsSunlight(onTheLamp, () => false),
       ]);
       await table.endTurn();
       const asked: unknown[] = [];
-      await table.act(casts("Darkness"), [
+      await table.act(castsSpell("Darkness"), [
         fillsWithDarkness(() => true, asked),
       ]);
       expect(asked).toEqual([{ kind: "object", objectId: LAMP }]);
@@ -379,12 +349,12 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
   });
 
   it("dispels Darkness that the lit object is carried into later", async () => {
-    await Table.play(surface, clericFirst(), async (table) => {
-      await table.act(casts("Daylight"), [
+    await plays(surface, [CLERIC, SORCERER], async (table) => {
+      await table.act(castsSpell("Daylight"), [
         shedsSunlight(onTheLamp, () => false),
       ]);
       await table.endTurn();
-      await table.act(casts("Darkness"), [fillsWithDarkness(() => false)]);
+      await table.act(castsSpell("Darkness"), [fillsWithDarkness(() => false)]);
       expect((await lightAndDarkness(table)).darkness).toEqual([HOLLOW]);
       await table.act(({ label }) => label === "Disperse Darkness", []);
       expect((await lightAndDarkness(table)).darkness).toEqual([]);
@@ -393,19 +363,15 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
   });
 
   it("tells the Darkness of two casters apart when the sunlight reaches one", async () => {
-    const battle = tableOf([
-      [WIZARD, 20],
-      [SECOND_WIZARD, 15],
-      [CLERIC, 1],
-    ]);
-    await Table.play(surface, battle, async (table) => {
-      await table.act(casts("Darkness"), [fillsWithDarkness(() => false)]);
+    const order = [SORCERER, SECOND_SORCERER, CLERIC] as const;
+    await plays(surface, order, async (table) => {
+      await table.act(castsSpell("Darkness"), [fillsWithDarkness(() => false)]);
       await table.endTurn();
-      await table.act(casts("Darkness"), [
+      await table.act(castsSpell("Darkness"), [
         fillsWithDarkness(() => false, [], CELLAR),
       ]);
       await table.endTurn();
-      await table.act(casts("Daylight"), [
+      await table.act(castsSpell("Daylight"), [
         shedsSunlight(onTheLamp, () => false),
       ]);
       const acts = (await table.acts()).map(
@@ -420,13 +386,43 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
         [],
       );
       expect((await lightAndDarkness(table)).darkness).toEqual([HOLLOW]);
-      await wizardEndsTheDarkness(table);
+      await table.goesOn();
+    });
+  });
+
+  it("goes on shining while others attack, cast Shield and take their turns", async () => {
+    await plays(surface, [CLERIC, OGRE, SORCERER], async (table) => {
+      await table.act(castsSpell("Daylight"), [
+        shedsSunlight(onTheLamp, () => false),
+      ]);
+      const before = await table.played("read_battle_state", {});
+      await table.endTurn();
+      // The Ogre's 14 hits the Sorcerer, and not once it casts Shield.
+      const struck = await table.act(casts("Greatclub"), [
+        attacksFrom(SORCERER, 5),
+        rolls(14),
+      ]);
+      const shielded = await table.react(
+        struck,
+        "castTriggeredReactionSpell",
+        [],
+      );
+      expect(hitPointsOf(shielded, SORCERER)).toBe(
+        hitPointsOf(before, SORCERER),
+      );
+      await table.endTurn();
+      await table.act(castsSpell("Darkness"), [fillsWithDarkness(() => true)]);
+      expect(await lightAndDarkness(table)).toEqual({
+        sunlight: [{ kind: "object", objectId: LAMP }],
+        darkness: [],
+      });
+      await table.goesOn();
     });
   });
 
   it("refuses each wrong answer, and the cast can then be cancelled", async () => {
-    await Table.play(surface, wizardFirst(), async (table) => {
-      await table.act(casts("Darkness"), [fillsWithDarkness(() => false)]);
+    await plays(surface, [SORCERER, CLERIC], async (table) => {
+      await table.act(castsSpell("Darkness"), [fillsWithDarkness(() => false)]);
       await table.endTurn();
       const reached = shedsSunlight(onTheLamp, () => true);
       await refusesThenCancels(table, "Daylight", [
@@ -443,18 +439,14 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
         changed(reached, (value) => namesUnknown(value, "Darkness")),
       ]);
       expect((await lightAndDarkness(table)).darkness).toEqual([HOLLOW]);
-      await wizardEndsTheDarkness(table);
+      await table.goesOn();
     });
   });
 
   it("refuses each wrong answer about the light Darkness reaches", async () => {
-    const battle = tableOf([
-      [CLERIC, 20],
-      [WIZARD, 10],
-      [SECOND_WIZARD, 1],
-    ]);
-    await Table.play(surface, battle, async (table) => {
-      await table.act(casts("Daylight"), [
+    const order = [CLERIC, SORCERER, SECOND_SORCERER] as const;
+    await plays(surface, order, async (table) => {
+      await table.act(castsSpell("Daylight"), [
         shedsSunlight(onTheLamp, () => false),
       ]);
       await table.endTurn();
@@ -470,43 +462,33 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
 
 // ChatGPT asks who sees a cast only for Reaction spells, so only the regular
 // surface offers Counterspell against another spell.
-describe("Daylight that a Wizard answers with Counterspell", () => {
+describe("Daylight that a Sorcerer answers with Counterspell", () => {
   /** Daylight over standing Darkness, up to the Cleric's save. */
   const countered = async (
     succeeded: boolean,
     after: (table: Table) => Promise<void>,
   ) => {
-    const battle = wizardFirst();
-    await Table.play("regular", battle, async (table) => {
-      await table.act(casts("Darkness"), [fillsWithDarkness(() => false)]);
+    await plays("regular", [SORCERER, CLERIC], async (table) => {
+      await table.act(castsSpell("Darkness"), [fillsWithDarkness(() => false)]);
       await table.endTurn();
       await expect(
-        table.act(casts("Daylight"), [wizardSeesTheCasting(battle)]),
+        table.act(castsSpell("Daylight"), [seesTheCasting]),
       ).rejects.toThrow("Nobody answers");
       const offered = await table.settle(
         await table.played("read_battle_state", {}),
         [shedsSunlight(onTheLamp, () => true)],
       );
       await table.react(offered, "castTriggeredReactionSpell", [
-        ({ kind }) =>
-          kind === "targetSpatialFacts" ? { spatialFacts: [] } : undefined,
-        ({ kind }) =>
-          kind === "savingThrowOutcome"
-            ? {
-                value: {
-                  outcomes: [
-                    {
-                      targetId: CLERIC,
-                      succeeded,
-                      d20TestRoll: {
-                        tag: "single",
-                        naturalD20: succeeded ? 18 : 2,
-                      },
-                    },
-                  ],
-                },
-              }
-            : undefined,
+        ifAsked(nobodySees),
+        says("savingThrowOutcome", {
+          outcomes: [
+            {
+              targetId: CLERIC,
+              succeeded,
+              d20TestRoll: { tag: "single", naturalD20: succeeded ? 18 : 2 },
+            },
+          ],
+        }),
       ]);
       await after(table);
     });
@@ -528,7 +510,9 @@ describe("Daylight that a Wizard answers with Counterspell", () => {
         sunlight: [],
         darkness: [HOLLOW],
       });
-      await wizardEndsTheDarkness(table);
+      await table.goesOn();
     });
   });
 });
+
+playsGoOnRecord(import.meta.filename);

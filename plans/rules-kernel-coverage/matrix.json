@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 289,
-    "covered": 272,
+    "total": 290,
+    "covered": 273,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 241,
+      "battle": 242,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 272,
+      "covered": 273,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -1846,7 +1846,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Darkness"],
@@ -10332,6 +10333,39 @@
         ".references/srd-5.2.1/rules-glossary.md#Attack Roll"
       ],
       "title": "An ordinary projectile launched at a target behind a standing wall of wind misses, whatever its attack roll shows"
+    },
+    {
+      "id": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-sunlight-emission.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-sunlight-emission"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+        "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Daylight",
+        ".references/srd-5.2.1/spells.md#Darkness",
+        "UBIQUITOUS_LANGUAGE.md#Vision and Light"
+      ],
+      "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
     }
   ],
   "battleHoleFrontier": [
@@ -14497,6 +14531,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.giant-ancestry-damage-taken"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
+      "profileId": "spell.invocation-sunlight-emission"
     }
   ],
   "qntOwnerRoles": [
@@ -19914,6 +19952,18 @@
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Pure rules for how far the sunlight reaches, when opaque cover blocks it, which Darkness it dispels as either is cast or as they come to overlap later, and whose Concentration ends with that Darkness.",
+      "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples check both edges of the light, cover on a point and on an object, every Darkness level, Darkness cast before and into the sunlight and released by a glyph, and the last round of the hour.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22406,6 +22456,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -31576,6 +31636,32 @@
         "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "constant-def",
+        "int",
+        "bool",
+        "list",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -31933,6 +32019,7 @@
     "spell.invocation-spike-growth-movement-hazard",
     "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
+    "spell.invocation-sunlight-emission",
     "spell.invocation-turn-start-poison-area",
     "spell.invocation-unhindered-movement",
     "spell.invocation-wall-area-save-damage",

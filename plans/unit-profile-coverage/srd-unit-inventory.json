@@ -412,8 +412,8 @@
       "numerator": 128,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 64,
-        "accepted-no-battle-effect": 64
+        "accepted": 69,
+        "accepted-no-battle-effect": 59
       }
     },
     "levelFourSpellBattleReadiness": {
@@ -546,11 +546,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 768,
+      "catalog-installed-owner-evidence-present": 773,
       "non-runtime": 240,
       "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
-      "catalog-only/dead-for-now": 266,
+      "catalog-only/dead-for-now": 261,
       "missing-authored-runtime-closed": 9,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -560,12 +560,12 @@
       "catalog-only/dead-for-now": 121
     },
     "levelThreeSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 64,
-      "catalog-only/dead-for-now": 64
+      "catalog-installed-owner-evidence-present": 69,
+      "catalog-only/dead-for-now": 59
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 64,
-      "catalog-only/dead-for-now": 63
+      "catalog-installed-owner-evidence-present": 69,
+      "catalog-only/dead-for-now": 58
     },
     "levelFourSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 56,
@@ -55631,7 +55631,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -55642,13 +55642,13 @@
         "state": "installed",
         "unitId": "daylight"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-        "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+        "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
       },
       "ownerEvidence": [
         {
@@ -55657,12 +55657,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "evidence": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-DAYLIGHT at packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_dispel_magic",
@@ -56515,7 +56515,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -56526,13 +56526,13 @@
         "state": "installed",
         "unitId": "daylight"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-        "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+        "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
       },
       "ownerEvidence": [
         {
@@ -56541,12 +56541,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "evidence": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-DAYLIGHT at packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_dispel_magic",
@@ -57181,7 +57181,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -57192,13 +57192,13 @@
         "state": "installed",
         "unitId": "daylight"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-        "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+        "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
       },
       "ownerEvidence": [
         {
@@ -57207,12 +57207,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "evidence": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-DAYLIGHT at packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:paladin_spell_list_dispel_magic",
@@ -57517,7 +57517,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -57528,13 +57528,13 @@
         "state": "installed",
         "unitId": "daylight"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-        "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+        "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
       },
       "ownerEvidence": [
         {
@@ -57543,12 +57543,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "evidence": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-DAYLIGHT at packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:ranger_spell_list_dispel_magic",
@@ -58289,7 +58289,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -58300,13 +58300,13 @@
         "state": "installed",
         "unitId": "daylight"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-        "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+        "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
       },
       "ownerEvidence": [
         {
@@ -58315,12 +58315,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "evidence": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-DAYLIGHT at packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_dispel_magic",

@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 248,
-      "numerator": 237,
+      "denominator": 249,
+      "numerator": 238,
       "percent": "95.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 294,
-      "numerator": 280,
-      "percent": "95.2%"
+      "denominator": 295,
+      "numerator": 281,
+      "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 294,
-      "numerator": 292,
+      "denominator": 295,
+      "numerator": 293,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -2369,7 +2369,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "sourceBoundary": "The runtime consumes a typed table-supplied point-origin magical Darkness area identity and typed caller-supplied spell-created light overlap facts keyed by tracked source effect id. Runtime owns Magic Action and level-2-or-higher Spell Slot spend, 15-foot Sphere radius, caster-owned Concentration up to 10 minutes, active zone projection, ordinary-sight and Darkvision Heavily Obscured consequence, nonmagical-light denial as a witness consequence, overlap-triggered dispel of tracked spell-light emitters whose source spell level is 2 or lower without authored spell identity dispatch, and cleanup. Object-origin Emanation, opaque-cover blocking, automatic area membership, line-of-sight drawing, and map illumination remain outside this profile.",
       "taskRefs": [
@@ -11344,18 +11345,50 @@
           "ownerPath": "packages/mcp/src/stones-endurance-play.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-sunlight-emission",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+        "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Action spell with a 60-foot range and a 1-hour duration whose 60-foot Sphere comes from a point or from an object nobody wears or carries, sheds sunlight as Bright Light with 60 feet of Dim Light beyond it, and ends overlapping spell-created Darkness of level 3 or lower. The runtime owns the cast, the stored light with its duration, and the end of that Darkness with its Concentration. The table gives distances, opaque cover, where the object goes, and which Darkness the sunlight reaches (ASSUMPTIONS A168).",
+      "taskRefs": [
+        "SPELLS-L3-DAYLIGHT-QNT",
+        "SPELLS-L3-DAYLIGHT"
+      ],
+      "title": "Spell invocation sheds sunlight from a point or an object and dispels weaker spell-created Darkness in it",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 294,
-        "numerator": 280,
-        "percent": "95.2%"
+        "denominator": 295,
+        "numerator": 281,
+        "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 294,
-        "numerator": 292,
+        "denominator": 295,
+        "numerator": 293,
         "percent": "99.3%"
       }
     },
@@ -16465,6 +16498,22 @@
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
+          }
+        ],
+        "profileId": "spell.invocation-sunlight-emission",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
         ]
       }
     ],
@@ -32933,6 +32982,22 @@
         "unit-feature.giant-ancestry-damage-taken"
       ],
       "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-DAMAGE-TAKEN"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model lights 60 feet brightly and 60 more dimly, lets opaque cover block only sunlight from an object, dispels Darkness of level 3 or lower whichever spell came first, and ends only the Concentration that held it.",
+      "profileIds": [
+        "spell.invocation-sunlight-emission"
+      ],
+      "taskId": "SPELLS-L3-DAYLIGHT-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Daylight from its Surface record, cast it at a point and on an object, read its light at each edge and under cover, run out its hour, and end it with Dispel Magic. They dispel Darkness of levels 2 and 3 when Daylight is cast over it, when it is cast into Daylight, when a glyph releases it and when the two overlap later, keep level-4 Darkness, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-sunlight-emission"
+      ],
+      "taskId": "SPELLS-L3-DAYLIGHT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -32983,14 +33048,14 @@
         "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 244,
-        "profileSubsetSupportedUnits": 82,
+        "profileFactDenominator": 245,
+        "profileSubsetSupportedUnits": 83,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 72
+        "unsupportedOrOtherUnits": 71
       },
       {
         "executableUnitDenominator": 157,
@@ -60653,7 +60718,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
       },
       "unitId": "counterspell"
     },
@@ -60980,7 +61047,8 @@
           "nonmagical light denial exposed as a magical-Darkness area witness consequence without deleting existing light emitters",
           "caller-supplied spell-created Bright Light or Dim Light overlap facts identify tracked ongoing spell-light occurrences by generic source effect id",
           "overlapping tracked spell-light emitters whose source spell level is 2 or lower are dispelled without dispatching on authored spell identity",
-          "Concentration and duration cleanup remove the active magical Darkness zone"
+          "Concentration and duration cleanup remove the active magical Darkness zone",
+          "Darkness of level 3 or lower cast into the sunlight of a spell that dispels it, or reached by that sunlight later, ends at once"
         ],
         "tag": "profile-subset-supported"
       },
@@ -61010,7 +61078,8 @@
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
           ],
           "sourceBoundary": "The runtime consumes a typed table-supplied point-origin magical Darkness area identity and typed caller-supplied spell-created light overlap facts keyed by tracked source effect id. Runtime owns Magic Action and level-2-or-higher Spell Slot spend, 15-foot Sphere radius, caster-owned Concentration up to 10 minutes, active zone projection, ordinary-sight and Darkvision Heavily Obscured consequence, nonmagical-light denial as a witness consequence, overlap-triggered dispel of tracked spell-light emitters whose source spell level is 2 or lower without authored spell identity dispatch, and cleanup. Object-origin Emanation, opaque-cover blocking, automatic area membership, line-of-sight drawing, and map illumination remain outside this profile.",
           "taskRefs": [
@@ -61034,14 +61103,11 @@
       "sourceRecordPath": "packages/surface/content/darkness.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-magical-darkness-point-origin"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
       },
       "unitId": "darkness"
     },
@@ -61076,19 +61142,103 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime sunlight emission owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored light with its duration and source level, and the end of the Darkness it dispels with that spell's Concentration. Positions, distances, opaque cover, who carries the object and which areas overlap remain table-reported facts."
         },
-        "reason": "Daylight is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 60-foot range, V/S components, timed 1-hour duration, point-origin 60-foot Sphere sunlight, and Bright Light plus Dim Light facts, with RAW prose for the alternative object-origin Emanation and overlap dispel against Darkness created by a spell of level 3 or lower. No promoted battle-runtime profile is claimed because full support needs a sunlight Spell Effect owner that admits both point-origin and object-origin modes, carries the occurrence duration, consumes table-supplied object worn/carried, opaque-cover, area, and overlap witnesses, projects Bright Light and Dim Light illumination consequences, and ends qualifying magical Darkness spell effects by generic source-level and effect facts rather than authored-identity dispatch.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner for areas without Concentration",
+              "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
+            },
+            "mechanic": "automatic derivation of the sunlight's area and of its overlap with Darkness"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-sunlight-emission"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Daylight admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Daylight Unit for 1 hour, without Concentration",
+          "sunlight from a point the table chooses within 60 feet, or from an object that isn't worn or carried as the spell is cast",
+          "Bright Light within 60 feet of that point or object and Dim Light for 60 feet beyond it, marked as sunlight",
+          "opaque cover on the object blocks its sunlight",
+          "spell-created Darkness of level 3 or lower that the table reports in the sunlight is dispelled when Daylight is cast, when the Darkness is cast into it, or when they come to overlap later",
+          "Dispel Magic ends the sunlight and Antimagic Field suppresses it",
+          "each casting sheds its own light"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-DAYLIGHT"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-sunlight-emission",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+            "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Action spell with a 60-foot range and a 1-hour duration whose 60-foot Sphere comes from a point or from an object nobody wears or carries, sheds sunlight as Bright Light with 60 feet of Dim Light beyond it, and ends overlapping spell-created Darkness of level 3 or lower. The runtime owns the cast, the stored light with its duration, and the end of that Darkness with its Concentration. The table gives distances, opaque cover, where the object goes, and which Darkness the sunlight reaches (ASSUMPTIONS A168).",
+          "taskRefs": [
+            "SPELLS-L3-DAYLIGHT-QNT",
+            "SPELLS-L3-DAYLIGHT"
+          ],
+          "title": "Spell invocation sheds sunlight from a point or an object and dispels weaker spell-created Darkness in it",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/daylight.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
+      },
       "unitId": "daylight"
     },
     {
@@ -71873,6 +72023,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",

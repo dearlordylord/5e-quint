@@ -86,6 +86,7 @@
     "typecheck": "tsc --noEmit --singleThreaded",
     "test:mbt:spell-long-casting": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-long-casting.mbt.test.ts",
     "test:mbt:stat-block-spell-invocation": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/stat-block-spell-invocation.mbt.test.ts",
+    "test:mbt:sunlight-emission": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/sunlight-emission.mbt.test.ts",
     "test:mbt:hit-order-suspension": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/hit-order-suspension.mbt.test.ts"
   },
   "dependencies": {

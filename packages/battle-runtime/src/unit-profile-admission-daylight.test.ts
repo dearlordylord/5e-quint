@@ -37,6 +37,7 @@ import {
   battleObscurementZones,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
 } from "./index.ts";
+import { projectionFactsAt } from "./level1-spatial-witness.test-support.ts";
 import {
   counterspellSeesCasterFact,
   counterspellTargetSpellcasting,
@@ -366,15 +367,19 @@ describe("Daylight cast", () => {
 
   test("lights 60 feet brightly and 60 more dimly, whatever covers a point", () => {
     const { snapshot } = requireResolved(daylightCast(battle()));
-    const lightAt = (distanceFeet: number, areaId = sunlightAreaId) =>
-      battleIlluminationFromLightEmitters(snapshot.lightEmitters, [
-        { kind: "area", areaId, distanceFeet: movementFeet(distanceFeet) },
-      ]);
+    const lightAt = (distanceFeet: number) =>
+      battleIlluminationFromLightEmitters(
+        snapshot.lightEmitters,
+        projectionFactsAt(
+          snapshot.lightEmitters,
+          sunlightAreaId,
+          movementFeet(distanceFeet),
+        ),
+      );
     expect(lightAt(60)).toBe("brightLight");
     expect(lightAt(61)).toBe("dimLight");
     expect(lightAt(120)).toBe("dimLight");
     expect(lightAt(121)).toBe("darkness");
-    expect(lightAt(10, darknessAreaId)).toBe("darkness");
   });
 
   test("shines from an object until something opaque covers it", () => {
@@ -386,14 +391,15 @@ describe("Daylight cast", () => {
       opaqueCoverInteraction: { kind: "blocksEmission" },
     });
     const lightAt = (opaqueCover: boolean) =>
-      battleIlluminationFromLightEmitters(snapshot.lightEmitters, [
-        {
-          kind: "object",
-          objectId: lampId,
-          distanceFeet: movementFeet(60),
+      battleIlluminationFromLightEmitters(
+        snapshot.lightEmitters,
+        projectionFactsAt(
+          snapshot.lightEmitters,
+          lampId,
+          movementFeet(60),
           opaqueCover,
-        },
-      ]);
+        ),
+      );
     expect(lightAt(false)).toBe("brightLight");
     expect(lightAt(true)).toBe("darkness");
     assertBattleSnapshotCodecRoundTripForTest(snapshot);
@@ -481,15 +487,7 @@ describe("Daylight cast", () => {
             kind: "ongoingSpellTargetChoice",
             holeId: hole.holeId,
             value: target,
-            spatialFacts: [
-              {
-                kind: "ongoingSpellTargetWithinRange",
-                casterId: spellCasterId,
-                sourceProcedureRef: hole.procedureRef,
-                target,
-                rangeFeet: movementFeet(120),
-              },
-            ],
+            spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
           },
         ],
       }),

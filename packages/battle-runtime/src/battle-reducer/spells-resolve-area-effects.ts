@@ -119,6 +119,10 @@ type AreaOngoingSpellReleaseResource =
       readonly selfOriginAreaAnchorId: CombatantId;
     };
 
+/** Who puts the area in its place: the caster, or the glyph that stores the spell. */
+const areaOriginOf = (resource: AreaOngoingSpellReleaseResource | undefined) =>
+  resource?.kind === "storedGlyphSpellRelease" ? "triggeredGlyph" : "caster";
+
 function ordinarySpellCastResource(
   metamagicApplications:
     | readonly CharacterBattleMetamagicOptionFact[]
@@ -1016,9 +1020,7 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
     return needsHolesResult(input.input.state, input.input.subject, [
       spellAreaChoiceHole(
         input.invocation,
-        input.releaseResource?.kind === "storedGlyphSpellRelease"
-          ? "triggeredGlyph"
-          : "caster",
+        areaOriginOf(input.releaseResource),
       ),
     ]);
   }

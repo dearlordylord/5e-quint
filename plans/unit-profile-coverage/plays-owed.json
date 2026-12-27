@@ -113,7 +113,6 @@
   "creation table-caller.creation-object-lifecycle sheet subset",
   "cure_wounds spell.hit-point-restoration battle",
   "dancing_lights spell.invocation-dancing-lights-movable-dim-light battle",
-  "darkness spell.invocation-magical-darkness-point-origin battle subset",
   "death_ward spell.invocation-damage-zero-hit-point-protection battle subset",
   "defense unit-feature.passive-armor-class-bonus battle",
   "dispel_evil_and_good spell.creature-type-protection-and-charm battle subset",
