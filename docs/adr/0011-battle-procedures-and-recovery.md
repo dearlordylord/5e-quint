@@ -45,6 +45,26 @@ A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
 
+### Which calls reach the interpreter?
+
+For the first implementation, only a request for table input needs to
+suspend execution. A procedure can delegate to another with `yield*`.
+The child can ask its own questions before returning a game result.
+Reading current AC and spending a Reaction can be ordinary calls bound
+to the relevant creature. Keep the mutable world private to the operations
+that own it.
+
+Prefer returning a decision to handing a child permission to change the
+world. If the first hit alone can heal, a child can decide whether to heal
+from that hit. The caller knows the damage dealt and applies the healing.
+A cast-wide healing allowance alone would still let the second hit heal.
+
+The [Core trials](../design/battle-execution/README.md#what-does-a-procedure-need-to-yield)
+also tried sending reads and writes through the interpreter. Both designs
+could show exactly when a caster spent a Reaction but kept a spell slot.
+We would add a new kind of request if an operation needs handling across
+procedures that its domain owner cannot provide.
+
 ## What any recovery method must preserve
 
 At any question, save and restore the game, then give the same inputs as in
@@ -67,6 +87,14 @@ The procedure that needs input yields a typed execution request. Runtime
 derives the question the table sees (the Hole) from that request. It keeps
 any answer (fill) supplied in advance out of reach until the procedure asks
 for it and Runtime accepts it. A rejected fill leaves the same question open.
+
+Check that the reply belongs to this branch and this request before
+asking the domain procedure to check its value. Two branches can ask the
+same creature the same question at the same position. Within one attempt,
+use the result of a successful check directly. For example, if advancing
+a ritual returns the updated character sheet, the procedure uses that
+sheet without advancing the ritual a second time. The prepared result
+stays local to this attempt.
 
 For replay, Runtime would keep the initial transaction snapshot and an
 ordered record of accepted operations. The record must identify the chosen
