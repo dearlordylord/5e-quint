@@ -218,6 +218,49 @@ function mutateOccurrenceLines(
   return contents;
 }
 
+// Deliberately exercise the text-only parser, independently of the installed
+// executable Spellcasting record. Description transcribed from SRD Giant Owl.
+function textOnlyGiantOwlFixture() {
+  const giantOwl = srdStatBlockCollection.statBlocks.find(
+    ({ name }) => name === "Giant Owl",
+  );
+  if (giantOwl === undefined || giantOwl.statBlock.actions === undefined) {
+    throw new Error("Giant Owl fixture requires its authored actions");
+  }
+  const actions = giantOwl.statBlock.actions;
+  const spellcasting = actions.find(
+    (entry) =>
+      entry.kind === "executable" &&
+      entry.procedure.kind === "spellcasting" &&
+      entry.procedure.name === "Spellcasting",
+  );
+  if (spellcasting === undefined) {
+    throw new Error("Giant Owl fixture requires executable Spellcasting");
+  }
+  const textOnlySpellcasting = {
+    kind: "textOnly",
+    name: "Spellcasting",
+    description:
+      "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\nAt Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
+    procedureOrdinal: spellcasting.procedureOrdinal,
+    reason: "unsupported_procedure_family",
+    resourceRefs: { kind: "some", ordinals: [PositiveInteger(1)] },
+  } as const;
+  const replaceSpellcasting = (entry: (typeof actions)[number]) =>
+    entry === spellcasting ? textOnlySpellcasting : entry;
+  const [firstAction, ...remainingActions] = actions;
+  return {
+    ...giantOwl,
+    statBlock: {
+      ...giantOwl.statBlock,
+      actions: [
+        replaceSpellcasting(firstAction),
+        ...remainingActions.map(replaceSpellcasting),
+      ] as const,
+    },
+  };
+}
+
 function mutateAbilityTableRow(
   source: string,
   occurrence: (typeof corpusParity.discovery.occurrences)[number],
@@ -4100,14 +4143,8 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
   });
 
   test("normalizes and validates an authored text-only description once for both consumers", () => {
-    const giantOwl = srdStatBlockCollection.statBlocks.find(
-      ({ name }) => name === "Giant Owl",
-    );
-    expect(giantOwl).toBeDefined();
-    if (giantOwl === undefined) return;
+    const giantOwl = textOnlyGiantOwlFixture();
     const actions = giantOwl.statBlock.actions;
-    expect(actions).toBeDefined();
-    if (actions === undefined) return;
     const [firstAction, ...remainingActions] = actions;
     const mutateAction = (entry: (typeof actions)[number]) =>
       entry.kind === "textOnly" && entry.name === "Spellcasting"
@@ -4123,6 +4160,7 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
         ] as const,
       },
     };
+    expect(mutated.statBlock.actions).not.toEqual(actions);
     const result = projectAuthoredStatBlock(mutated, equipmentSource);
     expect(result.tag).toBe("failed");
     if (result.tag !== "failed" || result.failure.tag !== "projection-issues") {
@@ -4140,14 +4178,8 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
   });
 
   test("distinguishes same-named authored description issues by section and ordinal", () => {
-    const giantOwl = srdStatBlockCollection.statBlocks.find(
-      ({ name }) => name === "Giant Owl",
-    );
-    expect(giantOwl).toBeDefined();
-    if (giantOwl === undefined) return;
+    const giantOwl = textOnlyGiantOwlFixture();
     const actions = giantOwl.statBlock.actions;
-    expect(actions).toBeDefined();
-    if (actions === undefined) return;
     const spellcasting = actions.find(
       (entry) => entry.kind === "textOnly" && entry.name === "Spellcasting",
     );
@@ -4155,7 +4187,7 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
     if (spellcasting === undefined || spellcasting.kind !== "textOnly") return;
     const [firstAction, ...remainingActions] = actions;
     const invalidDescription = { ...spellcasting, description: "***" };
-    const mutated: typeof giantOwl = {
+    const mutated = {
       ...giantOwl,
       statBlock: {
         ...giantOwl.statBlock,
@@ -4168,6 +4200,7 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
         bonusActions: [{ ...invalidDescription }] as const,
       },
     };
+    expect(mutated.statBlock.actions).not.toEqual(actions);
     const result = projectAuthoredStatBlock(mutated, equipmentSource);
     expect(result.tag).toBe("failed");
     if (result.tag !== "failed" || result.failure.tag !== "projection-issues") {
@@ -4206,20 +4239,18 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
     const rawResult = projectRawStatBlock(
       {
         sourcePath: occurrence.anchor.sourcePath,
-        contents: replaceGroups(canonicalSource),
+        contents: mutateOccurrenceLines(
+          canonicalSource,
+          occurrence,
+          replaceGroups,
+        ),
       },
       occurrence,
       equipmentSource,
     );
 
-    const giantOwl = srdStatBlockCollection.statBlocks.find(
-      ({ name }) => name === "Giant Owl",
-    );
-    expect(giantOwl).toBeDefined();
-    if (giantOwl === undefined) return;
+    const giantOwl = textOnlyGiantOwlFixture();
     const actions = giantOwl.statBlock.actions;
-    expect(actions).toBeDefined();
-    if (actions === undefined) return;
     const [firstAction, ...remainingActions] = actions;
     const mutateAction = (
       action: (typeof actions)[number],
@@ -4227,19 +4258,18 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
       action.kind === "textOnly" && action.name === "Spellcasting"
         ? { ...action, description: replaceGroups(action.description) }
         : action;
-    const authoredResult = projectAuthoredStatBlock(
-      {
-        ...giantOwl,
-        statBlock: {
-          ...giantOwl.statBlock,
-          actions: [
-            mutateAction(firstAction),
-            ...remainingActions.map(mutateAction),
-          ] as const,
-        },
+    const mutated = {
+      ...giantOwl,
+      statBlock: {
+        ...giantOwl.statBlock,
+        actions: [
+          mutateAction(firstAction),
+          ...remainingActions.map(mutateAction),
+        ] as const,
       },
-      equipmentSource,
-    );
+    };
+    expect(mutated.statBlock.actions).not.toEqual(actions);
+    const authoredResult = projectAuthoredStatBlock(mutated, equipmentSource);
 
     for (const result of [rawResult, authoredResult]) {
       expect(result.tag).toBe("failed");
