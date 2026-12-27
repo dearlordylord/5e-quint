@@ -11675,7 +11675,7 @@ describe("Character Build battle projection", () => {
       failure: {
         tag: "battleCreatureInitIssue",
         message:
-          "Multiple class-feature Armor Class base formulas are available; choose one.",
+          "Multiple class-feature Armor Class base formulas are available without a Shield; choose one of: default_unarmored, barbarian_unarmored_defense, monk_unarmored_defense.",
       },
     });
   });
