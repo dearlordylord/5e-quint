@@ -18,7 +18,8 @@
     "format": "prettier --write src",
     "check-format": "prettier --check src",
     "circular": "madge --extensions ts,tsx --circular --exclude '.*\\.gen\\..*' src",
-    "check-all": "pnpm build && pnpm typecheck && pnpm lint && pnpm test:coverage"
+    "check-all": "pnpm build && pnpm typecheck && pnpm lint && pnpm test:coverage",
+    "lint:oxlint": "pnpm --dir ../.. exec oxlint --type-aware --deny-warnings --config oxlint.config.ts packages/app/src"
   },
   "dependencies": {
     "@dnd/battle-runtime": "workspace:*",

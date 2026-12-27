@@ -138,7 +138,9 @@
     "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs",
     "check:script-contracts": "node --test scripts/run-mbt.test.mjs scripts/mbt-reach.test.mjs scripts/mbt-warm-cache.test.mjs scripts/review-report.test.mjs scripts/wayfinder-frontier.test.mjs scripts/qa/classification.test.mjs scripts/semantic-review/traits-review-summary.test.mjs scripts/sdk-raw-integration-*.test.mjs scripts/srd521/*.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs scripts/search-output-report.test.mjs && pnpm check:regenerate",
     "preinstall": "node scripts/package-manager-policy.mjs",
-    "review:report": "node scripts/review-report.mjs"
+    "review:report": "node scripts/review-report.mjs",
+    "lint:oxlint": "oxlint --type-aware --deny-warnings --config oxlint.config.ts .",
+    "check:app-mutations": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/check-app-mutations.mjs"
   },
   "devDependencies": {
     "@dnd/battle-runtime": "workspace:*",
@@ -155,7 +157,6 @@
     "@typescript/native-7.0": "npm:typescript@7.0.2",
     "@vitest/coverage-v8": "4.1.11",
     "effect": "4.1.4",
-    "traits": "0.5.16",
     "esbuild": "0.27.4",
     "eslint": "^9.39.4",
     "eslint-config-prettier": "^10.1.8",
@@ -167,8 +168,11 @@
     "jscpd": "^4.0.8",
     "lint-staged": "^16.4.0",
     "madge": "^8.0.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
     "prettier": "^3.8.1",
     "redis": "6.2.1",
+    "traits": "0.5.16",
     "tsx": "^4.21.0",
     "turbo": "latest",
     "typescript": "5.9.3",
