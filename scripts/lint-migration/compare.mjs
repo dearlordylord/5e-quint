@@ -25,7 +25,10 @@ const run = (command, args) => {
     stderr: result.stderr,
   };
 };
+const lock = run("scripts/assert-resource-lock.sh", ["broad"]);
+if (lock.status !== 0) throw new Error(lock.stderr);
 const revision = run("git", ["rev-parse", "HEAD"]);
+const dirty = run("git", ["status", "--porcelain"]);
 const versions = {
   eslint: run("pnpm", ["exec", "eslint", "--version"]),
   oxlint: run(oxlint, ["--version"]),
@@ -37,12 +40,11 @@ const candidate = run(oxlint, [
   "--type-aware",
   "--format",
   "json",
-  "packages",
-  "scripts",
+  ".",
 ]);
 writeFileSync(
   destination,
-  JSON.stringify({ revision, versions, eslint, candidate }, null, 2),
+  JSON.stringify({ revision, dirty, versions, eslint, candidate }, null, 2),
 );
 console.log(destination);
 if (

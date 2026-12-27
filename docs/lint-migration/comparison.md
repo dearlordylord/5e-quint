@@ -29,3 +29,9 @@ The isolated experiment installed Oxlint 1.99.0 and oxlint-tsgolint 7.1.2000. Th
 ## Limits
 
 A successful process exit does not establish equivalent coverage. Compare file scopes, disabled rules, ignored files, diagnostic locations and fixes. Preserve existing enforcement until each replacement is demonstrated. This experiment does not remove TypeScript 5 from unrelated consumers such as SDK tools and Madge.
+
+## First measured run
+
+On base `baca2197f`, the existing ESLint invocation over the repository completed with exit status 0. The first candidate failed to load its sorting plugin, so that run establishes no Oxlint coverage. Raw output was recorded at `/tmp/oxlint-comparison.json` in this execution environment and is intentionally not committed.
+
+The focused fixture check passes on both linters. Run `pnpm exec node scripts/lint-migration/fixtures/check.mjs <oxlint-executable> <tools-directory>`. The second argument must contain the installed backend package because Oxlint resolves that dependency from its working directory. The check verifies one violation in the invalid source, none in the valid source, and no violation after disabling the rule on each linter. This proves the fixture observes enforcement of that rule. It does not prove equivalence for other rules.
