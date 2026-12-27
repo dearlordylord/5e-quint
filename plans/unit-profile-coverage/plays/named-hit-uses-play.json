@@ -24,7 +24,7 @@
       "unitId": "rogue_cunning_action",
       "place": "battle",
       "withRecord": [
-        "Take the Attack action with Dagger."
+        "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack."
       ],
       "withoutRecord": [],
       "surfaces": [
