@@ -2,6 +2,7 @@ import { unitId } from "@dnd/shared/game-facts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { srdUnitCollection } from "@dnd/surface/surface/unit-catalog";
 import type { SpellRecord, UnitRecord } from "@dnd/surface/surface/types";
+import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -160,10 +161,23 @@ const expectedEvidenceByRootId = {
     ],
   }),
   tree_stride: expectedActivation({ duration: [durationLimit] }),
-  summon_dragon: expectedSpawnedCreature(),
+  summon_dragon: expectedSpawnedCreature([materialCost]),
 } as const satisfies Record<(typeof partialRootIds)[number], readonly string[]>;
 
 describe("Character Sheet spell projection", () => {
+  test("preserves Summon Dragon's priced, unconsumed material", () => {
+    const projection = projectPartialCharacterSheetSpell(
+      requireSpell("summon_dragon"),
+    );
+    expect(projection.tag).toBe("readable");
+    if (projection.tag !== "readable") return;
+    const material = projection.value.projection.mechanics.components.material;
+    expect(material.kind).toBe("present");
+    if (material.kind !== "present") return;
+    expect(material.costGp).toEqual(Option.some(500));
+    expect(material.consumed).toBe(false);
+  });
+
   test("projects root-record-identity-free admission facts and a correlated material contract", () => {
     const spell = requireSpell("awaken");
     const projection = projectCharacterSheetSpell(spell);
@@ -902,9 +916,13 @@ function expectedTemplatedSpawn(): readonly string[] {
   ];
 }
 
-function expectedSpawnedCreature(): readonly string[] {
+function expectedSpawnedCreature(
+  material: readonly string[] = [],
+): readonly string[] {
   return [
-    ...commonCoordinates.slice(0, 5),
+    ...commonCoordinates.slice(0, 4),
+    ...material,
+    commonCoordinates[4],
     durationLimit,
     commonCoordinates[5],
     commonCoordinates[6],
