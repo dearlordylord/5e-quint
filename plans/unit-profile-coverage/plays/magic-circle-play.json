@@ -1,0 +1,41 @@
+{
+  "testPath": "packages/mcp/src/magic-circle-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "dispel_magic",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "magic_circle",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "resilient_sphere",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

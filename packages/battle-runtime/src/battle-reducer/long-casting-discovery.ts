@@ -9,6 +9,7 @@ import type {
   BattleExecutableSpellInvocation,
   BattleState,
 } from "../battle-state-execution.ts";
+import { optionalProperty } from "../optional-property.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   combatantCanTakeActions,
@@ -17,18 +18,21 @@ import {
 import { canContinueLongCasting } from "./long-casting-progress.ts";
 import {
   longCastingConcentrationForInvocation,
-  statBlockLongCastingTime,
+  invocationLongCastingTime,
   longCastingCompletionResource,
+  statBlockInvocationRefOf,
 } from "./long-casting-readiness.ts";
 import { longCastingInterruptionHoles } from "./long-casting-interruption-holes.ts";
+import { combatantHasSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
 // undefined delegates immediate casting or completed casting to the existing
-// target/procedure owners; [] means this long invocation has no available act.
+// target/procedure owners; [] means this long invocation has no available act,
+// which includes a completed casting whose Spell Slot this turn can't spend.
 export function discoverLongCastingSpellActs(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation;
 }): readonly BattleActDiscoveryCandidate[] | undefined {
-  const time = statBlockLongCastingTime(input.invocation);
+  const time = invocationLongCastingTime(input.invocation);
   if (Option.isNone(time)) return undefined;
   if (
     Option.isSome(
@@ -39,9 +43,7 @@ export function discoverLongCastingSpellActs(input: {
       ),
     )
   )
-    return undefined;
-  const source = input.invocation.spellRuleFacts.castingSource;
-  if (source.tag !== "statBlock") return [];
+    return spellSlotOfCastingIsBarredThisTurn(input) ? [] : undefined;
   if (!casterCanProgress(input.state, input.actorId)) return [];
   const sameCasting = longCastingConcentrationForInvocation(
     input.state,
@@ -60,7 +62,10 @@ export function discoverLongCastingSpellActs(input: {
         actorId: input.actorId,
         command: sameCasting ? "continueSpellCasting" : "startSpellCasting",
         procedureRef: input.invocation.sourceProcedureRef,
-        invocationRef: source.invocationRef,
+        ...optionalProperty(
+          "invocationRef",
+          statBlockInvocationRefOf(input.invocation),
+        ),
       },
       initialHoles: longCastingInterruptionHoles(
         input.state,
@@ -69,6 +74,22 @@ export function discoverLongCastingSpellActs(input: {
       ),
     },
   ];
+}
+
+/** A turn allows one Spell Slot, and the finished casting spends its own. */
+function spellSlotOfCastingIsBarredThisTurn({
+  state,
+  actorId,
+  invocation,
+}: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly invocation: BattleExecutableSpellInvocation;
+}): boolean {
+  return (
+    invocation.resource.tag === "spellSlot" &&
+    combatantHasSpellSlotUseThisTurn(state.currentTurnResources, actorId)
+  );
 }
 
 function casterCanProgress(state: BattleState, actorId: CombatantId): boolean {

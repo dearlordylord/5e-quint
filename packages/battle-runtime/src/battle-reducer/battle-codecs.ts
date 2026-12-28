@@ -96,6 +96,7 @@ import { isUnitFeatureProcedureOwner } from "../unit-procedure-kind.ts";
 import {
   BATTLE_ACTIVE_EFFECT_KINDS,
   type BattleActiveEffect,
+  BATTLE_CREATURE_TYPE_WARD_DIRECTIONS,
 } from "../active-effect/types.ts";
 import {
   CreatureAttackRollMechanicsSchema,
@@ -1955,6 +1956,7 @@ const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
   activeEffectKind: Schema.Literals([
     ...BattleMagicSuppressionActiveEffectKinds,
     ...EffectKindsDispelledFromTheirTarget,
+    "creatureTypeWardedArea",
     "soundlessArea",
   ]),
 });
@@ -4947,6 +4949,15 @@ const BattleHolePayloadMembers = [
         heightFeet: MovementFeet,
       }),
       Schema.Struct({
+        kind: Schema.Literal("creatureTypeWardedCylinder"),
+        radiusFeet: MovementFeet,
+        heightFeet: MovementFeet,
+        rangeFeet: MovementFeet,
+        creatureTypeChoices: Schema.NonEmptyArray(
+          Schema.Literals(CREATURE_TYPES),
+        ),
+      }),
+      Schema.Struct({
         kind: Schema.Literal("pointOriginCube"),
         sideFeet: MovementFeet,
       }),
@@ -5291,6 +5302,29 @@ const BattleHolePayloadMembers = [
     }),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("savingThrowOutcome"),
+      creatureTypeWardedAreaCrossing: Schema.Struct({
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+      }),
+      ability: AbilitySchema,
+      dc: DcSourceSchema,
+      areaChoices: EmptySpellAreaChoicesSchema,
+      targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+      targetAutomaticFailures: Schema.Array(
+        BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
@@ -6975,6 +7009,14 @@ const battleFillUnionSchema = () =>
               effectRef: BattleEffectExecutionRef,
             }),
           ),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("creatureTypeWardedArea"),
+          areaId: BattleAreaId,
+          casterSightFacts: ObserverSightSpatialFactsSchema,
+          creatureTypes: Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
+          direction: Schema.Literals(BATTLE_CREATURE_TYPE_WARD_DIRECTIONS),
+          insideIds: Schema.Array(CombatantId),
         }),
         Schema.Struct({
           kind: Schema.Literal("sunlightArea"),
@@ -10120,6 +10162,7 @@ function serializedBattleHoleExecutionReferences(
         { persistentAreaSaveComposite: Match.any },
         { persistentAreaSaveDamage: Match.any },
         { directionalPersistentArea: Match.any },
+        { creatureTypeWardedAreaCrossing: Match.any },
         { movableZone: Match.any },
         { grantedAreaSaveDamageAction: Match.any },
         { glyphExplosiveRune: Match.any },
@@ -10177,6 +10220,18 @@ function serializedBattleHoleExecutionReferences(
                   directionId: matched.directionalPersistentArea.directionId,
                 }),
               ),
+            ),
+            Match.when(
+              { creatureTypeWardedAreaCrossing: Match.any },
+              (matched) =>
+                occurrenceSource(
+                  matched.creatureTypeWardedAreaCrossing,
+                  matched.creatureTypeWardedAreaCrossing.sourceCombatantId,
+                  activeEffect("creatureTypeWardedArea", {
+                    kind: "area",
+                    areaId: matched.creatureTypeWardedAreaCrossing.areaId,
+                  }),
+                ),
             ),
             Match.when({ movableZone: Match.any }, (matched) =>
               occurrenceSource(
@@ -11164,6 +11219,9 @@ function serializedRuntimeCommandReferencePolicy(
       reportReadyTrigger: actorOwned,
       reportEmanationAuraMembers: (command) => combatantOwned(command.originId),
       reportLightExposure: (command) => combatantOwned(command.creatureId),
+      reportCreatureTypeWardedAreaOccupants: (command) =>
+        combatantOwned(command.effectOwnerId),
+      creatureTypeWardedAreaCrossingSave: actorOwned,
       reportSoundlessAreaOccupants: (command) =>
         combatantOwned(command.effectOwnerId),
       retaliationAttack: (
@@ -12519,6 +12577,16 @@ const BattleSnapshotCommonFields = {
       aroundAreaId: Schema.optionalKey(BattleAreaId),
       active: Schema.Boolean,
       memberIds: Schema.Array(CombatantId),
+    }),
+  ),
+  creatureTypeWardedAreas: Schema.Array(
+    Schema.Struct({
+      sourceCombatantId: CombatantId,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      creatureTypes: Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
+      direction: Schema.Literals(BATTLE_CREATURE_TYPE_WARD_DIRECTIONS),
+      insideIds: Schema.Array(CombatantId),
     }),
   ),
   soundlessAreas: Schema.Array(

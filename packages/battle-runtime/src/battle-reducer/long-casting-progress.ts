@@ -2,7 +2,6 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELLCASTING_LONG_CASTING_TIME
-import type { CastingTime } from "@dnd/surface/surface/types";
 import {
   ELAPSED_TIME_TICKS_PER_HOUR,
   ELAPSED_TIME_TICKS_PER_MINUTE,
@@ -10,11 +9,7 @@ import {
 import { PositiveInteger, type Round } from "@dnd/shared/types";
 import { Match } from "effect";
 import type { BattleLongCastingProgress } from "../battle-state-execution.ts";
-
-export type LongCastingTime = Extract<
-  CastingTime,
-  { readonly kind: "minutes" | "hours" }
->;
+import type { LongCastingTime } from "../procedure-execution/spell-rule-facts.ts";
 
 export function longCastingTurns(time: LongCastingTime): PositiveInteger {
   return PositiveInteger(

@@ -114,6 +114,9 @@ const RUNTIME_NEEDS = {
   completeSuggestedActivity: null,
   // The report itself leaves out the creatures behind a barrier.
   reportSoundlessAreaOccupants: null,
+  // Physical membership reports stay possible when a creature is enclosed.
+  reportCreatureTypeWardedAreaOccupants: null,
+  creatureTypeWardedAreaCrossingSave: "crossing",
   // The phantasm is in the creature's mind, on its side of the barrier.
   dealPhantasmDamage: null,
   // The damage follows from a hit that reached the creature.
@@ -211,6 +214,7 @@ const LASTING_AREA_PROCEDURES: Readonly<
   >
 > = {
   areaMovementDistanceDamage: true,
+  creatureTypeWardedArea: true,
   directionalPersistentArea: true,
   magicalDarknessPointOrigin: true,
   magicSuppressionEmanation: true,

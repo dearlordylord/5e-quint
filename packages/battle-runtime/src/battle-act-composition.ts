@@ -366,29 +366,23 @@ function intrinsicActPresentation(
       subject.command === "releaseReadiedSpell"
         ? subject.readiedSpellCasterId
         : subject.reactorId;
-    const source = spellPresentationSourceForProcedure(
+    const spell = procedureSpellPresentation(
       state,
       context,
       spellOwnerId,
       subject.procedureRef,
     );
-    if (source === undefined) return undefined;
-    if (source.invocation.procedure === "spawnedCompanionLifecycle") {
-      return undefined;
-    }
+    if (spell === undefined) return undefined;
+    const { name, presentation } = spell;
     const release = subject.command === "releaseReadiedSpell";
     return {
-      label: `${release ? "Release " : "Cast "}${source.invocation.spell.name}`,
-      summary: `${release ? "Release" : "Cast"} ${source.invocation.spell.name} with ${release ? "a Reaction" : "the available interrupt"}.`,
-      presentation: {
-        kind: "spell",
-        procedureRef: subject.procedureRef,
-        invocation: supportedSpellInvocationRef(
-          source.invocation,
-          state.combatants.get(spellOwnerId),
-        ),
-      },
+      label: `${release ? "Release " : "Cast "}${name}`,
+      summary: `${release ? "Release" : "Cast"} ${name} with ${release ? "a Reaction" : "the available interrupt"}.`,
+      presentation,
     };
+  }
+  if (isLongCastingSubject(subject)) {
+    return longCastingPresentation(state, context, subject);
   }
   const presentation = intrinsicSubjectPresentation(state, context, subject);
   if (presentation === undefined) return undefined;
@@ -539,6 +533,88 @@ function withWeaponChangeSummary(
     ...text,
     summary: `${text.summary} ${phrase} before ${before}.`,
   };
+}
+
+/** A turn of a casting that takes longer than one, which names its spell. */
+function longCastingPresentation(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: LongCastingSubject,
+): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> | undefined {
+  const spell = procedureSpellPresentation(
+    state,
+    context,
+    subject.actorId,
+    subject.procedureRef,
+  );
+  if (spell === undefined) return undefined;
+  const { name, presentation } = spell;
+  const { invocation } = presentation;
+  // The spell can be begun at the level of each slot, which nothing else tells.
+  const level =
+    invocation.tag === "spellSlot" ? ` at level ${invocation.slotLevel}` : "";
+  const progress =
+    subject.command === "startSpellCasting" ? "Start" : "Continue";
+  return {
+    label: `${progress} Casting ${name}`,
+    summary: `${progress} casting ${name}${level} with this turn's Magic action.`,
+    presentation,
+  };
+}
+
+/** The spell a procedure of this creature casts, by name and as a host reads it. */
+function procedureSpellPresentation(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  ownerId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+):
+  | {
+      readonly name: string;
+      readonly presentation: Extract<
+        BattleActPresentation,
+        { readonly kind: "spell" }
+      >;
+    }
+  | undefined {
+  const source = spellPresentationSourceForProcedure(
+    state,
+    context,
+    ownerId,
+    procedureRef,
+  );
+  if (
+    source === undefined ||
+    source.invocation.procedure === "spawnedCompanionLifecycle"
+  ) {
+    return undefined;
+  }
+  return {
+    name: source.invocation.spell.name,
+    presentation: {
+      kind: "spell",
+      procedureRef,
+      invocation: supportedSpellInvocationRef(
+        source.invocation,
+        state.combatants.get(ownerId),
+      ),
+    },
+  };
+}
+
+type LongCastingSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "startSpellCasting" | "continueSpellCasting" }
+>;
+
+function isLongCastingSubject(
+  subject: IntrinsicBattleSubject,
+): subject is LongCastingSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "startSpellCasting" ||
+      subject.command === "continueSpellCasting")
+  );
 }
 
 function changedWeaponPresentationName(
@@ -1044,6 +1120,12 @@ function runtimeCommandPresentationText(
   ) {
     return areaReportPresentationText(state, context, subject);
   }
+  if (
+    subject.command === "reportCreatureTypeWardedAreaOccupants" ||
+    subject.command === "creatureTypeWardedAreaCrossingSave"
+  ) {
+    return wardedAreaPresentationText(state, context, subject);
+  }
   if (subject.command === "completeSuggestedActivity") {
     return suggestedActivityPresentationText(state, context, subject);
   }
@@ -1304,6 +1386,45 @@ function areaReportPresentationText(
   );
 }
 
+/** The text of a ward's two acts, which names the ward and who crosses it. */
+function wardedAreaPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: Extract<
+    RuntimeCommandSubject,
+    {
+      readonly command:
+        | "reportCreatureTypeWardedAreaOccupants"
+        | "creatureTypeWardedAreaCrossingSave";
+    }
+  >,
+): { readonly label: string; readonly summary: string } | undefined {
+  const ward = activeSpellEffectForRuntimeCommand(state, subject);
+  const spell = spellPresentationSourceForRuntimeCommand(
+    state,
+    context,
+    subject,
+  )?.invocation.spell.name;
+  if (ward?.kind !== "creatureTypeWardedArea" || spell === undefined) {
+    return undefined;
+  }
+  // The id the table gave the area tells two castings of one spell apart.
+  const casting = `${spell} (${ward.areaId})`;
+  if (subject.command === "creatureTypeWardedAreaCrossingSave") {
+    return {
+      label: `${subject.actorId} Crosses ${spell} by Magic`,
+      summary: `Resolve the saving throw ${subject.actorId} makes before it teleports or travels between planes across the edge of ${casting}.`,
+    };
+  }
+  const { insideIds } = subject;
+  // The table moves the creatures, so it has to know whom the ward stops.
+  const barred = `Creatures of type ${ward.creatureTypes.join(", ")} can't willingly walk ${ward.direction === "keepsOut" ? "in" : "out"}, but can be pushed.`;
+  return {
+    label: `Report Creatures in ${spell}`,
+    summary: `Report every creature inside ${casting}, whatever its type. ${barred} Last report: ${insideIds.length === 0 ? "none" : insideIds.join(", ")}.`,
+  };
+}
+
 function spellPresentationSourceForRuntimeCommand(
   state: BattleState,
   context: BattleRuntimeContext,
@@ -1516,6 +1637,8 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   reportReadyTrigger: "Report Ready Trigger",
   reportEmanationAuraMembers: "Report Aura Members",
   reportLightExposure: "Report Light Exposure",
+  reportCreatureTypeWardedAreaOccupants: "Report Creatures in Warded Area",
+  creatureTypeWardedAreaCrossingSave: "Crossing Saving Throw",
   reportSoundlessAreaOccupants: "Report Creatures in the Soundless Area",
   releaseReadiedAction: "Release Readied Action",
   releaseReadiedAttack: "Release Readied Attack",

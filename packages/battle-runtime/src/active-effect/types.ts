@@ -134,6 +134,13 @@ export type BattleEffectOccurrenceTemplate<E> = E extends unknown
     }
   : never;
 export type BattleSpellEffectBase = BattleActiveEffectSource;
+export const BATTLE_CREATURE_TYPE_WARD_DIRECTIONS = [
+  "keepsOut",
+  "keepsIn",
+] as const;
+/** Whether a ward keeps the creatures it hampers out of its area or in it. */
+export type BattleCreatureTypeWardDirection =
+  (typeof BATTLE_CREATURE_TYPE_WARD_DIRECTIONS)[number];
 /**
  * What a spell does to keep its creature's movement free (Freedom of
  * Movement): Difficult Terrain costs it nothing extra, and spells and other
@@ -1235,6 +1242,21 @@ export type BattleActiveEffect = (
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
+      // A ward that hampers creatures of the chosen types (Magic Circle). The
+      // save to cross it by magic is the spell's execution fact.
+      readonly kind: "creatureTypeWardedArea";
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
+      readonly areaId: BattleAreaId;
+      readonly creatureTypes: ReadonlyNonEmptyArray<CreatureType>;
+      readonly direction: BattleCreatureTypeWardDirection;
+      /** The creatures the table last reported inside the area. */
+      readonly insideIds: readonly CombatantId[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
       // An area where no sound can be (Silence), held by its caster.
       readonly kind: "soundlessArea";
       readonly sourceSpellLevel: BattleSpellEffectLevel;
@@ -1702,6 +1724,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "invisibleBenefitDenied",
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",
+  "creatureTypeWardedArea",
   "soundlessArea",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",

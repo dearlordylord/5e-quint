@@ -154,54 +154,10 @@ export const castsAtWilling = (targetId: string): Answer =>
       : [];
   });
 
-const DECLINED_REROLLS: Json = {
-  d20TestRerolls: [
-    { kind: "decline", effectKind: "failed_saving_throw_reaction_reroll" },
-  ],
-};
-
-/**
- * The target fails the save, with Advantage where the question lists it. A
- * Bard who could have the save rolled again (Countercharm) declines.
- */
-export const failsSave =
-  (targetId: string, area?: Json): Answer =>
-  (hole) =>
-    hole.kind === "savingThrowOutcome"
-      ? {
-          value: {
-            ...(area === undefined ? {} : { area }),
-            outcomes: [
-              {
-                targetId,
-                succeeded: false,
-                d20TestRoll: hasAdvantage(hole, targetId)
-                  ? {
-                      tag: "multiple",
-                      first: 2,
-                      second: 2,
-                      rollMode: "advantage",
-                    }
-                  : { tag: "single", naturalD20: 2 },
-                ...(Array.isArray(hole.failedSavingThrowReactionRerolls)
-                  ? DECLINED_REROLLS
-                  : {}),
-              },
-            ],
-          },
-        }
-      : undefined;
-
-const hasAdvantage = (hole: Json, targetId: string): boolean =>
-  Schema.decodeUnknownSync(
-    Schema.Struct({
-      targetRollModes: Schema.Array(
-        Schema.Struct({ targetId: Schema.String, rollMode: Schema.String }),
-      ),
-    }),
-  )(hole).targetRollModes.some(
-    (mode) => mode.targetId === targetId && mode.rollMode === "advantage",
-  );
+export {
+  failsSave,
+  succeedsOnSave,
+} from "./damage-saving-throw-answers.test-support.ts";
 
 export const hits: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 25, 15) } : undefined;

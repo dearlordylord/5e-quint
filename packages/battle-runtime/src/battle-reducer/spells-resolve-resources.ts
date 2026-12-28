@@ -7,7 +7,7 @@
 import {
   completeLongCastingSpellState,
   longCastingCompletionResource,
-  statBlockLongCastingTime,
+  invocationLongCastingTime,
 } from "./long-casting-lifecycle.ts";
 import { Option } from "effect";
 import { spendStatBlockSpellcastingPool } from "../stat-block-execution-state.ts";
@@ -141,13 +141,13 @@ export function spendSpellCastResources(
     input.invocation,
   );
   if (
-    Option.isSome(statBlockLongCastingTime(input.invocation)) &&
+    Option.isSome(invocationLongCastingTime(input.invocation)) &&
     Option.isNone(completionResource)
   )
     return invalidResult(
       input.errorState,
       "staleSubject",
-      "The Stat Block spell has not completed its required casting time.",
+      "The spell has not completed its required casting time.",
     );
   const actionCost = spellCastActionCost(input);
   const spent = Option.isSome(completionResource)

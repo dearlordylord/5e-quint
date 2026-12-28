@@ -974,6 +974,7 @@ type TrackedDispellableOngoingSpellActiveEffect = Extract<
       | "spellObjectContactDamage"
       | "spatialMeleeSpellAttackProxy"
       | SpellOnItsTargetEffect["kind"]
+      | "creatureTypeWardedArea"
       | "soundlessArea";
   }
 >;
@@ -1889,8 +1890,13 @@ function trackedActiveEffectSourceSpellLevel(
   combatant: BattleCreatureState,
   effect: TrackedDispellableOngoingSpellActiveEffect,
 ): BattleSpellEffectLevel | undefined {
-  if (isSpellOnItsTarget(effect) || effect.kind === "soundlessArea")
+  if (
+    isSpellOnItsTarget(effect) ||
+    effect.kind === "creatureTypeWardedArea" ||
+    effect.kind === "soundlessArea"
+  ) {
     return effect.sourceSpellLevel;
+  }
   return retainedCastingSpellLevel(combatant, effect);
 }
 
@@ -2029,6 +2035,7 @@ function isTrackedDispellableOngoingSpellActiveEffect(
     effect.kind === "spellObjectContactDamage" ||
     effect.kind === "spatialMeleeSpellAttackProxy" ||
     isSpellOnItsTarget(effect) ||
+    effect.kind === "creatureTypeWardedArea" ||
     effect.kind === "soundlessArea"
   );
 }

@@ -126,6 +126,24 @@ export function creaturesOnBattlefieldIssue(
     : undefined;
 }
 
+/** Why these can't be the creatures inside the area, or undefined. */
+export function creaturesInsideAreaIssue(
+  state: CombatantsBattle,
+  insideIds: readonly CombatantId[],
+  area: string,
+): ReportedCreaturesIssue | undefined {
+  return new Set(insideIds).size !== insideIds.length
+    ? {
+        reason: "unsupportedActOption",
+        message: `Report each creature inside ${area} once.`,
+      }
+    : creaturesOnBattlefieldIssue(
+        state,
+        insideIds,
+        `The creatures inside ${area}`,
+      );
+}
+
 /**
  * The creature once these of its effects have lasted their full duration: one
  * that a transport doesn't return is on another plane from now on.
@@ -155,6 +173,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   reportReadyTrigger: true,
   reportEmanationAuraMembers: true,
   reportLightExposure: true,
+  reportCreatureTypeWardedAreaOccupants: true,
   reportSoundlessAreaOccupants: true,
   endPersistentAreaSaveDamageForEnvironment: true,
   endBurningForEnvironment: true,
@@ -213,6 +232,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   movableZoneRam: false,
   releaseSpellCreatedHeldObject: false,
   protectionRelevantEffectSave: false,
+  creatureTypeWardedAreaCrossingSave: false,
   creatureTypeProtectionConditionAttempt: false,
   creatureTypeProtectionPossessionAttempt: false,
   fixedCostMovementReplacement: false,

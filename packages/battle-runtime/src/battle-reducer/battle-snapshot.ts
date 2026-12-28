@@ -16,6 +16,10 @@ import { CombatantId, battleReplayStackDepth } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { soundlessAreas } from "./soundless-area.ts";
 import {
+  creaturesSeenInsideWard,
+  creatureTypeWardedAreas,
+} from "./creature-type-warded-area.ts";
+import {
   combatantSnapshot,
   normalizeEarlyEndedOngoingFeatures,
 } from "./creature-state-execution.ts";
@@ -116,6 +120,14 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       ...optionalProperty("aroundAreaId", aura.aroundAreaId),
       active: emanationAuraIsActive(state, aura),
       memberIds: reportedEmanationAuraMemberIds(state, aura),
+    })),
+    creatureTypeWardedAreas: creatureTypeWardedAreas(state).map((ward) => ({
+      sourceCombatantId: ward.sourceCombatantId,
+      effectRef: ward.effectRef,
+      areaId: ward.areaId,
+      creatureTypes: ward.creatureTypes,
+      direction: ward.direction,
+      insideIds: creaturesSeenInsideWard(state, ward),
     })),
     soundlessAreas: soundlessAreas(state).map((area) => ({
       sourceCombatantId: area.sourceCombatantId,

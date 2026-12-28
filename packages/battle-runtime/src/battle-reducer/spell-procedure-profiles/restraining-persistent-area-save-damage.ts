@@ -57,12 +57,10 @@ import {
 import { discoverActionSpellAreaCastAct } from "../spell-area-cast-discovery.ts";
 import {
   concentrationMinutesFailures,
-  failureUnless,
   lingeringAreaConsumedPaths,
   lingeringAreaHeaderFailures,
   lingeringAreaOperationFailures,
   lingeringAreaOperations,
-  type LingeringAreaFailure,
   type LingeringAreaOperationRole,
 } from "./_lingering-area-admission.ts";
 import type {
@@ -81,6 +79,8 @@ import type {
   SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
 import {
+  failureUnless,
+  type SpellMechanicsFailure,
   admitSpellAreaAttachment,
   spellHasOnlyNamedFields,
   spellOngoingOperationOccurrences,
@@ -129,7 +129,7 @@ export const RESTRAINING_PERSISTENT_AREA_FAILED_FACTS = [
   "oncePerTurnLimitGroup",
 ] as const;
 type FailedFact = (typeof RESTRAINING_PERSISTENT_AREA_FAILED_FACTS)[number];
-type Failure = LingeringAreaFailure<FailedFact>;
+type Failure = SpellMechanicsFailure<FailedFact>;
 type AdmissionIssue = SpellProcedureAdmissionIssue<
   "persistentAreaSaveDamage",
   FailedFact,

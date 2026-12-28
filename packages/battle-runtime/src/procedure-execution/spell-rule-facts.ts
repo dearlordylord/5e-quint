@@ -15,6 +15,7 @@ import {
   type SpellSlotLevel,
 } from "@dnd/shared/types";
 import type {
+  CastingTime,
   DcSource,
   Duration,
   Range,
@@ -73,6 +74,8 @@ export type SpellDefinitionRuleFacts = {
   readonly school: SpellSchool;
   readonly range: Range;
   readonly duration: Duration;
+  /** The casting time of a spell that takes a minute or more to cast. */
+  readonly longCastingTime?: LongCastingTime;
   readonly components: {
     readonly verbal: boolean;
     readonly somatic: boolean;
@@ -152,17 +155,26 @@ export function spellRuleExecutionFactsWithCastingSource(
   return { ...definition, castingSource };
 }
 
-type ShortCastingTime = Exclude<
-  typeof CastingTimeSchema.Type,
+export type LongCastingTime = Extract<
+  CastingTime,
   { readonly kind: "minutes" | "hours" }
 >;
+export function isLongCastingTime(
+  value: CastingTime,
+): value is LongCastingTime {
+  return value.kind === "minutes" || value.kind === "hours";
+}
+const LongCastingTimeSchema = Schema.refine<
+  typeof CastingTimeSchema,
+  LongCastingTime
+>(isLongCastingTime)(CastingTimeSchema);
+type ShortCastingTime = Exclude<CastingTime, LongCastingTime>;
 const ShortCastingTimeSchema = Schema.refine<
   typeof CastingTimeSchema,
   ShortCastingTime
->(
-  (value): value is ShortCastingTime =>
-    value.kind !== "minutes" && value.kind !== "hours",
-)(CastingTimeSchema);
+>((value): value is ShortCastingTime => !isLongCastingTime(value))(
+  CastingTimeSchema,
+);
 const StatBlockCastingSourceFields = {
   tag: Schema.Literal("statBlock"),
   invocationRef: StatBlockSpellInvocationRefSchema,
@@ -208,6 +220,7 @@ export const SpellDefinitionRuleFactsSchema = Schema.Struct({
   school: SpellSchoolSchema,
   range: RangeSchema,
   duration: DurationSchema,
+  longCastingTime: Schema.optionalKey(LongCastingTimeSchema),
   components: Schema.Struct({
     verbal: Schema.Boolean,
     somatic: Schema.Boolean,

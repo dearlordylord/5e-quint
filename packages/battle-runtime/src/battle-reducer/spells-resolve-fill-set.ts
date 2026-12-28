@@ -444,6 +444,7 @@ function partitionSpellTemporaryHitPointChoices(
 const SPELL_AREA_CHOICE_PROCEDURES = [
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
+  "creatureTypeWardedArea",
   "sunlightEmission",
   "soundlessArea",
   "magicSuppressionEmanation",

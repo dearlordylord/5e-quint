@@ -25,6 +25,7 @@ const EFFECT_WORDS: Readonly<
     "advantage on saving throws against a condition",
   controlledVerticalSuspension: "levitation",
   creatureTypeProtection: "protection from some kinds of creatures",
+  creatureTypeWardedArea: "circle that some kinds of creatures can't cross",
   d20RollModifier: "bonus or penalty to d20 rolls",
   deathSavingThrowAdvantage: "advantage on Death Saving Throws",
   directionalPersistentArea: "area with a direction",
