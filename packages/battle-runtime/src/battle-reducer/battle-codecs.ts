@@ -263,6 +263,7 @@ import {
   DifficultyClass,
   MovementFeet,
   PositiveIntegerSchema,
+  SpellCreatureSummoningFormsSchema,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
   StatBlockAttackForcedMovementRiderSchema,
@@ -4954,6 +4955,15 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("summonedCreaturePlacement"),
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    summonerId: CombatantId,
+    rangeFeet: MovementFeet,
+    forms: SpellCreatureSummoningFormsSchema,
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("spatialMeleeSpellAttackProxyPosition"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     mode: Schema.Literals(["cast", "reposition"]),
@@ -7171,6 +7181,17 @@ const battleFillUnionSchema = () =>
       }),
     }),
     Schema.Struct({
+      kind: Schema.Literal("summonedCreaturePlacement"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        combatantId: CombatantId,
+        formOrdinal: PositiveIntegerSchema,
+        positionId: BattleTablePositionId,
+        distanceFeet: MovementFeet,
+        occupancy: Schema.Literal("unoccupied"),
+      }),
+    }),
+    Schema.Struct({
       kind: Schema.Literal("spatialMeleeSpellAttackProxyPosition"),
       holeId: BattleHoleIdSchema,
       value: Schema.Union([
@@ -8806,6 +8827,7 @@ const BattleActiveEffectOccurrenceLocationSchema = Schema.Union([
 
 const BattleCreatureSnapshotCommonFields = {
   combatantId: CombatantId,
+  summonerId: Schema.optionalKey(CombatantId),
   initiative: InitiativeScoreSchema,
   hp: HpSchema,
   maxHp: HpSchema,
@@ -10705,6 +10727,9 @@ function serializedBattleHoleExecutionReferences(
       ],
       teleportDestination: (value) => [
         source(value.sourceProcedureRef, value.actorId),
+      ],
+      summonedCreaturePlacement: (value) => [
+        source(value.sourceProcedureRef, value.summonerId),
       ],
       spatialMeleeSpellAttackProxyPosition: (value) => [
         source(value.sourceProcedureRef),

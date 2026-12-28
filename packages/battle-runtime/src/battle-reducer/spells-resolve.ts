@@ -996,6 +996,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      creatureSummoning: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       selfTeleport: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: { ...input, state: castingState },
@@ -4446,6 +4457,7 @@ function spendSpellActResolutionResources(
       fixedCostMovementReplacement: spendSpellCast,
       fallingCreatureMitigationReaction: spendSpellCast,
       selfTeleport: spendSpellCast,
+      creatureSummoning: spendSpellCast,
       selfTransformationMode: spendSpellCast,
       grantedAreaSaveDamageAction: spendSpellCast,
       repeatableAreaSaveDamage: spendSpellCast,

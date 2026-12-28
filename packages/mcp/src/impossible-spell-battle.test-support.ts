@@ -332,8 +332,11 @@ const RelationshipHoleSchema = Schema.Struct({
   questions: Schema.Array(Schema.Struct({ questionId: Schema.String })),
 });
 
-/** The source of the damage is as near, and seen, as Hellish Rebuke asks. */
-export const sourceIsNearAndSeen: Answer = (hole) =>
+/**
+ * Everything the damage asks about its source and target holds, such as a source
+ * as near, and seen, as Hellish Rebuke asks.
+ */
+export const confirmsEachRelationship: Answer = (hole) =>
   Schema.is(RelationshipHoleSchema)(hole)
     ? {
         answers: hole.questions.map(({ questionId }) => ({

@@ -12,7 +12,10 @@ import type {
   MovementDeltaFeet,
   MovementFeet,
   PositiveInteger,
+  ProficiencyBonus,
   ReadonlyNonEmptyArray,
+  Size,
+  SpellSlotLevel,
 } from "@dnd/shared/types";
 import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import type {
@@ -34,6 +37,37 @@ import type {
   MultiRaySpellAttackRayCount,
 } from "../battle-reducer/domain-constants.ts";
 import type { SpellTargeting } from "./spell-invocation-vocabulary.ts";
+
+/** What takes a creature that a spell brought into the battle out of it. */
+export type SummonedCreatureDeparture = {
+  /** It disappears when it drops to 0 Hit Points, and leaves no body. */
+  readonly atZeroHitPoints: boolean;
+  readonly whenSummonerDies: boolean;
+  /** Its summoner has one at a time: another casting replaces it. */
+  readonly whenSummonedAgain: boolean;
+};
+
+/**
+ * What one casting gives the Stat Block a spell prints in its own text: the
+ * spell's level in that casting, and the caster's numbers.
+ */
+export type SummoningCast = {
+  readonly spellLevel: SpellSlotLevel;
+  readonly spellAttackBonus: AttackBonus;
+  readonly proficiencyBonus: ProficiencyBonus;
+};
+
+/** A spell that brings a creature with a Stat Block into the battle. */
+export type SpellCreatureSummoning = {
+  readonly rangeFeet: MovementFeet;
+  /** The creatures the caster chooses from, in the order the spell lists them. */
+  readonly forms: ReadonlyNonEmptyArray<{
+    readonly formOrdinal: PositiveInteger;
+    readonly creatureType: CreatureType;
+    readonly size: Size;
+  }>;
+  readonly departure: SummonedCreatureDeparture;
+};
 
 export type BattleLightEmission =
   | {

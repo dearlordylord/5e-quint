@@ -37,7 +37,7 @@ import {
 import {
   WIZARD,
   castsSpell,
-  sourceIsNearAndSeen,
+  confirmsEachRelationship,
   warlock,
 } from "./impossible-spell-battle.test-support.ts";
 import {
@@ -391,7 +391,7 @@ describe.each(SURFACES)(
             [
               failsSave(SORCERER),
               rollsSpellDamage(10, 10, 10, 10),
-              sourceIsNearAndSeen,
+              confirmsEachRelationship,
               losesConcentration,
               dealsOrdinaryDamage,
             ],

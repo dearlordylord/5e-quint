@@ -14,6 +14,7 @@ import { awayFromBattlefieldPlace } from "./away-from-battlefield.ts";
 import { type Condition } from "@dnd/shared/types";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { Match } from "effect";
 import { CONDITIONS as ALL_CONDITIONS } from "@dnd/shared/types";
@@ -440,6 +441,7 @@ export function combatantSnapshot(
   const awayPlace = awayFromBattlefieldPlace(combatant);
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
+    ...optionalProperty("summonerId", combatant.summoning?.summonerId),
     initiative: combatant.initiative,
     hp: combatant.hp,
     maxHp: effectiveHitPointMaximum(combatant),

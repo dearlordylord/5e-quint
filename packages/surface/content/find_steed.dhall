@@ -9,8 +9,6 @@
 -- mode option supplies the actions.
 --
 -- PARTIAL — left out, because no field can state them truly:
--- * The steed also disappears if you die. `caster0Hp` would end it
---   when you merely drop to 0 Hit Points.
 -- * Only while you have the Incapacitated condition does it take its
 --   turn immediately after yours and act independently. `turnOrder`
 --   and `defaultBehavior` have no condition.
@@ -137,6 +135,7 @@ let findSteed =
               }
           , dismissal =
               { onZeroHp = "disappears"
+              , casterDies = "disappears"
               , onSpellEnd = "persists"
               , leavesBehind = "equipment"
               }

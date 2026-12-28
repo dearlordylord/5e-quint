@@ -693,7 +693,7 @@ function resolveSpellAttackSequencePart(input: {
   /* v8 ignore stop -- @preserve */
   if (target.kind === "object")
     return resolveSpellAttackSequenceObjectPart({ ...input, target });
-  // A familiar that an earlier attack dropped to 0 Hit Points has disappeared.
+  // A familiar or a summoned creature may have disappeared at an earlier attack.
   return combatantOnBattlefield(input.state, target.targetId) === undefined
     ? {
         tag: "resolved",

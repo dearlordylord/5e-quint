@@ -33,11 +33,13 @@ export function walkRound(
   usual: UsualActs,
 ): readonly Finding[] {
   const walked = new Set<string>();
+  // A creature that the spell brings can do what everybody can, and more.
+  const everybodys = new Set([...usual.values()].flatMap((acts) => [...acts]));
   return playRound(start, (position) => {
+    const known = usual.get(position.actorId) ?? everybodys;
     const news = actsAt(position).filter((act) => {
       const name = nameOf(act);
-      if (usual.get(position.actorId)?.has(name) === true || walked.has(name))
-        return false;
+      if (known.has(name) || walked.has(name)) return false;
       walked.add(name);
       return true;
     });

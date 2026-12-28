@@ -86,6 +86,7 @@
       }
     },
     "dismissal": {
+      "casterDies": "disappears",
       "leavesBehind": "equipment",
       "onSpellEnd": "persists",
       "onZeroHp": "disappears"

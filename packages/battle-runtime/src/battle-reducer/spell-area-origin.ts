@@ -5,6 +5,7 @@ import type {
   BattleSpellAreaOriginAnchor,
   BattleState,
 } from "../battle-state-execution.ts";
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 
 type CombatantAnchoredArea = Extract<
   BattleSpellAreaChoice,
@@ -28,7 +29,7 @@ const spellAreaOriginAnchor = (
 
 /**
  * Why this isn't the burst around the creature a spell's attack was made
- * against. A familiar that the attack dropped to 0 Hit Points has disappeared:
+ * against. A familiar or steed that the attack dropped has disappeared:
  * the burst still starts where it was, and it makes no save.
  */
 export function primaryTargetBurstAreaIssue(
@@ -39,7 +40,7 @@ export function primaryTargetBurstAreaIssue(
   if (!spellAreaOriginMatchesCombatant(spellAreaOriginAnchor(area), targetId))
     return "attack-burst damage burst area must originate from the primary target.";
   return targetId !== undefined &&
-    state.combatants.has(targetId) &&
+    combatantOnBattlefield(state, targetId) !== undefined &&
     !area.affectedTargetIds.includes(targetId)
     ? "attack-burst damage burst area must include the primary target."
     : null;

@@ -340,6 +340,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
   selfTeleport: { executionClass: "bonusActionCast" },
+  creatureSummoning: { executionClass: "actionCast" },
   selfTransformationMode: {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,

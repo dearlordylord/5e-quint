@@ -39,6 +39,7 @@ import {
   SPHERE_TARGETS_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  SUMMONED_CREATURE_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
@@ -188,6 +189,10 @@ const FACT_INSTRUCTIONS: readonly {
   },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
+  {
+    applies: (hole) => hole.kind === "summonedCreaturePlacement",
+    instruction: SUMMONED_CREATURE_INSTRUCTION,
+  },
 ];
 
 /** Whether a use that was already chosen can still be declined here, for want of a target. */

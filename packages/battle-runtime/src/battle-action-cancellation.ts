@@ -49,6 +49,7 @@ const ANSWER_KINDS = {
   startTurnOccurrenceOrder: "choice",
   targetAbilityChoices: "choice",
   targetChoice: "choice",
+  summonedCreaturePlacement: "choice",
   teleportDestination: "choice",
   temporaryHitPointChoice: "choice",
   triggeredUseDecision: "choice",

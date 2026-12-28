@@ -1,7 +1,11 @@
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { Match } from "effect";
-import { movementFeet, type DamageType } from "@dnd/shared/types";
+import {
+  movementFeet,
+  PositiveInteger,
+  type DamageType,
+} from "@dnd/shared/types";
 import type { Ability, Size } from "@dnd/surface/surface/types";
 import { expect } from "vitest";
 import {
@@ -31,6 +35,7 @@ import {
   battleActSpellPresentation,
   battleObjectId,
   battleTablePositionId,
+  combatantId,
   discoverBattleActCandidates,
   discoverBattleActs,
   type AvailableBattleAct,
@@ -767,6 +772,35 @@ export function teleportDestinationFill(input: {
       ),
       distanceFeet: movementFeet(input.distanceFeet ?? 30),
       magicSuppressionTransit: input.magicSuppressionTransit ?? [],
+    },
+  };
+}
+
+type SummonedCreaturePlacementFill = Extract<
+  BattleFill,
+  { readonly kind: "summonedCreaturePlacement" }
+>;
+
+/** The spell's first form, in a space 5 feet away, unless told otherwise. */
+export function summonedCreaturePlacementFill(
+  hole: Extract<BattleHole, { readonly kind: "summonedCreaturePlacement" }>,
+  {
+    formOrdinal = 1,
+    ...value
+  }: Partial<Omit<SummonedCreaturePlacementFill["value"], "formOrdinal">> & {
+    readonly formOrdinal?: number;
+  } = {},
+): SummonedCreaturePlacementFill {
+  return {
+    kind: "summonedCreaturePlacement",
+    holeId: hole.holeId,
+    value: {
+      combatantId: combatantId("summoned-creature"),
+      formOrdinal: PositiveInteger(formOrdinal),
+      positionId: battleTablePositionId("summoned-creature-space"),
+      distanceFeet: movementFeet(5),
+      occupancy: "unoccupied",
+      ...value,
     },
   };
 }

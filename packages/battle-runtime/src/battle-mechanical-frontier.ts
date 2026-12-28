@@ -296,6 +296,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectMechanicalD20Hole(value),
       teleportDestination: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      summonedCreaturePlacement: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       temporaryAbilityCheckRollModeActiveEffectCount: (value) =>
         projectHoleWithoutPresentationLabel(value),
       temporaryHitPointChoice: (value) =>

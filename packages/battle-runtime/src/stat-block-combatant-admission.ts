@@ -10,8 +10,8 @@ import type {
   BattleStatBlockInitializationIssue,
 } from "./battle-state-execution.ts";
 import {
-  battleExecutionScopeCursor,
   type BattleExecutionScopeOrdinal,
+  type BattleId,
   type CombatantId,
   type StatBlockSpellInvocationRef,
 } from "./identity.ts";
@@ -28,11 +28,14 @@ import {
   type BattleStatBlockRuntimeResource,
 } from "./stat-block-execution-state.ts";
 import { admitStatBlockSpellInvocationDelta } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
-import { statBlockExecutionAdmissionCohort } from "./stat-block-execution.ts";
+import {
+  statBlockCombatantFromTemplate,
+  type StatBlockCombatantTemplate,
+} from "./stat-block-combatant-template.ts";
+import { admittedStatBlockOccurrences } from "./stat-block-execution.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.INITIAL_CONDITION_IMMUNITY
 
-const AdmittedBattleStatBlockCombatant =
-  Brand.nominal<AdmittedBattleStatBlockCombatant>();
+const StatBlockCombatantTemplate = Brand.nominal<StatBlockCombatantTemplate>();
 
 export type BattleStatBlockCombatantSource = {
   readonly id: BattleStatBlockExecutionSource["id"];
@@ -87,7 +90,7 @@ export function statBlockInitialConditionImmunityIssue(
 }
 
 export function admitBattleStatBlockCombatant(input: {
-  readonly battleId: Parameters<typeof statBlockExecutionAdmissionCohort>[0];
+  readonly battleId: BattleId;
   readonly combatantId: CombatantId;
   readonly statBlock: BattleStatBlockExecutionSource;
   readonly startingScopeOrdinal: BattleExecutionScopeOrdinal;
@@ -106,7 +109,7 @@ export function admitBattleStatBlockCombatant(input: {
 }
 
 export function admitBattleStatBlockCombatantSource(input: {
-  readonly battleId: Parameters<typeof statBlockExecutionAdmissionCohort>[0];
+  readonly battleId: BattleId;
   readonly combatantId: CombatantId;
   readonly source: BattleStatBlockCombatantSource;
   readonly startingScopeOrdinal: BattleExecutionScopeOrdinal;
@@ -114,7 +117,33 @@ export function admitBattleStatBlockCombatantSource(input: {
   AdmittedBattleStatBlockCombatant,
   StatBlockCombatantAdmissionIssue
 > {
-  const resourceGraph = admitStatBlockResourceGraph(input.source);
+  return Result.map(
+    statBlockCombatantTemplateFromSource(input.source, input.combatantId),
+    (template) =>
+      statBlockCombatantFromTemplate({
+        battleId: input.battleId,
+        combatantId: input.combatantId,
+        template,
+        startingScopeOrdinal: input.startingScopeOrdinal,
+      }),
+  );
+}
+
+/** Admits the Stat Block of a creature that `summonerId` can bring in. */
+export function admitStatBlockCombatantTemplate(
+  statBlock: BattleStatBlockExecutionSource,
+  summonerId: CombatantId,
+): Result.Result<StatBlockCombatantTemplate, StatBlockCombatantAdmissionIssue> {
+  return Result.flatMap(battleStatBlockCombatantSource(statBlock), (source) =>
+    statBlockCombatantTemplateFromSource(source, summonerId),
+  );
+}
+
+function statBlockCombatantTemplateFromSource(
+  source: BattleStatBlockCombatantSource,
+  combatantId: CombatantId,
+): Result.Result<StatBlockCombatantTemplate, StatBlockCombatantAdmissionIssue> {
+  const resourceGraph = admitStatBlockResourceGraph(source);
   if (Result.isFailure(resourceGraph)) {
     return Result.fail({
       tag: "statBlockResourceGraphIssue",
@@ -125,7 +154,7 @@ export function admitBattleStatBlockCombatantSource(input: {
   if (typeof statBlock.statBlock.creatureType !== "string") {
     return issue("Battle runtime requires a concrete creature type.", {
       kind: "statBlockCombatantInvalid",
-      combatantId: input.combatantId,
+      combatantId: combatantId,
       constraint: "concreteCreatureTypeRequired",
     });
   }
@@ -134,41 +163,24 @@ export function admitBattleStatBlockCombatantSource(input: {
       "Battle runtime requires Stat Block resistance choices to be resolved before admission.",
       {
         kind: "statBlockCombatantInvalid",
-        combatantId: input.combatantId,
+        combatantId: combatantId,
         constraint: "resolvedResistanceChoiceRequired",
       },
     );
   }
-  const from = input.startingScopeOrdinal;
-  const statBlocks: readonly [typeof statBlock] = [statBlock];
-  const cohort = statBlockExecutionAdmissionCohort(
-    input.battleId,
-    input.combatantId,
-    statBlocks,
-    from,
-  );
-  const allocation = cohort.admissions[0];
   return Result.succeed(
-    AdmittedBattleStatBlockCombatant({
-      battleId: input.battleId,
-      combatantId: input.combatantId,
-      origin: {
-        statBlockId: statBlock.id,
-        mechanics: statBlockCombatantMechanics(
-          statBlock.statBlock,
-          statBlock.statBlock.resistances?.damageTypes ?? [],
-        ),
-        execution: allocation.execution,
-      },
+    StatBlockCombatantTemplate({
+      statBlockId: statBlock.id,
+      mechanics: statBlockCombatantMechanics(
+        statBlock.statBlock,
+        statBlock.statBlock.resistances?.damageTypes ?? [],
+      ),
       initialization: {
         armorClass: armorClass(statBlock.statBlock.ac.value),
         maxHp: Hp(statBlock.statBlock.hp.value),
         size: statBlock.statBlock.size,
       },
-      cursorTransition: {
-        from,
-        to: battleExecutionScopeCursor(cohort.nextScopeOrdinal),
-      },
+      occurrences: admittedStatBlockOccurrences(statBlock),
     }),
   );
 }
