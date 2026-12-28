@@ -1,6 +1,7 @@
 import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import {
   applyCondition,
+  requireResolved,
   testBattleCreatureStateWithConditions,
   testMovementPath,
 } from "./battle-runtime.test-support.ts";
@@ -37,6 +38,7 @@ import {
   movementFill,
   requireCombatant,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -52,6 +54,7 @@ import {
 } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   battleSpellExecutionSourceFromAdmission,
+  type BattleControlledVerticalSuspensionMovementFact,
   type BattleSpellAdmissionSource,
 } from "./battle-state-execution.ts";
 import type { SpellMechanicsAdmissionSource } from "./battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts";
@@ -72,6 +75,7 @@ import {
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import { spellProcedureBoundToActiveEffect } from "./battle-reducer/spell-active-effect-binding.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 
 type ActivationSpellMechanics = Extract<
   SpellMechanics,
@@ -667,6 +671,57 @@ describe("L12G deterministic Levitate creature admission", () => {
     expect(requireLevitatedEffect(resolved.state).altitudeFeet).toBe(
       movementFeet(5),
     );
+  });
+
+  test("a levitated creature in a Resilient Sphere can't change its altitude by rolling it", () => {
+    const { state } = requireResolved(
+      endTurn({ state: castWillingLevitate().state, actorId: spellCasterId }),
+    );
+    const enclosed = withEnclosingBarrier(state, spellTargetId);
+    const rolled = (
+      altitude: Pick<
+        BattleControlledVerticalSuspensionMovementFact,
+        "altitudeChange"
+      >,
+    ) => {
+      const resolve = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: enclosed,
+          subject: {
+            tag: "action",
+            actorId: spellTargetId,
+            action: "rollEnclosingBarrier",
+          },
+          fills,
+        });
+      const hole = requireResultHole(resolve([]), "movement");
+      const asked = hole.factRequests.find(
+        ({ kind }) => kind === "controlledVerticalSuspensionMovement",
+      );
+      if (asked?.kind !== "controlledVerticalSuspensionMovement")
+        throw new Error("Expected the question about the levitated creature.");
+      const { required: _r, maxAltitudeChangeFeet: _m, ...request } = asked;
+      return resolve([
+        movementFill(hole, {
+          path: testMovementPath({ distanceFeet: 5, activity: "climbing" }),
+          provokedOpportunityAttacks: [],
+          controlledVerticalSuspensionMovement: {
+            ...request,
+            fixedObjectOrSurfaceWithinReach: true,
+            ...altitude,
+          },
+        }),
+      ]);
+    };
+    expect(rolled({}).tag).toBe("resolved");
+    expect(
+      rolled({
+        altitudeChange: { direction: "down", distanceFeet: movementFeet(5) },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringContaining("changes no altitude"),
+    });
   });
 
   test("levitated target movement requires a fixed-object or surface witness and can climb down", () => {

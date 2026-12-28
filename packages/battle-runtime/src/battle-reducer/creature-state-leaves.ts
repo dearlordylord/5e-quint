@@ -17,6 +17,7 @@ import {
   combatantIsAwayFromBattlefield,
   combatantIsOffBattlefield,
 } from "./away-from-battlefield.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 import { hasOpportunityAttackReactionOfAHead } from "./multiple-heads.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
@@ -439,7 +440,8 @@ export function endGrapplesAfterStraightAwayPush(
 
 /**
  * Drops the grapples that no longer hold: one whose ending cause has come, or
- * whose grappler or target left the battle or the battlefield.
+ * whose grappler or target left the battle or the battlefield, or that a
+ * barrier now cuts through.
  */
 export function normalizeBattleGrapples(state: BattleState): BattleState {
   const grapples = state.grapples.filter((grapple) => {
@@ -450,6 +452,7 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
       target !== undefined &&
       !combatantIsAwayFromBattlefield(grappler) &&
       !combatantIsAwayFromBattlefield(target) &&
+      !barrierSeparates(state, grapple.grapplerId, grapple.targetId) &&
       grappleEndingCause(state, grappler, target) === null &&
       grapplerHasGrapplingAttack(state, grappler, grapple)
     );

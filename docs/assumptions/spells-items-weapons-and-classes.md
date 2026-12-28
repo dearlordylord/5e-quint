@@ -168,6 +168,23 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `spells.md`, "Gaseous Form" says the target "shape-shifts, along with everything it's wearing and carrying, into a misty cloud", and "can't talk or manipulate objects, and any objects it was carrying or holding can't be dropped, used, or otherwise interacted with. Finally, the target can't attack or cast spells." It doesn't say whether worn items count as used, whether an earlier spell's later effects count as casting, or what becomes of a grapple. `rules-glossary.md`, "Changes to Your Speeds" says that an effect that changes your Speed "for a time" changes any special speed "by an equal amount for the same duration". `spells.md`, "Moonbeam" says that a shape-shifted creature "reverts to its true form and can't shape-shift until it leaves the Cylinder." `classes.md`, "Twinned Spell" increases "the spell's effective level by 1", and `spells.md`, "Dispel Magic" asks for "DC 10 plus that spell's level" without saying which level that is.
 
+## A175: What a Resilient Sphere stops, and what it leaves alone
+
+**Assumption:** While Resilient Sphere encloses a creature, nothing gets from it to another creature or back:
+
+- That covers attacks, spells, features (Help, Bardic Inspiration, Lay On Hands, orders to a companion), areas, auras, holds and Reactions such as an Opportunity Attack, Counterspell or Hellish Rebuke. Warding Bond's damage isn't shared through it. A grapple or an attachment across it ends when it appears.
+- The sphere doesn't block sight, so a Search finds a hidden creature through it. What the creature does to itself works, and so do effects that were already on it.
+- An area the enclosed creature had left outside goes on, and still affects creatures there, but the creature can't move it or turn it. Silence, like any other area, has no effect on a creature in the sphere. What comes from the creature itself, an Emanation or Gust of Wind's Line, stays inside with it.
+- An enclosed creature can't cast a spell that leaves an area in place, such as Web. Its point of origin would be inside the sphere, where the area affects nobody else. Light passes the barrier as sight does, so it can cast Daylight, from a point or an object in the sphere with it.
+- Antimagic Field doesn't reach a creature through the sphere, from either side. The table decides whether it suppresses the sphere itself. A spell that it stored in a Glyph of Warding outside still reaches the creature that sets it off.
+- The sphere fits the one creature, which doesn't move in it. It can stand up, and it can take an action to roll the sphere up to half its Speed. The roll isn't the creature's own movement: it spends none, provokes no Opportunity Attacks, and is as long when the creature is Prone or the ground is Difficult Terrain.
+- Teleporting takes the creature out. The sphere then holds nobody, so the spell and its Concentration end. A second sphere on the same creature, which only the creature itself can cast, takes the place of the first, which doesn't come back.
+- Dispel Magic from outside can target the sphere, but not the creature or another effect on it.
+- A willing creature needs no save, and the caster can enclose itself.
+- The table decides what happens with objects, whether enclosed, attacked in the sphere or outside it, and with anybody who picks the sphere up and moves it.
+
+**Rules basis / gap:** `spells.md`, "Resilient Sphere" lets nothing pass through the barrier, "not physical objects, energy, or other spell effects", and stops damage in both directions. It doesn't say what becomes of a hold across the barrier, of the spell once the creature is gone, or whether features without damage pass. The model reads "nothing" broadly. "Nor can a creature inside the sphere damage anything outside it" is read of what the creature does from inside, not of an area that was outside already. `rules-glossary.md`, "Area of Effect" puts the point of origin on the near side of an obstruction. A feature that needs only an event near the creature, such as Dark One's Blessing, still works, since nothing passes from one to the other. Teleportation doesn't pass through the space between, so the barrier doesn't stop it.
+
 ## A179: A Chromatic Orb doesn't have to leap to its caster
 
 **Assumption:** When Chromatic Orb's dice allow a leap and no eligible creature other than the caster is within 30 feet of the last target without Total Cover (excluding creatures already targeted by this casting), the spell ends after dealing its damage; the caster may still choose itself, but is not forced to.

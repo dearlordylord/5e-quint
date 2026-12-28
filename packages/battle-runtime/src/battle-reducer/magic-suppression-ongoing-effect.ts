@@ -32,6 +32,7 @@ type TrackedOngoingSpellActiveEffect =
           | "spellEndTargetState"
           | "mistCloudForm"
           | "phantasm"
+          | "enclosingBarrier"
           | "soundlessArea";
       }
     >

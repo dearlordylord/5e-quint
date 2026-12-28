@@ -189,7 +189,7 @@ export function grantedFlightEndDispositionHole(
     targetId: frame.targetId,
     holeId: holeId(protocolId),
     holeInstanceKey: holeInstanceKey(protocolId),
-    ...fallingCreatureReactionRequestsField(state),
+    ...fallingCreatureReactionRequestsField(state, frame.targetId),
   };
 }
 

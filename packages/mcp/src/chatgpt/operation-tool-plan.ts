@@ -109,6 +109,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     "action.extinguishFire": BATTLE_SUBJECT_EXPOSURE["action.extinguishFire"],
     "action.endMistCloudForm":
       BATTLE_SUBJECT_EXPOSURE["action.endMistCloudForm"],
+    "action.rollEnclosingBarrier":
+      BATTLE_SUBJECT_EXPOSURE["action.rollEnclosingBarrier"],
     "runtimeCommand.interactWithObject":
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.interactWithObject"],
     "runtimeCommand.pickUpHeldWeapon":

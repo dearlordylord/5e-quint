@@ -1478,6 +1478,7 @@ const INTRINSIC_ACTION_LABELS = {
   detachCreature: "Detach Monster",
   extinguishFire: "Extinguish Fire",
   endMistCloudForm: "End Misty Form",
+  rollEnclosingBarrier: "Roll Enclosing Barrier",
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "action" }>["action"],
   string

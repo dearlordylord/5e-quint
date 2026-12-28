@@ -8,6 +8,7 @@ import {
   activeEffectSourceMatches,
   type BattleActiveEffectSource,
 } from "../active-effect/source.ts";
+import { barrierSeparates, combatantIsEnclosed } from "./enclosing-barrier.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleSightObscurement } from "./observer-sight.ts";
@@ -2030,7 +2031,7 @@ export function applyFailedSaveSpellConditionEffects(
   const targetConcentrationReconciled = targetIds.reduce(
     (nextState, targetId) =>
       breakConcentrationIfCombatantIsIncapacitated(nextState, targetId),
-    stateWithoutTiesOffBattlefield(nextState),
+    stateWithoutTiesCut(nextState),
   );
   return clearSourceConcentrationIfConditionSpellHasNoEffects(
     targetConcentrationReconciled,
@@ -2041,21 +2042,27 @@ export function applyFailedSaveSpellConditionEffects(
 }
 
 /**
- * A creature that leaves the battlefield leaves its grapples, the Emanations and
- * the soundless areas it is in, and its own Emanations lose the members they had
- * there.
+ * A creature that leaves the battlefield, or that a barrier encloses, leaves
+ * its grapples, the Emanations and the soundless areas it is in, and its own
+ * Emanations lose the members they had there.
  */
-function stateWithoutTiesOffBattlefield(state: BattleState): BattleState {
+export function stateWithoutTiesCut(state: BattleState): BattleState {
   const isAway = (id: CombatantId) =>
     combatantIsAwayFromBattlefield(state.combatants.get(id));
   return normalizeBattleGrapples({
-    ...stateWithSoundlessAreasVacatedBy(state, isAway),
+    ...stateWithSoundlessAreasVacatedBy(
+      state,
+      (id) => isAway(id) || combatantIsEnclosed(state, id),
+    ),
     emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
       isAway(entry.originId)
         ? []
         : emanationAuraMembersEntry(
             entry,
-            entry.memberIds.filter((id) => !isAway(id)),
+            entry.memberIds.filter(
+              (id) =>
+                !isAway(id) && !barrierSeparates(state, entry.originId, id),
+            ),
           ),
     ),
   });

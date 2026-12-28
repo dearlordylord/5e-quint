@@ -221,6 +221,7 @@ export function traceEffectAtom(
       "suspend_target",
       "fall_at_end_of_next_turn_unless_reapplied",
       "force_fall",
+      "enclose_target",
       "levitate_target",
       "grab_fixed_object",
       "suspend_in_area",

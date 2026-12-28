@@ -1,6 +1,5 @@
 import type { BattleFrightenedSourceSightWitness } from "../battle-state-execution.ts";
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import {
   attackTargetFactRequests,
@@ -236,6 +235,7 @@ import {
   type AttackRollModeMeans,
 } from "./attack-roll-mode-collector.ts";
 import { rolledTurnBehaviorAllowsOnlyOneMeleeAttack } from "./rolled-turn-behavior.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
 type SelectedWeaponMasteryProperty = {
   readonly attack: CharacterWeaponAttackActionOption;
@@ -1352,7 +1352,7 @@ function followUpAttackTargetChoices(
   attackerId: CombatantId,
   firstTargetId: CombatantId,
 ): readonly CombatantId[] {
-  return combatantsOnBattlefield(state)
+  return combatantsReachableBy(state, attackerId)
     .filter(
       (combatant) =>
         combatant.combatantId !== attackerId &&

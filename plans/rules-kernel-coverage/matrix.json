@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 295,
-    "covered": 278,
+    "total": 296,
+    "covered": 279,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 247,
+      "battle": 248,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 278,
+      "covered": 279,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -10477,6 +10477,42 @@
       "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     },
     {
+      "id": "BATTLE.SPELL.ENCLOSING_BARRIER",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-enclosing-barrier"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
+        "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-acts.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-end.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Resilient Sphere",
+        ".references/srd-5.2.1/rules-glossary.md#Speed",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell encloses a Large or smaller creature in a barrier: nothing gets from it to another creature or back, it can only roll the barrier up to half its Speed with an action, and the spell ends with Concentration, for another barrier or when the creature teleports out"
+    },
+    {
       "id": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -14804,6 +14840,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
       "profileId": "spell.invocation-creature-summoning"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
+      "profileId": "spell.invocation-enclosing-barrier"
     },
     {
       "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
@@ -20298,6 +20338,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Random turns of two spellcasters and an ally: castings at anybody, the caster and a barrier's occupant included, on willing targets and with each saving throw outcome, rolls of the barrier, Misty Step, Dispel Magic at a barrier with and without the check, and the end of Concentration.",
+      "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models whom a casting encloses, which creatures anything can still get between, how far an enclosed creature gets by each way to move, what Dispel Magic can target, and what ends a barrier and its caster's Concentration.",
+      "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for enclosing on a failed save or a willing target and by size, nothing passing in either direction or between two barriers, the roll at half Speed, teleportation out, one barrier for each caster and creature, and dispelling the barrier but nothing behind it.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Pure rules for how far the sunlight reaches, when opaque cover blocks it, which Darkness it dispels as either is cast or as they come to overlap later, and whose Concentration ends with that Darkness.",
       "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
@@ -22600,6 +22658,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
       "role": "semantic-core"
     },
     {
@@ -32143,6 +32211,34 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.ENCLOSING_BARRIER",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "variant",
         "record",
         "record-update",
@@ -32516,6 +32612,7 @@
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
     "spell.invocation-drop-held-and-dash-away",
+    "spell.invocation-enclosing-barrier",
     "spell.invocation-end-turn-save-or-damage-again",
     "spell.invocation-expeditious-retreat-dash",
     "spell.invocation-failed-save-hit-point-maximum-decrease",

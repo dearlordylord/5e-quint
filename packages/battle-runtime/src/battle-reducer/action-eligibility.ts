@@ -431,6 +431,7 @@ function actionSubjectEligibilityFacts(
       "detachCreature",
       "extinguishFire",
       "endMistCloudForm",
+      "rollEnclosingBarrier",
       () => ({ tag: "actorEligibilityOnly" }) as const,
     ),
     Match.exhaustive,

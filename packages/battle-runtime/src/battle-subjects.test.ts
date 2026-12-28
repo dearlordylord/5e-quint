@@ -421,6 +421,7 @@ describe("BattleSubject identity", () => {
       detachCreature: { targetId, effectRef },
       extinguishFire: {},
       endMistCloudForm: {},
+      rollEnclosingBarrier: {},
       studyPhantasm: { effectRef },
     } as const satisfies Record<
       BattleSubjectAction,

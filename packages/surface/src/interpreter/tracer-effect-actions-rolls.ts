@@ -45,6 +45,7 @@ export type ActionAndRollEffectAtom = Extract<
       | "suspend_target"
       | "fall_at_end_of_next_turn_unless_reapplied"
       | "force_fall"
+      | "enclose_target"
       | "levitate_target"
       | "grab_fixed_object"
       | "suspend_in_area"
@@ -422,6 +423,26 @@ export function traceActionAndRollEffectAtom(
         });
         return id;
       }),
+      byKind("enclose_target", (e) => {
+        const id = ids("eff");
+        nodes.push({
+          id,
+          category: "effect",
+          atomKind: "enclose_target",
+          label: [
+            `enclose_target\npassage: ${e.passage}`,
+            `damage across: ${e.damageAcrossBarrier}`,
+            `barrier: ${e.barrierDamage}, ${e.weight}`,
+            e.breathing,
+            `enclosed creature rolls it: ${e.rolledByEnclosedCreature.cost}, up to ${e.rolledByEnclosedCreature.maxDistance}`,
+            `movable by: ${e.movableBy}`,
+            `destroyed by: ${e.destroyedBySpellId}`,
+          ].join("\n"),
+        });
+        return id;
+      }),
+    )
+    .pipe(
       byKind("levitate_target", (e) => {
         const id = ids("eff");
         nodes.push({

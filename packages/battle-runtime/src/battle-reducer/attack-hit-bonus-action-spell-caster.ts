@@ -235,6 +235,7 @@ export function attackHitSpellCastReactionFactsAsked(
 ): BattleSpellCastReactionFactsHole | null {
   return casting.reactionFacts === undefined
     ? attackHitSpellCastReactionFactsHole({
+        state,
         casterId: casting.casterId,
         invocation: casting.invocation,
         reactors: spellCastInterruptionReactionCapableReactors(state),

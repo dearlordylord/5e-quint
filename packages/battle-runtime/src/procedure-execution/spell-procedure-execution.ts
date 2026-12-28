@@ -42,6 +42,7 @@ import type {
   SpellCreatedHeldObjectActiveEffect,
   SpellCreatureSizeChangeActiveEffect,
   ControlledVerticalSuspensionActiveEffect,
+  EnclosingBarrierActiveEffect,
   SpellCurse,
   SpellCurseExpiration,
   SpellPhantasmFacts,
@@ -1222,6 +1223,23 @@ export type ControlledVerticalSuspensionSpellProcedureExecution =
     readonly targeting: SpellTargetListTargeting;
   };
 
+export type EnclosingBarrierSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "dex";
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffect: Omit<
+      EnclosingBarrierActiveEffect,
+      "sourceProcedureRef" | "effectRef"
+    >;
+    readonly dc: DcSource;
+    readonly maxTargetSize: Size;
+    readonly procedure: "enclosingBarrier";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: SpellTargetListTargeting;
+  };
+
 export type SunlightEmissionSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -2275,6 +2293,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly saveGatedAreaControl: SaveGatedAreaControlSpellProcedureExecution;
   readonly fixedCostMovementReplacement: FixedCostMovementReplacementSpellProcedureExecution;
   readonly controlledVerticalSuspension: ControlledVerticalSuspensionSpellProcedureExecution;
+  readonly enclosingBarrier: EnclosingBarrierSpellProcedureExecution;
   readonly magicalDarknessPointOrigin: MagicalDarknessPointOriginSpellProcedureExecution;
   readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
   readonly soundlessArea: SoundlessAreaSpellProcedureExecution;

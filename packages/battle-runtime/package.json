@@ -56,6 +56,7 @@
     "test:mbt:gust-of-wind-line-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/gust-of-wind-line-lifecycle.mbt.test.ts",
     "test:mbt:heat-metal-object-contact": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/heat-metal-object-contact.mbt.test.ts",
     "test:mbt:levitated-creature-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/levitated-creature-lifecycle.mbt.test.ts",
+    "test:mbt:enclosing-barrier": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/enclosing-barrier.mbt.test.ts",
     "test:mbt:magical-darkness-point-origin-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
     "test:mbt:mirror-image-hit-interception": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/mirror-image-hit-interception.mbt.test.ts",
     "test:mbt:moonbeam-movable-zone": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/moonbeam-movable-zone.mbt.test.ts",

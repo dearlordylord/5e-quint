@@ -3,7 +3,12 @@ import { optionalProperty } from "../../optional-property.ts";
 import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET } from "../../active-effect/execution-vocabulary.ts";
-import { combatantIdsOnBattlefield } from "../away-from-battlefield.ts";
+import {
+  barrierSeparates,
+  combatantIdsReachableBy,
+  combatantIsEnclosed,
+  isEnclosingBarrierEffect,
+} from "../enclosing-barrier.ts";
 import { factAnswersRequest } from "../chosen-target-fact.ts";
 import { abilityCheckD20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -181,6 +186,7 @@ const ONGOING_SPELL_END_FAILED_FACTS = [
   "stateFilter",
   "visibility",
   "creatureSizeFilter",
+  "maxCreatureSize",
   "relativePosition",
   "objectFilter",
   "creatureDisposition",
@@ -355,6 +361,7 @@ function attachmentFact(
       "stateFilter",
       "visibility",
       "creatureSizeFilter",
+      "maxCreatureSize",
       "relativePosition",
       "objectFilter",
       "creatureDisposition",
@@ -1053,7 +1060,7 @@ function ongoingSpellTargetChoiceHole(
       casterId,
       invocation,
     ),
-    choices: ongoingSpellTargetChoices(state),
+    choices: ongoingSpellTargetChoices(state, casterId),
   };
 }
 
@@ -1102,6 +1109,37 @@ function ongoingSpellTargetMatchesFact(input: {
   );
 }
 
+/** Why the caster can't target what it chose, or null. */
+function ongoingSpellTargetIssue({
+  state,
+  casterId,
+  invocation,
+  selection: { target, spatialFacts },
+}: {
+  readonly state: BattleState;
+  readonly casterId: CombatantId;
+  readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
+  readonly selection: NonNullable<
+    Extract<SpellFillSet, { readonly tag: "ok" }>["ongoingSpellTarget"]
+  >;
+}): string | null {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    !spatialFacts.some((fact) =>
+      ongoingSpellTargetMatchesFact({ fact, casterId, invocation, target }),
+    )
+  ) {
+    return "Ongoing spell target does not satisfy the selected spell's range.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return matchingTrackedOngoingSpellOccurrences(state, target).every(
+    (occurrence) =>
+      ongoingSpellOccurrenceIsReachable(state, casterId, occurrence),
+  )
+    ? null
+    : "Nothing passes the barrier around a creature to end a spell on it.";
+}
+
 function resolveOngoingSpellEndSpellAct(input: {
   readonly input: SpellProcedureProfileResolveInput<OngoingSpellEndInvocation>["input"];
   readonly actorId: CombatantId;
@@ -1137,24 +1175,15 @@ function resolveOngoingSpellEndSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const selectedTarget = input.fillSet.ongoingSpellTarget.target;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !input.fillSet.ongoingSpellTarget.spatialFacts.some((fact) =>
-      ongoingSpellTargetMatchesFact({
-        fact,
-        casterId: input.actorId,
-        invocation: input.invocation,
-        target: selectedTarget,
-      }),
-    )
-  ) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Ongoing spell target does not satisfy the selected spell's range.",
-    );
+  const targetIssue = ongoingSpellTargetIssue({
+    state: input.input.state,
+    casterId: input.actorId,
+    invocation: input.invocation,
+    selection: input.fillSet.ongoingSpellTarget,
+  });
+  if (targetIssue !== null) {
+    return invalidResult(input.input.state, "invalidFill", targetIssue);
   }
-  /* v8 ignore stop -- @preserve */
 
   const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(
     input,
@@ -1551,19 +1580,66 @@ function ongoingSpellEndAbilityCheckHole(
   };
 }
 
+/**
+ * Whether the caster reaches an effect on a creature. Only the barrier itself
+ * is within reach of a caster on its other side; the table rules on what isn't
+ * on a creature.
+ */
+function effectOnCreatureIsReachable(
+  state: BattleState,
+  casterId: CombatantId,
+  ownerId: CombatantId,
+  effect: BattleActiveEffect,
+): boolean {
+  return (
+    effect.kind === "spellObjectContactDamage" ||
+    effect.kind === "spatialMeleeSpellAttackProxy" ||
+    !barrierSeparates(state, casterId, ownerId) ||
+    (isEnclosingBarrierEffect(effect) && !combatantIsEnclosed(state, casterId))
+  );
+}
+
+function emitterIsReachable(
+  state: BattleState,
+  casterId: CombatantId,
+  { attachment }: BattleTrackedOngoingSpellLightEmitter,
+): boolean {
+  return (
+    attachment.kind !== "combatant" ||
+    !barrierSeparates(state, casterId, attachment.combatantId)
+  );
+}
+
+function ongoingSpellOccurrenceIsReachable(
+  state: BattleState,
+  casterId: CombatantId,
+  occurrence: BattleTrackedOngoingSpellOccurrence,
+): boolean {
+  return occurrence.kind === "lightEmitter"
+    ? emitterIsReachable(state, casterId, occurrence.emitter)
+    : effectOnCreatureIsReachable(
+        state,
+        casterId,
+        occurrence.ownerId,
+        occurrence.effect,
+      );
+}
+
 function ongoingSpellTargetChoices(
   state: BattleState,
+  casterId: CombatantId,
 ): readonly BattleOngoingSpellTarget[] {
-  const choices: BattleOngoingSpellTarget[] = combatantIdsOnBattlefield(
+  const choices: BattleOngoingSpellTarget[] = combatantIdsReachableBy(
     state,
+    casterId,
   ).map((combatantId) => ({
     kind: "combatant" as const,
     combatantId,
   }));
-  for (const emitter of state.lightEmitters) {
-    if (!isTrackedOngoingSpellLightEmitter(emitter)) {
-      continue;
-    }
+  const emitters = state.lightEmitters
+    .filter(isTrackedOngoingSpellLightEmitter)
+    .filter((emitter) => emitterIsReachable(state, casterId, emitter));
+  for (const emitter of emitters) {
     if (emitter.attachment.kind === "object") {
       pushUniqueOngoingSpellTarget(choices, {
         kind: "object",
@@ -1576,7 +1652,11 @@ function ongoingSpellTargetChoices(
     });
   }
   for (const combatant of state.combatants.values()) {
-    for (const effect of combatant.activeEffects) {
+    const { combatantId } = combatant;
+    const effects = combatant.activeEffects.filter((effect) =>
+      effectOnCreatureIsReachable(state, casterId, combatantId, effect),
+    );
+    for (const effect of effects) {
       for (const target of activeEffectOngoingSpellTargets(
         state,
         combatant.combatantId,
@@ -1618,8 +1698,7 @@ function activeEffectOngoingSpellTargets(
   } satisfies BattleOngoingSpellTarget;
   if (effect.kind === "spellObjectContactDamage")
     return [{ kind: "object", objectId: effect.objectId }, targetedEffect];
-  if (isSpellOnItsTarget(effect))
-    return [{ kind: "combatant", combatantId: ownerId }, targetedEffect];
+  // The creature it is on is a choice already, if the caster reaches it.
   return [targetedEffect];
 }
 

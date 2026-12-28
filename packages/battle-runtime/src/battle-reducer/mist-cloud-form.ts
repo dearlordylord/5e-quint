@@ -139,6 +139,7 @@ const FORBIDDEN_ACTIONS = {
   detachCreature: null,
   extinguishFire: null,
   endMistCloudForm: null,
+  rollEnclosingBarrier: null,
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "action" }>["action"],
   Forbidden
