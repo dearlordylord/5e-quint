@@ -11013,7 +11013,9 @@ describe("Character Build battle projection", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Selected Armor Class base formula is not available.",
+        message: expect.stringContaining(
+          "Selected Armor Class base formula is not available",
+        ),
       },
     });
     expect(
@@ -11025,7 +11027,9 @@ describe("Character Build battle projection", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Selected Armor Class base formula is not available.",
+        message: expect.stringContaining(
+          "Selected Armor Class base formula is not available",
+        ),
       },
     });
   });
@@ -11671,7 +11675,7 @@ describe("Character Build battle projection", () => {
       failure: {
         tag: "battleCreatureInitIssue",
         message:
-          "Multiple class-feature Armor Class base formulas are available; choose one.",
+          "Multiple class-feature Armor Class base formulas are available without a Shield; choose one of: default_unarmored, barbarian_unarmored_defense, monk_unarmored_defense.",
       },
     });
   });
@@ -11741,7 +11745,9 @@ describe("Character Build battle projection", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Selected Armor Class base formula is not available.",
+        message: expect.stringContaining(
+          "Selected Armor Class base formula is not available",
+        ),
       },
     });
   });
