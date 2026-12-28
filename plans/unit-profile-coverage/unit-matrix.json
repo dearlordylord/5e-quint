@@ -2369,7 +2369,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "sourceBoundary": "The runtime consumes a typed table-supplied point-origin magical Darkness area identity and typed caller-supplied spell-created light overlap facts keyed by tracked source effect id. Runtime owns Magic Action and level-2-or-higher Spell Slot spend, 15-foot Sphere radius, caster-owned Concentration up to 10 minutes, active zone projection, ordinary-sight and Darkvision Heavily Obscured consequence, nonmagical-light denial as a witness consequence, overlap-triggered dispel of tracked spell-light emitters whose source spell level is 2 or lower without authored spell identity dispatch, and cleanup. Object-origin Emanation, opaque-cover blocking, automatic area membership, line-of-sight drawing, and map illumination remain outside this profile.",
       "taskRefs": [
@@ -11391,33 +11392,34 @@
       ]
     },
     {
-      "id": "spell.invocation-accompanied-teleportation",
+      "id": "spell.invocation-sunlight-emission",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
       ],
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
-        "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+        "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, instantaneous spell to a point whose one phase does nothing but teleport its caster and a willing companion. The battle checks the distances, whom the caster can bring, a grapple that prevents teleporting and an Antimagic Field at either end, and applies a blocked arrival's damage. The table places the travellers, and answers whether the companion is willing and whether the arrival is blocked (ASSUMPTIONS A172).",
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Action spell with a 60-foot range and a 1-hour duration whose 60-foot Sphere comes from a point or from an object nobody wears or carries, sheds sunlight as Bright Light with 60 feet of Dim Light beyond it, and ends overlapping spell-created Darkness of level 3 or lower. The runtime owns the cast, the stored light with its duration, and the end of that Darkness with its Concentration. The table gives distances, opaque cover, where the object goes, and which Darkness the sunlight reaches (ASSUMPTIONS A168).",
       "taskRefs": [
-        "SPELLS-L4-DIMENSION-DOOR-QNT",
-        "SPELLS-L4-DIMENSION-DOOR"
+        "SPELLS-L3-DAYLIGHT-QNT",
+        "SPELLS-L3-DAYLIGHT"
       ],
-      "title": "Spell invocation teleports its caster and one willing creature to a space that needn't be seen",
+      "title": "Spell invocation sheds sunlight from a point or an object and dispels weaker spell-created Darkness in it",
       "verificationOwners": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts"
+        },
+        {
           "kind": "qnt-proof",
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
         },
         {
           "kind": "runtime-test",
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/mcp/src/dimension-door-played.test.ts"
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
         }
       ]
     }
@@ -16564,16 +16566,16 @@
         "joinStatus": "covered",
         "obligations": [
           {
-            "obligationId": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+            "obligationId": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle spell teleports its caster and one willing creature beside it, or, when either would arrive in a blocked space, damages both with one roll and leaves them where they were"
+            "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
           }
         ],
-        "profileId": "spell.invocation-accompanied-teleportation",
+        "profileId": "spell.invocation-sunlight-emission",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+          "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
         ]
       }
     ],
@@ -32828,22 +32830,6 @@
       "taskId": "GH569-MONK-EMPOWERED-STRIKES-QNT"
     },
     {
-      "claimKind": "qnt-proof",
-      "note": "The teleport model bounds the caster's distance and the companion's at both ends, needs the companion willing, fails both travellers when either space is blocked, and then damages both with one roll and leaves them in place.",
-      "profileIds": [
-        "spell.invocation-accompanied-teleportation"
-      ],
-      "taskId": "SPELLS-L4-DIMENSION-DOOR-QNT"
-    },
-    {
-      "claimKind": "runtime-evidence",
-      "note": "Battle tests admit Dimension Door from its Surface record; teleport the caster alone and with a companion for an action and a Spell Slot; refuse distances past the limits, a dead companion, one held by a grapple that prevents teleporting and an arrival in an Antimagic Field; and damage both travellers with one roll on a blocked arrival, with each one's Concentration save, a Hit Point replacement at 0, the caster's lowered damage roll, Bestow Curse, Warding Bond, Counterspell and a Reaction to the damage.",
-      "profileIds": [
-        "spell.invocation-accompanied-teleportation"
-      ],
-      "taskId": "SPELLS-L4-DIMENSION-DOOR"
-    },
-    {
       "claimKind": "runtime-evidence",
       "note": "Battle tests put a Druid 2 / Monk 6 in Wolf form, offer its Unarmed Strike as Bludgeoning and Force only with Empowered Strikes, name each strike with its damage type, deal Bludgeoning damage doubled by a Skeleton's Vulnerability and Force damage without it, and reject a forged damage type and a strike without the damage type it has to choose.",
       "profileIds": [
@@ -33074,6 +33060,22 @@
         "unit-feature.giant-ancestry-damage-taken"
       ],
       "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-DAMAGE-TAKEN"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model lights 60 feet brightly and 60 more dimly, lets opaque cover block only sunlight from an object, dispels Darkness of level 3 or lower whichever spell came first, and ends only the Concentration that held it.",
+      "profileIds": [
+        "spell.invocation-sunlight-emission"
+      ],
+      "taskId": "SPELLS-L3-DAYLIGHT-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Daylight from its Surface record, cast it at a point and on an object, read its light at each edge and under cover, run out its hour, and end it with Dispel Magic. They dispel Darkness of levels 2 and 3 when Daylight is cast over it, when it is cast into Daylight, when a glyph releases it and when the two overlap later, keep level-4 Darkness, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-sunlight-emission"
+      ],
+      "taskId": "SPELLS-L3-DAYLIGHT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -55673,100 +55675,19 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "battle-runtime accompanied teleport owner plus table/spatial destination owner",
-          "reason": "The runtime owns spell admission, resource spend, the distance limits and the blocked arrival's damage. The destinations, whether they are blocked, the distances and the companion's will remain caller-supplied table facts."
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state."
         },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future readied teleport spell owner",
-              "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them."
-            },
-            "mechanic": "casting the spell as a Readied spell"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "table/spatial distance owner",
-              "reason": "The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172)."
-            },
-            "mechanic": "ending a grapple that the teleport takes out of its range"
-          }
-        ],
-        "profileIds": [
-          "spell.invocation-accompanied-teleportation"
-        ],
-        "rawRequirementIds": [
-          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
-        ],
-        "selectedIdentityEvidenceDisposition": {
-          "owner": "battle-runtime deterministic Dimension Door admission owner",
-          "reason": "Dimension Door support is a spell-slot teleport with table-supplied spatial facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-          "tag": "not-applicable"
-        },
-        "supportedMechanics": [
-          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Dimension Door Unit",
-          "the caster's teleport to a caller-supplied destination within 500 feet, seen, visualized or described",
-          "one willing creature within 5 feet of the caster brought to a space within 5 feet of the destination",
-          "a blocked arrival fails the teleportation and deals one roll of 4d6 Force damage to the caster and its companion (ASSUMPTIONS A172)",
-          "no Movement spent, no Opportunity Attacks provoked, and worn and carried equipment travels with each of them"
-        ],
-        "tag": "profile-subset-supported"
+        "reason": "Dimension Door is an SRD level-4 Spell Definition whose local SRD text teleports the caster to a specified destination within 500 feet, may bring one willing adjacent creature, places that creature near the destination, and fails with Force damage if arrival spaces are occupied or filled. No promoted profile is claimed until a table-spatial teleport owner exists.",
+        "tag": "unsupported-profile"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [
-        {
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts",
-          "tag": "deterministic-admission-projection",
-          "taskId": "SPELLS-L4-DIMENSION-DOOR"
-        }
-      ],
+      "evidence": [],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [
-        {
-          "id": "spell.invocation-accompanied-teleportation",
-          "profileKind": "spell-invocation",
-          "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
-          ],
-          "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
-            "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
-          ],
-          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, instantaneous spell to a point whose one phase does nothing but teleport its caster and a willing companion. The battle checks the distances, whom the caster can bring, a grapple that prevents teleporting and an Antimagic Field at either end, and applies a blocked arrival's damage. The table places the travellers, and answers whether the companion is willing and whether the arrival is blocked (ASSUMPTIONS A172).",
-          "taskRefs": [
-            "SPELLS-L4-DIMENSION-DOOR-QNT",
-            "SPELLS-L4-DIMENSION-DOOR"
-          ],
-          "title": "Spell invocation teleports its caster and one willing creature to a space that needn't be seen",
-          "verificationOwners": [
-            {
-              "kind": "qnt-proof",
-              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/mcp/src/dimension-door-played.test.ts"
-            }
-          ]
-        }
-      ],
+      "profiles": [],
       "sourceRecordPath": "packages/surface/content/dimension_door.json",
-      "tablePlays": {
-        "isSubset": true,
-        "missing": [],
-        "status": "played",
-        "testPaths": [
-          "packages/mcp/src/dimension-door-played.test.ts"
-        ]
-      },
       "unitId": "dimension_door"
     },
     {
@@ -61001,7 +60922,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
       },
       "unitId": "counterspell"
     },
@@ -61328,7 +61251,8 @@
           "nonmagical light denial exposed as a magical-Darkness area witness consequence without deleting existing light emitters",
           "caller-supplied spell-created Bright Light or Dim Light overlap facts identify tracked ongoing spell-light occurrences by generic source effect id",
           "overlapping tracked spell-light emitters whose source spell level is 2 or lower are dispelled without dispatching on authored spell identity",
-          "Concentration and duration cleanup remove the active magical Darkness zone"
+          "Concentration and duration cleanup remove the active magical Darkness zone",
+          "Darkness of level 3 or lower cast into the sunlight of a spell that dispels it, or reached by that sunlight later, ends at once"
         ],
         "tag": "profile-subset-supported"
       },
@@ -61358,7 +61282,8 @@
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
           ],
           "sourceBoundary": "The runtime consumes a typed table-supplied point-origin magical Darkness area identity and typed caller-supplied spell-created light overlap facts keyed by tracked source effect id. Runtime owns Magic Action and level-2-or-higher Spell Slot spend, 15-foot Sphere radius, caster-owned Concentration up to 10 minutes, active zone projection, ordinary-sight and Darkvision Heavily Obscured consequence, nonmagical-light denial as a witness consequence, overlap-triggered dispel of tracked spell-light emitters whose source spell level is 2 or lower without authored spell identity dispatch, and cleanup. Object-origin Emanation, opaque-cover blocking, automatic area membership, line-of-sight drawing, and map illumination remain outside this profile.",
           "taskRefs": [
@@ -61382,14 +61307,11 @@
       "sourceRecordPath": "packages/surface/content/darkness.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-magical-darkness-point-origin"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
       },
       "unitId": "darkness"
     },
@@ -61424,19 +61346,103 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime sunlight emission owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored light with its duration and source level, and the end of the Darkness it dispels with that spell's Concentration. Positions, distances, opaque cover, who carries the object and which areas overlap remain table-reported facts."
         },
-        "reason": "Daylight is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 60-foot range, V/S components, timed 1-hour duration, point-origin 60-foot Sphere sunlight, and Bright Light plus Dim Light facts, with RAW prose for the alternative object-origin Emanation and overlap dispel against Darkness created by a spell of level 3 or lower. No promoted battle-runtime profile is claimed because full support needs a sunlight Spell Effect owner that admits both point-origin and object-origin modes, carries the occurrence duration, consumes table-supplied object worn/carried, opaque-cover, area, and overlap witnesses, projects Bright Light and Dim Light illumination consequences, and ends qualifying magical Darkness spell effects by generic source-level and effect facts rather than authored-identity dispatch.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner for areas without Concentration",
+              "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
+            },
+            "mechanic": "automatic derivation of the sunlight's area and of its overlap with Darkness"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-sunlight-emission"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Daylight admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Daylight Unit for 1 hour, without Concentration",
+          "sunlight from a point the table chooses within 60 feet, or from an object that isn't worn or carried as the spell is cast",
+          "Bright Light within 60 feet of that point or object and Dim Light for 60 feet beyond it, marked as sunlight",
+          "opaque cover on the object blocks its sunlight",
+          "spell-created Darkness of level 3 or lower that the table reports in the sunlight is dispelled when Daylight is cast, when the Darkness is cast into it, or when they come to overlap later",
+          "Dispel Magic ends the sunlight and Antimagic Field suppresses it",
+          "each casting sheds its own light"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-DAYLIGHT"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-sunlight-emission",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+            "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Action spell with a 60-foot range and a 1-hour duration whose 60-foot Sphere comes from a point or from an object nobody wears or carries, sheds sunlight as Bright Light with 60 feet of Dim Light beyond it, and ends overlapping spell-created Darkness of level 3 or lower. The runtime owns the cast, the stored light with its duration, and the end of that Darkness with its Concentration. The table gives distances, opaque cover, where the object goes, and which Darkness the sunlight reaches (ASSUMPTIONS A168).",
+          "taskRefs": [
+            "SPELLS-L3-DAYLIGHT-QNT",
+            "SPELLS-L3-DAYLIGHT"
+          ],
+          "title": "Spell invocation sheds sunlight from a point or an object and dispels weaker spell-created Darkness in it",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/daylight.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
+      },
       "unitId": "daylight"
     },
     {
@@ -72230,6 +72236,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
@@ -74979,7 +74986,6 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
-          "packages/mcp/src/dimension-door-played.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]

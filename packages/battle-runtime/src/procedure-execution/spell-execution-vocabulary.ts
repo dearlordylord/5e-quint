@@ -47,6 +47,8 @@ export type BattleLightEmission =
       readonly kind: "brightAndDim";
       readonly brightRadiusFeet: MovementFeet;
       readonly dimAdditionalFeet: MovementFeet;
+      /** The Bright Light is sunlight; the Dim Light beyond it isn't. */
+      readonly sunlight?: true;
     };
 
 export type BattleLightEmitterOpaqueCoverInteraction =

@@ -32,8 +32,8 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 626,
-      "accepted-no-battle-effect": 298,
+      "accepted": 625,
+      "accepted-no-battle-effect": 299,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
@@ -52,9 +52,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 630,
+      "catalog-installed-owner-evidence-present": 629,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 189,
+      "catalog-only/dead-for-now": 190,
       "missing-authored-runtime-closed": 9,
       "non-runtime": 96
     },
@@ -89,9 +89,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 134,
+      "profile-subset-supported": 133,
       "supported-profile": 365,
-      "unsupported-profile": 417
+      "unsupported-profile": 418
     }
   },
   "rows": [
@@ -37378,22 +37378,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -38250,22 +38250,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -39012,22 +39012,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42343,22 +42343,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -44427,22 +44427,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -45087,22 +45087,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -45635,22 +45635,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -47369,22 +47369,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50277,22 +50277,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }

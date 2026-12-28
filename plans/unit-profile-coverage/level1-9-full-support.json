@@ -2485,26 +2485,28 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
+      "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Daylight admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/daylight.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Daylight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -2513,14 +2515,14 @@
             "lineStart": 2544,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Daylight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -2529,14 +2531,14 @@
             "lineStart": 3957,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Daylight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:paladin_spell_list_daylight",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -2545,14 +2547,14 @@
             "lineStart": 5896,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Daylight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:ranger_spell_list_daylight",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -2561,14 +2563,14 @@
             "lineStart": 6681,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Daylight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -2577,7 +2579,7 @@
             "lineStart": 8175,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -2995,28 +2997,26 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "profile-subset-supported",
+      "claimTag": "unsupported-profile",
       "closureKinds": [
-        "outside-battle-runtime",
-        "table-spatial-derivation"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
+      "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
       "selectedIdentity": {
-        "owner": "battle-runtime deterministic Dimension Door admission owner",
-        "reason": "Dimension Door support is a spell-slot teleport with table-supplied spatial facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-        "status": "not-applicable"
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
       },
       "sourceRecordPath": "packages/surface/content/dimension_door.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3025,14 +3025,14 @@
             "lineStart": 1380,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3041,14 +3041,14 @@
             "lineStart": 8299,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:warlock_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3057,14 +3057,14 @@
             "lineStart": 9521,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3073,7 +3073,7 @@
             "lineStart": 10943,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -10666,8 +10666,8 @@
       "numerator": 1067,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 744,
-        "accepted-no-battle-effect": 323,
+        "accepted": 745,
+        "accepted-no-battle-effect": 322,
         "owner-evidence-required": 3
       }
     },

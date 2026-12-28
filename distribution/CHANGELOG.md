@@ -14,7 +14,23 @@
 - Breaking: the result's `teleports` can hold a second kind of outcome,
   `accompaniedTeleportation`, with `casterId`, `travellerId` and `destinationId`.
   `selfTeleport` is unchanged.
-
+- Daylight runs in battle, through a new spell procedure, `sunlightEmission`.
+  Its area fill, `sunlightArea`, names the point or the object that the sunlight
+  comes from and the magical Darkness of level 3 or lower that it reaches, which
+  the cast ends. The light is a `spellLightEmitter` for an hour, without
+  Concentration. Its `emission` has `sunlight: true`; its `attachment` can be the
+  new kind `area`, a point, which opaque cover doesn't block. Dispel Magic and
+  Antimagic Field work on it. Darkness of level 3 or lower cast into it names the
+  sunlight in `spellCreatedLightOverlaps` and is dispelled at once. The area
+  question lists what the answer can name: `spellCreatedDarknessOverlapChoices`
+  for Daylight, each with its `areaId`, and `spellCreatedLightOverlapChoices` for
+  Darkness, each with its light's `attachment`. When the two come to overlap
+  later, `endPersistentAreaTraitForEnvironment` ends the Darkness (ASSUMPTIONS
+  A168). A Glyph of Warding can't store Daylight yet.
+- An act that disperses a spell's area names the area in its summary, so two areas
+  of one spell can be told apart.
+- Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
+  on another spell when the area came from a Glyph of Warding.
 - Breaking: `characterSheetResources` lists each recovery that works once until a Long
   Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
   resource with its `count` and `expended`, which MCP's character output shows

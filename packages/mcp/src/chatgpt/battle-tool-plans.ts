@@ -63,7 +63,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   disperse_spell_area: {
     family: "events",
     description:
-      "Use when the table reports an environmental event that ends an existing spell area. Record the offered event and update the affected game effect.",
+      "Use when the table reports an environmental event that ends an existing spell area, such as strong wind reaching fog or Daylight's sunlight reaching Darkness. Record the offered event and update the affected game effect.",
   },
   dodge: {
     family: "battleActions",
