@@ -1127,6 +1127,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
