@@ -139,6 +139,12 @@ export const DAMAGE_RELATIONSHIP_INSTRUCTION =
 export const ACCOMPANIED_TELEPORTATION_INSTRUCTION =
   "For an accompaniedTeleportation hole, report where the caster teleports: actorId and sourceProcedureRef from the hole, a destinationId of the table's choosing and its distanceFeet, at most hole.maxDistanceFeet, which the caster needn't see. companion is null, or one willing creature of hole.companion.choices with its distanceFromCasterFeet, its own destinationId and that space's distanceFromDestinationFeet from the caster's. arrival is blocked when a creature is in a space one of them would arrive in or objects completely fill it: nobody teleports, the spell damages the caster and the companion, and the next hole asks for the roll. The caster is the source of the companion's damage: with a blocked arrival, report the facts that hole.damageTakenReactionRequests asks about the companion in this answer's spatialFacts. Otherwise arrival is clear. After a teleport that takes a creature out of a grapple's range, use Release Grapple. Each magicSuppressionTransit has one entry per active Antimagic Field, and is [] without one.";
 
+/** What fill_battle_hole says about Reactions to damage, and about the teleport whose blocked arrival can open one. */
+export const DAMAGE_REACTION_INSTRUCTIONS = [
+  DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  ACCOMPANIED_TELEPORTATION_INSTRUCTION,
+] as const;
+
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
   "When hole.attack.endsReactionIfImpossible is true, this is a Reaction attack and its target may have moved since, for example by a push that came with the damage: report the true distance and cover as they are now. A distance out of the attack's reach or range, or cover total, is a valid answer: it ends the Reaction with no attack, the Reaction stays unspent, and the battle goes on.";
