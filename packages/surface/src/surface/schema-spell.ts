@@ -2603,6 +2603,11 @@ export const DurationEndTriggerSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("target_dons_armor") }),
   Schema.Struct({ kind: Schema.Literal("target_damaged_by_caster_or_ally") }),
   Schema.Struct({ kind: Schema.Literal("target_takes_damage") }),
+  // "if the suggested activity can be completed in a shorter time, the spell
+  // ends for the target upon completing it."
+  Schema.Struct({
+    kind: Schema.Literal("target_completes_suggested_activity"),
+  }),
   Schema.Struct({ kind: Schema.Literal("caster_recasts_spell") }),
   Schema.Struct({ kind: Schema.Literal("caster_drops_to_0_hp") }),
   Schema.Struct({ kind: Schema.Literal("attached_bond_exceeds_range") }),
@@ -2754,6 +2759,10 @@ export const TargetKindSchema = Schema.Literals(TARGET_KINDS);
 export const TargetDispositionSchema = Schema.Literal("willing");
 export const TargetVisibilityRequirementSchema =
   Schema.Literal("caster_can_see");
+// "one creature ... that can hear and understand you"
+export const TargetComprehensionRequirementSchema = Schema.Literal(
+  "hears_and_understands_caster",
+);
 export const TargetStateFilterSchema = Schema.Union([
   Schema.Tuple([Schema.Literal("falling")]),
   Schema.Tuple([Schema.Literal("zero_hp_not_dead")]),
@@ -2815,6 +2824,7 @@ export const CreatureTargetSelectionSchema = Schema.Struct({
     ),
   ),
   visibility: optionalExact(TargetVisibilityRequirementSchema),
+  comprehension: optionalExact(TargetComprehensionRequirementSchema),
   relativePosition: optionalExact(TargetRelativePositionSchema),
 });
 

@@ -115,6 +115,9 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.linkedDefenseResistanceDamageShareSeparation": tool(
     "report_linked_defense_separation",
   ),
+  "runtimeCommand.completeSuggestedActivity": tool(
+    "report_suggested_activity_done",
+  ),
   "runtimeCommand.movableZoneRam": tool("ram_with_spell_zone"),
   "runtimeCommand.movableZoneReposition": tool("move_spell_zone"),
   "runtimeCommand.movableZoneSave": tool("resolve_spell_save"),

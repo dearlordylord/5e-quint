@@ -35763,6 +35763,9 @@
                 "earlyEnd": [
                   {
                     "kind": "target_damaged_by_caster_or_ally"
+                  },
+                  {
+                    "kind": "target_completes_suggested_activity"
                   }
                 ]
               },
@@ -35782,7 +35785,9 @@
                         "mode": "one",
                         "targetKinds": [
                           "creature"
-                        ]
+                        ],
+                        "visibility": "caster_can_see",
+                        "comprehension": "hears_and_understands_caster"
                       }
                     },
                     "label": "target"

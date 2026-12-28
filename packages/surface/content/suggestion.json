@@ -14,6 +14,9 @@
       "earlyEnd": [
         {
           "kind": "target_damaged_by_caster_or_ally"
+        },
+        {
+          "kind": "target_completes_suggested_activity"
         }
       ],
       "kind": "concentration",
@@ -34,10 +37,12 @@
           "value": {
             "kind": "target",
             "selection": {
+              "comprehension": "hears_and_understands_caster",
               "mode": "one",
               "targetKinds": [
                 "creature"
-              ]
+              ],
+              "visibility": "caster_can_see"
             }
           }
         },

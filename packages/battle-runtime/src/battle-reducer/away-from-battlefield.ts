@@ -112,6 +112,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   endPersistentAreaSaveConditionEscapeForAreaRemoval: true,
   endPersistentAreaTraitForEnvironment: true,
   linkedDefenseResistanceDamageShareSeparation: true,
+  completeSuggestedActivity: true,
   resolveFallDamageLanding: true,
   resolveMeleeHitRetaliatoryDamage: true,
   resolveGrantedFlightEnd: true,
