@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next viable experiment, phase 1.** [Replace the laboratory Ray return interception with an explicit invocation return](migration.md#registered-native-child-return) under the same Runtime owner. Registration now lets the failed-save Action witness restore the returned retry, finish Touch damage and actually advance three turns. Preserve that witness, then check maintained Concentration and the reverse call direction.
+**Next viable experiment, phase 1.** [Carry a typed invocation return before resolved-result phase projection](migration.md#explicit-return-after-native-resolution). Removing the test interception lets Ray finish, but the new Runtime boundary receives `subjectSelection` instead of an unfinished Touch and correctly refuses. Keep that first failure and the earlier positive control; do not reconstruct the parent's phase after completion.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, unasked saves and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [registered native child return](migration.md#registered-native-child-return). The candidate passes with the old parent comparator disabled; omitting the token reproduces the Ray release refusal. The caller's manual phases and damage and its private return interception remain laboratory mechanisms. Production migration is still paused.
+**Pending owner decision** — none. **Last evidence** — [explicit return without test interception](migration.md#explicit-return-after-native-resolution). The full candidate fails on the completed Ray save; foreign-owner, foreign-token and consumed-step controls pass, as do 58 native tests and package typecheck. Production migration is still paused.
 
 ## Run the work
 
@@ -42,15 +42,15 @@ Escalate to the user only for a material product tradeoff that existing policy c
 
 Record the proposal and both next actions above before asking. Apply a yes or no only to that proposal. Treat a comment as a constraint, revise the plan and proceed within scope. Silence grants no approval. Clear the pending decision when resolved. Keep routine updates brief and send no intermediate deliberations.
 
-| Work item                                                            | Start after | Status                                                                                       |
-| -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                |
-| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)   |
-| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                   |
-| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)            |
-| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route) |
-| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open      |
-| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Continue isolated registered-return trial](migration.md#registered-native-child-return)     |
+| Work item                                                            | Start after | Status                                                                                             |
+| -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
+| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                      |
+| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)         |
+| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                         |
+| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)                  |
+| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route)       |
+| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open            |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Adjust return before completion projection](migration.md#explicit-return-after-native-resolution) |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
 

@@ -346,3 +346,22 @@ pnpm --filter @dnd/battle-runtime typecheck
 The first command passes two tests; the second deliberately exits 1 at Ray release and retains the passing validator control.
 
 Next replace the test interception with an explicit invocation return operation under the same Runtime owner. Require the existing failed-save witness unchanged, then test maintained Concentration and the reverse call direction before Quickened and Seeking. Preserve the production route until the full migration conditions pass; this result does not authorize cutover.
+
+### Explicit return after native resolution
+
+**Adjust before completion projection.** Local branch `research/1349-explicit-invocation-return`, revision `ba03a5d710`, removes the lifecycle spy, callback interception and private return exception from the candidate test. The caller directly opens and steps a Runtime-owned invocation. Its handle stores the selected subject and exact current session/token identities, not spell payment. The existing public transaction method retains its result type and follows the old route.
+
+The new step follows shared native validation, operation admission, answer checks and resolution. It may emit `returnedToInvocation` before parent replay only if the native result is resolved, its interrupt stack is empty and its phase names the same unfinished caller. The new first failure is the completed Ray save: release, target, attack and damage work, but the failed Concentration answer resolves to an empty stack with `subjectResolutionPhase: { kind: "subjectSelection" }`. The return operation refuses with `unsettledSubjectContinuation`. The test reaches neither restored Touch damage nor End Turn. Its tail assertions remain, and it does not repair the phase artificially.
+
+Independent source review confirmed the projection in `battleResolutionWithExecutionSnapshot`: it chooses a reported-Ready resume phase or falls back to subject selection before this Runtime boundary. The attack-hit checkpoint is outside that exception. This identifies an overwrite, not the mechanical result's exact phase immediately before projection. An empty stack and resolved operation cannot alone establish return to an unfinished Touch. Review also found that opening accepts a computed resolution and cannot prove its origin in the offered Action. This remains a trusted laboratory entry, not verified production admission.
+
+Run under Node 22.19.0 on that branch:
+
+```sh
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts src/battle-runtime-readied-attack-transaction.test.ts
+pnpm --filter @dnd/battle-runtime typecheck
+```
+
+The first command deliberately exits 1: one full candidate fails, two laboratory controls and all 19 native readied-transaction tests pass. The owner control rejects a foreign owner, foreign token and consumed step token from two identical scenes; correct pairs still advance after refusal. Retirement after successful return is unverified because no return occurs. Another 39 native admission, unwind and SR04 tests pass. Final package typecheck passes, including the laboratory tests. No Quint spec or MBT bridge changed; no new mixed-call MBT result is claimed.
+
+Next carry a typed invocation return before whole-action completion projection, retaining the registered owner through native resolution. Do not reinterpret `subjectSelection` or `settled` as successful return, recreate the parent phase or move the test exception into Runtime. First reproduce the same failed-save witness without interception, then require the unchanged rejected-answer, restored retry, once-only damage/healing and actual End Turn tail. Maintained Concentration, reverse calls, Quickened, Seeking, fresh-process publication, current-master comparison, exact Quint MBT and both MCP surfaces remain open. Keep the production route unchanged.
