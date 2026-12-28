@@ -596,6 +596,13 @@ export function deferredMarkedDamageAnswerOffset(
     : null;
 }
 
+/** An answer that the damage itself asks for, and not a mark's extra damage. */
+export function isPrimaryDamageRelationshipAnswer(fill: BattleFill): boolean {
+  return (
+    !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill)
+  );
+}
+
 // Hosts replay from their original state until all damage consequences have been answered.
 export function settleAttributedCreatureDamage(
   primary: PrimaryDamage,
@@ -746,10 +753,7 @@ export function withMarkedAttackDamage<
   resolve: (input: Input, settle: SettleAttackDamage) => BattleResolutionResult,
 ): BattleResolutionResult {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
-  const relatedFills = input.fills.filter(
-    (fill) =>
-      !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill),
-  );
+  const relatedFills = input.fills.filter(isPrimaryDamageRelationshipAnswer);
   const consumedRelationships = new Set<BattleFill>();
   const relationshipEvents = new Set<BattleHoleId>();
   let reachedDamage = false;

@@ -1,14 +1,12 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-ongoing-spell-ending
 // .references/srd-5.2.1/spells.md, "Dispel Magic" on "Charm Person" and "Charm
 // Monster", played with a Sorcerer that the tools make.
-import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   type CharacterWishes,
   createsCharacter,
 } from "./character-over-tools.test-support.ts";
 import { conditionsOf } from "./chosen-target-battle.test-support.ts";
-import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   CASTER,
@@ -22,7 +20,7 @@ import {
   withLevelTwoSlot,
 } from "./impossible-spell-battle.test-support.ts";
 import {
-  castsAtOnly,
+  charms,
   dispelsOn,
   dispelsTheOnlySpell,
 } from "./spell-target-answers.test-support.ts";
@@ -95,32 +93,6 @@ const plays =
       });
       await play(table);
     });
-
-const CharmHoleSchema = Schema.Struct({
-  relationshipFactRequest: JsonSchema,
-});
-
-/** The charm is cast on these creatures, which nobody on its side is fighting. */
-const charms =
-  (...targetIds: readonly string[]): Answer =>
-  (hole) => {
-    if (hole.kind !== "spellTargetList") return undefined;
-    const { relationshipFactRequest } =
-      Schema.decodeUnknownSync(CharmHoleSchema)(hole);
-    return {
-      value: { targetIds },
-      spatialFacts: targetIds.flatMap((targetId) =>
-        Schema.decodeUnknownSync(Schema.Array(JsonSchema))(
-          castsAtOnly(targetId)(hole)?.spatialFacts,
-        ),
-      ),
-      relationshipFacts: targetIds.map((targetId) => ({
-        ...relationshipFactRequest,
-        targetId,
-        targetIsHostileToCaster: false,
-      })),
-    };
-  };
 
 const allFailSaves =
   (...targetIds: readonly string[]): Answer =>

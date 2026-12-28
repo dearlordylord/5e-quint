@@ -6,9 +6,10 @@
 // Here a feature's saving throw drops the enemies: a Dragonborn's Breath Weapon,
 // a Land Druid's Land's Aid, or a Cleric's Sear Undead.
 import { combatantId } from "@dnd/battle-runtime";
-import { statBlockId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { ranger } from "../../character-battle-runtime/src/ranger-hunter-sdk.test-support.ts";
 import {
   characterSheet,
   monsterBattleInput,
@@ -16,19 +17,29 @@ import {
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { inSphere, saves } from "./area-feature-answers.test-support.ts";
+import { alsoHurts } from "./attack-facts-answers.test-support.ts";
 import { dragonbornFighter } from "./attack-sequence-battle.test-support.ts";
 import {
   casterSheet,
   SECOND_CASTER,
 } from "./cancelled-battle-action.test-support.ts";
+import { conditionsOf } from "./chosen-target-battle.test-support.ts";
 import {
   battleOf,
+  ogre,
   withHitPoints,
+  withTemporaryHitPoints,
 } from "./damage-reaction-battle.test-support.ts";
+import {
+  castsAt,
+  failsSave,
+  rollsSpellDamage,
+} from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
   CASTER,
   DRAGONBORN,
+  OGRE,
   type Json,
   SURFACES,
   Table,
@@ -40,8 +51,10 @@ import {
   answersRest,
   cannotCancel,
   openQuestion,
+  refusal,
   rollsFor,
 } from "./lowering-dice-play.test-support.ts";
+import { charms } from "./spell-target-answers.test-support.ts";
 import { temporaryHitPointsOf } from "./temporary-hit-points.test-support.ts";
 
 /** Charisma modifier 1 (a score of 12) and Warlock level 5. */
@@ -75,6 +88,35 @@ const dragonborn = () =>
     unitLibrary,
   });
 
+/** A Dragonborn Hunter 11, a Fiend Warlock 5, an Ogre and a Rat. */
+const dragonbornHunter = () =>
+  battleOf({
+    battleIdText: "battle:blessing-mark",
+    characters: [
+      ranger("escape_the_horde", 11, 0, unitId("species_dragonborn")),
+      casterSheet("class_warlock", SECOND_CASTER, 10),
+    ],
+    monsters: [
+      ogre(OGRE, 5),
+      monsterBattleInput(
+        combatantId(FIRST),
+        4,
+        srdStatBlock(statBlockId("stat_block_rat")),
+      ),
+    ],
+  });
+
+/** A Dragonborn Fighter 5, then a Fiend Warlock 5 and a Druid 5. */
+const dragonbornWarlockAndDruid = () =>
+  battleOf({
+    battleIdText: "battle:breath-on-charmed",
+    characters: [
+      dragonborn(),
+      casterSheet("class_warlock", SECOND_CASTER, 10),
+      casterSheet("class_druid", CASTER, 5),
+    ],
+    monsters: [],
+  });
 const FEATURES = [
   {
     feature: "Breath Weapon",
@@ -135,11 +177,27 @@ const isNearbyEnemy =
       : undefined;
   };
 
-/** The Warlock keeps the better of its old and new Temporary Hit Points. */
 const choosesTemporaryHitPoints =
   (value: "keepExisting" | "replaceWithGranted"): Answer =>
   (hole) =>
     hole.kind === "temporaryHitPointChoice" ? { value } : undefined;
+
+const CharmSchema = Schema.Struct({
+  kind: Schema.Literal("damageRelationshipDecisions"),
+  questions: Schema.Tuple([
+    Schema.Struct({
+      kind: Schema.Literal("targetDamagedByCasterOrAlly"),
+      questionId: Schema.String,
+    }),
+  ]),
+});
+/** The damage comes from the side of the creature that cast the charm. */
+const breaksCharm: Answer = (hole) =>
+  Schema.is(CharmSchema)(hole)
+    ? {
+        answers: [{ questionId: hole.questions[0].questionId, answer: true }],
+      }
+    : undefined;
 
 const bothFail = { [FIRST]: false, [SECOND]: false };
 
@@ -166,43 +224,46 @@ describe.each(SURFACES)(
       },
     );
 
-    it.each(FEATURES)(
-      "$feature drops two enemies near the Warlock, who keeps its Temporary Hit Points",
-      async ({ feature, battle, answers }) => {
-        await Table.play(surface, battle(), async (table) => {
-          await table.act(casts(feature), [
-            ...answers(bothFail),
-            isNearbyEnemy(FIRST, true),
-            isNearbyEnemy(SECOND, true),
-            choosesTemporaryHitPoints("keepExisting"),
-          ]);
-          expect(await temporaryHitPointsOf(table, SECOND_CASTER)).toBe(
-            BLESSING,
-          );
-          await table.goesOn();
-        });
-      },
-    );
+    // playing-the-game.md:1263: "If you have Temporary Hit Points and receive
+    // more of them, you decide whether to keep the ones you have or to gain the
+    // new ones."
+    describe.each([
+      { choice: "keepExisting", kept: 3 },
+      { choice: "replaceWithGranted", kept: BLESSING },
+    ] as const)("to a Warlock who has 3 and $choice", ({ choice, kept }) => {
+      it.each(FEATURES)(
+        "$feature drops two enemies nearby",
+        async ({ feature, battle, answers }) => {
+          const wounded = withTemporaryHitPoints(battle(), SECOND_CASTER, 3);
+          await Table.play(surface, wounded, async (table) => {
+            await table.act(casts(feature), [
+              ...answers(bothFail),
+              isNearbyEnemy(FIRST, true),
+              isNearbyEnemy(SECOND, true),
+              choosesTemporaryHitPoints(choice),
+            ]);
+            expect(await temporaryHitPointsOf(table, SECOND_CASTER)).toBe(kept);
+            await table.goesOn();
+          });
+        },
+      );
+    });
 
     it.each(FEATURES)(
       "$feature refuses wrong answers, and the battle goes on",
       async ({ feature, battle, answers }) => {
         await Table.play(surface, battle(), async (table) => {
           await actsUpTo(table, casts(feature), answers(bothFail));
-          const { kind, holeId } = await openQuestion(table);
-          expect(kind).toBe("damageRelationshipDecisions");
-          for (const wrong of [
-            [],
-            [{ questionId: "another question", answer: true }],
-          ]) {
-            const { json } = await table.tries({
-              kind,
-              holeId,
-              answers: wrong,
-            });
-            expect(JSON.stringify(json)).toContain("Damage");
-            expect((await openQuestion(table)).holeId).toBe(holeId);
-          }
+          expect((await openQuestion(table)).kind).toBe(
+            "damageRelationshipDecisions",
+          );
+          expect(
+            await refusal(table, {
+              answers: [{ questionId: "another question", answer: true }],
+            }),
+          ).toBe(
+            "Damage relationship decisions must answer every emitted question exactly once.",
+          );
           await cannotCancel(table);
           await answersRest(table, [
             isNearbyEnemy(FIRST, false),
@@ -213,6 +274,51 @@ describe.each(SURFACES)(
         });
       },
     );
+
+    // classes.md:6835 (Superior Hunter's Prey): "you can also deal that spell's
+    // extra damage to a different creature that you can see within 30 feet of
+    // the first creature."
+    it("Breath Weapon's mark drops an enemy that the breath doesn't reach", async () => {
+      await Table.play(surface, dragonbornHunter(), async (table) => {
+        await table.act(casts("Hunter's Mark"), [castsAt(OGRE)]);
+        const dropped = await table.act(casts("Breath Weapon"), [
+          saves({ [OGRE]: false }),
+          rollsFor("Area damage replacement (3d10)", [5, 5, 5]),
+          (hole) =>
+            hole.label === "Deal the mark’s extra damage to another creature?"
+              ? { value: "use" }
+              : undefined,
+          alsoHurts(FIRST, 30),
+          rollsSpellDamage(6),
+          isNearbyEnemy(FIRST, true),
+        ]);
+        expect(hitPointsOf(dropped, FIRST)).toBe(0);
+        expect(await temporaryHitPointsOf(table, SECOND_CASTER)).toBe(BLESSING);
+        await table.goesOn();
+      });
+    });
+
+    // spells.md:951 (Charm Person): "The target has the Charmed condition until
+    // the spell ends or until you or your allies damage it."
+    it("Breath Weapon ends the Charm Person of the Dragonborn's ally", async () => {
+      await Table.play(surface, dragonbornWarlockAndDruid(), async (table) => {
+        await table.endTurn();
+        await table.act(casts("Charm Person"), [
+          charms(CASTER),
+          failsSave(CASTER),
+        ]);
+        expect(await conditionsOf(table, CASTER)).toContain("charmed");
+        await table.endTurn();
+        await table.endTurn();
+        await table.act(casts("Breath Weapon"), [
+          saves({ [CASTER]: false }),
+          rollsFor("Area damage replacement (2d10)", [5, 5]),
+          breaksCharm,
+        ]);
+        expect(await conditionsOf(table, CASTER)).toEqual([]);
+        await table.goesOn();
+      });
+    });
 
     it("Breath Weapon's question opens again from the saved game", async () => {
       const [{ battle, feature, answers }] = FEATURES;

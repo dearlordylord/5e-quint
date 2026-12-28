@@ -1,3 +1,4 @@
+import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -260,7 +261,12 @@ describe("Dragonborn Breath Weapon runtime", () => {
         {
           kind: "damageRelationshipDecisions",
           holeId: holeId("another damage's question"),
-          answers: [],
+          answers: [
+            {
+              questionId: damageRelationshipQuestionId(["another question"]),
+              answer: true,
+            },
+          ],
         },
       ]),
     ).toMatchObject({

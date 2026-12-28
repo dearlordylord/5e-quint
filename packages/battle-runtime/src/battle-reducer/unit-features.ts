@@ -93,6 +93,7 @@ import {
 } from "./damage-apply.ts";
 import {
   belongsToMarkedSecondaryDamage,
+  isPrimaryDamageRelationshipAnswer,
   settleAttributedCreatureDamage,
 } from "./marked-secondary-damage.ts";
 import { isDamageRelationshipAnswer } from "./damage-relationship-decisions.ts";
@@ -1191,7 +1192,9 @@ function applyUnitFeatureAreaDamageEntries(input: {
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): ReturnType<typeof settleAttributedCreatureDamage> {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
-  const relationshipFills = input.fills.filter(isDamageRelationshipAnswer);
+  const relationshipFills = input.fills.filter(
+    isPrimaryDamageRelationshipAnswer,
+  );
   const consumedRelationships = new Set<BattleFill>();
   const scope = {
     kind: "targets",
@@ -2909,8 +2912,8 @@ type MagicActionSaveGatedConditionResolutionFills =
 
 /**
  * Reads the condition's own fills, the failed-save damage decision and roll,
- * and the repeat saves that damage prompts; marked secondary damage fills are
- * left for the damage to consume.
+ * and the repeat saves that damage prompts; the fills that only damage dealt
+ * can ask for are left for the damage to consume.
  */
 function magicActionSaveGatedConditionFillSet(
   fills: readonly BattleFill[],

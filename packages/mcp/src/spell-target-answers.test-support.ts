@@ -93,3 +93,29 @@ export const dispelsEffect: Answer = (hole) => {
     spatialFacts: [{ ...targetSpatialFactRequest, target }],
   };
 };
+
+const CharmHoleSchema = Schema.Struct({
+  relationshipFactRequest: JsonSchema,
+});
+
+/** The charm is cast on these creatures, which nobody on its side is fighting. */
+export const charms =
+  (...targetIds: readonly string[]): Answer =>
+  (hole) => {
+    if (hole.kind !== "spellTargetList") return undefined;
+    const { relationshipFactRequest } =
+      Schema.decodeUnknownSync(CharmHoleSchema)(hole);
+    return {
+      value: { targetIds },
+      spatialFacts: targetIds.flatMap((targetId) =>
+        Schema.decodeUnknownSync(Schema.Array(JsonSchema))(
+          castsAtOnly(targetId)(hole)?.spatialFacts,
+        ),
+      ),
+      relationshipFacts: targetIds.map((targetId) => ({
+        ...relationshipFactRequest,
+        targetId,
+        targetIsHostileToCaster: false,
+      })),
+    };
+  };
