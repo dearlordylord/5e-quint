@@ -1,5 +1,9 @@
 # Battle execution roadmap
 
+**First demonstration for the project owner.** Connect the [shared Core attack](experiments/ordered-hit/core.ts#L172) to Battle Runtime and MCP in one playable attack as early as possible. Prioritize this over more variations of the old route. Wait for that demonstration before requesting design review from the project owner.
+
+Start with an offered Ready release during Vampiric Touch. Show which shared procedure resolves the attack and how it reads the current battle, asks for input and applies a consequence. Keep replay decisions in Runtime. Restore while the procedure waits, correct a rejected answer and finish the original Touch once. Show the next legal action. Replace the shared procedure with the old resolver in a control run. The check must detect the substitution even when final HP match. Link the code, public play trace and control result together. Separate prototype and MCP runs leave this item open. All production checks still apply.
+
 **Next viable experiment, phase 1.** Admit selected Ray through the offered public Ready decision, then finish the original Touch and `end_battle` on both MCP surfaces. Independent expectations require reaction-command validation before selection, no cost on refusal, fail-closed missing implementations and no reselection after recovery. Keep production unchanged.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, full answer-admission qualification and broader migration gates remain open.
