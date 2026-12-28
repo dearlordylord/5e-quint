@@ -56,6 +56,7 @@ const EFFECT_WORDS: Readonly<
   persistentAreaSaveConditionEscape: "area that holds creatures",
   persistentAreaSaveDamage: "area that deals damage",
   persistentAreaTrait: "area with an effect",
+  phantasm: "phantasm that only it perceives",
   possession: "possession",
   reactionsDenied: "no Reactions",
   rolledTurnBehavior: "rolled behavior on its turns",

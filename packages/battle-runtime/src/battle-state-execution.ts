@@ -487,6 +487,7 @@ import type {
   SpellTurnStartDodgeSave,
   SpellCurse,
   SpellCurseExpiration,
+  SpellPhantasmFacts,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
   TurnAnchoredBattleActiveEffectExpiration,
 } from "./active-effect/types.ts";
@@ -612,6 +613,7 @@ export type {
   SpellTurnStartDodgeSave,
   SpellCurse,
   SpellCurseExpiration,
+  SpellPhantasmFacts,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
 } from "./active-effect/types.ts";
 
@@ -2625,6 +2627,19 @@ export type BattleTargetSpatialFact =
       readonly distanceFeet: MovementFeet;
     }
   | {
+      /**
+       * The table's answer about what the target of a phantasm perceives: whether it
+       * is a dangerous creature or a hazard, and how far the target is from it,
+       * or 0 in its area.
+       */
+      readonly kind: "phantasmReach";
+      readonly casterId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly dangerous: boolean;
+      readonly distanceFeet: MovementFeet;
+    }
+  | {
       readonly kind: "linkedEffectCreaturesDistance";
       readonly casterId: CombatantId;
       readonly targetId: CombatantId;
@@ -3773,6 +3788,21 @@ type SaveGatedCurseSpellInvocationShape = {
 };
 export type SaveGatedCurseSpellInvocation =
   CanonicalAuthoredSpellInvocation<SaveGatedCurseSpellInvocationShape>;
+type SaveGatedPhantasmSpellInvocationShape = SpellPhantasmFacts & {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "saveGatedPhantasm";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly targeting: { readonly kind: "singleCombatant" };
+  readonly visibility: "caster_can_see";
+  readonly rangeFeet: MovementFeet;
+  readonly durationTicks: ElapsedTimeTicks;
+};
+export type SaveGatedPhantasmSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SaveGatedPhantasmSpellInvocationShape>;
 type SavingThrowAdvantageAndMaximizedHealingSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -5223,6 +5253,7 @@ type SupportedSpellInvocationShape =
   | SpellDamageZeroHitPointProtectionInvocation
   | UnhinderedMovementSpellInvocation
   | SaveGatedCurseSpellInvocation
+  | SaveGatedPhantasmSpellInvocation
   | SavingThrowAdvantageAndMaximizedHealingSpellInvocation
   | DirectConditionRemovalSpellInvocation
   | ConditionImmunityAndTurnStartTemporaryHitPointsSpellInvocation
@@ -5458,6 +5489,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "saveGatedRolledTurnBehavior"
       | "compelledNextTurnBehavior"
       | "saveGatedCurse"
+      | "saveGatedPhantasm"
       | "persistentAreaSaveCondition"
       | "persistentAreaSaveConditionEscape"
       | "persistentAreaSaveComposite"
@@ -7160,6 +7192,19 @@ export type BattleMeleeAttackerDistanceFactsHole = {
     "distanceFeet"
   >;
 };
+/** Asks the table for what lets a caster's phantasm damage its target. */
+export type BattlePhantasmReachFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly phantasmReachRequest: Omit<
+    Extract<BattleTargetSpatialFact, { readonly kind: "phantasmReach" }>,
+    "dangerous" | "distanceFeet"
+  >;
+  readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
+};
 export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -8341,6 +8386,22 @@ export type BattleMeleeHitRetaliatoryDamageRollHole = Extract<
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
   /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
+};
+export type BattlePhantasmDamageRollHole = Extract<
+  RuntimeHole & { readonly label: string },
+  { readonly kind: "rolledDice" }
+> & {
+  readonly phantasmDamage: {
+    /** The creature that perceives the phantasm, which takes the damage. */
+    readonly targetId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly sourceCombatantId: CombatantId;
+    readonly damage: SpellPhantasmFacts["damage"];
+  };
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the target. */
   readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleSpellTurnStartSavingThrowOutcomeHole = {
@@ -10718,6 +10779,7 @@ export type BattleHole =
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
   | BattleMeleeAttackerDistanceFactsHole
+  | BattlePhantasmReachFactsHole
   | BattleAreaWindStrengthHole
   | BattleObjectTargetChoiceHole
   | BattleObjectContactTargetsHole
@@ -10755,6 +10817,7 @@ export type BattleHole =
   | BattleSpellTurnEndDamageRollHole
   | BattleWoundHitPointLossRollHole
   | BattleMeleeHitRetaliatoryDamageRollHole
+  | BattlePhantasmDamageRollHole
   | BattleCollisionRepositionPersistentAreaSaveDamageRollHole
   | BattleAreaMovementDistanceDamageRollHole
   | BattleStationaryPersistentAreaSaveDamageRollHole
@@ -11829,6 +11892,13 @@ export type EscapeSpellRestraintBattleResolutionInput =
     Extract<
       BattleSubject,
       { readonly tag: "action"; readonly action: "escapeSpellRestraint" }
+    >
+  >;
+export type StudyPhantasmBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "studyPhantasm" }
     >
   >;
 export type StanchWoundBattleResolutionInput = BattleResolutionInputForSubject<

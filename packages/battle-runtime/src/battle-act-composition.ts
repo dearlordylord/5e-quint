@@ -1588,6 +1588,7 @@ const INTRINSIC_ACTION_LABELS = {
   shakeAwakeFromStagedCondition: "Shake Awake",
   shakeAwakeFromAreaControl: "Shake Awake",
   stanchWound: "Stanch Wound",
+  studyPhantasm: "See Through Phantasm",
   detachCreature: "Detach Monster",
   extinguishFire: "Extinguish Fire",
 } as const satisfies Record<
@@ -1648,6 +1649,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   creatureTypeProtectionPossessionAttempt: "Protected Possession Attempt",
   endPersistentAreaTraitForEnvironment: "Disperse Area",
   endBurningForEnvironment: "Fire Goes Out",
+  dealPhantasmDamage: "Phantasm Deals Damage",
   endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
   completeSuggestedActivity: "Suggested Activity Completed",

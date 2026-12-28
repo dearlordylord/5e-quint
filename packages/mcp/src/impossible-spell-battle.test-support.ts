@@ -128,7 +128,7 @@ export const sorcerer = (
       "thunderwave",
       "sleep",
       "misty_step",
-      "blur",
+      "phantasmal_force",
       "fireball",
       "haste",
       "false_life",

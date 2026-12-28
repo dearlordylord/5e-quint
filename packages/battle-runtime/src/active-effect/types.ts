@@ -314,6 +314,32 @@ export type SpellCurseActiveEffect = BattleSpellEffectBase & {
   readonly curse: SpellCurse;
   readonly expiresAt: SpellCurseExpiration;
 };
+/** What a phantasm lets its target and its caster do while it lasts. */
+export type SpellPhantasmFacts = {
+  /** The check the target makes with a Study action to see through it. */
+  readonly disbeliefCheck: { readonly ability: Ability; readonly skill: Skill };
+  readonly damage: { readonly expr: DiceExpr; readonly damageType: DamageType };
+  /** How far from the phantasm the target can be and still take the damage. */
+  readonly damageWithinFeet: MovementFeet;
+};
+/** An illusion in the mind of the creature it is on, which alone perceives it. */
+export type PhantasmActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect &
+  SpellPhantasmFacts & {
+    readonly kind: "phantasm";
+    /** The level it was cast at, which Dispel Magic reads. */
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    /** The spell that made it: castings of one spell don't combine. */
+    readonly spellCombiningKey: SpellCombiningKey;
+    /** The turn it was cast on: with its procedure, its casting. */
+    readonly castOn: BattleTurnAnchor;
+    /** The caster's last turn on which it dealt damage: once on each. */
+    readonly lastDamagedOn: BattleTurnAnchor | null;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "concentration" }
+    >;
+  };
 export type MarkedDamageRiderRetargetTiming = "sameTurn" | "laterTurn";
 export type BattleTurnAnchor = {
   readonly actorId: CombatantId;
@@ -943,6 +969,7 @@ export type BattleActiveEffect = (
       } & SelfTransformationModeEffectPayload)
   | SpellShapeShiftedFormActiveEffect
   | SpellCurseActiveEffect
+  | PhantasmActiveEffect
   | ControlledVerticalSuspensionActiveEffect
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
@@ -1690,6 +1717,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellCreatedHeldObject",
   "spellCreatureSizeChange",
   "spellCurse",
+  "phantasm",
   "spellDamageReduction",
   "spellBonusActionStandardAction",
   "spellEndTargetState",

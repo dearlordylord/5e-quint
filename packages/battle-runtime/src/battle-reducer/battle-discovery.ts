@@ -144,6 +144,7 @@ import {
   hideSkillCheck,
   saveGatedAreaControlShakeAwakeTargetHole,
   stanchWoundSkillCheck,
+  studyPhantasmSkillCheck,
   searchTargetHole,
   hitPointBudgetConditionShakeAwakeTargetHole,
 } from "./hole-helpers.ts";
@@ -284,6 +285,11 @@ import {
   fireCanGoOutOn,
 } from "./extinguish-fire-policy.ts";
 import { stanchableWounds } from "./wounds.ts";
+import {
+  perceivedPhantasms,
+  phantasmReachFactsHole,
+  phantasmsThatCanDamage,
+} from "./phantasm.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
@@ -905,6 +911,7 @@ function discoverBattleActsWithoutRouteEvents(
   if (!combatantInsideActiveMagicSuppressionEmanation(state, actorId)) {
     acts.push(...grantedAreaSaveDamageActionActs(state, actorId));
   }
+  acts.push(...dealPhantasmDamageActs(state, actorId));
   appendOrdinaryAttackActs(state, actorId, acts);
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
@@ -1019,6 +1026,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
   acts.push(...stanchWoundActs(state, actorId));
+  acts.push(...studyPhantasmActs(state, actorId));
   acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
@@ -2778,6 +2786,46 @@ function stanchWoundActs(
       ],
     })),
   );
+}
+
+/** The actor's Study action to see through a phantasm it perceives. */
+function studyPhantasmActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  if (
+    !combatantCanTakeActions(state, actor) ||
+    actorHasStatBlockMultiattackActionResource(state, actorId) ||
+    !canSpendAction(state.currentTurnResources, "study")
+  ) {
+    return [];
+  }
+  return perceivedPhantasms(state, actor).map((phantasm) => ({
+    subject: {
+      tag: "action" as const,
+      actorId,
+      action: "studyPhantasm" as const,
+      effectRef: phantasm.effectRef,
+    },
+    initialHoles: [studyPhantasmSkillCheck(state, actorId, phantasm).hole],
+  }));
+}
+
+/** The damage the actor's phantasms can deal on its turn, which costs nothing. */
+function dealPhantasmDamageActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return phantasmsThatCanDamage(state, actorId).map((damaging) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "dealPhantasmDamage" as const,
+      targetId: damaging.targetId,
+    },
+    initialHoles: [phantasmReachFactsHole(state, damaging)],
+  }));
 }
 
 export function hasTurnActionResource(state: ActionEconomyState): boolean {

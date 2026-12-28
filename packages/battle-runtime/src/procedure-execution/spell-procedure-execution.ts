@@ -44,6 +44,7 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
   SpellCurse,
   SpellCurseExpiration,
+  SpellPhantasmFacts,
   SpellMarkedDamageRider,
   SpellObjectContactDamageActiveEffect,
   SpellTurnEndDamage,
@@ -446,6 +447,23 @@ export type SaveGatedCurseSpellProcedureExecution =
     /** The spell, since castings of one spell don't combine. */
     readonly spellCombiningKey: SpellCombiningKey;
   };
+
+export type SaveGatedPhantasmSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner &
+    SpellPhantasmFacts & {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "saveGatedPhantasm";
+      readonly actionCost: "magicAction" | "bonusAction";
+      readonly ability: Ability;
+      readonly dc: DcSource;
+      readonly targeting: { readonly kind: "singleCombatant" };
+      readonly visibility: "caster_can_see";
+      readonly rangeFeet: MovementFeet;
+      readonly durationTicks: ElapsedTimeTicks;
+      /** The spell, since castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+    };
 
 export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -2206,6 +2224,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
   readonly unhinderedMovement: UnhinderedMovementSpellProcedureExecution;
   readonly saveGatedCurse: SaveGatedCurseSpellProcedureExecution;
+  readonly saveGatedPhantasm: SaveGatedPhantasmSpellProcedureExecution;
   readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;

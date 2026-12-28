@@ -156,6 +156,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   completeSuggestedActivity: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
+  dealPhantasmDamage: false,
   replaceSelfTransformationMode: true,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

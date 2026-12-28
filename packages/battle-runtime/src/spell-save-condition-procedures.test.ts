@@ -81,6 +81,7 @@ const CASES = {
   saveGatedRolledTurnBehavior: { spell: "confusion", level: 4, avoids: [] },
   compelledNextTurnBehavior: { spell: "command", level: 1, avoids: [] },
   saveGatedCurse: { spell: "bestow_curse", level: 3, avoids: [] },
+  saveGatedPhantasm: { spell: "phantasmal_force", level: 2, avoids: [] },
   persistentAreaSaveCondition: { spell: "grease", level: 1, avoids: ["prone"] },
   directionalPersistentArea: { spell: "gust_of_wind", level: 2, avoids: [] },
 } as const satisfies Record<SaveInvocation["procedure"], Fixture>;

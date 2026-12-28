@@ -275,6 +275,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   completeSuggestedActivity: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
+  dealPhantasmDamage: false,
   replaceSelfTransformationMode: false,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

@@ -195,6 +195,8 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   creatureTypeProtectionPossessionAttempt: false,
   fixedCostMovementReplacement: false,
   grantedAreaSaveDamageAction: false,
+  // The phantasm is in the target's mind, but the caster has to be there.
+  dealPhantasmDamage: false,
   replaceSelfTransformationMode: false,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

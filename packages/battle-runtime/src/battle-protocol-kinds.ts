@@ -343,17 +343,15 @@ function actionSubjectKind(
     byAction("shove", () => "actionContest" as const),
     byAction("escapeGrapple", () => "actionContest" as const),
     byAction("escapeSpellRestraint", () => "actionContest" as const),
-    byAction(
-      "shakeAwakeFromStagedCondition",
+    Match.whenOr(
+      { action: "shakeAwakeFromStagedCondition" },
+      { action: "shakeAwakeFromAreaControl" },
+      { action: "stanchWound" },
+      { action: "studyPhantasm" },
+      { action: "detachCreature" },
+      { action: "extinguishFire" },
       () => "actionConditionIntervention" as const,
     ),
-    byAction(
-      "shakeAwakeFromAreaControl",
-      () => "actionConditionIntervention" as const,
-    ),
-    byAction("stanchWound", () => "actionConditionIntervention" as const),
-    byAction("detachCreature", () => "actionConditionIntervention" as const),
-    byAction("extinguishFire", () => "actionConditionIntervention" as const),
     Match.exhaustive,
   );
 }
@@ -543,6 +541,7 @@ function runtimeCommandSubjectKind(
         "fixedCostMovementReplacement",
         () => "runtimeMovement" as const,
       ),
+      byCommand("dealPhantasmDamage", () => "runtimeEffectControl" as const),
       byCommand(
         "grantedAreaSaveDamageAction",
         () => "runtimeAreaEffect" as const,

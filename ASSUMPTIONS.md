@@ -173,6 +173,7 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A132](docs/assumptions/spells-items-weapons-and-classes.md#a132-a-chromatic-orb-that-hits-a-mirror-image-duplicate-doesnt-leap): A Chromatic Orb that hits a Mirror Image duplicate doesn't leap
 - [A179](docs/assumptions/spells-items-weapons-and-classes.md#a179-a-chromatic-orb-doesnt-have-to-leap-to-its-caster): A Chromatic Orb doesn't have to leap to its caster
 - [A180](docs/assumptions/spells-items-weapons-and-classes.md#a180-a-ray-aimed-at-a-familiar-that-is-gone-is-lost): A ray aimed at a familiar that is gone is lost
+- [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage
 
 ### Magic Items, Potions, and Wands
 

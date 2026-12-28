@@ -1321,6 +1321,23 @@ export function spellTargetSpatialFactMatches(
   return spellTargetFactMatchesProcedureRange(fact, invocation, options);
 }
 
+/** Whether a distance that the table states has to be within the spell's range. */
+function spellReadsStatedDistance(
+  invocation: BattleExecutableSpellInvocation,
+): invocation is Extract<
+  BattleExecutableSpellInvocation,
+  {
+    readonly procedure:
+      | "spellDamageZeroHitPointProtection"
+      | "saveGatedPhantasm";
+  }
+> {
+  return (
+    invocation.procedure === "spellDamageZeroHitPointProtection" ||
+    invocation.procedure === "saveGatedPhantasm"
+  );
+}
+
 function spellTargetFactMatchesProcedureRange(
   fact: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
   invocation: BattleExecutableSpellInvocation,
@@ -1336,10 +1353,7 @@ function spellTargetFactMatchesProcedureRange(
         fact.distanceFeet <= invocation.rangeFeet)
     );
   }
-  if (
-    invocation.procedure === "spellDamageZeroHitPointProtection" &&
-    fact.distanceFeet !== undefined
-  ) {
+  if (spellReadsStatedDistance(invocation) && fact.distanceFeet !== undefined) {
     return fact.distanceFeet <= invocation.rangeFeet;
   }
   return !(
