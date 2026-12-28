@@ -1,3 +1,20 @@
+## Mixed Action Touch and Ray follows Quint
+
+The model and driver in `7e76c7483165` are integrated in this current-master comparison at `a9871772cf10`. `battle-runtime-touch-ray-touch.mbt.qnt` uses shared Quint damage, Concentration DC and siphoning rules. Its input dice determine the expected HP and healing. The driver executes native Runtime on this experiment revision, candidate Touch with native Ray, and native Touch with selected candidate Ray. Each route compares directly with the model rather than using another route as oracle.
+
+With seed 1349, all six cases pass 16 traces each: 96 trace replays, each with 14 transitions. The cases are two save outcomes times three routes; this does not enumerate the 1,728 possible dice tuples per outcome or imply 96 distinct inputs. The run includes odd damage and rounded-down healing, but no maximum-HP healing clamp. The model safety invariant and terminal witness pass both starts. Independent Terra execution reproduces six cases with four traces each. Package typecheck, selected type-aware lint, inventory and MBT closure pass. Complexity still fails on inherited integration/lab branches; this run adds no baseline allowance.
+
+At Ray save and Touch damage, the driver rejects malformed input, restores the returned retry, checks unchanged pending question/world and submits the model's valid answer. It checks exact original Touch identity, pending Ray damage/DC, committed HP, one slow effect, resources and actual initiative transitions. With `LAB_SKIP_TYPED_RETURN=1`, the selected failed-save candidate-Touch case stops on the corrected save before Touch damage. This is a negative control, not a passing route. The first driver attempt incorrectly projected the readied responder from the parent actor; correcting it to the request's readied caster preserved the criterion.
+
+```sh
+. scripts/resource-lock-owner.sh
+with_resource_lock_owner scripts/with-mbt-lock.sh env QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=16 MBT_MAX_SAMPLES=16 pnpm --filter @dnd/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+```
+
+This is a fixed-hit Action scene with in-process recovery. Settled phase is inferred from observed actor/resources, while open questions and the original Touch are checked directly. Repeat is offered next turn but not executed in this MBT. Existing contract tests cover its execution and missing/poisoned dependencies separately. No exclusive publication, fresh-process recovery, generic Ray coverage, Quickened/Seeking mixed MBT or deployed behavior is established. The old native payment checkpoint remains in native-parent controls. No production route or old Quint bridge was removed.
+
+Next extend the exact mixed model/driver to Quickened and Seeking before removing initial-Touch recovery hooks. Current-master replay has no gameplay divergence in its bounded cases. The Opaque Oracle corpus generation failure also reproduces on clean compared master; the exact cause remains unresolved. The generated MCP descriptor passes its check, but full regeneration and byte stability remain blocked. Fresh-process publication and both MCP surfaces remain open.
+
 ## Current-master replay
 
 Branch `research/1349-current-master-replay` merges `f1b7478fcf` with fetched `origin/master` `2b0e317c5503b5f53083f917fbfb813408480b3e`. The merge has no textual conflicts. The lab and selected-route/recovery sources remain unchanged; shared spell resources, resolution, codecs and dispatcher gain current-master behavior.
