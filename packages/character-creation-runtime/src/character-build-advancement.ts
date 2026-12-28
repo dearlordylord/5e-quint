@@ -1,9 +1,15 @@
 import type { CharacterDevelopmentIssue } from "./character-development-types.ts";
 import {
   applyNewClassChoices,
-  gainedProficiencySubjects,
   gainedSelectionForHole,
+  gainedSelections,
+  selectedClassFeats,
+  knownLanguages,
   newClassChoiceHoles,
+  ownedProficiencies,
+  submittedUnitChoices,
+  unitChoiceGains,
+  withGainedChoices,
 } from "./new-class-level-gain.ts";
 import {
   characterBuildFeaturesWithWeaponMasterySelections,
@@ -27,16 +33,15 @@ import {
   updateWizardSpellcastingForClassLevelGain,
 } from "./wizard-spellcasting-advancement.ts";
 import {
+  CHOSEN_PREPARED_SPELL_ACCESS_CHOICE_KEY,
   eligibleChosenPreparedSpellIds,
   selectedPreparedSpellAccess,
 } from "./chosen-prepared-spell-access.ts";
 import {
   abilityModifier,
   characterBuildFeatureUnitIds,
-  characterBuildProficiencies,
-  classFeatureAcquisitionOptionFeatures,
   finalizedClassChoiceFeaturesForSupportedChoices,
-  isRetainedClassFeatureAcquisitionChoice,
+  selectedClassFeatureAcquisitionCantripUnitRefs,
 } from "./finalization.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-advancement-replacement
@@ -51,6 +56,7 @@ import {
   type ClassName,
 } from "@dnd/shared/game-facts";
 import { decodeAbilityScoreIncreaseOptionId } from "./choice-option-codecs.ts";
+import { openFeatChoices } from "./open-feat-choices.ts";
 import { projectClassDefinitionFacts } from "./character-definition-projection.ts";
 import { preparedSpellListExpansions } from "./prepared-spell-list-expansion.ts";
 import {
@@ -78,14 +84,18 @@ import {
   classFeatureGrantChoiceHoles,
   passiveGrantChoiceHoles,
   subclassChoiceHolesAtLevel,
-  selectedFeatAbilityScoreIncreaseOptions,
+  isFeatHole,
+  selectedClassFeatureAcquisitionGrantChoiceHoles,
+  featAbilityScoreIncreaseHole,
+  withoutOwnedFeats,
   choiceOptionIdsFitHole,
 } from "./discovery.ts";
 import { classLevelChoiceCountAtLevel } from "./class-level-scaling.ts";
 import {
   CLASS_FEATURE_FEAT_CHOICE_KEY,
-  CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+  WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
   classLevelForUnit,
@@ -110,6 +120,7 @@ import {
   eldritchInvocationId,
   sorcererMetamagicOptionId,
   type CharacterBuild,
+  type CharacterBuildProficiencies,
   type CharacterBuildProjection,
   type CharacterBuildEldritchInvocationRepeatableChoice,
   type CharacterBuildFeature,
@@ -156,6 +167,13 @@ const FIGHTING_STYLE_FEAT_CATEGORY =
   "fighting_style" as const satisfies FeatRecord["category"];
 const FIGHTING_STYLE_CANTRIP_SPELL_LEVEL = 0 as const;
 const FIGHTING_STYLE_CANTRIP_REPLACEMENT_COUNT = 1 as const;
+const CHOICE_KEYS_GAINED_ELSEWHERE = [
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
+  CHOSEN_PREPARED_SPELL_ACCESS_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+  WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
+] as const satisfies readonly UnitChoiceKey[];
 const EMPTY_WARLOCK_PACT_MAGIC_LEVEL_GAIN = {
   gainedCantrips: [],
   gainedPreparedSpells: [],
@@ -366,6 +384,12 @@ void (true satisfies [MissingClassLevelGainTags] extends [never]
   ? true
   : false);
 
+export type ClassLevelOpenChoices = {
+  /** The level gained in the class. */
+  readonly classLevel: CharacterClassLevel;
+  readonly holes: readonly ChoiceCreationHole[];
+};
+
 export type CharacterBuildAdvancementIssue =
   | {
       readonly code: "listPreparedSpellReplacementRequiresLongRest";
@@ -376,7 +400,12 @@ export type CharacterBuildAdvancementIssue =
       readonly cause: CharacterDevelopmentIssue;
       readonly message: string;
     }
-  | { readonly code: "invalidFeatChoiceGains"; readonly message: string }
+  | {
+      readonly code: "invalidFeatChoiceGains";
+      readonly message: string;
+      /** The feats, or the ability scores a feat raises, that the level still asks for. */
+      readonly openChoices?: ClassLevelOpenChoices;
+    }
   | ({
       readonly code: "rolledHitDieResultAboveHitDie";
       readonly message: string;
@@ -398,7 +427,12 @@ export type CharacterBuildAdvancementIssue =
       readonly code: "invalidPreparedSpellAccessGain";
       readonly message: string;
     }
-  | { readonly code: "invalidClassLevelChoices"; readonly message: string }
+  | {
+      readonly code: "invalidClassLevelChoices";
+      readonly message: string;
+      /** The choices that the level still asks for, when it is these that are missing or not legal. */
+      readonly openChoices?: ClassLevelOpenChoices;
+    }
   | {
       readonly code: "unknownUnitId";
       readonly unitId: UnitRecord["id"];
@@ -1416,6 +1450,7 @@ export function applyCharacterBuildClassLevel(
     unitLibrary: input.unitLibrary,
     classUnit: classUnit.success,
     levelGain: input.levelGain,
+    nextLevel: nextClassLevel(input),
   });
   if (Result.isFailure(featGains)) return Result.fail(featGains.failure);
   return applyPreparedSpellAccessLevelGain({
@@ -1555,11 +1590,12 @@ function applyHeldClassLevelGain(
   );
   if (Result.isFailure(features)) return Result.fail(features.failure);
 
-  return applyNewClassLevelChoices({
+  return applyHeldClassLevelChoices({
     build: { ...buildForFeatureUpdate, features: features.success },
     unitLibrary: input.unitLibrary,
     classUnit: input.classUnit,
     levelGain: input.levelGain,
+    nextLevel: nextClassLevel(input),
   });
 }
 
@@ -2797,6 +2833,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   /* v8 ignore stop -- @preserve */
 
   const preparedSpellChanges = applyListPreparedSpellChanges({
+    classLabel: classUnit.success.name,
     alwaysPrepared: spellsAlwaysPreparedFromFirstClassLevel(
       facts,
       input.unitLibrary,
@@ -2885,6 +2922,7 @@ function applyListPreparedCantripGain(input: {
 }
 
 function applyListPreparedSpellChanges(input: {
+  readonly classLabel: string;
   readonly alwaysPrepared: ReadonlySet<UnitRecord["id"]>;
   readonly eligibleSpellLists: readonly ClassSpellListName[];
   readonly unitLibrary: UnitCatalog;
@@ -2918,8 +2956,7 @@ function applyListPreparedSpellChanges(input: {
       classLevel: input.nextClassLevel,
       expectedGains,
       actualGains: input.levelGain.gainedPreparedSpells.length,
-      message:
-        "List-prepared spell gains must match the class spellcasting progression table.",
+      message: `Prepared spells gained at ${input.classLabel} level ${input.nextClassLevel}: ${expectedGains}. preparedSpellcasting.gainedPreparedSpells names ${input.levelGain.gainedPreparedSpells.length}.`,
     });
   }
 
@@ -4614,46 +4651,54 @@ function isSelectedFromFeature(
   );
 }
 
-function applyClassLevelFeatChoiceGains(input: {
-  readonly build: CharacterBuildProjection;
-  readonly unitLibrary: UnitCatalog;
-  readonly classUnit: ClassRecord;
-  readonly levelGain: CharacterBuildClassLevelGain;
-}): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
-  const nextLevel = characterClassLevel(
-    classLevelForUnit(input.build.progression, input.levelGain.classUnitId) + 1,
-  );
-  const subclassGrants = input.build.features.flatMap((feature) => {
-    if (
-      feature.kind !== "selectedClassChoice" ||
-      feature.selectedFromUnitId !== input.classUnit.id
-    )
-      return [];
-    const unit = input.unitLibrary.getUnit(feature.unitId);
-    return Option.isSome(unit) && unit.value.kind === "subclass"
-      ? unit.value.featureGrants
-      : [];
-  });
-  const holes = [...input.classUnit.featureGrants, ...subclassGrants]
-    .filter((grant) => grant.level === nextLevel)
-    .flatMap((grant) =>
-      classFeatureGrantChoiceHoles(grant.unitId, input.unitLibrary, {
+function applyClassLevelFeatChoiceGains(
+  input: ClassLevelChoicesInput,
+): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
+  const { nextLevel } = input;
+  const acquisitionProgression = {
+    ...input.build.progression,
+    advancements: [
+      ...input.build.progression.advancements,
+      {
+        classUnitId: input.levelGain.classUnitId,
+        hitPointRule: input.levelGain.hitPointRule,
+      },
+    ],
+  };
+  const featureUnitIds = classLevelFeatureUnitIds(input, input.build.features);
+  const holes = [
+    ...featureUnitIds.flatMap((featureUnitId) =>
+      classFeatureGrantChoiceHoles(featureUnitId, input.unitLibrary, {
         classLevel: nextLevel,
-        grantLevel: grant.level,
+        grantLevel: nextLevel,
+        progression: acquisitionProgression,
       }),
-    )
-    .filter(
-      (hole) =>
-        hole.source.tag === "unitChoice" &&
-        hole.source.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY,
-    );
+    ),
+    ...classLevelAcquisitionGrantHoles(input, featureUnitIds),
+  ].filter(isFeatHole);
   const gains = classLevelFeatGains(input.levelGain);
-  const invalid = (
+  const refused = (
     message: string,
-  ): Result.Result<never, CharacterBuildAdvancementIssue> =>
-    Result.fail({ code: "invalidFeatChoiceGains", message });
+  ): Result.Result<never, CharacterBuildAdvancementIssue> => {
+    const open = openFeatChoices({
+      holes,
+      gains,
+      build: input.build,
+      unitLibrary: input.unitLibrary,
+      classLevel: nextLevel,
+      acquisitionProgression,
+    });
+    return Result.fail({
+      code: "invalidFeatChoiceGains",
+      message,
+      // Every choice can be answered and the gain still be wrong, by an entry too many.
+      ...(open.length === 0
+        ? {}
+        : { openChoices: { classLevel: nextLevel, holes: open } }),
+    });
+  };
   if (gains.length !== holes.length)
-    return invalid(
+    return refused(
       "Class level gain must provide exactly the newly earned feat choices.",
     );
   const origins = new Set<string>();
@@ -4666,26 +4711,17 @@ function applyClassLevelFeatChoiceGains(input: {
       origins,
       holes,
     );
-    if (Result.isFailure(granted)) return Result.fail(granted.failure);
+    if (Result.isFailure(granted)) return refused(granted.failure.message);
     const hole = granted.success;
     const featSelection = resolveAdvancedFeatScoreSelection(
       input.unitLibrary,
       gain,
     );
     if (Result.isFailure(featSelection))
-      return Result.fail(featSelection.failure);
+      return refused(featSelection.failure.message);
     scoreSelections.push({
       facts: featSelection.success.facts,
-      acquisitionProgression: {
-        ...input.build.progression,
-        advancements: [
-          ...input.build.progression.advancements,
-          {
-            classUnitId: input.levelGain.classUnitId,
-            hitPointRule: input.levelGain.hitPointRule,
-          },
-        ],
-      },
+      acquisitionProgression,
       scoreIncreases: featSelection.success.scoreIncreases,
     });
     addedFeatures.push(advancedFeatFeature(gain, hole));
@@ -4696,13 +4732,13 @@ function applyClassLevelFeatChoiceGains(input: {
     input.unitLibrary,
   );
   if (Result.isFailure(repeatability))
-    return Result.fail(repeatability.failure);
+    return refused(repeatability.failure.message);
   const scores = resolveFeatSelectionScoreSequence(
     input.build.abilityScores,
     scoreSelections,
   );
   if (Result.isFailure(scores))
-    return invalid(
+    return refused(
       Match.value(scores.failure.kind).pipe(
         Match.when(
           "prerequisiteNotMet",
@@ -4778,171 +4814,190 @@ function applyPreparedSpellAccessLevelGain(input: {
   });
 }
 
-function applyNewClassLevelChoices(input: {
+/** The choices of a further level in a class: all but the feats of its own features. */
+function applyHeldClassLevelChoices(
+  input: ClassLevelChoicesInput,
+): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
+  const { build, unitLibrary, classUnit, nextLevel } = input;
+  return Result.gen(function* () {
+    const gainedChoices = classLevelChoiceGains(input.levelGain, classUnit);
+    const classLevel = classLevelForUnit(build.progression, classUnit.id);
+    const facts = projectClassDefinitionFacts(classUnit);
+    const subclassHoles = subclassChoiceHolesAtLevel({
+      classUnitId: classUnit.id,
+      classLevel: nextLevel,
+      facts: {
+        ...facts,
+        subclassChoices: facts.subclassChoices.filter(
+          (choice) => choice.level === nextLevel,
+        ),
+      },
+      unitLibrary,
+    });
+    const subclassChoices = subclassHoles.flatMap((hole) => {
+      const selection = gainedSelectionForHole(
+        hole,
+        unitChoiceGains(gainedChoices),
+      );
+      return selection === undefined ? [] : [selection];
+    });
+    const { skills, expertise, tools } = yield* ownedProficiencies(
+      build,
+      unitLibrary,
+    );
+    const ownedFeatures = new Set(
+      characterBuildFeatureUnitIds(build, unitLibrary),
+    );
+    const featureUnitIds = classLevelFeatureUnitIds(input, [
+      ...build.features,
+      ...finalizedClassChoiceFeaturesForSupportedChoices(subclassChoices),
+    ]);
+    const expertiseHoles = yield* increasedExpertiseHoles(
+      input,
+      { featureUnitIds: ownedFeatures, proficiencies: { skills, expertise } },
+      featureUnitIds,
+    );
+    const choices = yield* gainedSelections({
+      holes: [
+        ...subclassHoles,
+        ...featureUnitIds
+          .flatMap((featureUnitId) =>
+            classFeatureGrantChoiceHoles(featureUnitId, unitLibrary, {
+              classLevel: nextLevel,
+              grantLevel: nextLevel,
+              ...(ownedFeatures.has(featureUnitId)
+                ? { classLevelBeforeRepeatingExpertiseGrant: classLevel }
+                : {}),
+              ownedSkillProficiencies: skills,
+              ownedSkillExpertise: expertise,
+              ownedToolProficiencies: tools,
+              knownLanguages: knownLanguages(build),
+            }),
+          )
+          .filter((hole) => !isGainedElsewhere(hole)),
+        ...expertiseHoles,
+        ...classLevelAcquisitionGrantHoles(input, featureUnitIds).map((hole) =>
+          withoutOwnedFeats(hole, selectedClassFeats(build), unitLibrary),
+        ),
+      ],
+      gainedChoices,
+      classUnitId: classUnit.id,
+      classLevel: nextLevel,
+    });
+    return yield* withGainedChoices({
+      build: withGainedCantrips(input, choices),
+      choices,
+      featureUnitIds,
+      unitLibrary,
+    });
+  });
+}
+
+type ClassLevelChoicesInput = {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly levelGain: CharacterBuildClassLevelGain;
-}): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
-  const invalid = (
-    message: string,
-  ): Result.Result<never, CharacterBuildAdvancementIssue> =>
-    Result.fail({ code: "invalidClassLevelChoices", message });
-  const classLevel = classLevelForUnit(
-    input.build.progression,
-    input.classUnit.id,
+  /** The level gained in the class. */
+  readonly nextLevel: CharacterClassLevel;
+};
+
+/** The level that the gain brings the character to in the gained class. */
+const nextClassLevel = ({
+  build,
+  levelGain,
+}: Pick<ClassLevelChoicesInput, "build" | "levelGain">): CharacterClassLevel =>
+  characterClassLevel(
+    classLevelForUnit(build.progression, levelGain.classUnitId) + 1,
   );
-  const nextLevel = classLevel + 1;
-  const gains = classLevelUnitChoiceGains(input.levelGain, input.classUnit);
-  const facts = projectClassDefinitionFacts(input.classUnit);
-  const subclassHoles = subclassChoiceHolesAtLevel({
-    classUnitId: input.classUnit.id,
-    classLevel: nextLevel,
-    facts: {
-      ...facts,
-      subclassChoices: facts.subclassChoices.filter(
-        (choice) => choice.level === nextLevel,
-      ),
-    },
-    unitLibrary: input.unitLibrary,
+
+/** The features that the class and its subclass, among these features, grant at each level. */
+function classFeatureGrants(
+  { unitLibrary, classUnit }: ClassLevelChoicesInput,
+  features: readonly CharacterBuildFeature[],
+): ClassRecord["featureGrants"] {
+  const subclassGrants = features.flatMap((feature) => {
+    if (!isSelectedFromFeature(feature, classUnit.id)) return [];
+    const unit = unitLibrary.getUnit(feature.unitId);
+    return Option.isSome(unit) && unit.value.kind === "subclass"
+      ? unit.value.featureGrants
+      : [];
   });
-  const choices: Extract<
-    CharacterChoiceSelection,
-    { readonly kind: "unitChoice" }
-  >[] = [];
-  const selected = new Set<string>();
-  const applyHole = (
-    hole: ChoiceCreationHole,
-  ): Result.Result<void, CharacterBuildAdvancementIssue> => {
-    if (hole.source.tag !== "unitChoice")
-      return invalid("A gained choice must have a source-scoped unit owner.");
-    const selection = gainedSelectionForHole(hole, gains);
-    if (selection === undefined)
-      return invalid(
-        "Newly earned choices require exactly their legal distinct selections.",
-      );
-    const { source } = hole;
-    const origin = `${source.unitId}:${source.choiceKey}`;
-    if (selected.has(origin))
-      return invalid("A gained choice source cannot be selected twice.");
-    selected.add(origin);
-    choices.push(selection);
-    return Result.succeed(undefined);
-  };
-  const applyHoles = (
-    holes: readonly ChoiceCreationHole[],
-  ): Result.Result<void, CharacterBuildAdvancementIssue> => {
-    for (const hole of holes) {
-      const applied = applyHole(hole);
-      if (Result.isFailure(applied)) return Result.fail(applied.failure);
-    }
-    return Result.succeed(undefined);
-  };
-  const appliedSubclassHoles = applyHoles(subclassHoles);
-  if (Result.isFailure(appliedSubclassHoles))
-    return Result.fail(appliedSubclassHoles.failure);
-  const selectedFeatures =
-    finalizedClassChoiceFeaturesForSupportedChoices(choices);
-  const subclassGrants = [...input.build.features, ...selectedFeatures].flatMap(
-    (feature) => {
-      if (
-        feature.kind !== "selectedClassChoice" ||
-        feature.selectedFromUnitId !== input.classUnit.id
-      )
-        return [];
-      const unit = input.unitLibrary.getUnit(feature.unitId);
-      return Option.isSome(unit) && unit.value.kind === "subclass"
-        ? unit.value.featureGrants
-        : [];
-    },
-  );
-  const proficiencies = characterBuildProficiencies(
-    input.build,
-    input.unitLibrary,
-  );
-  if (Result.isFailure(proficiencies))
-    return invalid("Owning build proficiencies could not be projected.");
-  const ownedFeatures = new Set(
-    characterBuildFeatureUnitIds(input.build, input.unitLibrary),
-  );
-  const featureGrants = [...input.classUnit.featureGrants, ...subclassGrants];
-  const currentGrants = featureGrants.filter(
-    (grant) => grant.level === nextLevel,
-  );
-  const earlierOwnedUnits = new Set(
-    featureGrants
+  return [...classUnit.featureGrants, ...subclassGrants];
+}
+
+/** The features that the class and its subclass, among these features, grant at the gained level. */
+function classLevelFeatureUnitIds(
+  input: ClassLevelChoicesInput,
+  features: readonly CharacterBuildFeature[],
+): readonly UnitRecord["id"][] {
+  return classFeatureGrants(input, features)
+    .filter((grant) => grant.level === input.nextLevel)
+    .map(({ unitId }) => unitId);
+}
+
+/** The Expertise that features of earlier levels add at the gained level. */
+function increasedExpertiseHoles(
+  input: ClassLevelChoicesInput,
+  owned: {
+    readonly featureUnitIds: ReadonlySet<UnitRecord["id"]>;
+    readonly proficiencies: Pick<
+      CharacterBuildProficiencies,
+      "skills" | "expertise"
+    >;
+  },
+  gainedFeatureUnitIds: readonly UnitRecord["id"][],
+): Result.Result<
+  readonly ChoiceCreationHole[],
+  CharacterBuildAdvancementIssue
+> {
+  const { build, unitLibrary, classUnit, nextLevel } = input;
+  const classLevel = classLevelForUnit(build.progression, classUnit.id);
+  const earlierFeatureUnitIds = new Set(
+    classFeatureGrants(input, build.features)
       .filter(
-        (grant) =>
-          grant.level < nextLevel &&
-          ownedFeatures.has(grant.unitId) &&
-          !currentGrants.some((current) => current.unitId === grant.unitId),
+        ({ level, unitId }) =>
+          level <= classLevel &&
+          owned.featureUnitIds.has(unitId) &&
+          !gainedFeatureUnitIds.includes(unitId),
       )
-      .map((grant) => grant.unitId),
+      .map(({ unitId }) => unitId),
   );
-  const additionalExpertiseHoles: ChoiceCreationHole[] = [];
-  for (const unitId of earlierOwnedUnits) {
-    for (const grant of expertiseGrantsIncreasingAtLevel(
-      unitId,
-      input.unitLibrary,
-      classLevel,
-    )) {
-      const earnedHoles = passiveGrantChoiceHoles(
-        unitId,
-        grant,
-        input.unitLibrary,
-        {
+  const holes = [...earlierFeatureUnitIds].flatMap((unitId) =>
+    expertiseGrantsIncreasingAtLevel(unitId, unitLibrary, classLevel).map(
+      (grant) =>
+        passiveGrantChoiceHoles(unitId, grant, unitLibrary, {
           classLevel: nextLevel,
           classLevelBeforeRepeatingExpertiseGrant: classLevel,
-          ownedSkillProficiencies: proficiencies.success.skills,
-          ownedSkillExpertise: proficiencies.success.expertise,
+          ownedSkillProficiencies: owned.proficiencies.skills,
+          ownedSkillExpertise: owned.proficiencies.expertise,
           excludedMagicInitiateSpellLists: [],
-        },
-      );
-      if (earnedHoles.length !== 1)
-        return invalid(
-          "Newly earned Expertise requires its full eligible choice count.",
-        );
-      additionalExpertiseHoles.push(...earnedHoles);
-    }
-  }
-  const holes = currentGrants
-    .flatMap((grant) =>
-      classFeatureGrantChoiceHoles(grant.unitId, input.unitLibrary, {
-        classLevel: nextLevel,
-        grantLevel: grant.level,
-        ...(ownedFeatures.has(grant.unitId)
-          ? { classLevelBeforeRepeatingExpertiseGrant: classLevel }
-          : {}),
-        ownedSkillProficiencies: proficiencies.success.skills,
-        ownedSkillExpertise: proficiencies.success.expertise,
-        ownedToolProficiencies: proficiencies.success.tools,
-      }),
-    )
-    .filter((hole) => isLevelUpClassFeatureChoiceHole(hole, input.unitLibrary))
-    .concat(additionalExpertiseHoles);
-  const appliedFeatureHoles = applyHoles(holes);
-  if (Result.isFailure(appliedFeatureHoles))
-    return Result.fail(appliedFeatureHoles.failure);
-  if (selected.size !== gains.length)
-    return invalid(
-      "Gained choices must originate from choices earned by this class level.",
-    );
-  const gainedProficiencies = gainedProficiencySubjects(
-    choices,
-    input.unitLibrary,
+        }),
+    ),
   );
-  return Result.map(gainedProficiencies, (proficiencyChoices) => ({
-    ...input.build,
-    features: [
-      ...input.build.features,
-      ...finalizedClassChoiceFeaturesForSupportedChoices(choices),
-      ...classFeatureAcquisitionOptionFeatures(choices, input.unitLibrary),
-    ],
-    proficiencyChoices: [
-      ...input.build.proficiencyChoices,
-      ...proficiencyChoices,
-    ],
-  }));
+  return holes.every((earned) => earned.length === 1)
+    ? Result.succeed(holes.flat())
+    : Result.fail({
+        code: "invalidClassLevelChoices",
+        message:
+          "Newly earned Expertise requires its full eligible choice count.",
+      });
+}
+
+/** The choices of an option picked for these features, such as a Fighting Style's feat or cantrips. */
+function classLevelAcquisitionGrantHoles(
+  { unitLibrary, classUnit, levelGain, nextLevel }: ClassLevelChoicesInput,
+  featureUnitIds: readonly UnitRecord["id"][],
+): readonly ChoiceCreationHole[] {
+  return selectedClassFeatureAcquisitionGrantChoiceHoles({
+    choices: submittedUnitChoices(levelGain.gainedChoices).filter(
+      ({ source }) => featureUnitIds.some((id) => id === source.unitId),
+    ),
+    classUnitId: classUnit.id,
+    classFacts: projectClassDefinitionFacts(classUnit),
+    classLevel: nextLevel,
+    unitLibrary,
+  });
 }
 
 function expertiseGrantsIncreasingAtLevel(
@@ -4969,16 +5024,47 @@ function expertiseGrantsIncreasingAtLevel(
   );
 }
 
-function isLevelUpClassFeatureChoiceHole(
-  hole: ChoiceCreationHole,
-  unitLibrary: UnitCatalog,
-): boolean {
+/** The class's spellcasting with the cantrips that a feature's option teaches. */
+function withGainedCantrips(
+  { build, unitLibrary, classUnit, nextLevel }: ClassLevelChoicesInput,
+  unitChoices: readonly Extract<
+    CharacterChoiceSelection,
+    { readonly kind: "unitChoice" }
+  >[],
+): CharacterBuildProjection {
+  const cantrips = selectedClassFeatureAcquisitionCantripUnitRefs({
+    classUnitId: classUnit.id,
+    classFacts: projectClassDefinitionFacts(classUnit),
+    classLevel: nextLevel,
+    unitChoices,
+    unitLibrary,
+  });
+  return build.spellcasting === undefined || cantrips.length === 0
+    ? build
+    : {
+        ...build,
+        spellcasting: {
+          ...build.spellcasting,
+          sources: mapCharacterBuildSpellcastingSources(
+            build.spellcasting.sources,
+            (source) =>
+              source.sourceUnitId === classUnit.id
+                ? { ...source, cantrips: [...source.cantrips, ...cantrips] }
+                : source,
+          ),
+        },
+      };
+}
+
+/**
+ * Whether another part of a level gain makes this choice: its feats, Prepared
+ * Spell Access and Wizard spells, and the gains with a tag of their own.
+ */
+function isGainedElsewhere({ source }: ChoiceCreationHole): boolean {
   return (
-    hole.source.tag === "unitChoice" &&
-    (hole.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY ||
-      hole.source.choiceKey === "attack_roll_defense_choice" ||
-      hole.source.choiceKey === "hunters_prey" ||
-      isRetainedClassFeatureAcquisitionChoice(hole.source, unitLibrary))
+    source.tag === "unitChoice" &&
+    (isWizardSpellcastingGainChoiceKey(source.choiceKey) ||
+      CHOICE_KEYS_GAINED_ELSEWHERE.some((key) => key === source.choiceKey))
   );
 }
 
@@ -5049,8 +5135,8 @@ function resolveAdvancedFeatScoreIncreases(
   CharacterBuildAdvancementIssue
 > {
   const scoreIncreases: AbilityScoreIncreaseDeltaWithCap[] = [];
-  const scoreOptions = selectedFeatAbilityScoreIncreaseOptions(feat);
-  if (scoreOptions.length === 0) {
+  const scoreHole = featAbilityScoreIncreaseHole(feat, gain.featureUnitId);
+  if (scoreHole === undefined) {
     if (gain.abilityScoreIncreaseOptionId !== undefined)
       return invalidFeatGain(
         "This feat does not grant an ability score increase choice.",
@@ -5058,7 +5144,7 @@ function resolveAdvancedFeatScoreIncreases(
   } else {
     if (
       gain.abilityScoreIncreaseOptionId === undefined ||
-      !scoreOptions.some(
+      !scoreHole.options.some(
         (option) => option.optionId === gain.abilityScoreIncreaseOptionId,
       )
     )
@@ -5202,26 +5288,22 @@ function preparedSpellAccessGainContext(
   );
 }
 
-type ClassLevelUnitChoiceGain = Extract<
-  NonNullable<CharacterBuildClassLevelGain["gainedChoices"]>[number],
-  { readonly kind: "unitChoice" }
->;
-function classLevelUnitChoiceGains(
+/** The gained choices, without those that Wizard Spellcasting makes. */
+function classLevelChoiceGains(
   levelGain: CharacterBuildClassLevelGain,
   classUnit: ClassRecord,
-): readonly ClassLevelUnitChoiceGain[] {
-  const gains =
-    levelGain.gainedChoices
-      ?.filter((gain) => gain.kind === "unitChoice")
-      .filter(
-        (gain) =>
-          !(
-            isWizardSpellcastingGainChoiceKey(gain.choiceKey) &&
-            "spellcasting" in classUnit &&
-            classUnit.spellcasting?.kind === "wizard_spellcasting_creation"
-          ),
-      ) ?? [];
-  return gains;
+): readonly CharacterBuildChoiceGain[] {
+  return (
+    levelGain.gainedChoices?.filter(
+      (gain) =>
+        !(
+          gain.kind === "unitChoice" &&
+          isWizardSpellcastingGainChoiceKey(gain.choiceKey) &&
+          "spellcasting" in classUnit &&
+          classUnit.spellcasting?.kind === "wizard_spellcasting_creation"
+        ),
+    ) ?? []
+  );
 }
 
 function resolvePreparedSpellAccessSelection(

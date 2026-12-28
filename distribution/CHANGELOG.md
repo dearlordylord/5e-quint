@@ -1368,6 +1368,23 @@
   a Fiend stays away when the spell lasts its full minute: it is then marked
   `"anotherPlane"`, and End Turn passes its turns until the table removes it.
   The Surface's `transport_exile` effect has the new `afterFullDuration`.
+- Blink runs in battle, as the new spell procedure `turnEndEtherealPhase`. While
+  it lasts, End Turn on the caster's turn asks one more `rolledDice` hole, with
+  `turnEndEtherealPhase`: a d6, after everything else that ends with the turn. On
+  a 4 to 6 the caster is on the Ethereal Plane until the start of its next turn:
+  the battle snapshot marks it with `awayFromBattlefield: "etherealPlane"`, and
+  it is out of reach there as a banished creature is. A creature with See
+  Invisibility or Truesight still sees it. The table places it when it returns,
+  within 10 feet of the space it left. Dispel Magic ends it (ASSUMPTIONS A173).
+- While a creature isn't on the battlefield (Banishment, Blink), its Gust of Wind
+  doesn't blow, its Warding Bond shares no damage with it, it gives a ranged
+  attack beside it no Disadvantage, and nobody changes its altitude with
+  Levitate. A creature it frightens is no longer asked for the line of sight to
+  it: its rolls have no Disadvantage, and Fear's save at the end of the turn
+  takes the save alone. End Turn of the creature before it now takes what its own
+  next turn starts with, such as a save, which used to be refused.
+- Breaking: Dispel Magic takes only a target that its question offers. A spell or
+  a light on a creature that isn't on the battlefield is no longer one.
 
 - A creature's Stat Block condition immunities now keep every condition an
   active effect gives from affecting it. Until now only its immunity to Prone,
@@ -1724,6 +1741,35 @@
   Session doesn't restore. Add the missing spells to that gain's
   `preparedSpellcasting.gainedPreparedSpells` by hand. There is no automatic
   migration.
+- Breaking: gaining Paladin 2 asks for its Fighting Style, and gaining Ranger 2
+  for its Fighting Style and Deft Explorer's two languages, like creation at
+  those levels. The `gainedChoices` of the gain pick the Fighting Style feat or
+  Blessed Warrior or Druidic Warrior, then the feat or the two cantrips. A gain
+  that misses one fails with `invalidClassLevelChoices`, naming it. Before, the
+  character silently went without.
+- A level gain refused for missing or illegal `gainedChoices` lists the open ones
+  with their options, also for the first level in a new class: over MCP in
+  `details.openChoices`, each with the start of the entry that answers it, and in
+  the SDK in the issue's `openChoices`. A gain with too few or too many prepared
+  spells is told how many the level gives. What other fields of the gain choose,
+  such as spells, Metamagic or Weapon Mastery, isn't listed. An Ability Score
+  Improvement lists the feats that the character qualifies for, and then the
+  ability scores that the chosen feat can raise.
+- MCP's `start_battle` and `battle_lifecycle` take a character's
+  `armorClassBaseChoices`, as the SDK does, so a Barbarian / Monk or another mix
+  with several unarmored Armor Class formulas can enter battle. Without it, or
+  with a formula the character doesn't have, the refusal now names the formulas
+  to choose from, and says whether the choice is for a Shield or for none.
+- Creation no longer offers a feat that can be taken once when another of the
+  character's features took it, such as a Fighter's Fighting Style feat to a
+  Paladin or to Additional Fighting Style. A draft with one twice asks for both
+  choices again, where finalizing it failed with
+  `selectedFeatPrerequisitesNotMet`.
+- From character level 19, the "another feat of your choice" of a class's Ability
+  Score Improvement includes Epic Boon feats, at creation and at a level gain: a
+  Ranger 13 / Fighter 6 can take Boon of Combat Prowess at Fighter level 6. An
+  Epic Boon feat taken below character level 19 is refused. Origin and Fighting
+  Style feats, which the same words allow, are still not offered there.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still

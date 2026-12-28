@@ -1617,6 +1617,20 @@ test("Paladin retained preparation preserves Divine Smite selected before its au
         classUnitId: sourceUnitId,
         hitPointRule: { tag: "fixedHigherLevelGain" },
         preparedSpellcasting: { gainedPreparedSpells: [command] },
+        gainedChoices: [
+          {
+            kind: "unitChoice",
+            featureUnitId: unitId("paladin_fighting_style"),
+            choiceKey: "paladin_fighting_style",
+            optionIds: [creationChoiceOptionId("fighting_style_feat")],
+          },
+          {
+            kind: "feat",
+            featureUnitId: unitId("paladin_fighting_style"),
+            grantLevel: characterClassLevel(2),
+            selectedFeatUnitId: unitId("defense"),
+          },
+        ],
       },
     }),
   );
