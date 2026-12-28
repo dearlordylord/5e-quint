@@ -1,0 +1,9 @@
+{
+  "about": "After a hit another attack against a second creature, without the modifier, once per turn.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 25, "with": {"level": 5, "maxHp": 44, "mastery": true, "content": true, "uses": {}, "weapon": "greataxe", "grip": "two_handed", "features": ["mastery-cleave", "extra-attack"]}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"},
+    {"id": "bear", "sheet": "srd-brown-bear", "init": 4, "team": "foes"}
+  ],
+  "inputs": [["attack ogre", "d20 15", "dice 5", "mastery-cleave @bear:near-mastery-cleave", "d20 15", "dice 5"], "attack-again ogre", "d20 15", "dice 5", "end"]
+}

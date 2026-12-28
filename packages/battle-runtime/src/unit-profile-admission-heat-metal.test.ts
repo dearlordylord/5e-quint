@@ -91,6 +91,13 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
         kind: "objectTargetChoice",
         label: "Spell object target",
         requiresTableSpatialFact: true,
+        targetSpatialFactRequest: {
+          kind: "spellManufacturedMetalObjectTarget",
+          casterId: spellCasterId,
+          sourceProcedureRef: act.subject.procedureRef,
+          rangeFeet: 60,
+          casterCanSeeObject: true,
+        },
       }),
     ]);
     expect(
@@ -256,6 +263,7 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
           objectId,
           rangeFeet: movementFeet(60),
           requiresObjectWithinRange: false,
+          requestsHoldingOrWearing: true,
         },
         requiresTableSpatialFact: true,
       }),
@@ -761,6 +769,7 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
       objectId,
       rangeFeet: movementFeet(60),
       requiresObjectWithinRange: true,
+      requestsHoldingOrWearing: true,
     });
     const repeatFill = spellObjectContactTargetsFill({
       hole: repeatContact,

@@ -12,6 +12,7 @@ import type {
 } from "@dnd/character-battle-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 
+import type { leftToTable } from "./character-departure.ts";
 import type {
   AvailableCharacterSession,
   InBattleCharacterSession,
@@ -59,6 +60,7 @@ export type ActiveBattleRosterTransitionPreview =
       readonly plan: ActiveBattleRosterTransitionPlan;
       readonly prospectiveBattle: BattleRuntimeSession;
       readonly removedCombatantIds: readonly [CombatantId, ...CombatantId[]];
+      readonly leftToTable: ReturnType<typeof leftToTable>;
     };
 
 export type ActiveBattleRosterTransitionPlanResult =
@@ -70,6 +72,7 @@ export type ActiveBattleRosterTransitionPlanResult =
       readonly kind: "remove";
       readonly prospectiveBattle: BattleRuntimeSession;
       readonly removedCombatantIds: readonly [CombatantId, ...CombatantId[]];
+      readonly leftToTable: ReturnType<typeof leftToTable>;
     };
 
 export type ActiveBattleRosterTransitionPlanData = {

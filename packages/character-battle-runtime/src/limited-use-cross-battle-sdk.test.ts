@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-use-count-resource
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import {
   battleActUnitPresentation,
   combatantId,
@@ -362,6 +363,14 @@ test.each<LimitedUseCase>([
     count: 1,
     afterShortRest: 1,
   },
+  {
+    resource: "species_dwarf_stonecunning",
+    className: "fighter",
+    level: 5,
+    species: "species_dwarf",
+    count: 3,
+    afterShortRest: 2,
+  },
 ])(
   "$resource uses spent in battle stay spent until the rest that restores them",
   expectUsesStaySpentUntilRest,
@@ -444,6 +453,7 @@ test("the sheet keeps every battle use pool of a class feature, species trait or
           ...sheet,
           build: {
             ...sheet.build,
+            ...chosenBenefitThatABattleRuns(unit),
             ...(unit.kind === "class_feature"
               ? { progression: levelTwentyProgression(unit.className) }
               : {}),
@@ -469,8 +479,37 @@ test("the sheet keeps every battle use pool of a class feature, species trait or
       : [unit.id];
   });
 
-  expect(notKept).toEqual(Object.keys(POOLS_THE_SHEET_DOES_NOT_KEEP));
+  expect(
+    notKept,
+    "A battle holds a use pool of each id here that the Character Sheet does not keep. " +
+      "Add the id to CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS (counted uses) or " +
+      "CHARACTER_SHEET_POINT_POOL_RESOURCE_UNIT_IDS (points) in " +
+      "packages/character-sheet-runtime/src/sheet-types.ts. If the sheet must not keep it, " +
+      "add it with the reason to POOLS_THE_SHEET_DOES_NOT_KEEP in this file. If a listed id " +
+      "is still here, the Character Build gives no such resource: see characterBuildResources " +
+      "in packages/character-creation-runtime/src/finalization.ts.",
+  ).toEqual(Object.keys(POOLS_THE_SHEET_DOES_NOT_KEEP));
 });
+
+// A species trait that is a choice of benefits has uses only with a chosen
+// benefit that a battle runs.
+function chosenBenefitThatABattleRuns(unit: UnitRecord) {
+  if (
+    unit.kind !== "species_trait" ||
+    unit.mechanics.family !== "species_ancestry_benefit_choice"
+  )
+    return {};
+  const benefit = unit.mechanics.options.find((option) => "afterHit" in option);
+  if (benefit === undefined) return {};
+  return {
+    speciesChoiceFacts: {
+      giantAncestry: {
+        kind: "giantAncestry" as const,
+        benefitId: benefit.id,
+      },
+    },
+  };
+}
 
 function levelTwentyProgression(className: string) {
   const startingClass = classUnitId(unitId(`class_${className}`));

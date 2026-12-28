@@ -9,7 +9,7 @@ import { characterAbilityScores } from "../character-creature-execution-facts.ts
 import { AGAINST_NONMAGICAL_EFFECT } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { difficultyClass } from "@dnd/shared/types";
+import { difficultyClass, movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 
@@ -42,6 +42,8 @@ import {
   type AttackOutcomeFacts,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { combatantProficiencyBonus } from "./movement-speed.ts";
+import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
+import { LEAST_DISTANCE_BETWEEN_CREATURES_FEET } from "./distance-after-push.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import {
   OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
@@ -344,7 +346,26 @@ function applyOpenHandTechniquePushAway(
     return { tag: "invalid", message: validation };
   }
   /* v8 ignore stop -- @preserve */
-  return { tag: "ok", state, shovePushes: [push], movedCreatureIds: [] };
+  // rules-glossary.md, Ending a Grapple: "if the distance between the Grappled
+  // target and the grappler exceeds the grapple's range". The two stood at least
+  // 5 feet apart before the push (ASSUMPTIONS.md A204).
+  const { disposition } = push;
+  return {
+    tag: "ok",
+    state:
+      disposition.kind === "pushed"
+        ? endGrapplesAfterStraightAwayPush(
+            state,
+            hit.actorId,
+            hit.targetId,
+            movementFeet(
+              LEAST_DISTANCE_BETWEEN_CREATURES_FEET + disposition.distanceFeet,
+            ),
+          )
+        : state,
+    shovePushes: [push],
+    movedCreatureIds: [],
+  };
 }
 
 function applyOpenHandTechniqueApplyProne(

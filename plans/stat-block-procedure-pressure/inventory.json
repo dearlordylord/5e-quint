@@ -492,7 +492,7 @@
         "firstLine": 2888,
         "lastLine": 2965
       },
-      "occurrenceCount": 6
+      "occurrenceCount": 11
     },
     {
       "recordOrdinal": 42,
@@ -3660,7 +3660,7 @@
         "firstLine": 17343,
         "lastLine": 17442
       },
-      "occurrenceCount": 17
+      "occurrenceCount": 28
     },
     {
       "recordOrdinal": 306,
@@ -3963,25 +3963,25 @@
       "occurrenceCount": 3
     }
   ],
-  "occurrenceCount": 2712,
+  "occurrenceCount": 2728,
   "occurrenceCounts": {
     "section": 454,
     "procedure": 989,
     "trait": 337,
     "reactionTrigger": 0,
-    "spellcastingGroup": 107,
-    "spellReference": 309,
-    "resourceDeclaration": 195,
-    "resourceReference": 165,
+    "spellcastingGroup": 111,
+    "spellReference": 319,
+    "resourceDeclaration": 196,
+    "resourceReference": 166,
     "procedureReference": 156
   },
   "dispositionCounts": {
-    "executable": 1800,
-    "textOnly": 588,
+    "executable": 1812,
+    "textOnly": 586,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
-    "missingOwner": 267,
+    "missingOwner": 273,
     "malformed": 0
   },
   "occurrences": [
@@ -7532,10 +7532,11 @@
     {
       "rowId": "stat-block-41:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_procedure_family\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"ability\":\"wis\",\"components\":{\"m\":false,\"s\":false,\"v\":false},\"groups\":[{\"kind\":\"at_will\",\"resourceRefs\":{\"kind\":\"none\"},\"spells\":[{},{}]},{\"kind\":\"limited\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]},\"spells\":[{}]}],\"kind\":\"spellcasting\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_procedure_family"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block spellcasting procedure",
+        "runtimeShape": "spellcasting"
       },
       "witness": {
         "recordOrdinal": 41,
@@ -7555,9 +7556,125 @@
       }
     },
     {
-      "rowId": "stat-block-41:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"resourceOrdinal\":1}",
+      "rowId": "stat-block-41:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1}",
+      "kind": "spellcastingGroup",
+      "structuralShape": "{\"kind\":\"at_will\",\"resourceRefs\":{\"kind\":\"none\"},\"spells\":[{},{}]}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block at-will spellcasting group",
+        "runtimeShape": "spellcastingGroup"
+      },
+      "witness": {
+        "recordOrdinal": 41,
+        "statBlockId": "stat_block_giant_owl",
+        "statBlockName": "Giant Owl",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 2888,
+          "lastLine": 2965
+        },
+        "location": {
+          "kind": "spellcastingGroup",
+          "section": "actions",
+          "procedureOrdinal": 2,
+          "groupOrdinal": 1
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "missingOwner",
+        "surfaceShape": {
+          "kind": "spellReference",
+          "restrictionPresence": "absent"
+        },
+        "failedFacts": ["unsupportedProfile"]
+      },
+      "witness": {
+        "recordOrdinal": 41,
+        "statBlockId": "stat_block_giant_owl",
+        "statBlockName": "Giant Owl",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 2888,
+          "lastLine": 2965
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 2,
+          "groupOrdinal": 1,
+          "spellOrdinal": 1
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "missingOwner",
+        "surfaceShape": {
+          "kind": "spellReference",
+          "restrictionPresence": "absent"
+        },
+        "failedFacts": ["unsupportedProfile"]
+      },
+      "witness": {
+        "recordOrdinal": 41,
+        "statBlockId": "stat_block_giant_owl",
+        "statBlockName": "Giant Owl",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 2888,
+          "lastLine": 2965
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 2,
+          "groupOrdinal": 1,
+          "spellOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-41:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":2}",
+      "kind": "spellcastingGroup",
+      "structuralShape": "{\"kind\":\"limited\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]},\"spells\":[{}]}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block limited spellcasting group",
+        "runtimeShape": "spellcastingGroup"
+      },
+      "witness": {
+        "recordOrdinal": 41,
+        "statBlockId": "stat_block_giant_owl",
+        "statBlockName": "Giant Owl",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 2888,
+          "lastLine": 2965
+        },
+        "location": {
+          "kind": "spellcastingGroup",
+          "section": "actions",
+          "procedureOrdinal": 2,
+          "groupOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-41:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"resourceOrdinal\":1,\"groupOrdinal\":2}",
       "kind": "resourceReference",
-      "structuralShape": "{\"origin\":\"procedure\",\"resource\":{\"limit\":{\"kind\":\"daily\",\"uses\":\"number\"},\"ordinal\":\"number\",\"ownership\":\"shared\"}}",
+      "structuralShape": "{\"origin\":\"spellcastingGroup\",\"resource\":{\"limit\":{\"kind\":\"daily\",\"uses\":\"number\"},\"ordinal\":\"number\",\"ownership\":\"shared\"}}",
       "disposition": {
         "kind": "executable",
         "owner": "battle-runtime Stat Block resource graph",
@@ -7577,7 +7694,39 @@
           "kind": "resourceReference",
           "section": "actions",
           "procedureOrdinal": 2,
-          "resourceOrdinal": 1
+          "resourceOrdinal": 1,
+          "groupOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "missingOwner",
+        "surfaceShape": {
+          "kind": "spellReference",
+          "restrictionPresence": "absent"
+        },
+        "failedFacts": ["unsupportedProfile"]
+      },
+      "witness": {
+        "recordOrdinal": 41,
+        "statBlockId": "stat_block_giant_owl",
+        "statBlockName": "Giant Owl",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 2888,
+          "lastLine": 2965
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 2,
+          "groupOrdinal": 2,
+          "spellOrdinal": 1
         }
       }
     },
@@ -65893,6 +66042,28 @@
       }
     },
     {
+      "rowId": "stat-block-305:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":2}",
+      "kind": "resourceDeclaration",
+      "structuralShape": "{\"limit\":{\"kind\":\"daily\",\"uses\":\"number\"},\"ordinal\":\"number\",\"ownership\":\"each\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block resource pool",
+        "runtimeShape": "daily"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": { "kind": "resourceDeclaration", "resourceOrdinal": 2 }
+      }
+    },
+    {
       "rowId": "stat-block-305:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":\"legendaryActions\"}",
       "kind": "resourceDeclaration",
       "structuralShape": "{\"kind\":\"fixed\",\"uses\":\"number\"}",
@@ -66118,10 +66289,11 @@
     {
       "rowId": "stat-block-305:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"ability\":\"cha\",\"components\":{\"m\":false,\"s\":false,\"v\":false},\"groups\":[{\"kind\":\"at_will\",\"resourceRefs\":{\"kind\":\"none\"},\"spells\":[{},{}]},{\"kind\":\"limited\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]},\"spells\":[{},{},{},{},{}]}],\"kind\":\"spellcasting\",\"spellSaveDc\":{\"dc\":\"number\",\"kind\":\"fixed\"}},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block spellcasting procedure",
+        "runtimeShape": "spellcasting"
       },
       "witness": {
         "recordOrdinal": 305,
@@ -66137,6 +66309,293 @@
           "kind": "procedure",
           "section": "actions",
           "procedureOrdinal": 4
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1}",
+      "kind": "spellcastingGroup",
+      "structuralShape": "{\"kind\":\"at_will\",\"resourceRefs\":{\"kind\":\"none\"},\"spells\":[{},{}]}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block at-will spellcasting group",
+        "runtimeShape": "spellcastingGroup"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellcastingGroup",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 1
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "missingOwner",
+        "surfaceShape": {
+          "kind": "spellReference",
+          "restrictionPresence": "absent"
+        },
+        "failedFacts": ["unsupportedProfile"]
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 1,
+          "spellOrdinal": 1
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "missingOwner",
+        "surfaceShape": {
+          "kind": "spellReference",
+          "restrictionPresence": "absent"
+        },
+        "failedFacts": ["unsupportedProfile"]
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 1,
+          "spellOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2}",
+      "kind": "spellcastingGroup",
+      "structuralShape": "{\"kind\":\"limited\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]},\"spells\":[{},{},{},{},{}]}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block limited spellcasting group",
+        "runtimeShape": "spellcastingGroup"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellcastingGroup",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":2,\"groupOrdinal\":2}",
+      "kind": "resourceReference",
+      "structuralShape": "{\"origin\":\"spellcastingGroup\",\"resource\":{\"limit\":{\"kind\":\"daily\",\"uses\":\"number\"},\"ordinal\":\"number\",\"ownership\":\"each\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block resource graph",
+        "runtimeShape": "resourceReference"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "resourceReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "resourceOrdinal": 2,
+          "groupOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block spell invocation",
+        "runtimeShape": "spellInvocation"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 2,
+          "spellOrdinal": 1
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block spell invocation",
+        "runtimeShape": "spellInvocation"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 2,
+          "spellOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":3}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block spell invocation",
+        "runtimeShape": "spellInvocation"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 2,
+          "spellOrdinal": 3
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":4}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block spell invocation",
+        "runtimeShape": "spellInvocation"
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 2,
+          "spellOrdinal": 4
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":5}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "missingOwner",
+        "surfaceShape": {
+          "kind": "spellReference",
+          "restrictionPresence": "absent"
+        },
+        "failedFacts": ["unsupportedProfile"]
+      },
+      "witness": {
+        "recordOrdinal": 305,
+        "statBlockId": "stat_block_unicorn",
+        "statBlockName": "Unicorn",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 17343,
+          "lastLine": 17442
+        },
+        "location": {
+          "kind": "spellReference",
+          "section": "actions",
+          "procedureOrdinal": 4,
+          "groupOrdinal": 2,
+          "spellOrdinal": 5
         }
       }
     },
@@ -72077,9 +72536,12 @@
         },
         "failedFacts": ["unsupportedProfile"]
       },
-      "occurrenceCount": 169,
-      "statBlockCount": 44,
+      "occurrenceCount": 175,
+      "statBlockCount": 46,
       "memberRowIds": [
+        "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+        "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+        "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
@@ -72248,9 +72710,30 @@
         "stat-block-291:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-291:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}"
+        "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":5}"
       ],
       "exampleWitnesses": [
+        {
+          "recordOrdinal": 41,
+          "statBlockId": "stat_block_giant_owl",
+          "statBlockName": "Giant Owl",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2888,
+            "lastLine": 2965
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 2,
+            "groupOrdinal": 1,
+            "spellOrdinal": 1
+          }
+        },
         {
           "recordOrdinal": 117,
           "statBlockId": "stat_block_adult_black_dragon",
@@ -72285,24 +72768,6 @@
             "procedureOrdinal": 4,
             "groupOrdinal": 1,
             "spellOrdinal": 2
-          }
-        },
-        {
-          "recordOrdinal": 123,
-          "statBlockId": "stat_block_adult_blue_dragon",
-          "statBlockName": "Adult Blue Dragon",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 2162,
-            "lastLine": 2255
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "actions",
-            "procedureOrdinal": 4,
-            "groupOrdinal": 1,
-            "spellOrdinal": 1
           }
         }
       ]
@@ -80574,6 +81039,39 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block spellcasting procedure\",\"runtimeShape\":\"spellcasting\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"ability\\\":\\\"cha\\\",\\\"components\\\":{\\\"m\\\":false,\\\"s\\\":false,\\\"v\\\":false},\\\"groups\\\":[{\\\"kind\\\":\\\"at_will\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"},\\\"spells\\\":[{},{}]},{\\\"kind\\\":\\\"limited\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"some\\\",\\\"ordinals\\\":[\\\"number\\\"]},\\\"spells\\\":[{},{},{},{},{}]}],\\\"kind\\\":\\\"spellcasting\\\",\\\"spellSaveDc\\\":{\\\"dc\\\":\\\"number\\\",\\\"kind\\\":\\\"fixed\\\"}},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"ability\":\"cha\",\"components\":{\"m\":false,\"s\":false,\"v\":false},\"groups\":[{\"kind\":\"at_will\",\"resourceRefs\":{\"kind\":\"none\"},\"spells\":[{},{}]},{\"kind\":\"limited\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]},\"spells\":[{},{},{},{},{}]}],\"kind\":\"spellcasting\",\"spellSaveDc\":{\"dc\":\"number\",\"kind\":\"fixed\"}},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block spellcasting procedure",
+        "runtimeShape": "spellcasting"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-305:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 305,
+          "statBlockId": "stat_block_unicorn",
+          "statBlockName": "Unicorn",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 17343,
+            "lastLine": 17442
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 4
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block spellcasting procedure\",\"runtimeShape\":\"spellcasting\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"ability\\\":\\\"cha\\\",\\\"components\\\":{\\\"m\\\":false,\\\"s\\\":false,\\\"v\\\":false},\\\"groups\\\":[{\\\"kind\\\":\\\"at_will\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"},\\\"spells\\\":[{}]}],\\\"kind\\\":\\\"spellcasting\\\",\\\"spellSaveDc\\\":{\\\"dc\\\":\\\"number\\\",\\\"kind\\\":\\\"fixed\\\"}},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"ability\":\"cha\",\"components\":{\"m\":false,\"s\":false,\"v\":false},\"groups\":[{\"kind\":\"at_will\",\"resourceRefs\":{\"kind\":\"none\"},\"spells\":[{}]}],\"kind\":\"spellcasting\",\"spellSaveDc\":{\"dc\":\"number\",\"kind\":\"fixed\"}},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -82027,6 +82525,39 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block spellcasting procedure\",\"runtimeShape\":\"spellcasting\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"ability\\\":\\\"wis\\\",\\\"components\\\":{\\\"m\\\":false,\\\"s\\\":false,\\\"v\\\":false},\\\"groups\\\":[{\\\"kind\\\":\\\"at_will\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"},\\\"spells\\\":[{},{}]},{\\\"kind\\\":\\\"limited\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"some\\\",\\\"ordinals\\\":[\\\"number\\\"]},\\\"spells\\\":[{}]}],\\\"kind\\\":\\\"spellcasting\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"ability\":\"wis\",\"components\":{\"m\":false,\"s\":false,\"v\":false},\"groups\":[{\"kind\":\"at_will\",\"resourceRefs\":{\"kind\":\"none\"},\"spells\":[{},{}]},{\"kind\":\"limited\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]},\"spells\":[{}]}],\"kind\":\"spellcasting\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block spellcasting procedure",
+        "runtimeShape": "spellcasting"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-41:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 41,
+          "statBlockId": "stat_block_giant_owl",
+          "statBlockName": "Giant Owl",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2888,
+            "lastLine": 2965
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block spellcasting procedure\",\"runtimeShape\":\"spellcasting\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"ability\\\":\\\"wis\\\",\\\"components\\\":{\\\"m\\\":false,\\\"s\\\":false,\\\"v\\\":false},\\\"groups\\\":[{\\\"kind\\\":\\\"limited\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"some\\\",\\\"ordinals\\\":[\\\"number\\\"]},\\\"spells\\\":[{},{},{}]}],\\\"kind\\\":\\\"spellcasting\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"ability\":\"wis\",\"components\":{\"m\":false,\"s\":false,\"v\":false},\"groups\":[{\"kind\":\"limited\",\"resourceRefs\":{\"kind\":\"some\",\"ordinals\":[\"number\"]},\"spells\":[{},{},{}]}],\"kind\":\"spellcasting\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -83424,9 +83955,10 @@
         "owner": "battle-runtime Stat Block at-will spellcasting group",
         "runtimeShape": "spellcastingGroup"
       },
-      "occurrenceCount": 10,
-      "statBlockCount": 10,
+      "occurrenceCount": 12,
+      "statBlockCount": 12,
       "memberRowIds": [
+        "stat-block-41:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1}",
         "stat-block-153:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1}",
         "stat-block-157:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1}",
         "stat-block-162:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1}",
@@ -83436,9 +83968,27 @@
         "stat-block-257:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1}",
         "stat-block-258:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1}",
         "stat-block-290:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1}",
-        "stat-block-297:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1}"
+        "stat-block-297:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1}"
       ],
       "exampleWitnesses": [
+        {
+          "recordOrdinal": 41,
+          "statBlockId": "stat_block_giant_owl",
+          "statBlockName": "Giant Owl",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2888,
+            "lastLine": 2965
+          },
+          "location": {
+            "kind": "spellcastingGroup",
+            "section": "actions",
+            "procedureOrdinal": 2,
+            "groupOrdinal": 1
+          }
+        },
         {
           "recordOrdinal": 153,
           "statBlockId": "stat_block_cultist_fanatic",
@@ -83470,23 +84020,6 @@
             "kind": "spellcastingGroup",
             "section": "actions",
             "procedureOrdinal": 5,
-            "groupOrdinal": 1
-          }
-        },
-        {
-          "recordOrdinal": 162,
-          "statBlockId": "stat_block_druid",
-          "statBlockName": "Druid",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 5451,
-            "lastLine": 5527
-          },
-          "location": {
-            "kind": "spellcastingGroup",
-            "section": "actions",
-            "procedureOrdinal": 4,
             "groupOrdinal": 1
           }
         }
@@ -84301,12 +84834,13 @@
         "owner": "battle-runtime Stat Block limited spellcasting group",
         "runtimeShape": "spellcastingGroup"
       },
-      "occurrenceCount": 3,
-      "statBlockCount": 3,
+      "occurrenceCount": 4,
+      "statBlockCount": 4,
       "memberRowIds": [
         "stat-block-150:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":2}",
         "stat-block-157:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":3}",
-        "stat-block-290:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2}"
+        "stat-block-290:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2}",
+        "stat-block-305:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2}"
       ],
       "exampleWitnesses": [
         {
@@ -84822,9 +85356,10 @@
         "owner": "battle-runtime Stat Block limited spellcasting group",
         "runtimeShape": "spellcastingGroup"
       },
-      "occurrenceCount": 11,
-      "statBlockCount": 9,
+      "occurrenceCount": 12,
+      "statBlockCount": 10,
       "memberRowIds": [
+        "stat-block-41:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":2}",
         "stat-block-153:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":2}",
         "stat-block-153:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":3}",
         "stat-block-153:{\"kind\":\"spellcastingGroup\",\"section\":\"bonusActions\",\"procedureOrdinal\":1,\"groupOrdinal\":1}",
@@ -84838,6 +85373,23 @@
         "stat-block-297:{\"kind\":\"spellcastingGroup\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2}"
       ],
       "exampleWitnesses": [
+        {
+          "recordOrdinal": 41,
+          "statBlockId": "stat_block_giant_owl",
+          "statBlockName": "Giant Owl",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2888,
+            "lastLine": 2965
+          },
+          "location": {
+            "kind": "spellcastingGroup",
+            "section": "actions",
+            "procedureOrdinal": 2,
+            "groupOrdinal": 2
+          }
+        },
         {
           "recordOrdinal": 153,
           "statBlockId": "stat_block_cultist_fanatic",
@@ -84870,23 +85422,6 @@
             "section": "actions",
             "procedureOrdinal": 4,
             "groupOrdinal": 2
-          }
-        },
-        {
-          "recordOrdinal": 226,
-          "statBlockId": "stat_block_mage",
-          "statBlockName": "Mage",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 10731,
-            "lastLine": 10817
-          },
-          "location": {
-            "kind": "spellcastingGroup",
-            "section": "bonusActions",
-            "procedureOrdinal": 1,
-            "groupOrdinal": 1
           }
         }
       ]
@@ -85463,12 +85998,11 @@
         "owner": "battle-runtime Stat Block resource graph",
         "runtimeShape": "resourceReference"
       },
-      "occurrenceCount": 21,
-      "statBlockCount": 21,
+      "occurrenceCount": 20,
+      "statBlockCount": 20,
       "memberRowIds": [
         "stat-block-38:{\"kind\":\"resourceReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":1,\"resourceOrdinal\":1}",
         "stat-block-40:{\"kind\":\"resourceReference\",\"section\":\"reactions\",\"procedureOrdinal\":1,\"resourceOrdinal\":1}",
-        "stat-block-41:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"resourceOrdinal\":1}",
         "stat-block-65:{\"kind\":\"resourceReference\",\"section\":\"reactions\",\"procedureOrdinal\":1,\"resourceOrdinal\":1}",
         "stat-block-96:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":1}",
         "stat-block-154:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"resourceOrdinal\":1}",
@@ -85524,19 +86058,19 @@
           }
         },
         {
-          "recordOrdinal": 41,
-          "statBlockId": "stat_block_giant_owl",
-          "statBlockName": "Giant Owl",
+          "recordOrdinal": 65,
+          "statBlockId": "stat_block_octopus",
+          "statBlockName": "Octopus",
           "source": {
             "kind": "linked",
             "path": ".references/srd-5.2.1/animals.md",
-            "firstLine": 2888,
-            "lastLine": 2965
+            "firstLine": 4652,
+            "lastLine": 4732
           },
           "location": {
             "kind": "resourceReference",
-            "section": "actions",
-            "procedureOrdinal": 2,
+            "section": "reactions",
+            "procedureOrdinal": 1,
             "resourceOrdinal": 1
           }
         }
@@ -85703,8 +86237,8 @@
         "owner": "battle-runtime Stat Block resource graph",
         "runtimeShape": "resourceReference"
       },
-      "occurrenceCount": 44,
-      "statBlockCount": 39,
+      "occurrenceCount": 45,
+      "statBlockCount": 40,
       "memberRowIds": [
         "stat-block-117:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":2,\"groupOrdinal\":2}",
         "stat-block-118:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":2,\"groupOrdinal\":2}",
@@ -85749,7 +86283,8 @@
         "stat-block-286:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":1,\"groupOrdinal\":2}",
         "stat-block-289:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":2,\"groupOrdinal\":2}",
         "stat-block-290:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":2,\"groupOrdinal\":2}",
-        "stat-block-291:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":1,\"groupOrdinal\":2}"
+        "stat-block-291:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":1,\"groupOrdinal\":2}",
+        "stat-block-305:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"resourceOrdinal\":2,\"groupOrdinal\":2}"
       ],
       "exampleWitnesses": [
         {
@@ -85817,9 +86352,10 @@
         "owner": "battle-runtime Stat Block resource graph",
         "runtimeShape": "resourceReference"
       },
-      "occurrenceCount": 13,
-      "statBlockCount": 11,
+      "occurrenceCount": 14,
+      "statBlockCount": 12,
       "memberRowIds": [
+        "stat-block-41:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"resourceOrdinal\":1,\"groupOrdinal\":2}",
         "stat-block-150:{\"kind\":\"resourceReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":1,\"resourceOrdinal\":2,\"groupOrdinal\":1}",
         "stat-block-153:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"resourceOrdinal\":1,\"groupOrdinal\":2}",
         "stat-block-153:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"resourceOrdinal\":2,\"groupOrdinal\":3}",
@@ -85835,6 +86371,24 @@
         "stat-block-297:{\"kind\":\"resourceReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"resourceOrdinal\":2,\"groupOrdinal\":2}"
       ],
       "exampleWitnesses": [
+        {
+          "recordOrdinal": 41,
+          "statBlockId": "stat_block_giant_owl",
+          "statBlockName": "Giant Owl",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2888,
+            "lastLine": 2965
+          },
+          "location": {
+            "kind": "resourceReference",
+            "section": "actions",
+            "procedureOrdinal": 2,
+            "resourceOrdinal": 1,
+            "groupOrdinal": 2
+          }
+        },
         {
           "recordOrdinal": 150,
           "statBlockId": "stat_block_couatl",
@@ -85869,24 +86423,6 @@
             "procedureOrdinal": 2,
             "resourceOrdinal": 1,
             "groupOrdinal": 2
-          }
-        },
-        {
-          "recordOrdinal": 156,
-          "statBlockId": "stat_block_deva",
-          "statBlockName": "Deva",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 4939,
-            "lastLine": 5027
-          },
-          "location": {
-            "kind": "resourceReference",
-            "section": "bonusActions",
-            "procedureOrdinal": 1,
-            "resourceOrdinal": 2,
-            "groupOrdinal": 1
           }
         }
       ]
@@ -85970,8 +86506,8 @@
         "owner": "battle-runtime Stat Block resource pool",
         "runtimeShape": "daily"
       },
-      "occurrenceCount": 44,
-      "statBlockCount": 39,
+      "occurrenceCount": 45,
+      "statBlockCount": 40,
       "memberRowIds": [
         "stat-block-117:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":2}",
         "stat-block-118:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":2}",
@@ -86016,7 +86552,8 @@
         "stat-block-286:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":1}",
         "stat-block-289:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":2}",
         "stat-block-290:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":2}",
-        "stat-block-291:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":1}"
+        "stat-block-291:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"resourceDeclaration\",\"resourceOrdinal\":2}"
       ],
       "exampleWitnesses": [
         {
@@ -86319,8 +86856,8 @@
         "owner": "battle-runtime Stat Block spell invocation",
         "runtimeShape": "spellInvocation"
       },
-      "occurrenceCount": 78,
-      "statBlockCount": 39,
+      "occurrenceCount": 82,
+      "statBlockCount": 40,
       "memberRowIds": [
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
@@ -86399,7 +86936,11 @@
         "stat-block-289:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-290:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-290:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
-        "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":2}"
+        "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":3}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":4}"
       ],
       "exampleWitnesses": [
         {
@@ -87422,7 +87963,7 @@
         "kind": "textOnly",
         "reason": "unsupported_action_shape"
       },
-      "occurrenceCount": 286,
+      "occurrenceCount": 285,
       "statBlockCount": 124,
       "memberRowIds": [
         "stat-block-21:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
@@ -87668,7 +88209,6 @@
         "stat-block-299:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":1}",
         "stat-block-299:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":2}",
         "stat-block-303:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
-        "stat-block-305:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
         "stat-block-305:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":1}",
         "stat-block-305:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":2}",
         "stat-block-306:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -87957,13 +88497,12 @@
         "kind": "textOnly",
         "reason": "unsupported_procedure_family"
       },
-      "occurrenceCount": 17,
-      "statBlockCount": 17,
+      "occurrenceCount": 16,
+      "statBlockCount": 16,
       "memberRowIds": [
         "stat-block-25:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-38:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-40:{\"kind\":\"procedure\",\"section\":\"reactions\",\"procedureOrdinal\":1}",
-        "stat-block-41:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-46:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-65:{\"kind\":\"procedure\",\"section\":\"reactions\",\"procedureOrdinal\":1}",
         "stat-block-86:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
@@ -88313,10 +88852,13 @@
         "restrictionPresence": "absent"
       },
       "failedFacts": ["unsupportedProfile"],
-      "occurrenceCount": 169,
-      "statBlockCount": 44,
-      "pressureScore": 213,
+      "occurrenceCount": 175,
+      "statBlockCount": 46,
+      "pressureScore": 221,
       "memberRowIds": [
+        "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+        "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+        "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
@@ -88485,9 +89027,30 @@
         "stat-block-291:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-291:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}"
+        "stat-block-297:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+        "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":5}"
       ],
       "exampleWitnesses": [
+        {
+          "recordOrdinal": 41,
+          "statBlockId": "stat_block_giant_owl",
+          "statBlockName": "Giant Owl",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2888,
+            "lastLine": 2965
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 2,
+            "groupOrdinal": 1,
+            "spellOrdinal": 1
+          }
+        },
         {
           "recordOrdinal": 117,
           "statBlockId": "stat_block_adult_black_dragon",
@@ -88522,24 +89085,6 @@
             "procedureOrdinal": 4,
             "groupOrdinal": 1,
             "spellOrdinal": 2
-          }
-        },
-        {
-          "recordOrdinal": 123,
-          "statBlockId": "stat_block_adult_blue_dragon",
-          "statBlockName": "Adult Blue Dragon",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 2162,
-            "lastLine": 2255
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "actions",
-            "procedureOrdinal": 4,
-            "groupOrdinal": 1,
-            "spellOrdinal": 1
           }
         }
       ]
@@ -89102,6 +89647,36 @@
     }
   ],
   "spellReferenceClassifications": [
+    {
+      "rowId": "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "at_will",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "at_will",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "minutes",
+      "durationKind": "concentration"
+    },
     {
       "rowId": "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
       "definitionStatus": "shipped",
@@ -91961,6 +92536,76 @@
       "hasCastAtLevel": false,
       "castingTimeKind": "minutes",
       "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "at_will",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "at_will",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "instantaneous"
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+      "definitionStatus": "shipped",
+      "profileStatus": "profiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
+      "definitionStatus": "shipped",
+      "profileStatus": "profiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":3}",
+      "definitionStatus": "shipped",
+      "profileStatus": "profiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":4}",
+      "definitionStatus": "shipped",
+      "profileStatus": "profiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
+    },
+    {
+      "rowId": "stat-block-305:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":5}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "instantaneous"
     }
   ],
   "preResolutionSpellReferenceClassifications": [
@@ -92416,16 +93061,6 @@
     },
     {
       "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
-      "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
-      "groupKind": "limited",
-      "section": "actions",
-      "hasCastAtLevel": false,
-      "castingTimeKind": "action",
-      "durationKind": "concentration"
-    },
-    {
-      "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
       "definitionStatus": "unresolved",
       "profileStatus": "unprofiled",
       "groupKind": "limited",
@@ -92433,6 +93068,16 @@
       "hasCastAtLevel": false,
       "castingTimeKind": "unresolved",
       "durationKind": "unresolved"
+    },
+    {
+      "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
     },
     {
       "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":3}",
@@ -94827,17 +95472,17 @@
   ],
   "spellReferenceClassificationSummaries": {
     "current": {
-      "total": 286,
-      "distinctDefinitionCount": 101,
+      "total": 296,
+      "distinctDefinitionCount": 102,
       "unresolvedDefinitionCount": 0,
-      "definitionStatus": { "shipped": 286, "unresolved": 0 },
-      "profileStatus": { "profiled": 115, "unprofiled": 171 },
+      "definitionStatus": { "shipped": 296, "unresolved": 0 },
+      "profileStatus": { "profiled": 119, "unprofiled": 177 },
       "primaryPartition": {
-        "shippedProfiled": 115,
-        "shippedUnprofiled": 171,
+        "shippedProfiled": 119,
+        "shippedUnprofiled": 177,
         "unresolved": 0
       },
-      "facets": { "longCasting": 36, "shippedConcentration": 126 }
+      "facets": { "longCasting": 37, "shippedConcentration": 134 }
     },
     "preResolution": {
       "total": 286,

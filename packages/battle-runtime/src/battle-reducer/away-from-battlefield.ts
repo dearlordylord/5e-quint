@@ -231,6 +231,7 @@ export function fillCreatureIds(
         value.allocations.map(({ targetId }) => targetId),
       hitPointHealingDistribution: ({ value }) =>
         value.allocations.map(({ targetId }) => targetId),
+      healingPoolTouch: ({ value }) => [value.targetId],
       ongoingSpellTargetChoice: ({ value }) =>
         value.kind === "combatant" ? [value.combatantId] : [],
       targetingSaveInterdictionOutcome: ({ value }) => {

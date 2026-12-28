@@ -9,9 +9,11 @@ import type {
   BattleAttackRollRelationshipFact,
   BattleCreatureState,
   BattleFill,
+  BattleWardNewTargetFactRequest,
   BattleHoleId,
   BattleTargetingSaveInterdictionFailedOutcome,
   BattleTargetingSaveInterdictionOutcomeHole,
+  BattleTargetChoiceHole,
   BattleSpellLeapTargetSpatialFactRequest,
   BattleSpellTargetSpatialFactRequest,
   BattleState,
@@ -33,17 +35,28 @@ import {
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./saving-throw-modifier-collector.ts";
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   boundTargetingSaveInterdictionEffect,
   type BoundTargetingSaveInterdictionEffect,
 } from "./spell-modifier-binding.ts";
-import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 
 /** Why a ward's save that stands failed is refused without what it does. */
 export const TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE =
   "A failed save against the ward needs failedOutcome: a new target, or the attack or spell lost.";
+
+/** Why a failed save is refused without what it does, when the question offers no new target. */
+export const TARGETING_SAVE_INTERDICTION_LOSS_REQUIRED_MESSAGE =
+  "A failed save against the ward needs failedOutcome loseAttackOrSpell: the tools can't turn this attack or spell to another creature.";
+
+const failedOutcomeRequiredMessage = (choices: readonly CombatantId[]) =>
+  choices.length === 0
+    ? TARGETING_SAVE_INTERDICTION_LOSS_REQUIRED_MESSAGE
+    : TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE;
 
 type TargetingSaveInterdictionCheckCommon =
   | { readonly tag: "notWarded" }
@@ -56,7 +69,7 @@ type TargetingSaveInterdictionOutcomeFill = Extract<
   { readonly kind: "targetingSaveInterdictionOutcome" }
 >;
 
-type AttackRollTargetingSaveInterdictionCheck =
+export type AttackRollTargetingSaveInterdictionCheck =
   | TargetingSaveInterdictionCheckCommon
   | {
       readonly tag: "needsHoles";
@@ -119,19 +132,18 @@ export function targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement(
 }
 
 /**
- * The answers to a spell or attack once a ward moved one of its targets. Only
- * the outcome that moved it is done with: another part of the spell can have
- * its own, against the same creature or another.
+ * The answers to a spell or attack once a ward moved one of its targets. The
+ * outcome that moved it stays: a second ward's question doesn't offer the
+ * creature that the first one already turned the attack away from.
  */
 export function fillsWithMovedTarget<Moved extends BattleFill>(input: {
   readonly fills: readonly BattleFill[];
-  readonly outcomeFill: TargetingSaveInterdictionOutcomeFill;
   readonly originalFill: Moved;
   readonly movedFill: Moved;
 }): readonly BattleFill[] {
-  return input.fills
-    .filter((fill) => fill !== input.outcomeFill)
-    .map((fill) => (fill === input.originalFill ? input.movedFill : fill));
+  return input.fills.map((fill) =>
+    fill === input.originalFill ? input.movedFill : fill,
+  );
 }
 
 /**
@@ -265,6 +277,8 @@ type NonAttackTargetingSaveInterdictionCheck =
 
 type TargetingSaveInterdictionInput = {
   readonly attack?: BattleAttackTargetRequest;
+  /** The creatures the attack or spell could target, the warded one among them. */
+  readonly targetChoices: readonly CombatantId[];
   readonly state: BattleState;
   readonly triggeringProcedureRef: BattleProcedureExecutionRef;
   readonly triggeringCombatantId: CombatantId;
@@ -273,6 +287,10 @@ type TargetingSaveInterdictionInput = {
   readonly fills: readonly BattleFill[];
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
+  readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
+  /** Those of the question for the first target. */
+  readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];
 };
 
 export function targetingSaveInterdictionCheck(
@@ -310,6 +328,18 @@ export function targetingSaveInterdictionCheck(
       : {
           spellTargetSpatialFactRequest: input.spellTargetSpatialFactRequest,
         }),
+    ...optionalProperty(
+      "targetSpatialFactRequest",
+      input.targetSpatialFactRequest,
+    ),
+    ...optionalProperty(
+      "spellAttackFactRequests",
+      input.spellAttackFactRequests,
+    ),
+    ...optionalProperty(
+      "damageTakenReactionRequests",
+      input.damageTakenReactionRequests,
+    ),
     ...(input.spellLeapTargetSpatialFactRequest === undefined
       ? {}
       : {
@@ -318,6 +348,8 @@ export function targetingSaveInterdictionCheck(
         }),
     replacementTargetKind: input.replacementTargetKind,
     ...(input.attack === undefined ? {} : { attack: input.attack }),
+    targetChoices: input.targetChoices,
+    fills: input.fills,
     effect,
   });
   const matchingFills = input.fills.filter(
@@ -372,31 +404,19 @@ function targetingSaveInterdictionOutcomeCheck(
   if (consequence.tag === "failureMissing") {
     return {
       tag: "invalid",
-      message: TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE,
+      message: failedOutcomeRequiredMessage(replacementTargetChoices(input)),
     };
   }
   const outcome = consequence.failure;
   if (outcome.kind === "loseAttackOrSpell") {
     return { tag: "lost" };
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (outcome.targetId === input.wardedCombatantId) {
+  if (!replacementTargetChoices(input).includes(outcome.targetId)) {
     return {
       tag: "invalid",
-      message:
-        "Interdiction replacement target must differ from the warded target.",
+      message: `${outcome.targetId} isn't one of the creatures that the attack or spell can target instead.`,
     };
   }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!input.state.combatants.has(outcome.targetId)) {
-    return {
-      tag: "invalid",
-      message:
-        "Interdiction replacement target must be a combatant in this battle.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (outcome.replacementTargetKind !== input.replacementTargetKind) {
     return {
@@ -456,6 +476,8 @@ function attackRollTargetingSaveInterdictionOutcomeCheck(
 
 type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly attack?: BattleAttackTargetRequest;
+  readonly targetChoices: readonly CombatantId[];
+  readonly fills: readonly BattleFill[];
   readonly state: BattleState;
   readonly triggeringProcedureRef: BattleProcedureExecutionRef;
   readonly triggeringCombatantId: CombatantId;
@@ -464,6 +486,10 @@ type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly effect: BoundTargetingSaveInterdictionEffect;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
+  readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
+  /** Those of the question for the first target. */
+  readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];
 };
 
 function targetingSaveInterdictionOutcomeHole(
@@ -503,6 +529,7 @@ function targetingSaveInterdictionOutcomeHole(
     input.replacementTargetKind,
   ].join(":");
   const roller = input.state.combatants.get(input.triggeringCombatantId);
+  const choices = replacementTargetChoices(input);
   const base = {
     kind: "targetingSaveInterdictionOutcome" as const,
     holeId: holeId(holeKey),
@@ -516,10 +543,12 @@ function targetingSaveInterdictionOutcomeHole(
     triggeringTargetEventId: input.triggeringTargetEventId,
     ability: input.effect.save.ability,
     dc: input.effect.save.dc,
-    choices: combatantIdsReachableBy(
-      input.state,
+    choices,
+    ...newTargetDamageTakenReactionRequestsField(
+      input.damageTakenReactionRequests,
       input.triggeringCombatantId,
-    ).filter((id) => id !== input.wardedCombatantId),
+      choices,
+    ),
     ...interdictionSaveRollFields(
       input.state,
       roller,
@@ -538,6 +567,14 @@ function targetingSaveInterdictionOutcomeHole(
               spellTargetSpatialFactRequest:
                 input.spellTargetSpatialFactRequest,
             }),
+        ...optionalProperty(
+          "targetSpatialFactRequest",
+          input.targetSpatialFactRequest,
+        ),
+        ...optionalProperty(
+          "spellAttackFactRequests",
+          input.spellAttackFactRequests,
+        ),
         ...(input.spellLeapTargetSpatialFactRequest === undefined
           ? {}
           : {
@@ -557,7 +594,63 @@ function targetingSaveInterdictionOutcomeHole(
             }
           : {}),
       }
-    : { ...base, replacementTargetKind: "nonAttack" };
+    : {
+        ...base,
+        replacementTargetKind: "nonAttack",
+        ...optionalProperty(
+          "spellTargetSpatialFactRequest",
+          input.spellTargetSpatialFactRequest,
+        ),
+      };
+}
+
+/**
+ * The requests for an attack or a spell that takes another target: those of the
+ * first question for the creatures that can still be chosen.
+ */
+function newTargetDamageTakenReactionRequestsField(
+  requests: BattleTargetChoiceHole["damageTakenReactionRequests"],
+  attackerId: CombatantId,
+  targetIds: readonly CombatantId[],
+): Pick<BattleTargetChoiceHole, "damageTakenReactionRequests"> {
+  return nonEmptyArrayProperty(
+    "damageTakenReactionRequests",
+    (requests ?? []).filter(({ reactorId, damageSourceId }) =>
+      targetIds.includes(reactorId === attackerId ? damageSourceId : reactorId),
+    ),
+  );
+}
+
+/**
+ * A new target is one the attack or spell could take, other than the warded
+ * creature and those whose wards moved this target before it was asked for.
+ */
+function replacementTargetChoices(
+  input: Pick<
+    TargetingSaveInterdictionInput,
+    "targetChoices" | "wardedCombatantId" | "triggeringTargetEventId" | "fills"
+  > & { readonly replacementTargetKind: "attackRoll" | "nonAttack" },
+): readonly CombatantId[] {
+  const outcomes = input.fills.filter(
+    (fill) => fill.kind === "targetingSaveInterdictionOutcome",
+  );
+  const isAbout = (outcome: TargetingSaveInterdictionOutcomeFill, id: string) =>
+    outcome.holeId.endsWith(
+      `:${id}:${input.triggeringTargetEventId}:${input.replacementTargetKind}`,
+    );
+  const own = outcomes.findIndex((outcome) =>
+    isAbout(outcome, input.wardedCombatantId),
+  );
+  const earlier = own === -1 ? outcomes : outcomes.slice(0, own);
+  return input.targetChoices.filter(
+    (id) =>
+      id !== input.wardedCombatantId &&
+      !earlier.some(
+        (outcome) =>
+          isAbout(outcome, id) &&
+          targetingSaveInterdictionNewTarget(outcome.value) !== undefined,
+      ),
+  );
 }
 
 /**

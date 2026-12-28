@@ -187,6 +187,16 @@ function creatureWithoutMonsterHold(
       };
 }
 
+/** The creature once no monster holds on to it any more. */
+export function creatureWithoutMonsterHolds(
+  creature: BattleCreatureState,
+): BattleCreatureState {
+  const hold = creature.activeEffects.find(isMonsterHoldEffect);
+  return hold === undefined
+    ? creature
+    : creatureWithoutMonsterHolds(creatureWithoutMonsterHold(creature, hold));
+}
+
 /**
  * The battle without the attachments whose monster, or the creature it is on,
  * is dead, gone, off the battlefield or behind a barrier, and without the

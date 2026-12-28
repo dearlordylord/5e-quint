@@ -3,20 +3,17 @@ import { Match } from "effect";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanValue,
   decodeWitnessProtocolState,
-  focusedMbtMaxSteps,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { MBT_TEST_TIMEOUT_MS, runMbt } from "@dnd/shared/mbt-runner";
 
 export type ProjectionFieldKind = "bool" | "int" | "str" | "variant";
 export type ProjectionSchema = Readonly<Record<string, ProjectionFieldKind>>;
@@ -92,7 +89,11 @@ type SelectedIdentityQntReplayBase<P extends ProjectionRecord> =
   };
 
 export type SelectedIdentityReplayWitness<P extends ProjectionRecord> =
-  SelectedIdentityReplayWitnessBase<P>;
+  SelectedIdentityReplayWitnessBase<P> & {
+    // The initial state, written out. Required when code computes
+    // initialProjection; the lane check enforces it.
+    readonly expectedInitialProjection?: P;
+  };
 
 export type FlatSelectedIdentityQntReplay<S extends ProjectionSchema> =
   SelectedIdentityQntReplayBase<ProjectionOf<S>> & {
@@ -126,10 +127,17 @@ function defineSelectedIdentityReplayWitnessCore<P extends ProjectionRecord>(
 ): void {
   describe(witness.describeLabel, () => {
     it("replays selected Unit identities deterministically", async () => {
+      if (witness.expectedInitialProjection !== undefined) {
+        expect(witness.initialProjection, "initial projection").toEqual(
+          witness.expectedInitialProjection,
+        );
+      }
+      expect(witness.units, "selected Units").not.toHaveLength(0);
       for (const unit of witness.units) {
+        expect(unit.procedures, unit.unitId).not.toHaveLength(0);
         const replayed = new Set<string>();
         for (const procedure of unit.procedures) {
-          const driver = createSelectedIdentityReplayDriver(witness);
+          const driver = createSelectedIdentityDriver(witness);
           const driverAction = driver.actions[procedure.actionName];
           if (driverAction === undefined) {
             throw new Error(
@@ -186,42 +194,36 @@ function defineSelectedIdentityQntReplayCore<
     it(
       "replays deterministic QNT parity",
       async () => {
-        await run({
+        await runMbt({
           spec: witness.specFile,
           init: "init",
           step: "step",
           driver: () =>
-            createSelectedIdentityQntDriver(witness, (observedAction) => {
+            createSelectedIdentityDriver(witness, (observedAction) => {
               witness.qntActionObservation?.({
                 stepAction: "step",
                 observedAction,
               });
             }),
-          backend: "typescript",
-          seed: process.env["QUINT_SEED"],
-          nTraces: mbtTraceCount(),
-          maxSteps: focusedMbtMaxSteps(1),
+          maxSteps: 1,
           stateCheck: selectedIdentityStateCheck(witness),
         });
         for (const { stepAction, observedAction } of witness.qntStepActions ??
           []) {
           const observedActions = new Set<string>();
-          await run({
+          await runMbt({
             spec: witness.specFile,
             init: "init",
             step: stepAction,
             driver: () =>
-              createSelectedIdentityQntDriver(witness, (actionName) => {
+              createSelectedIdentityDriver(witness, (actionName) => {
                 observedActions.add(actionName);
                 witness.qntActionObservation?.({
                   stepAction,
                   observedAction: actionName,
                 });
               }),
-            backend: "typescript",
-            seed: process.env["QUINT_SEED"],
-            nTraces: mbtTraceCount(),
-            maxSteps: focusedMbtMaxSteps(1),
+            maxSteps: 1,
             stateCheck: selectedIdentityStateCheck(witness),
           });
           expect(observedActions, `QNT step ${stepAction}`).toContain(
@@ -253,32 +255,11 @@ export function defineSelectedIdentityReplayAndQntReplay<
   defineSelectedIdentityQntReplayCore(witness);
 }
 
-function createSelectedIdentityReplayDriver<P extends ProjectionRecord>(
-  witness: SelectedIdentityReplayWitness<P>,
-): SimpleDriver<P, SimpleActionMap> {
-  return createSelectedIdentityDriver(witness, "allowProjectionAfter");
-}
-
-function createSelectedIdentityQntDriver<P extends ProjectionRecord>(
-  witness: SelectedIdentityReplayWitnessBase<
-    P,
-    SelectedIdentityQntProcedure<P>
-  >,
-  observeAction?: (actionName: string) => void,
-): SimpleDriver<P, SimpleActionMap> {
-  return createSelectedIdentityDriver(
-    witness,
-    "computedProjectionOnly",
-    observeAction,
-  );
-}
-
 function createSelectedIdentityDriver<P extends ProjectionRecord>(
   witness: SelectedIdentityReplayWitnessBase<
     P,
     SelectedIdentityProcedureBase<P>
   >,
-  mode: "allowProjectionAfter" | "computedProjectionOnly",
   observeAction?: (actionName: string) => void,
 ): SimpleDriver<P, SimpleActionMap> {
   let projection = witness.initialProjection;
@@ -295,7 +276,6 @@ function createSelectedIdentityDriver<P extends ProjectionRecord>(
         projection = witness.initialProjection;
       },
     },
-    step: { picks: {}, handler: () => {} },
   };
   for (const unit of witness.units) {
     for (const procedure of unit.procedures) {
@@ -315,13 +295,6 @@ function createSelectedIdentityDriver<P extends ProjectionRecord>(
           if (procedure.preservesProjection === true) {
             return;
           }
-          if (
-            mode === "allowProjectionAfter" &&
-            hasProjectionAfter(procedure)
-          ) {
-            projection = procedure.projectionAfter;
-            return;
-          }
           throw new Error(
             `Selected identity replay action ${procedure.actionName} must return a runtime projection.`,
           );
@@ -333,12 +306,6 @@ function createSelectedIdentityDriver<P extends ProjectionRecord>(
     actions,
     getState: () => projection,
   };
-}
-
-function hasProjectionAfter<P extends ProjectionRecord>(
-  procedure: SelectedIdentityProcedureBase<P>,
-): procedure is SelectedIdentityProcedure<P> {
-  return "projectionAfter" in procedure;
 }
 
 function selectedIdentityStateCheck<

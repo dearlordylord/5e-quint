@@ -89,7 +89,11 @@ import {
   SizeSchema,
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
-import { discoverDistantSpellMetamagicSelections } from "../metamagic-support.ts";
+import {
+  discoverDistantSpellMetamagicSelections,
+  distantSpellRangeModifierFact,
+  distantSpellRangeModifierForApplications,
+} from "../metamagic-support.ts";
 import {
   spellConsumedMaterialEvidencePaths,
   spellMechanicsObjectHasOnlyKeys,
@@ -131,7 +135,7 @@ type ObjectLightMechanics = Extract<
   SpellMechanics,
   { readonly family: "activation" }
 >;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for ObjectLightVariant.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for ObjectLightVariant.
 const OBJECT_LIGHT_VARIANTS = [
   "lightCantripObject",
   "permanentTouchedObject",
@@ -149,7 +153,7 @@ type ObjectLightMechanicsFacts = SpellProcedureMechanicsFacts &
     readonly brightRadiusFeet: ReturnType<typeof movementFeet>;
     readonly dimAdditionalFeet: ReturnType<typeof movementFeet>;
   };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for ObjectLightFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for ObjectLightFailedFact.
 const OBJECT_LIGHT_FAILED_FACTS = [
   "level",
   "school",
@@ -871,7 +875,13 @@ function discoverObjectLightCastAct(
         mode: { tag: "cast" as const },
         metamagic,
       },
-      initialHoles: [spellObjectTargetHole(actorId, invocation)],
+      initialHoles: [
+        spellObjectTargetHole(
+          actorId,
+          invocation,
+          distantSpellRangeModifierFact(invocation),
+        ),
+      ],
     };
   });
   return [baseCastAct, ...metamagicCastActs];
@@ -964,7 +974,11 @@ function resolveObjectLight(
   /* v8 ignore stop -- @preserve */
   if (input.fillSet.objectTarget === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellObjectTargetHole(input.actorId, input.invocation),
+      spellObjectTargetHole(
+        input.actorId,
+        input.invocation,
+        distantSpellRangeModifierForApplications(input.metamagicApplications),
+      ),
     ]);
   }
   const objectTarget = input.fillSet.objectTarget;

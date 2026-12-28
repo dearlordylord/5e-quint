@@ -10,9 +10,7 @@ import { describe, expect, test } from "vitest";
 import {
   advanceCharacterBuildClassLevel,
   characterBuildProficiencies,
-  classUnitId,
   creationChoiceOptionId,
-  finalizeCharacterDraft,
   restoreCharacterBuild,
   retainCharacterBuild,
   sorcererLevelGain,
@@ -22,20 +20,21 @@ import {
   type CharacterBuildClassLevelGain,
 } from "./index.ts";
 import {
+  CLASS_NAMES,
+  classId,
+  comparable,
+  created,
   newClassChoices,
   newClassHoles,
   newClassLevelGain,
+  type ClassName,
 } from "./new-class-level-gain.test-support.ts";
 import {
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import { wizardSpellcastingGainChoicesForBuild } from "./repeated-feat-grants.test-support.ts";
-import { fixedProgressionForClassPath } from "./support-gates.ts";
 import {
-  completeSupportedProgressionDraft,
-  manifestFixtureOptionIds,
-  multiclassStandardArrayAssignment,
   testUnitChoiceSourceKey,
   type PreferredSupportedFillOptionIdsBySource,
 } from "./supported-progression-fill.test-support.ts";
@@ -46,72 +45,11 @@ if (catalogResult.tag !== "ok") {
 }
 const unitLibrary = catalogResult.catalog;
 
-const CLASS_NAMES = [
-  "barbarian",
-  "bard",
-  "cleric",
-  "druid",
-  "fighter",
-  "monk",
-  "paladin",
-  "ranger",
-  "rogue",
-  "sorcerer",
-  "warlock",
-  "wizard",
-] as const;
-type Name = (typeof CLASS_NAMES)[number];
 const pairs = CLASS_NAMES.flatMap((held) =>
   CLASS_NAMES.filter((gained) => gained !== held).map(
     (gained) => [held, gained] as const,
   ),
 );
-const classId = (name: Name) => classUnitId(unitId(`class_${name}`));
-
-/** Four abilities at 13 or more, for two classes that each ask for two. */
-const FOUR_PRIMARY_ABILITIES = {
-  str: 12,
-  dex: 14,
-  con: 10,
-  int: 8,
-  wis: 13,
-  cha: 15,
-};
-const asksForTwo = (name: Name) =>
-  name === "monk" || name === "paladin" || name === "ranger";
-
-/** A character created with these class levels, with scores for `qualifiesFor` too. */
-function created(
-  path: readonly [Name, ...Name[]],
-  qualifiesFor: readonly Name[] = path,
-  preferredOptionIdsBySource: PreferredSupportedFillOptionIdsBySource = {},
-): CharacterBuild {
-  const [startingClass, ...higher] = path;
-  const result = finalizeCharacterDraft({
-    draft: completeSupportedProgressionDraft({
-      draftId: "draft:new-class-level-gain",
-      unitLibrary,
-      fixtureOptionIds: manifestFixtureOptionIds,
-      progression: fixedProgressionForClassPath([
-        classId(startingClass),
-        ...higher.map(classId),
-      ]),
-      standardArrayAssignment: qualifiesFor.every(asksForTwo)
-        ? FOUR_PRIMARY_ABILITIES
-        : multiclassStandardArrayAssignment(
-            unitLibrary,
-            qualifiesFor.map(classId),
-          ),
-      preferredOptionIdsBySource,
-    }),
-    unitLibrary,
-  });
-  if (result.tag !== "ready") {
-    throw new Error(`Expected a build: ${JSON.stringify(result)}`);
-  }
-  return result.build;
-}
-
 const advance = (
   build: CharacterBuild,
   levelGain: CharacterBuildClassLevelGain,
@@ -137,23 +75,6 @@ const optionIds = (
         source.tag === "unitChoice" && source.choiceKey === choiceKey,
     )
     .flatMap(({ options }) => options.map(({ optionId }) => `${optionId}`));
-
-const inAnyOrder = <Value>(values: readonly Value[]) =>
-  values.map((value) => JSON.stringify(value)).sort();
-
-/** What a character is, whichever way it got there. */
-function comparable({
-  development: _,
-  equipment: __,
-  ...build
-}: CharacterBuild) {
-  return {
-    ...build,
-    features: inAnyOrder(build.features),
-    proficiencyChoices: inAnyOrder(build.proficiencyChoices),
-    classFeatureLanguages: inAnyOrder(build.classFeatureLanguages),
-  };
-}
 
 /** The choices of a created character and of its gain, to make again at creation. */
 function choicesAtCreation(
@@ -191,8 +112,8 @@ function choicesAtCreation(
 
 /** The character after its first level in a class, checked against creation and restoration. */
 function gainedLikeCreation(
-  heldPath: readonly [Name, ...Name[]],
-  gained: Name,
+  heldPath: readonly [ClassName, ...ClassName[]],
+  gained: ClassName,
   heldChoices: PreferredSupportedFillOptionIdsBySource = {},
 ): CharacterBuild {
   const names = [...new Set([...heldPath, gained])];
@@ -450,7 +371,10 @@ describe("a gained class's languages", () => {
 
 // The gains that were accepted before every first-level choice was asked for.
 describe("a character saved after an incomplete first level", () => {
-  const restored = (gained: Name, levelGain: CharacterBuildClassLevelGain) => {
+  const restored = (
+    gained: ClassName,
+    levelGain: CharacterBuildClassLevelGain,
+  ) => {
     const retained = Result.getOrThrow(
       retainCharacterBuild({
         build: created(["wizard"], ["wizard", gained]),
@@ -468,7 +392,7 @@ describe("a character saved after an incomplete first level", () => {
       unitLibrary,
     });
   };
-  const onlyFrom = (gained: Name, sourceUnitId: string) =>
+  const onlyFrom = (gained: ClassName, sourceUnitId: string) =>
     newClassLevelGain(
       gained,
       newClassChoices(created(["wizard"], ["wizard", gained]), gained).filter(

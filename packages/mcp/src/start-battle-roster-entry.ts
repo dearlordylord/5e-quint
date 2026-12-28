@@ -157,6 +157,9 @@ export function rosterEntryForToolCombatant(input: {
               sheet: session,
               initiative: character.initiative,
               ammunitionStocks: character.ammunitionStocks,
+              ...(character.armorClassBaseChoices === undefined
+                ? {}
+                : { armorClassBaseChoices: character.armorClassBaseChoices }),
               unitLibrary: input.root.unitLibrary,
               statBlockCatalog: input.root.statBlockCatalog,
             },

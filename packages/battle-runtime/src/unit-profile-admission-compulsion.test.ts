@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L4-COMPULSION compulsion
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-directed-movement
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DIRECTED_MOVEMENT
@@ -219,10 +220,17 @@ function directedMove(
   } = {},
 ) {
   const act = actOf(state, "executeDirectedMove");
-  const route = executeDirectedMoveMovementFill(
-    requireHole(act.initialHoles, "movement"),
-    { distanceFeet, directionId, provokedOpportunityAttacks },
-  );
+  const question = requireHole(act.initialHoles, "movement");
+  expect(question.factRequests).toContainEqual({
+    kind: "directedMove",
+    required: true,
+    directionId: NORTH,
+  });
+  const route = executeDirectedMoveMovementFill(question, {
+    distanceFeet,
+    directionId,
+    provokedOpportunityAttacks,
+  });
   return (...fills: readonly BattleFill[]): BattleResolutionResult =>
     resolveBattleSubject({
       state,
@@ -449,6 +457,7 @@ describe("a creature's directed move", () => {
   });
 
   test("asks for the repeat save where the creature ends up", () => {
+    expectActsDecode(directedTurn());
     const request = directedMove(directedTurn())();
     const save = requireResultHole(request, "savingThrowOutcome");
 

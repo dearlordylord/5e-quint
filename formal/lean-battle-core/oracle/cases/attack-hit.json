@@ -1,0 +1,10 @@
+{
+  "about": "A hit is 1d8 + 3. A mace hurts a skeleton double.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["attack goblin", "d20 10", "dice 4", "end", "attack skeleton", "d20 10", "dice 3", "end"]
+}

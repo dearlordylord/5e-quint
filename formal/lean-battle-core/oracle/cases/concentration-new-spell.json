@@ -1,0 +1,9 @@
+{
+  "about": "A new Concentration spell ends the old one.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bless cleric fighter", "end", "end", "end", "bane goblin", "d20 5", "end"]
+}

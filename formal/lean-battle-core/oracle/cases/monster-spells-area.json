@@ -1,0 +1,9 @@
+{
+  "about": "Fireball from a spell list: level 4, DC 14, twice a day, no slot.",
+  "roster": [
+    {"id": "mage", "sheet": "mage", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18},
+    {"id": "wizard", "sheet": "evoker5", "init": 12}
+  ],
+  "inputs": [["mage:fireball fighter wizard", "dice 1 2 3 4 5 1 1 1 1", "d20 13", "d20 11"], "mage:fireball fighter", "end", "end", "end", ["mage:fireball fighter", "dice 1 1 1 1 1 1 1 1 1", "d20 12"], "end", "end", "end", "mage:fireball fighter", "end"]
+}

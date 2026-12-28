@@ -18,7 +18,7 @@ let sneakAttack =
       , acquiredAtLevel = 1
 
       , provenance =
-        { kind = "srd-5.2.1", section = "classes.md#Rogue Class Features; classes.md#Level 1: Sneak Attack" }
+        { kind = "srd-5.2.1", section = "classes.md:6898-7031; classes.md#Level 1: Sneak Attack" }
       , mechanics =
         { family = "on_hit_trigger"
         , trigger =

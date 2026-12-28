@@ -1,0 +1,31 @@
+grant 0 srd-ogre
+grant 1 srd-power-word-kill
+grant 1 srd-power-word-stun.wis
+grant 1 srd-vampiric-touch.wis
+grant 1 srd-mirror-image
+grant 2 srd-ogre
+grant 3 srd-ogre
+end
+end
+end
+srd-power-word-kill 2
+end
+end
+end
+srd-mirror-image
+end
+end
+attack 1
+d20 18
+dice 2
+dice 1
+dice 5
+attack 1
+end
+srd-power-word-stun.wis 3
+end
+end
+attack 1
+end
+d20 2
+end

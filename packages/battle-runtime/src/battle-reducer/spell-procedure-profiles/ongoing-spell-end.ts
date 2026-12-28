@@ -6,6 +6,7 @@ import {
   combatantIsEnclosed,
   isEnclosingBarrierEffect,
 } from "../enclosing-barrier.ts";
+import { factAnswersRequest } from "../chosen-target-fact.ts";
 import { abilityCheckD20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.ts";
@@ -149,7 +150,7 @@ const ONGOING_SPELL_END_TARGET_KINDS = [
   "object",
   "magical_effect",
 ] as const;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for OngoingSpellEndFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for OngoingSpellEndFailedFact.
 const ONGOING_SPELL_END_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -1019,7 +1020,24 @@ function ongoingSpellTargetChoiceHole(
     casterId,
     procedureRef: invocation.sourceProcedureRef,
     rangeFeet: invocation.rangeFeet,
+    targetSpatialFactRequest: ongoingSpellTargetFactRequest(
+      casterId,
+      invocation,
+    ),
     choices: ongoingSpellTargetChoices(state, casterId),
+  };
+}
+
+/** What the table has to confirm of the target, besides which one it is. */
+function ongoingSpellTargetFactRequest(
+  casterId: CombatantId,
+  invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>,
+): BattleOngoingSpellTargetChoiceHole["targetSpatialFactRequest"] {
+  return {
+    kind: "ongoingSpellTargetWithinRange",
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    rangeFeet: invocation.rangeFeet,
   };
 }
 
@@ -1048,11 +1066,10 @@ function ongoingSpellTargetMatchesFact(input: {
   readonly target: BattleOngoingSpellTarget;
 }): boolean {
   return (
-    input.fact.kind === "ongoingSpellTargetWithinRange" &&
-    input.fact.casterId === input.casterId &&
-    input.fact.sourceProcedureRef === input.invocation.sourceProcedureRef &&
-    Number(input.fact.rangeFeet) <= Number(input.invocation.rangeFeet) &&
-    ongoingSpellTargetEquals(input.fact.target, input.target)
+    factAnswersRequest(
+      input.fact,
+      ongoingSpellTargetFactRequest(input.casterId, input.invocation),
+    ) && ongoingSpellTargetEquals(input.fact.target, input.target)
   );
 }
 

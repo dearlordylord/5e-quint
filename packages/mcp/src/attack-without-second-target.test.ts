@@ -1,31 +1,38 @@
 // An attack's follow-ups that turn out to have nobody to hit, on both surfaces.
-import { combatantId } from "@dnd/battle-runtime";
-import { Hp } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
-import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
+import { rangerId } from "../../character-battle-runtime/src/ranger-hunter-sdk.test-support.ts";
+import { alsoHurts, attacks } from "./attack-facts-answers.test-support.ts";
 import {
   attacksFrom,
+  castsAt,
+  dealsOrdinaryDamage,
   declines,
   hits,
+  keepsConcentration,
   keepsListedOrder,
   noting,
+  rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
+import { withHitPoints } from "./damage-reaction-battle.test-support.ts";
 import {
   greataxeBarbarianAndOgres,
   hordeBreakerRangerAndOgres,
+  hunterOgreAndBerserker,
   monkAndHillGiant,
 } from "./attack-sequence-battle.test-support.ts";
 import {
   type Answer,
-  type Battle,
+  BARBARIAN,
   type Json,
   MONK,
   OGRE,
   SECOND_OGRE,
   SURFACES,
   Table,
+  casts,
   hitPointsOf,
+  ifAsked,
   reactionIsAvailable,
   spendableOf,
 } from "./damage-reaction-table.test-support.ts";
@@ -41,35 +48,7 @@ const findsNobody: Answer = (hole) =>
     ? { kind: "unitFeatureDecision", value: "decline" }
     : undefined;
 
-const struck = [hits, keepsListedOrder, rollsTwos, declines];
-
-const kills: Answer = (hole) =>
-  hole.kind === "attackDamageDisposition"
-    ? { value: { kind: "ordinaryDamage" } }
-    : undefined;
-
-/** The battle with this creature down to so many Hit Points. */
-function withHitPoints(
-  { session, sheets }: Battle,
-  id: string,
-  hitPoints: number,
-): Battle {
-  const creature = session.state.combatants.get(combatantId(id));
-  if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
-  return {
-    session: battleRuntimeSessionForTest({
-      ...session,
-      state: {
-        ...session.state,
-        combatants: new Map(session.state.combatants).set(
-          combatantId(id),
-          Object.assign({ ...creature }, { hp: Hp(hitPoints) }),
-        ),
-      },
-    }),
-    sheets,
-  };
-}
+const struck = [hits, rollsTwos, declines];
 
 const labels = (questions: readonly Json[]) =>
   questions.map(({ label }) => label);
@@ -83,17 +62,20 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
       use: "Use Cleave",
       weapon: "with Greataxe",
       battle: greataxeBarbarianAndOgres,
+      alsoAsked: [],
     },
     {
       use: "Use Horde Breaker",
       weapon: "with Longsword",
       battle: hordeBreakerRangerAndOgres,
+      // The Ranger's hit has several uses, and it puts them in order.
+      alsoAsked: [keepsListedOrder],
     },
-  ])("$use", ({ use, weapon, battle }) => {
+  ])("$use", ({ use, weapon, battle, alsoAsked }) => {
     const strike = (table: Table, answers: readonly Answer[]) =>
       table.act(
         ({ summary }) => summary.includes(weapon),
-        [...answers, attacksFrom(OGRE, 5), ...struck],
+        [...answers, attacksFrom(OGRE, 5), ...struck, ...alsoAsked],
       );
 
     it("isn't offered with nobody else in the battle", async () => {
@@ -111,7 +93,12 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
       await Table.play(surface, wounded, async (table) => {
         const killed = await table.act(
           ({ summary }) => summary.includes(weapon),
-          [attacksFrom(SECOND_OGRE, 5), ...struck, kills],
+          [
+            attacksFrom(SECOND_OGRE, 5),
+            ...struck,
+            ...alsoAsked,
+            dealsOrdinaryDamage,
+          ],
         );
         expect(hitPointsOf(killed, SECOND_OGRE)).toBe(0);
         const questions: Json[] = [];
@@ -152,12 +139,58 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
             holeId: target?.holeId,
             value: "decline",
           }),
-          struck,
+          [],
         );
         await table.goesOn();
       });
     });
   });
+
+  // classes.md:6835 (Superior Hunter's Prey): "Once per turn when you deal damage
+  // to a creature marked by your Hunter's Mark, you can also deal that spell's
+  // extra damage to a different creature that you can see within 30 feet of the
+  // first creature." No damage was dealt, so the turn's use is left.
+  it.each([{ retaliates: false }, { retaliates: true }])(
+    "Superior Hunter's Prey is left for the next hit when nobody is within 30 feet, Retaliation taken: $retaliates",
+    async ({ retaliates }) => {
+      await Table.play(surface, hunterOgreAndBerserker(), async (table) => {
+        const marked = await table.act(casts("Hunter's Mark"), [
+          castsAt(BARBARIAN),
+        ]);
+        const strike = (...answers: readonly Answer[]) =>
+          table.act(
+            ({ summary }) => summary.includes("with Longsword"),
+            [
+              uses("Deal the mark’s extra damage to another creature?"),
+              ...answers,
+              attacks(BARBARIAN, {}),
+              hits,
+              rollsTwos,
+              declines,
+            ],
+          );
+
+        const alone = await strike(findsNobody);
+        expect(hitPointsOf(alone, OGRE)).toBe(hitPointsOf(marked, OGRE));
+        if (retaliates)
+          await table.react(alone, "retaliationAttack", [
+            attacksFrom(rangerId, 5),
+            hits,
+            rollsTwos,
+            ifAsked(declines),
+            ifAsked(keepsConcentration),
+          ]);
+        else await table.passes(alone, []);
+
+        const joined = await strike(alsoHurts(OGRE, 30), rollsSpellDamage(2));
+        const both = await table.passes(joined, []);
+        expect(hitPointsOf(both, OGRE)).toBe(
+          Number(hitPointsOf(marked, OGRE)) - 2,
+        );
+        await table.goesOn();
+      });
+    },
+  );
 
   // classes.md, Deflect Attacks: "choose a creature you can see within 5 feet of
   // yourself if the attack was a melee attack".

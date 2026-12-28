@@ -16,7 +16,10 @@ import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-dancing-lights-movable-dim-light
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
 
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import {
   spendAction,
   spendActivationResource,
@@ -29,6 +32,7 @@ import {
   type BattleResolutionInputForSubject,
   type BattleResolutionResult,
   type BattleMovableLightPlacementValue,
+  type BattleShovePushOutcome,
   type BattleState,
   type BattleCreatureState,
   type BattleExecutableSpellInvocation,
@@ -37,7 +41,10 @@ import {
 } from "../battle-state-execution.ts";
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
-import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import {
+  goesOffAsReaction,
+  spellReplayContinuation,
+} from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import {
@@ -106,6 +113,13 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  cantripHitPushOfferFor,
+  distanceAfterCantripPushes,
+} from "./cantrip-hit-push.ts";
+import { damageAmount as toDamageAmount } from "@dnd/shared/types";
+import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
+import { openSpellAttackAfterDamageWindow } from "./spell-attack-after-damage-window.ts";
 import { spellAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
@@ -145,7 +159,11 @@ import { resolvePreparedSlotSpellRelease } from "./spells-resolve-prepared-slot.
 import { resolveSaveGateDamageSpellRelease } from "./spells-resolve-save-gates.ts";
 import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { resolveReadiedSpellObjectTarget } from "./spells-resolve-object-target.ts";
-import { readiedSpellTargetSelection } from "./spells-resolve-readied-target.ts";
+import {
+  readiedSpellTargetSelection,
+  type ReadiedCreatureSpellFillSet,
+} from "./spells-resolve-readied-target.ts";
+import { readiedSpellAttackWard } from "./readied-spell-attack-ward.ts";
 import { fillsBelongToSpellCastHoles } from "./fill-hole-protocol.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import {
@@ -1030,14 +1048,12 @@ function resolveNonSpiritualSelectedInvocation(input: {
               : []),
           ]),
         creature: (selection) =>
-          resolveTargetedSpellRelease(
-            input.input,
+          resolveWardedTargetedSpellRelease({
+            input: input.input,
+            request: input.request,
             invocation,
-            selection.fillSet,
-            selection.fillSet.targetId,
-            input.request.kind === "storedGlyphTriggeringCreature" &&
-              selection.fillSet.targetId === input.request.targetId,
-          ),
+            fillSet: selection.fillSet,
+          }),
         object: (selection) =>
           resolveReadiedSpellObjectTarget({
             input: input.input,
@@ -1049,6 +1065,46 @@ function resolveNonSpiritualSelectedInvocation(input: {
     );
   }
   return invocation;
+}
+
+/**
+ * A released readied spell attack meets its target's ward first: the save
+ * keeps it, loses it, or moves it to another creature that it can target.
+ */
+function resolveWardedTargetedSpellRelease(input: {
+  readonly input: ActionSpellBattleResolutionInput;
+  readonly request: NonSpiritualSpellReleaseRequest;
+  readonly invocation: Extract<
+    TargetedSpellReleaseInvocation,
+    { readonly procedure: "spellAttackDamage" }
+  >;
+  readonly fillSet: ReadiedCreatureSpellFillSet;
+}): BattleResolutionResult {
+  const { request, fillSet } = input;
+  const ward =
+    request.kind === "readiedSpell"
+      ? readiedSpellAttackWard({
+          input: input.input,
+          invocation: input.invocation,
+          targetId: fillSet.targetId,
+          targetSpatialFacts: fillSet.targetSpatialFacts,
+        })
+      : null;
+  if (ward?.tag === "result") return ward.result;
+  if (ward?.tag === "moved") {
+    return resolveNonSpiritualSpellRelease(
+      { ...input.input, fills: ward.fills },
+      request,
+    );
+  }
+  return resolveTargetedSpellRelease(
+    input.input,
+    input.invocation,
+    fillSet,
+    fillSet.targetId,
+    request.kind === "storedGlyphTriggeringCreature" &&
+      fillSet.targetId === request.targetId,
+  );
 }
 
 function resolveStoredGlyphDirectTargetRelease(
@@ -1161,8 +1217,11 @@ function resolveTargetedSpellReleaseAfterTarget(
 ): BattleResolutionResult {
   const attackPreparation = resolveTargetedSpellAttackPreparation(input);
   if (attackPreparation.tag === "result") return attackPreparation.result;
-  const { spellTargetDamageRiders, releaseResolutionStateAfterHitUses } =
-    attackPreparation;
+  const {
+    spellTargetDamageRiders,
+    releaseResolutionStateAfterHitUses,
+    shovePushes,
+  } = attackPreparation;
   return resolveTargetedSpellDamage({
     input: input.input,
     invocation: input.invocation,
@@ -1170,6 +1229,7 @@ function resolveTargetedSpellReleaseAfterTarget(
     target: input.target,
     spellTargetDamageRiders,
     releaseResolutionStateAfterHitUses,
+    ...optionalProperty("shovePushes", shovePushes),
   });
 }
 
@@ -1179,6 +1239,8 @@ type TargetedSpellAttackPreparation =
       readonly tag: "ready";
       readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
       readonly releaseResolutionStateAfterHitUses: BattleState | null;
+      /** The creatures the hit pushed (Repelling Blast). */
+      readonly shovePushes?: readonly BattleShovePushOutcome[];
     };
 
 type TargetedSpellAttackRollPreparation =
@@ -1436,6 +1498,12 @@ function resolveTargetedSpellAttackAfterRoll(
       targetId: input.target.combatantId,
       targetSpatialFacts: input.fillSet.targetSpatialFacts,
     }),
+    ...cantripHitPushOfferFor({
+      invocation: input.invocation,
+      casterId: input.input.subject.actorId,
+      targetId: input.target.combatantId,
+      targetSpatialFacts: input.fillSet.targetSpatialFacts,
+    }),
   });
   if (hitUses.tag === "result") {
     // A question at the release's hit keeps the state from before the release.
@@ -1473,6 +1541,7 @@ function resolveTargetedSpellAttackAfterRoll(
     critical,
     spellTargetDamageRiders,
     releaseResolutionStateAfterHitUses,
+    shovePushes: hitUses.shovePushes,
   });
 }
 
@@ -1482,6 +1551,7 @@ function resolveTargetedSpellAttackDamageOutcome(
     readonly critical: boolean;
     readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     readonly releaseResolutionStateAfterHitUses: BattleState;
+    readonly shovePushes: readonly BattleShovePushOutcome[];
   },
 ): TargetedSpellAttackPreparation {
   return input.hit
@@ -1495,6 +1565,7 @@ function resolveTargetedSpellAttackHitDamageOutcome(
     readonly critical: boolean;
     readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     readonly releaseResolutionStateAfterHitUses: BattleState;
+    readonly shovePushes: readonly BattleShovePushOutcome[];
   },
 ): TargetedSpellAttackPreparation {
   if (input.fillSet.damageRoll !== undefined) {
@@ -1503,6 +1574,7 @@ function resolveTargetedSpellAttackHitDamageOutcome(
       spellTargetDamageRiders: input.spellTargetDamageRiders,
       releaseResolutionStateAfterHitUses:
         input.releaseResolutionStateAfterHitUses,
+      ...nonEmptyArrayProperty("shovePushes", input.shovePushes),
     };
   }
   if (input.fillSet.sourceDamageRollPenaltyRolls.length > 0) {
@@ -1587,6 +1659,7 @@ type TargetedSpellDamageInput = Pick<
 > & {
   readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   readonly releaseResolutionStateAfterHitUses: BattleState | null;
+  readonly shovePushes?: readonly BattleShovePushOutcome[];
 };
 
 type TargetedSpellDamageWithRollInput = TargetedSpellDamageInput & {
@@ -1850,7 +1923,12 @@ function resolveTargetedSpellSourceDamagePreparation(
 
 type TargetedSpellDamageAmountInput = Pick<
   TargetedSpellDamageLifecycleInput,
-  "input" | "fillSet" | "target" | "releaseDamageBaseState" | "damageRoll"
+  | "input"
+  | "fillSet"
+  | "target"
+  | "releaseDamageBaseState"
+  | "damageRoll"
+  | "shovePushes"
 > & { readonly spellDamageAmount: number };
 
 type TargetedSpellConcentrationPreparation =
@@ -2072,6 +2150,7 @@ function resolveTargetedSpellDamageLifecycle(
     releaseDamageBaseState,
     damageRoll: lifecycleInput.damageRoll,
     spellDamageAmount,
+    ...optionalProperty("shovePushes", lifecycleInput.shovePushes),
   } satisfies TargetedSpellDamageAmountInput;
   const concentrationPreparation =
     resolveTargetedSpellConcentrationLifecycle(damageAmountInput);
@@ -2165,9 +2244,54 @@ function applyTargetedSpellDamageLifecycle(
       input.input.subject.actorId,
     ),
   };
+  return afterReleasedSpellDamage(input, resolvedState);
+}
+
+/**
+ * The Reactions to a readied spell's damage, or the resolved release. A
+ * Glyph of Warding's stored spell opens no window here.
+ */
+function afterReleasedSpellDamage(
+  input: TargetedSpellDamageResolvedLifecycleInput,
+  state: BattleState,
+): BattleResolutionResult {
+  return goesOffAsReaction(input.input)
+    ? openSpellAttackAfterDamageWindow({
+        input: input.input,
+        state,
+        ...releasedSpellDamage(input),
+        deferredMarkedSecondary: undefined,
+      })
+    : {
+        tag: "resolved",
+        state,
+        snapshot: snapshotBattle(state),
+        ...optionalProperty("shovePushes", input.shovePushes),
+      };
+}
+
+/** The released spell's damage to its target, which Reactions can answer. */
+function releasedSpellDamage(input: TargetedSpellDamageResolvedLifecycleInput) {
+  const casterId = input.input.subject.actorId;
+  const damagedId = input.target.combatantId;
+  const shovePushes = input.shovePushes ?? [];
   return {
-    tag: "resolved",
-    state: resolvedState,
-    snapshot: snapshotBattle(resolvedState),
+    shovePushes,
+    primaryEvent: {
+      damageSourceId: casterId,
+      damagedId,
+      damageAmount: toDamageAmount(input.spellDamageAmount),
+      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+        facts: input.fillSet.targetSpatialFacts,
+        damagedId,
+        damageSourceId: casterId,
+      }),
+      ...distanceAfterCantripPushes({
+        casterId,
+        damagedId,
+        facts: input.fillSet.targetSpatialFacts,
+        pushes: shovePushes,
+      }),
+    },
   };
 }

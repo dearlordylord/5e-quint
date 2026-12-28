@@ -991,8 +991,14 @@ function hasExactFallbackComponentSignature(
   components: SpellMechanics["components"],
   material: OngoingRollModifierFallbackEnvelope["material"],
 ): boolean {
+  const fields =
+    material === "required" &&
+    "materialCostGp" in components &&
+    Number.isFinite(components.materialCostGp)
+      ? ["v", "s", "m", "materialCostGp"]
+      : ["v", "s", "m"];
   return (
-    hasExactFields(components, ["v", "s", "m"]) &&
+    hasExactFields(components, fields) &&
     components.v === true &&
     components.s === true &&
     (material === "none"

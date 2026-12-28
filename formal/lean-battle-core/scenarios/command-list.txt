@@ -1,0 +1,14 @@
+grant 1 srd-cultist-fanatic
+srd-cultist-fanatic.command/halt 3
+end
+end
+end
+srd-cultist-fanatic.command/halt 0
+d20 2
+end
+attack 1
+end
+end
+end
+end
+attack 1

@@ -41,6 +41,7 @@ import {
 import {
   isSourceDamageRollPenaltyRollFill,
   isSpellDamageReductionRollFill,
+  LOWERING_DIE_MISMATCH,
 } from "./damage-helpers.ts";
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
@@ -149,6 +150,7 @@ export function selectedAttackFillSet(
     damageRoll,
     duplicateHitInterceptionRoll,
     spellDamageReductionRoll,
+    attackDamageReductionRedirectReductionRoll,
     sourceDamageRollPenaltyRolls,
     attackDamageReductionRedirectDamageType,
     attackDamageReductionRedirectDecision,
@@ -249,6 +251,7 @@ export function selectedAttackFillSet(
     damageRoll,
     duplicateHitInterceptionRoll,
     spellDamageReductionRoll,
+    attackDamageReductionRedirectReductionRoll,
     sourceDamageRollPenaltyRolls,
     attackDamageReductionRedirectDamageType,
     attackDamageReductionRedirectDecision,
@@ -358,6 +361,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     damageRoll: undefined,
     duplicateHitInterceptionRoll: undefined,
     spellDamageReductionRoll: undefined,
+    attackDamageReductionRedirectReductionRoll: undefined,
     sourceDamageRollPenaltyRolls: [],
     attackDamageReductionRedirectDamageType: undefined,
     attackDamageReductionRedirectDecision: undefined,
@@ -391,6 +395,35 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
 
 function selectedAttackFillError(message: string): SelectedAttackFillError {
   return { tag: "invalid", message };
+}
+
+/**
+ * The first Resistance die is the attack target's or the redirect target's;
+ * a second, different one can only be the redirect target's.
+ */
+function rememberSpellDamageReductionRoll(
+  fill: BattleRolledDiceFill,
+  context: SelectedAttackFillContext,
+): SelectedAttackFillError | null {
+  const first = context.spellDamageReductionRoll;
+  if (first === undefined || first.holeId === fill.holeId) {
+    return rememberSelectedAttackFill(
+      first,
+      fill,
+      "Spell damage reduction roll was filled twice.",
+      (value) => {
+        context.spellDamageReductionRoll = value;
+      },
+    );
+  }
+  return rememberSelectedAttackFill(
+    context.attackDamageReductionRedirectReductionRoll,
+    fill,
+    "Spell damage reduction roll was filled twice.",
+    (value) => {
+      context.attackDamageReductionRedirectReductionRoll = value;
+    },
+  );
 }
 
 function rememberSelectedAttackFill<T>(
@@ -500,7 +533,17 @@ function collectSelectedAttackFills(input: {
     });
     if (result !== null && result !== undefined) return result;
   }
-  return null;
+  return redirectReductionRollIssue(input.context);
+}
+
+/** A second Resistance die belongs to the redirect target, so one must be chosen. */
+function redirectReductionRollIssue(
+  context: SelectedAttackFillContext,
+): SelectedAttackFillError | null {
+  return context.attackDamageReductionRedirectReductionRoll !== undefined &&
+    context.attackDamageReductionRedirectTarget === undefined
+    ? selectedAttackFillError(LOWERING_DIE_MISMATCH)
+    : null;
 }
 
 function processSelectedAttackFill(input: {
@@ -1224,14 +1267,7 @@ function processRolledDiceFill(
     );
   }
   if (isSpellDamageReductionRollFill(fill)) {
-    return rememberSelectedAttackFill(
-      context.spellDamageReductionRoll,
-      fill,
-      "Spell damage reduction roll was filled twice.",
-      (value) => {
-        context.spellDamageReductionRoll = value;
-      },
-    );
+    return rememberSpellDamageReductionRoll(fill, context);
   }
   if (isSourceDamageRollPenaltyRollFill(fill)) {
     if (

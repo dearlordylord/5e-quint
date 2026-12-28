@@ -116,6 +116,7 @@ export {
   characterSheetDruidWildShapeKnownForms,
   druidCircleLandChoicesForBuild,
 } from "./druid-features.ts";
+export { fiendishResilienceDamageTypeChoicesForBuild } from "./passive-defenses.ts";
 export {
   characterSheetCompanion,
   createRetainedFamiliarLikeCompanion,
@@ -273,6 +274,7 @@ export type {
   CharacterSheetRetainedCompanionProtocolTag,
   CharacterSheetRetainedCompanionResolvedFormProof,
   CharacterSheetRetainedCompanionState,
+  CharacterSheetResourceRecoveryState,
   CharacterSheetResourceState,
   CharacterSheetSpellAccess,
   CharacterSheetSpellAccessFreeCastExpenditure,
@@ -340,6 +342,7 @@ export {
 } from "./font-of-magic-exchanges.ts";
 
 export { characterSheetWithEquipment } from "./equipment-loadout.ts";
+export { characterSheetPassiveDefenseProjection } from "./passive-defenses.ts";
 export {
   characterSheetAfterEquipmentChange,
   endCharacterSheetAttunement,
@@ -354,3 +357,8 @@ export {
   type CharacterSheetOwnedItemDawnRechargeIssue,
   type CheckedDawnOccurrence,
 } from "./owned-item-dawn-recharge.ts";
+
+export {
+  advanceCharacterSheetClassLevel,
+  type CharacterSheetClassLevelGainInput,
+} from "./class-level-gain.ts";

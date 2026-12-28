@@ -4,6 +4,7 @@ import { Result } from "effect";
 import { expect, test } from "vitest";
 import { battleObjectId } from "./identity.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
@@ -14,7 +15,6 @@ import { syntheticMarkedDamageFeature } from "./marked-secondary-damage.test-sup
 import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import {
   type BattleFill,
-  type CombatantId,
   concentrationSavingThrowFill,
   resolveBattleInterrupt,
   reactionModifierChoice,
@@ -431,29 +431,32 @@ test.each([
     const subject = act.subject;
     const apply = (fills: readonly BattleFill[]) =>
       resolveBattleSubject({ state, subject, fills });
-    const reactionFact = (reactorId: CombatantId) => ({
+    // By hand: the secondary question doesn't ask, and the first one's answer doesn't reach it.
+    const secondReactionFact = () => ({
       kind: "damageSourceWithinReactionRange" as const,
-      reactorId,
+      reactorId: secondId,
       damageSourceId: fighterId,
       sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
         session,
-        reactorId,
+        secondId,
         spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
       ),
       rangeFeet: movementFeet(60),
       reactorCanSeeSource: true,
     });
-    const primaryTarget = targetFill(
-      findHole(act.initialHoles, "targetChoice"),
-      originalId,
-    );
+    const primaryQuestion = findHole(act.initialHoles, "targetChoice");
+    const primaryTarget = targetFill(primaryQuestion, originalId);
     const target =
       scenario === "ordered"
         ? {
             ...primaryTarget,
             spatialFacts: [
               ...(primaryTarget.spatialFacts ?? []),
-              reactionFact(originalId),
+              ...damageSourceFactsAsAsked(primaryQuestion, {
+                nearSourceId: fighterId,
+                reactorIds: [originalId, secondId],
+                reactorSeesSource: true,
+              }),
             ],
           }
         : primaryTarget;
@@ -664,7 +667,7 @@ test.each([
     } as const;
     const secondary = targetFill(current.choice, secondId, [
       sight,
-      ...(scenario === "ordered" ? [reactionFact(secondId)] : []),
+      ...(scenario === "ordered" ? [secondReactionFact()] : []),
     ]);
     if (scenario === "direct") {
       // Nothing passes the barrier of Resilient Sphere (ASSUMPTIONS A175).

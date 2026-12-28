@@ -1,0 +1,45 @@
+{
+ "about": "The save against somebody else's wind has the DC of its caster.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "gust-of-wind"
+    ],
+    "cantrips": [],
+    "level": 5,
+    "maxHp": 32,
+    "slots": [
+     4,
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "warlock",
+   "sheet": "caster-warlock",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [],
+    "cantrips": []
+   }
+  }
+ ],
+ "inputs": [
+  [
+   "gust-of-wind warlock",
+   "d20 1 for=warlock.str"
+  ],
+  "end",
+  [
+   "end @warlock:in-srd-gust-of-wind.int",
+   "d20 14 for=warlock.str"
+  ]
+ ]
+}

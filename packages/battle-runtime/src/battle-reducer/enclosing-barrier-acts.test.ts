@@ -27,8 +27,8 @@ import {
   enclosingBarrierSubjectIssue,
 } from "./enclosing-barrier-acts.ts";
 import {
-  spellCastCanTriggerSpellCastInterruption,
   spellCastInterruptionReactionCapableReactors,
+  spellCastReactionFactsHole,
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
 
@@ -122,12 +122,12 @@ test("a barrier around either caster keeps Counterspell from the other", () => {
   );
   if (invocation === undefined) throw new Error("Expected the caster's spell.");
   const canBeInterrupted = (battle: BattleState) =>
-    spellCastCanTriggerSpellCastInterruption({
+    spellCastReactionFactsHole({
       state: battle,
       casterId: spellCasterId,
       invocation,
       reactors: spellCastInterruptionReactionCapableReactors(battle),
-    });
+    }) !== null;
   expect(canBeInterrupted(state)).toBe(true);
   expect(canBeInterrupted(withEnclosingBarrier(state, allyId))).toBe(true);
   expect(canBeInterrupted(withEnclosingBarrier(state, spellTargetId))).toBe(

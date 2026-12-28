@@ -185,6 +185,12 @@ module attackOutcomeTriggerCoreExamples {
     madeWith: MadeWithWildShapeFormAttack,
   }
 
+  // The Unarmed Strike of a Monk in such a form.
+  pure val wildShapeFormUnarmedStrikeOnACreature: AttackOutcomeFacts = {
+    ...unarmedStrikeOnACreature,
+    madeWith: MadeWithWildShapeFormUnarmedStrike,
+  }
+
   // Primal Strike: "when you hit a creature with an attack roll using a weapon
   // or a Beast form's attack in Wild Shape", "once on each of your turns".
   pure val primalStrikeTrigger: AttackOutcomeTrigger = {
@@ -560,6 +566,13 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(savageAttackerTrigger, AttackHit, wildShapeFormBiteOnACreature))),
     assert(not(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, wildShapeFormBiteOnACreature))),
     assert(attackOutcomeTriggerFires(frenzyTrigger, AttackHit, wildShapeFormBiteOnACreature)),
+  }
+
+  run anUnarmedStrikeInAWildShapeFormMatchesBothOfItsSources = all {
+    assert(attackOutcomeTriggerFires(primalStrikeTrigger, AttackHit, wildShapeFormUnarmedStrikeOnACreature)),
+    assert(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, wildShapeFormUnarmedStrikeOnACreature)),
+    assert(not(attackOutcomeTriggerFires(savageAttackerTrigger, AttackHit, wildShapeFormUnarmedStrikeOnACreature))),
+    assert(not(attackOutcomeTriggerFires(sneakAttackTrigger, AttackHit, wildShapeFormUnarmedStrikeOnACreature))),
   }
 
   run aSpellAttackMatchesOnlyAFilterNamingNoSource = all {

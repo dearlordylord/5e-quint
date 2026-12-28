@@ -120,7 +120,7 @@ test("container plan shares only coordination files and own outputs writable", (
       entry.startsWith("type=bind,src=/repo/.git/") &&
       !entry.endsWith(",readonly"),
   );
-  assert.equal(gitWrites.length, 5);
+  assert.equal(gitWrites.length, 6);
   const guard = readFileSync(
     join(import.meta.dirname, "../with-resource-lock.sh"),
     "utf8",

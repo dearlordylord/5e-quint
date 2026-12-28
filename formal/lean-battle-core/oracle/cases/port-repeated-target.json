@@ -1,0 +1,8 @@
+{
+  "about": "The same creature cannot be chosen twice.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["bane"], "cantrips": []}},
+    {"id": "a", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["bane a a"]
+}

@@ -1,0 +1,8 @@
+{
+ "about": "A total of the DC is enough.",
+ "roster": [
+  {"id": "ghast", "sheet": "srd-ghast", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["claw fighter", "d20 15", "dice 1 1", "d20 5"], "end", "move", "end"]
+}

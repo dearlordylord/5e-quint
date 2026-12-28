@@ -1,14 +1,17 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { battleAmong } from "./attack-roll-after-reaction-battle.test-support.ts";
+import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import {
-  cancels,
+  bonds,
   casterAndOgre,
-  offeredCancellation,
+  clericWithWardingBond,
+  druidAndSatyr,
   SECOND_CASTER,
   says,
   seesTheCasting,
   sorcererAndSatyr,
-  stateOf,
+  standsApart,
   twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
 import {
@@ -23,8 +26,10 @@ import {
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
+  BARBARIAN,
   type Battle,
   CASTER,
   type Json,
@@ -35,6 +40,22 @@ import {
   casts,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import { notTaken, placesForce } from "./nowhere-to-go-battle.test-support.ts";
+
+const AvailableSchema = Schema.Struct({
+  kind: Schema.Literal("available"),
+  tool: Schema.Literal("cancel_battle_action"),
+  arguments: JsonSchema,
+  instruction: Schema.Literal(CANCEL_IMPOSSIBLE_ACTION),
+});
+const ReadSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({ actionCancellation: JsonSchema }),
+  }),
+  chatGptBattleOperations: Schema.optionalKey(
+    Schema.Struct({ cancellation: Schema.optionalKey(JsonSchema) }),
+  ),
+});
 
 type Match = Parameters<Table["act"]>[0];
 const named =
@@ -42,13 +63,35 @@ const named =
   (act) =>
     act.label === label && !act.summary.startsWith("Ready");
 
-/**
- * The attack that drops the weapon first. It comes after the one that changes
- * no weapon and the one that stows it, under the same name.
- */
+/** The attack explicitly drops the held Longsword before it begins. */
 const droppingFirst = (summary: string) => (): Match => {
+  const before = summary.startsWith("Take the Attack action")
+    ? "the attack"
+    : "the Unarmed Strike";
+  return (act) =>
+    act.summary ===
+    `${summary} Drop Longsword held in the main hand before ${before}.`;
+};
+
+/** The first, second, ... of the acts that match, which are named alike. */
+function nthOf(nth: number, match: Match): Match {
   let earlier = 0;
-  return (act) => act.summary === summary && ++earlier === 3;
+  return (act) => match(act) && ++earlier === nth;
+}
+
+/**
+ * Everything the host can read about the battle, with what can be done in it.
+ * The keys of the acts are new after each selection, against delayed calls.
+ */
+async function stateOf(table: Table): Promise<unknown> {
+  const { text } = await table.call("read_battle_state", {});
+  return JSON.parse(text.replaceAll(/"act:[0-9a-f]{32}"/gu, '"act"'));
+}
+
+const cancellationOf = async (table: Table) => {
+  const { operation, chatGptBattleOperations: chatGpt } =
+    Schema.decodeUnknownSync(ReadSchema)(await stateOf(table));
+  return chatGpt?.cancellation ?? operation.result.actionCancellation;
 };
 
 type Open = Awaited<ReturnType<Table["played"]>>;
@@ -63,10 +106,18 @@ async function leavesOpen(
   return table.played("read_battle_state", {});
 }
 
-type Cancellation = Pick<
-  Awaited<ReturnType<typeof offeredCancellation>>,
-  "tool" | "arguments"
->;
+const offeredCancellation = async (table: Table) =>
+  Schema.decodeUnknownSync(AvailableSchema)(await cancellationOf(table));
+
+/** The act is offered to be cancelled, and the battle is as it was before it. */
+async function cancels(table: Table, before: unknown) {
+  const { tool, arguments: args } = await offeredCancellation(table);
+  const { refused, text } = await table.call(tool, args);
+  expect(refused, text).toBe(false);
+  expect(await stateOf(table)).toEqual(before);
+}
+
+type Cancellation = Pick<typeof AvailableSchema.Type, "tool" | "arguments">;
 /** The cancellation of the first, second, ... act that was selected. */
 const selection = (nth: number): Cancellation => ({
   tool: "cancel_battle_action",
@@ -123,7 +174,7 @@ const spellTargets = (hole: Json, targetId: string, place: Json) => [
 ];
 
 const listed =
-  (targetId: string, place: Json): Answer =>
+  (targetId: string, place: Json = {}): Answer =>
   (hole) =>
     hole.kind === "spellTargetList"
       ? {
@@ -131,6 +182,22 @@ const listed =
           spatialFacts: spellTargets(hole, targetId, place),
         }
       : undefined;
+
+/** The caster of Dispel Magic aims at a magical effect within its range. */
+const dispelsEffect: Answer = (hole) => {
+  if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
+  const { choices, targetSpatialFactRequest } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      choices: Schema.Array(JsonSchema),
+      targetSpatialFactRequest: JsonSchema,
+    }),
+  )(hole);
+  const target = choices.find(({ kind }) => kind === "magicalEffect");
+  return {
+    value: target,
+    spatialFacts: [{ ...targetSpatialFactRequest, target }],
+  };
+};
 
 /** All darts of Magic Missile at one creature. */
 const dartsAt =
@@ -212,7 +279,7 @@ const IMPOSSIBLE: readonly Play[] = [
   {
     play: "Blindness/Deafness, Blinded, and the only target behind Total Cover",
     ...sorcererPlay("Blindness/Deafness", says("conditionChoice", "blinded"), [
-      listed(OGRE, BEHIND_TOTAL_COVER),
+      listed(OGRE, { cover: "total" }),
     ]),
     targetFirst: true,
   },
@@ -221,7 +288,7 @@ const IMPOSSIBLE: readonly Play[] = [
     battle: () => casterAndOgre("class_warlock"),
     act: () => named("Hex"),
     chosen: says("abilityChoice", "str"),
-    impossible: [castsAt(OGRE, undefined, BEHIND_TOTAL_COVER)],
+    impossible: [castsAt(OGRE, undefined, { cover: "total" })],
     targetFirst: true,
   },
   {
@@ -282,11 +349,27 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
 
   // .references/srd-5.2.1/spells.md:3490: "you can take a Magic action to move
   // the target, which must remain within the spell's range."
+  // .references/srd-5.2.1/spells.md:5882 (Warding Bond): "The spell ends if you
+  // drop to 0 Hit Points or if you and the target become separated by more than
+  // 60 feet." Within 60 feet the act has no true answer.
+  it("the end of a Warding Bond is cancelled when the two are within 60 feet", async () => {
+    await Table.play(surface, clericWithWardingBond(), async (table) => {
+      await table.act(named("Warding Bond"), [bonds(SECOND_CASTER)]);
+      const before = await stateOf(table);
+      await expect(
+        table.act(casts("End Warding Bond"), [standsApart(60)]),
+      ).rejects.toThrow("beyond 60 feet");
+      await cancels(table, before);
+      await table.act(casts("End Warding Bond"), [standsApart(65)]);
+      await table.goesOn();
+    });
+  });
+
   it("Levitate's Altitude Control is cancelled when the target is out of range", async () => {
     const battle = casterAndOgre("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
       await table.act(named("Levitate"), [
-        castsAt(OGRE, undefined, IN_RANGE),
+        castsAt(OGRE),
         failsSave(OGRE),
         says("controlledVerticalSuspensionInitialRise", { distanceFeet: 20 }),
       ]);
@@ -303,6 +386,17 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
         ]),
       ).rejects.toThrow("invalid");
       await cancels(table, before);
+      // Back within range, the caster lowers it.
+      const lowered = await table.act(casts("Altitude Control"), [
+        (hole) =>
+          hole.kind === "controlledVerticalSuspensionAltitudeChange"
+            ? {
+                value: { direction: "down", distanceFeet: 5 },
+                spatialFacts: [hole.targetRangeFactRequest],
+              }
+            : undefined,
+      ]);
+      expect(lowered.operation.result.result?.tag).toBe("resolved");
       await table.act(casts("End Concentration"), []);
       await table.goesOn();
     });
@@ -364,14 +458,18 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       const hit = await goesOnTo(table, aimed, [declines, hits]);
       expect(kindsOf(hit)).toContain("rolledDice");
       await refusesToCancel(table, cancellation, "acceptedOutcome");
-      await table.settle(hit, [declines, rollsTwos]);
+      await table.settle(hit, [rollsTwos]);
       await table.goesOn();
     });
   });
 
   /** The Cleric defends itself with this act, and the Ogre then attacks it. */
-  async function ogreAttacks(table: Table, defends: Match) {
-    await table.act(defends, [listed(CASTER, {})]);
+  async function ogreAttacks(
+    table: Table,
+    defends: Match,
+    answers: readonly Answer[],
+  ) {
+    await table.act(defends, answers);
     await table.endTurn();
     const aimed = await leavesOpen(table, casts("Greatclub"), [
       attacksFrom(CASTER, 5),
@@ -385,7 +483,9 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
   it("an attack on a creature under Sanctuary can't be cancelled to avoid the save", async () => {
     const battle = casterAndOgre("class_cleric");
     await Table.play(surface, battle, async (table) => {
-      const { aimed, attack } = await ogreAttacks(table, named("Sanctuary"));
+      const { aimed, attack } = await ogreAttacks(table, named("Sanctuary"), [
+        listed(CASTER, {}),
+      ]);
       expect(kindsOf(aimed)).toEqual(["targetingSaveInterdictionOutcome"]);
       await refusesToCancel(table, attack, "revealedDefense");
       await table.settle(aimed, [
@@ -408,7 +508,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
   it("an attack can't be cancelled once its roll is asked with Disadvantage", async () => {
     const battle = casterAndOgre("class_cleric");
     await Table.play(surface, battle, async (table) => {
-      const { aimed, attack } = await ogreAttacks(table, named("Dodge"));
+      const { aimed, attack } = await ogreAttacks(table, named("Dodge"), []);
       expect(aimed.operation.result.envelope.frontier.holes).toMatchObject([
         { kind: "attackRoll", rollMode: "disadvantage" },
       ]);
@@ -424,7 +524,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
     await Table.play(surface, sorcererAndSatyr(), async (table) => {
       const saving = await leavesOpen(table, named("Blindness/Deafness"), [
         says("conditionChoice", "blinded"),
-        listed(SATYR, IN_RANGE),
+        listed(SATYR),
       ]);
       expect(saving.operation.result.envelope.frontier.holes).toMatchObject([
         {
@@ -434,6 +534,109 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       ]);
       await refusesToCancel(table, FIRST_SELECTION, "revealedDefense");
       await table.settle(saving, [failsSave(SATYR)]);
+      await table.goesOn();
+    });
+  });
+
+  // .references/srd-5.2.1/spells.md, "Flaming Sphere": "If you move the sphere
+  // into a creature's space, that creature makes the save against the sphere".
+  it("a ram of Flaming Sphere can't be cancelled once its target's save is asked", async () => {
+    await Table.play(surface, druidAndSatyr(), async (table) => {
+      await table.act(named("Flaming Sphere"), [
+        says("spellAreaChoice", {
+          kind: "pointOriginSphereDiameterArea",
+          areaId: "sphere",
+          originAnchor: { kind: "tableSelectedPoint" },
+        }),
+      ]);
+      // The first ram is aimed at the Druid.
+      const saving = await leavesOpen(table, nthOf(2, casts("Ram with")), [
+        says("movableZoneRamMovement", { moveFeet: 10 }),
+      ]);
+      expect(saving.operation.result.envelope.frontier.holes).toMatchObject([
+        {
+          kind: "savingThrowOutcome",
+          targetRollModes: [{ targetId: SATYR, rollMode: "advantage" }],
+        },
+      ]);
+      await refusesToCancel(table, selection(2), "revealedDefense");
+      await table.settle(saving, [failsSave(SATYR), rollsSpellDamage(2, 2)]);
+      await table.act(casts("End Concentration"), []);
+      await table.goesOn();
+    });
+  });
+
+  // .references/srd-5.2.1/rules-glossary.md, "Unarmed Strike": "The target must
+  // succeed on a Strength or Dexterity saving throw".
+  it.each([
+    ["Grapple", "grappleTargetWithinReach", "grapplerId"],
+    ["Shove", "shoveTargetWithinReach", "shoverId"],
+  ])(
+    "a %s can't be cancelled once its target's save is asked",
+    async (option, reach, strikerId) => {
+      const kind = `${option.toLowerCase()}Outcome`;
+      await Table.play(
+        surface,
+        berserkerAndOgre("barbarian"),
+        async (table) => {
+          const saving = await leavesOpen(
+            table,
+            casts(`Use Unarmed Strike (${option}).`),
+            [
+              says("targetChoice", OGRE, {
+                spatialFacts: [
+                  { kind: reach, [strikerId]: BARBARIAN, targetId: OGRE },
+                ],
+              }),
+            ],
+          );
+          expect(kindsOf(saving)).toEqual([kind]);
+          await refusesToCancel(table, FIRST_SELECTION, "revealedDefense");
+          await table.settle(saving, [
+            says(kind, {
+              succeeded: true,
+              d20TestRoll: { tag: "single", naturalD20: 15 },
+            }),
+          ]);
+          await table.goesOn();
+        },
+      );
+    },
+  );
+
+  // .references/srd-5.2.1/spells.md, "Dispel Magic": "For each ongoing spell of
+  // level 4 or higher on the target, make an ability check using your
+  // spellcasting ability (DC 10 plus that spell's level)."
+  it("Dispel Magic can't be cancelled once its question tells the spell's level", async () => {
+    const battle = battleAmong(["cleric", "bard"]);
+    await Table.play(surface, battle, async (table) => {
+      // With the third of the Spell Slots it can use, one of level 4.
+      await table.act(nthOf(3, named("Spiritual Weapon")), [
+        placesForce("force"),
+        notTaken("targetChoice"),
+      ]);
+      await table.endTurn();
+      const checking = await leavesOpen(table, named("Dispel Magic"), [
+        dispelsEffect,
+      ]);
+      expect(checking.operation.result.envelope.frontier.holes).toMatchObject([
+        { kind: "spellcastingAbilityCheck", dc: 14 },
+      ]);
+      await refusesToCancel(table, selection(3), "revealedDefense");
+      const succeeded = await table.settle(checking, [
+        ({ kind }) =>
+          kind === "spellcastingAbilityCheck"
+            ? {
+                kind: "abilityCheck",
+                value: {
+                  total: 20,
+                  d20TestRoll: { tag: "single", naturalD20: 12 },
+                },
+              }
+            : undefined,
+      ]);
+      // The Bard could lower its own check with Cutting Words.
+      await table.passes(succeeded, []);
       await table.goesOn();
     });
   });
@@ -463,10 +666,9 @@ describe("cancelling an act that Counterspell can answer", () => {
   const playSeen = async (
     game: (table: Table, seen: Open, before: unknown) => Promise<void>,
   ) => {
-    const battle = twoSorcerers();
-    await Table.play("regular", battle, async (table) => {
+    await Table.play("regular", twoSorcerers(), async (table) => {
       const before = await stateOf(table);
-      const seen = await leavesOpen(table, orb, [seesTheCasting(battle)]);
+      const seen = await leavesOpen(table, orb, [seesTheCasting]);
       await game(table, seen, before);
       await table.goesOn();
     });
@@ -545,7 +747,7 @@ it("the flight that Command compels can't be cancelled on the chatgpt surface", 
   await Table.play("chatgpt", battle, async (table) => {
     await table.act(named("Command"), [
       says("compelledBehaviorOptionChoice", "flee"),
-      listed(OGRE, IN_RANGE),
+      listed(OGRE),
       failsSave(OGRE),
     ]);
     await table.endTurn();

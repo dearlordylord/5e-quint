@@ -1,0 +1,22 @@
+{
+ "about": "A creature without a Fly Speed flies after a Dash.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "move by-fly",
+  "dash",
+  "move by-fly"
+ ]
+}

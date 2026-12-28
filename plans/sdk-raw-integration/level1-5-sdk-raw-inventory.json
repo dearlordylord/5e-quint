@@ -87,7 +87,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -150,7 +150,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -419,7 +419,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -483,7 +483,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
-          "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -545,7 +545,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -608,7 +608,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -671,7 +671,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -733,7 +733,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -801,7 +801,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -865,7 +865,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts",
-          "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -927,7 +927,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -13354,7 +13354,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -13413,7 +13413,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/armor-class.test.ts"
         ]
       },
@@ -13479,7 +13479,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/bardic-inspiration-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/bardic-inspiration-selected-identity.test.ts",
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
@@ -13539,7 +13539,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -13648,7 +13648,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -13767,7 +13767,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -13830,7 +13830,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/monk-martial-arts-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/monk-martial-arts-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -13889,7 +13889,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/armor-class.test.ts"
         ]
       },
@@ -13941,19 +13941,29 @@
           "deterministic-admission-projection",
           "selected-identity-replay"
         ],
-        "profileIds": ["character-sheet.healing-resource-action"],
-        "profileOwnerBoundaries": ["character-sheet"],
+        "profileIds": [
+          "character-sheet.healing-resource-action",
+          "unit-feature.touch-healing-pool"
+        ],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": ["character-sheet"],
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": ["character-sheet"],
+        "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
+          "character-sheet"
+        ],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/healing-resource-selected-identity.mbt.test.ts",
+          "packages/character-battle-runtime/src/paladin-lay-on-hands-sdk-handoff.test.ts",
+          "packages/character-sheet-runtime/src/healing-resource-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-sheet",
+      "proposedOwnerBoundary": "multi-owner-sdk-split",
       "rowId": "srd521:classes:level-1:class-feature-grant:paladin_lay_on_hands",
       "rowKind": "class-feature-grant",
       "sdkInventoryDisposition": "sdk-scenario-needed",
@@ -14021,7 +14031,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
           "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -14085,7 +14095,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-creation-runtime/src/rogue-expertise-level6.test.ts",
-          "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -14147,7 +14157,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -14267,7 +14277,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
-          "packages/battle-runtime/src/feature-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/feature-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -14422,7 +14432,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/rests.test.ts"
         ]
       },
@@ -14482,7 +14492,7 @@
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
           "packages/character-sheet-runtime/src/spell-invocation.test.ts",
-          "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -19768,7 +19778,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/danger-sense-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/danger-sense-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-danger-sense.test.ts"
         ]
       },
@@ -19827,7 +19837,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -19887,7 +19897,7 @@
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
           "packages/character-creation-runtime/src/bard-expertise.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -19946,7 +19956,7 @@
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
           "packages/character-sheet-runtime/src/ability-checks.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20004,7 +20014,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -20062,7 +20072,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20140,9 +20150,9 @@
           "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts",
           "packages/battle-runtime/src/battle-runtime-stat-block-actions.test.ts",
           "packages/battle-runtime/src/creature-perception-communication.test.ts",
-          "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
+          "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts",
           "packages/character-battle-runtime/src/index.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/druid-features.test.ts"
         ]
@@ -20248,7 +20258,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -20321,7 +20331,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-monk-focus.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -20385,7 +20395,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -20453,7 +20463,7 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/character-battle-runtime/src/index.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -20567,7 +20577,7 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-favored-enemy.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20625,7 +20635,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -20734,7 +20744,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -20803,7 +20813,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "Character Sheet Font of Magic conversion state plus Character Battle aggregate Spell Slot handoff",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -20863,21 +20873,21 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-sequence-selected-identity.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts",
-          "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-projections.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts"
         ]
@@ -20983,7 +20993,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         ]
       },
@@ -21538,22 +21548,29 @@
         "evidenceTags": ["deterministic-admission-projection"],
         "profileIds": [
           "character-creation.class-feature-source-fact-projection",
-          "character-sheet.ability-check-ability-substitution"
+          "character-sheet.ability-check-ability-substitution",
+          "unit-feature.ability-check-ability-substitution"
         ],
-        "profileOwnerBoundaries": ["character-creation", "character-sheet"],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-creation",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": ["character-creation", "character-sheet"],
         "selectedIdentityEvidenceDisposition": {
-          "owner": "character-creation and character-sheet deterministic projection owners",
-          "reason": "Primal Knowledge support is a retained CharacterBuild source fact plus Character Sheet Ability Check option projection. It has no battle-runtime selected Unit identity replay boundary; deterministic admission/projection tests bind the authored Unit identity to the executable Surface facts.",
+          "owner": "unit-feature.ability-check-ability-substitution",
+          "reason": "Primal Knowledge is a passive class feature with no activation of its own to replay; in battle it adds an ability choice to skill checks while Rage is active. Deterministic battle tests decode the authored SRD Unit record and admit it through the generic ability-check substitution owner; character-creation and character-sheet tests bind it to the Surface facts outside battle.",
           "tag": "not-applicable"
         },
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": [
+          "character-battle-to-battle",
           "character-creation",
           "character-sheet"
         ],
         "unitEvidenceOwnerPaths": [
+          "packages/battle-runtime/src/primal-knowledge-battle-checks.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/ability-checks.test.ts"
         ]
@@ -21615,7 +21632,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -21734,7 +21751,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+          "packages/battle-runtime/src/rogue-steady-aim.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
         ]
       },
@@ -24205,7 +24222,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/slow-fall-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -25174,7 +25191,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25237,7 +25254,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25506,7 +25523,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25570,7 +25587,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
-          "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -25632,7 +25649,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25695,7 +25712,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -25758,7 +25775,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25820,7 +25837,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -25888,7 +25905,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25952,7 +25969,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts",
-          "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -26014,7 +26031,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -55435,7 +55452,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
               "battleReadinessStatus": "owner-evidence-required",
@@ -58296,7 +58313,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
               "battleReadinessStatus": "owner-evidence-required",
@@ -61360,7 +61377,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
               "battleReadinessStatus": "owner-evidence-required",
@@ -61886,10 +61903,10 @@
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
-      "character-sheet": 10,
+      "character-sheet": 9,
       "character-sheet-spell-access": 12,
       "future-runtime-owner-before-sdk": 45,
-      "multi-owner-sdk-split": 11,
+      "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
@@ -61928,10 +61945,10 @@
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
-      "character-sheet-sdk": 9,
+      "character-sheet-sdk": 8,
       "explicit-closure": 60,
       "future-owner-before-sdk": 21,
-      "multi-owner-feature-sdk": 7,
+      "multi-owner-feature-sdk": 8,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
       "spell-effect-owner-review": 34,
@@ -67296,40 +67313,6 @@
       "taskId": "L15-SDK-RAW-03"
     },
     {
-      "candidateUnitIds": ["paladin_lay_on_hands"],
-      "categories": ["class feature"],
-      "classNames": ["Paladin"],
-      "groupId": "l15-sdk-raw-03:character-sheet-sdk:paladin-lay-on-hands",
-      "lane": "character-sheet-sdk",
-      "levelBands": ["level-1"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-sheet"],
-      "rawGroupKey": "[\"L15-SDK-RAW-03\",\"character-sheet-sdk\",\"paladin_lay_on_hands\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:5619"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "paladin_lay_on_hands",
-          "className": "Paladin",
-          "concept": "Paladin Lay On Hands",
-          "levelBand": "level-1",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-sheet",
-          "rowId": "srd521:classes:level-1:class-feature-grant:paladin_lay_on_hands",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 5626,
-            "lineStart": 5619,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Paladin Lay On Hands"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-03"
-    },
-    {
       "candidateUnitIds": ["wizard_arcane_recovery"],
       "categories": ["class feature"],
       "classNames": ["Wizard"],
@@ -67803,6 +67786,40 @@
       ],
       "sampleConcepts": ["Wizard level 1 feature table row"],
       "sdkInventoryDispositions": ["explicit-closure-needed"],
+      "taskId": "L15-SDK-RAW-03"
+    },
+    {
+      "candidateUnitIds": ["paladin_lay_on_hands"],
+      "categories": ["class feature"],
+      "classNames": ["Paladin"],
+      "groupId": "l15-sdk-raw-03:multi-owner-feature-sdk:paladin-lay-on-hands",
+      "lane": "multi-owner-feature-sdk",
+      "levelBands": ["level-1"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
+      "rawGroupKey": "[\"L15-SDK-RAW-03\",\"multi-owner-feature-sdk\",\"paladin_lay_on_hands\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:5619"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "paladin_lay_on_hands",
+          "className": "Paladin",
+          "concept": "Paladin Lay On Hands",
+          "levelBand": "level-1",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "multi-owner-sdk-split",
+          "rowId": "srd521:classes:level-1:class-feature-grant:paladin_lay_on_hands",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 5626,
+            "lineStart": 5619,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Paladin Lay On Hands"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-03"
     },
     {
@@ -86730,7 +86747,7 @@
             "damageRollFillWithGroups(damage, [[5]])",
             "Hp(5)",
             "effect.kind === \"heldLight\"",
-            "expect(snapshotBattle(resolved.state).lightEmitters).toEqual([]);",
+            "expect(snapshotBattle(resolved.state).lightEmitters).toEqual(\n    snapshotBattle(lit.state).lightEmitters,\n  );",
             "expect(snapshotBattle(resolved.state).turn).toMatchObject({",
             "actionResources: []",
             "bonusActionQuotaAvailable: false",

@@ -1,0 +1,8 @@
+{
+  "about": "The extra attack of the Light property as a part of the Attack action. The Bonus Action is left, and there is no second one.",
+  "roster": [
+    {"id": "rogue", "sheet": "rogue5", "init": 25, "with": {"weapon": "shortsword", "weaponUse": "dex", "offHandWeapon": "dagger", "mastery": true, "content": true, "features": ["mastery-nick"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": ["light-attack.nick ogre #1", "attack ogre", "d20 2", "light-attack.nick ogre #1", "d20 15", "dice 2", "light-attack.nick ogre #1", "light-attack ogre #1", "end"]
+}

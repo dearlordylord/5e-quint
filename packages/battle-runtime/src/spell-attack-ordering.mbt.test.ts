@@ -1,14 +1,14 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 
 import { describe, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
-  createSpellAttackOrderingDriver,
-  focusedMbtMaxSteps,
   mbtSpecPath,
-  mbtTraceCount,
-  run,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
+  createSpellAttackOrderingDriver,
   spellAttackOrderingStateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -16,7 +16,7 @@ describe("spell attack ordering MBT", () => {
   it(
     "projects spell attack hole-frontier order and earlier-frontier requests",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-spell-attack-ordering.mbt.qnt",
@@ -24,10 +24,7 @@ describe("spell attack ordering MBT", () => {
         init: "init",
         step: "step",
         driver: createSpellAttackOrderingDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: spellAttackOrderingStateCheck,
       });
     },

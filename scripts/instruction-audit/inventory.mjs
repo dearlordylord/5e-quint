@@ -49,7 +49,8 @@ const isControlFile = (path) =>
 
 const isExcluded = (path) =>
   path.split("/").some((part) => METADATA_ONLY_DIRECTORIES.has(part)) ||
-  path.startsWith("scripts/raw-swarm/out/");
+  path.startsWith("scripts/raw-swarm/out/") ||
+  path.startsWith("formal/lean-battle-core/");
 
 function gitPaths(root, args) {
   return execFileSync("git", ["ls-files", "-z", ...args], {

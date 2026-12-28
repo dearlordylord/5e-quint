@@ -1,6 +1,7 @@
 // -*- mode: Bluespec; -*-
 
 module battleRuntimeConcentrationTests {
+  import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import battleRuntimeSavingThrowRollMode.* from "./battle-runtime-saving-throw-roll-mode"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"

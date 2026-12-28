@@ -1,0 +1,47 @@
+grant 0 srd-ogre
+grant 1 srd-barkskin
+grant 1 srd-gaseous-form
+grant 1 srd-protection-from-evil-and-good
+grant 1 srd-mage-armor
+grant 1 srd-dragons-breath.wis
+grant 2 srd-lemure
+grant 3 srd-ogre
+end
+end
+end
+srd-barkskin 1
+end
+attack 1
+d20 10
+attack 1
+end
+end
+end
+srd-protection-from-evil-and-good 1
+end
+attack 1
+d20 2
+end
+end
+attack 1
+d20 2 2
+end
+srd-gaseous-form 0
+end
+attack 3
+move
+move by-fly
+srd-gaseous-form.reform
+end
+attack 0
+d20 18
+dice 9
+end
+end
+srd-dragons-breath.wis/fire 0
+end
+srd-dragons-breath.breathe.wis/fire @3:in-srd-dragons-breath.wis/fire
+dice 10
+d20 2
+end
+end

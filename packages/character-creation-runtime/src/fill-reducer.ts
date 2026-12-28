@@ -345,6 +345,7 @@ export function choiceFillIssues(
     ? [
         ...cardinalityIssues,
         ...missingRequiredInvocationIssues(fill, fillIndex, hole),
+        ...tooManyAddedSpellListIssues(fill, fillIndex, hole),
       ]
     : [
         ...cardinalityIssues,
@@ -368,6 +369,24 @@ function missingRequiredInvocationIssues(
       message: `${label} requires ${requiredLabel}, which isn't among the chosen invocations.`,
     }),
   );
+}
+
+function tooManyAddedSpellListIssues(
+  fill: ChoiceFill,
+  fillIndex: FillIndex,
+  { addedSpellListOptions }: ChoiceCreationHole,
+): readonly CreationFillIssue[] {
+  if (addedSpellListOptions === undefined) return [];
+  const { max, optionIds } = addedSpellListOptions;
+  const chosen = fill.optionIds.filter((id) => optionIds.includes(id));
+  return chosen.length <= max
+    ? []
+    : [
+        {
+          ...tooManyChoicesIssue(fill, fillIndex, max),
+          message: `Too many choices from other classes' spell lists for character creation hole ${fill.holeId}; expected at most ${max}, got ${chosen.length}: ${chosen.join(", ")}.`,
+        },
+      ];
 }
 
 type ChoiceFill = Extract<CreationFill, { readonly kind: "choice" }>;
@@ -1174,7 +1193,13 @@ export function applyLoadoutFill(
         selection.source.slot === acceptedFill.hole.source.slot,
     )
   ) {
-    return Result.fail(duplicateFillIssue(acceptedFill.fill, fillIndex));
+    return Result.fail(
+      loadoutSlotAnsweredIssue(
+        acceptedFill.fill,
+        fillIndex,
+        acceptedFill.hole.source.slot,
+      ),
+    );
   }
 
   return Result.succeed({
@@ -1463,6 +1488,18 @@ export function duplicateFillIssue(
     fillIndex,
     code: "duplicateFill",
     message: `Duplicate fill for character creation hole: ${fill.holeId}`,
+  };
+}
+
+/** Two owned items can each have a loadout question for one slot, and the slot takes one answer. */
+function loadoutSlotAnsweredIssue(
+  fill: CreationFill,
+  fillIndex: FillIndex,
+  slot: string,
+): CreationFillIssue {
+  return {
+    ...duplicateFillIssue(fill, fillIndex),
+    message: `The ${slot} slot already has a loadout answer. Answer one loadout question for each slot: the others close.`,
   };
 }
 

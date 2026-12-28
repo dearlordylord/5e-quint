@@ -12,6 +12,7 @@
     "./surface/mushroom-collections": "./src/surface/mushroom-collections.ts",
     "./surface/portable-surface": "./src/surface/portable-surface.ts",
     "./surface/mechanics-admission": "./src/surface/mechanics-admission.ts",
+    "./surface/passive-armor-class-bonus": "./src/surface/passive-armor-class-bonus.ts",
     "./surface/mechanics-graph-path": "./src/surface/mechanics-graph-path.ts",
     "./surface/spell-mechanics-path": "./src/surface/spell-mechanics-path.ts",
     "./surface/stat-block-catalog": "./src/surface/stat-block-catalog.ts",
@@ -39,14 +40,14 @@
   "scripts": {
     "generate:mushroom-publication": "tsx src/mushroom-publication.ts --write",
     "check:mushroom-publication": "tsx src/mushroom-publication.ts --check",
-    "lint": "eslint --no-inline-config -c eslint.config.mjs src && prettier --check src",
+    "lint": "pnpm --dir ../.. lint:oxlint packages/surface/src && prettier --check src",
     "circular": "madge --extensions ts --circular src",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "22.19.15",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "ajv": "^8.18.0",
     "tsx": "^4.19.2",
     "typescript": "5.9.3",

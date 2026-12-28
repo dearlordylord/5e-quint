@@ -1,5 +1,6 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.legendary-action-lifecycle
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.paladin-divine-sense
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE
 // Authored-free creature-state queries and transitions used by battle execution.
 // Creature initialization, support-profile admission, and presentation joins stay
@@ -92,7 +93,7 @@ export function normalizeEarlyEndedOngoingFeatures(
   for (const [id, combatant] of state.combatants) {
     const activeOngoingFeatureOccurrences =
       activeOngoingFeatureOccurrencesForCombatant(state, combatant);
-    const activeEffects = activeEffectsWithoutSourceDisabledConditionEffects(
+    const activeEffects = activeEffectsWithoutSourceDisabledEffects(
       state,
       activeEffectsWithoutDetachedBoundHeldWeaponEffects(state, combatant),
     );
@@ -115,23 +116,26 @@ export function normalizeEarlyEndedOngoingFeatures(
 }
 
 /**
- * Drops condition effects that end when their source has the Incapacitated
- * condition or dies (Turn Undead), once the source has it or is dead.
+ * Drops the effects that end when their source has the Incapacitated condition
+ * or dies (Turn Undead, Divine Sense), once the source has it or is dead.
  */
-function activeEffectsWithoutSourceDisabledConditionEffects(
+function activeEffectsWithoutSourceDisabledEffects(
   state: BattleState,
   activeEffects: BattleCreatureState["activeEffects"],
 ): BattleCreatureState["activeEffects"] {
   return activeEffects.filter(
     (effect) =>
-      !isConditionActiveEffectEndingBy(
-        effect,
-        "anyDamageOrSourceIncapacitatedOrDead",
-      ) || !conditionEffectSourceDisabled(state, effect.sourceCombatantId),
+      !(
+        effect.kind === "paladinDivineSense" ||
+        isConditionActiveEffectEndingBy(
+          effect,
+          "anyDamageOrSourceIncapacitatedOrDead",
+        )
+      ) || !effectSourceDisabled(state, effect.sourceCombatantId),
   );
 }
 
-function conditionEffectSourceDisabled(
+function effectSourceDisabled(
   state: BattleState,
   sourceId: CombatantId,
 ): boolean {
@@ -349,6 +353,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   opportunityAttackDenied: nonSpatialActiveEffectOccurrence,
   reactionsDenied: nonSpatialActiveEffectOccurrence,
   paladinSacredWeapon: nonSpatialActiveEffectOccurrence,
+  paladinDivineSense: nonSpatialActiveEffectOccurrence,
   possession: nonSpatialActiveEffectOccurrence,
   targetingSaveInterdiction: nonSpatialActiveEffectOccurrence,
   savingThrowRollMode: nonSpatialActiveEffectOccurrence,

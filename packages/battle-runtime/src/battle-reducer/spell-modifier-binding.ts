@@ -32,7 +32,7 @@ export function boundFixedCostMovementReplacementEffect(
   effect: EffectOf<"fixedCostMovementReplacement">,
 ): BoundFixedCostMovementReplacementEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "fixedCostMovementReplacement"
+  return facts.procedure === "fixedCostMovementReplacement"
     ? {
         ...effect,
         movementCostFeet: facts.activeEffect.movementCostFeet,
@@ -46,7 +46,7 @@ export function weaponAttackDamageEnhancementBonus(
   effect: EffectOf<"weaponAttackDamageEnhancement">,
 ): WeaponAttackDamageEnhancementSpellProcedureExecution["bonus"] | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "weaponAttackDamageEnhancement"
+  return facts.procedure === "weaponAttackDamageEnhancement"
     ? facts.bonus
     : undefined;
 }
@@ -67,7 +67,7 @@ export function boundSaveGatedTurnConstraintBundleEffect(
   effect: EffectOf<"saveGatedTurnConstraintBundle">,
 ): BoundSaveGatedTurnConstraintBundleEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "saveGatedTurnConstraintBundle"
+  return facts.procedure === "saveGatedTurnConstraintBundle"
     ? {
         ...effect,
         save: { ability: facts.ability, dc: facts.dc },
@@ -85,7 +85,7 @@ export function boundRolledTurnBehaviorEffect(
   effect: EffectOf<"rolledTurnBehavior">,
 ): BoundRolledTurnBehaviorEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "saveGatedRolledTurnBehavior"
+  return facts.procedure === "saveGatedRolledTurnBehavior"
     ? {
         ...effect,
         save: { ability: facts.ability, dc: facts.dc },
@@ -106,7 +106,7 @@ export function boundTargetingSaveInterdictionEffect(
   effect: EffectOf<"targetingSaveInterdiction">,
 ): BoundTargetingSaveInterdictionEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "targetingSaveInterdiction"
+  return facts.procedure === "targetingSaveInterdiction"
     ? { ...effect, save: facts.activeEffect.save }
     : undefined;
 }
@@ -133,7 +133,7 @@ export function boundGrantedAreaSaveDamageActionEffect(
   effect: EffectOf<"grantedAreaSaveDamageAction">,
 ): BoundGrantedAreaSaveDamageActionEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  if (facts?.procedure === "grantedAreaSaveDamageAction") {
+  if (facts.procedure === "grantedAreaSaveDamageAction") {
     return {
       ...effect,
       save: { ability: facts.ability, dc: facts.dc },
@@ -142,7 +142,7 @@ export function boundGrantedAreaSaveDamageActionEffect(
       damageDieSize: facts.damageDieSize,
     };
   }
-  return facts?.procedure === "repeatableAreaSaveDamage" &&
+  return facts.procedure === "repeatableAreaSaveDamage" &&
     effect.hostAreaId !== undefined
     ? {
         ...effect,

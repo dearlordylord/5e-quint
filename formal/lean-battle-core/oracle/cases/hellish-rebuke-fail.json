@@ -1,0 +1,8 @@
+{
+  "about": "2d10 on a failed save.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "warlock", "sheet": "warlock1", "init": 18}
+  ],
+  "inputs": ["attack warlock", "d20 12", "dice 1", "hellish-rebuke", "d20 5", "dice 3 4", "end"]
+}
