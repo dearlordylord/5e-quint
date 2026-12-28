@@ -9,17 +9,11 @@ import {
   begun,
   commandAct,
   onlyHole,
-  openedPlay,
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
-import {
-  damaged,
-  findSteedUnitId,
-  snapshotOf,
-  steedId,
-} from "./find-steed.test-support.ts";
-import { discoverBattleActs, type CombatantId } from "./index.ts";
+import { findSteedUnitId, steedId } from "./find-steed.test-support.ts";
+import { discoverBattleActs } from "./index.ts";
 import {
   commanded,
   creature,
@@ -31,24 +25,27 @@ import {
   besideEnclosedSteed,
   cureWoundsId,
   curedRider,
+  ended,
+  hpOf,
   SPELLCASTING_FOE,
   riding,
   sharedAt,
+  withHitPoints,
 } from "./steed-bonus-actions.test-support.ts";
 import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-const hpOf = ({ session }: BattlePlay, id: CombatantId) =>
-  Number(snapshotOf(session, id).hp);
-const ended = (play: BattlePlay) => commanded(play, "endTurn");
 const wounded = (play: BattlePlay, rider: number, steed: number) =>
-  openedPlay(damaged(damaged(play.session, riderId, rider), steedId, steed));
+  withHitPoints(withHitPoints(play, riderId, rider), steedId, steed);
 /** The foe's turn, once the caster and its steed have had theirs. */
 const foesTurn = (
   battle: typeof beside,
   { rider = 50, steed = 5 } = {},
 ): BattlePlay =>
   wounded(ended(ended(battle("celestial", SPELLCASTING_FOE))), rider, steed);
+
+/** Dice of 3 and 4 with either creature's spellcasting modifier of 3. */
+const CURED = 3 + 4 + 3;
 
 /** The caster can cast Cure Wounds once itself. */
 const CURING_CASTER: Parameters<typeof beside>[1] = {
@@ -62,8 +59,7 @@ const CURING_CASTER: Parameters<typeof beside>[1] = {
 describe("Life Bond", () => {
   test("restores as many Hit Points to the steed within 5 feet", () => {
     const cured = curedRider(foesTurn(beside), spellTargetId, [3, 4]);
-    const regained = hpOf(cured, riderId) - 50;
-    expect(regained).toBeGreaterThan(7 - 1);
+    expect(hpOf(cured, riderId)).toBe(50 + CURED);
     // The table says how far apart they are before anything else goes on.
     expect(
       discoverBattleActs(cured.session).map(({ subject }) => subject),
@@ -76,7 +72,7 @@ describe("Life Bond", () => {
     ]);
     const asked = begun(cured, offered(cured, "shareRegainedHitPoints"));
     const shared = answered(asked, sharedAt(onlyHole(asked), 5));
-    expect(hpOf(shared, steedId)).toBe(5 + regained);
+    expect(hpOf(shared, steedId)).toBe(5 + CURED);
     expect(commandAct(shared, "shareRegainedHitPoints")).toBeUndefined();
     expect(commandAct(shared, "endTurn")).toBeDefined();
   });
@@ -92,7 +88,8 @@ describe("Life Bond", () => {
 
   test("asks nothing while the caster rides the steed", () => {
     const cured = curedRider(foesTurn(riding), spellTargetId, [3, 4]);
-    expect(hpOf(cured, steedId) - 5).toBe(hpOf(cured, riderId) - 50);
+    expect(hpOf(cured, riderId)).toBe(50 + CURED);
+    expect(hpOf(cured, steedId)).toBe(5 + CURED);
     expect(commandAct(cured, "shareRegainedHitPoints")).toBeUndefined();
   });
 
@@ -133,7 +130,8 @@ describe("Life Bond", () => {
       5,
     );
     const cured = curedRider(castersNext, riderId, [3, 4]);
-    expect(hpOf(cured, steedId) - 5).toBe(hpOf(cured, riderId) - 50);
+    expect(hpOf(cured, riderId)).toBe(50 + CURED);
+    expect(hpOf(cured, steedId)).toBe(5 + CURED);
   });
 
   // spells.md, "Resilient Sphere": "Nothing ... can pass through the barrier, in
@@ -145,7 +143,7 @@ describe("Life Bond", () => {
       5,
     );
     const cured = curedRider(start, riderId, [3, 4]);
-    expect(hpOf(cured, riderId)).toBeGreaterThan(50);
+    expect(hpOf(cured, riderId)).toBe(50 + CURED);
     expect(hpOf(cured, steedId)).toBe(5);
     expect(commandAct(cured, "shareRegainedHitPoints")).toBeUndefined();
   });
@@ -165,8 +163,6 @@ describe("Life Bond", () => {
       [{ ...fact, targetId: spellTargetId }],
     ])
       expect(tryAnswer(asked, { ...right, spatialFacts }).tag).toBe("refused");
-    expect(hpOf(answered(asked, right), steedId) - 5).toBe(
-      hpOf(cured, riderId) - 50,
-    );
+    expect(hpOf(answered(asked, right), steedId)).toBe(5 + CURED);
   });
 });

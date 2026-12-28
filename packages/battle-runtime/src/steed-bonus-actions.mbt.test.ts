@@ -13,7 +13,6 @@ import {
   answered,
   begun,
   onlyHole,
-  openedPlay,
   playedThrough,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
@@ -29,12 +28,7 @@ import {
   quintVariantTag,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  actOf,
-  damaged,
-  snapshotOf,
-  steedId,
-} from "./find-steed.test-support.ts";
+import { actOf, steedId } from "./find-steed.test-support.ts";
 import {
   discoverBattleActs,
   type BattleFill,
@@ -56,9 +50,11 @@ import {
   beside,
   bonusActionTaken,
   curedRider,
+  hpOf,
   SPELLCASTING_FOE,
   isFrightened,
   sharedAt,
+  withHitPoints,
   withLimitedSteed,
   withSlowedSteed,
   type SteedForm,
@@ -120,9 +116,6 @@ const LIMITED: Readonly<Record<string, (play: BattlePlay) => BattlePlay>> = {
   ActionOrBonusAction: withSlowedSteed,
   OneOfThree: (play) => withLimitedSteed(play, "moveActionOrBonusAction"),
 };
-
-const withHitPoints = (play: BattlePlay, id: CombatantId, hp: number) =>
-  openedPlay(damaged(play.session, id, hp));
 
 const opened = (kind: SteedForm): BattlePlay =>
   withHitPoints(
@@ -208,7 +201,7 @@ const createSteedDriver = () =>
   });
 
 function projection(play: BattlePlay) {
-  const hp = (id: CombatantId) => Number(snapshotOf(play.session, id).hp);
+  const hp = (id: CombatantId) => hpOf(play, id);
   return {
     turn: TURNS[currentActorId(play.session.state)],
     ridden: isRiding(play),

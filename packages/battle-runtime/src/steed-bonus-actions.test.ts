@@ -16,12 +16,7 @@ import {
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
-import {
-  FORMS,
-  steedId,
-  damaged,
-  snapshotOf,
-} from "./find-steed.test-support.ts";
+import { FORMS, steedId } from "./find-steed.test-support.ts";
 import {
   battleEffectExecutionRefForTest,
   savingThrowOutcomeFill,
@@ -62,9 +57,12 @@ import {
   bonusActionAnswer,
   bonusActionBegun,
   bonusActionTaken,
+  ended,
+  hpOf,
   isFrightened,
   riding,
   SPELLCASTING_FOE,
+  withHitPoints,
   withLimitedSteed,
   withSlowedSteed,
   type SteedForm,
@@ -72,15 +70,10 @@ import {
 import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
 
 const EVERY_FORM = Object.keys(FORMS) as readonly SteedForm[];
-const hpOf = ({ session }: BattlePlay, id: CombatantId) =>
-  Number(snapshotOf(session, id).hp);
-const hurt = (play: BattlePlay, id: CombatantId, hp: number) =>
-  openedPlay(damaged(play.session, id, hp));
 const commandNames = ({ session }: BattlePlay) =>
   discoverBattleActs(session).map(({ subject }) =>
     subject.tag === "runtimeCommand" ? subject.command : subject.tag,
   );
-const ended = (play: BattlePlay) => commanded(play, "endTurn");
 
 describe("a steed's Bonus Action", () => {
   // The steed "takes its turn immediately after yours".
@@ -198,7 +191,7 @@ describe("Healing Touch", () => {
     [2, 9],
     [4, 11],
   ])("of a level %i casting restores 2d8 plus the level", (slot, restored) => {
-    const play = hurt(riding("celestial", {}, slot), riderId, 50);
+    const play = withHitPoints(riding("celestial", {}, slot), riderId, 50);
     const healed = bonusActionTaken(play, { targetId: riderId, dice: [3, 4] });
     expect(hpOf(healed, riderId)).toBe(50 + restored);
   });
@@ -213,21 +206,24 @@ describe("Healing Touch", () => {
         rangeFeet: 5,
       },
     });
-    const wounded = hurt(riding("celestial"), steedId, 1);
+    const wounded = withHitPoints(riding("celestial"), steedId, 1);
     const healed = bonusActionTaken(wounded, { targetId: steedId });
     expect(hpOf(healed, steedId)).toBe(10);
   });
 
   test("restores no more than the target's maximum", () => {
-    const healed = bonusActionTaken(hurt(riding("celestial"), riderId, 98), {
-      targetId: riderId,
-    });
+    const healed = bonusActionTaken(
+      withHitPoints(riding("celestial"), riderId, 98),
+      {
+        targetId: riderId,
+      },
+    );
     expect(hpOf(healed, riderId)).toBe(100);
   });
 
   test("works where the steed can't see its target", () => {
     const blinded = withCondition(riding("celestial"), steedId, "blinded");
-    const healed = bonusActionTaken(hurt(blinded, riderId, 50), {
+    const healed = bonusActionTaken(withHitPoints(blinded, riderId, 50), {
       targetId: riderId,
     });
     expect(hpOf(healed, riderId)).toBe(59);
@@ -235,13 +231,19 @@ describe("Healing Touch", () => {
 
   // It is no spell, so the steed shares nothing (ASSUMPTIONS.md A214).
   test("of the rider restores nothing to the steed", () => {
-    const wounded = hurt(hurt(riding("celestial"), riderId, 50), steedId, 5);
+    const wounded = withHitPoints(
+      withHitPoints(riding("celestial"), riderId, 50),
+      steedId,
+      5,
+    );
     const healed = bonusActionTaken(wounded, { targetId: riderId });
     expect(hpOf(healed, steedId)).toBe(5);
   });
 
   test("refuses each wrong answer, and then takes the right ones", () => {
-    const asked = bonusActionBegun(hurt(riding("celestial"), riderId, 50));
+    const asked = bonusActionBegun(
+      withHitPoints(riding("celestial"), riderId, 50),
+    );
     const hole = askedHole(asked, "targetChoice");
     const right = bonusActionAnswer(hole, { targetId: riderId });
     for (const wrong of [

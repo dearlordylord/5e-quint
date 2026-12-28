@@ -55,18 +55,30 @@ export function moveActionOrBonusActionTurnResources(
     : disableMovementActionBonusActionExclusion(resources);
 }
 
-export function battleStateWithReconciledActionBar(
+/** What these conditions leave of the resources of the creature's turn. */
+export function restrictedTurnResources(
   state: BattleState,
-): BattleState {
-  const actor = state.combatants.get(currentActorId(state));
-  const currentTurnResources = moveActionOrBonusActionTurnResources(
+  resources: BattleTurnResources,
+  actor: BattleCreatureState | undefined,
+): BattleTurnResources {
+  return moveActionOrBonusActionTurnResources(
     state,
     withActionAndBonusActionBarred(
-      state.currentTurnResources,
+      resources,
       actor !== undefined &&
         turnRestrictionInEffect(state, actor, "noActionOrBonusAction"),
     ),
     actor,
+  );
+}
+
+export function battleStateWithReconciledActionBar(
+  state: BattleState,
+): BattleState {
+  const currentTurnResources = restrictedTurnResources(
+    state,
+    state.currentTurnResources,
+    state.combatants.get(currentActorId(state)),
   );
   return currentTurnResources === state.currentTurnResources
     ? state

@@ -13,7 +13,9 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
+  damaged,
   FORMS,
+  snapshotOf,
   steedBattle,
   steedId,
   withSteed,
@@ -52,6 +54,16 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 export const cureWoundsId = "cure_wounds";
 type SteedBattle = Parameters<typeof steedBattle>[0];
 export type SteedForm = keyof typeof FORMS;
+
+export const ended = (play: BattlePlay): BattlePlay =>
+  commanded(play, "endTurn");
+export const hpOf = ({ session }: BattlePlay, id: CombatantId): number =>
+  Number(snapshotOf(session, id).hp);
+export const withHitPoints = (
+  play: BattlePlay,
+  id: CombatantId,
+  hp: number,
+): BattlePlay => openedPlay(damaged(play.session, id, hp));
 
 /** The caster's turn, beside its steed of this kind. */
 export const beside = (
@@ -193,7 +205,6 @@ export function besideEnclosedSteed(
   form: SteedForm,
   input: SteedBattle = {},
 ): BattlePlay {
-  const ended = (play: BattlePlay) => commanded(play, "endTurn");
   const start = beside(form, { ...input, ...SPELLCASTING_FOE });
   return ended(enclosed(ended(ended(start)), steedId));
 }
@@ -224,7 +235,6 @@ export const withLimitedSteed = (
 
 /** From the caster's turn to its next, with the foe's Slow on the steed. */
 export function withSlowedSteed(play: BattlePlay): BattlePlay {
-  const ended = (turn: BattlePlay) => commanded(turn, "endTurn");
   const foesTurn = ended(ended(play));
   const act = spellAct({
     session: foesTurn.session,
