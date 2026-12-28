@@ -987,12 +987,9 @@ function resolveObjectLight(
     );
   }
 
-  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(
-    input,
-    [],
-    { kind: "magicAction" },
-    undefined,
-  );
+  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(input, [], {
+    kind: "magicAction",
+  });
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }

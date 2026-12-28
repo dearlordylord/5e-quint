@@ -18,10 +18,12 @@
 // Protection" ("You and your allies in the aura" and "the creature chooses
 // which aura while in them").
 import { Match } from "effect";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import {
+  creaturesOnBattlefieldIssue,
+  type ReportedCreaturesIssue,
+} from "./away-from-battlefield.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
-  BattleInvalidReasonCode,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
 } from "../battle-state-execution.ts";
@@ -43,20 +45,12 @@ type ReportEmanationAuraMembersSubject = Extract<
   }
 >;
 
-type MemberIdsIssue = {
-  readonly reason: Extract<
-    BattleInvalidReasonCode,
-    "unsupportedActOption" | "missingCombatant"
-  >;
-  readonly message: string;
-};
-
 // A spell's Emanation doesn't affect the creatures its caster designated
 // (Spirit Guardians), so they are never its members.
 function unaffectedMemberIssue(
   aura: BattleEmanationAuraOccurrence,
   memberIds: readonly CombatantId[],
-): MemberIdsIssue | undefined {
+): ReportedCreaturesIssue | undefined {
   if (
     emanationAuraAffectsOnlyOrigin(aura) &&
     memberIds.some((id) => id !== aura.originId)
@@ -84,7 +78,7 @@ function unaffectedMemberIssue(
 function memberIdsIssue(
   input: BattleResolutionInputForSubject<ReportEmanationAuraMembersSubject>,
   aura: BattleEmanationAuraOccurrence,
-): MemberIdsIssue | undefined {
+): ReportedCreaturesIssue | undefined {
   const { memberIds, originId } = input.subject;
   if (
     new Set(memberIds).size !== memberIds.length ||
@@ -96,22 +90,10 @@ function memberIdsIssue(
         "Report each member of an aura once, without its origin unless it chose itself.",
     };
   }
-  const unaffected = unaffectedMemberIssue(aura, memberIds);
-  if (unaffected !== undefined) return unaffected;
-  if (!memberIds.every((id) => input.state.combatants.has(id))) {
-    return {
-      reason: "missingCombatant",
-      message: "An aura's members must be creatures in the battle.",
-    };
-  }
-  return memberIds.some((id) =>
-    combatantIsAwayFromBattlefield(input.state.combatants.get(id)),
-  )
-    ? {
-        reason: "unsupportedActOption",
-        message: "An aura's members must be on the battlefield.",
-      }
-    : undefined;
+  return (
+    unaffectedMemberIssue(aura, memberIds) ??
+    creaturesOnBattlefieldIssue(input.state, memberIds, "An aura's members")
+  );
 }
 
 /**

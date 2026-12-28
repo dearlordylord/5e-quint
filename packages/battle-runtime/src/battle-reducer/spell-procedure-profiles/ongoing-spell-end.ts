@@ -1,3 +1,5 @@
+import type { CharacterBattleMetamagicOptionFact } from "../../character-battle-resource-execution.ts";
+import { optionalProperty } from "../../optional-property.ts";
 import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET } from "../../active-effect/execution-vocabulary.ts";
@@ -963,7 +965,8 @@ type TrackedDispellableOngoingSpellActiveEffect = Extract<
     readonly kind:
       | "spellObjectContactDamage"
       | "spatialMeleeSpellAttackProxy"
-      | SpellOnItsTargetEffect["kind"];
+      | SpellOnItsTargetEffect["kind"]
+      | "soundlessArea";
   }
 >;
 
@@ -1103,6 +1106,7 @@ function resolveOngoingSpellEndSpellAct(input: {
   readonly actorId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const unrelatedFill = ongoingSpellEndUnrelatedFill(input.fillSet);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -1155,7 +1159,6 @@ function resolveOngoingSpellEndSpellAct(input: {
     input,
     selectedTarget.kind === "combatant" ? [selectedTarget.combatantId] : [],
     { kind: "magicAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -1178,6 +1181,7 @@ function resolveOngoingSpellEndSpellAct(input: {
     return resolveOngoingSpellEndDispelException({
       state: input.input.state,
       actorId: input.actorId,
+      ...optionalProperty("metamagicApplications", input.metamagicApplications),
       invocation: input.invocation,
       exception: dispelException,
     });
@@ -1267,6 +1271,7 @@ function resolveOngoingSpellEndSpellAct(input: {
   return settleOngoingSpellEnding({
     state: input.input.state,
     actorId: input.actorId,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     invocation: input.invocation,
     endedOccurrences: [...automaticallyEnded, ...successfullyChecked],
   });
@@ -1275,6 +1280,7 @@ function resolveOngoingSpellEndSpellAct(input: {
 function settleOngoingSpellEnding(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[];
 }): BattleResolutionResult {
@@ -1283,6 +1289,7 @@ function settleOngoingSpellEnding(input: {
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") return resourced;
   return resolutionFromStateResult({
@@ -1436,6 +1443,7 @@ function activeMagicSuppressionAuraMatchesTarget(
 function resolveOngoingSpellEndDispelException(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly exception: Extract<
     OngoingSpellEndDispelException,
@@ -1447,6 +1455,7 @@ function resolveOngoingSpellEndDispelException(input: {
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   return resolutionFromStateResult(resourced);
 }
@@ -1778,7 +1787,16 @@ function trackedActiveEffectSourceSpellLevel(
   combatant: BattleCreatureState,
   effect: TrackedDispellableOngoingSpellActiveEffect,
 ): BattleSpellEffectLevel | undefined {
-  if (isSpellOnItsTarget(effect)) return effect.sourceSpellLevel;
+  if (isSpellOnItsTarget(effect) || effect.kind === "soundlessArea")
+    return effect.sourceSpellLevel;
+  return retainedCastingSpellLevel(combatant, effect);
+}
+
+/** The level of the casting its own character caster still retains. */
+function retainedCastingSpellLevel(
+  combatant: BattleCreatureState,
+  effect: TrackedDispellableOngoingSpellActiveEffect,
+): BattleSpellEffectLevel | undefined {
   if (combatant.origin.kind !== "character") return undefined;
   if (effect.sourceCombatantId !== combatant.combatantId) return undefined;
   const source = characterRetainedSpellProcedureExecution(
@@ -1909,7 +1927,8 @@ function isTrackedDispellableOngoingSpellActiveEffect(
   return (
     effect.kind === "spellObjectContactDamage" ||
     effect.kind === "spatialMeleeSpellAttackProxy" ||
-    isSpellOnItsTarget(effect)
+    isSpellOnItsTarget(effect) ||
+    effect.kind === "soundlessArea"
   );
 }
 

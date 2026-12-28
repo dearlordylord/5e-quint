@@ -166,6 +166,7 @@ const CANCELLABLE_COMMANDS = {
   reportReadyTrigger: false,
   reportEmanationAuraMembers: false,
   reportLightExposure: false,
+  reportSoundlessAreaOccupants: false,
   creatureFalls: false,
   creatureTypeProtectionConditionAttempt: false,
   creatureTypeProtectionPossessionAttempt: false,

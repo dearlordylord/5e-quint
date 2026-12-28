@@ -65,7 +65,7 @@ import {
   type BoundGrantedAreaSaveDamageActionEffect,
 } from "../spell-modifier-binding.ts";
 import { applyGrantedAreaSaveDamageActionSpellEffect } from "../spells-active-effects.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { spellAreaChoiceHole } from "../spells-targeting.ts";
 import {
   DcSourceSchema,
@@ -573,16 +573,14 @@ function resolveRepeatableAreaSaveDamage(
       "The caster must see the point the storm area appears at.",
     );
   }
-  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(
-    input,
-    [],
-    { kind: "magicAction" },
-    undefined,
-  );
+  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(input, [], {
+    kind: "magicAction",
+  });
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }
-  const cast = spendSpellCastResources({
+  const cast = spendConfiguredSpellCastResources({
+    resolution: input,
     state: applyGrantedAreaSaveDamageActionSpellEffect(
       breakBattleConcentration(state, input.actorId),
       input.actorId,
@@ -592,9 +590,6 @@ function resolveRepeatableAreaSaveDamage(
       input.input.subject.procedureRef,
       areaChoice.areaId,
     ),
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: state,
   });
   if (cast.tag === "invalid") return cast;
   const effect = castGrantedStrikeEffect(

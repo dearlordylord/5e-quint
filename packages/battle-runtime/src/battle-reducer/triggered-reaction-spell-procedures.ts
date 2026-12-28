@@ -64,6 +64,7 @@ import {
   spendSpellAccessResource,
   type SpellCastResourceSpendResult,
 } from "./spells-resolve-resources.ts";
+import { preventedCastReason } from "./soundless-area-spellcasting.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
 import {
   damageAmountByTypeAfterSaveDamageResult,
@@ -143,18 +144,13 @@ export function resolveCastTriggeredReactionSpellCommand(
       "Triggered Reaction spell no longer has its required runtime spell resource.",
     );
   }
-  if (
-    activeOngoingFeaturesPreventSpellInvocation(
-      input.state,
-      reactor,
-      invocation,
-    )
-  ) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Triggered Reaction spell is unavailable while an active ongoing feature prevents spellcasting.",
-    );
+  const preventedReason = preventedCastReason("Triggered Reaction spell", {
+    state: input.state,
+    actor: reactor,
+    invocation,
+  });
+  if (preventedReason !== undefined) {
+    return invalidResult(input.state, "staleSubject", preventedReason);
   }
   if (
     !triggeredReactionSpellTurnResourceAvailable(

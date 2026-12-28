@@ -15,7 +15,7 @@ import {
 } from "./battle-runtime-protocol.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,

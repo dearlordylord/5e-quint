@@ -1,3 +1,5 @@
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
+import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
@@ -147,11 +149,13 @@ import {
 import {
   isSpellAccessResource,
   spendSpellAccessResource,
-  spendSpellCastResources,
 } from "./spells-resolve-resources.ts";
 import { resolveChainedSpellAttackDamageAct } from "./spells-resolve-chained.ts";
 import { resolveStoredGlyphAttackBurstSaveDamageSpellRelease } from "./spells-resolve-attack-burst.ts";
-import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
+import {
+  spellCastInterruptFrame,
+  spellCastMetamagicApplicationsInput,
+} from "./spell-cast-interrupt-frame.ts";
 import type { ReadiedSpellRuntimeLaneInvocation } from "./spell-execution-facts.ts";
 import type { StoredGlyphSpellReleasePlan } from "./spell-procedure-profiles/resolution-contract.ts";
 
@@ -323,6 +327,7 @@ export function resolveMovableLightCastSpellAct(input: {
     }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (movableLightFillSetHasUnrelatedFills(input.fillSet)) {
@@ -369,6 +374,7 @@ export function resolveMovableLightCastSpellAct(input: {
       castingResource: spellCastingTimeResourceForSpellCast({
         invocation: input.invocation,
       }),
+      ...spellCastMetamagicApplicationsInput(input.metamagicApplications),
       continuation: spellReplayContinuation(input.input),
     }),
     input.input,
@@ -376,11 +382,9 @@ export function resolveMovableLightCastSpellAct(input: {
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: input.input.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
   });
   /* v8 ignore start -- @preserve -- Defensive internal guard: dispatcher admission proves this cantrip's Magic Action, and spell-cast interrupt replay cannot spend the caster's Action before this synchronous commit. */
   if (resourced.tag === "invalid") return resourced;
