@@ -1,3 +1,4 @@
+import { suspendedCastParity } from "./suspended-cast.mbt.test-support.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   battleFrontierInterruptDecisionForState,
@@ -1378,3 +1379,5 @@ function isChainedTargetLabel(raw: unknown): raw is ChainedTargetLabel {
 function isChainedHole(raw: unknown): raw is ChainedHole {
   return CHAINED_HOLE_NAMES.some((value) => value === raw);
 }
+
+suspendedCastParity();
