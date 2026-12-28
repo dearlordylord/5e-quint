@@ -80,6 +80,15 @@ module spellEnclosingBarrierExamples {
     }
   }
 
+  run test_a_resisted_recast_ends_the_first_barrier = {
+    val resisted = afterCast(OGRE, "wizard", "fighter", SaveSucceeded)
+    all {
+      assert(resisted == NOBODY),
+      assert(not(isConcentrating(resisted, "wizard"))),
+      assert(afterCast(OGRE, "sorcerer", "fighter", SaveSucceeded) == OGRE),
+    }
+  }
+
   run test_dispel_the_barrier_but_nothing_behind_it =
     all {
       assert(canDispel(OGRE, "wizard", BarrierAround("ogre"))),

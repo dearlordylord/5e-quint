@@ -71,16 +71,19 @@ module spellEnclosingBarrier {
       .filter(creature => barriers.get(creature) != caster)
       .mapBy(creature => barriers.get(creature))
 
-  // A casting ends its caster's earlier one, and its barrier takes the place of
-  // another caster's around the same creature.
+  // A casting ends its caster's earlier one even if its target resists it, since
+  // starting a spell that needs Concentration ends the Concentration on another
+  // (.references/srd-5.2.1/rules-glossary.md, "Concentration"). Its barrier
+  // takes the place of another caster's around the same creature.
   pure def afterCast(
     barriers: Barriers,
     caster: str,
     target: str,
     answer: TargetAnswer,
-  ): Barriers =
-    if (answer == SaveSucceeded) barriers
-    else afterConcentrationEnds(barriers, caster).put(target, caster)
+  ): Barriers = {
+    val others = afterConcentrationEnds(barriers, caster)
+    if (answer == SaveSucceeded) others else others.put(target, caster)
+  }
 
   type Movement =
     | OwnMovement

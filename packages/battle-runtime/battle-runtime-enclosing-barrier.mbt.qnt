@@ -13,7 +13,9 @@ module battleRuntimeEnclosingBarrierMbt {
   // Concentration, and whoever is enclosed can roll its barrier. The runtime
   // refuses the targets that the model refuses, offers each creature the targets
   // that the model lets it reach and a spell with a lasting area only outside a
-  // barrier, and moves it as far as the model says.
+  // barrier, and moves it as far as the model says. Some traces open with the
+  // wizard's barrier around the ally already, so that they reach what a second
+  // casting does to the first.
 
   pure val WIZARD = "wizard"
   pure val SORCERER = "sorcerer"
@@ -79,22 +81,25 @@ module battleRuntimeEnclosingBarrierMbt {
     }
   }
 
-  action init = qState' = observed({
-    qTurnOf: 0,
-    qActed: false,
-    qSlotSpent: false,
-    qBarriers: Map(),
-    qRefused: false,
-    qEnclosed: Set(),
-    qCastTargets: Set(),
-    qPlacesArea: false,
-    qAttackTargets: Set(),
-    qDispelBarriers: Set(),
-    qDispelCreatures: Set(),
-    qConcentrating: Set(),
-    qOwnMovementFeet: 0,
-    qRollFeet: 0,
-  })
+  action init = {
+    nondet allyIsEnclosed = Set(true, false).oneOf()
+    qState' = observed({
+      qTurnOf: 0,
+      qActed: false,
+      qSlotSpent: false,
+      qBarriers: if (allyIsEnclosed) afterCast(Map(), WIZARD, ALLY, Willing) else Map(),
+      qRefused: false,
+      qEnclosed: Set(),
+      qCastTargets: Set(),
+      qPlacesArea: false,
+      qAttackTargets: Set(),
+      qDispelBarriers: Set(),
+      qDispelCreatures: Set(),
+      qConcentrating: Set(),
+      qOwnMovementFeet: 0,
+      qRollFeet: 0,
+    })
+  }
 
   action doCast = all {
     canCast(qState),
@@ -115,6 +120,20 @@ module battleRuntimeEnclosingBarrierMbt {
       qBarriers:
         if (casts) afterCast(qState.qBarriers, actor(qState), target, answer)
         else qState.qBarriers,
+    }),
+  }
+
+  // A casting that its target resists, by a caster whose first barrier stands.
+  action doResistedRecast = all {
+    qState.qConcentrating.contains(actor(qState)),
+    qState.qCastTargets.exclude(Set(actor(qState))) != Set(),
+    nondet target = qState.qCastTargets.exclude(Set(actor(qState))).oneOf()
+    qState' = observed({
+      ...qState,
+      qActed: true,
+      qSlotSpent: true,
+      qRefused: false,
+      qBarriers: afterCast(qState.qBarriers, actor(qState), target, SaveSucceeded),
     }),
   }
 
@@ -176,6 +195,7 @@ module battleRuntimeEnclosingBarrierMbt {
 
   action step = any {
     doCast,
+    doResistedRecast,
     doRoll,
     doTeleport,
     doDispel,

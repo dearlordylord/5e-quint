@@ -994,6 +994,14 @@ describe("how the enclosure ends", () => {
     expect(isEnclosed(ended, spellTargetId)).toBe(false);
   });
 
+  test("when the caster casts the spell again, even on a target that resists", () => {
+    const enclosed = withFreshTurn(castResilientSphere(sphereBattle()));
+    const { state } = resilientSphereCast(enclosed, allyId, "succeeded");
+    expect(isEnclosed(state, spellTargetId)).toBe(false);
+    expect(isEnclosed(state, allyId)).toBe(false);
+    expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
+  });
+
   test("after 1 minute", () => {
     let { state } = castResilientSphere(sphereBattle());
     for (let round = 1; round < 10; round += 1)

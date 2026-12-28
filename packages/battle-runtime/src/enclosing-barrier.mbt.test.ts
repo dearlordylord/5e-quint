@@ -46,10 +46,12 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
+  resilientSphereCast,
   resilientSphereUnitId,
   sphereAllyId,
   sphereBattle,
   takes,
+  turnEnded,
 } from "./resilient-sphere.test-support.ts";
 import {
   dispelMagicUnitId,
@@ -86,11 +88,14 @@ const SPELL_SLOTS = ([2, 3, 4] as const).map((spellLevel) => ({
 }));
 
 const driverSchema = {
-  init: {},
+  init: { allyIsEnclosed: mbtPickSchemas.bool },
   doCast: {
     target: mbtPickSchemas.stringLiteral("wizard", "sorcerer", "ally"),
     willing: mbtPickSchemas.bool,
     succeeds: mbtPickSchemas.bool,
+  },
+  doResistedRecast: {
+    target: mbtPickSchemas.stringLiteral("wizard", "sorcerer", "ally"),
   },
   doRoll: {},
   doTeleport: {},
@@ -103,28 +108,35 @@ const driverSchema = {
   doEndTurn: {},
 } as const;
 
-function openingPlay(): BattlePlay {
+/** The wizard's turn, after a round if its barrier is around the ally. */
+function openingPlay(allyIsEnclosed: boolean): BattlePlay {
   const longsword = zeroAbilityWeaponAttack("weapon_longsword");
-  return openedPlay(
-    sphereBattle({
+  const session = sphereBattle({
+    preparedSpells: [
+      spellRecord(mistyStepUnitId),
+      spellRecord(dispelMagicUnitId),
+      spellRecord(webUnitId),
+    ],
+    spellSlots: SPELL_SLOTS,
+    attack: longsword,
+    targetAttack: longsword,
+    targetSpellcasting: wizardSpellcasting({
       preparedSpells: [
+        spellRecord(resilientSphereUnitId),
         spellRecord(mistyStepUnitId),
         spellRecord(dispelMagicUnitId),
         spellRecord(webUnitId),
       ],
       spellSlots: SPELL_SLOTS,
-      attack: longsword,
-      targetAttack: longsword,
-      targetSpellcasting: wizardSpellcasting({
-        preparedSpells: [
-          spellRecord(resilientSphereUnitId),
-          spellRecord(mistyStepUnitId),
-          spellRecord(dispelMagicUnitId),
-          spellRecord(webUnitId),
-        ],
-        spellSlots: SPELL_SLOTS,
-      }),
     }),
+  });
+  return openedPlay(
+    allyIsEnclosed
+      ? CREATURES.reduce(
+          (battle) => turnEnded(battle),
+          resilientSphereCast(session, sphereAllyId, "willing"),
+        )
+      : session,
   );
 }
 
@@ -155,14 +167,14 @@ function firstHole<Kind extends BattleHole["kind"]>(
 
 const createEnclosingBarrierDriver = () =>
   defineDriver(driverSchema, () => {
-    let play = openingPlay();
+    let play = openingPlay(false);
     let refused = false;
     const plays = (next: BattlePlay) => {
       play = next;
       refused = false;
     };
     return {
-      init: () => plays(openingPlay()),
+      init: ({ allyIsEnclosed }) => plays(openingPlay(allyIsEnclosed)),
       doCast: ({ target, willing, succeeds }) => {
         const casterId = currentActorId(play.session.state);
         const targetId = creatureNamed(target);
@@ -202,6 +214,17 @@ const createEnclosingBarrierDriver = () =>
               ),
         );
       },
+      doResistedRecast: ({ target }) =>
+        plays(
+          openedPlay(
+            resilientSphereCast(
+              play.session,
+              creatureNamed(target),
+              "succeeded",
+              currentActorId(play.session.state),
+            ),
+          ),
+        ),
       doRoll: () => {
         const asked = takes(play.session, isRoll);
         const hole = askedHole(asked, "movement");
