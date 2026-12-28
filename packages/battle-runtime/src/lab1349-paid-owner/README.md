@@ -1,3 +1,27 @@
+## Reverse candidate Ray and first recovery refusal
+
+Branch `research/1349-reverse-candidate-entry` builds on `11f70f03cc`. It selects an explicit child resolver at the actual offered Ready release, before native child admission. Native lifecycle still validates the choice, spends the Reaction and closes the child under the existing Touch transaction. No second root invocation, lifecycle spy or native Ray interception is used.
+
+Two live cases pass, one for each Concentration outcome. Candidate Ray asks target, attack, damage and DC 10 Concentration save; its callback is checked on every child answer. Four damage leaves Wizard 14/Fighter 30 HP. Native Touch then asks its original damage question, rather than publishing whole-action completion. Dice 1, 2 and 3 finish at 17/24 HP with one third-level slot, an Action and the Ray caster's Reaction spent. A real End Turn settles and changes the actor. These are final resource states, not an independent event-count proof.
+
+The third case stops at the first recovery failure. Saving the pending Ray Concentration question succeeds, but restoring the cloned continuation returns:
+
+> The saved transaction no longer has a derivable input frontier; deployment investigation is required.
+
+The assertion stops the case before the save answer, Touch damage or End Turn. The resolver binding lives in a WeakMap keyed by runtime tokens; native restore derives a frontier without that dependency. A route marker refuses unavailable candidate execution instead of deliberately falling back. This is not successful restored play. Read-only independent execution reproduced two passes and this same failure.
+
+```sh
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t 'reverse candidate'
+```
+
+Use Node 22. The command deliberately exits 1 with two passes, one failure and six skipped laboratory cases. The earlier forward direction remains separately executable. No Quint spec or production MBT driver was removed or replaced. This in-memory reverse result is not mixed-call MBT, fresh-process recovery, exclusive publication or MCP qualification.
+
+Final package typecheck passes after repairing the test helper's result narrowing. The full lab has eight passes and one preserved recovery failure. Separately, all 19 native readied-attack and 14 lifecycle cases pass. `pnpm check:complexity` fails: it reports new integration branches in active-interrupt routing, lifecycle admission and transaction settlement as well as inherited laboratory/projection baselines. Candidate Ray itself is below the gate. No baseline was raised; this prototype is not eligible for promotion.
+
+Candidate Ray uses shared attack and damage rules but is a bounded experiment. In particular it explicitly refuses a target requiring Sanctuary's ward save. Production cannot switch to it. The native parent still uses its existing Touch payment checkpoint; no equivalent Touch payment field was added to the child route.
+
+Next try recovery with an explicit execution dependency selected before the child is admitted, including replay and returned retries. Do not serialize a function, create another owner, silently fall back to native Ray, or continue this failed candidate past its first mismatch. Preserve both live outcomes and require the old Ray answer rejection, correction, once-only Touch damage/healing and real turn advancement after recovery. General replacement also needs the missing target interactions, current-master replay, exact mixed-call Quint MBT, publication and both MCP surfaces.
+
 # Admission-owned caller experiment
 
 ## Maintained Concentration and reverse admission

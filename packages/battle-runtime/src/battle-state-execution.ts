@@ -1692,6 +1692,7 @@ export type BattleInterruptProcedureSelection = {
     }
 );
 export type BattleActiveInterruptProcedure = {
+  readonly procedureRouteId?: string;
   readonly responderId: CombatantId;
   /** The command that cost its controller's Reaction too, if there was one. */
   readonly reactionCommand?: BattleReactionCommand;

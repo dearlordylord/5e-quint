@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
+import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
@@ -74,6 +75,7 @@ import {
 } from "./d20-test-circumstance.ts";
 
 export type BattleRuntimeResolutionInput = {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
   readonly fills: BattleResolutionInput["fills"];
@@ -468,6 +470,7 @@ export function resolveBattleRuntimeSubject(
 
 /** Resolve the accepted prefix and new fills owned by a transaction layer. */
 export function resolveBattleRuntimeSubjectForReplay(input: {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
   readonly fills: BattleResolutionInput["fills"];
@@ -528,6 +531,7 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
         ),
       },
       input.handledInterruptOccurrence,
+      input.procedureRoute,
     ),
     "ordinary",
     input,
@@ -851,12 +855,17 @@ const asksIfLinkedDefenseEnds = (
     "linkedDefenseResistanceDamageShareSeparation";
 
 export function resolveBattleRuntimeInterrupt(input: {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
 }): BattleRuntimeResolutionResult {
   return battleRuntimeResolutionFromMechanical(
     input.session,
-    resolveBattleInterruptForRuntimeSession(input.session, input.fill),
+    resolveBattleInterruptForRuntimeSession(
+      input.session,
+      input.fill,
+      input.procedureRoute,
+    ),
     "interrupt",
   );
 }
@@ -1027,6 +1036,7 @@ export function resolveBattleSubject({
 function resolveBattleSubjectWithInterruptRoute(
   input: BattleResolutionInput,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   return resolveWithSavingThrowOutcomeCheck({
     fills: input.fills,
@@ -1034,6 +1044,7 @@ function resolveBattleSubjectWithInterruptRoute(
       resolveBattleSubjectFillsWithInterruptRoute(
         { ...input, fills },
         handledInterruptOccurrence,
+        procedureRoute,
       ),
     invalid: (message) => ({
       tag: "invalid",
@@ -1047,6 +1058,7 @@ function resolveBattleSubjectWithInterruptRoute(
 function resolveBattleSubjectFillsWithInterruptRoute(
   input: BattleResolutionInput,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   const phase = input.state.subjectResolutionPhase;
   const reportsReadyTrigger = isBattleReadyTriggerReportSubject(input.subject);
@@ -1072,6 +1084,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
     };
   }
   const mechanical = resolveSubjectMechanicalContinuation({
+    ...optionalProperty("procedureRoute", procedureRoute),
     input: admission.input,
     phase,
     reportsReadyTrigger,
@@ -1097,6 +1110,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
 }
 
 function resolveSubjectMechanicalContinuation(input: {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly input: Parameters<typeof resolveAdmittedBattleSubject>[0];
   readonly phase: BattleState["subjectResolutionPhase"];
   readonly reportsReadyTrigger: boolean;
@@ -1108,7 +1122,11 @@ function resolveSubjectMechanicalContinuation(input: {
     phase.admittedMovement === undefined ||
     input.reportsReadyTrigger
   )
-    return resolveAdmittedBattleSubject(input.input, input.routeOptions);
+    return resolveAdmittedBattleSubject(
+      input.input,
+      input.routeOptions,
+      input.procedureRoute,
+    );
   const movement = phase.admittedMovement;
   // A transaction gives all the answers of its subject again, also those up to
   // the movement, which are used up: only the later ones belong to its effects.
@@ -1154,6 +1172,7 @@ function resolveSubjectMechanicalContinuation(input: {
           fills: effectInput.fills,
         });
   return completeContinuedBattleSubject({
+    ...optionalProperty("procedureRoute", input.procedureRoute),
     inputState: input.input.state,
     result,
     subject: phase.subject,

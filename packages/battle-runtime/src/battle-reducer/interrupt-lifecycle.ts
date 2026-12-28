@@ -1,4 +1,6 @@
 import { reactionCommandIssue } from "./reaction-command.ts";
+import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
+import { interruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD
@@ -106,17 +108,20 @@ export class InterruptLifecycleExecution {
     private readonly continuationResumer: ResumeInterruptContinuation,
     /** The session's senses, for the Reactions that need to see a creature. */
     readonly battleObserverSenses: BattleObserverSenses | undefined,
+    readonly procedureRoute?: BattleProcedureRoute,
   ) {}
 
   static fromResolvers(
     subjectResolver: ResolveActiveInterruptSubject,
     continuationResumer: ResumeInterruptContinuation,
     battleObserverSenses: BattleObserverSenses | undefined,
+    procedureRoute?: BattleProcedureRoute,
   ): InterruptLifecycleExecution {
     return new InterruptLifecycleExecution(
       subjectResolver,
       continuationResumer,
       battleObserverSenses,
+      procedureRoute,
     );
   }
 
@@ -374,6 +379,12 @@ export function resolveInterruptLifecycleDecision(input: {
     ...frame,
     activeInterrupt: {
       responderId: input.fill.value.responderId,
+      ...(input.execution.procedureRoute &&
+      input.execution.procedureRoute.checkpoint ===
+        interruptCheckpointIdentity(frame) &&
+      sameBattleSubject(input.execution.procedureRoute.subject, choice.subject)
+        ? { procedureRouteId: input.execution.procedureRoute.id }
+        : {}),
       ...optionalProperty("reactionCommand", command),
       subject: choice.subject,
       fills: admittedChoice.selection.fills,

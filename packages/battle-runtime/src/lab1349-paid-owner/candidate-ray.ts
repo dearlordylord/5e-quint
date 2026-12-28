@@ -1,0 +1,610 @@
+import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
+import { damageAmount } from "@dnd/shared/types";
+import type {
+  BattleCreatureState,
+  BattleInterruptRouteOptions,
+  BattleRolledDiceFill,
+  BattleResolutionInputForSubject,
+  BattleResolutionResult,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import { armorClassAgainstAttack } from "../battle-reducer/armor-class-collector.ts";
+import { prepareAttackRollInput } from "../battle-reducer/attack-roll-admission.ts";
+import { spellAttackRollHitIsCritical } from "../battle-reducer/attack-resolution.ts";
+import {
+  attackRollModeMatches,
+  consumeHelpAttackForAttackRoll,
+  recordAttackRollOngoingFeatures,
+  requiredSpellAttackRollMode,
+} from "../battle-reducer/attack-roll.ts";
+import {
+  attackRollHoleAskedAfterRoll,
+  battleStateAfterAttackRollAfterRollUses,
+  spellAttackRollAfterRollDecisions,
+} from "../battle-reducer/attack-roll-after-roll-decisions.ts";
+import { zeroHitPointReplacementDispositionHole } from "../battle-reducer/attack-damage-apply.ts";
+import { resolveAnyAttackHitUsesForSubject } from "../battle-reducer/attack-hit-uses.ts";
+import { cantripHitPushOfferFor } from "../battle-reducer/cantrip-hit-push.ts";
+import {
+  SINGLE_ATTACK_KEY,
+  spellHitTargetDamageRiders,
+} from "../battle-reducer/spell-emanation-target-damage.ts";
+import { ATTACK_ROLL_HOLE_ID } from "../battle-reducer/battle-runtime-protocol.ts";
+import { snapshotBattle } from "../battle-reducer/battle-snapshot.ts";
+import {
+  breakBattleConcentration,
+  damageLifecycleConcentrationSavingThrowFillCheck,
+  damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
+} from "../battle-reducer/damage-apply.ts";
+import {
+  applyAvailableSourceDamageRollPenalty,
+  applyAvailableSpellDamageReduction,
+  damageAmountByTypeAfterTargetAdjustments,
+} from "../battle-reducer/damage-helpers.ts";
+import { resolveDamageRelationshipApplication } from "../battle-reducer/damage-relationship-decisions.ts";
+import { needsHolesResult } from "../battle-reducer/needs-holes-result.ts";
+import { reactionSpellTargetFactsForAfterDamage } from "../battle-reducer/reaction-triggered-spells.ts";
+import { heldReadiedSpellInvocation } from "../battle-reducer/readied-initial-holes.ts";
+import { readiedSpellAttackWard } from "../battle-reducer/readied-spell-attack-ward.ts";
+import {
+  announcingReleaseEnd,
+  releaseTargetIsOutOfReach,
+} from "../battle-reducer/readied-spell-out-of-reach.ts";
+import { invalidResult } from "../battle-reducer/result-helpers.ts";
+import {
+  spellAttackDamageRollAbilityModifierOptions,
+  spellAttackDamageWithRollOptionsWithoutReroll,
+} from "../battle-reducer/spell-attack-damage-roll-options.ts";
+import { castResultWithSpellDamageRollAbilityModifierUses } from "../battle-reducer/spell-damage-roll-ability-modifier-uses.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "../battle-reducer/spell-damage-roll-ability-modifier.ts";
+import { openSpellAttackAfterDamageWindow } from "../battle-reducer/spell-attack-after-damage-window.ts";
+import { spellAttackRollHits } from "../battle-reducer/spell-attack-roll-hits.ts";
+import { spellAttackRerollUnsupportedIssue } from "../battle-reducer/spell-reroll-issues.ts";
+import { applyCreatureSpellAttackHitEffects } from "../battle-reducer/spells-active-effects.ts";
+import { spellDamageApplication } from "../battle-reducer/spells-damage-fills.ts";
+import {
+  selectedSpellAttackDamageProcedure,
+  type SelectedSpellAttackDamageProcedureResult,
+  spellAttackRollHole,
+  spellDamageByTypeForTarget,
+  spellDamageHole,
+  spellTargetAdmission,
+  spellTargetHole,
+  validateSpellDamageFill,
+} from "../battle-reducer/spells-holes-fills.ts";
+import { spellFillSet } from "../battle-reducer/spells-resolve-fill-set.ts";
+import {
+  readiedSpellTargetSelection,
+  type ReadiedCreatureSpellFillSet,
+} from "../battle-reducer/spells-resolve-readied-target.ts";
+import { saveGatedConditionDamageOccurrenceKeyForHole } from "../battle-reducer/staged-condition-repeat-save.ts";
+
+type ReleaseSubject = Extract<
+  BattleSubject,
+  { readonly tag: "runtimeCommand"; readonly command: "releaseReadiedSpell" }
+>;
+
+type ReleaseInput = BattleResolutionInputForSubject<ReleaseSubject>;
+type AttackSpell = Extract<
+  ReturnType<typeof heldReadiedSpellInvocation>,
+  { readonly procedure: "spellAttackDamage" }
+>;
+type FixedAttackSpell = Extract<
+  SelectedSpellAttackDamageProcedureResult<AttackSpell>,
+  { readonly tag: "ok" }
+>["invocation"];
+type CandidateRelease = {
+  readonly input: ReleaseInput;
+  readonly options: BattleInterruptRouteOptions;
+  readonly casterId: ReleaseSubject["readiedSpellCasterId"];
+  readonly spell: FixedAttackSpell;
+  readonly invalid: (message: string) => ReturnType<typeof invalidResult>;
+};
+type TargetedRelease = CandidateRelease & {
+  readonly answers: ReadiedCreatureSpellFillSet;
+  readonly target: BattleCreatureState;
+  readonly cover: NonNullable<ReturnType<typeof spellTargetAdmission>>["cover"];
+};
+type ReleaseHit = TargetedRelease & {
+  readonly rolledState: BattleState;
+  readonly critical: boolean;
+};
+type RolledDamage = ReleaseHit & {
+  readonly damageState: BattleState;
+  readonly damagingSpell: FixedAttackSpell;
+  readonly damage: BattleRolledDiceFill;
+  readonly amount: number;
+};
+
+export function resolveCandidateReadiedSpell(
+  input: ReleaseInput,
+  options: BattleInterruptRouteOptions,
+): BattleResolutionResult {
+  const { state, subject } = input;
+  const casterId = subject.readiedSpellCasterId;
+  const held = state.readiedSpells.get(casterId);
+  if (held?.procedureRef !== subject.procedureRef)
+    return invalidResult(
+      state,
+      "staleSubject",
+      "No matching readied spell is currently being held.",
+    );
+
+  const spell = selectCandidateSpell(
+    heldReadiedSpellInvocation(state, casterId, held),
+  );
+  if (spell === undefined)
+    return invalidResult(
+      state,
+      "unsupportedSubject",
+      "Candidate release requires a fixed ranged spell attack cantrip against one creature.",
+    );
+  return chooseTarget({
+    input,
+    options,
+    casterId,
+    spell,
+    invalid: (message) => invalidResult(state, "invalidFill", message),
+  });
+}
+
+function selectCandidateSpell(
+  invocation: ReturnType<typeof heldReadiedSpellInvocation>,
+): FixedAttackSpell | undefined {
+  if (
+    invocation?.procedure !== "spellAttackDamage" ||
+    invocation.attackKind !== "ranged_spell_attack" ||
+    invocation.targeting.kind !== "singleCombatant" ||
+    invocation.spellRuleFacts.level !== 0
+  )
+    return undefined;
+  const selected = selectedSpellAttackDamageProcedure(invocation, undefined);
+  return selected.tag === "ok" ? selected.invocation : undefined;
+}
+
+function chooseTarget(release: CandidateRelease): BattleResolutionResult {
+  const { input, casterId, spell, invalid } = release;
+  const { state, subject, fills } = input;
+  const targetHole = spellTargetHole(state, casterId, spell);
+  if (fills.some((fill) => releaseTargetIsOutOfReach([targetHole], fill)))
+    return {
+      ...invalid(
+        "The readied spell's target is out of its range or behind Total Cover.",
+      ),
+      reactionCannotReachTarget: true,
+    };
+
+  const answers = spellFillSet(
+    fills,
+    spell,
+    spell.sourceProcedureRef,
+    casterId,
+    state,
+  );
+  if (answers.tag === "invalid") return invalid(answers.message);
+  const selection = readiedSpellTargetSelection(answers, spell);
+  if (selection.tag === "none")
+    return needsHolesResult(state, subject, [
+      announcingReleaseEnd(targetHole, [targetHole]),
+    ]);
+  if (selection.tag !== "creature")
+    return invalid("The readied spell must target one creature.");
+  const { targetId, targetSpatialFacts } = selection.fillSet;
+  const target = state.combatants.get(targetId);
+  const admission = spellTargetAdmission(
+    state,
+    casterId,
+    targetId,
+    spell,
+    targetSpatialFacts,
+  );
+  if (target === undefined || admission === null)
+    return invalid(
+      "Readied spell target must be a combatant within the selected spell's supported range.",
+    );
+
+  const ward = readiedSpellAttackWard({
+    input: {
+      ...input,
+      subject: {
+        tag: "actionSpell",
+        actorId: casterId,
+        procedureRef: subject.procedureRef,
+        mode: { tag: "cast" },
+      },
+    },
+    invocation: spell,
+    targetId,
+    targetSpatialFacts,
+  });
+  if (ward !== null)
+    return invalid(
+      "Candidate release does not cover a target ward that requires a save or redirection.",
+    );
+
+  return rollAttack({
+    ...release,
+    answers: selection.fillSet,
+    target,
+    cover: admission.cover,
+  });
+}
+
+function rollAttack(release: TargetedRelease): BattleResolutionResult {
+  const { input, casterId, spell, invalid, answers, target } = release;
+  const { state, subject } = input;
+  const { targetSpatialFacts } = answers;
+  const mode = requiredSpellAttackRollMode(
+    state,
+    casterId,
+    target,
+    spell,
+    targetSpatialFacts,
+    answers.targetEnemyProximity,
+    input.battleObserverSenses,
+  );
+  const roll = prepareAttackRollInput({
+    errorState: state,
+    requiredRollMode: mode,
+    attackRoll: answers.attackRoll,
+    requestRoll: (mode) =>
+      needsHolesResult(state, subject, [
+        spellAttackRollHole(state, casterId, spell, mode),
+      ]),
+  });
+  if (roll.tag === "result") return roll.result;
+  if (!attackRollResultIsValid(roll.attackRoll))
+    return invalid(
+      "Spell attack roll result is outside the d20 attack-roll protocol.",
+    );
+  const rerollIssue = spellAttackRerollUnsupportedIssue(roll.attackRoll);
+  if (rerollIssue !== null) return invalid(rerollIssue);
+  if (!attackRollModeMatches(roll.attackRoll, roll.requiredRollMode))
+    return invalid(
+      "Readied spell attack roll mode does not match the current attack-roll rule.",
+    );
+  if (roll.attackRoll.missToHitReplacementProcedureRef !== undefined)
+    return invalid(
+      "Candidate release does not cover an attack roll miss-to-hit replacement.",
+    );
+
+  return assessAttack(release, roll.attackRoll, roll.requiredRollMode);
+}
+
+function assessAttack(
+  release: TargetedRelease,
+  attackRoll: NonNullable<ReadiedCreatureSpellFillSet["attackRoll"]>,
+  requiredRollMode: Extract<
+    ReturnType<typeof prepareAttackRollInput>,
+    { readonly tag: "ready" }
+  >["requiredRollMode"],
+): BattleResolutionResult {
+  const { input, casterId, spell, invalid, answers, target, cover } = release;
+  const { state, subject } = input;
+  const { targetSpatialFacts, targetId } = answers;
+  const ac = armorClassAgainstAttack(state, target, cover);
+  const afterRoll = spellAttackRollAfterRollDecisions({
+    state,
+    subject,
+    attackerId: casterId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    attackRoll,
+    requiredRollMode,
+    misses: (attackRoll) => !spellAttackRollHits(target, attackRoll, ac),
+  });
+  if (afterRoll.tag === "invalid") return invalid(afterRoll.issue);
+  if (afterRoll.tag === "decisionsRequired")
+    return needsHolesResult(state, subject, [
+      attackRollHoleAskedAfterRoll(
+        spellAttackRollHole(state, casterId, spell, requiredRollMode),
+        afterRoll.ask,
+      ),
+    ]);
+
+  const hit = spellAttackRollHits(target, afterRoll.roll, ac);
+  const rolledState = consumeHelpAttackForAttackRoll(
+    recordAttackRollOngoingFeatures(
+      battleStateAfterAttackRollAfterRollUses(state, afterRoll.uses),
+      casterId,
+      targetId,
+      afterRoll.activation,
+      answers.targetRelationshipFacts,
+      hit,
+    ),
+    casterId,
+    targetId,
+  );
+  // Each question returns the same base. Runtime owns the accepted answers;
+  // this local value is only published when the release can settle.
+  if (!hit) {
+    const released = finishRelease(rolledState, casterId);
+    if (
+      answers.damageRoll !== undefined ||
+      answers.concentrationSavingThrows.length > 0
+    )
+      return invalid(
+        "A missed readied spell attack cannot deal damage or prompt a Concentration save.",
+      );
+    return {
+      tag: "resolved",
+      state: released,
+      snapshot: snapshotBattle(released),
+    };
+  }
+
+  const critical = spellAttackRollHitIsCritical({
+    battle: rolledState,
+    roll: afterRoll.roll,
+    hit,
+    attackerId: casterId,
+    target,
+    invocation: spell,
+    targetSpatialFacts,
+  });
+  return rollDamage({ ...release, rolledState, critical });
+}
+
+function rollDamage(release: ReleaseHit): BattleResolutionResult {
+  const { input, casterId, spell, invalid, answers, rolledState, critical } =
+    release;
+  const { state, subject } = input;
+  const { targetSpatialFacts, targetId } = answers;
+  const riders = spellHitTargetDamageRiders({
+    resolution: input,
+    state: rolledState,
+    attackerId: casterId,
+    targetId,
+    hit: true,
+    attackKey: SINGLE_ATTACK_KEY,
+  });
+  if (riders.tag === "result" || riders.riders.length > 0)
+    return invalid(
+      "Candidate release does not cover an additional spell damage rider.",
+    );
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: rolledState,
+    subject,
+    invalidFillState: state,
+    actorId: casterId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit: true,
+    criticalHit: critical,
+    fills: answers.triggeredUseFills,
+    meleeHit: null,
+    ...cantripHitPushOfferFor({
+      invocation: spell,
+      casterId,
+      targetId,
+      targetSpatialFacts,
+    }),
+  });
+  if (hitUses.tag === "result" || hitUses.shovePushes.length > 0)
+    return invalid(
+      "Candidate release does not cover a triggered hit use requiring a question or push.",
+    );
+  return damageRollAnswer(release, hitUses.state);
+}
+
+function damageRollAnswer(
+  release: ReleaseHit,
+  damageState: BattleState,
+): BattleResolutionResult {
+  const {
+    input,
+    casterId,
+    spell,
+    invalid,
+    answers,
+    rolledState,
+    critical,
+    target,
+  } = release;
+  const { state, subject } = input;
+  const caster = rolledState.combatants.get(casterId);
+  const damage = answers.damageRoll;
+  if (damage === undefined)
+    return needsHolesResult(state, subject, [
+      withSpellDamageRollAbilityModifierOptions(
+        spellDamageHole(spell, critical),
+        spellAttackDamageRollAbilityModifierOptions(caster, spell),
+      ),
+    ]);
+  const damageIssue = validateSpellDamageFill(damage, spell, critical);
+  if (damageIssue !== null) return invalid(damageIssue);
+  const optionsApplied = spellAttackDamageWithRollOptionsWithoutReroll(
+    caster,
+    spell,
+    damage,
+  );
+  if (optionsApplied.tag === "invalid") return invalid(optionsApplied.message);
+  const damagingSpell = optionsApplied.invocation;
+  const byType = spellDamageByTypeForTarget(
+    damageState,
+    damagingSpell,
+    damage,
+    "full",
+    [],
+    critical,
+  );
+  if (
+    answers.sourceDamageRollPenaltyRolls.length > 0 ||
+    applyAvailableSourceDamageRollPenalty(
+      damageState.combatants.get(casterId),
+      byType,
+      damage.holeId,
+      undefined,
+    ).tag !== "ok" ||
+    applyAvailableSpellDamageReduction(target, byType, undefined).tag !== "ok"
+  )
+    return invalid(
+      "Candidate release does not cover damage roll penalties or reductions.",
+    );
+  const amount = damageAmountByTypeAfterTargetAdjustments(
+    damageState,
+    target,
+    byType,
+  );
+  return answerDamageConsequences({
+    ...release,
+    damageState,
+    damagingSpell,
+    damage,
+    amount,
+  });
+}
+
+function answerDamageConsequences(
+  release: RolledDamage,
+): BattleResolutionResult {
+  const {
+    input,
+    casterId,
+    invalid,
+    answers,
+    target,
+    damageState,
+    damage,
+    amount,
+  } = release;
+  const { state, subject } = input;
+  const concentration = damageLifecycleConcentrationSavingThrowFillCheck({
+    state: damageState,
+    target,
+    damageAmount: amount,
+    fills: answers.concentrationSavingThrows,
+  });
+  if (concentration.tag === "invalid") return invalid(concentration.message);
+  if (concentration.tag === "needsHoles")
+    return needsHolesResult(state, subject, concentration.holes);
+
+  const disposition = zeroHitPointReplacementDispositionHole({
+    state: damageState,
+    damageSourceId: casterId,
+    target,
+    damageAmount: amount,
+  });
+  if (disposition !== null || answers.damageDispositions.length > 0)
+    return invalid(
+      "Candidate release does not cover a choice about reducing the target to zero Hit Points.",
+    );
+
+  const occurrenceKey = saveGatedConditionDamageOccurrenceKeyForHole(
+    damage.holeId,
+  );
+  const repeatSave =
+    damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
+      state: damageState,
+      target,
+      damageAmount: amount,
+      fills: answers.saveGatedConditionWithRepeatDamageRepeatSaves,
+      damageOccurrenceKey: occurrenceKey,
+    });
+  if (repeatSave.tag === "invalid") return invalid(repeatSave.message);
+  if (repeatSave.tag === "needsHoles")
+    return needsHolesResult(state, subject, repeatSave.holes);
+
+  return dealDamage(release, concentration.holes, occurrenceKey);
+}
+
+function dealDamage(
+  release: RolledDamage,
+  concentrationHoles: Extract<
+    ReturnType<typeof damageLifecycleConcentrationSavingThrowFillCheck>,
+    { readonly tag: "ok" }
+  >["holes"],
+  occurrenceKey: ReturnType<
+    typeof saveGatedConditionDamageOccurrenceKeyForHole
+  >,
+): BattleResolutionResult {
+  const {
+    input,
+    options,
+    casterId,
+    invalid,
+    answers,
+    spell,
+    damageState,
+    damagingSpell,
+    damage,
+    critical,
+    amount,
+  } = release;
+  const { state, subject, fills } = input;
+  const { targetId, targetSpatialFacts } = answers;
+  const save = concentrationHoles.find((hole) => hole.combatantId === targetId);
+  const application = spellDamageApplication(
+    damageState,
+    targetId,
+    damagingSpell,
+    damage,
+    critical,
+    {
+      concentrationSavingThrow: answers.concentrationSavingThrows.find(
+        (fill) => fill.holeId === save?.holeId,
+      ),
+      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+        answers.concentrationSavingThrows,
+      saveGatedConditionDamageRepeatSave: {
+        kind: "repeatSave",
+        fills: answers.saveGatedConditionWithRepeatDamageRepeatSaves,
+        occurrenceKey,
+      },
+      damageSourceId: casterId,
+      spatialFacts: targetSpatialFacts,
+    },
+  );
+  if (application === undefined)
+    return invalid("Candidate release cannot apply this spell damage.");
+  const applied = resolveDamageRelationshipApplication({
+    application,
+    damageEventHoleId: damage.holeId,
+    fills,
+  });
+  if (applied.tag === "invalid") return invalid(applied.message);
+  if (applied.tag === "needsHoles")
+    return needsHolesResult(state, subject, applied.holes);
+  const result = openSpellAttackAfterDamageWindow({
+    input: {
+      subject,
+      handledInterruptTrigger:
+        options.replayingInterruptedProcedure === true
+          ? options.handledInterruptOccurrence?.trigger
+          : options.handledInterruptTrigger,
+    },
+    state: finishRelease(
+      applyCreatureSpellAttackHitEffects(
+        applied.state,
+        casterId,
+        targetId,
+        spell,
+      ),
+      casterId,
+    ),
+    primaryEvent: {
+      damageSourceId: casterId,
+      damagedId: targetId,
+      damageAmount: damageAmount(amount),
+      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+        facts: targetSpatialFacts,
+        damagedId: targetId,
+        damageSourceId: casterId,
+      }),
+    },
+    shovePushes: [],
+    deferredMarkedSecondary: undefined,
+  });
+  return castResultWithSpellDamageRollAbilityModifierUses(result, {
+    subject: { actorId: casterId, procedureRef: subject.procedureRef },
+    fills: [damage],
+  });
+}
+
+function finishRelease(
+  state: BattleState,
+  casterId: ReleaseSubject["readiedSpellCasterId"],
+): BattleState {
+  const readiedSpells = new Map(state.readiedSpells);
+  readiedSpells.delete(casterId);
+  return breakBattleConcentration({ ...state, readiedSpells }, casterId);
+}

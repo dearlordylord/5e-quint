@@ -78,6 +78,7 @@ import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lif
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
 import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
+import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
@@ -89,6 +90,7 @@ const BATTLE_ATTACK_ROUTE_RESOLVERS = {
 export function resolveAdmittedBattleSubject(
   input: AdmittedBattleResolutionInput,
   options: BattleInterruptRouteOptions = {},
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
@@ -98,6 +100,7 @@ export function resolveAdmittedBattleSubject(
       executionRegistry,
       BATTLE_ATTACK_ROUTE_RESOLVERS,
       options,
+      procedureRoute,
     ),
     "handledInterruptTrigger" in options
       ? options.handledInterruptTrigger
@@ -107,6 +110,7 @@ export function resolveAdmittedBattleSubject(
 
 /** Completes a subject that went on by itself, and the Reaction that it was. */
 export function completeContinuedBattleSubject(input: {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly inputState: BattleState;
   readonly result: BattleResolutionResult;
   readonly subject: BattleSubject;
@@ -140,16 +144,21 @@ export function resolveBattleInterrupt({
 export function resolveBattleInterruptForRuntimeSession(
   session: import("./battle-runtime-context.ts").BattleRuntimeSession,
   fill: BattleInterruptDecisionFill,
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
-  return resolveComposedBattleInterrupt({
-    state: session.state,
-    fill,
-    battleObserverSenses: battleObserverSensesForContext(session.context),
-  });
+  return resolveComposedBattleInterrupt(
+    {
+      state: session.state,
+      fill,
+      battleObserverSenses: battleObserverSensesForContext(session.context),
+    },
+    procedureRoute,
+  );
 }
 
 function resolveComposedBattleInterrupt(
   input: Parameters<typeof resolveBattleInterruptWithRegistry>[0],
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
@@ -158,6 +167,7 @@ function resolveComposedBattleInterrupt(
       input,
       executionRegistry,
       BATTLE_ATTACK_ROUTE_RESOLVERS,
+      procedureRoute,
     ),
   );
 }

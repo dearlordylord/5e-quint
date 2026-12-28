@@ -1,4 +1,6 @@
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
+import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
+import { interruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
@@ -315,6 +317,7 @@ import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly executionRegistry: SpellProcedureExecutionRegistry;
   readonly attackResolvers: BattleAttackRouteResolvers;
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
@@ -576,11 +579,13 @@ export function resolveAdmittedBattleSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   interruptRouteOptions: BattleInterruptRouteOptions = {},
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(input, {
     executionRegistry,
     attackResolvers,
     interruptRouteOptions,
+    ...optionalProperty("procedureRoute", procedureRoute),
   });
 }
 
@@ -589,6 +594,7 @@ export function resolveAdmittedBattleSubject(
  * interrupted goes on as well.
  */
 export function resolveContinuedSubjectCompletion(input: {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly result: BattleResolutionResult;
   readonly subject: BattleSubject;
   readonly executionRegistry: SpellProcedureExecutionRegistry;
@@ -601,6 +607,7 @@ export function resolveContinuedSubjectCompletion(input: {
       input.executionRegistry,
       input.attackResolvers,
       input.battleObserverSenses,
+      input.procedureRoute,
     ),
     input.subject,
   );
@@ -611,6 +618,7 @@ export function resolveAdmittedReplayContinuationSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   return withoutConcentrationOfIncapacitated(
     admitted.input.state,
@@ -623,6 +631,7 @@ export function resolveAdmittedReplayContinuationSubject(
         executionRegistry,
         attackResolvers,
         interruptRouteOptions: admitted.interruptRouteOptions,
+        ...optionalProperty("procedureRoute", procedureRoute),
         ...optionalProperty(
           "settledAttackHitContinuation",
           admitted.interruptRouteOptions.attackHitOrderProgress === undefined
@@ -679,7 +688,25 @@ function resolveAdmittedActiveInterruptSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
+  const checkpoint = currentInterruptCheckpoint(admitted.input.state);
+  const routeId = checkpoint?.activeInterrupt?.procedureRouteId;
+  if (routeId !== undefined) {
+    if (
+      !procedureRoute ||
+      routeId !== procedureRoute.id ||
+      !sameBattleSubject(procedureRoute.subject, admitted.input.subject) ||
+      !checkpoint ||
+      interruptCheckpointIdentity(checkpoint) !== procedureRoute.checkpoint
+    )
+      return invalidResult(
+        admitted.input.state,
+        "staleSubject",
+        "The selected procedure route is unavailable.",
+      );
+    return procedureRoute.resolve(admitted);
+  }
   return resolveBattleSubjectInternal(
     {
       ...admitted.input,
@@ -689,6 +716,7 @@ function resolveAdmittedActiveInterruptSubject(
       executionRegistry,
       attackResolvers,
       interruptRouteOptions: admitted.interruptRouteOptions,
+      ...optionalProperty("procedureRoute", procedureRoute),
     },
   );
 }
@@ -697,6 +725,7 @@ function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  procedureRoute?: BattleProcedureRoute,
 ): InterruptLifecycleExecution {
   return InterruptLifecycleExecution.fromResolvers(
     (admitted) =>
@@ -705,6 +734,7 @@ function interruptLifecycleExecution(
         executionRegistry,
         attackResolvers,
         battleObserverSenses,
+        procedureRoute,
       ),
     ({ state, continuation, handledInterruptOccurrence }) =>
       resolveInterruptContinuation({
@@ -715,9 +745,11 @@ function interruptLifecycleExecution(
           executionRegistry,
           attackResolvers,
           battleObserverSenses,
+          procedureRoute,
         ),
       }),
     battleObserverSenses,
+    procedureRoute,
   );
 }
 
@@ -725,12 +757,14 @@ function interruptContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  procedureRoute?: BattleProcedureRoute,
 ): InterruptContinuationExecution {
   return InterruptContinuationExecution.fromExecution(
     replayContinuationExecution(
       executionRegistry,
       attackResolvers,
       battleObserverSenses,
+      procedureRoute,
     ),
     { resolvers: attackResolvers, battleObserverSenses },
   );
@@ -740,6 +774,7 @@ function replayContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  procedureRoute?: BattleProcedureRoute,
 ): ReplayContinuationExecution {
   return ReplayContinuationExecution.fromExecutionRegistry(
     executionRegistry,
@@ -749,6 +784,7 @@ function replayContinuationExecution(
         boundExecutionRegistry,
         attackResolvers,
         battleObserverSenses,
+        procedureRoute,
       ),
   );
 }
@@ -963,6 +999,7 @@ function resolvePendingInterruptSubject(input: {
         input.options.executionRegistry,
         input.options.attackResolvers,
         input.input.battleObserverSenses,
+        input.options.procedureRoute,
       ),
     });
     if (activeContinuation.tag === "resolved") {
@@ -972,6 +1009,7 @@ function resolvePendingInterruptSubject(input: {
           input.options.executionRegistry,
           input.options.attackResolvers,
           input.input.battleObserverSenses,
+          input.options.procedureRoute,
         ),
         input.input.subject,
       );
@@ -990,6 +1028,7 @@ function resolvePendingInterruptSubject(input: {
           input.options.executionRegistry,
           input.options.attackResolvers,
           input.input.battleObserverSenses,
+          input.options.procedureRoute,
         ),
       });
     }
@@ -2336,6 +2375,7 @@ export function resolveBattleInterrupt(
   },
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   const outcome = resolveInterruptLifecycleDecision({
     ...input,
@@ -2343,6 +2383,7 @@ export function resolveBattleInterrupt(
       executionRegistry,
       attackResolvers,
       input.battleObserverSenses,
+      procedureRoute,
     ),
   });
   return outcome.tag === "withoutInterruptRoute"

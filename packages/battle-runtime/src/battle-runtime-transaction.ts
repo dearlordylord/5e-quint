@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
@@ -2917,6 +2919,52 @@ function appendPendingReplayOperation(
   };
 }
 
+const pendingProcedureRoutes = new WeakMap<
+  BattlePendingTransaction,
+  BattleProcedureRoute
+>();
+
+/** Isolated #1349 entry: choose the procedure before native child admission. */
+export function settleBattleRuntimeTransactionWithProcedure(
+  input: Parameters<typeof settleBattleRuntimeTransaction>[0] & {
+    readonly procedure: Pick<BattleProcedureRoute, "subject" | "resolve">;
+  },
+): BattleRuntimeTransactionResult {
+  const checkpoint = currentInterruptCheckpoint(input.session.state);
+  if (
+    input.transaction === null ||
+    input.operation.kind !== "interruptDecision" ||
+    checkpoint === null
+  )
+    return transactionDefectResult(
+      invalidTransactionResolution(
+        input.session,
+        "A pending release decision is required.",
+      ),
+      { tag: "foreignTransaction" },
+    );
+  let selected = false;
+  const procedureRoute: BattleProcedureRoute = {
+    id: randomUUID(),
+    subject: input.procedure.subject,
+    checkpoint: interruptCheckpointIdentity(checkpoint),
+    resolve: (admitted) => {
+      selected = true;
+      return input.procedure.resolve(admitted);
+    },
+  };
+  const result = settleTransactionOperation({ ...input, procedureRoute });
+  if (!selected)
+    return transactionDefectResult(
+      invalidTransactionResolution(
+        input.session,
+        "The offered child did not select the candidate procedure.",
+      ),
+      { tag: "foreignTransaction" },
+    );
+  return result;
+}
+
 export function settleBattleRuntimeTransaction(input: {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
@@ -3021,6 +3069,12 @@ function settleTransactionOperation(
   input: Omit<OperationToResolve, "pendingData">,
   invocation?: InvocationReturnOwner,
 ): BattleRuntimeInvocationResult {
+  const procedureRoute =
+    input.procedureRoute ??
+    (input.transaction === null
+      ? undefined
+      : pendingProcedureRoutes.get(input.transaction));
+  input = { ...input, ...optionalProperty("procedureRoute", procedureRoute) };
   const transactionValidation = validateTransaction(input);
   if (Result.isFailure(transactionValidation)) {
     return transactionDefectResult(
@@ -3090,7 +3144,7 @@ function settleTransactionOperation(
       session: resolution.session,
     };
   }
-  return rememberPendingTransactionStep(
+  const result = rememberPendingTransactionStep(
     input,
     operationAdmission.operation,
     settleValidatedBattleRuntimeResolution({
@@ -3099,6 +3153,16 @@ function settleTransactionOperation(
       pendingData: transactionValidation.success,
     }),
   );
+  if (procedureRoute !== undefined) {
+    if (input.transaction !== null)
+      pendingProcedureRoutes.set(input.transaction, procedureRoute);
+    if (
+      (result.tag === "needsHoles" || result.tag === "invalid") &&
+      result.transaction !== null
+    )
+      pendingProcedureRoutes.set(result.transaction, procedureRoute);
+  }
+  return result;
 }
 
 /** Settle the production Creature Falls resolution bound to its witnesses. */
@@ -3316,6 +3380,7 @@ function acceptedOperationBeforeInvalid(
 }
 
 type OperationToResolve = {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
@@ -3561,7 +3626,11 @@ function resolveOperationAnswers(
 ): BattleRuntimeResolutionResult {
   return Match.value(input.operation).pipe(
     Match.when({ kind: "interruptDecision" }, ({ fill }) =>
-      resolveBattleRuntimeInterrupt({ session: input.session, fill }),
+      resolveBattleRuntimeInterrupt({
+        session: input.session,
+        fill,
+        ...optionalProperty("procedureRoute", input.procedureRoute),
+      }),
     ),
     Match.when({ kind: "ordinarySubject" }, ({ subject, fills }) => {
       if (input.transaction === null) {
@@ -3597,6 +3666,7 @@ function resolveOperationAnswers(
             }
             return resolvePendingTransactionSubject({
               transaction: pending,
+              ...optionalProperty("procedureRoute", input.procedureRoute),
               subject: pending.subject,
               acceptedFills: pending.fills,
               answer: { submitted: fills, frontier: pending.frontier },
@@ -3620,6 +3690,7 @@ function resolveOperationAnswers(
 }
 
 function resolvePendingTransactionSubject(input: {
+  readonly procedureRoute?: BattleProcedureRoute;
   readonly transaction: Pick<
     BattlePendingTransactionData,
     "baseSession" | "currentSession"
@@ -3644,6 +3715,7 @@ function resolvePendingTransactionSubject(input: {
         );
   return resolveBattleRuntimeSubjectForReplay({
     session,
+    ...optionalProperty("procedureRoute", input.procedureRoute),
     subject: input.subject,
     fills: preparePendingSubjectFills({
       session,
@@ -4574,12 +4646,20 @@ function resumePendingLayer(input: {
     currentCheckpoint === null
       ? resolveBattleRuntimeSubject({
           session: input.resolution.session,
+          ...optionalProperty(
+            "procedureRoute",
+            pendingProcedureRoutes.get(data.transaction),
+          ),
           subject: data.subject,
           fills,
           ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
         })
       : resolveBattleRuntimeSubjectForReplay({
           session: input.resolution.session,
+          ...optionalProperty(
+            "procedureRoute",
+            pendingProcedureRoutes.get(data.transaction),
+          ),
           subject: data.subject,
           fills,
           handledInterruptOccurrence:
@@ -4596,6 +4676,10 @@ function resumePendingLayer(input: {
       result: transactionNeedsHolesResult(
         {
           session: input.resolution.session,
+          ...optionalProperty(
+            "procedureRoute",
+            pendingProcedureRoutes.get(data.transaction),
+          ),
           transaction: data.transaction,
           pendingData: data,
           operation: {
