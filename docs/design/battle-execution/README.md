@@ -6,9 +6,7 @@
 
 Before continuing, read the [project architecture](../../../ARCHITECTURE.md) and use the [context map](../../../CONTEXT-MAP.md) to check which decisions already govern the examples below.
 
-**Where we stopped.** Which parts of a hit survive a Reaction? If damage kills the target, skip a pending Topple. If damage ends Holy Aura, the attacker can still owe a save. Asking only which effects are active now loses that obligation. The [SRD survey](procedures.md#what-did-the-srd-survey-add) gives more cases where similar states require different outcomes.
-
-**Next comparison.** [Trace two attacks](procedures.md#which-choices-belong-to-this-hit). Start with Brutal Strike, Topple and a Reaction. Then try Sneak Attack with Cunning Strike. Can the same Core procedure preserve each choice, ask at the right time and deal damage once? Identify any missing Surface relationship before proposing a new interface.
+Use the [design roadmap](ROADMAP.md) to continue the work. It tracks the next check, evidence and any decision that needs the project owner.
 
 **Leading candidate for Core.** Try [queries, transitions and procedures](procedures.md#what-can-a-procedure-read-or-change). Keep the roll, read the hit again after Shield and apply each change to the current world. This sketch shows how Core interprets the rules a Unit describes. It leaves the API and the representation of changes open.
 

@@ -1,0 +1,118 @@
+# Battle execution roadmap
+
+**Next work, item 3.** Run the generator trial against the [ordered attacks](attack-traces.md) and the [Surface comparison](procedures.md#what-can-the-attack-author-publish-today). It should keep one damage application per attack without treating Topple and the Holy Aura save as equally conditional. Reject a choice from another hit, check current AC and HP, and keep Orb's dice separate. Record the executable result and compare it with the [independent expectations](verification.md).
+
+**Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play.
+
+**Pending owner decision** — none. **Last evidence** — [paper traces and 349 focused runtime tests](attack-traces.md#current-checkout-comparison) at `8cfa1732f9`. The independent expectations are written. The tests do not establish the joined traces or the restart law.
+
+## Run the work
+
+One coordinator owns the next action, worker assignments, integration and this page. Keep the user in one conversation. Never ask them to relay findings, open tabs, choose the next task or approve routine continuation. A fresh coordinator can resume from this file in the same checkout.
+
+> Прочитай docs/design/battle-execution/ROADMAP.md и автономно веди работу по нему до результата или решения, которое могу принять только я.
+
+1. Read the [architecture](../../../ARCHITECTURE.md), follow the [context map](../../../CONTEXT-MAP.md) and check the [agreed constraints](README.md#what-we-agreed-to-require). [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern production. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) is a proposal.
+2. Pick the first unblocked item. State the prediction, smallest check that could disprove it and expected artifact. Use the linked evidence. Check historical claims against the current revision. Start independent expectations in item 6 before exposing candidate results.
+3. When delegation is available and authorized, give workers bounded tasks with separate files. Ask for the result, strongest counterexample, evidence link and remaining uncertainty. Resolve disagreements against the rules or a discriminating test. The coordinator handles these duties directly when working alone.
+4. Compare the result with the finish condition. [Record the handoff](#keep-the-next-action-current) and immediately take the next authorized step. If a check adds no evidence, change the test or close the alternative. Reopen a settled choice only for new evidence or a changed constraint. When blocked, continue independent work.
+
+## Spend review time on decisions
+
+When the environment supports model selection, use these starting assignments. Sol owns the outcome and can skip delegation when checking the result would take as much work as doing it.
+
+| Model | Assign                                                                                                               | Check                                                                                                                            |
+| ----- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Luna  | Run an exact command, extract specified lines or list matches for a supplied pattern.                                | Require reproducible output with paths or exit status. Keep rule interpretation, coverage judgments and edits with other models. |
+| Terra | Trace a bounded call path, reproduce a specified failure or compare two traces against supplied criteria.            | Return file references, the first divergence and any gaps. Sol checks the decisive step against the source.                      |
+| Sol   | Coordinate work, interpret rules, design experiments, implement changes and own Quint and MBT comparisons.           | Check independent expectations against production. Route independent review to someone who did not write the change.             |
+| Astra | Review a consequential architecture choice, a conflict that survives focused tests or a proposed production cutover. | Give a verdict with reasons or name the specific test that would settle the issue.                                               |
+
+If Terra encounters ambiguous rules, missing criteria or a change of scope, send the evidence directly to Sol. Skip intermediate models when the task already needs judgment. For Astra, send one short brief with the decision, competing outcomes, strongest evidence against the recommendation and links to reproductions. Request a verdict or a specific missing test. Reuse the verdict until new evidence changes it. Record unavailable review explicitly. This file cannot select a model or start background runs.
+
+Escalate to the user only for a material product tradeoff that existing policy cannot settle, a genuinely ambiguous ruling requiring their judgment, or an action requiring authorization. Keep one proposal pending at a time. For a rules question follow the [project instructions](../../../AGENTS.md), including the exact local SRD quotation and line, readings, recommendation and current behavior.
+
+> **Решение** — один конкретный вопрос.
+>
+> **Рекомендую** — вариант и главное основание.
+>
+> **Да** — что изменится и что делаем дальше.
+>
+> **Нет** — что сохраняем и какой следующий шаг остаётся.
+
+Record the proposal and both next actions above before asking. Apply a yes or no only to that proposal. Treat a comment as a constraint, revise the plan and proceed within scope. Silence grants no approval. Clear the pending decision when resolved. Keep routine updates brief and send no intermediate deliberations.
+
+| Work item                                                            | Start after | Status                                                                                     |
+| -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                              |
+| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today) |
+| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | Generator trial in progress                                                                |
+| [4. Track payment](#4-who-owes-the-slot)                             | 3           | Waiting for a Core candidate                                                               |
+| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | Waiting for payment semantics                                                              |
+| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Expectations recorded](verification.md). Compare 1 through 5 before 7                     |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | On hold                                                                                    |
+
+These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
+
+## 1. What survives a Reaction?
+
+Start with the [two attacks](procedures.md#which-choices-belong-to-this-hit) and the published [Brutal Strike](../../../packages/surface/content/barbarian_brutal_strike.dhall), [Topple](../../../packages/surface/content/mastery_topple.dhall), [Sneak Attack](../../../packages/surface/content/rogue_sneak_attack.dhall) and [Cunning Strike](../../../packages/surface/content/rogue_cunning_strike.dhall) records. Apply [A88](../../assumptions/rolls-hits-and-reactions.md#L325), [A90](../../assumptions/rolls-hits-and-reactions.md#L370) and [A102](../../assumptions/rolls-hits-and-reactions.md#L406).
+
+- Keep the roll when Shield raises AC to 20. A miss ends both hit effects. On a hit, include the extra d10 once. Resolve a Reaction to the first ordered step before the next step. Skip pending Topple if the target dies. A dying target at 0 HP can still be alive.
+- Against a Medium target, decline Sneak Attack, then try it with Trip in a separate run. Pay one Sneak Attack die before rolling damage. Resolve Trip after damage. A Reaction to its failed save precedes a Reaction to the damage. Check the next hit for a leaked choice.
+- Break Concentration on Holy Aura with a qualifying hit. Explain why the attacker still owes a save even though the aura ended.
+
+Use the [SRD survey](procedures.md#what-did-the-srd-survey-add) for additional counterexamples if the traces leave competing interpretations.
+
+**Finish with** two ordered traces and the Holy Aura counterexample. For each step record the actor, question, settled facts, open choices, consequences owed, facts to reread and world changes. Identify the scope of each choice. Explain how one attack procedure handles both traces or mark the first step where it fails.
+
+## 2. Can an author publish both attacks?
+
+Follow each choice from Dhall through [Surface](../../../packages/surface/README.md) to admission and Core. Check where the cost binds and when its consequence runs. Compare [Orb and Elementals](procedures.md#is-surface-already-a-dag). One damage type lasts for the cast and the other belongs to one attack.
+
+**Finish with** a mapping from each relationship to its existing declaration, shared interpretation or missing construct. Try a second Unit and an ineligible caller. Check publication through the decoder. The [push distance experiment](procedures.md#can-the-trial-run-with-published-data) bypassed it. Defer a new graph or registry until a trace shows what it must express.
+
+## 3. Can Core express both attacks?
+
+Try [Query, Transition and Procedure](procedures.md#what-can-a-procedure-read-or-change) with synchronous TypeScript generators. Show how Core discovers eligible rules, orders decisions and applies combined damage once. Preserve each source's dice. Only Orb's dice can earn a leap.
+
+Try stale AC, [healing from old HP](README.md#which-world-should-a-heal-use), repeated damage, a choice from another hit and [an effect replacing an identical one](procedures.md#which-effect-did-the-call-mean). For each error, identify what catches it and what remains possible.
+
+**Finish with** a small executable comparison of the two traces, its limitations and the edits needed for [an independent extension](README.md#what-makes-a-good-design). Revisit the boundary if adding a rule requires teaching unrelated Units or the interpreter about it.
+
+## 4. Who owes the slot?
+
+Run [Grease and the readied Orb](migration.md#which-cast-owns-the-slot). A casts Grease with a slot. B fails the save and releases an Orb paid for on an earlier turn. Target A, then C. A can use only a free Shield if available. C can still spend a slot. Compare accepting and declining from separate copies. Grease must finish once.
+
+**Finish with** the declaration, outstanding obligation, payment and effect for each cast. Include [Counterspell and free uses](README.md#who-can-still-cast-shield). Reconsider the design if every new trigger needs its own way to find the payer.
+
+## 5. Can the table continue after a restart?
+
+Apply the [restart law](README.md#what-a-restart-must-preserve) at every question. Distinguish the invocation, branch, request and game revision. Try [two independent saves](README.md#which-answers-can-travel-together) in either order. Reject a stale reply without losing the first answer. Two copies of one revision must never both advance the live game.
+
+**Finish with** the saved inputs, acceptance rules and publication policy. Cover early answers, visibility reports, legal declines, cancellations, technical refusals and [failed delivery](README.md#when-can-the-table-see-an-event). Start by evaluating replay from the selected Battle Act. Keep the recovery choice separate from the Core interface.
+
+## 6. What would catch the wrong result?
+
+Derive expected questions, costs, HP and next legal acts from the SRD and recorded rulings before inspecting candidate results. Map each case to its Quint spec and production MBT driver. The [replay projection](../../../packages/battle-runtime/battle-runtime-replay-equivalence.qnt) accepts target HP as input. It cannot independently catch double damage.
+
+**Finish with** a verification plan naming missing checks and the first observable difference each would catch. Include a wrong answer followed by correction, repeated restoration and an actual End Turn. Plan [play on both MCP surfaces](../../../CONTRIBUTING.md#when-a-capability-is-ready) through `end_battle`. Keep [Quint and production MBT](../../../ARCHITECTURE.md#executable-owners) intact.
+
+## 7. Should migration resume?
+
+**First decision.** Review the traces, Core trial, payment and recovery contracts, and verification plan. Record whether to continue, adjust, reconsider or stop. If continuing, start with the [paid Vampiric Touch trial](migration.md#phases). Test both call directions, both Concentration outcomes, rejected answers and [whether the Wizard can end the turn](README.md#can-the-wizard-end-the-turn). Keep one transaction owner. Stop if the replacement needs equivalent spell-specific recovery data.
+
+**Later decision.** Before expanding to whole families, require production evidence from the [migration phases](migration.md#phases). Restore [all three Counterspell branches](README.md#nested-counterspell) in fresh processes through both MCP surfaces. The first two rays must still account for exactly 14 damage. Check offers, retries, slots and Reactions against independent expectations. Compare extension effort and removed recovery code on current master. Set a latency budget before varying history length and call depth separately.
+
+**Stop expansion** if unresolved differences remain, two paths can commit one outcome, permanent adapters multiply or latency exceeds the budget. Record the evidence and the next experiment in the [migration review](migration.md#review-after-every-step). A design discussion alone cannot authorize switching the live route.
+
+**After the decision.** For an approved trial, track the next [migration phase](migration.md#phases) here and continue through implementation and verification within the authorized scope. Check [readiness](../../../CONTRIBUTING.md#when-a-capability-is-ready) before claiming production support. Record what actually runs, remaining unsupported paths and the obsolete recovery code removed. If the candidate fails, preserve the live route and identify the smallest viable alternative. Keep the production goal open until the agreed scope works or the owner changes it.
+
+## Keep the next action current
+
+Update the repository after each meaningful result and before pausing, even when a question remains open.
+
+1. Record the result where it belongs. Use [procedures.md](procedures.md) for Core and Surface comparisons, the [README](README.md) for worked examples and rationale, and [migration.md](migration.md) for production trials. Link formal decisions from the [ADR index](../../adr/README.md). Keep proposals and disagreements visible.
+2. Update the work item row with its status and a link to the result. Distinguish a paper trace, a prototype and verified production behavior. Include the revision and checks for executable evidence. State what remains untested.
+3. Refresh the opening note with the last evidence, exact next check, blockers and any pending decision. Keep unfinished items open. Integrate parallel findings without losing the main next action.
+4. Check that the next reader can recover the decision, rejected alternatives, reasons and next action from the linked files alone. If a later case contradicts a decision, reopen the affected row and link the counterexample.
