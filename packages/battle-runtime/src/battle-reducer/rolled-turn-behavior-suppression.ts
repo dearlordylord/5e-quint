@@ -133,6 +133,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   creatureTypeProtectionPossessionAttempt: "neither",
   endPersistentAreaTraitForEnvironment: "neither",
   linkedDefenseResistanceDamageShareSeparation: "neither",
+  completeSuggestedActivity: "neither",
   fixedCostMovementReplacement: "move",
   grantedAreaSaveDamageAction: "action",
   replaceSelfTransformationMode: "action",

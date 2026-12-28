@@ -1173,7 +1173,10 @@ describe("SRD Unit catalog boundary", () => {
         duration: {
           kind: "concentration",
           upTo: { unit: "hour", amount: 8 },
-          earlyEnd: [{ kind: "target_damaged_by_caster_or_ally" }],
+          earlyEnd: [
+            { kind: "target_damaged_by_caster_or_ally" },
+            { kind: "target_completes_suggested_activity" },
+          ],
         },
         phases: [
           {
@@ -1186,6 +1189,8 @@ describe("SRD Unit catalog boundary", () => {
                 selection: {
                   mode: "one",
                   targetKinds: ["creature"],
+                  visibility: "caster_can_see",
+                  comprehension: "hears_and_understands_caster",
                 },
               },
             },

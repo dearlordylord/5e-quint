@@ -41,31 +41,38 @@ Minor Elementals doesn't count. Core collects the contributions for this hit,
 applies the combined damage once and returns the orb's dice to the caller.
 Neither spell needs direct access to the target's HP.
 
-The shared hit procedure asks which effects apply before rolling damage.
-An effect may need a choice at that point. For example, the caster chooses
-the damage type for Conjure Minor Elementals on each eligible hit. The
-orb keeps its original damage type across hits. Runtime has no
-rule about the order of these choices.
+In the [Orb trial](../design/battle-execution/README.md#what-survives-the-leap-to-f),
+the shared hit procedure asked which effects applied before rolling damage.
+The caster kept the orb's damage type across hits and chose a fresh type
+for Conjure Minor Elementals on each eligible hit. The trial illustrates
+how long choices last. Core still has to determine exactly when to ask
+for each choice under the rule.
 
 A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
+Recording a roll and applying effects that require a confirmed hit are
+separate decisions.
 
 ### Who sees a cost before the call returns?
 
-Once a spell spends a slot, nested calls must see that expenditure.
-In the [self-hit trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable),
-waiting for the outer call to return allowed a Wizard to spend a second
-slot on Shield. The casting procedure decides when a cost takes effect.
-Runtime keeps that change visible to the rest of the attempt and decides
-whether the attempt can update the game.
+A spell can tie up its caster’s use of a slot this turn before it expends
+the slot. A nested call needs to see that obligation in the private working
+state. In the [self-hit trial](../design/battle-execution/README.md#who-can-still-cast-shield),
+a Wizard who spent a slot on the attack could still cast Shield with a
+free use. In the [failed-save case](../design/battle-execution/migration.md#which-cast-owns-the-slot),
+another creature made the attack. The obligation belongs to the suspended
+casting, independent of the response that exposed it.
 
-Separate the cost of attempting a spell from the cost of completing it.
-In the [Counterspell trial](../design/battle-execution/README.md#what-does-counterspell-interrupt),
-a failed save cost the caster an Action or Reaction but left the slot
-available. The same casting procedure handled an interruption of the
-original spell and an interruption of Shield. Recording an attack roll
-also remained separate from applying effects that require a confirmed hit.
+Declaration, payment and applying the effect can happen at different
+times. In the [Counterspell trial](../design/battle-execution/README.md#what-does-counterspell-interrupt),
+the same procedure handled both a spell cast as an Action and Shield cast
+as a Reaction. A countered cast cost the Action or Reaction and spared
+the slot. In the later Magic Initiate trial, a countered free spell
+consumed its free use. Core decides the consequences of a legal declaration,
+decline or cancellation. Runtime must distinguish these game outcomes from
+a typed refusal of invalid input. A refusal publishes no game change and
+leaves a pending choice open for correction.
 
 ### Which calls reach the interpreter?
 
@@ -73,8 +80,11 @@ For the first implementation, only a request for table input needs to
 suspend execution. A procedure can delegate to another with `yield*`.
 The child can ask its own questions before returning a game result.
 Reading current AC and spending a Reaction can be ordinary calls bound
-to the relevant creature. Keep the mutable world private to the operations
-that own it.
+to the relevant creature. Keep the operation that installs a new state
+private. Each domain operation computes its result against the current
+immutable state when it applies the change. In the [healing probe](../design/battle-execution/README.md#which-world-should-a-heal-use),
+installing a result prepared before retaliation restored two lost HP by
+mistake. The representation of changes remains open.
 
 Prefer returning a decision to handing a child permission to change the
 world. If the first hit alone can heal, a child can decide whether to heal
@@ -101,13 +111,15 @@ actions must remain possible. This holds after any number of restores.
 
 Runtime owns the accepted history. A rule can call another procedure and
 use its result. It cannot inspect its caller's progress, reconstruct earlier
-payments or choose where execution resumes. A different recovery method
-must preserve this contract without changes to the rules.
+payments or choose where execution resumes. Moving to another execution model
+may require rewriting procedures. The new implementation must preserve observable play
+and keep recovery decisions out of the game rules.
 
 ## How Runtime would restore a call
 
-For the first implementation, use TypeScript generators and a small typed
-interpreter. A generator lets Core developers write steps in play order.
+For the first implementation, use synchronous TypeScript generators and a
+small typed interpreter. One reducer call runs to the next unanswered
+request or completion. A generator lets Core developers write steps in play order.
 Its live call stack disappears when the process exits.
 
 The procedure that needs input yields a typed execution request. Runtime
@@ -153,16 +165,17 @@ Scorching Ray says nothing about the second. If the reconstructed request
 disagrees with the recorded occurrence, fail restoration before publishing
 changes. Never try the answer on another request.
 
-Replay reconstructs the effects of accepted choices on the copy. Only new
-steps can change the live battle. A Wizard who spent a Reaction before
-saving the game cannot spend it again after loading, even if the table submits
-an invalid answer. Replay must use the recorded visibility answer without
-asking the table again.
+Replay reconstructs the effects of accepted choices on the copy.
+Independent simulations can take different branches without changing one
+another. Only the current owner can publish a successor to the live game.
+A Wizard who spent a Reaction before saving the game cannot spend it again
+after loading, even if the table submits an invalid answer. Replay must use
+the recorded visibility answer without asking the table again.
 
 This requires deterministic procedures and puts all contact with the table
 under Runtime's control. Longer histories take more work to replay. If that
 cost becomes excessive, Runtime could save intermediate checkpoints or store
-the call stack explicitly without changing how authors write rules.
+the call stack explicitly.
 
 ## Relationship to the accepted decisions
 
@@ -196,8 +209,9 @@ each comparison.
 
 An unfinished old procedure keeps its existing checkpoint. When it
 returns, the caller needs its result and the world it left behind.
-How to reconstruct the caller without applying the
-nested changes twice is the first open implementation question. Test both
+The [mixed-call trials](../design/battle-execution/migration.md#phase-1-transaction-review)
+exposed a return that erased the child's damage. Require evidence that
+production recovery preserves each change exactly once. Test both
 call directions and a second crossing while the outer call waits. Stop if
 two paths can commit the same consequence.
 
@@ -210,15 +224,16 @@ two paths can commit the same consequence.
   each branch with the expected outcomes and uninterrupted play. Check the
   next question, corrections after bad answers, HP, Reactions and spell slots.
 - **Extend the rules.** Add a source of extra damage that Surface already
-  supports. Every eligible attack should pick it up without edits to individual
-  attack procedures. A genuinely new interaction may require a change to Core.
+  supports. Aim for zero edits to attack procedures. Any necessary
+  shared edits must stay bounded as the number of Units grows. A genuinely
+  new interaction may require a change to Core.
   In the [Uncanny Dodge experiment][dodge], Core gained a decision before the
   damage roll. The Orb and Elementals interpreters stayed unchanged.
 
-The [migration plan](../design/battle-execution/migration.md) separates
+The [migration plan](../design/battle-execution/migration.md#current-frontier) separates
 the decision to try this boundary from the later decision to migrate whole
-families. If replay costs too much, test another recovery method against
-the same procedures before expanding the migration.
+families. If replay costs too much, compare recovery methods using the same
+play scenarios before expanding the migration.
 
 The [Battle Execution Design Rationale (BEDR)][bedr] records the worked
 examples, alternatives and experiments behind this proposal. The [Orb trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable)
@@ -229,7 +244,7 @@ procedures still need product tests.
 [operations]: https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L397-L414
 [touch-test]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487
 [paid-cast]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724
-[bedr]: https://github.com/dearlordylord/5e-quint/blob/master/docs/design/battle-execution/README.md
-[flee]: https://github.com/dearlordylord/5e-quint/blob/75b31dcae/docs/design/battle-execution/README.md#why-does-the-engine-reject-an-answer-to-its-own-question
-[rays]: https://github.com/dearlordylord/5e-quint/blob/75b31dcae/docs/design/battle-execution/README.md#nested-counterspell
-[dodge]: https://github.com/dearlordylord/5e-quint/blob/75b31dcae/docs/design/battle-execution/README.md#what-did-adding-uncanny-dodge-cost
+[bedr]: ../design/battle-execution/README.md
+[flee]: ../design/battle-execution/README.md#why-does-the-engine-reject-an-answer-to-its-own-question
+[rays]: ../design/battle-execution/README.md#nested-counterspell
+[dodge]: ../design/battle-execution/README.md#what-did-adding-uncanny-dodge-cost

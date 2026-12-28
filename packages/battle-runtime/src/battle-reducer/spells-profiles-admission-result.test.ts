@@ -149,7 +149,7 @@ describe("character spell procedure admission result", () => {
     },
     {
       spellId: "charm_person",
-      fault: "one target of any type, like Suggestion",
+      fault: "one target of any type, like Charm Monster",
       mechanics: withFirstPhase({
         attachment: {
           kind: "hole",
@@ -198,6 +198,12 @@ describe("character spell procedure admission result", () => {
       support: { tag: "admitted" },
       invocationCount: 1,
     },
+    {
+      spellId: "suggestion",
+      className: "wizard",
+      support: { tag: "admitted" },
+      invocationCount: 0,
+    },
     // All but Identify look like a spell that runs: Fireball, Dominate Beast,
     // Cure Wounds, Longstrider, Cloudkill or Flaming Sphere. None of them is a
     // malformed one.
@@ -207,7 +213,6 @@ describe("character spell procedure admission result", () => {
         ["contact_other_plane", "wizard"],
         ["dominate_person", "wizard"],
         ["geas", "wizard"],
-        ["suggestion", "wizard"],
         ["greater_restoration", "cleric"],
         ["telepathic_bond", "wizard"],
         ["silence", "cleric"],

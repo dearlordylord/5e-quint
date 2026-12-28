@@ -740,6 +740,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-BESTOW-CURSE"},"unitId":"bestow_curse"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/spell-curse.test.ts","tag":"selected-identity-replay","taskId":"SPELLS-L3-BESTOW-CURSE"},"unitId":"bestow_curse"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-DOMINATE-BEAST"},"unitId":"dominate_beast"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L2-SUGGESTION"},"unitId":"suggestion"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-blight.test.ts","tag":"deterministic-admission-projection","taskId":"GH970-BLIGHT"},"unitId":"blight"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-ice-storm.test.ts","tag":"deterministic-admission-projection","taskId":"GH970-ICE-STORM"},"unitId":"ice_storm"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-vitriolic-sphere.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-VITRIOLIC-SPHERE"},"unitId":"vitriolic_sphere"}
