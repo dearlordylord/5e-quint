@@ -151,11 +151,36 @@ export function verificationPlan(
     cwd: pkg.directory,
     argv: ["pnpm", "--filter", pkg.name, "run", script],
   });
+  const changedToolCatalog = paths.some((path) =>
+    [
+      "packages/mcp/src/chatgpt/battle-tool-registration.ts",
+      "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+      "packages/mcp/src/chatgpt/battle-subject-exposure.ts",
+      "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
+    ].includes(path),
+  );
   return {
     kind: "plan",
     base,
     revision,
     changedPaths: paths,
+    earlyTests: changedToolCatalog
+      ? [
+          {
+            package: "@dnd/mcp",
+            cwd: "packages/mcp",
+            argv: [
+              "pnpm",
+              "--filter",
+              "@dnd/mcp",
+              "run",
+              "test",
+              "src/hosted-protocol-host-factory.test.ts",
+              "src/chatgpt/tool-surface.test.ts",
+            ],
+          },
+        ]
+      : [],
     unownedPaths,
     packages: affected.map((pkg) => ({
       name: pkg.name,
