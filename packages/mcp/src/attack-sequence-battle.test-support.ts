@@ -189,7 +189,8 @@ export const inspiredFighterAndMonk = () =>
     monsters: [],
   });
 
-function dragonbornFighter() {
+/** The build of a Dragonborn Fighter 5. */
+export function dragonbornFighter() {
   const fighter = classUnitId(unitId("class_fighter"));
   const finalized = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({

@@ -59,7 +59,9 @@ import {
   resolveDamageRelationshipApplication,
   damageRelationshipFillBelongsToEvent,
   isDamageRelationshipAnswer,
+  type DamageRelationshipApplicationInput,
 } from "./damage-relationship-decisions.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
   currentActorId,
@@ -595,6 +597,13 @@ export function deferredMarkedDamageAnswerOffset(
     : null;
 }
 
+/** An answer that the damage itself asks for, and not a mark's extra damage. */
+export function isPrimaryDamageRelationshipAnswer(fill: BattleFill): boolean {
+  return (
+    !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill)
+  );
+}
+
 // Hosts replay from their original state until all damage consequences have been answered.
 export function settleAttributedCreatureDamage(
   primary: PrimaryDamage,
@@ -604,6 +613,7 @@ export function settleAttributedCreatureDamage(
   fills: readonly BattleFill[],
   battleObserverSenses: BattleObserverSenses | undefined,
   timing: "immediate" | "afterPrimaryReaction" = "immediate",
+  scope?: DamageRelationshipApplicationInput["scope"],
 ): AttributedDamageResult {
   const offer = markedSecondaryDamageOffer(primary);
   const prepared =
@@ -622,6 +632,7 @@ export function settleAttributedCreatureDamage(
     application: prepared.primary,
     damageEventHoleId: event,
     fills,
+    ...optionalProperty("scope", scope),
   });
   if (related.tag !== "ok") return related;
   const consumedRelationships = related.consumedFills;
@@ -743,10 +754,7 @@ export function withMarkedAttackDamage<
   resolve: (input: Input, settle: SettleAttackDamage) => BattleResolutionResult,
 ): BattleResolutionResult {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
-  const relatedFills = input.fills.filter(
-    (fill) =>
-      !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill),
-  );
+  const relatedFills = input.fills.filter(isPrimaryDamageRelationshipAnswer);
   const consumedRelationships = new Set<BattleFill>();
   const relationshipEvents = new Set<BattleHoleId>();
   let reachedDamage = false;

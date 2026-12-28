@@ -327,7 +327,7 @@ export function damageRelationshipFillBelongsToEvent(
   );
 }
 
-type DamageRelationshipApplicationInput = {
+export type DamageRelationshipApplicationInput = {
   readonly application: BattleHitPointDamageApplication;
   readonly damageEventHoleId: BattleHoleId;
   readonly fills: readonly BattleFill[];

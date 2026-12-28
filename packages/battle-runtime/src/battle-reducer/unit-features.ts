@@ -93,8 +93,10 @@ import {
 } from "./damage-apply.ts";
 import {
   belongsToMarkedSecondaryDamage,
+  isPrimaryDamageRelationshipAnswer,
   settleAttributedCreatureDamage,
 } from "./marked-secondary-damage.ts";
+import { isDamageRelationshipAnswer } from "./damage-relationship-decisions.ts";
 import {
   applyAvailableSpellDamageReduction,
   applySpellDamageReductionConsumption,
@@ -820,9 +822,7 @@ function resolveMagicActionAreaSaveDamageHealingUnitFeature(
   }
 
   const fills = magicActionAreaSaveDamageHealingFills(
-    input.fills.filter(
-      (fill) => !belongsToMarkedSecondaryDamage(fill) && !isLoweringDie(fill),
-    ),
+    input.fills.filter((fill) => !isDamageConsequenceFill(fill)),
     input.subject.procedureRef,
     unitFeature,
   );
@@ -998,7 +998,11 @@ type UnitFeatureAreaDamageIssue =
 
 /** A fill that only damage dealt can ask for. */
 function isDamageConsequenceFill(fill: BattleFill): boolean {
-  return belongsToMarkedSecondaryDamage(fill) || isLoweringDie(fill);
+  return (
+    belongsToMarkedSecondaryDamage(fill) ||
+    isLoweringDie(fill) ||
+    isDamageRelationshipAnswer(fill)
+  );
 }
 
 /** A die of Ray of Enfeeblement or Resistance that lowers some damage. */
@@ -1188,6 +1192,14 @@ function applyUnitFeatureAreaDamageEntries(input: {
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): ReturnType<typeof settleAttributedCreatureDamage> {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
+  const relationshipFills = input.fills.filter(
+    isPrimaryDamageRelationshipAnswer,
+  );
+  const consumedRelationships = new Set<BattleFill>();
+  const scope = {
+    kind: "targets",
+    targetIds: input.entries.map(({ targetId }) => targetId),
+  } as const;
   let consumed = 0;
   let state = input.state;
   for (const entry of input.entries) {
@@ -1208,19 +1220,28 @@ function applyUnitFeatureAreaDamageEntries(input: {
         spatialFacts: input.spatialFacts,
       },
       input.damageOccurrenceId,
-      featureFills.slice(consumed),
+      [...featureFills.slice(consumed), ...relationshipFills],
       input.battleObserverSenses,
+      "immediate",
+      scope,
     );
     if (result.tag !== "settled") return result;
     consumed += result.consumed;
+    for (const fill of result.consumedRelationships ?? [])
+      consumedRelationships.add(fill);
     state = normalizeBattleGrapples(result.state);
   }
-  return consumed === featureFills.length
+  if (consumed !== featureFills.length)
+    return {
+      tag: "invalid",
+      message: "Secondary damage fills require an eligible damage occurrence.",
+    };
+  return consumedRelationships.size === relationshipFills.length
     ? { tag: "settled", state, consumed }
     : {
         tag: "invalid",
         message:
-          "Secondary damage fills require an eligible damage occurrence.",
+          "Damage relationship answers require their completed damage occurrence.",
       };
 }
 
@@ -2346,9 +2367,7 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
   }
 
   const fills = attackActionAreaSaveDamageReplacementFills(
-    input.fills.filter(
-      (fill) => !belongsToMarkedSecondaryDamage(fill) && !isLoweringDie(fill),
-    ),
+    input.fills.filter((fill) => !isDamageConsequenceFill(fill)),
     actor,
     unitFeature,
     input.subject.procedureRef,
@@ -2893,8 +2912,8 @@ type MagicActionSaveGatedConditionResolutionFills =
 
 /**
  * Reads the condition's own fills, the failed-save damage decision and roll,
- * and the repeat saves that damage prompts; marked secondary damage fills are
- * left for the damage to consume.
+ * and the repeat saves that damage prompts; the fills that only damage dealt
+ * can ask for are left for the damage to consume.
  */
 function magicActionSaveGatedConditionFillSet(
   fills: readonly BattleFill[],
@@ -2906,9 +2925,7 @@ function magicActionSaveGatedConditionFillSet(
     }
   | { readonly tag: "invalid"; readonly message: string } {
   const { own, rest } = splitFeatureFailedSaveDamageRollFills(
-    fills.filter(
-      (fill) => !belongsToMarkedSecondaryDamage(fill) && !isLoweringDie(fill),
-    ),
+    fills.filter((fill) => !isDamageConsequenceFill(fill)),
     procedureRef,
   );
   const damageRepeatSaves = unitFeatureDamageRepeatSaveFills(
