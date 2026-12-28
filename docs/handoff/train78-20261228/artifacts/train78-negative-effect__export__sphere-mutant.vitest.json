@@ -1,0 +1,181 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 3,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 15,
+  "numPassedTests": 0,
+  "numFailedTests": 2,
+  "numPendingTests": 13,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798469454903,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface keeps an Ogre from the fight, in which its caster Shields against another",
+          "status": "failed",
+          "title": "keeps an Ogre from the fight, in which its caster Shields against another",
+          "duration": 2367.721966000001,
+          "failureMessages": [
+            "AssertionError: expected [ 'Attack', 'Attack', 'Attack', …(15) ] to not include 'Move'\n    at Proxy.<anonymous> ([MACHINE_PATH_c0d7325379a6])\n    at Proxy.<anonymous> ([MACHINE_PATH_955bc7834d2e])\n    at Proxy.methodWrapper ([MACHINE_PATH_5fb12f055124])\n    at [MACHINE_PATH_fa5db72db2fa]\n    at [MACHINE_PATH_a3f3e7570631]\n    at Table.open ([MACHINE_PATH_640b84fb32e2])\n    at inSavedPlayDirectory ([MACHINE_PATH_d7420e228e76])\n    at Table.openSaved ([MACHINE_PATH_6a56ae909fc8])\n    at [MACHINE_PATH_d0abac49fc40]"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface encloses 'itself' without a save",
+          "status": "skipped",
+          "title": "encloses 'itself' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface encloses 'a willing creature' without a save",
+          "status": "skipped",
+          "title": "encloses 'a willing creature' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface lets its caster out when it teleports, which ends the spell",
+          "status": "skipped",
+          "title": "lets its caster out when it teleports, which ends the spell",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface leaves nothing around a target that succeeds on the save",
+          "status": "skipped",
+          "title": "leaves nothing around a target that succeeds on the save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface ends when Dispel Magic from outside reaches the sphere",
+          "status": "skipped",
+          "title": "ends when Dispel Magic from outside reaches the sphere",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface refuses each wrong answer, and what they were about can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer, and what they were about can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface keeps an Ogre from the fight, in which its caster Shields against another",
+          "status": "failed",
+          "title": "keeps an Ogre from the fight, in which its caster Shields against another",
+          "duration": 2675.2100659999996,
+          "failureMessages": [
+            "AssertionError: expected [ 'Attack', 'Attack', 'Attack', …(15) ] to not include 'Move'\n    at Proxy.<anonymous> ([MACHINE_PATH_c0d7325379a6])\n    at Proxy.<anonymous> ([MACHINE_PATH_955bc7834d2e])\n    at Proxy.methodWrapper ([MACHINE_PATH_5fb12f055124])\n    at [MACHINE_PATH_fa5db72db2fa]\n    at [MACHINE_PATH_a3f3e7570631]\n    at Table.open ([MACHINE_PATH_640b84fb32e2])\n    at inSavedPlayDirectory ([MACHINE_PATH_d7420e228e76])\n    at Table.openSaved ([MACHINE_PATH_6a56ae909fc8])\n    at [MACHINE_PATH_d0abac49fc40]"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface encloses 'itself' without a save",
+          "status": "skipped",
+          "title": "encloses 'itself' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface encloses 'a willing creature' without a save",
+          "status": "skipped",
+          "title": "encloses 'a willing creature' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface lets its caster out when it teleports, which ends the spell",
+          "status": "skipped",
+          "title": "lets its caster out when it teleports, which ends the spell",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface leaves nothing around a target that succeeds on the save",
+          "status": "skipped",
+          "title": "leaves nothing around a target that succeeds on the save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface ends when Dispel Magic from outside reaches the sphere",
+          "status": "skipped",
+          "title": "ends when Dispel Magic from outside reaches the sphere",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface refuses each wrong answer, and what they were about can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer, and what they were about can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "skipped",
+          "title": "what this file plays is on record",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798469471713,
+      "endTime": 1798469476756.21,
+      "status": "failed",
+      "message": "",
+      "name": "[MACHINE_PATH_07c276118759]"
+    }
+  ]
+}

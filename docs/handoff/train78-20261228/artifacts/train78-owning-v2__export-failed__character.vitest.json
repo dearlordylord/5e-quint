@@ -1,0 +1,120 @@
+{
+  "numTotalTestSuites": 1,
+  "numPassedTestSuites": 1,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 8,
+  "numPassedTests": 8,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798468254207,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'bard' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'bard' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 241.87819299999865,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'druid' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'druid' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 142.59964800000125,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'ranger' 13 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'ranger' 13 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 78.68622000000141,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'sorcerer' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'sorcerer' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 115.60723099999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'warlock' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'warlock' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 51.75414400000045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'wizard' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'wizard' 7 enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 127.18539799999962,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'bard' 9 enters battle with any level 5 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'bard' 9 enters battle with any level 5 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 153.291115,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a 'wizard' 9 enters battle with any level 5 spell of its list, and is offered each one that has a battle procedure",
+          "status": "passed",
+          "title": "a 'wizard' 9 enters battle with any level 5 spell of its list, and is offered each one that has a battle procedure",
+          "duration": 118.68919600000117,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798468266838,
+      "endTime": 1798468267868.6892,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_14fb17af1f98]"
+    }
+  ]
+}

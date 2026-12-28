@@ -1,0 +1,14 @@
+
+  spellEnclosingBarrierExamples
+    ok test_barrier_encloses_the_unwilling_on_a_failed_save passed 1 test(s)
+    ok test_barrier_encloses_large_or_smaller passed 1 test(s)
+    ok test_nothing_passes_in_or_out passed 1 test(s)
+    ok test_two_enclosed_creatures_cannot_reach_each_other passed 1 test(s)
+    ok test_only_a_caster_outside_places_an_area passed 1 test(s)
+    ok test_an_enclosed_creature_only_rolls passed 1 test(s)
+    ok test_teleportation_ends_the_spell passed 1 test(s)
+    ok test_one_barrier_for_each_caster_and_creature passed 1 test(s)
+    ok test_a_resisted_recast_ends_the_first_barrier passed 1 test(s)
+    ok test_dispel_the_barrier_but_nothing_behind_it passed 1 test(s)
+
+  10 passing (11ms)

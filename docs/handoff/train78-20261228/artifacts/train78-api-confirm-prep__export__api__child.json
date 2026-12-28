@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+    "--out",
+    "[MACHINE_PATH_de217f8f5e06]"
+  ],
+  "cwd": "[MACHINE_PATH_067f82b1b60f]",
+  "exit": 0,
+  "TMPDIR": "[MACHINE_PATH_3bbc19b96bfc]",
+  "elapsedSeconds": 91.3877215385437
+}

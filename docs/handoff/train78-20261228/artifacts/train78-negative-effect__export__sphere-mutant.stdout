@@ -1,0 +1,33 @@
+
+> @dnd/mcp@ test [MACHINE_PATH_790d5c148c32]
+> vitest run src/resilient-sphere-played.test.ts '--testNamePattern=keeps an Ogre from the fight, in which its caster Shields against another' --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[MACHINE_PATH_d17df5ab507a]
+
+
+ RUN  v4.1.11 [MACHINE_PATH_790d5c148c32]
+
+ ❯ src/resilient-sphere-played.test.ts (15 tests | 2 failed | 13 skipped) 5046ms
+     × keeps an Ogre from the fight, in which its caster Shields against another 2368ms
+     ↓ encloses 'itself' without a save
+     ↓ encloses 'a willing creature' without a save
+     ↓ lets its caster out when it teleports, which ends the spell
+     ↓ leaves nothing around a target that succeeds on the save
+     ↓ ends when Dispel Magic from outside reaches the sphere
+     ↓ refuses each wrong answer, and what they were about can be called off
+     × keeps an Ogre from the fight, in which its caster Shields against another 2675ms
+     ↓ encloses 'itself' without a save
+     ↓ encloses 'a willing creature' without a save
+     ↓ lets its caster out when it teleports, which ends the spell
+     ↓ leaves nothing around a target that succeeds on the save
+     ↓ ends when Dispel Magic from outside reaches the sphere
+     ↓ refuses each wrong answer, and what they were about can be called off
+   ↓ what this file plays is on record
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 skipped (15)
+   Start at  14:50:54
+   Duration  21.85s (transform 10.60s, setup 0ms, import 16.67s, tests 5.05s, environment 0ms)
+
+JSON report written to [MACHINE_PATH_d17df5ab507a]
+[MACHINE_PATH_2e6412c5789f]
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/resilient-sphere-played.test.ts '--testNamePattern=keeps an Ogre from the fight, in which its caster Shields against another' --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[MACHINE_PATH_d17df5ab507a]`
+Exit status 1

@@ -1,0 +1,123 @@
+
+> @ regenerate [MACHINE_PATH_067f82b1b60f]
+> . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run regenerate:body
+
+
+> @ regenerate:body [MACHINE_PATH_067f82b1b60f]
+> scripts/assert-resource-lock.sh broad && node scripts/regenerate.mjs
+
+[regenerate] Surface Dhall JSON peers
+
+> @ generate:surface-content-json [MACHINE_PATH_067f82b1b60f]
+> pnpm exec tsx scripts/generate-surface-content-json.ts
+
+Surface content JSON regenerated: 1006 canonical Dhall peers.
+[regenerate] Surface aggregates and publications
+
+> @ generate:surface-publication [MACHINE_PATH_067f82b1b60f]
+> pnpm generate:surface-unit-aggregate && pnpm generate:surface-stat-block-aggregate && pnpm exec tsx scripts/generate-surface-publication.ts && pnpm --filter @dnd/surface generate:mushroom-publication
+
+
+> @ generate:surface-unit-aggregate [MACHINE_PATH_067f82b1b60f]
+> pnpm exec tsx scripts/generate-srd-unit-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-unit-aggregate.ts.
+
+> @ generate:surface-stat-block-aggregate [MACHINE_PATH_067f82b1b60f]
+> pnpm exec tsx scripts/generate-srd-stat-block-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-stat-block-aggregate.ts.
+
+> @dnd/surface@0.0.0 generate:mushroom-publication [MACHINE_PATH_3a70ae1e8ae3]
+> tsx src/mushroom-publication.ts --write
+
+[regenerate] Surface portable cases
+
+> @ generate:surface-portable-cases [MACHINE_PATH_067f82b1b60f]
+> pnpm exec tsx scripts/generate-surface-portable-cases.ts
+
+Wrote [MACHINE_PATH_9df9799e7dc8]
+[regenerate] MCP continuation descriptor
+
+> @dnd/mcp@ generate:continuation-codec [MACHINE_PATH_790d5c148c32]
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13675,"refinements":65,"bytes":2355424}
+[regenerate] Opaque Oracle schemas
+
+> @ generate:opaque-oracle-schemas [MACHINE_PATH_067f82b1b60f]
+> pnpm --filter @dnd/opaque-oracle generate:schemas
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas [MACHINE_PATH_477f2b8e06b0]
+> tsx scripts/generate-schemas.ts
+
+[regenerate] Opaque Oracle corpus
+
+> @ write:opaque-oracle-corpus [MACHINE_PATH_067f82b1b60f]
+> pnpm --filter @dnd/opaque-oracle write:corpus
+
+
+> @dnd/opaque-oracle@0.0.0 write:corpus [MACHINE_PATH_477f2b8e06b0]
+> tsx scripts/oracle-evaluation-cli.ts write
+
+Opaque Oracle corpus written: corpus/oracle-evaluation-corpus.json
+[regenerate] Stat-block procedure pressure
+
+> @ generate:stat-block-procedure-pressure [MACHINE_PATH_067f82b1b60f]
+> pnpm exec tsx scripts/stat-block-procedure-pressure.ts --write
+
+Wrote plans/stat-block-procedure-pressure/inventory.json and plans/stat-block-procedure-pressure/REPORT.sha256.
+[regenerate] Stat-block execution reconciliation
+
+> @ generate:stat-block-execution-reconciliation [MACHINE_PATH_067f82b1b60f]
+> node scripts/stat-block-execution-reconciliation.cjs --write
+
+Stat Block execution reconciliation current: 2728 rows across 34 families.
+[regenerate] RAW coverage reports
+RAW coverage tracer OK: 23966/23966 spans classified, 22730/22730 non-fluff spans closed.
+[regenerate] Rules-kernel coverage reports
+
+> @ rules-kernel-coverage:check [MACHINE_PATH_067f82b1b60f]
+> node scripts/rules-kernel-coverage-check.cjs --self-test && node scripts/rules-kernel-coverage-check.cjs --write
+
+Rules kernel coverage self-test OK.
+Rules kernel coverage OK: 296 obligations.
+[regenerate] Unit-profile coverage reports
+
+> @ unit-profile-coverage:check [MACHINE_PATH_067f82b1b60f]
+> node scripts/unit-profile-coverage-check.cjs --self-test && node scripts/unit-profile-coverage-check.cjs --write
+
+Unit profile coverage self-test OK.
+Unit profile coverage OK: 599 Units, 373 profiles.
+[regenerate] SDK/RAW integration inventory
+
+> @ sdk-raw-integration-inventory:check [MACHINE_PATH_067f82b1b60f]
+> node scripts/sdk-raw-integration-inventory.cjs --write
+
+[regenerate] Spell lifecycle owner manifest
+
+> @ spell-lifecycle-owner-manifest:write [MACHINE_PATH_067f82b1b60f]
+> node scripts/spell-lifecycle-owner-manifest.cjs --write
+
+Wrote plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json.
+[regenerate] Authored-id site certificate
+
+> @ check:authored-id-dispatch [MACHINE_PATH_067f82b1b60f]
+> node scripts/check-authored-id-dispatch-boundary.cjs --write
+
+authored-identity collision site certificate written
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8104
+decoded Surface spell records: 291
+exact execution collision exemptions exercised: 1016
+reviewed execution collision sites exercised: 1998 sites / 2168 occurrences
+checked source files: 1398
+excluded files: 1849
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2
+[regenerate] All generators completed. Review the generated diff.

@@ -1,0 +1,14 @@
+{
+  "head": "b3ac72996250ed0e8be09d974209caf843465727",
+  "tree": "cc48941544b5bbeee6e424af9986cf7e2fc68fb1",
+  "ordinaryChildExit": 0,
+  "cache": "miss",
+  "elapsedSeconds": 91.3877215385437,
+  "all489PhysicalBodiesExact": true,
+  "completeDiffEmpty": true,
+  "allFullGuardsExact": true,
+  "sourceBodies": 11469,
+  "moduleEntries": 52238,
+  "comparisonBaselineUnchanged": true,
+  "readiness": "Canonical final-head CI pending; Sphere remains profile-subset-supported"
+}

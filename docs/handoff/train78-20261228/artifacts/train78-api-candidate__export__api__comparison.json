@@ -1,0 +1,46 @@
+{
+  "base": {
+    "measure": {
+      "files": 488,
+      "bytes": 11193410
+    },
+    "pathLedgerSha256": "ad9479804ded3524cf7761660c10adf669c67cff40b7026c5137fe74a10d9c29",
+    "contentLedgerSha256": "b8fc75e15c49759110cc12089a57e27b2d8f6074a9c9f826214ae2bbb155c692"
+  },
+  "head": {
+    "measure": {
+      "files": 489,
+      "bytes": 11208840
+    },
+    "pathLedgerSha256": "dc1f767b30bd6661fc678f2ce63e5dfe45ed1d3a75de486fc3e9edb453990649",
+    "contentLedgerSha256": "a09543ad4e5635135ed7180ef7eda40cdac0ae83afd906e3c4e22a53d50143ed"
+  },
+  "changed": [
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts",
+    "packages/battle-runtime/src/active-effect/types.d.ts",
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+    "packages/battle-runtime/src/battle-reducer/creature-state-leaves.d.ts",
+    "packages/battle-runtime/src/battle-reducer/movement-path.d.ts",
+    "packages/battle-runtime/src/battle-reducer/movement-speed.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/compelled-next-turn-behavior.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-immunity-turn-start-temporary-hit-points.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-active-effects.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-damage-fills.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts",
+    "packages/battle-runtime/src/battle-state-execution.d.ts",
+    "packages/battle-runtime/src/battle-subjects.d.ts",
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts",
+    "packages/surface/src/surface/schema-spell.d.ts"
+  ],
+  "equalFiles": 467,
+  "added": [
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.d.ts"
+  ],
+  "removed": []
+}

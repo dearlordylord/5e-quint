@@ -1,0 +1,20 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/resilient-sphere-played.test.ts > Resilient Sphere played on the regular surface > keeps an Ogre from the fight, in which its caster Shields against another
+ FAIL  src/resilient-sphere-played.test.ts > Resilient Sphere played on the chatgpt surface > keeps an Ogre from the fight, in which its caster Shields against another
+AssertionError: expected [ 'Attack', 'Attack', 'Attack', …(15) ] to not include 'Move'
+ ❯ src/resilient-sphere-played.test.ts:207:30
+    205|         // The enclosed Ogre reaches nobody, and only rolls the sphere.
+    206|         const enclosed = await labels(table);
+    207|         expect(enclosed).not.toContain("Move");
+       |                              ^
+    208|         const rolled: Json[] = [];
+    209|         await table.act(casts(ROLL), [noting(rolled), rollsAsFarAsItGo…
+ ❯ src/resilient-sphere-played.test.ts:81:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:128:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:113:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+

@@ -1,0 +1,22 @@
+{
+  "head": "47bb5e5b69285794a0d03eaa7e77ac25d2cb2173",
+  "fullMapsExact": true,
+  "settlement": "original0 finalguard0",
+  "priorStages": "train78-owning-v2 verified585tests/15files +lint[MACHINE_PATH_c52ddf65534b]",
+  "resumedTests": {
+    "sphere": {
+      "files": 1,
+      "passed": 15
+    },
+    "neighbors": {
+      "files": 5,
+      "passed": 186
+    }
+  },
+  "totalOwningFiles": 21,
+  "totalPassedCases": 786,
+  "skipped": 0,
+  "profile": "Explicit stop/write validated and exported; no speed claim",
+  "complexityExit": 0,
+  "archiveSha256": "1af304f460f78140cc3aa0e49821829414aaa93fd0693d610306beb55ff582db"
+}

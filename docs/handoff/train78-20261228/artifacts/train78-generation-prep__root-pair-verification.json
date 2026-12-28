@@ -1,0 +1,14 @@
+{
+  "head": "3e20d9f5c30473a6c6c4fdce30d2ee4a300d55cb",
+  "firstSeconds": 309.6431634426117,
+  "secondSeconds": 285.17386507987976,
+  "bothPublicChildExit0": true,
+  "all14StepsBoth": true,
+  "sourceBodies": 11469,
+  "allRetainedBodyHashesVerifiedBothRuns": true,
+  "secondBeforeAfterWholeBodiesExact": true,
+  "all34ReportBodiesHashMatchBoth": true,
+  "moduleInodeCriticalSharedGitIndexExact": true,
+  "emptySecondDiff": true,
+  "scope": "Two-pass generation stability, not API or canonicalCI"
+}

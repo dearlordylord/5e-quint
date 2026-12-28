@@ -1,0 +1,2000 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 196,
+  "numPassedTests": 196,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798468269407,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary projects class spell-list membership through the public catalog readers",
+          "status": "passed",
+          "title": "projects class spell-list membership through the public catalog readers",
+          "duration": 5.834913000000142,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'bard' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'bard' its level 4 and 5 spells, each one installed",
+          "duration": 2.1457109999996646,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'druid' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'druid' its level 4 and 5 spells, each one installed",
+          "duration": 1.5307630000002064,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'ranger' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'ranger' its level 4 and 5 spells, each one installed",
+          "duration": 0.7459869999997863,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'sorcerer' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'sorcerer' its level 4 and 5 spells, each one installed",
+          "duration": 1.0936209999999846,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'warlock' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'warlock' its level 4 and 5 spells, each one installed",
+          "duration": 0.7349300000000767,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'wizard' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'wizard' its level 4 and 5 spells, each one installed",
+          "duration": 1.4579130000001896,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs first-vertical SRD Units into a real catalog",
+          "status": "passed",
+          "title": "installs first-vertical SRD Units into a real catalog",
+          "duration": 2.588390000000345,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Haste's restricted extra action and spell-end lethargy explicit",
+          "status": "passed",
+          "title": "keeps Haste's restricted extra action and spell-end lethargy explicit",
+          "duration": 1.6665280000001985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Phantasmal Force with its target, save, illusion, and Study facts",
+          "status": "passed",
+          "title": "installs Phantasmal Force with its target, save, illusion, and Study facts",
+          "duration": 2.693558999999823,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects contradictory illusion shapes without dropping Phantasmal Force facts",
+          "status": "passed",
+          "title": "rejects contradictory illusion shapes without dropping Phantasmal Force facts",
+          "duration": 1.019680999999764,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes camouflaged-area recognition as table-owned authored facts",
+          "status": "passed",
+          "title": "decodes camouflaged-area recognition as table-owned authored facts",
+          "duration": 0.5120239999996556,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary accepts camouflaged-area recognition skills in either authored order",
+          "status": "passed",
+          "title": "accepts camouflaged-area recognition skills in either authored order",
+          "duration": 0.47950499999979,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects empty and duplicate camouflaged-area recognition skills",
+          "status": "passed",
+          "title": "rejects empty and duplicate camouflaged-area recognition skills",
+          "duration": 0.8281710000001112,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary strictly rejects incomplete or mixed camouflaged-area recognition shapes",
+          "status": "passed",
+          "title": "strictly rejects incomplete or mixed camouflaged-area recognition shapes",
+          "duration": 0.5699519999998302,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Shield of Faith's creature target and Armor Class bonus explicit",
+          "status": "passed",
+          "title": "keeps Shield of Faith's creature target and Armor Class bonus explicit",
+          "duration": 0.7952409999998054,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Fireball's SRD object-ignition clause in the catalog projection",
+          "status": "passed",
+          "title": "keeps Fireball's SRD object-ignition clause in the catalog projection",
+          "duration": 0.6284789999999703,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Silence's coupled sound-area Surface atom in the catalog projection",
+          "status": "passed",
+          "title": "keeps Silence's coupled sound-area Surface atom in the catalog projection",
+          "duration": 0.5214980000000651,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Suggestion's table-choice Surface facts in the catalog projection",
+          "status": "passed",
+          "title": "keeps Suggestion's table-choice Surface facts in the catalog projection",
+          "duration": 0.4697599999999511,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Zone of Truth's truthfulness Surface facts in the catalog projection",
+          "status": "passed",
+          "title": "keeps Zone of Truth's truthfulness Surface facts in the catalog projection",
+          "duration": 0.4729749999996784,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Acid Arrow with immediate, later, and miss-only damage authored from SRD",
+          "status": "passed",
+          "title": "installs Acid Arrow with immediate, later, and miss-only damage authored from SRD",
+          "duration": 0.5136560000000827,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Dragon's Breath with authored SRD spell facts",
+          "status": "passed",
+          "title": "installs Dragon's Breath with authored SRD spell facts",
+          "duration": 0.5045009999998911,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Protection from Energy with chosen Resistance spell facts",
+          "status": "passed",
+          "title": "installs Protection from Energy with chosen Resistance spell facts",
+          "duration": 0.4334760000001552,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ray of Enfeeblement with authored SRD spell facts",
+          "status": "passed",
+          "title": "installs Ray of Enfeeblement with authored SRD spell facts",
+          "duration": 0.4753469999996014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Alter Self as a self option mode with lossless natural weapon growth facts",
+          "status": "passed",
+          "title": "decodes Alter Self as a self option mode with lossless natural weapon growth facts",
+          "duration": 0.5758499999997184,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects lossy Alter Self Natural Weapons placeholders",
+          "status": "passed",
+          "title": "rejects lossy Alter Self Natural Weapons placeholders",
+          "duration": 0.651604000000134,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Prayer of Healing's SRD 5.2.1 rest-healing shell in the catalog projection",
+          "status": "passed",
+          "title": "keeps Prayer of Healing's SRD 5.2.1 rest-healing shell in the catalog projection",
+          "duration": 0.7106739999999263,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Levitate's SRD suspension and altitude-control shell in the catalog projection",
+          "status": "passed",
+          "title": "keeps Levitate's SRD suspension and altitude-control shell in the catalog projection",
+          "duration": 0.6239019999998163,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Shatter's SRD save-damage clause in the catalog projection",
+          "status": "passed",
+          "title": "keeps Shatter's SRD save-damage clause in the catalog projection",
+          "duration": 0.5536569999999301,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Lightning Bolt's SRD Line save-damage clause in the catalog projection",
+          "status": "passed",
+          "title": "keeps Lightning Bolt's SRD Line save-damage clause in the catalog projection",
+          "duration": 0.5084490000003825,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Shining Smite as an after-hit Radiant damage and illumination spell",
+          "status": "passed",
+          "title": "keeps Shining Smite as an after-hit Radiant damage and illumination spell",
+          "duration": 0.5535660000000462,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps combined, bright-only, and dim-only illumination states distinct",
+          "status": "passed",
+          "title": "keeps combined, bright-only, and dim-only illumination states distinct",
+          "duration": 0.5163500000003296,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps See Invisibility as a narrow sight override, not Truesight",
+          "status": "passed",
+          "title": "keeps See Invisibility as a narrow sight override, not Truesight",
+          "duration": 0.33713899999975183,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Darkvision as a timed willing-target sense grant",
+          "status": "passed",
+          "title": "decodes Darkvision as a timed willing-target sense grant",
+          "duration": 0.4197340000000622,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Gaseous Form's mist-cloud form facts in the catalog projection",
+          "status": "passed",
+          "title": "keeps Gaseous Form's mist-cloud form facts in the catalog projection",
+          "duration": 0.4737049999998817,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Glyph of Warding with durable inscription, trigger refinement, and both release branches",
+          "status": "passed",
+          "title": "decodes Glyph of Warding with durable inscription, trigger refinement, and both release branches",
+          "duration": 0.7804700000001503,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Magic Circle with warded Cylinder, direction choice, crossing gates, and protected-target facts",
+          "status": "passed",
+          "title": "decodes Magic Circle with warded Cylinder, direction choice, crossing gates, and protected-target facts",
+          "duration": 0.5621590000000651,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Magic Circle shapes that lose fixed SRD ward facts",
+          "status": "passed",
+          "title": "rejects Magic Circle shapes that lose fixed SRD ward facts",
+          "duration": 1.1878940000001421,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes Stone Shape as an instantaneous touch spell with one stone subject",
+          "status": "passed",
+          "title": "publishes Stone Shape as an instantaneous touch spell with one stone subject",
+          "duration": 0.6773629999997866,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Meld into Stone with stone containment, hidden occupancy, and expulsion facts",
+          "status": "passed",
+          "title": "decodes Meld into Stone with stone containment, hidden occupancy, and expulsion facts",
+          "duration": 0.657774000000245,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Meld into Stone shapes that lose fixed SRD stone-merge facts",
+          "status": "passed",
+          "title": "rejects Meld into Stone shapes that lose fixed SRD stone-merge facts",
+          "duration": 1.0332809999999881,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Glyph of Warding shapes that lose fixed SRD branch facts",
+          "status": "passed",
+          "title": "rejects Glyph of Warding shapes that lose fixed SRD branch facts",
+          "duration": 0.9706460000002153,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Druid Wild Shape as catalog-only shape-shifting metadata",
+          "status": "passed",
+          "title": "keeps Druid Wild Shape as catalog-only shape-shifting metadata",
+          "duration": 0.8236540000002606,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Druid Wild Companion as a Find Familiar casting boundary",
+          "status": "passed",
+          "title": "keeps Druid Wild Companion as a Find Familiar casting boundary",
+          "duration": 0.8804000000000087,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps first-slice weapon mastery choices on Sap, not Vex",
+          "status": "passed",
+          "title": "keeps first-slice weapon mastery choices on Sap, not Vex",
+          "duration": 0.4224380000000565,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary reports the canonical weapon mastery reference closure",
+          "status": "passed",
+          "title": "reports the canonical weapon mastery reference closure",
+          "duration": 1.707879000000048,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary returns the matched weapon with its narrowed mastery record",
+          "status": "passed",
+          "title": "returns the matched weapon with its narrowed mastery record",
+          "duration": 0.5634509999999864,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary reports a wrong-kind weapon mastery target at its rooted mechanics path",
+          "status": "passed",
+          "title": "reports a wrong-kind weapon mastery target at its rooted mechanics path",
+          "duration": 0.5741579999998976,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Command as a closed next-turn option surface",
+          "status": "passed",
+          "title": "decodes Command as a closed next-turn option surface",
+          "duration": 1.0332300000000032,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Fog Cloud as a slot-scaled Heavily Obscured fog Sphere",
+          "status": "passed",
+          "title": "decodes Fog Cloud as a slot-scaled Heavily Obscured fog Sphere",
+          "duration": 0.5684479999999894,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Web's SRD area hazard shape as executable Surface facts",
+          "status": "passed",
+          "title": "keeps Web's SRD area hazard shape as executable Surface facts",
+          "duration": 0.7054560000001402,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Darkness as a Concentration point-origin magical Darkness Sphere",
+          "status": "passed",
+          "title": "decodes Darkness as a Concentration point-origin magical Darkness Sphere",
+          "duration": 0.5403760000003786,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Daylight as sunlight from a point or an object",
+          "status": "passed",
+          "title": "decodes Daylight as sunlight from a point or an object",
+          "duration": 0.5257940000001327,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Moonbeam with lossless Dim Light source fact, shared per-turn save limiter, and conditional shape-shift rider",
+          "status": "passed",
+          "title": "decodes Moonbeam with lossless Dim Light source fact, shared per-turn save limiter, and conditional shape-shift rider",
+          "duration": 1.3472249999999804,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Guardian of Faith with its guardian, enemy triggers, shared limiter, fixed damage and total",
+          "status": "passed",
+          "title": "decodes Guardian of Faith with its guardian, enemy triggers, shared limiter, fixed damage and total",
+          "duration": 0.7515039999998407,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Conjure Animals with pack occurrence, movement, proximity, optional save, shared limiter, and slot scaling",
+          "status": "passed",
+          "title": "decodes Conjure Animals with pack occurrence, movement, proximity, optional save, shared limiter, and slot scaling",
+          "duration": 0.9244770000000244,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Gust of Wind as a line with push and directional movement cost",
+          "status": "passed",
+          "title": "decodes Gust of Wind as a line with push and directional movement cost",
+          "duration": 1.0655189999997674,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Flaming Sphere as a movable fire sphere hazard",
+          "status": "passed",
+          "title": "decodes Flaming Sphere as a movable fire sphere hazard",
+          "duration": 0.6904329999997572,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Spare the Dying as zero-HP not-dead Stable lifecycle application",
+          "status": "passed",
+          "title": "decodes Spare the Dying as zero-HP not-dead Stable lifecycle application",
+          "duration": 0.47264499999982945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Sanctuary as warded-target targeting interdiction",
+          "status": "passed",
+          "title": "decodes Sanctuary as warded-target targeting interdiction",
+          "duration": 0.412373000000116,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Flame Blade as a spell-created held blade lifecycle",
+          "status": "passed",
+          "title": "decodes Flame Blade as a spell-created held blade lifecycle",
+          "duration": 0.48077599999987797,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Heat Metal as object-contact damage with a drop-or-fallback save",
+          "status": "passed",
+          "title": "decodes Heat Metal as object-contact damage with a drop-or-fallback save",
+          "duration": 0.5028990000000704,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Spiritual Weapon as one later-turn move-and-attack Bonus Action",
+          "status": "passed",
+          "title": "decodes Spiritual Weapon as one later-turn move-and-attack Bonus Action",
+          "duration": 0.5162900000000263,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Shillelagh as a held-weapon attack override",
+          "status": "passed",
+          "title": "decodes Shillelagh as a held-weapon attack override",
+          "duration": 0.4046220000000176,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes creature-or-object spell attack targets for Chill Touch, Fire Bolt, and Sorcerous Burst",
+          "status": "passed",
+          "title": "decodes creature-or-object spell attack targets for Chill Touch, Fire Bolt, and Sorcerous Burst",
+          "duration": 0.6137870000002295,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Hex as a curse with retargeting, attack-hit damage, and chosen-ability check Disadvantage",
+          "status": "passed",
+          "title": "decodes Hex as a curse with retargeting, attack-hit damage, and chosen-ability check Disadvantage",
+          "duration": 0.48271900000008827,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Bestow Curse as one chosen curse occurrence with slot-tiered duration",
+          "status": "passed",
+          "title": "decodes Bestow Curse as one chosen curse occurrence with slot-tiered duration",
+          "duration": 0.8273600000002261,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Enhance Ability as chosen-ability Ability Check Advantage with slot-scaled touched targets",
+          "status": "passed",
+          "title": "decodes Enhance Ability as chosen-ability Ability Check Advantage with slot-scaled touched targets",
+          "duration": 0.609581000000162,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Pass without Trace with its Stealth bonus and movement-trace suppression",
+          "status": "passed",
+          "title": "decodes Pass without Trace with its Stealth bonus and movement-trace suppression",
+          "duration": 0.6805979999999181,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Warding Bond as a linked caster-target bond with range-gated benefits and damage sharing",
+          "status": "passed",
+          "title": "decodes Warding Bond as a linked caster-target bond with range-gated benefits and damage sharing",
+          "duration": 0.6072869999998147,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Magic Weapon as an item-attached weapon enhancement",
+          "status": "passed",
+          "title": "decodes Magic Weapon as an item-attached weapon enhancement",
+          "duration": 0.5006960000000618,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Magic Weapon enhancement bonuses outside the SRD slot tiers",
+          "status": "passed",
+          "title": "rejects Magic Weapon enhancement bonuses outside the SRD slot tiers",
+          "duration": 0.3763179999996282,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects paired worn material components with duplicated generic material-cost metadata",
+          "status": "passed",
+          "title": "rejects paired worn material components with duplicated generic material-cost metadata",
+          "duration": 0.1784099999999853,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Enthrall as save-gated Perception penalty over any-number creature targets",
+          "status": "passed",
+          "title": "decodes Enthrall as save-gated Perception penalty over any-number creature targets",
+          "duration": 0.5455430000001797,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Calm Emotions condition branch as Humanoid Sphere condition immunities",
+          "status": "passed",
+          "title": "decodes Calm Emotions condition branch as Humanoid Sphere condition immunities",
+          "duration": 0.42992000000003827,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Find Traps as instantaneous trap detection without a target save",
+          "status": "passed",
+          "title": "decodes Find Traps as instantaneous trap detection without a target save",
+          "duration": 0.503729999999905,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Detect Thoughts as concentration thought detection",
+          "status": "passed",
+          "title": "decodes Detect Thoughts as concentration thought detection",
+          "duration": 0.45483599999988655,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Animal Messenger as a CR-gated Tiny Beast courier task",
+          "status": "passed",
+          "title": "decodes Animal Messenger as a CR-gated Tiny Beast courier task",
+          "duration": 0.5731449999998404,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Arcanist's Magic Aura as a magical identity mask",
+          "status": "passed",
+          "title": "decodes Arcanist's Magic Aura as a magical identity mask",
+          "duration": 0.5029490000001715,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Nondetection as a divination targeting and scrying ward",
+          "status": "passed",
+          "title": "decodes Nondetection as a divination targeting and scrying ward",
+          "duration": 0.4632699999997385,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes Divination as an Action or Ritual that consumes incense",
+          "status": "passed",
+          "title": "publishes Divination as an Action or Ritual that consumes incense",
+          "duration": 0.2812650000000758,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Augury as a GM-chosen divination omen table",
+          "status": "passed",
+          "title": "decodes Augury as a GM-chosen divination omen table",
+          "duration": 0.3375100000002931,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Locate Animals or Plants as ritual nearest-kind location disclosure",
+          "status": "passed",
+          "title": "decodes Locate Animals or Plants as ritual nearest-kind location disclosure",
+          "duration": 0.2751450000000659,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Plant Growth as Overgrowth or Enrichment modal casting",
+          "status": "passed",
+          "title": "decodes Plant Growth as Overgrowth or Enrichment modal casting",
+          "duration": 0.3415660000000571,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Remove Curse as an authored Spell Definition without runtime curse cleanup admission",
+          "status": "passed",
+          "title": "decodes Remove Curse as an authored Spell Definition without runtime curse cleanup admission",
+          "duration": 0.40716500000007727,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Revivify as a death-window revival Spell Definition",
+          "status": "passed",
+          "title": "decodes Revivify as a death-window revival Spell Definition",
+          "duration": 0.4353679999999258,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Sending as table-owned mental message delivery",
+          "status": "passed",
+          "title": "decodes Sending as table-owned mental message delivery",
+          "duration": 0.3423760000000584,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Message as table-owned whispered communication",
+          "status": "passed",
+          "title": "decodes Message as table-owned whispered communication",
+          "duration": 0.33633899999995265,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Sending mental message block durations other than 8 hours",
+          "status": "passed",
+          "title": "rejects Sending mental message block durations other than 8 hours",
+          "duration": 0.4256230000000869,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Speak with Dead as a table-owned corpse communication Spell Definition",
+          "status": "passed",
+          "title": "decodes Speak with Dead as a table-owned corpse communication Spell Definition",
+          "duration": 0.4364890000001651,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Speak with Plants as a table-owned plant communication Spell Definition",
+          "status": "passed",
+          "title": "decodes Speak with Plants as a table-owned plant communication Spell Definition",
+          "duration": 0.37675899999976536,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Tiny Hut as a runtime-detached shelter boundary Spell Definition",
+          "status": "passed",
+          "title": "decodes Tiny Hut as a runtime-detached shelter boundary Spell Definition",
+          "duration": 0.4327939999998307,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Water Walk as a willing-target liquid traversal Spell Definition",
+          "status": "passed",
+          "title": "decodes Water Walk as a willing-target liquid traversal Spell Definition",
+          "duration": 0.5208470000002308,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Water Walk traversal facts with non-RAW surface example sequences",
+          "status": "passed",
+          "title": "rejects Water Walk traversal facts with non-RAW surface example sequences",
+          "duration": 0.3716709999998784,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Sleet Storm as an authored Cylinder hazard Spell Definition",
+          "status": "passed",
+          "title": "decodes Sleet Storm as an authored Cylinder hazard Spell Definition",
+          "duration": 0.4983820000002197,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Slow as save-gated active penalties",
+          "status": "passed",
+          "title": "decodes Slow as save-gated active penalties",
+          "duration": 0.42459099999996397,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Confusion as a save-gated turn behavior roll",
+          "status": "passed",
+          "title": "decodes Confusion as a save-gated turn behavior roll",
+          "duration": 0.42354999999997744,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects contradictory Revivify death target-state filters",
+          "status": "passed",
+          "title": "rejects contradictory Revivify death target-state filters",
+          "duration": 0.35590700000011566,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes Locate Creature with its casting requirements and SRD excerpt",
+          "status": "passed",
+          "title": "publishes Locate Creature with its casting requirements and SRD excerpt",
+          "duration": 0.31193100000018603,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Locate Object as object location and motion disclosure",
+          "status": "passed",
+          "title": "decodes Locate Object as object location and motion disclosure",
+          "duration": 0.4022180000001754,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Magic Mouth as an object-anchored spoken-message trigger",
+          "status": "passed",
+          "title": "decodes Magic Mouth as an object-anchored spoken-message trigger",
+          "duration": 0.3599530000001323,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Rope Trick as a spell-created extradimensional refuge",
+          "status": "passed",
+          "title": "decodes Rope Trick as a spell-created extradimensional refuge",
+          "duration": 0.46367099999997663,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Blink as an end-turn Ethereal phase random table",
+          "status": "passed",
+          "title": "decodes Blink as an end-turn Ethereal phase random table",
+          "duration": 0.5683880000001409,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-RAW Locate Object subject variants",
+          "status": "passed",
+          "title": "rejects non-RAW Locate Object subject variants",
+          "duration": 0.5657539999997425,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-RAW Animal Messenger courier task variants",
+          "status": "passed",
+          "title": "rejects non-RAW Animal Messenger courier task variants",
+          "duration": 2.6099930000000313,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Knock as object access release plus Arcane Lock suppression",
+          "status": "passed",
+          "title": "decodes Knock as object access release plus Arcane Lock suppression",
+          "duration": 1.1929629999999634,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-RAW Knock Arcane Lock suppression variants",
+          "status": "passed",
+          "title": "rejects non-RAW Knock Arcane Lock suppression variants",
+          "duration": 0.6677079999999478,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Enlarge/Reduce as a creature-or-object target with creature-branch size and Strength-mode facts",
+          "status": "passed",
+          "title": "decodes Enlarge/Reduce as a creature-or-object target with creature-branch size and Strength-mode facts",
+          "duration": 1.1619449999998324,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary distinguishes Hex's later-turn retargeting from Hunter's Mark transfer timing",
+          "status": "passed",
+          "title": "distinguishes Hex's later-turn retargeting from Hunter's Mark transfer timing",
+          "duration": 1.008122000000185,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Dissonant Whispers as damage plus forced Reaction movement",
+          "status": "passed",
+          "title": "decodes Dissonant Whispers as damage plus forced Reaction movement",
+          "duration": 0.7399480000003678,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Thunderwave as save damage plus push and boom facts",
+          "status": "passed",
+          "title": "decodes Thunderwave as save damage plus push and boom facts",
+          "duration": 0.65381699999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Hideous Laughter as multi-trigger repeat saves plus Prone self-end suppression",
+          "status": "passed",
+          "title": "decodes Hideous Laughter as multi-trigger repeat saves plus Prone self-end suppression",
+          "duration": 0.4600239999999758,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Hypnotic Pattern as sight-gated Cube control with typed target escapes",
+          "status": "passed",
+          "title": "decodes Hypnotic Pattern as sight-gated Cube control with typed target escapes",
+          "duration": 0.7007380000000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Thunderwave area-only push facts outside area attachments",
+          "status": "passed",
+          "title": "rejects Thunderwave area-only push facts outside area attachments",
+          "duration": 0.5368800000001102,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-positive or fractional Thunderwave feet facts",
+          "status": "passed",
+          "title": "rejects non-positive or fractional Thunderwave feet facts",
+          "duration": 0.30846599999995306,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Expeditious Retreat as immediate and ongoing Dash facts",
+          "status": "passed",
+          "title": "decodes Expeditious Retreat as immediate and ongoing Dash facts",
+          "duration": 0.5641020000002754,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed Expeditious Retreat action economy facts",
+          "status": "passed",
+          "title": "rejects malformed Expeditious Retreat action economy facts",
+          "duration": 0.2609050000000934,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Jump as timed willing-target jump movement replacement",
+          "status": "passed",
+          "title": "decodes Jump as timed willing-target jump movement replacement",
+          "duration": 0.5174620000002506,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary round-trips Fly as a touched willing creature target before runtime admission",
+          "status": "passed",
+          "title": "round-trips Fly as a touched willing creature target before runtime admission",
+          "duration": 0.6259749999999258,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Feather Fall as a falling-trigger Reaction mitigation",
+          "status": "passed",
+          "title": "decodes Feather Fall as a falling-trigger Reaction mitigation",
+          "duration": 0.5644320000001244,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed Feather Fall mitigation facts",
+          "status": "passed",
+          "title": "rejects malformed Feather Fall mitigation facts",
+          "duration": 0.19650599999977203,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects falling target state without creature targets",
+          "status": "passed",
+          "title": "rejects falling target state without creature targets",
+          "duration": 0.16516999999976179,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects creature size filters without creature target selections",
+          "status": "passed",
+          "title": "rejects creature size filters without creature target selections",
+          "duration": 0.17180899999993926,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed Jump movement replacement facts",
+          "status": "passed",
+          "title": "rejects malformed Jump movement replacement facts",
+          "duration": 0.12786300000016126,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects willing target disposition for non-creature target selections",
+          "status": "passed",
+          "title": "rejects willing target disposition for non-creature target selections",
+          "duration": 0.2523710000000392,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs expressible SRD level-1 class containers",
+          "status": "passed",
+          "title": "installs expressible SRD level-1 class containers",
+          "duration": 0.5229589999999007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors level-1 Weapon Mastery as feature-owned choice grants",
+          "status": "passed",
+          "title": "authors level-1 Weapon Mastery as feature-owned choice grants",
+          "duration": 1.3410149999999703,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Monk's Focus as catalog Focus Point metadata",
+          "status": "passed",
+          "title": "keeps Monk's Focus as catalog Focus Point metadata",
+          "duration": 0.6814690000001065,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Sorcerer Font of Magic as a point pool with two resource exchanges",
+          "status": "passed",
+          "title": "keeps Sorcerer Font of Magic as a point pool with two resource exchanges",
+          "duration": 0.4905020000001059,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Warlock Magical Cunning as Pact Slot recovery metadata",
+          "status": "passed",
+          "title": "installs Warlock Magical Cunning as Pact Slot recovery metadata",
+          "duration": 0.4634799999998904,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 1 with acquisition at 2",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 1 with acquisition at 2",
+          "duration": 0.8204689999997754,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 2 with acquisition at 2",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 2 with acquisition at 2",
+          "duration": 0.23149899999998524,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 21 with acquisition at 2",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 21 with acquisition at 2",
+          "duration": 0.1277829999999085,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 19 with acquisition at 20",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 19 with acquisition at 20",
+          "duration": 0.1959959999999228,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Sorcerer Metamagic as shared Sorcery Point option metadata",
+          "status": "passed",
+          "title": "installs Sorcerer Metamagic as shared Sorcery Point option metadata",
+          "duration": 1.0527200000001358,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Sorcerer Sorcerous Restoration as Short Rest Sorcery Point recovery metadata",
+          "status": "passed",
+          "title": "installs Sorcerer Sorcerous Restoration as Short Rest Sorcery Point recovery metadata",
+          "duration": 0.558132999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects incomplete or duplicated Sorcerer Metamagic option sets",
+          "status": "passed",
+          "title": "rejects incomplete or duplicated Sorcerer Metamagic option sets",
+          "duration": 2.284819999999854,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Font of Magic created Spell Slot options above level 5",
+          "status": "passed",
+          "title": "rejects Font of Magic created Spell Slot options above level 5",
+          "duration": 0.8035829999998896,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Monk Unarmored Movement as catalog Speed metadata with its Monk level tiers",
+          "status": "passed",
+          "title": "keeps Monk Unarmored Movement as catalog Speed metadata with its Monk level tiers",
+          "duration": 0.6520639999998821,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Monk Uncanny Metabolism as catalog initiative recovery metadata",
+          "status": "passed",
+          "title": "keeps Monk Uncanny Metabolism as catalog initiative recovery metadata",
+          "duration": 0.459023000000343,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs expressible SRD level-1 class feature records",
+          "status": "passed",
+          "title": "installs expressible SRD level-1 class feature records",
+          "duration": 0.5994060000002719,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Cleric Channel Divinity as a level-2 resource container",
+          "status": "passed",
+          "title": "installs Cleric Channel Divinity as a level-2 resource container",
+          "duration": 0.4823989999999867,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Paladin Channel Divinity as a level-3 resource container",
+          "status": "passed",
+          "title": "installs Paladin Channel Divinity as a level-3 resource container",
+          "duration": 0.43979399999989255,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Paladin Extra Attack as a level-5 class feature grant",
+          "status": "passed",
+          "title": "installs Paladin Extra Attack as a level-5 class feature grant",
+          "duration": 0.4043010000000322,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Paladin Faithful Steed as prepared Find Steed with one Long Rest free cast",
+          "status": "passed",
+          "title": "installs Paladin Faithful Steed as prepared Find Steed with one Long Rest free cast",
+          "duration": 0.34941799999978684,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes only Find Steed facts that the SRD states without a condition",
+          "status": "passed",
+          "title": "publishes only Find Steed facts that the SRD states without a condition",
+          "duration": 1.2727519999998549,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary scales Summon Dragon's Draconic Spirit from its values at spell level 5",
+          "status": "passed",
+          "title": "scales Summon Dragon's Draconic Spirit from its values at spell level 5",
+          "duration": 0.6209179999996195,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Rogue Fast Hands as delegated Bonus Action options",
+          "status": "passed",
+          "title": "installs Rogue Fast Hands as delegated Bonus Action options",
+          "duration": 0.588448999999855,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger Deft Explorer as level-2 Expertise and language choices",
+          "status": "passed",
+          "title": "installs Ranger Deft Explorer as level-2 Expertise and language choices",
+          "duration": 0.4262629999998353,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger Fighting Style as a feat or Druidic Warrior acquisition choice",
+          "status": "passed",
+          "title": "installs Ranger Fighting Style as a feat or Druidic Warrior acquisition choice",
+          "duration": 0.5034810000001926,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger Extra Attack as a level-5 class feature grant",
+          "status": "passed",
+          "title": "installs Ranger Extra Attack as a level-5 class feature grant",
+          "duration": 0.47290499999962776,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Find Familiar with catalog-backed familiar form references",
+          "status": "passed",
+          "title": "installs Find Familiar with catalog-backed familiar form references",
+          "duration": 0.4554670000002261,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Phantom Steed as a catalog-backed mount with a speed override",
+          "status": "passed",
+          "title": "decodes Phantom Steed as a catalog-backed mount with a speed override",
+          "duration": 0.7263370000000577,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects blank Find Familiar form catalog references",
+          "status": "passed",
+          "title": "rejects blank Find Familiar form catalog references",
+          "duration": 0.369658999999956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Fighter 2 grants through canonical feature Unit ids",
+          "status": "passed",
+          "title": "authors Fighter 2 grants through canonical feature Unit ids",
+          "duration": 0.9094840000002478,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Bard level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Bard level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.6130359999997381,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Druid level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Druid level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.5623089999999138,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Monk level 4 Ability Score Improvement beside Slow Fall",
+          "status": "passed",
+          "title": "installs Monk level 4 Ability Score Improvement beside Slow Fall",
+          "duration": 0.49139100000002145,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Ranger level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.41952400000036505,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Sorcerer level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Sorcerer level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.321444999999585,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Fighter Champion feature grants through canonical Unit ids",
+          "status": "passed",
+          "title": "authors Fighter Champion feature grants through canonical Unit ids",
+          "duration": 0.3835089999997763,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'fighter_remarkable_athlete' mechanics when authored under 'rogue'",
+          "status": "passed",
+          "title": "rejects 'fighter_remarkable_athlete' mechanics when authored under 'rogue'",
+          "duration": 0.6540490000002137,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'monk_open_hand_technique' mechanics when authored under 'paladin'",
+          "status": "passed",
+          "title": "rejects 'monk_open_hand_technique' mechanics when authored under 'paladin'",
+          "duration": 0.5673259999998663,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'paladin_sacred_weapon' mechanics when authored under 'rogue'",
+          "status": "passed",
+          "title": "rejects 'paladin_sacred_weapon' mechanics when authored under 'rogue'",
+          "duration": 0.3131130000001576,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'ranger_hunters_prey' mechanics when authored under 'paladin'",
+          "status": "passed",
+          "title": "rejects 'ranger_hunters_prey' mechanics when authored under 'paladin'",
+          "duration": 4.573699000000033,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'rogue_steady_aim' mechanics when authored under 'wizard'",
+          "status": "passed",
+          "title": "rejects 'rogue_steady_aim' mechanics when authored under 'wizard'",
+          "duration": 0.7969839999996111,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'wizard_potent_cantrip' mechanics when authored under 'paladin'",
+          "status": "passed",
+          "title": "rejects 'wizard_potent_cantrip' mechanics when authored under 'paladin'",
+          "duration": 0.4824090000001888,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Action Surge authored through one canonical content record",
+          "status": "passed",
+          "title": "keeps Action Surge authored through one canonical content record",
+          "duration": 0.48151599999982864,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_acolyte' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_acolyte' option A free of unresolved Unit refs",
+          "duration": 0.6749300000001313,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_criminal' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_criminal' option A free of unresolved Unit refs",
+          "duration": 0.6266570000002503,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_sage' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_sage' option A free of unresolved Unit refs",
+          "duration": 0.43203300000004674,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_soldier' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_soldier' option A free of unresolved Unit refs",
+          "duration": 0.43412599999965096,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Savage Attacker as an optional weapon-hit damage-dice reroll",
+          "status": "passed",
+          "title": "authors Savage Attacker as an optional weapon-hit damage-dice reroll",
+          "duration": 0.457691000000068,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors SRD Magic Initiate background feat specializations",
+          "status": "passed",
+          "title": "authors SRD Magic Initiate background feat specializations",
+          "duration": 0.4577719999997498,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Skilled as an Origin feat with three skill-or-tool proficiency choices",
+          "status": "passed",
+          "title": "authors Skilled as an Origin feat with three skill-or-tool proficiency choices",
+          "duration": 0.5658439999997427,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Grappler as a General feat with typed grapple benefit boundaries",
+          "status": "passed",
+          "title": "authors Grappler as a General feat with typed grapple benefit boundaries",
+          "duration": 0.40428099999962797,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Great Weapon Fighting as a Fighting Style feat with a typed damage die floor",
+          "status": "passed",
+          "title": "authors Great Weapon Fighting as a Fighting Style feat with a typed damage die floor",
+          "duration": 0.2866830000002665,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Two-Weapon Fighting as a Fighting Style feat with a typed Light extra attack damage modifier fact",
+          "status": "passed",
+          "title": "authors Two-Weapon Fighting as a Fighting Style feat with a typed Light extra attack damage modifier fact",
+          "duration": 0.2615539999997054,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Criminal's SRD Alert origin feat as one catalog identity",
+          "status": "passed",
+          "title": "authors Criminal's SRD Alert origin feat as one catalog identity",
+          "duration": 0.5631820000003245,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects mismatched on-hit trigger and effect families",
+          "status": "passed",
+          "title": "rejects mismatched on-hit trigger and effect families",
+          "duration": 2.031618999999864,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Orc traits with their SRD action costs and rest resets",
+          "status": "passed",
+          "title": "authors Orc traits with their SRD action costs and rest resets",
+          "duration": 0.6377339999999094,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Gnome species and trait source facts",
+          "status": "passed",
+          "title": "authors Gnome species and trait source facts",
+          "duration": 0.644162999999935,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Halfling species and trait source facts",
+          "status": "passed",
+          "title": "authors Halfling species and trait source facts",
+          "duration": 0.5799160000001393,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Human species and trait source facts",
+          "status": "passed",
+          "title": "authors Human species and trait source facts",
+          "duration": 0.6867269999997916,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary validates installed species trait refs against the species aggregate",
+          "status": "passed",
+          "title": "validates installed species trait refs against the species aggregate",
+          "duration": 1.085859999999684,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects duplicate Unit ids across SRD collections",
+          "status": "passed",
+          "title": "rejects duplicate Unit ids across SRD collections",
+          "duration": 0.7047840000000178,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects duplicate spellcasting class ownership",
+          "status": "passed",
+          "title": "rejects duplicate spellcasting class ownership",
+          "duration": 0.5175020000001496,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed SRD collections with mixed provenance",
+          "status": "passed",
+          "title": "rejects malformed SRD collections with mixed provenance",
+          "duration": 1.0618540000000394,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects SRD collections with unresolved starting-equipment Unit refs",
+          "status": "passed",
+          "title": "rejects SRD collections with unresolved starting-equipment Unit refs",
+          "duration": 0.45994400000017777,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary allows class spell access without admitting selected Spell Units",
+          "status": "passed",
+          "title": "allows class spell access without admitting selected Spell Units",
+          "duration": 0.5848839999998745,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Insect Plague as a level-5 ongoing area spell",
+          "status": "passed",
+          "title": "installs Insect Plague as a level-5 ongoing area spell",
+          "duration": 0.6544980000003306,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary retains authored execution facts for persistent and modal spell procedures",
+          "status": "passed",
+          "title": "retains authored execution facts for persistent and modal spell procedures",
+          "duration": 0.7774750000003223,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects class subclass choices that point at a different class subclass",
+          "status": "passed",
+          "title": "rejects class subclass choices that point at a different class subclass",
+          "duration": 1.2472240000001875,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary defineSrdUnitCollection rejects non-SRD Units",
+          "status": "passed",
+          "title": "defineSrdUnitCollection rejects non-SRD Units",
+          "duration": 1.234505000000354,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary allows non-Wizard class spell access without admitting selected Spell Units",
+          "status": "passed",
+          "title": "allows non-Wizard class spell access without admitting selected Spell Units",
+          "duration": 0.798956999999973,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs the spell dependencies required by Gnomish Lineage",
+          "status": "passed",
+          "title": "installs the spell dependencies required by Gnomish Lineage",
+          "duration": 0.6351399999998648,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798468272016,
+      "endTime": 1798468272156.6353,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_5fc8cca8b61b]"
+    }
+  ]
+}

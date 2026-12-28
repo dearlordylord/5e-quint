@@ -1,0 +1,7 @@
+{
+  "verdict": "INVALID_CAUSAL_CONTRAST_NOT_SEMANTIC_PROOF",
+  "reason": "Inverted family guard admitted unrelated nonactivation mechanics; both cases failed during setup with undefined.find, before intended Sphere behavior.",
+  "restored": "2PASS13filtered/fullsource+modules+Git+index restored exact",
+  "retained": "All raw old mutant/restored evidence preserved.",
+  "replacement": "train78-negative-effect: one effect application callback omitted, admission untouched."
+}

@@ -1,0 +1,35 @@
+{
+  "head": "47bb5e5b69285794a0d03eaa7e77ac25d2cb2173",
+  "captureBeforeAfterExact": true,
+  "settlement": "original=1 finalguard=0",
+  "tests": {
+    "battle": {
+      "numTotalTests": 381,
+      "numPassedTests": 381,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "success": true,
+      "files": 13
+    },
+    "character": {
+      "numTotalTests": 8,
+      "numPassedTests": 8,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "success": true,
+      "files": 1
+    },
+    "surface": {
+      "numTotalTests": 196,
+      "numPassedTests": 196,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "success": true,
+      "files": 1
+    }
+  },
+  "productProfileTestsExecuted": 0,
+  "failedStage": "cpu-smoke",
+  "reason": "Effective coverage.exclude differs by Vitest-generated configuration/setup exclusions. No product execution.",
+  "archiveSha256": "563af5e5d954d28b093caf1c8e159551c8d927ca16abd284722f3efda85e52f6"
+}

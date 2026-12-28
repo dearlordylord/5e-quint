@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 [MACHINE_PATH_067f82b1b60f]
+
+stdout | packages/battle-runtime/src/enclosing-barrier.mbt.test.ts > barriers around up to three creatures follow the enclosing barrier model
+[mbt] battle-runtime-enclosing-barrier.mbt.qnt: 4 traces, cache miss 1468 ms, simulation 117 ms, replay 2346 ms. Repeat from the repository root: QUINT_SEED=0xdf634d08ea2c MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/battle-runtime exec vitest run src/enclosing-barrier.mbt.test.ts
+
+ ✓ packages/battle-runtime/src/enclosing-barrier.mbt.test.ts (1 test) 3936ms
+   ✓ barriers around up to three creatures follow the enclosing barrier model  3934ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:47:14
+   Duration  15.28s (transform 8.25s, setup 0ms, import 11.20s, tests 3.94s, environment 0ms)
+
+JSON report written to [MACHINE_PATH_b8a84dff2792]

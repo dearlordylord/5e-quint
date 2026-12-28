@@ -1,0 +1,17 @@
+
+> @dnd/mcp@ test [MACHINE_PATH_790d5c148c32]
+> vitest run src/resilient-sphere-played.test.ts '--testNamePattern=keeps an Ogre from the fight, in which its caster Shields against another' --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[MACHINE_PATH_b2b190c6b17c]
+
+
+ RUN  v4.1.11 [MACHINE_PATH_790d5c148c32]
+
+ ✓ src/resilient-sphere-played.test.ts (15 tests | 13 skipped) 10631ms
+     ✓ keeps an Ogre from the fight, in which its caster Shields against another  4855ms
+     ✓ keeps an Ogre from the fight, in which its caster Shields against another  5772ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 13 skipped (15)
+   Start at  14:51:17
+   Duration  27.27s (transform 10.57s, setup 0ms, import 16.53s, tests 10.63s, environment 0ms)
+
+JSON report written to [MACHINE_PATH_b2b190c6b17c]

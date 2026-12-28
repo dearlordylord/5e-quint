@@ -1,0 +1,16 @@
+{
+  "head": "47bb5e5b69285794a0d03eaa7e77ac25d2cb2173",
+  "fullMapsExact": true,
+  "settlement": "original0 finalguard0",
+  "quintNamedExamples": 10,
+  "mbt": {
+    "passedFiles": 1,
+    "passedTests": 1,
+    "backend": "rust",
+    "traces": 4,
+    "maxSteps": 14,
+    "maxSamples": 200,
+    "seed": "0xdf634d08ea2c"
+  },
+  "limit": "Sampled agreement, not exhaustive model choices or whole capability."
+}

@@ -1,0 +1,9 @@
+{
+  "verdict": "ACCEPT_INTENDED_EFFECT_OMISSION_CONTRAST",
+  "head": "47bb5e5b69285794a0d03eaa7e77ac25d2cb2173",
+  "mutant": "Both surfaces fail unchanged no-Move assertion line207 after successful cast; no setup error",
+  "restored": "Both2PASS;13unselectedcases explicitly filtered, not claimed exercised",
+  "fullMapsExact": true,
+  "sourceMutation": "Only omit enclosing effect application; retain admission/save/resource code",
+  "originalInvalidContrast": "Retained in train78-negative, not credited."
+}

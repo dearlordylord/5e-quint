@@ -1,0 +1,11 @@
+{
+  "head": "3e20d9f5c30473a6c6c4fdce30d2ee4a300d55cb",
+  "fullMapsExact": true,
+  "files": 14,
+  "passed": 111,
+  "failed": 0,
+  "pending": 0,
+  "stageSeconds": 231.6028606891632,
+  "settlement": "original0 finalguard0",
+  "scope": "Whole Opaque package consumer tests, not additional Sphere gameplay cases"
+}

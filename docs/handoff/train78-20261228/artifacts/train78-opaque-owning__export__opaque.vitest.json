@@ -1,0 +1,1267 @@
+{
+  "numTotalTestSuites": 28,
+  "numPassedTestSuites": 28,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 111,
+  "numPassedTests": 111,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798470754950,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI production composition builds populated evaluator catalogs once",
+          "status": "passed",
+          "title": "production composition builds populated evaluator catalogs once",
+          "duration": 4.530134999999973,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI generate validates and writes only to stdout",
+          "status": "passed",
+          "title": "generate validates and writes only to stdout",
+          "duration": 4750.915710000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check reads the corpus and schemas without filesystem mutation",
+          "status": "passed",
+          "title": "check reads the corpus and schemas without filesystem mutation",
+          "duration": 3913.173595,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI write creates the target directory, replaces atomically, and cleans up",
+          "status": "passed",
+          "title": "write creates the target directory, replaces atomically, and cleans up",
+          "duration": 1.9554729999999836,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI write command validates before recording any mutation",
+          "status": "passed",
+          "title": "write command validates before recording any mutation",
+          "duration": 3498.5012669999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI write failure removes the temporary file and preserves the target",
+          "status": "passed",
+          "title": "write failure removes the temporary file and preserves the target",
+          "duration": 1.793266999997286,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check fails closed when a committed schema is missing",
+          "status": "passed",
+          "title": "check fails closed when a committed schema is missing",
+          "duration": 1520.4535030000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check fails closed when a committed schema is stale",
+          "status": "passed",
+          "title": "check fails closed when a committed schema is stale",
+          "duration": 3400.171108999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check fails closed for an orphan publication schema without writes",
+          "status": "passed",
+          "title": "check fails closed for an orphan publication schema without writes",
+          "duration": 3359.4585320000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check fails closed for malformed JSON corpus JSON",
+          "status": "passed",
+          "title": "check fails closed for malformed JSON corpus JSON",
+          "duration": 3350.0072299999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check fails closed for duplicate raw members corpus JSON",
+          "status": "passed",
+          "title": "check fails closed for duplicate raw members corpus JSON",
+          "duration": 3657.9798100000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check fails closed when a live trace differs at the same position",
+          "status": "passed",
+          "title": "check fails closed when a live trace differs at the same position",
+          "duration": 3602.5160479999977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI generate converts an unexpected source-builder failure to a typed error",
+          "status": "passed",
+          "title": "generate converts an unexpected source-builder failure to a typed error",
+          "duration": 0.9300489999950514,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle evaluation CLI"],
+          "fullName": "Opaque Oracle evaluation CLI check reports corpus read failures as typed filesystem errors",
+          "status": "passed",
+          "title": "check reports corpus read failures as typed filesystem errors",
+          "duration": 0.6140709999963292,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470886902,
+      "endTime": 1798470917966.614,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_a6f1d45092b3]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle raw batch operation"],
+          "fullName": "Opaque Oracle raw batch operation decodes one complete batch before evaluating and returns all traces",
+          "status": "passed",
+          "title": "decodes one complete batch before evaluating and returns all traces",
+          "duration": 459.2897979999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle raw batch operation"],
+          "fullName": "Opaque Oracle raw batch operation returns decoder issues as data without invoking the evaluator",
+          "status": "passed",
+          "title": "returns decoder issues as data without invoking the evaluator",
+          "duration": 1.5710309999994934,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470983272,
+      "endTime": 1798470983733.571,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_1d2700015787]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle command parser"],
+          "fullName": "Opaque Oracle command parser accepts the exhaustive command set",
+          "status": "passed",
+          "title": "accepts the exhaustive command set",
+          "duration": 2.0869480000001204,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle command parser"],
+          "fullName": "Opaque Oracle command parser rejects unknown commands, extras, duplicate flags, and invalid ports",
+          "status": "passed",
+          "title": "rejects unknown commands, extras, duplicate flags, and invalid ports",
+          "duration": 1.50262900000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle command parser"],
+          "fullName": "Opaque Oracle command parser derives serve usage from the command definition",
+          "status": "passed",
+          "title": "derives serve usage from the command definition",
+          "duration": 0.1879159999998592,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle command parser"],
+          "fullName": "Opaque Oracle command parser accepts either serve-flag order for every valid bind port",
+          "status": "passed",
+          "title": "accepts either serve-flag order for every valid bind port",
+          "duration": 11.657948999999917,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470969137,
+      "endTime": 1798470969152.658,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_4c6066020d38]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract selects Battle-admitted Masteries for the reusable creation fixture",
+          "status": "passed",
+          "title": "selects Battle-admitted Masteries for the reusable creation fixture",
+          "duration": 51.26634399999966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract serializes character display mismatches from canonical role and Unit kind facts",
+          "status": "passed",
+          "title": "serializes character display mismatches from canonical role and Unit kind facts",
+          "duration": 1.2416310000007797,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract serializes rooted weapon-definition admission failures",
+          "status": "passed",
+          "title": "serializes rooted weapon-definition admission failures",
+          "duration": 0.46782900000107475,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract decodes the empty creation prefix as a strict Case",
+          "status": "passed",
+          "title": "decodes the empty creation prefix as a strict Case",
+          "duration": 2.0270220000002155,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract rejects unknown members, duplicate set members, and duplicate JSON keys",
+          "status": "passed",
+          "title": "rejects unknown members, duplicate set members, and duplicate JSON keys",
+          "duration": 4.16853699999956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract reports malformed set members through the decoder",
+          "status": "passed",
+          "title": "reports malformed set members through the decoder",
+          "duration": 0.5590969999993831,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract sorts true sets without deduplicating them and preserves roster order",
+          "status": "passed",
+          "title": "sorts true sets without deduplicating them and preserves roster order",
+          "duration": 1.4538030000003346,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract keeps hostile and cyclic unknown input total at the decode boundary",
+          "status": "passed",
+          "title": "keeps hostile and cyclic unknown input total at the decode boundary",
+          "duration": 3.4115399999991496,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract uses a concrete interrupt-decision fill member at the Case boundary",
+          "status": "passed",
+          "title": "uses a concrete interrupt-decision fill member at the Case boundary",
+          "duration": 0.900154000000839,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract admits empty or all-Stat-Block rosters but rejects legacy multi-Sheet input, duplicate conditions, and omitted temp HP",
+          "status": "passed",
+          "title": "admits empty or all-Stat-Block rosters but rejects legacy multi-Sheet input, duplicate conditions, and omitted temp HP",
+          "duration": 1.3818739999987883,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract admits omitted current HP and rejects an explicitly undefined current HP",
+          "status": "passed",
+          "title": "admits omitted current HP and rejects an explicitly undefined current HP",
+          "duration": 0.6646470000014233,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract requires every creation trace to own exactly one outcome",
+          "status": "passed",
+          "title": "requires every creation trace to own exactly one outcome",
+          "duration": 3.781451000000743,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract evaluates identical Cases deterministically with a call-local identity",
+          "status": "passed",
+          "title": "evaluates identical Cases deterministically with a call-local identity",
+          "duration": 4.431225000000268,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract projects a production creation completion into a fresh Character Sheet",
+          "status": "passed",
+          "title": "projects a production creation completion into a fresh Character Sheet",
+          "duration": 287.13278700000046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract projects mixed origins into one stripped checkpoint and one Acts frontier",
+          "status": "passed",
+          "title": "projects mixed origins into one stripped checkpoint and one Acts frontier",
+          "duration": 108.98861200000101,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract keeps successful Acts non-vacuous and reports an empty roster as typed Battle rejection",
+          "status": "passed",
+          "title": "keeps successful Acts non-vacuous and reports an empty roster as typed Battle rejection",
+          "duration": 152.8811829999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract drives an ordinary Act attempt through the mechanical Hole frontier",
+          "status": "passed",
+          "title": "drives an ordinary Act attempt through the mechanical Hole frontier",
+          "duration": 217.2473089999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract keeps an invalid Act attempt's checkpoint/frontier stable for retry",
+          "status": "passed",
+          "title": "keeps an invalid Act attempt's checkpoint/frontier stable for retry",
+          "duration": 172.85002299999906,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract drives Move through an Opportunity Attack interrupt and retries after rejection",
+          "status": "passed",
+          "title": "drives Move through an Opportunity Attack interrupt and retries after rejection",
+          "duration": 659.183372999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract keeps an outer Move interrupt pending while a Ready action reaction resolves",
+          "status": "passed",
+          "title": "keeps an outer Move interrupt pending while a Ready action reaction resolves",
+          "duration": 1007.3382789999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract rejects stripped checkpoints with impossible identity or turn references",
+          "status": "passed",
+          "title": "rejects stripped checkpoints with impossible identity or turn references",
+          "duration": 91.64227699999901,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract requires initial admission to start at the first initiative actor but permits progressed turns to advance",
+          "status": "passed",
+          "title": "requires initial admission to start at the first initiative actor but permits progressed turns to advance",
+          "duration": 78.23850600000151,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract isolates nonempty A/B/A batch evaluation from singleton evaluation",
+          "status": "passed",
+          "title": "isolates nonempty A/B/A batch evaluation from singleton evaluation",
+          "duration": 374.38852899999983,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract matches individual and batch evaluation for nonempty move cases",
+          "status": "passed",
+          "title": "matches individual and batch evaluation for nonempty move cases",
+          "duration": 299.71452299999874,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract keeps valid movement-distance cases deterministic and round-trippable",
+          "status": "passed",
+          "title": "keeps valid movement-distance cases deterministic and round-trippable",
+          "duration": 337.5436469999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract accumulates independent projection failures and reports missing records as typed entry data",
+          "status": "passed",
+          "title": "accumulates independent projection failures and reports missing records as typed entry data",
+          "duration": 165.4987340000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract keeps one branded Effect Trace authority",
+          "status": "passed",
+          "title": "keeps one branded Effect Trace authority",
+          "duration": 0.40303100000164704,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle Case and Trace contract"],
+          "fullName": "Opaque Oracle Case and Trace contract returns a production fill rejection as a terminal Trace outcome",
+          "status": "passed",
+          "title": "returns a production fill rejection as a terminal Trace outcome",
+          "duration": 1.477710000002844,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470770078,
+      "endTime": 1798470774111.4778,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_1dc11c1ca210]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle corpus"],
+          "fullName": "Opaque Oracle corpus builds one deterministic ordered A/B/A corpus with production outcomes",
+          "status": "passed",
+          "title": "builds one deterministic ordered A/B/A corpus with production outcomes",
+          "duration": 1068.1028279999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle corpus"],
+          "fullName": "Opaque Oracle corpus publishes every production-derived lifecycle and frontier witness",
+          "status": "passed",
+          "title": "publishes every production-derived lifecycle and frontier witness",
+          "duration": 1.427031999999599,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle corpus"],
+          "fullName": "Opaque Oracle corpus retains the production sheet and Battle-entry terminal rejection",
+          "status": "passed",
+          "title": "retains the production sheet and Battle-entry terminal rejection",
+          "duration": 28.355541999999332,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle corpus"],
+          "fullName": "Opaque Oracle corpus round-trips through strict Document projection and duplicate-aware JSON",
+          "status": "passed",
+          "title": "round-trips through strict Document projection and duplicate-aware JSON",
+          "duration": 501.58532600000035,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle corpus"],
+          "fullName": "Opaque Oracle corpus keeps positional trace length semantic and rejects strict unknown members",
+          "status": "passed",
+          "title": "keeps positional trace length semantic and rejects strict unknown members",
+          "duration": 46.63530600000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470935604,
+      "endTime": 1798470937250.6353,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_189ca87c7e56]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["decodeWithSchema"],
+          "fullName": "decodeWithSchema maps a forbidden async transformation to a root wrongType issue",
+          "status": "passed",
+          "title": "maps a forbidden async transformation to a root wrongType issue",
+          "duration": 5.286086999999952,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["decodeWithSchema"],
+          "fullName": "decodeWithSchema does not add the forbidden fallback when a sibling issue is present",
+          "status": "passed",
+          "title": "does not add the forbidden fallback when a sibling issue is present",
+          "duration": 1.99207100000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470984069,
+      "endTime": 1798470984075.9922,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_fb5ba1212967]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle source-free distribution"],
+          "fullName": "Opaque Oracle source-free distribution distinguishes module imports from import-like string payloads",
+          "status": "passed",
+          "title": "distinguishes module imports from import-like string payloads",
+          "duration": 8.226435999999921,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle source-free distribution"],
+          "fullName": "Opaque Oracle source-free distribution is deterministic, verifies identity, runs offline from another directory, and preserves stream laws",
+          "status": "passed",
+          "title": "is deterministic, verifies identity, runs offline from another directory, and preserves stream laws",
+          "duration": 45465.308307,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle source-free distribution"],
+          "fullName": "Opaque Oracle source-free distribution serves the packaged application over loopback with atomic request defects",
+          "status": "passed",
+          "title": "serves the packaged application over loopback with atomic request defects",
+          "duration": 12540.547133,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle source-free distribution"],
+          "fullName": "Opaque Oracle source-free distribution proves packaged stream and HTTP parity for one persistent scenario table",
+          "status": "passed",
+          "title": "proves packaged stream and HTTP parity for one persistent scenario table",
+          "duration": 28800.349113000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle source-free distribution"],
+          "fullName": "Opaque Oracle source-free distribution preserves close-boundary stream evidence and bounds silent frames",
+          "status": "passed",
+          "title": "preserves close-boundary stream evidence and bounds silent frames",
+          "duration": 350.71818399999756,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle source-free distribution"],
+          "fullName": "Opaque Oracle source-free distribution rejects an executable dependency graph containing canonical catalog inputs",
+          "status": "passed",
+          "title": "rejects an executable dependency graph containing canonical catalog inputs",
+          "duration": 618.9307790000021,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle source-free distribution"],
+          "fullName": "Opaque Oracle source-free distribution uses the test evaluator seam to abort atomically on a later-Case defect",
+          "status": "passed",
+          "title": "uses the test evaluator seam to abort atomically on a later-Case defect",
+          "duration": 4556.637429000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470781061,
+      "endTime": 1798470873402.6375,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_3fdf1dd8cfe8]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas compiles every derived document graph with one independent Ajv2020",
+          "status": "passed",
+          "title": "compiles every derived document graph with one independent Ajv2020",
+          "duration": 1.3242780000000494,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps Case Ajv and Effect Document admission in parity",
+          "status": "passed",
+          "title": "keeps Case Ajv and Effect Document admission in parity",
+          "duration": 28.337354000000232,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps Trace Ajv and Effect Document admission in parity across terminal and battle states",
+          "status": "passed",
+          "title": "keeps Trace Ajv and Effect Document admission in parity across terminal and battle states",
+          "duration": 183.7083700000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas publishes dice-only melee grip evidence and retains runtime weapon ownership",
+          "status": "passed",
+          "title": "publishes dice-only melee grip evidence and retains runtime weapon ownership",
+          "duration": 17.126796000000468,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps owner structural predicates in Ajv, Document, and full admission parity",
+          "status": "passed",
+          "title": "keeps owner structural predicates in Ajv, Document, and full admission parity",
+          "duration": 7.124797999999828,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps Batch Ajv and Effect Document admission in parity and accumulates paths",
+          "status": "passed",
+          "title": "keeps Batch Ajv and Effect Document admission in parity and accumulates paths",
+          "duration": 3.826669000000038,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps unannotated semantic admission separate from structural Document admission",
+          "status": "passed",
+          "title": "keeps unannotated semantic admission separate from structural Document admission",
+          "duration": 0.9180319999995845,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas admits 'rollHeldItemDestruction' offered for a creature whose turn it isn't: true",
+          "status": "passed",
+          "title": "admits 'rollHeldItemDestruction' offered for a creature whose turn it isn't: true",
+          "duration": 0.5328979999994772,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas admits 'dropProne' offered for a creature whose turn it isn't: false",
+          "status": "passed",
+          "title": "admits 'dropProne' offered for a creature whose turn it isn't: false",
+          "duration": 0.5030120000001261,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas canonicalizes direct Document admission at the same boundary as decoding",
+          "status": "passed",
+          "title": "canonicalizes direct Document admission at the same boundary as decoding",
+          "duration": 0.4525549999998475,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas canonicalizes direct Trace and Batch Document admission",
+          "status": "passed",
+          "title": "canonicalizes direct Trace and Batch Document admission",
+          "duration": 0.6852490000001126,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas treats creation progression as ordered evidence snapshots, not an executable lifecycle",
+          "status": "passed",
+          "title": "treats creation progression as ordered evidence snapshots, not an executable lifecycle",
+          "duration": 0.1443490000001475,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas scans duplicate JSON members before parsing and remains total for hostile and deep input",
+          "status": "passed",
+          "title": "scans duplicate JSON members before parsing and remains total for hostile and deep input",
+          "duration": 9.186330999999882,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps schema-shaped recursive Trace, Case, and Batch total at hostile depth",
+          "status": "passed",
+          "title": "keeps schema-shaped recursive Trace, Case, and Batch total at hostile depth",
+          "duration": 92.82675500000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas retains only closed, annotated structural AST refinements",
+          "status": "passed",
+          "title": "retains only closed, annotated structural AST refinements",
+          "duration": 39.06822600000032,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas returns a typed issue for an unmarked semantic refinement",
+          "status": "passed",
+          "title": "returns a typed issue for an unmarked semantic refinement",
+          "duration": 0.7632169999997132,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas rejects an unmarked runtime check even when its schema has a nominal brand",
+          "status": "passed",
+          "title": "rejects an unmarked runtime check even when its schema has a nominal brand",
+          "duration": 0.17651699999987613,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps damage component role validation separate from its named structural Document projection",
+          "status": "passed",
+          "title": "keeps damage component role validation separate from its named structural Document projection",
+          "duration": 1.7344679999996515,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas publishes class-level membership from the canonical allowed values",
+          "status": "passed",
+          "title": "publishes class-level membership from the canonical allowed values",
+          "duration": 1.691834000000199,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle document JSON Schemas"],
+          "fullName": "Opaque Oracle document JSON Schemas keeps canonical equality type-aware, order-aware, and set sorting non-deduplicating",
+          "status": "passed",
+          "title": "keeps canonical equality type-aware, order-aware, and set sorting non-deduplicating",
+          "duration": 0.5972439999995913,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470879616,
+      "endTime": 1798470880007.692,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_8feb4afcfea0]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["oracle battle admission issue projection"],
+          "fullName": "oracle battle admission issue projection redacts a typed admission failure without throwing",
+          "status": "passed",
+          "title": "redacts a typed admission failure without throwing",
+          "duration": 1.686772000000019,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470985904,
+      "endTime": 1798470985905.6868,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_96af96ee9555]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter public listen ignores runtime-only test seams",
+          "status": "passed",
+          "title": "public listen ignores runtime-only test seams",
+          "duration": 20.65205900000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter public service ignores runtime-only test seams",
+          "status": "passed",
+          "title": "public service ignores runtime-only test seams",
+          "duration": 2.7996129999992263,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter discovers port zero only after listen and closes idempotently",
+          "status": "passed",
+          "title": "discovers port zero only after listen and closes idempotently",
+          "duration": 4.269369999999981,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter captures termination during readiness publication and closes cleanly",
+          "status": "passed",
+          "title": "captures termination during readiness publication and closes cleanly",
+          "duration": 1.0547179999994114,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter closes promptly when readiness never settles after termination",
+          "status": "passed",
+          "title": "closes promptly when readiness never settles after termination",
+          "duration": 0.9373110000015004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter keeps transport failures outside the Oracle response algebra",
+          "status": "passed",
+          "title": "keeps transport failures outside the Oracle response algebra",
+          "duration": 9.630175000000236,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter decodes invalid UTF-8 and bounds request bytes before evaluation",
+          "status": "passed",
+          "title": "decodes invalid UTF-8 and bounds request bytes before evaluation",
+          "duration": 6.664018999999826,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter returns one atomic defect response and keeps the listener usable",
+          "status": "passed",
+          "title": "returns one atomic defect response and keeps the listener usable",
+          "duration": 476.82343500000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter maps a pre-write batch encoder defect to one atomic response",
+          "status": "passed",
+          "title": "maps a pre-write batch encoder defect to one atomic response",
+          "duration": 3.6582330000001093,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter returns a post-readiness listener failure and removes signal listeners",
+          "status": "passed",
+          "title": "returns a post-readiness listener failure and removes signal listeners",
+          "duration": 0.9029080000000249,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter closes a server whose listening address is invalid before returning",
+          "status": "passed",
+          "title": "closes a server whose listening address is invalid before returning",
+          "duration": 0.47541000000092026,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle loopback HTTP adapter"],
+          "fullName": "Opaque Oracle loopback HTTP adapter reports a typed bind failure when the requested port is occupied",
+          "status": "passed",
+          "title": "reports a typed bind failure when the requested port is occupied",
+          "duration": 0.5283099999996921,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470927309,
+      "endTime": 1798470927837.5283,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_f783b3aee854]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle process contract"],
+          "fullName": "Opaque Oracle process contract parses only the branded distribution identity format",
+          "status": "passed",
+          "title": "parses only the branded distribution identity format",
+          "duration": 1.91834899999958,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle process contract"],
+          "fullName": "Opaque Oracle process contract requires non-empty canonical issues and keeps response variants exclusive",
+          "status": "passed",
+          "title": "requires non-empty canonical issues and keeps response variants exclusive",
+          "duration": 3.49029100000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle process contract"],
+          "fullName": "Opaque Oracle process contract rejects unknown response members at both transport levels",
+          "status": "passed",
+          "title": "rejects unknown response members at both transport levels",
+          "duration": 0.7094520000000557,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle process contract"],
+          "fullName": "Opaque Oracle process contract encodes a response compactly through its schema",
+          "status": "passed",
+          "title": "encodes a response compactly through its schema",
+          "duration": 1.3816200000001118,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle process contract"],
+          "fullName": "Opaque Oracle process contract encodes only a loopback readiness endpoint and a transport defect",
+          "status": "passed",
+          "title": "encodes only a loopback readiness endpoint and a transport defect",
+          "duration": 0.8958480000001146,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle process contract"],
+          "fullName": "Opaque Oracle process contract keeps bind and listening port domains exact across generated integers",
+          "status": "passed",
+          "title": "keeps bind and listening port domains exact across generated integers",
+          "duration": 9.689261000000442,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470965418,
+      "endTime": 1798470965436.6892,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_64df26f14d2f]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle schema publication"],
+          "fullName": "Opaque Oracle schema publication committed artifacts are exact generated bytes with independent Ajv roots",
+          "status": "passed",
+          "title": "committed artifacts are exact generated bytes with independent Ajv roots",
+          "duration": 4394.6112969999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle schema publication"],
+          "fullName": "Opaque Oracle schema publication sync checking rejects missing, orphaned, malformed, and stale artifacts",
+          "status": "passed",
+          "title": "sync checking rejects missing, orphaned, malformed, and stale artifacts",
+          "duration": 6953.40969,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle schema publication"],
+          "fullName": "Opaque Oracle schema publication published schema graphs are closed and retain only the selected-build identity exception",
+          "status": "passed",
+          "title": "published schema graphs are closed and retain only the selected-build identity exception",
+          "duration": 1578.4119309999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle schema publication"],
+          "fullName": "Opaque Oracle schema publication serialization is compact, deterministic, and newline terminated",
+          "status": "passed",
+          "title": "serialization is compact, deterministic, and newline terminated",
+          "duration": 0.7927420000014536,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470940972,
+      "endTime": 1798470953899.7927,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_2f340a8784e4]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Oracle startup catalog"],
+          "fullName": "Oracle startup catalog builds one parsed projection and services from the same bytes",
+          "status": "passed",
+          "title": "builds one parsed projection and services from the same bytes",
+          "duration": 2703.3595050000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Oracle startup catalog"],
+          "fullName": "Oracle startup catalog keeps every canonical stat block because the Case contract selects any of them",
+          "status": "passed",
+          "title": "keeps every canonical stat block because the Case contract selects any of them",
+          "duration": 219.0038480000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Oracle startup catalog"],
+          "fullName": "Oracle startup catalog filters the unit aggregate while preserving canonical order",
+          "status": "passed",
+          "title": "filters the unit aggregate while preserving canonical order",
+          "duration": 210.52691200000027,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Oracle startup catalog"],
+          "fullName": "Oracle startup catalog reports missing workflow roots through the typed startup failure channel",
+          "status": "passed",
+          "title": "reports missing workflow roots through the typed startup failure channel",
+          "duration": 2.1859050000002753,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470970511,
+      "endTime": 1798470973646.1858,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_d0797c6c53ec]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Opaque Oracle persistent byte stream"],
+          "fullName": "Opaque Oracle persistent byte stream frames arbitrary chunks, rejects blank and invalid UTF-8 input, and flushes EOF",
+          "status": "passed",
+          "title": "frames arbitrary chunks, rejects blank and invalid UTF-8 input, and flushes EOF",
+          "duration": 5.826413000000684,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Opaque Oracle persistent byte stream"],
+          "fullName": "Opaque Oracle persistent byte stream does not write a computed prefix or process a later frame after a later-Case defect",
+          "status": "passed",
+          "title": "does not write a computed prefix or process a later frame after a later-Case defect",
+          "duration": 37.07792299999892,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798470963134,
+      "endTime": 1798470963177.078,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_d9da84a35340]"
+    }
+  ]
+}

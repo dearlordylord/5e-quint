@@ -1,0 +1,1984 @@
+{
+  "numTotalTestSuites": 13,
+  "numPassedTestSuites": 13,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 186,
+  "numPassedTests": 186,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 3,
+    "total": 3,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798468821969,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface is 'a Wolf\\'s Bite, from Wild Shape', though its creature 'drops'",
+          "status": "passed",
+          "title": "is 'a Wolf\\'s Bite, from Wild Shape', though its creature 'drops'",
+          "duration": 6320.553088000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface is 'an attack with Flame Blade', though its creature 'drops'",
+          "status": "passed",
+          "title": "is 'an attack with Flame Blade', though its creature 'drops'",
+          "duration": 7147.83565600001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface is 'an attack with Flame Blade', though its creature 'only loses Concentration'",
+          "status": "passed",
+          "title": "is 'an attack with Flame Blade', though its creature 'only loses Concentration'",
+          "duration": 5851.529399999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface is 'a later attack with Vampiric Touch', though its creature 'drops'",
+          "status": "passed",
+          "title": "is 'a later attack with Vampiric Touch', though its creature 'drops'",
+          "duration": 8305.712628000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface is 'a later attack with Vampiric Touch', though its creature 'only loses Concentration'",
+          "status": "passed",
+          "title": "is 'a later attack with Vampiric Touch', though its creature 'only loses Concentration'",
+          "duration": 7970.701226000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface burns a creature that failed its save, though the Moonbeam has ended",
+          "status": "passed",
+          "title": "burns a creature that failed its save, though the Moonbeam has ended",
+          "duration": 7920.266814000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface is the release of a Readied Acid Splash, though its Sorcerer 'drops'",
+          "status": "passed",
+          "title": "is the release of a Readied Acid Splash, though its Sorcerer 'drops'",
+          "duration": 11335.074958000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface is the release of a Readied Acid Splash, though its Sorcerer 'only loses Concentration'",
+          "status": "passed",
+          "title": "is the release of a Readied Acid Splash, though its Sorcerer 'only loses Concentration'",
+          "duration": 10754.864238999988,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface takes Haste's action from a Sorcerer whom Hellish Rebuke drops",
+          "status": "passed",
+          "title": "takes Haste's action from a Sorcerer whom Hellish Rebuke drops",
+          "duration": 8237.955192000023,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface finishes an attack with Haste's action, though its Wizard 'drops'",
+          "status": "passed",
+          "title": "finishes an attack with Haste's action, though its Wizard 'drops'",
+          "duration": 10283.611546999979,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface finishes an attack with Haste's action, though its Wizard 'only loses Concentration'",
+          "status": "passed",
+          "title": "finishes an attack with Haste's action, though its Wizard 'only loses Concentration'",
+          "duration": 8244.046964000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the regular surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the regular surface leaves no Vampiric Touch to a caster who dropped at its casting and woke",
+          "status": "passed",
+          "title": "leaves no Vampiric Touch to a caster who dropped at its casting and woke",
+          "duration": 9316.270978999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface is 'a Wolf\\'s Bite, from Wild Shape', though its creature 'drops'",
+          "status": "passed",
+          "title": "is 'a Wolf\\'s Bite, from Wild Shape', though its creature 'drops'",
+          "duration": 3247.6606709999905,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface is 'an attack with Flame Blade', though its creature 'drops'",
+          "status": "passed",
+          "title": "is 'an attack with Flame Blade', though its creature 'drops'",
+          "duration": 2508.9538649999886,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface is 'an attack with Flame Blade', though its creature 'only loses Concentration'",
+          "status": "passed",
+          "title": "is 'an attack with Flame Blade', though its creature 'only loses Concentration'",
+          "duration": 2323.6823679999798,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface is 'a later attack with Vampiric Touch', though its creature 'drops'",
+          "status": "passed",
+          "title": "is 'a later attack with Vampiric Touch', though its creature 'drops'",
+          "duration": 3952.328567999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface is 'a later attack with Vampiric Touch', though its creature 'only loses Concentration'",
+          "status": "passed",
+          "title": "is 'a later attack with Vampiric Touch', though its creature 'only loses Concentration'",
+          "duration": 3723.9332989999966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface burns a creature that failed its save, though the Moonbeam has ended",
+          "status": "passed",
+          "title": "burns a creature that failed its save, though the Moonbeam has ended",
+          "duration": 2850.943140999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface is the release of a Readied Acid Splash, though its Sorcerer 'drops'",
+          "status": "passed",
+          "title": "is the release of a Readied Acid Splash, though its Sorcerer 'drops'",
+          "duration": 2202.081337999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface is the release of a Readied Acid Splash, though its Sorcerer 'only loses Concentration'",
+          "status": "passed",
+          "title": "is the release of a Readied Acid Splash, though its Sorcerer 'only loses Concentration'",
+          "duration": 1579.0481440000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface takes Haste's action from a Sorcerer whom Hellish Rebuke drops",
+          "status": "passed",
+          "title": "takes Haste's action from a Sorcerer whom Hellish Rebuke drops",
+          "duration": 2127.828601999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface finishes an attack with Haste's action, though its Wizard 'drops'",
+          "status": "passed",
+          "title": "finishes an attack with Haste's action, though its Wizard 'drops'",
+          "duration": 3232.9018219999853,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface finishes an attack with Haste's action, though its Wizard 'only loses Concentration'",
+          "status": "passed",
+          "title": "finishes an attack with Haste's action, though its Wizard 'only loses Concentration'",
+          "duration": 3812.4721659999923,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an act whose source ends at its hit on the chatgpt surface"
+          ],
+          "fullName": "an act whose source ends at its hit on the chatgpt surface leaves no Vampiric Touch to a caster who dropped at its casting and woke",
+          "status": "passed",
+          "title": "leaves no Vampiric Touch to a caster who dropped at its casting and woke",
+          "duration": 3283.8736980000103,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798468925377,
+      "endTime": 1798469061915.8738,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_6507f201e111]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a created flier on the regular surface"],
+          "fullName": "a created flier on the regular surface takes the offered landing's damage and lands Prone",
+          "status": "passed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 1344.1477670000168,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a created flier on the chatgpt surface"],
+          "fullName": "a created flier on the chatgpt surface takes the offered landing's damage and lands Prone",
+          "status": "passed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 2199.575480999949,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 1.0773869999684393,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798469150385,
+      "endTime": 1798469153930.0774,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_e54051f5c229]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface brings a steed that fights, is replaced, drops, and comes back",
+          "status": "passed",
+          "title": "brings a steed that fights, is replaced, drops, and comes back",
+          "duration": 9558.737815,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone for the rest of the spell that drops it",
+          "status": "passed",
+          "title": "is gone for the rest of the spell that drops it",
+          "duration": 9523.698503000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone, and its turn over, when an Opportunity Attack drops it",
+          "status": "passed",
+          "title": "is gone, and its turn over, when an Opportunity Attack drops it",
+          "duration": 5698.494179999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone in the middle of another creature's move, which goes on",
+          "status": "passed",
+          "title": "is gone in the middle of another creature's move, which goes on",
+          "duration": 6849.948862000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface takes the steed away when its caster dies, and the battle ends",
+          "status": "passed",
+          "title": "takes the steed away when its caster dies, and the battle ends",
+          "duration": 3017.0448509999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone for the rest of the spell that kills its caster",
+          "status": "passed",
+          "title": "is gone for the rest of the spell that kills its caster",
+          "duration": 5586.152018000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface refuses each wrong answer, and the battle goes on without the steed",
+          "status": "passed",
+          "title": "refuses each wrong answer, and the battle goes on without the steed",
+          "duration": 2645.5307070000053,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface brings a steed that fights, is replaced, drops, and comes back",
+          "status": "passed",
+          "title": "brings a steed that fights, is replaced, drops, and comes back",
+          "duration": 8103.4572990000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone for the rest of the spell that drops it",
+          "status": "passed",
+          "title": "is gone for the rest of the spell that drops it",
+          "duration": 8607.932904999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone, and its turn over, when an Opportunity Attack drops it",
+          "status": "passed",
+          "title": "is gone, and its turn over, when an Opportunity Attack drops it",
+          "duration": 4886.820246999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone in the middle of another creature's move, which goes on",
+          "status": "passed",
+          "title": "is gone in the middle of another creature's move, which goes on",
+          "duration": 7442.469847999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface takes the steed away when its caster dies, and the battle ends",
+          "status": "passed",
+          "title": "takes the steed away when its caster dies, and the battle ends",
+          "duration": 3766.3140149999963,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone for the rest of the spell that kills its caster",
+          "status": "passed",
+          "title": "is gone for the rest of the spell that kills its caster",
+          "duration": 7495.8386540000065,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface refuses each wrong answer, and the battle goes on without the steed",
+          "status": "passed",
+          "title": "refuses each wrong answer, and the battle goes on without the steed",
+          "duration": 3480.2973760000023,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 3.124297000002116,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798468838660,
+      "endTime": 1798468925327.1243,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_d71018a64c9e]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface turns a willing creature to mist, which flies, is hit and ends it",
+          "status": "passed",
+          "title": "turns a willing creature to mist, which flies, is hit and ends it",
+          "duration": 3293.38429300001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface turns two creatures to mist from a level 4 slot, and each ends its own",
+          "status": "passed",
+          "title": "turns two creatures to mist from a level 4 slot, and each ends its own",
+          "duration": 3193.7225599999947,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface returns a caster that loses Concentration to its own form",
+          "status": "passed",
+          "title": "returns a caster that loses Concentration to its own form",
+          "duration": 2161.0440260000178,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "status": "passed",
+          "title": "goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "duration": 2613.282518000022,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface ends when Dispel Magic is cast on the misty creature",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on the misty creature",
+          "duration": 1829.9595639999898,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface refuses each wrong answer about one target, and can be called off",
+          "status": "passed",
+          "title": "refuses each wrong answer about one target, and can be called off",
+          "duration": 3868.0808379999944,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface refuses each wrong answer about several targets, and can be called off",
+          "status": "passed",
+          "title": "refuses each wrong answer about several targets, and can be called off",
+          "duration": 3810.512262000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface turns a willing creature to mist, which flies, is hit and ends it",
+          "status": "passed",
+          "title": "turns a willing creature to mist, which flies, is hit and ends it",
+          "duration": 4771.229483000032,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface turns two creatures to mist from a level 4 slot, and each ends its own",
+          "status": "passed",
+          "title": "turns two creatures to mist from a level 4 slot, and each ends its own",
+          "duration": 4262.720990000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface returns a caster that loses Concentration to its own form",
+          "status": "passed",
+          "title": "returns a caster that loses Concentration to its own form",
+          "duration": 3451.9546580000315,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "status": "passed",
+          "title": "goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "duration": 3745.258128000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface ends when Dispel Magic is cast on the misty creature",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on the misty creature",
+          "duration": 3182.6726160000544,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface refuses each wrong answer about one target, and can be called off",
+          "status": "passed",
+          "title": "refuses each wrong answer about one target, and can be called off",
+          "duration": 4378.807007999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface refuses each wrong answer about several targets, and can be called off",
+          "status": "passed",
+          "title": "refuses each wrong answer about several targets, and can be called off",
+          "duration": 4344.649434000021,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 2.4610569999786094,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798469061954,
+      "endTime": 1798469110864.461,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_6c86df0fbb18]"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "no subtle spell drops out of the sweep unseen",
+          "status": "passed",
+          "title": "no subtle spell drops out of the sweep unseen",
+          "duration": 6.538339000020642,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'confusion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'confusion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 237.10376999998698,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'fear', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'fear', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 83.71530500001973,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'harm', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'harm', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 315.1532620000071,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'ice_storm', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'ice_storm', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 92.72204700001748,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'phantasmal_killer', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'phantasmal_killer', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 328.4669269999722,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'spirit_guardians', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'spirit_guardians', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 150.5203399999882,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'vitriolic_sphere', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'vitriolic_sphere', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 87.50854300003266,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'wall_of_fire', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'wall_of_fire', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 39.47685600002296,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'acid_splash', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'acid_splash', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 66.39461899996968,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'acid_arrow', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'acid_arrow', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 346.0791249999893,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'aid', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'aid', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 217.0706089999876,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'alter_self', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'alter_self', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 143.9152270000195,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'animal_friendship', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'animal_friendship', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 255.0393369999947,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'antimagic_field', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'antimagic_field', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 67.91932799998904,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'blindness_deafness', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'blindness_deafness', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 383.2289880000171,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'bane', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'bane', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 375.509858000034,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'beacon_of_hope', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'beacon_of_hope', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 324.2527879999834,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'bestow_curse', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'bestow_curse', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 478.92011599999387,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'bless', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'bless', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 358.9320529999677,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'blur', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'blur', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 67.23926200001733,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'burning_hands', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'burning_hands', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 99.46236200002022,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'calm_emotions', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'calm_emotions', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 82.11699399998179,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'chill_touch', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'chill_touch', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 289.5667450000183,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'chromatic_orb', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'chromatic_orb', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 651.1144159999676,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'cloudkill', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'cloudkill', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 120.31098499998916,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'color_spray', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'color_spray', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 81.52194400003646,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'command', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'command', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 635.6474990000133,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'continual_flame', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'continual_flame', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 79.19397699995898,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'cone_of_cold', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'cone_of_cold', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 83.04279500001576,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'conjure_animals', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'conjure_animals', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 86.0873900000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'contagion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'contagion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 339.29594599996926,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'cure_wounds', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'cure_wounds', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 290.0616559999762,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'dancing_lights', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'dancing_lights', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 49.31490100000519,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'darkness', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'darkness', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 69.58330200001365,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'daylight', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'daylight', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 32.21489900001325,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'dispel_evil_and_good', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'dispel_evil_and_good', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 47.93743699998595,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'dispel_magic', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'dispel_magic', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 216.8096230000374,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'dissonant_whispers', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'dissonant_whispers', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 506.4151950000087,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'enhance_ability', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'enhance_ability', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 334.6245399999898,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'enlarge_reduce', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'enlarge_reduce', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 570.2045229999931,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'entangle', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'entangle', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 86.65171200002078,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'enthrall', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'enthrall', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 334.18695500004105,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'faerie_fire', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'faerie_fire', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 83.65802599996096,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'false_life', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'false_life', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 17.914515000011306,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'fire_bolt', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'fire_bolt', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 320.40702500002226,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'fire_shield', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'fire_shield', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 53.13066500000423,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'fireball', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'fireball', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 85.39598199998727,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'flame_strike', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'flame_strike', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 82.51214999996591,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'find_steed', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'find_steed', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 68.3618879999849,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'flaming_sphere', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'flaming_sphere', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 37.80396900000051,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'fog_cloud', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'fog_cloud', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 31.93156599998474,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'guidance', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'guidance', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 426.34307900001295,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'grease', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'grease', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 82.55842000001576,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'guiding_bolt', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'guiding_bolt', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 328.2308829999529,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'gust_of_wind', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'gust_of_wind', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 74.22478899999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'haste', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'haste', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 395.9914390000049,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'heat_metal', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'heat_metal', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 148.32188100001076,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'heroism', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'heroism', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 367.5908679999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'inflict_wounds', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'inflict_wounds', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 350.0347339999862,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'insect_plague', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'insect_plague', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 105.4687430000049,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'invisibility', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'invisibility', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 334.98672200000146,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'levitate', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'levitate', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 398.1240150000085,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'lightning_bolt', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'lightning_bolt', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 93.09374199999729,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'light', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'light', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 42.00133800000185,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'longstrider', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'longstrider', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 183.7500139999902,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'pass_without_trace', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'pass_without_trace', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 297.6388530000113,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'phantasmal_force', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'phantasmal_force', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 345.0121940000099,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'poison_spray', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'poison_spray', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 205.5485360000166,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'protection_from_energy', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'protection_from_energy', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 362.41892999998527,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'protection_from_evil_and_good', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'protection_from_evil_and_good', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 351.85894000000553,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'protection_from_poison', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'protection_from_poison', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 284.04482499998994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'ray_of_enfeeblement', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'ray_of_enfeeblement', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 332.59808399999747,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'ray_of_frost', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'ray_of_frost', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 198.26207299996167,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'ray_of_sickness', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'ray_of_sickness', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 323.8068160000257,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'resilient_sphere', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'resilient_sphere', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 350.4090979999746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'resistance', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'resistance', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 343.20498799998313,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'revivify', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'revivify', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 196.1070189999882,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'sacred_flame', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'sacred_flame', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 218.57047899998724,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'scorching_ray', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'scorching_ray', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 968.0826629999792,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'see_invisibility', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'see_invisibility', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 67.248488000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'shocking_grasp', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'shocking_grasp', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 186.2463469999493,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'sorcerous_burst', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'sorcerous_burst', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 335.776492999983,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'spare_the_dying', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'spare_the_dying', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 87.13085900002625,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'starry_wisp', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'starry_wisp', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 318.0109569999622,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'thaumaturgy', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'thaumaturgy', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 19.386166999989655,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'vicious_mockery', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'vicious_mockery', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 193.84181000001263,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'mage_armor', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'mage_armor', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 342.5535149999778,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'magic_missile', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'magic_missile', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 381.1130609999527,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'mirror_image', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'mirror_image', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 66.25917899998603,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'moonbeam', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'moonbeam', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 111.74624399997992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'mass_cure_wounds', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'mass_cure_wounds', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 152.7713549999753,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'shatter', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'shatter', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 92.31413700000849,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'silence', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'silence', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 155.69441899994854,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'sleep', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'sleep', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 78.25804099999368,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'sleet_storm', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'sleet_storm', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 115.36936599999899,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'slow', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'slow', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 73.32790799997747,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'fly', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'fly', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 206.81574200000614,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'gaseous_form', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'gaseous_form', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 334.7414829999907,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'spider_climb', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'spider_climb', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 206.7225370000233,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'spike_growth', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'spike_growth', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 120.56680199998664,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'vampiric_touch', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'vampiric_touch', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 279.42060299997684,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'suggestion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'suggestion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 368.92685300001176,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'thunderwave', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'thunderwave', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 90.35658700001659,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'eldritch_blast', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'eldritch_blast', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 534.0546990000294,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'charm_monster', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'charm_monster', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 271.8196520000347,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'charm_person', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'charm_person', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 249.93924300000072,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'compulsion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'compulsion', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 295.9068130000378,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'dominate_beast', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'dominate_beast', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 162.83134500001324,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'hideous_laughter', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'hideous_laughter', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 338.0247070000041,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'warding_bond', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'warding_bond', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 302.6340300000156,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'web', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'web', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 32.40382999996655,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'hold_monster', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'hold_monster', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 265.34470399998827,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'hold_person', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'hold_person', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 259.89365399995586,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'death_ward', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'death_ward', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 227.59315100003732,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'aura_of_life', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'aura_of_life', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 61.858241000038106,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'holy_aura', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'holy_aura', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 31.466644999978598,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'call_lightning', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'call_lightning', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 128.10549300001003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'blight', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'blight', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 285.3180219999631,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'stinking_cloud', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'stinking_cloud', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 115.90147199999774,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'freedom_of_movement', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'freedom_of_movement', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 302.8696720000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'banishment', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'banishment', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 291.57136000000173,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'stoneskin', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'stoneskin', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 207.0995460000122,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'greater_invisibility', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'greater_invisibility', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 277.90327499998966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'black_tentacles', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'black_tentacles', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 75.22647100000177,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'guardian_of_faith', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'guardian_of_faith', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 76.04642100003548,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'wind_wall', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'wind_wall', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 35.938174000009894,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'conjure_woodland_beings', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'conjure_woodland_beings', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 63.14096799999243,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'conjure_minor_elementals', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "status": "passed",
+          "title": "'conjure_minor_elementals', cast with Subtle Spell: it costs 1 Sorcery Point",
+          "duration": 55.3654680000036,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798469122615,
+      "endTime": 1798469150367.3655,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_e5d7af3fa646]"
+    }
+  ]
+}

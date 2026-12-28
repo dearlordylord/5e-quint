@@ -1,0 +1,20 @@
+{
+  "head": "e60b4b7269cebce757ffbd68e4f2ef79a46a5fd4",
+  "publicChildExit": 0,
+  "elapsedSeconds": 309.6431634426117,
+  "steps": 14,
+  "physicalReports": 34,
+  "allBodyHashesVerified": true,
+  "moduleInodesCriticalSharedGitIndexExact": true,
+  "controllerExit": 78,
+  "controllerMeaning": "Intentional candidate review required, not public generation failure",
+  "changedPaths": [
+    "packages/opaque-oracle/publication/oracle-case.schema.json",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+    "scripts/authored-id-collision-sites.jsonl"
+  ],
+  "status": "AWAIT5FINITEARTIFACTREVIEWS",
+  "retainedSourceBodies": 11469
+}

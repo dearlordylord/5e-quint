@@ -1,0 +1,15 @@
+# Train78 report artifacts — CODE review
+
+**ACCEPT the exact24 changed candidates, including the two changed digest manifests.** All34 physical Markdown bodies match their retained actual pins. Frozen source:47bb5e5b69285794a0d03eaa7e77ac25d2cb2173. No generators, checks or games were run in this review.
+
+The rules matrix adds exactly one enclosing-barrier obligation:295→296 total and278→279 covered, retaining every existing obligation row. The additional owners/witnesses name the reviewed Sphere sources. These counts describe registered obligations with owner evidence, not executed proofs. The existing10 open and7 nonsemantic obligations remain.
+
+The unit matrix adds one enclosing-barrier profile (372→373) and one catalog Unit (598→599). All existing profile rows are unchanged. Existing Unit rows change only Dispel, Shield and Misty Step table-play references, matching the four entries in the already retained Sphere play recorder. Every other existing Unit row is unchanged. Sphere remains profile-subset-supported with five explicit deferred mechanics: enclosed lasting-area casting, object containment, outside carrying, Disintegrate and Antimagic suppression.
+
+Every affected mining inventory keeps the same row identities/count and changes only the Sphere row; the full SRD inventory remains1511 rows. Level7+ disposition/frontier and aggregate views recompute the consequences. Denominators are not lowered: authored catalog admission597/689→598/690, runtime parity249/254→250/255, while supported-profile319/511→319/512 decreases its percentage. Scope, metric definitions and disposition policy are unchanged. Existing Daylight, Suggestion, Silence, fall, mist and Steed profile/obligation rows are preserved.
+
+The physical Markdown tables retain their source/owner links and limitations. Both Ultra-Golden and Spell Procedure evidence gates remain **blocked** with open gaps. A report's played status is a projection of registered play metadata, not fresh gameplay. RAW and SDK report pins stay unchanged. Rules and Unit candidate digests are approved only because all corresponding physical bodies are present and hash-matched; this is no blanket pin-refresh permission.
+
+All four actual producers exit0 and leave no live/unexpected child-group members: RAW6.509s, Rules3.838s, Unit107.681s, SDK1.620s. Retained settlement says original0/finalguard0; full before/after capture matches after restoration. Complete candidate JSON bodies were parsed and compared by row identity, sorted insertion distinguished from replacement, definitions and new Sphere links inspected, and all34 physical reports read/hashed against manifests. The canonical writers render from authored matrices/claims/source markers/recorder inputs; they do not execute cited proof or game files.
+
+The binding records all24 old/new body hashes,34 report-body hashes and raw producer/capture hashes. Acceptance is finite report metadata only, not full14/SECOND stability, API declaration approval, current gameplay or whole capability readiness. CONTRIBUTING was read.

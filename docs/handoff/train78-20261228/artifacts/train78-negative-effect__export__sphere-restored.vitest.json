@@ -1,0 +1,177 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 3,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 15,
+  "numPassedTests": 2,
+  "numFailedTests": 0,
+  "numPendingTests": 13,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798469477639,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface keeps an Ogre from the fight, in which its caster Shields against another",
+          "status": "passed",
+          "title": "keeps an Ogre from the fight, in which its caster Shields against another",
+          "duration": 4855.401761000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface encloses 'itself' without a save",
+          "status": "skipped",
+          "title": "encloses 'itself' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface encloses 'a willing creature' without a save",
+          "status": "skipped",
+          "title": "encloses 'a willing creature' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface lets its caster out when it teleports, which ends the spell",
+          "status": "skipped",
+          "title": "lets its caster out when it teleports, which ends the spell",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface leaves nothing around a target that succeeds on the save",
+          "status": "skipped",
+          "title": "leaves nothing around a target that succeeds on the save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface ends when Dispel Magic from outside reaches the sphere",
+          "status": "skipped",
+          "title": "ends when Dispel Magic from outside reaches the sphere",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the regular surface"],
+          "fullName": "Resilient Sphere played on the regular surface refuses each wrong answer, and what they were about can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer, and what they were about can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface keeps an Ogre from the fight, in which its caster Shields against another",
+          "status": "passed",
+          "title": "keeps an Ogre from the fight, in which its caster Shields against another",
+          "duration": 5772.432218999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface encloses 'itself' without a save",
+          "status": "skipped",
+          "title": "encloses 'itself' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface encloses 'a willing creature' without a save",
+          "status": "skipped",
+          "title": "encloses 'a willing creature' without a save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface lets its caster out when it teleports, which ends the spell",
+          "status": "skipped",
+          "title": "lets its caster out when it teleports, which ends the spell",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface leaves nothing around a target that succeeds on the save",
+          "status": "skipped",
+          "title": "leaves nothing around a target that succeeds on the save",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface ends when Dispel Magic from outside reaches the sphere",
+          "status": "skipped",
+          "title": "ends when Dispel Magic from outside reaches the sphere",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Resilient Sphere played on the chatgpt surface"],
+          "fullName": "Resilient Sphere played on the chatgpt surface refuses each wrong answer, and what they were about can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer, and what they were about can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "skipped",
+          "title": "what this file plays is on record",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798469494286,
+      "endTime": 1798469504914.4321,
+      "status": "passed",
+      "message": "",
+      "name": "[MACHINE_PATH_07c276118759]"
+    }
+  ]
+}
