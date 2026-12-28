@@ -3340,6 +3340,7 @@ function spatialManifestationCurseDamageRollHole(
         damage: effect.damage,
       },
       critical: false,
+      spellTargetDamageRiders: [],
     },
     riders,
   );
