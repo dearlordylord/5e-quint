@@ -8,7 +8,7 @@
 
 import type { BattleState } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 
 const MAGICAL_EFFECT_SOURCE_KINDS = [
   "spell",

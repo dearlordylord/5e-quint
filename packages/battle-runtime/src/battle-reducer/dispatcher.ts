@@ -55,6 +55,7 @@ import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MULTIATTACK
 
 import { Match } from "effect";
+import { resolveSoundlessAreaOccupantsReport } from "./soundless-area-report.ts";
 import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
 import { resolveLightExposureReport } from "./light-exposure-report.ts";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
@@ -855,6 +856,7 @@ const TABLE_REPORT_COMMANDS = [
   "reportReadyTrigger",
   "reportEmanationAuraMembers",
   "reportLightExposure",
+  "reportSoundlessAreaOccupants",
 ] as const;
 
 type TableReportSubject = Extract<
@@ -886,6 +888,8 @@ function resolveTableReport(
         resolveEmanationAuraMembersReport({ ...input, subject: report }),
       reportLightExposure: (report) =>
         resolveLightExposureReport({ ...input, subject: report }),
+      reportSoundlessAreaOccupants: (report) =>
+        resolveSoundlessAreaOccupantsReport({ ...input, subject: report }),
     }),
   );
 }

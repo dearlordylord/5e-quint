@@ -402,13 +402,14 @@ module battleRuntimeModel {
 
   type HellishRebukeAfterDamageContinuation = {
     damaged: Actor,
-    slotLevel: int,
+    castLevel: int,
+    expendsSpellSlot: bool,
   }
 
   type HellishRebukeAfterDamageAvailability = {
     hellishRebukeAvailable: bool,
     reactionAvailable: bool,
-    spellSlotAvailable: bool,
+    paymentAvailable: bool,
   }
 
   type CounterspellCastingResource =

@@ -1,3 +1,5 @@
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
+import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
@@ -89,7 +91,10 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
-import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
+import {
+  spellCastInterruptFrame,
+  spellCastMetamagicApplicationsInput,
+} from "./spell-cast-interrupt-frame.ts";
 import {
   applyAvailableSourceDamageRollPenalty,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -122,7 +127,6 @@ import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
-import { spendSpellCastResources } from "./spells-resolve-resources.ts";
 import {
   spellManufacturedMetalObjectTargetFact,
   objectContactDamageSourceProcedureRef,
@@ -171,6 +175,7 @@ export function resolveObjectContactDamageSpellAct(input: {
   readonly actorId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation<ObjectContactDamageInvocation>;
   readonly fillSet: OkSpellFillSet;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const unrelatedFills = objectContactDamageUnrelatedFillsMessage(
     input.fillSet,
@@ -245,6 +250,7 @@ export function resolveObjectContactDamageSpellAct(input: {
       castingResource: spellCastingTimeResourceForSpellCast({
         invocation: input.invocation,
       }),
+      ...spellCastMetamagicApplicationsInput(input.metamagicApplications),
       continuation: spellReplayContinuation(input.input),
     }),
     input.input,
@@ -256,11 +262,9 @@ export function resolveObjectContactDamageSpellAct(input: {
   // The damage roll is asked for as the cast leaves things, so a spell the
   // caster's new Concentration ends adds nothing to it.
   if (contactSelection.targetIds.length > 0) {
-    const spentResources = spendSpellCastResources({
+    const spentResources = spendConfiguredSpellCastResources({
+      resolution: input,
       state: input.input.state,
-      actorId: input.actorId,
-      invocation: input.invocation,
-      errorState: input.input.state,
     });
     /* v8 ignore start -- @preserve -- Spell-spend admission immediately precedes this commit; interrupted continuations redispatch through admission. */
     if (spentResources.tag === "invalid") {
@@ -324,11 +328,9 @@ export function resolveObjectContactDamageSpellAct(input: {
   if (damageResolution.tag !== "resolved") {
     return damageResolution;
   }
-  const spentResources = spendSpellCastResources({
+  const spentResources = spendConfiguredSpellCastResources({
+    resolution: input,
     state: damageResolution.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
   });
   /* v8 ignore start -- @preserve -- No-contact resolution cannot change spell resources after admission; interrupted continuations redispatch through admission. */
   if (spentResources.tag === "invalid") {

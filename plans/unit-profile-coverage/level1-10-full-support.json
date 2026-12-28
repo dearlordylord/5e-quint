@@ -2997,28 +2997,26 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "profile-subset-supported",
+      "claimTag": "unsupported-profile",
       "closureKinds": [
-        "outside-battle-runtime",
-        "table-spatial-derivation"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
+      "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
       "selectedIdentity": {
-        "owner": "battle-runtime deterministic Dimension Door admission owner",
-        "reason": "Dimension Door support is a spell-slot teleport with table-supplied spatial facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-        "status": "not-applicable"
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
       },
       "sourceRecordPath": "packages/surface/content/dimension_door.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3027,14 +3025,14 @@
             "lineStart": 1380,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3043,14 +3041,14 @@
             "lineStart": 8299,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:warlock_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3059,14 +3057,14 @@
             "lineStart": 9521,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Dimension Door",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3075,7 +3073,7 @@
             "lineStart": 10943,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -8177,26 +8175,28 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-runtime-presentation-exploration"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
+      "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Silence admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/silence.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Silence",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_silence",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -8205,14 +8205,14 @@
             "lineStart": 1237,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Silence",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:cleric_spell_list_silence",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -8221,14 +8221,14 @@
             "lineStart": 2485,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Silence",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:ranger_spell_list_silence",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -8237,10 +8237,10 @@
             "lineStart": 6652,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-runtime-detached-table-adjudication",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "silence"
     },
@@ -10527,7 +10527,7 @@
       ]
     },
     {
-      "count": 97,
+      "count": 96,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10605,7 +10605,6 @@
         "scrying",
         "seeming",
         "sending",
-        "silence",
         "silent_image",
         "speak_with_animals",
         "speak_with_dead",
@@ -10631,7 +10630,7 @@
       ]
     },
     {
-      "count": 43,
+      "count": 44,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10669,6 +10668,7 @@
         "revivify",
         "rogue_fast_hands",
         "rogue_reliable_talent",
+        "silence",
         "sleet_storm",
         "sorcerer_elemental_affinity",
         "sorcerer_metamagic",
@@ -10735,8 +10735,8 @@
       "numerator": 1092,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 765,
-        "accepted-no-battle-effect": 327,
+        "accepted": 764,
+        "accepted-no-battle-effect": 328,
         "owner-evidence-required": 3
       }
     },
@@ -24593,8 +24593,8 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 43,
-      "closed-runtime-detached-table-adjudication": 97,
+      "closed-outside-battle-runtime-boundary": 44,
+      "closed-runtime-detached-table-adjudication": 96,
       "supported-profile": 228
     },
     "nonSupportedFrontier": 160,

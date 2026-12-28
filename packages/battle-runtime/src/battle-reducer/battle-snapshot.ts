@@ -14,6 +14,7 @@ import type { BattleCompanionSnapshot } from "../companion-state.ts";
 import { battleCompanionEntries } from "../spawned-companion-state.ts";
 import { CombatantId, battleReplayStackDepth } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { soundlessAreas } from "./soundless-area.ts";
 import {
   combatantSnapshot,
   normalizeEarlyEndedOngoingFeatures,
@@ -115,6 +116,12 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       ...optionalProperty("aroundAreaId", aura.aroundAreaId),
       active: emanationAuraIsActive(state, aura),
       memberIds: reportedEmanationAuraMemberIds(state, aura),
+    })),
+    soundlessAreas: soundlessAreas(state).map((area) => ({
+      sourceCombatantId: area.sourceCombatantId,
+      effectRef: area.effectRef,
+      areaId: area.areaId,
+      insideIds: area.insideIds,
     })),
   };
   return { snapshot };

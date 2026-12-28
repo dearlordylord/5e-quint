@@ -118,10 +118,14 @@ function rootWithRefusedCureWounds(): {
   };
 }
 
-test("a Cleric with Silence, Daylight and Remove Curse prepared starts a battle, which runs only Daylight", () => {
+test("a Cleric with Silence, Daylight and Remove Curse prepared starts a battle, which runs Silence and Daylight", () => {
   const root = createMcpPlaySessionRoot();
-  const unrunSpellIds = ["silence", "remove_curse"];
-  const draft = clericFiveDraft(root, [...unrunSpellIds, "daylight"]);
+  const unrunSpellIds = ["remove_curse"];
+  const draft = clericFiveDraft(root, [
+    ...unrunSpellIds,
+    "silence",
+    "daylight",
+  ]);
   handleToolCall(root, "finalize_character", { draftId: draft.draftId });
   const detail = Schema.decodeUnknownSync(CharacterSessionDetailOutputSchema)(
     jsonContentPayload(
@@ -139,11 +143,11 @@ test("a Cleric with Silence, Daylight and Remove Curse prepared starts a battle,
         reason: { kind: "noMatchingBattleProcedure" },
         nextStep: "planWithoutBattleCasting",
       })),
-      {
-        spellId: "daylight",
+      ...["silence", "daylight"].map((spellId) => ({
+        spellId,
         tag: "admitted",
         nextStep: "discoverBattleActs",
-      },
+      })),
     ]),
   );
 

@@ -6,6 +6,77 @@ Suppose we add a source of damage. Whoever implements it should be able to call 
 
 The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to isolate those responsibilities even in uninterrupted play. A restart is a demanding [test of that separation](README.md#what-a-restart-must-preserve). Choosing a save format first left us without a way to judge the code a developer would have to write.
 
+## What can a procedure read or change?
+
+**Leading candidate, still untested as a whole.** A developer can write a local query or combine operations without adding a case to an interpreter. The [comparison of ordinary calls and commands](README.md#does-every-operation-need-a-command) found no need for a command per read. Whether some proposed changes need to be inspectable as data remains open.
+
+| Sketch                            | What it can do                                                                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Query<S, A>` ≈ `S → A`           | Compute a value from the supplied state. Compose queries with `read(q)`.                                                                          |
+| `Transition<S, A>` ≈ `S → [S, A]` | Compute the next state and a result without interaction. Use `read(q)` and `apply(t)`. Each step sees the state left by the previous one.         |
+| `Procedure<A>`                    | Return a game value from a synchronous generator. Use `yield* read(q)`, `yield* apply(t)` and `yield* p()`. A nested procedure can ask the table. |
+
+Only a request for input needs to pause play. The notation sketches composition. It leaves open how the calls run. In this example, the [third ray](README.md#how-can-three-rays-test-restoration) has a noncritical total of 16 against B's AC 15.
+
+```ts
+function* checkHit(targetId, roll) {
+  const hits = wouldHit(targetId, roll);
+  if (!(yield* read(hits))) return miss;
+  yield* offerHitReactions(targetId, roll);
+  return (yield* read(hits)) ? hit : miss;
+}
+```
+
+If B declines, 16 still hits and the caller needs damage. If [Shield](../../../.references/srd-5.2.1/spells.md#shield) takes effect, B spends a Reaction and a slot in this example, AC rises to 20 and the attack misses. The first `true` is historical. The query can run again because it keeps B's identity and the roll. Passing B's old record into it would freeze AC at 15. Pass identities across calls for things that can change. Keep snapshots for questions about the past.
+
+A **witness** can carry the local evidence that a check succeeded, such as which hit qualified for a choice. It cannot guarantee that the hit still qualifies after another call or tell Runtime how to continue. [Reusing a payment after another declaration](#can-the-procedure-spend-the-same-reaction-twice) illustrates why the operation must check which use it is settling.
+
+### Why compose reads and changes?
+
+Giving every procedure the whole immutable `World` makes local questions easy to write but also makes it easy to keep B's old record. A central interface with a method for every question would grow with every new rule. Composable queries let a developer ask a new question locally and run it again. [How much to restrict direct reads](README.md#what-would-restricting-direct-reads-of-battlestate-buy) still needs evidence.
+
+An explicit Reader/Writer context can pass in access to current values and collect observations. A generator with a restricted set of effects can express the same steps in play order. A pure transition can express a change and return the value the next step needs. We can combine these choices. Collecting changes to apply only on return would [hide an obligation from nested calls](migration.md#which-cast-owns-the-slot).
+
+Neon first proposed reading a `Slice` and applying a `Patch` to avoid exposing a half-finished change. Neon withdrew that argument for two successive `yield*` calls with no observer between them. Delegation alone exposes nothing. Ask which read, nested call or question could actually see the intermediate state. A patch `S → S` is the special case of `Transition<S, void>` with no useful return value.
+
+**Who can install the change?** In this candidate Core keeps transitions over the whole `World` private. A Surface construct can specify a pure transition on its own typed state. The shared operation addresses that state in the current world, for example `update(effectId, spendCharge)`. If the effect vanished, there may be nothing to update. The owning rule decides what remains due. [Optics](#would-optics-solve-the-hp-question) or a partial `zoom` might implement that lookup. There is no case yet for building an optics framework.
+
+## Which effect did the call mean?
+
+We considered one `RuntimeUnit` for everything that outlives a call. But if two sources grant the same option, which use, resource or effect must survive when one source goes away?
+
+Start with the [spell vocabulary](../../../UBIQUITOUS_LANGUAGE.md#spell-ownership-terms). A **Spell Definition** describes the rule. **Spell Access** gives a creature a way to use it. A **Spell Invocation** is this attempt to cast it. It may spend a **resource** and leave a **Spell Effect** after the call returns. The effect can in turn have a **binding to a target**. Each distinction earns its place only where the rule needs it.
+
+**Hypothetical design checks, separate from SRD rulings.** Suppose two grants draw on one pool with one use left. Spending through either exhausts both options. Suppose the resulting effect can outlast the grant. Removing the grant then prevents another use through it while leaving the effect in play. The source of a rule, who owns the changing state and when it ends are separate questions.
+
+| Before a nested response                                                | During the response                                | What the waiting caller must distinguish on return                                                                                           |
+| ----------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| The caster concentrates on effect E1. A call still owes cleanup for E1. | E1 ends. The caster starts an identical effect E2. | Clear the Concentration link only if it still points to E1. Clearing it by caster or spell would end E2.                                     |
+| Effect E applies to A. A call waits to remove that application.         | E moves to B and back to A.                        | If returning to A creates a new binding, even the pair (E, A) would remove the replacement. Without a change the old removal should succeed. |
+| E has one target.                                                       | The target leaves.                                 | A rule that allows a later target can keep E alive with none. A rule that ends E on losing its last target must end it here.                 |
+
+Use one authoritative [Concentration](../../../.references/srd-5.2.1/rules-glossary.md#concentration) relationship. A transfer need not recreate the effect. Give occurrences distinct identities wherever the rule must tell them apart, including a repeated application within one effect. These cases constrain behavior without fixing classes or storage.
+
+## When can a rule intervene?
+
+A **Fact** records what happened. A **Window** supplies the explicit context for a possible response. An [Opportunity Attack](../../../.references/srd-5.2.1/rules-glossary.md#opportunity-attacks) occurs just before the creature leaves reach. Waiting for a fact that it left would already be too late. By contrast, the [readied lever](README.md#when-does-a-readied-action-run) waits for the scout to finish the triggering step.
+
+A damage transition can return the loss once. The procedure can use that result both to record the loss and to calculate healing. Neither use applies the damage again. [When the table learns of the loss](README.md#when-can-the-table-see-an-event) is a separate choice. Nothing here requires a global event bus or access to the whole history.
+
+## What happens together?
+
+Let the domain operation express multiplicity. For example, `applyDamage` could take several recipients in one call. A loop of single-target calls would silently choose an order if the first target's response could change the second target's protection.
+
+Suppose A protects B while concentrating. Both face damage. A fails a save that ends the protection. These are possible semantics for a synthetic rule.
+
+| Decision                                             | Consequence                                                                                                       |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Finish A's damage and responses before considering B | B has lost protection when its damage is calculated.                                                              |
+| Read defenses for both at the start                  | B's calculation keeps the protection even if A resolves first.                                                    |
+| Apply both losses as a group                         | Neither target can respond between the two losses. Which defenses were used still depends on when they were read. |
+
+A single atomic commit can publish any of these outcomes. It cannot establish simultaneity. Specify separately when to read, which changes belong together and when consequences run. Who goes first, or who chooses, remains a question for the applicable rules. [Ordering the effects of one hit](#who-orders-the-effects-of-one-hit) answers a narrower question.
+
 ## Who authors content?
 
 **Content authorship means writing a Unit in Dhall.** We had used “author” for three different jobs. Ask which edit a new Unit requires.
@@ -34,7 +105,9 @@ We set aside a TypeScript Content Mapper for Dhall. Editor support for a typed i
 
 Battle is one context. A character can [perform the Find Familiar ritual](../../../packages/character-sheet-runtime/src/find-familiar-ritual.ts) before [entering battle with a companion](../../../packages/battle-runtime/src/companion-lifecycle.ts). [Find Familiar](../../../packages/surface/content/find_familiar.dhall) supplies a way to deliver a touch spell when the familiar is within 100 feet of the caster and can spend its Reaction. A healing spell should need no knowledge of familiars.
 
-How does casting find that option? We considered querying current state, registering active rules when their sources appear, and assembling a character's rules in advance. A separate registry can drift from the world. A fixed list can miss another creature's ability or a change during the call. The working proposal is to query active contributions by kind and let Core order and combine them. An event bus alone leaves ordering, conflicts and return values unspecified. Which contributions survive a change of state matters too. [Holy Aura](README.md#what-changes-during-one-call) can leave a save due after the aura ends.
+How does casting find that option? We considered querying current state, registering active rules when their sources appear, and assembling a character's rules in advance. A separate registry can drift from the world. A fixed list can miss another creature's ability or a change during the call. One hypothesis is to use a query to find the rules that apply now and let Core order and combine them. An event bus alone leaves ordering, conflicts and return values unspecified. Which contributions survive a change of state matters too. [Holy Aura](README.md#what-changes-during-one-call) can leave a save due after the aura ends.
+
+One tentative distinction calls a pure input to a calculation a `Contribution` and a procedure that can run in a [Window](#when-can-a-rule-intervene) an `Intervention`. We still need to test whether the distinction helps and whether ordinary actions and interventions can share a representation.
 
 ## Who orders the effects of one hit?
 
@@ -198,4 +271,4 @@ The shared procedure decides whether the hit stands. On a hit it calls the suppl
 
 The [linked experiment](README.md#what-survives-the-leap-to-f) kept the Orb choice in the casting and asked for Elementals on each qualifying hit. The interpreters supplied those scopes explicitly. A common representation for Trace and execution remains an option if both need to recover the same relationship.
 
-The [current Core review](README.md#which-world-should-a-heal-use) asks how a procedure changes the world before returning. [Production migration](migration.md#current-frontier) remains paused. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
+Next, compare [the effect and target examples](#which-effect-did-the-call-mean) with the independent SRD taxonomy when available. Look for a rule that would need another distinction, or one for which we could drop a distinction without changing play. [Production migration](migration.md#current-frontier) remains paused. The scratch probes described here ran outside the repository. Their results cover the examples shown here.

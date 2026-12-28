@@ -541,11 +541,9 @@ export function resolveCasterMovedPackPersistentArea(
   input: SpellProcedureProfileResolveInput<CasterMovedPackSpellInvocation>,
 ): BattleResolutionResult {
   return resolveSpatialManifestationPersistentAreaSpellAct({
-    input: input.input,
-    actorId: input.actorId,
+    ...input,
     invocation:
       input.invocation as BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
-    fillSet: input.fillSet,
   });
 }
 

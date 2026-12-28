@@ -4,10 +4,10 @@ status: proposed
 
 # Battle Runtime resumes Core procedure calls
 
-We propose that Battle Runtime restore unfinished calls wherever play pauses.
-A Core procedure could call another procedure and receive a typed game result
-even if the table saved the game halfway through the call. The same rule
-code would run during uninterrupted play and after a restart.
+We propose that Core procedures call one another in play order and return
+typed game results. Battle Runtime would restore unfinished calls wherever
+play pauses. The same rule code would run during uninterrupted play and
+after a restart.
 
 ## What happens to a hit when the caster loses Concentration?
 
@@ -35,6 +35,11 @@ making an attack and applying damage. Core decides when to offer a Reaction
 and what it costs. Runtime records the cost when the creature pays it.
 The interpreter handles a Reaction like any other call.
 
+Let the vocabulary grow with the rules. A developer can add a local query
+or combine existing operations without registering each new expression
+centrally. Share a procedure when the rules need the same behavior.
+Two similar choices can [last for different parts of a spell](../design/battle-execution/procedures.md#is-surface-already-a-dag).
+
 Consider Chromatic Orb. To decide whether the orb can leap, the spell needs
 the faces rolled on its own dice. A pair rolled on bonus dice from Conjure
 Minor Elementals doesn't count. Core collects the contributions for this hit,
@@ -51,8 +56,9 @@ for each choice under the rule.
 A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
-Recording a roll and applying effects that require a confirmed hit are
-separate decisions.
+A call that needs a current value carries the identity it needs to look
+up again. If a response ends an effect and creates an identical one,
+finishing the first must leave the replacement intact.
 
 ### Who sees a cost before the call returns?
 
@@ -70,9 +76,13 @@ the same procedure handled both a spell cast as an Action and Shield cast
 as a Reaction. A countered cast cost the Action or Reaction and spared
 the slot. In the later Magic Initiate trial, a countered free spell
 consumed its free use. Core decides the consequences of a legal declaration,
-decline or cancellation. Runtime must distinguish these game outcomes from
-a typed refusal of invalid input. A refusal publishes no game change and
-leaves a pending choice open for correction.
+decline or cancellation. These are facts of play. A chance to intervene
+can come [before the event](../design/battle-execution/procedures.md#when-can-a-rule-intervene).
+Recording a fact and publishing it to the table are separate steps.
+
+A typed technical refusal ends the attempt without publishing any of its
+changes. A rejected answer leaves the pending choice open for correction.
+Reserve exceptions for broken invariants.
 
 ### Which calls reach the interpreter?
 
@@ -84,7 +94,8 @@ to the relevant creature. Keep the operation that installs a new state
 private. Each domain operation computes its result against the current
 immutable state when it applies the change. In the [healing probe](../design/battle-execution/README.md#which-world-should-a-heal-use),
 installing a result prepared before retaliation restored two lost HP by
-mistake. The representation of changes remains open.
+mistake. The [query and transition sketch](../design/battle-execution/procedures.md#what-can-a-procedure-read-or-change)
+is one candidate. The interface and representation of changes remain open.
 
 Prefer returning a decision to handing a child permission to change the
 world. If the first hit alone can heal, a child can decide whether to heal

@@ -84,6 +84,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "reportReadyTrigger":
     case "reportEmanationAuraMembers":
     case "reportLightExposure":
+    case "reportSoundlessAreaOccupants":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
     case "resolveMeleeHitRetaliatoryDamage":

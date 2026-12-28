@@ -215,7 +215,6 @@ describe("character spell procedure admission result", () => {
         ["geas", "wizard"],
         ["greater_restoration", "cleric"],
         ["telepathic_bond", "wizard"],
-        ["silence", "cleric"],
         ["remove_curse", "cleric"],
       ] as const
     ).map(([spellId, className]) => ({

@@ -2792,7 +2792,7 @@
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
         "packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts"
       ],
-      "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and slot-level continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
+      "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot or free cast, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and payment continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
       "taskRefs": [
         "SRDINV69A",
         "SRDINV69B"
@@ -2810,6 +2810,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
         }
       ]
     },
@@ -5299,11 +5303,13 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/metamagic.ts",
-        "packages/battle-runtime/src/battle-reducer/metamagic-support.ts"
+        "packages/battle-runtime/src/battle-reducer/metamagic-support.ts",
+        "packages/battle-runtime/src/battle-reducer/effective-spell-components.ts"
       ],
-      "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, Silence, and future procedure-specific component consumers outside this profile subset.",
+      "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, lets the cast it suppresses the Verbal component of be made inside a soundless area, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, and future procedure-specific component consumers outside this profile subset.",
       "taskRefs": [
-        "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE"
+        "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE",
+        "SPELLS-L2-SILENCE"
       ],
       "title": "Unit feature applies Subtle Spell cast-local component suppression projection",
       "verificationOwners": [
@@ -5318,6 +5324,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
         }
       ]
     },
@@ -5760,6 +5770,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
         }
       ]
     },
@@ -11392,37 +11406,6 @@
       ]
     },
     {
-      "id": "spell.invocation-accompanied-teleportation",
-      "profileKind": "spell-invocation",
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
-      ],
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
-        "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
-      ],
-      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, instantaneous spell to a point whose one phase does nothing but teleport its caster and a willing companion. The battle checks the distances, whom the caster can bring, a grapple that prevents teleporting and an Antimagic Field at either end, and applies a blocked arrival's damage. The table places the travellers, and answers whether the companion is willing and whether the arrival is blocked (ASSUMPTIONS A172).",
-      "taskRefs": [
-        "SPELLS-L4-DIMENSION-DOOR-QNT",
-        "SPELLS-L4-DIMENSION-DOOR"
-      ],
-      "title": "Spell invocation teleports its caster and one willing creature to a space that needn't be seen",
-      "verificationOwners": [
-        {
-          "kind": "qnt-proof",
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/mcp/src/dimension-door-played.test.ts"
-        }
-      ]
-    },
-    {
       "id": "spell.invocation-sunlight-emission",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -11479,6 +11462,44 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-soundless-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-1-or-higher action spell that keeps a Sphere of silence at a point within a fixed range while its caster concentrates. The runtime owns the casting, the stored area with its Concentration, the Immunity to Thunder damage, the Deafened condition, and which casts are offered and accepted inside. The table says which creatures are entirely inside, at the casting and whenever one crosses the edge (ASSUMPTIONS A210).",
+      "taskRefs": [
+        "SPELLS-L2-SILENCE-QNT",
+        "SPELLS-L2-SILENCE"
+      ],
+      "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
         }
       ]
     }
@@ -16625,22 +16646,6 @@
         "joinStatus": "covered",
         "obligations": [
           {
-            "obligationId": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
-            "runtime": "battle",
-            "status": "covered",
-            "title": "Battle spell teleports its caster and one willing creature beside it, or, when either would arrive in a blocked space, damages both with one roll, in the order its caster chooses, and leaves them where they were"
-          }
-        ],
-        "profileId": "spell.invocation-accompanied-teleportation",
-        "profileKind": "spell-invocation",
-        "qntOwners": [
-          "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
-        ]
-      },
-      {
-        "joinStatus": "covered",
-        "obligations": [
-          {
             "obligationId": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
             "runtime": "battle",
             "status": "covered",
@@ -16667,6 +16672,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SOUNDLESS_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
+          }
+        ],
+        "profileId": "spell.invocation-soundless-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
         ]
       }
     ],
@@ -32921,22 +32942,6 @@
       "taskId": "GH569-MONK-EMPOWERED-STRIKES-QNT"
     },
     {
-      "claimKind": "qnt-proof",
-      "note": "The teleport model bounds the caster's distance and the companion's at both ends, needs the companion willing, fails both travellers when either space is blocked, and then damages both with one roll and leaves them in place. The caster chooses who is damaged first, which decides whether its Warding Bond still halves the companion's damage when its own drops it.",
-      "profileIds": [
-        "spell.invocation-accompanied-teleportation"
-      ],
-      "taskId": "SPELLS-L4-DIMENSION-DOOR-QNT"
-    },
-    {
-      "claimKind": "runtime-evidence",
-      "note": "Battle tests admit Dimension Door from its Surface record; teleport the caster alone and with a companion for an action and a Spell Slot; refuse distances past the limits, a dead companion, one held by a grapple that prevents teleporting and an arrival in an Antimagic Field; and damage both travellers with one roll on a blocked arrival, in the order the caster chooses, with each one's Concentration save, a Hit Point replacement at 0, the caster's lowered damage roll, Bestow Curse, Warding Bond, Counterspell and a Reaction to the damage.",
-      "profileIds": [
-        "spell.invocation-accompanied-teleportation"
-      ],
-      "taskId": "SPELLS-L4-DIMENSION-DOOR"
-    },
-    {
       "claimKind": "runtime-evidence",
       "note": "Battle tests put a Druid 2 / Monk 6 in Wolf form, offer its Unarmed Strike as Bludgeoning and Force only with Empowered Strikes, name each strike with its damage type, deal Bludgeoning damage doubled by a Skeleton's Vulnerability and Force damage without it, and reject a forged damage type and a strike without the damage type it has to choose.",
       "profileIds": [
@@ -33199,6 +33204,23 @@
         "spell.invocation-phantasm"
       ],
       "taskId": "SPELLS-L2-PHANTASMAL-FORCE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model silences only the creatures inside an area whose magic isn't suppressed: no Thunder damage, Deafened, and no cast that takes a Verbal component, which Subtle Spell takes away. A report changes one area only, and the area stands for 100 rounds of Concentration.",
+      "profileIds": [
+        "spell.invocation-soundless-area"
+      ],
+      "taskId": "SPELLS-L2-SILENCE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Silence from its Surface record, cast it, and refuse areas and creatures that don't fit and records of another shape. They check Thunder damage, Deafened, refused and unoffered casts with a Verbal component by the Magic action, a Bonus Action, a Reaction and a longer casting, the casts that Subtle Spell still allows, readied and ongoing spells, reports of who is inside, the end of Concentration, Dispel Magic and Antimagic Field.",
+      "profileIds": [
+        "spell.invocation-soundless-area",
+        "unit-feature.metamagic-cast-component-suppression"
+      ],
+      "taskId": "SPELLS-L2-SILENCE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -39816,6 +39838,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -45420,11 +45446,13 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/metamagic.ts",
-            "packages/battle-runtime/src/battle-reducer/metamagic-support.ts"
+            "packages/battle-runtime/src/battle-reducer/metamagic-support.ts",
+            "packages/battle-runtime/src/battle-reducer/effective-spell-components.ts"
           ],
-          "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, Silence, and future procedure-specific component consumers outside this profile subset.",
+          "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, lets the cast it suppresses the Verbal component of be made inside a soundless area, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, and future procedure-specific component consumers outside this profile subset.",
           "taskRefs": [
-            "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE"
+            "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE",
+            "SPELLS-L2-SILENCE"
           ],
           "title": "Unit feature applies Subtle Spell cast-local component suppression projection",
           "verificationOwners": [
@@ -45439,6 +45467,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
             }
           ]
         },
@@ -48696,6 +48728,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -48781,6 +48817,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -48866,6 +48906,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -52772,6 +52816,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -54078,6 +54126,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55399,6 +55451,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55515,6 +55571,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55798,100 +55858,19 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "battle-runtime accompanied teleport owner plus table/spatial destination owner",
-          "reason": "The runtime owns spell admission, resource spend, the distance limits and the blocked arrival's damage. The destinations, whether they are blocked, the distances and the companion's will remain caller-supplied table facts."
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state."
         },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future readied teleport spell owner",
-              "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them."
-            },
-            "mechanic": "casting the spell as a Readied spell"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "table/spatial distance owner",
-              "reason": "The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172)."
-            },
-            "mechanic": "ending a grapple that the teleport takes out of its range"
-          }
-        ],
-        "profileIds": [
-          "spell.invocation-accompanied-teleportation"
-        ],
-        "rawRequirementIds": [
-          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
-        ],
-        "selectedIdentityEvidenceDisposition": {
-          "owner": "battle-runtime deterministic Dimension Door admission owner",
-          "reason": "Dimension Door support is a spell-slot teleport with table-supplied spatial facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-          "tag": "not-applicable"
-        },
-        "supportedMechanics": [
-          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Dimension Door Unit",
-          "the caster's teleport to a caller-supplied destination within 500 feet, seen, visualized or described",
-          "one willing creature within 5 feet of the caster brought to a space within 5 feet of the destination",
-          "a blocked arrival fails the teleportation and deals one roll of 4d6 Force damage to the caster and its companion, in the order the caster chooses (ASSUMPTIONS A172)",
-          "no Movement spent, no Opportunity Attacks provoked, and worn and carried equipment travels with each of them"
-        ],
-        "tag": "profile-subset-supported"
+        "reason": "Dimension Door is an SRD level-4 Spell Definition whose local SRD text teleports the caster to a specified destination within 500 feet, may bring one willing adjacent creature, places that creature near the destination, and fails with Force damage if arrival spaces are occupied or filled. No promoted profile is claimed until a table-spatial teleport owner exists.",
+        "tag": "unsupported-profile"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [
-        {
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts",
-          "tag": "deterministic-admission-projection",
-          "taskId": "SPELLS-L4-DIMENSION-DOOR"
-        }
-      ],
+      "evidence": [],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [
-        {
-          "id": "spell.invocation-accompanied-teleportation",
-          "profileKind": "spell-invocation",
-          "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
-          ],
-          "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
-            "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
-          ],
-          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, instantaneous spell to a point whose one phase does nothing but teleport its caster and a willing companion. The battle checks the distances, whom the caster can bring, a grapple that prevents teleporting and an Antimagic Field at either end, and applies a blocked arrival's damage. The table places the travellers, and answers whether the companion is willing and whether the arrival is blocked (ASSUMPTIONS A172).",
-          "taskRefs": [
-            "SPELLS-L4-DIMENSION-DOOR-QNT",
-            "SPELLS-L4-DIMENSION-DOOR"
-          ],
-          "title": "Spell invocation teleports its caster and one willing creature to a space that needn't be seen",
-          "verificationOwners": [
-            {
-              "kind": "qnt-proof",
-              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/mcp/src/dimension-door-played.test.ts"
-            }
-          ]
-        }
-      ],
+      "profiles": [],
       "sourceRecordPath": "packages/surface/content/dimension_door.json",
-      "tablePlays": {
-        "isSubset": true,
-        "missing": [],
-        "status": "played",
-        "testPaths": [
-          "packages/mcp/src/dimension-door-played.test.ts"
-        ]
-      },
       "unitId": "dimension_door"
     },
     {
@@ -61910,6 +61889,7 @@
         "testPaths": [
           "packages/mcp/src/dispelled-charm-played.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
@@ -72523,6 +72503,7 @@
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
+          "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
@@ -72811,19 +72792,117 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime soundless area owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored area with its Concentration, and what it does to the creatures inside. The Sphere's place, who is entirely inside it, and the sound it stops remain with the table."
         },
-        "reason": "Silence is authored and installed as an SRD Surface Spell Definition with Action casting that spends a level-2 Spell Slot, Ritual casting that takes 10 extra minutes and expends no Spell Slot, point-origin 20-foot-radius Sphere area identity, caster-owned Concentration up to 10 minutes, no sound creation or passage through the Sphere, Thunder damage Immunity for creatures and objects entirely inside it, Deafened for creatures entirely inside it, and Verbal-component spellcasting impossibility there. Task 5 claims no promoted battle-runtime profile because automatic sound propagation, area membership, entirely-inside adjudication, and Verbal-component availability are runtime-detached table-spatial/audio facts outside promoted battle Unit profiles.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future ritual casting owner",
+              "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle."
+            },
+            "mechanic": "casting Silence as a Ritual"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner",
+              "reason": "The glyph isn't offered Silence to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside."
+            },
+            "mechanic": "Immunity to Thunder damage for objects, sound itself, and automatic derivation of who is entirely inside the Sphere"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-soundless-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Silence admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting with Concentration for up to 10 minutes, from the authored SRD Silence Unit, spending a level-2-or-higher Spell Slot",
+          "a 20-foot-radius Sphere on a point within 120 feet, with the creatures the table says are entirely inside it",
+          "Immunity to Thunder damage and the Deafened condition for those creatures",
+          "none of those creatures can cast a spell with a Verbal component, as a Magic action, Bonus Action or Reaction or over a longer casting time",
+          "a Magic action casting with Subtle Spell, a spell without a Verbal component, a readied spell's release and later uses of a running spell still work inside",
+          "the table's report of who is inside, on any creature's turn",
+          "the area ends with its caster's Concentration or Dispel Magic, and a creature in an Antimagic Field's aura is free of it while others stay in it"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L2-SILENCE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-soundless-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-1-or-higher action spell that keeps a Sphere of silence at a point within a fixed range while its caster concentrates. The runtime owns the casting, the stored area with its Concentration, the Immunity to Thunder damage, the Deafened condition, and which casts are offered and accepted inside. The table says which creatures are entirely inside, at the casting and whenever one crosses the edge (ASSUMPTIONS A210).",
+          "taskRefs": [
+            "SPELLS-L2-SILENCE-QNT",
+            "SPELLS-L2-SILENCE"
+          ],
+          "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/silence.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/silence-play.test.ts"
+        ]
+      },
       "unitId": "silence"
     },
     {
@@ -74518,14 +74597,11 @@
       "sourceRecordPath": "packages/surface/content/thunderwave.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/silence-play.test.ts"
+        ]
       },
       "unitId": "thunderwave"
     },
@@ -75180,7 +75256,7 @@
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
             "packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts"
           ],
-          "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and slot-level continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
+          "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot or free cast, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and payment continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
           "taskRefs": [
             "SRDINV69A",
             "SRDINV69B"
@@ -75198,6 +75274,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         },
@@ -75265,7 +75345,7 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
-          "packages/mcp/src/dimension-door-played.test.ts",
+          "packages/mcp/src/free-rebuke-created-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts"
@@ -75537,11 +75617,14 @@
       "sourceRecordPath": "packages/surface/content/warding_bond.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [],
-        "status": "played",
-        "testPaths": [
-          "packages/mcp/src/dimension-door-played.test.ts"
-        ]
+        "missing": [
+          {
+            "place": "battle",
+            "profileId": "spell.invocation-warding-bond-linked-effect"
+          }
+        ],
+        "status": "owed",
+        "testPaths": []
       },
       "unitId": "warding_bond"
     },

@@ -36,8 +36,9 @@ module battleRuntimeReactionWindow {
               ))
       | AttackHitFighterReadiedSpellReleaseReactionRequest(_) =>
           fighterCanReleaseReadiedSpell(state)
-      | AfterDamageHellishRebukeReactionRequest(_) =>
-          canActorExpendSpellSlotThisTurn(state, reactionFrameReactor(frame))
+      | AfterDamageHellishRebukeReactionRequest(request) =>
+          not(request.expendsSpellSlot) or
+            canActorExpendSpellSlotThisTurn(state, reactionFrameReactor(frame))
       | OpportunityAttackReactionRequest(_) => true
     }
 
@@ -56,7 +57,7 @@ module battleRuntimeReactionWindow {
 
   pure def pendingReactionFrameIsCanonical(frame: PendingReactionFrame): bool =
     match frame.request {
-      | AfterDamageHellishRebukeReactionRequest(data) => data.slotLevel >= 1
+      | AfterDamageHellishRebukeReactionRequest(data) => data.castLevel >= 1
       | _ => true
     }
 

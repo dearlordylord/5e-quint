@@ -292,9 +292,6 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts": {
       "module/binding:resolveCreatureSizeChange": 11
     },
-    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts": {
-      "module/binding:resolveDirectHitPointRestoration": 9
-    },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/levitated-creature.ts": {
       "module/binding:resolveControlledVerticalSuspension": 13
     },
@@ -415,8 +412,8 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
-      "module/binding:resolveBonusActionSpellAct": 26,
-      "module/binding:resolveSpellActInternal": 152,
+      "module/binding:resolveBonusActionSpellAct": 25,
+      "module/binding:resolveSpellActInternal": 151,
       "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {

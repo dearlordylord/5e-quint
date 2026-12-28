@@ -533,7 +533,6 @@
   "teleportation_circle character-sheet.teleportation-circle-session-invocation sheet subset",
   "teleportation_circle table-caller.teleportation-circle-travel sheet subset",
   "thaumaturgy spell.invocation-self-ability-check-advantage battle subset",
-  "thunderwave spell.invocation-damage-save-or-attack battle",
   "tree_stride character-sheet.tree-stride-session-invocation sheet subset",
   "tree_stride table-caller.tree-stride-travel sheet subset",
   "true_strike spell.invocation-spell-hosted-weapon-attack battle",

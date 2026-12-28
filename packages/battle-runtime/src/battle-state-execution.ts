@@ -3382,6 +3382,10 @@ export type BattlePointOriginSphereAreaChoice = Extract<
       | "unanchoredPointOriginSphereArea";
   }
 >;
+export type BattleSoundlessAreaChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "soundlessArea" }
+>;
 export type BattleDirectionalPersistentAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "directionalPersistentAreaArea" }
@@ -3410,6 +3414,12 @@ export type BattleSpellAreaIdentityChoice =
             readonly wornOrCarried: false;
           };
       readonly spellCreatedDarknessOverlaps: readonly BattleSpellCreatedDarknessAreaOverlap[];
+    }
+  | {
+      // A soundless area, and the creatures entirely inside it as it appears.
+      readonly kind: "soundlessArea";
+      readonly areaId: BattleAreaId;
+      readonly insideIds: readonly CombatantId[];
     }
   | {
       // A self-origin Emanation and the creatures its caster designated, at
@@ -5137,6 +5147,18 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "soundlessArea";
+      readonly spell: BattleSpellExecutionSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginSphere" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "magicSuppressionEmanation";
       readonly spell: BattleSpellExecutionSource;
       readonly targeting: Extract<
@@ -5517,6 +5539,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "persistentAreaTrait"
       | "magicalDarknessPointOrigin"
       | "sunlightEmission"
+      | "soundlessArea"
       | "magicSuppressionEmanation"
       | "areaMovementDistanceDamage"
       | "chainedSpellAttackDamage";
@@ -12224,6 +12247,18 @@ export type BattleSnapshot = {
   readonly helpAttackMarkers: readonly BattleHelpAttackSnapshot[];
   readonly helpAbilityCheckMarkers: readonly BattleHelpAbilityCheckSnapshot[];
   readonly emanationAuras: readonly BattleEmanationAuraSnapshot[];
+  readonly soundlessAreas: readonly BattleSoundlessAreaSnapshot[];
+};
+
+/**
+ * One soundless area in the battle: whose spell it is, and the creatures the
+ * table last reported entirely inside it.
+ */
+export type BattleSoundlessAreaSnapshot = {
+  readonly sourceCombatantId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly areaId: BattleAreaId;
+  readonly insideIds: readonly CombatantId[];
 };
 
 /**
