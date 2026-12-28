@@ -458,3 +458,23 @@ The full lab passes 11 cases. A nine-file focused run passes 125 cases, includin
 This is still in-process recovery with an explicitly supplied registry and the native parent's payment checkpoint. It proves neither fresh-process restart nor exclusive publication. Candidate Ray still omits interactions such as Sanctuary; the roughly 600-line child is not a general replacement. Complexity fails on inherited laboratory code and new route/restore/settlement branches. No baseline was raised. These are blockers for promotion, not passing checks.
 
 Next cover Quickened Bonus Action and Seeking initial Touch entries in the candidate parent, including the last Sorcery Points spent before the interrupted hit. Require the same save outcomes, restored wrong-answer correction, one payment, damage/healing and actual turn exit. All initial cast entries must pass together before removing the old Touch recovery hooks. Current-master replay, exact mixed-call Quint MBT, nested additional responses, fresh-process publication and play through both MCP surfaces remain open. Preserve both negative recovery revisions and the production route.
+
+### Quickened initial Touch
+
+**Continue to Seeking; keep production unchanged.** Branch `research/1349-quickened-touch` at `b4e8416701` uses the same candidate caller for an offered initial Action or Quickened Bonus Action cast. Shared Metamagic admission provides applications and the casting-time override to `spendSpellCastResources`. No second owner, Touch-specific payment field or parent-completion interception was added. Native child checkpoints still belong to the child invocation.
+
+Before results, independent expectations required Quickened's two-SP cost, Bonus Action rather than Action, one slot, the level-1+ turn restriction and the same restored Ray/Touch tail. Sources are SRD `classes.md:7761–7765`, `rules-glossary.md:451–459,1199–1207`, `spells.md:5744–5755` and A190. The caster begins with three SP and two third-level slots so an unavailable second cast cannot be explained by no remaining slot.
+
+Both Concentration outcomes pass. At the hit, SP is 1, Bonus Action spent, Action free and one slot expended. Ray asks its save after four damage. Restore there, refuse a wrong hole, restore the returned retry and accept the save. Restore the original Touch damage question, refuse the completed Ray save and malformed dice, restore each returned retry and finish on 1, 2 and 3 at Wizard 17/Fighter 24 HP. Duplicate completion changes nothing. Dodge is offered, while another level-1+ cast is absent despite the remaining slot. Actual End Turn changes actor; two more return to the caster. The native repeat is offered only if Concentration survives and executes to 20/18 HP with no additional slot or SP, using the new Action.
+
+The native comparator checks selected payment/world fields after each accepted input; it does not choose a candidate answer or world. Disabling it still passes both Quickened cases. Independent Terra execution reproduces two passes and eleven skipped and confirms the resource boundary, returned retries and turn tail. The full lab passes 13 cases; a three-file run passes those 13 plus 19 native readied-transaction and 14 lifecycle cases, totaling 46. Package typecheck and type-aware lint of the four changed TypeScript files pass. Complexity remains a failing gate on experiment/integration code, without a raised baseline.
+
+```sh
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t Quickened
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t Quickened
+pnpm --filter @dnd/battle-runtime typecheck
+```
+
+This is a successful-hit, in-process laboratory path, with parent recovery from opening and accepted inputs and a native child checkpoint. It does not establish generic Quickened casting, miss/no-reaction behavior or full world parity. No new Quint or production MBT result is claimed: the existing Metamagic route observation is not the missing interrupted Touch arithmetic/recovery walk. No spec or driver was replaced. Current-master replay, fresh-process recovery/publication and both MCP surfaces remain open.
+
+Next test Seeking's original miss, the existing combined choice/replacement answer, and the last SP spent before Ray. Require the replacement roll for hit/critical, no new Seeking after a replacement miss, one slot and Action, both restored Concentration outcomes and real End Turn. Keep the native question contract; do not create a new intermediate choice protocol merely to make an assertion easier. Preserve this Quickened comparison before adding the next route.
