@@ -9,8 +9,16 @@ test("Monk 9 and 10 sheets agree on proficiency bonus and resource maximums whet
     resourceMaximums: {
       // SRD 5.2 Monk Focus Points column; Wholeness of Body is Wisdom 15 (+2)
       // after the level-8 increase.
-      9: { monk_monks_focus: 9, monk_wholeness_of_body: 2 },
-      10: { monk_monks_focus: 10, monk_wholeness_of_body: 2 },
+      9: {
+        monk_monks_focus: 9,
+        monk_wholeness_of_body: 2,
+        "monk_uncanny_metabolism:recovery": 1,
+      },
+      10: {
+        monk_monks_focus: 10,
+        monk_wholeness_of_body: 2,
+        "monk_uncanny_metabolism:recovery": 1,
+      },
     },
   });
 });

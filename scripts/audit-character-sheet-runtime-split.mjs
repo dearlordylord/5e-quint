@@ -166,6 +166,7 @@ const EXPECTED_EXPORTS = [
   "CharacterSheetRebuildInput",
   "CharacterSheetWithSpellSlots",
   "CharacterSheetResourceExpenditure",
+  "CharacterSheetResourceRecoveryState",
   "CharacterSheetResourceState",
   "CharacterSheetSpellAccess",
   "CharacterSheetSpellAccessFreeCastExpenditure",
