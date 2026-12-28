@@ -1,9 +1,10 @@
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { ColdConsumerMode } from "./cold-ray-recovery.test-support.ts";
 
@@ -13,46 +14,47 @@ const WORKER = fileURLToPath(
 const WORKSPACE = fileURLToPath(new URL("../../../../", import.meta.url));
 const CHILD_TIMEOUT_MS = 120_000;
 
-function runWorker(mode: "produce" | ColdConsumerMode, snapshotFile: string) {
-  const result = spawnSync(
+const executeWorker = promisify(execFile);
+
+async function runWorker(
+  mode: "produce" | ColdConsumerMode,
+  snapshotFile: string,
+) {
+  const running = executeWorker(
     process.execPath,
     ["--import", "tsx", WORKER, mode, snapshotFile],
-    {
-      cwd: WORKSPACE,
-      encoding: "utf8",
-      timeout: CHILD_TIMEOUT_MS,
-    },
+    { cwd: WORKSPACE, encoding: "utf8", timeout: CHILD_TIMEOUT_MS },
   );
-  if (result.error) throw result.error;
-  expect(result.status, result.stderr).toBe(0);
-  expect(result.signal).toBeNull();
-  const evidence: unknown = JSON.parse(result.stdout);
+  const pid = running.child.pid;
+  const { stdout } = await running;
+  expect(pid).toEqual(expect.any(Number));
+  const evidence: unknown = JSON.parse(stdout);
   const digest = createHash("sha256")
-    .update(readFileSync(snapshotFile))
+    .update(await readFile(snapshotFile))
     .digest("hex");
-  expect(evidence).toEqual({ pid: result.pid, mode, digest });
-  return { pid: result.pid, digest };
+  expect(evidence).toEqual({ pid, mode, digest });
+  return { pid, digest };
 }
 
 let directory: string;
 let snapshotFile: string;
-let producer: ReturnType<typeof runWorker>;
+let producer: Awaited<ReturnType<typeof runWorker>>;
 
-beforeAll(() => {
-  directory = mkdtempSync(join(tmpdir(), "cold-ray-retry-"));
+beforeAll(async () => {
+  directory = await mkdtemp(join(tmpdir(), "cold-ray-retry-"));
   snapshotFile = join(directory, "retry.v8");
-  producer = runWorker("produce", snapshotFile);
+  producer = await runWorker("produce", snapshotFile);
 }, CHILD_TIMEOUT_MS);
 
-afterAll(() => {
+afterAll(async () => {
   if (directory !== undefined)
-    rmSync(directory, { recursive: true, force: true });
-});
+    await rm(directory, { recursive: true, force: true });
+}, CHILD_TIMEOUT_MS);
 
 test.each(["held", "failed", "missing", "poison"] as const)(
   "recovers the returned Ray retry after producer exit (%s)",
-  (mode) => {
-    const consumer = runWorker(mode, snapshotFile);
+  async (mode) => {
+    const consumer = await runWorker(mode, snapshotFile);
     expect(consumer.pid).not.toBe(producer.pid);
     expect(consumer.digest).toBe(producer.digest);
     console.info(
