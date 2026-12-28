@@ -28,7 +28,7 @@ import {
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
 import {
-  choosesMetalObject,
+  choosesObject,
   touchesObject,
 } from "./heated-object-answers.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
@@ -94,7 +94,7 @@ const temporaryHitPointsOfWarlock = async (table: Table) =>
   )?.tempHp;
 
 const heatsRat: readonly Answer[] = [
-  choosesMetalObject("collar"),
+  choosesObject("collar"),
   touchesObject(RAT, "only touching"),
   rollsSpellDamage(4, 4),
 ];

@@ -129,7 +129,8 @@ type SingleObjectSpellInvocation =
       {
         readonly procedure: "objectLight";
       }
-    >;
+    >
+  | Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>;
 
 type MechanicalTargetListSpellInvocation =
   import("../battle-state-execution.ts").TargetListSpellInvocationOf<RuntimeSpellProcedure>;
@@ -498,6 +499,14 @@ export function spellObjectTargetHole(
             actorId,
             invocation,
             distantRange,
+          ),
+        }
+      : {}),
+    ...(invocation.procedure === "curseRemoval"
+      ? {
+          targetSpatialFactRequest: touchedObjectTargetFactRequest(
+            actorId,
+            invocation,
           ),
         }
       : {}),
@@ -1616,6 +1625,31 @@ export function spellObjectLightTargetFact(
             objectSizeIsAtMost(fact.size, maxSize) &&
             fact.wornOrCarried.kind !== "someoneElse")),
     ) ?? null
+  );
+}
+
+type CurseRemovalInvocation = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>
+>;
+
+/** What the table has to confirm of an object that Remove Curse touches. */
+function touchedObjectTargetFactRequest(
+  casterId: CombatantId,
+  { sourceProcedureRef }: CurseRemovalInvocation,
+): BattleChosenTargetFactRequest<"spellTouchedObjectTarget"> {
+  return { kind: "spellTouchedObjectTarget", casterId, sourceProcedureRef };
+}
+
+/** Whether the table confirmed that the caster touches the object. */
+export function casterTouchesObjectTarget(
+  facts: readonly BattleTargetSpatialFact[],
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  invocation: CurseRemovalInvocation,
+): boolean {
+  const request = touchedObjectTargetFactRequest(actorId, invocation);
+  return facts.some(
+    (fact) => factAnswersRequest(fact, request) && fact.objectId === objectId,
   );
 }
 

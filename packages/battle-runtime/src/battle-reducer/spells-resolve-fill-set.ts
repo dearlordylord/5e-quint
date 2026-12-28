@@ -594,6 +594,26 @@ function isMovementAnswer(
   return fill.kind === "movement" || isMovementNotTaken(fill);
 }
 
+const PROCEDURES_THAT_CAN_TARGET_AN_OBJECT = [
+  "heldLightHurl",
+  "objectLight",
+  "objectContactDamage",
+  "curseRemoval",
+  "spellAttackDamage",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+
+type ObjectTargetingInvocation = Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: (typeof PROCEDURES_THAT_CAN_TARGET_AN_OBJECT)[number] }
+>;
+
+const canTargetAnObject = (
+  invocation: RuntimeSpellProcedure,
+): invocation is ObjectTargetingInvocation =>
+  PROCEDURES_THAT_CAN_TARGET_AN_OBJECT.some(
+    (procedure) => procedure === invocation.procedure,
+  );
+
 export function spellFillSet(
   fills: readonly BattleFill[],
   invocation: RuntimeSpellProcedure,
@@ -966,10 +986,7 @@ export function spellFillSet(
       }
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
       if (
-        (invocation.procedure !== "heldLightHurl" &&
-          invocation.procedure !== "objectLight" &&
-          invocation.procedure !== "objectContactDamage" &&
-          invocation.procedure !== "spellAttackDamage") ||
+        !canTargetAnObject(invocation) ||
         (invocation.targeting.kind !== "singleCreatureOrObject" &&
           invocation.targeting.kind !== "singleManufacturedMetalObject" &&
           invocation.targeting.kind !== "singleObject")

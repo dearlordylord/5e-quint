@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 257,
-      "numerator": 252,
+      "denominator": 258,
+      "numerator": 253,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 257,
-      "numerator": 246,
+      "denominator": 258,
+      "numerator": 247,
       "percent": "95.7%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 303,
-      "numerator": 289,
+      "denominator": 304,
+      "numerator": 290,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 303,
-      "numerator": 301,
+      "denominator": 304,
+      "numerator": 302,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 257,
-      "numerator": 252,
+      "denominator": 258,
+      "numerator": 253,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 257,
-      "numerator": 252,
+      "denominator": 258,
+      "numerator": 253,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -10431,6 +10431,37 @@
       ]
     },
     {
+      "id": "spell.invocation-curse-removal",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A216). It keeps no curse on an object and no Attunement, so what the touch does to a cursed magic item stays with the table.",
+      "taskRefs": [
+        "SPELLS-L3-REMOVE-CURSE-QNT",
+        "SPELLS-L3-REMOVE-CURSE"
+      ],
+      "title": "Spell invocation ends every curse on a touched creature",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/curse-removal.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-domination",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -11680,13 +11711,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 303,
-        "numerator": 289,
+        "denominator": 304,
+        "numerator": 290,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 303,
-        "numerator": 301,
+        "denominator": 304,
+        "numerator": 302,
         "percent": "99.3%"
       }
     },
@@ -16337,6 +16368,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CURSE_REMOVAL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell ends every curse on the creature it touches, with the Concentration that kept the curse up, and no other spell"
+          }
+        ],
+        "profileId": "spell.invocation-curse-removal",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
         ]
       },
       {
@@ -32824,6 +32871,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The model ends every curse on the touched creature, leaves its other spells and the curses on other creatures, and ends the Concentration of a caster whose curse it kept up.",
+      "profileIds": [
+        "spell.invocation-curse-removal"
+      ],
+      "taskId": "SPELLS-L3-REMOVE-CURSE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Remove Curse from its Surface record and end Bestow Curse, with and without Concentration, and Hex, also one waiting to move from a creature at 0 Hit Points. They keep Hunter's Mark and the curses on other creatures, cast at an object and at a creature without a curse, refuse a target that isn't touched, and open Counterspell's window before the curses end. The focused MBT replays two casters who lay and remove curses in turns.",
+      "profileIds": [
+        "spell.invocation-curse-removal"
+      ],
+      "taskId": "SPELLS-L3-REMOVE-CURSE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Worn item rule-core examples cover a cloak's bonuses with and without armor and a Shield, the bracers' condition, an unattuned wearer, an item that asks for no Attunement, and an item merged with a form or on the ground.",
       "profileIds": [
         "magic-item.worn-armor-class-bonus",
@@ -33604,14 +33667,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 253,
-        "profileSubsetSupportedUnits": 91,
+        "profileFactDenominator": 254,
+        "profileSubsetSupportedUnits": 92,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 64
+        "unsupportedOrOtherUnits": 63
       },
       {
         "executableUnitDenominator": 157,
@@ -59330,9 +59393,9 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future curse and spell effect removal owner",
-              "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
+              "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse."
             },
-            "mechanic": "ending the curse early with Remove Curse, Dispel Magic or another effect that ends curses"
+            "mechanic": "ending the curse early with Dispel Magic"
           }
         ],
         "profileIds": [
@@ -59350,7 +59413,8 @@
           "a Wisdom Saving Throw at the start of each of the target's turns, whose failure makes it take the Dodge action",
           "1d8 extra Necrotic damage when the caster damages the target with an attack roll or a spell",
           "Concentration up to 1 minute, or 10 minutes with a level 4 slot, and no Concentration for 8 hours, 24 hours or until dispelled with a level 5, 7 or 9 slot",
-          "only the most recent casting's curse applies to a creature cursed twice"
+          "only the most recent casting's curse applies to a creature cursed twice",
+          "Remove Curse ends the curse"
         ],
         "tag": "profile-subset-supported"
       },
@@ -59410,14 +59474,11 @@
       "sourceRecordPath": "packages/surface/content/bestow_curse.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-bestow-curse"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
       },
       "unitId": "bestow_curse"
     },
@@ -65971,14 +66032,11 @@
       "sourceRecordPath": "packages/surface/content/hex.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-marked-damage-rider"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
       },
       "unitId": "hex"
     },
@@ -69930,19 +69988,99 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime curse removal owner plus table target-fact owner",
+          "reason": "The runtime owns spell admission, resource spend and the end of the curses it keeps. What the caster touches is a caller-supplied target fact."
         },
-        "reason": "Remove Curse is authored and installed as an SRD Surface Spell Definition with Magic Action Spell Slot casting, Touch range, V/S components, Instantaneous duration, one creature-or-object target, all-curse ending source facts, and cursed magic item Attunement-breaking source facts. No promoted battle-runtime profile is claimed because promoted runtime still lacks an all-curses-ending cleanup owner for shared curse occurrences, and cursed magic item Attunement mutation belongs to a future curse or magic-item owner rather than this catalog admission task.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character inventory magic-item Attunement owner",
+              "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does."
+            },
+            "mechanic": "ending a curse on an object, and breaking the owner's Attunement to a cursed magic item"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character sheet Geas and Modify Memory owners",
+              "reason": "Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them."
+            },
+            "mechanic": "ending Geas and restoring the memory that Modify Memory changed"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-curse-removal"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Remove Curse admission owner",
+          "reason": "Remove Curse is a spell-slot casting with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting from the authored SRD Remove Curse Unit, spending a level-3-or-higher Spell Slot",
+          "one touched creature, the caster included, or one touched object, through caller-supplied target facts",
+          "every curse of Bestow Curse and Hex on the creature ends, and its caster's Concentration with it (ASSUMPTIONS A216)",
+          "spells on the creature that aren't curses, and curses on other creatures, go on"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-REMOVE-CURSE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-curse-removal",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A216). It keeps no curse on an object and no Attunement, so what the touch does to a cursed magic item stays with the table.",
+          "taskRefs": [
+            "SPELLS-L3-REMOVE-CURSE-QNT",
+            "SPELLS-L3-REMOVE-CURSE"
+          ],
+          "title": "Spell invocation ends every curse on a touched creature",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/curse-removal.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/remove_curse.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
+      },
       "unitId": "remove_curse"
     },
     {
@@ -73259,6 +73397,7 @@
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
+          "packages/mcp/src/remove-curse-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
@@ -75586,14 +75725,11 @@
       "sourceRecordPath": "packages/surface/content/eldritch_blast.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-independent-attack-sequence"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
       },
       "unitId": "eldritch_blast"
     },

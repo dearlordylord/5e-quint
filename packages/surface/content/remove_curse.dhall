@@ -7,11 +7,7 @@
 --    discarded."
 --
 -- The Rules Glossary says curses are defined by the effect that confers them,
--- and the Gameplay Toolbox leaves some curse-removal outcomes to GM judgment.
--- Bestow Curse now exposes a shared all-curses-ending removal boundary on its
--- curse occurrence. This Spell Definition preserves Remove Curse's SRD source
--- facts and target shape without claiming executable battle-runtime curse
--- cleanup or cursed-item Attunement mutation.
+-- so each spell that lays one says so in its own record.
 
 let removeCurse =
       { kind = "spell"
@@ -44,7 +40,11 @@ let removeCurse =
                             }
                         }
                     }
-                , effects = [ { kind = "none" } ]
+                , effects = 
+                    [ { kind = "end_all_curses"
+                      , cursedMagicItem = "curse_remains_attunement_ends"
+                      }
+                    ]
                 }
               ]
           }

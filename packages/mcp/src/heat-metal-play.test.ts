@@ -27,7 +27,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import {
   type Relation,
-  choosesMetalObject,
+  choosesObject,
   touchesObject,
 } from "./heated-object-answers.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
@@ -35,7 +35,7 @@ import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 const ARMOR = "breastplate";
 const INVALID = '"tag":"invalid"';
 
-const choosesMetal = choosesMetalObject(ARMOR);
+const choosesMetal = choosesObject(ARMOR);
 
 /** The Sorcerer touches the metal. */
 const touches = (relation: Relation, relatedId?: string): Answer =>

@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "0a5ea72d8b509d6d821b7268d86fbc15bb461f4ea87c5abb01c6daf205227ca4"
+        "sha256": "f71de634c6ade506597e7b224167d701b8b50805d9ddffb2282d12bf47b1808c"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "378d4b9741f97c78a35080676f7c68c983f58934cdba1efde8b000271361fd05"
+        "sha256": "910597c0f7a1a355c88d0de46c5fa45c2f11965f80f289f764a692201f7ca57b"
       }
     ]
   },
@@ -99,6 +99,7 @@
     "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
     "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
     "BATTLE.SPELL.CURSE_EFFECTS",
+    "BATTLE.SPELL.CURSE_REMOVAL",
     "BATTLE.SPELL.DOMINATION",
     "BATTLE.SPELL.SUGGESTED_ACTIVITY",
     "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
@@ -178,6 +179,7 @@
       "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
+      "BATTLE.SPELL.CURSE_REMOVAL",
       "BATTLE.SPELL.DOMINATION",
       "BATTLE.SPELL.SUGGESTED_ACTIVITY",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
@@ -256,6 +258,7 @@
       "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
+      "BATTLE.SPELL.CURSE_REMOVAL",
       "BATTLE.SPELL.DOMINATION",
       "BATTLE.SPELL.SUGGESTED_ACTIVITY",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
@@ -334,6 +337,7 @@
       "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
+      "BATTLE.SPELL.CURSE_REMOVAL",
       "BATTLE.SPELL.DOMINATION",
       "BATTLE.SPELL.SUGGESTED_ACTIVITY",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
@@ -446,6 +450,7 @@
       "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
+      "BATTLE.SPELL.CURSE_REMOVAL",
       "BATTLE.SPELL.DOMINATION",
       "BATTLE.SPELL.SUGGESTED_ACTIVITY",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
@@ -696,6 +701,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-protection.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-warded-area.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition-removal.ts",
@@ -784,6 +790,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-damage-rider-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
@@ -860,6 +867,7 @@
     "packages/battle-runtime/src/creature-size-change-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts",
     "packages/battle-runtime/src/creature-type-warded-area.test.ts",
+    "packages/battle-runtime/src/curse-removal.mbt.test.ts",
     "packages/battle-runtime/src/death-ward-donor-oracle.test.ts",
     "packages/battle-runtime/src/direct-condition-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
@@ -953,6 +961,7 @@
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts",
@@ -985,6 +994,7 @@
     "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
     "packages/battle-runtime/battle-runtime-creature-size-change-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-creature-type-warded-area.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-curse-removal.mbt.qnt",
     "packages/battle-runtime/battle-runtime-direct-condition-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dragons-breath-granted-action.mbt.qnt",
@@ -1025,13 +1035,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 165,
+      "semanticCore": 166,
       "bridge": 4,
       "mbtFixture": 5,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 186
+      "totalResolvedOwnerPaths": 187
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1169,6 +1179,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-damage-rider-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
@@ -1275,10 +1286,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 85,
-    "sourceOrPure": 351,
-    "parityOrFixture": 157,
-    "qntFixtureSpec": 44,
+    "obligationCount": 86,
+    "sourceOrPure": 353,
+    "parityOrFixture": 159,
+    "qntFixtureSpec": 45,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

@@ -1585,6 +1585,8 @@ export type BattleActiveEffect = (
           readonly damageType: DamageType;
         };
         readonly expiresAt: BattleActiveEffectExpiration;
+        /** Present when the spell calls its mark a curse. */
+        readonly isCurse?: true;
       })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {

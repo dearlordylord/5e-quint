@@ -1672,6 +1672,12 @@ type EffectAtom =
         | "caster_slot_level"
         | "contested_spell_level";
     }
+  | {
+      /** Ends every curse on the target, whichever effect laid it. */
+      readonly kind: "end_all_curses";
+      /** On a cursed magic item, only its owner's Attunement ends. */
+      readonly cursedMagicItem: "curse_remains_attunement_ends";
+    }
   | { readonly kind: "see_invisible_and_ethereal" }
   | {
       readonly kind: "grant_sense";
@@ -3285,6 +3291,8 @@ export const AttachmentBaseSchema = Schema.Union([
     selection: TargetSelectionSchema,
     rangeOrigin: optionalExact(AttachmentRangeOriginSchema),
     transfer: optionalExact(MarkTransferSchema),
+    /** The spell calls its mark a curse, so what ends curses ends it. */
+    isCurse: optionalExact(Schema.Literal(true)),
   }),
   Schema.Struct({
     kind: Schema.Literal("object"),
@@ -4428,6 +4436,10 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
             Schema.Finite,
             Schema.Literals(["caster_slot_level", "contested_spell_level"]),
           ]),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("end_all_curses"),
+          cursedMagicItem: Schema.Literal("curse_remains_attunement_ends"),
         }),
         Schema.Struct({ kind: Schema.Literal("see_invisible_and_ethereal") }),
         Schema.Struct({

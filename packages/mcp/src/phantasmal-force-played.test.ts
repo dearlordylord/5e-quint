@@ -32,6 +32,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
+import { callsOff } from "./open-battle.test-support.ts";
 
 const COMMON = ["background_soldier", "species_human", "option_b"];
 const SPELLS = ["phantasmal_force", "shield", "dispel_magic"];
@@ -201,27 +202,6 @@ const ASKED_ONCE = "State once whether the phantasm is dangerous";
 
 const saysNothing: Answer = (hole) =>
   hole.kind === "targetSpatialFacts" ? { spatialFacts: [] } : undefined;
-
-const CancellationSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      actionCancellation: Schema.Struct({
-        tool: Schema.Literal("cancel_battle_action"),
-        arguments: JsonSchema,
-      }),
-    }),
-  }),
-});
-
-/** The table calls off the act whose question is open. */
-async function callsOff(table: Table): Promise<void> {
-  const { json } = await table.call("read_battle_state", {});
-  const { tool, arguments: args } =
-    Schema.decodeUnknownSync(CancellationSchema)(json).operation.result
-      .actionCancellation;
-  const { refused, text } = await table.call(tool, args);
-  expect(refused, text).toBe(false);
-}
 
 describe.each(SURFACES)(
   "Phantasmal Force played on the %s surface",

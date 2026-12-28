@@ -574,7 +574,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+      "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -6069,26 +6069,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+      "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Remove Curse admission owner",
+        "reason": "Remove Curse is a spell-slot casting with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/remove_curse.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6097,14 +6098,14 @@
             "lineStart": 2579,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:paladin_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6113,14 +6114,14 @@
             "lineStart": 5911,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6129,14 +6130,14 @@
             "lineStart": 9477,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6145,7 +6146,7 @@
             "lineStart": 10839,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -8519,8 +8520,8 @@
       "numerator": 927,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 648,
-        "accepted-no-battle-effect": 279,
+        "accepted": 652,
+        "accepted-no-battle-effect": 275,
         "owner-evidence-required": 3
       }
     },
@@ -19025,17 +19026,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 273,
-      "numerator": 273,
+      "denominator": 274,
+      "numerator": 274,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 63,
+      "not-applicable": 64,
       "witness-present": 210
     },
     "rowsByStatus": {
-      "not-applicable": 63,
-      "not-required": 57,
+      "not-applicable": 64,
+      "not-required": 56,
       "witness-present": 210
     }
   },
@@ -21080,9 +21081,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 67,
+      "profile-subset-supported": 68,
       "supported-profile": 206,
-      "unsupported-profile": 57
+      "unsupported-profile": 56
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 6,

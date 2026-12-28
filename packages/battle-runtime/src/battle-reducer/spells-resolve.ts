@@ -1134,6 +1134,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      curseRemoval: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       accompaniedTeleportation: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2299,6 +2311,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "heldLightHurl",
   "objectLight",
   "ongoingSpellEnd",
+  "curseRemoval",
   "spellHostedWeaponAttack",
   "weaponAttackOverride",
   "damageReduction",
@@ -4471,6 +4484,7 @@ function spendSpellActResolutionResources(
       rollModifier: spendSpellCast,
       makeStable: spendSpellCast,
       reviveDeadCreature: spendSpellCast,
+      curseRemoval: spendSpellCast,
       heldLight: spendSpellCast,
       heldLightHurl: spendSpellCast,
       objectLight: spendSpellCast,

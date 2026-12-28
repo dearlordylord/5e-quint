@@ -1,10 +1,11 @@
-// What the table answers about the object that Heat Metal heats or Light lights.
+// What the table answers about the object that Heat Metal heats, Light lights or
+// Remove Curse touches.
 import { Schema } from "effect";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import type { Answer, Json } from "./damage-reaction-table.test-support.ts";
 
-/** Chooses a metal object, about which the question names the fact it needs. */
-export const choosesMetalObject =
+/** Chooses an object, about which the question names the fact it needs. */
+export const choosesObject =
   (objectId: string): Answer =>
   (hole) =>
     hole.kind === "objectTargetChoice"

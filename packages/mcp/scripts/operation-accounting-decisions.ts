@@ -3243,6 +3243,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    curseRemoval: account(
+      "dispatch",
+      "curseRemoval",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     markedDamageRider: account(
       "dispatch",
       "markedDamageRider",
@@ -4058,6 +4067,15 @@ export const OPERATION_ACCOUNTING = {
     reviveDeadCreature: account(
       "operation",
       "cast:reviveDeadCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    curseRemoval: account(
+      "operation",
+      "cast:curseRemoval",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

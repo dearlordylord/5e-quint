@@ -398,3 +398,9 @@ Wild Shape also says "Equipment that merges with the form has no effect while yo
 **Assumption:** Charm Person and Charm Monster can charm several creatures with one casting. Dispel Magic aimed at one of them, or at the magical effect on it, ends the charm on that creature. The casting's other creatures stay Charmed.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Dispel Magic": "Choose one creature, object, or magical effect within range. Any ongoing spell of level 3 or lower on the target ends." "On the target" can mean that the spell ends there, or that the whole spell ends because one of its targets was chosen. The model takes the first: Dispel Magic has one target, and nothing in it reaches a creature that may be out of its range.
+
+## A216: A curse's end is the end of the spell that laid it
+
+**Assumption:** When Remove Curse ends the curse of Bestow Curse or Hex, that casting ends with it, and so does the Concentration that kept it up. The caster of a Hex that ended this way can't move it to another creature. Hunter's Mark isn't a curse, so it goes on. A touched object spends the casting and changes nothing in Battle, which keeps no curse on an object and no Attunement: the table applies what the touch does to a cursed magic item.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Remove Curse": "At your touch, all curses affecting one creature or object end." "Hex" says "You place a curse on a creature" and, "If the target drops to 0 Hit Points before this spell ends, you can take a Bonus Action on a later turn to curse a new creature." The text doesn't say whether Hex goes on without its curse. The model ends it, since everything the spell does is part of the curse. The other reading keeps Hex and its Concentration running on nobody until the freed creature drops to 0 Hit Points. `rules-glossary.md`, "Curses" leaves it to each effect to say what is a curse, and "Hunter's Mark" doesn't call its mark one.

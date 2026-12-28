@@ -262,6 +262,7 @@
 {"profileId":"spell.invocation-drop-held-and-dash-away","obligationIds":["BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY"]}
 {"profileId":"spell.invocation-demiplane-transport","obligationIds":["BATTLE.SPELL.DEMIPLANE_TRANSPORT"]}
 {"profileId":"spell.invocation-bestow-curse","obligationIds":["BATTLE.SPELL.CURSE_EFFECTS"]}
+{"profileId":"spell.invocation-curse-removal","obligationIds":["BATTLE.SPELL.CURSE_REMOVAL"]}
 {"profileId":"spell.invocation-domination","obligationIds":["BATTLE.SPELL.DOMINATION"]}
 {"profileId":"spell.invocation-suggested-activity","obligationIds":["BATTLE.SPELL.SUGGESTED_ACTIVITY"]}
 {"profileId":"magic-item.weapon-bonus-template","obligationIds":["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"]}

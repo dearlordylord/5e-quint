@@ -3839,6 +3839,18 @@ type ReviveDeadCreatureSpellInvocationShape = {
 export type ReviveDeadCreatureSpellInvocation =
   CanonicalAuthoredSpellInvocation<ReviveDeadCreatureSpellInvocationShape>;
 
+type CurseRemovalSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "curseRemoval";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly targeting: { readonly kind: "singleCreatureOrObject" };
+  readonly rangeFeet: MovementFeet;
+};
+export type CurseRemovalSpellInvocation =
+  CanonicalAuthoredSpellInvocation<CurseRemovalSpellInvocationShape>;
+
 type UnhinderedMovementSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4377,6 +4389,7 @@ type MarkedDamageRiderSpellInvocationShape =
       readonly retargetTiming: MarkedDamageRiderRetargetTiming;
       readonly rangeFeet: MovementFeet;
       readonly expiresAt: BattleActiveEffectExpiration;
+      readonly isCurse?: true;
     })
   | {
       readonly access: SpellEffectSpellAccess;
@@ -4713,6 +4726,7 @@ type SupportedSpellInvocationShape =
       readonly rangeFeet: MovementFeet;
     }
   | ReviveDeadCreatureSpellInvocation
+  | CurseRemovalSpellInvocation
   | FixedCostMovementReplacementSpellInvocation
   | SelfTeleportSpellInvocation
   | CreatureSummoningSpellInvocation
@@ -5561,6 +5575,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "directHitPointRestoration"
       | "makeStable"
       | "reviveDeadCreature"
+      | "curseRemoval"
       | "damageReduction"
       | "linkedDefenseResistanceDamageShare"
       | "spawnedCompanionLifecycle"
@@ -7096,7 +7111,7 @@ export type BattleObjectTargetChoiceHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly requiresTableSpatialFact: true;
   readonly spellObjectTargetSpatialFactRequest?: BattleSpellObjectTargetSpatialFactRequest;
-  /** Heat Metal's object, or one that a spell makes glow. */
+  /** Heat Metal's object, one that a spell makes glow, or one it touches. */
   readonly targetSpatialFactRequest?:
     | BattleChosenTargetFactRequest<"spellManufacturedMetalObjectTarget">
     | BattleObjectLightTargetFactRequest;

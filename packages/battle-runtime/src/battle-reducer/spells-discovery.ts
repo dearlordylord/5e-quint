@@ -109,6 +109,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       reviveDeadCreature: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      curseRemoval: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLight: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLightHurl: (value) =>

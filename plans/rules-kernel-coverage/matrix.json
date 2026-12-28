@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 298,
-    "covered": 281,
+    "total": 299,
+    "covered": 282,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 250,
+      "battle": 251,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 281,
+      "covered": 282,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -9873,6 +9873,37 @@
       "title": "Spell curses a creature that fails its save with the one curse the caster picks, for as long as the slot's level gives, and only the most recent casting's curse applies"
     },
     {
+      "id": "BATTLE.SPELL.CURSE_REMOVAL",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/curse-removal.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-curse-removal.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-curse-removal"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Remove Curse",
+        ".references/srd-5.2.1/rules-glossary.md#Curses"
+      ],
+      "title": "Battle spell ends every curse on the creature it touches, with the Concentration that kept the curse up, and no other spell"
+    },
+    {
       "id": "BATTLE.SPELL.DOMINATION",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -14840,6 +14871,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.CURSE_EFFECTS"],
       "profileId": "spell.invocation-bestow-curse"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.CURSE_REMOVAL"],
+      "profileId": "spell.invocation-curse-removal"
     },
     {
       "obligationIds": ["BATTLE.SPELL.DOMINATION"],
@@ -19972,6 +20007,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Pure rules for which spells on a creature a curse-ending touch ends, and whose Concentration ends with them.",
+      "obligationIds": ["BATTLE.SPELL.CURSE_REMOVAL"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a creature with two curses and a mark that isn't one, curses on two creatures, and a new Concentration spell.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models one casting on one creature: the save against the cast and its Advantage, the save each time the creature takes damage, how long each slot's Concentration can last, and how the spell ends.",
       "obligationIds": ["BATTLE.SPELL.DOMINATION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
@@ -22760,6 +22807,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt",
       "role": "semantic-core"
     },
     {
@@ -31660,6 +31717,28 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "record",
+        "set",
+        "set-operators",
+        "exists",
+        "filter",
+        "pure-def",
+        "bool",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.CURSE_REMOVAL",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "arithmetic",
         "bool",
         "boolean-connective",
@@ -32842,6 +32921,7 @@
     "spell.invocation-creature-size-change",
     "spell.invocation-creature-summoning",
     "spell.invocation-creature-type-warded-area",
+    "spell.invocation-curse-removal",
     "spell.invocation-damage-reduction",
     "spell.invocation-damage-save-or-attack",
     "spell.invocation-damage-zero-hit-point-protection",

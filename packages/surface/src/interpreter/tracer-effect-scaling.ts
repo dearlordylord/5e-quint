@@ -246,6 +246,7 @@ export function traceEffectAtomScaling(
         "reflect_triggering_spell",
         "waste_triggering_spell_or_effect",
         "end_ongoing_spells",
+        "end_all_curses",
         "maximize_healing_received",
         "transform_target",
         "natural_weapons",

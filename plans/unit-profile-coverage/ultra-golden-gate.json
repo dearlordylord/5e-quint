@@ -118,7 +118,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 69,
+          "blockingCount": 67,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -127,7 +127,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 11
+              "numerator": 13
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -390,7 +390,6 @@
             "dissonant_whispers",
             "divine_favor",
             "druid_primal_order",
-            "eldritch_blast",
             "ensnaring_strike",
             "entangle",
             "expeditious_retreat",
@@ -406,7 +405,6 @@
             "guiding_bolt",
             "healing_word",
             "heroism",
-            "hex",
             "hideous_laughter",
             "inflict_wounds",
             "jump",
@@ -574,7 +572,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 84,
+          "blockingCount": 82,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -583,7 +581,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 12
+              "numerator": 14
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -851,7 +849,6 @@
             "dissonant_whispers",
             "divine_favor",
             "druid_primal_order",
-            "eldritch_blast",
             "ensnaring_strike",
             "entangle",
             "expeditious_retreat",
@@ -869,7 +866,6 @@
             "guiding_bolt",
             "healing_word",
             "heroism",
-            "hex",
             "hideous_laughter",
             "inflict_wounds",
             "jump",
@@ -1060,7 +1056,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 132,
+          "blockingCount": 130,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1069,7 +1065,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 16
+              "numerator": 18
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1177,7 +1173,6 @@
             "druid_circle_of_the_land_spells",
             "druid_lands_aid",
             "druid_primal_order",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -1201,7 +1196,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "inflict_wounds",
@@ -1446,7 +1440,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 145,
+          "blockingCount": 143,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1455,7 +1449,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 16
+              "numerator": 18
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1567,7 +1561,6 @@
             "druid_circle_of_the_land_spells",
             "druid_lands_aid",
             "druid_primal_order",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -1592,7 +1585,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "inflict_wounds",
@@ -1775,8 +1767,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 228,
-              "numerator": 228,
+              "denominator": 229,
+              "numerator": 229,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1846,7 +1838,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 169,
+          "blockingCount": 167,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1855,7 +1847,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 18
+              "numerator": 20
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1974,7 +1966,6 @@
             "druid_lands_aid",
             "druid_primal_order",
             "druid_wild_resurgence",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -2003,7 +1994,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "hypnotic_pattern",
@@ -2209,8 +2199,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 239,
-              "numerator": 239,
+              "denominator": 240,
+              "numerator": 240,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2280,7 +2270,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 177,
+          "blockingCount": 175,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2289,7 +2279,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 19
+              "numerator": 21
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2412,7 +2402,6 @@
             "druid_natural_recovery",
             "druid_primal_order",
             "druid_wild_resurgence",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -2441,7 +2430,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "hypnotic_pattern",
@@ -2657,8 +2645,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 273,
-              "numerator": 273,
+              "denominator": 274,
+              "numerator": 274,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2728,7 +2716,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 187,
+          "blockingCount": 185,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2737,7 +2725,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 19
+              "numerator": 21
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2864,7 +2852,6 @@
             "druid_natural_recovery",
             "druid_primal_order",
             "druid_wild_resurgence",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -2894,7 +2881,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "hypnotic_pattern",
@@ -3119,8 +3105,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 274,
-              "numerator": 274,
+              "denominator": 275,
+              "numerator": 275,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3190,7 +3176,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 188,
+          "blockingCount": 186,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3199,7 +3185,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 19
+              "numerator": 21
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3326,7 +3312,6 @@
             "druid_natural_recovery",
             "druid_primal_order",
             "druid_wild_resurgence",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -3356,7 +3341,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "hypnotic_pattern",
@@ -3582,8 +3566,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 320,
-              "numerator": 320,
+              "denominator": 321,
+              "numerator": 321,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3641,7 +3625,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 197,
+          "blockingCount": 195,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3650,7 +3634,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 20
+              "numerator": 22
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3779,7 +3763,6 @@
             "druid_natural_recovery",
             "druid_primal_order",
             "druid_wild_resurgence",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -3812,7 +3795,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "hypnotic_pattern",
@@ -4042,8 +4024,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 332,
-              "numerator": 332,
+              "denominator": 333,
+              "numerator": 333,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -4101,7 +4083,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 207,
+          "blockingCount": 205,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4110,7 +4092,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 21
+              "numerator": 23
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4242,7 +4224,6 @@
             "druid_natural_recovery",
             "druid_primal_order",
             "druid_wild_resurgence",
-            "eldritch_blast",
             "enhance_ability",
             "ensnaring_strike",
             "entangle",
@@ -4276,7 +4257,6 @@
             "healing_word",
             "heat_metal",
             "heroism",
-            "hex",
             "hideous_laughter",
             "hold_person",
             "hypnotic_pattern",

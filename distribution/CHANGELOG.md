@@ -2,6 +2,14 @@
 
 ## 0.2.0 — unreleased
 
+- Remove Curse runs in battle, through a new spell procedure, `curseRemoval`. Its
+  act asks for a `targetChoice` or an `objectTargetChoice`; answer one of the
+  two. A touched creature is freed of every Bestow Curse and Hex on it, and their
+  caster's Concentration on them ends. Hunter's Mark isn't a curse and goes on.
+  A touched object only spends the casting: the table applies what happens to a
+  cursed magic item and its owner's Attunement (ASSUMPTIONS A216). In the Surface
+  catalog, Remove Curse's effect is now `end_all_curses` instead of `none`, and a
+  `mark` attachment whose spell calls it a curse has `isCurse`.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction

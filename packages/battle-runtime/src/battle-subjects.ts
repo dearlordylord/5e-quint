@@ -538,6 +538,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
   "reviveDeadCreature",
+  "curseRemoval",
   "weaponDamageRider",
   "weaponAttackDamageEnhancement",
   "afterHitDamage",
