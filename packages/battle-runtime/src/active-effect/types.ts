@@ -239,6 +239,8 @@ export type SpellConditionEscape =
     }
   | {
       readonly kind: "targetDamagedByCasterOrAlly";
+      /** The table can also report that the creature did what was suggested. */
+      readonly alsoEndsWhen?: "suggestedActivityCompleted";
     };
 export type SpellTurnStartDamage = {
   readonly expr: DiceExpr;

@@ -165,6 +165,7 @@ describe("save-gate static profile admission", () => {
     ["charm_person", "charmed", ["humanoid"]],
     ["charm_monster", "charmed", null],
     ["dominate_beast", "charmed", ["beast"]],
+    ["suggestion", "charmed", null],
     ["hold_person", "paralyzed", ["humanoid"]],
     ["hold_monster", "paralyzed", null],
     ["blindness_deafness", "choice", null],
@@ -204,6 +205,27 @@ describe("save-gate static profile admission", () => {
         ...commonHeaderPaths,
         spellDurationValuePath(),
         spellDurationEndingPath(PositiveInteger(1)),
+        spellActivationPhasePath(PositiveInteger(1)),
+        spellActivationAttachmentPath(PositiveInteger(1)),
+        spellActivationEffectPath(PositiveInteger(1), PositiveInteger(1)),
+      ],
+      unowned: [],
+    });
+  });
+
+  test("Suggestion consumes both of its early ends", () => {
+    const result = saveGatedConditionProfile.admitMechanics(
+      mechanicsSource("suggestion"),
+    );
+
+    expect(result.tag).toBe("supported");
+    if (result.tag !== "supported") return;
+    expect(result.admitted.evidence).toEqual({
+      consumed: [
+        ...commonHeaderPaths,
+        spellDurationValuePath(),
+        spellDurationEndingPath(PositiveInteger(1)),
+        spellDurationEndingPath(PositiveInteger(2)),
         spellActivationPhasePath(PositiveInteger(1)),
         spellActivationAttachmentPath(PositiveInteger(1)),
         spellActivationEffectPath(PositiveInteger(1), PositiveInteger(1)),

@@ -49,8 +49,8 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 753,
-      "accepted-no-battle-effect": 445,
+      "accepted": 757,
+      "accepted-no-battle-effect": 441,
       "battle-runtime-required": 60,
       "owner-evidence-required": 93
     },
@@ -71,9 +71,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 51,
-      "catalog-installed-owner-evidence-present": 757,
+      "catalog-installed-owner-evidence-present": 761,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 252,
+      "catalog-only/dead-for-now": 248,
       "class-progression-follow-up-required": 38,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 9,
@@ -121,9 +121,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 160,
-      "profile-subset-supported": 223,
+      "profile-subset-supported": 227,
       "supported-profile": 404,
-      "unsupported-profile": 564
+      "unsupported-profile": 560
     }
   },
   "rows": [
@@ -38350,22 +38350,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43121,22 +43121,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43714,22 +43714,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -45548,22 +45548,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -45773,7 +45773,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -46920,7 +46920,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47792,7 +47792,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48448,7 +48448,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48778,7 +48778,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -49540,7 +49540,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50518,7 +50518,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51339,7 +51339,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -71274,7 +71274,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

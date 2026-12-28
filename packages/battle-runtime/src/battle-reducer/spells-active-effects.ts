@@ -2146,12 +2146,14 @@ function clearSourceConcentrationIfConditionSpellHasNoEffects(
   };
 }
 
-// A creature's own save ends the condition, or a transport took nobody.
+// A creature's own save ends the condition, a transport took nobody, or the
+// charm that damage from the caster's side ends holds nobody.
 function spellConditionEndsWithItsLastTarget(
   appliedEffect: SpellSelectedFailedSaveConditionEffect,
 ): boolean {
   return appliedEffect.repeatSave === null
-    ? appliedEffect.transport !== undefined
+    ? appliedEffect.transport !== undefined ||
+        appliedEffect.escape?.kind === "targetDamagedByCasterOrAlly"
     : !isCountedSpellConditionRepeatSave(appliedEffect.repeatSave);
 }
 

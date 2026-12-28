@@ -327,6 +327,12 @@ export type SaveGatedConditionSpellEffect =
   | SpellFailedSaveDropAndDashAwayEffect;
 
 /**
+ * A spell that speaks to its target: "one creature you can see within range
+ * that can hear and understand you" (SRD 5.2.1 "Suggestion").
+ */
+export type SpellAddresseeRequirement = "casterSeesAndIsUnderstoodBy";
+
+/**
  * What a spell's own text says about its saving throw for some targets:
  * Advantage for a hostile target (Charm Person), Disadvantage for a creature
  * type (Shatter's Constructs), or an automatic failure for a creature type

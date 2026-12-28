@@ -28,6 +28,7 @@ import {
   OBJECT_IGNITION_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SPELL_ADDRESSEE_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
   SPELL_CAST_REACTION_INSTRUCTION,
   SPELL_COVER_INSTRUCTION,
@@ -144,6 +145,12 @@ const FACT_INSTRUCTIONS: readonly {
     applies: (hole) =>
       "compelledRoute" in hole && hole.compelledRoute !== undefined,
     instruction: COMPELLED_ROUTE_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellTargetList" &&
+      hole.targetHearingFactRequest !== undefined,
+    instruction: SPELL_ADDRESSEE_INSTRUCTION,
   },
   {
     applies: (hole) =>

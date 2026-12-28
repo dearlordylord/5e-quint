@@ -48,6 +48,24 @@ export function isConditionActiveEffectEndingBy<
   return effect.kind === "condition" && effect.end.kind === end;
 }
 
+/** A condition that lasts "until you or your allies deal damage to the target". */
+export type ConditionEndedByCastersSide =
+  ConditionActiveEffectEndingBy<"escape"> & {
+    readonly end: {
+      readonly escape: { readonly kind: "targetDamagedByCasterOrAlly" };
+    };
+  };
+
+/** Whether damage from this condition's caster or the caster's allies ends it. */
+export function isConditionEndedByCastersSide(
+  effect: BattleActiveEffect,
+): effect is BattleActiveEffect & ConditionEndedByCastersSide {
+  return (
+    isConditionActiveEffectEndingBy(effect, "escape") &&
+    effect.end.escape.kind === "targetDamagedByCasterOrAlly"
+  );
+}
+
 /** Whether this condition effect gives this condition. */
 export function givesCondition(
   effect: ConditionActiveEffect,

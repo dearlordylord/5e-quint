@@ -17,6 +17,8 @@ import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-domination
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DOMINATION
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-suggested-activity
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SUGGESTED_ACTIVITY
 import {
   AbilitySchema,
   CreatureTypeSchema,
@@ -33,7 +35,7 @@ import {
 // RAW anchors:
 //   - SRD 5.2.1 Spells: Animal Friendship, Banishment, Blindness/Deafness,
 //     Charm Person, Color Spray, Compulsion, Dominate Beast, Entangle, Fear,
-//     and Hold Person use Saving Throws to gate conditions.
+//     Hold Person, and Suggestion use Saving Throws to gate conditions.
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Condition, Magic Action, and Spell
 //     Invocation.
 
@@ -315,6 +317,9 @@ const SaveGatedConditionInvocationSchema = spellProcedureExecutionSchema(
     ]),
     saveRollModeRule: Schema.NullOr(SpellSavingThrowRollModeRuleSchema),
     rangeFeet: MovementFeet,
+    addressee: Schema.optionalKey(
+      Schema.Literal("casterSeesAndIsUnderstoodBy"),
+    ),
   }),
 );
 export const saveGatedConditionProfile = {
