@@ -77,3 +77,49 @@ Independent inline TSX baseline Trace 0 and Trace 5 controls (both exit 0)
 [broad-workspace-check] acquired: pnpm at 2026-12-28T23:03:24Z after 12883ms
 {"path":"/traces/5","corpusSha256":"3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e","traceSha256":"eb577ac80d2227306361ccdc7b52941761202390d2f1187c6f0bda4d77b134bf"}
 {"accepted":true,"errors":null}
+
+Independent baseline no-write CLI (exit 1, stdout followed by stderr)
+[15:06:25.489] ERROR (#5): RangeError: Maximum call stack size exceeded
+    at validate88 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:228)
+    at validate83 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1310628)
+    at validate81 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:811)
+    at validate80 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:56832)
+    at validate77 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:6352)
+    at validate65 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:41039)
+    at validate64 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1109525)
+    at validate61 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1362771)
+    at validate54 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:183167)
+    at validate53 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1130)
+[broad-workspace-check] waiting: pnpm at 2026-12-28T23:05:41Z holder: 2026-12-28T23:04:57Z pid=2034235 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-28T23:05:41Z after 122ms
+
+Publication regression and Trace parity using the checked-in Trace artifact (exit 0)
+[broad-workspace-check] waiting: bash at 2026-12-28T23:07:59Z holder: 2026-12-28T23:06:58Z pid=2050847 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-28T23:08:00Z after 283ms
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 12,
+  "start_time": 1.199835636,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+
+> @dnd/opaque-oracle@0.0.0 typecheck /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+> tsc --noEmit --singleThreaded
+
+
+> @dnd/opaque-oracle@0.0.0 test /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+> vitest run src/oracle-document.test.ts src/oracle-publication.test.ts --maxWorkers=1
+
+
+ RUN  v4.1.11 /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  15:09:15
+   Duration  85.66s (transform 19.87s, setup 0ms, import 49.98s, tests 35.33s, environment 0ms)

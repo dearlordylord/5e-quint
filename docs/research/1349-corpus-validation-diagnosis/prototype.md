@@ -30,8 +30,10 @@ overflowed.
 The two focused suites passed all 25 tests. The production publication
 validator accepts both the initial Trace and the exact pending movement
 Trace. It rejects a movement budget of `-1` with a `minimum` error at the
-movement question's field. Existing independent Ajv and Effect document
-parity checks passed.
+movement question's field. The Trace parity vectors read the checked-in Trace
+publication and compare the production Ajv validator with the Effect document
+decoder. Both reject an ordinary-hole continuation with a negative movement
+budget.
 
 Type-aware lint for the two edited TypeScript files and the Opaque Oracle
 typecheck passed. The package's schema generator wrote the candidate Trace
@@ -70,7 +72,6 @@ Trace hashes as the file-based probe. The direct call can therefore succeed
 in an execution context where the original writer and file-based probe
 exhausted the stack.
 
-The distinction matters when qualifying the repair. The candidate's
-complete no-write corpus command passed on the same validation path used by
-the writer. The individual Trace checks establish behavior for their tested
-entry points.
+An independent run of the unmodified baseline no-write corpus command
+exited 1 with the same generated validator stack. The candidate's no-write
+command exited 0 and emitted the tracked corpus byte for byte.
