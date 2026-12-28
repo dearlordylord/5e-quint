@@ -1,0 +1,5 @@
+
+> @ check:complexity [repository]
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 454 existing violations across 201 files; new production functions must be at most 8.

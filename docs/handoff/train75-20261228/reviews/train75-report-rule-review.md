@@ -1,0 +1,22 @@
+# Train75 — bounded RULE review of recovered report candidates
+
+ACCEPT for the exact five recovered outputs and the two changed report-digest rows, for deliberate manual adoption. No product or helper changes and no execution by this reviewer. This is not whole-Fly, whole-falling, canonical-pair, API, or readiness approval.
+
+Compared against source75 HEAD ed40795837a74a849b1e1b2ffe79e535d7b67ada. The companion `train75-report-rule-binding.json` binds its tree, all five old/new output hashes, every one of the 34 complete retained Markdown bodies, all four digest manifests, and the four actual producer receipts. All five recovered files equal their actual quarantine copies. Every retained body physically matches its relevant current/candidate digest manifest. Relative to the retained final74 report bodies, exactly UNIT_REPORT.md and ULTRA_GOLDEN_GATE.md differ; all other 32 bodies are byte-identical.
+
+The rules-kernel matrix changes only three falling-hole explanations: the table supplies the raw un-slowed roll, reports applicable reductions, and resolves the landing. It introduces no new proof, owner, denominator, or mechanical claim. The unit matrix changes only Fly.tablePlays: owed becomes played, its missing battle/profile row disappears, and the actual created-fall-landing test becomes its test path. Every other field of Fly and every other unit remain identical. The plays-owed array loses exactly `fly spell.scalar-buff battle` and nothing else.
+
+That coarse unit-level played classification is supported by the separately reviewed actual recorder and execution: tool-created Sorcerer, Fly on self, offered end Concentration, asked cannot-stop-fall witness, offered landing amount 7, actual HP loss/Prone, then battle end on both surfaces. The three passing assertions there count two surface plays plus one metadata recorder check, not three independent games. This does not cover every Fly target, duration, elevation, reaction, or fall mitigation combination. In particular `isSubset:false` is existing generator classification, unchanged here; it must not be read as exhaustive rules coverage.
+
+The full UNIT_REPORT diff increases played spells 19→20 and all played units 33→34; spell denominator188 and all-unit denominator435 stay fixed. Owed falls169→168 for spells and398→397 overall; four subset rows remain four. The full ULTRA_GOLDEN_GATE diff adds this one played unit in each level1–5 through level1–10 scope: 13/187→14/187, 14/196→15/196, 14/206→15/206, 14/207→15/207, 15/217→16/217, 16/228→17/228. Their blockers respectively become173,181,191,192,201,211; every scope remains blocked. No denominator or pass/block status is silently promoted.
+
+Explicit Slow Fall, Feather Fall, Warding Bond and reaction coverage retain their prior separate evidence and limitations. These five outputs neither widen the source claims nor replace those cases with the new Fly play. Caller/table spatial witnesses remain explicit; automatic elevation/landing derivation, unsupported environmental Stone's Endurance and other previously excluded mechanics gain no new support claim. The 32 unchanged report bodies cannot establish new execution or proofs merely by being retained.
+
+Approve exactly these manual digest replacements in plans/unit-profile-coverage/generated-reports.sha256:
+
+- ULTRA_GOLDEN_GATE.md: c8d93ccfd699e1695ea39e00bab599ded4339a7f2c514891154d9391fcf256d9 → 8766787053b8f3ff52d0c23577c8e2688cfc083acfcd66326aa803d5f58ee868.
+- UNIT_REPORT.md: cd22d7cba0d25dc929aec7300b8e85eefd177f935e31d54614785111948e3947 → bf09cf2d884091cd45714ab9f8856ef62480070622db5fd6478267c914ecd61b.
+
+Actual retained RAW/Rules/Unit/SDK producer children all exited0 with no remaining process-group members (6.134s/2.911s/96.343s/1.348s). Original controller1 and finalguard0 remain `original=1 finalguard=0`; they are not rewritten to controller success. The root recovery records the AGENTS symlink link-text versus followed-target convention mismatch, unchanged actual link/Git/index and full source/module maps, and no producer rerun. I verified the retained receipt and exact quarantine artifacts; I did not independently probe the remote machine. Recovery does not authorize automatic adoption or erase the original failure.
+
+No blocking RULE artifact defect found within this finite delta. Authored source, generator, runner and output authorship are separate from this independent review.

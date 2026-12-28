@@ -1,0 +1,10 @@
+{
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "finalCanonicalPairReviewed": true,
+  "head": "37a8441eb97aa880bb27bbd8aaf5bed6fba375d2",
+  "newCaptureSHA256": "6072484df03eb3be3502f4d371815ad1bf4a76812920ca915a01cb0a4dcd7748",
+  "fullGuardSHA256": "698a5ce3dcccc0d8c8481bcbd1c5dc5d48d18c9fbeff19c3d946ae9dc74a7863",
+  "approvedLogicalBASE484Source": "strict74 actual5b,484physicaldeclarationsverified; no oldcompiler result for75",
+  "owningOpaqueReleased": true
+}

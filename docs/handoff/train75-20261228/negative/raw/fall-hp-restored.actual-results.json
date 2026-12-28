@@ -1,0 +1,47 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 3,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a created flier on the regular surface"],
+          "fullName": "a created flier on the regular surface takes the offered landing's damage and lands Prone",
+          "status": "passed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 1942.3201790000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a created flier on the chatgpt surface"],
+          "fullName": "a created flier on the chatgpt surface takes the offered landing's damage and lands Prone",
+          "status": "passed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 2413.1098410000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 2.0577699999994365,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798448986194,
+      "endTime": 1798448990552.0579,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/created-fall-landing-play.test.ts"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

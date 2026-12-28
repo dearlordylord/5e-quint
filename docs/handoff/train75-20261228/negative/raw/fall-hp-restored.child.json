@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/created-fall-landing-play.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train75-negative-v1/fall-hp-restored.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798448973.297088,
+  "pid": 30002,
+  "pgid": 30002,
+  "exit": 0,
+  "elapsedSeconds": 17.442498922348022
+}

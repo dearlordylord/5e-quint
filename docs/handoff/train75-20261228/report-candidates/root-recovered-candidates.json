@@ -1,0 +1,17 @@
+{
+  "originalExit": 1,
+  "finalGuard": 0,
+  "fourProducersExit0": true,
+  "allFullMapsEqual": true,
+  "falsePositive": "AGENTS linktext vs followed-target baseline; actualGit/index/linkunchanged",
+  "observedGenuineChangedPaths": [
+    "plans/rules-kernel-coverage/matrix.json",
+    "plans/unit-profile-coverage/generated-reports.sha256",
+    "plans/unit-profile-coverage/plays-owed.json",
+    "plans/unit-profile-coverage/ultra-golden-gate.json",
+    "plans/unit-profile-coverage/unit-matrix.json"
+  ],
+  "retainedReportBodies": 34,
+  "noProducerRerun": true,
+  "noAutomaticArtifactApproval": true
+}

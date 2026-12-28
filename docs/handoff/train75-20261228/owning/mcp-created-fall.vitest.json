@@ -1,0 +1,70 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 3,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 3,
+  "numPassedTests": 3,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 1,
+    "failure": false,
+    "filesAdded": 1,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 1,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798448197638,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a created flier on the regular surface"],
+          "fullName": "a created flier on the regular surface takes the offered landing's damage and lands Prone",
+          "status": "passed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 1814.8138420000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a created flier on the chatgpt surface"],
+          "fullName": "a created flier on the chatgpt surface takes the offered landing's damage and lands Prone",
+          "status": "passed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 2353.3828329999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 1.3717329999999492,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798448209368,
+      "endTime": 1798448213538.3718,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/created-fall-landing-play.test.ts"
+    }
+  ]
+}

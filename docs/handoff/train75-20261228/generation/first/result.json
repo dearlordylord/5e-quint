@@ -1,0 +1,6 @@
+{
+  "changedPaths": ["scripts/authored-id-collision-sites.jsonl"],
+  "descriptorAndAPIAndPortablePinsNotApproved": true,
+  "retainedBodies": 34,
+  "status": "FIRST_PUBLIC14_PASS_CANDIDATE_REVIEW_REQUIRED"
+}

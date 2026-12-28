@@ -1,0 +1,11 @@
+{
+  "head": "37a8441eb97aa880bb27bbd8aaf5bed6fba375d2",
+  "files": 14,
+  "passedAssertions": 111,
+  "failed": 0,
+  "pending": 0,
+  "allFullMapsEqual": true,
+  "childAndFinalGuard0": true,
+  "noRepeatedPackageTypeCompile": "allcompilerinputs unchanged sinceactualworkspace0",
+  "rawJSONSHA256": "ba0dadc0d373dda42dc398f3ea7466f5954035f0b2c1daaf1cb5df6e2b6c72eb"
+}

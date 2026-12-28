@@ -1,0 +1,17 @@
+{
+  "status": "CANDIDATE_NOT_APPROVED",
+  "head": "37a8441eb97aa880bb27bbd8aaf5bed6fba375d2",
+  "ordinaryChildExit": 1,
+  "actual": {
+    "measure": {
+      "files": 484,
+      "bytes": 11171379
+    },
+    "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+    "contentLedgerSha256": "733d75484700f4fd3a6d790ae4dc5135ed349cca00fb4d849e38d7ab14a21b76"
+  },
+  "physicalFiles": 484,
+  "cache": "miss",
+  "artifactReviewPending": true,
+  "ledgerEdited": false
+}

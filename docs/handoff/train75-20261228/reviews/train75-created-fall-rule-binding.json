@@ -1,0 +1,16 @@
+{
+  "head": "ad8e60dad56f2c31cd0f6717b19762a250c06d0e",
+  "tree": "f5d90bfce9ddf0c59a9687dcbfb6e1a230ff1ea0",
+  "acceptedComposition": "e9b88a630bbcb6713a81abe95369b131d82be0d4",
+  "originalUnexecutedTestHead": "2bbbc788770713e4154ada445a0ec243b3ec087a",
+  "changedPaths": ["packages/mcp/src/created-fall-landing-play.test.ts"],
+  "newFileSha256": "2a24a09a296ee32fbd4877c4d0758fb2be6232dc69c139e6b37a3b4e69d4cb0f",
+  "originalTestSha256": "d6750bbdeb36200f4b8dc027d689deb7590d7d3c94be02c40dabcf62090761f6",
+  "newGitBlob": "fdc8d79d137a289ad763adae48b311babc8e97ed",
+  "physicalMatchesHead": true,
+  "previous54BodiesUnchanged": true,
+  "status": "",
+  "verdict": "SOURCE_TEST_RULE_ACCEPT_BOUNDED",
+  "execution": "NOT_RUN",
+  "reportSha256": "ee19e82f508baab5b1f3d0ca3e572b75178a3222cef344377511a1ecb1a6f7a1"
+}

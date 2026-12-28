@@ -1,0 +1,158 @@
+[
+  {
+    "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+    "oldSha256": "76af7a47a259392e58bc4c7fc0a1dd9f7cac0d1bd5b9a6c8c9f04d44c74ffbf2",
+    "newSha256": "806a5d66a3b0ec9f7adc75c9935a05b11e817b38972442fec14d2cb4a52ed60f",
+    "oldHeader": {
+      "toolCount": 156,
+      "totalBytes": 281159,
+      "definitionCount": 170,
+      "responseBytes": 281193
+    },
+    "newHeader": {
+      "toolCount": 156,
+      "totalBytes": 281187,
+      "definitionCount": 170,
+      "responseBytes": 281221
+    },
+    "changedRows": [
+      {
+        "old": {
+          "name": "resolve_fall_damage_landing",
+          "totalBytes": 1296,
+          "inputBytes": 651,
+          "outputBytes": 0,
+          "descriptionBytes": 348,
+          "definitionCount": 0,
+          "sha256": "b5ebd50b4d3e9304d44bda380e2b90ca37abfd8304a6fb2b669c59cd2a077f86"
+        },
+        "new": {
+          "name": "resolve_fall_damage_landing",
+          "totalBytes": 1324,
+          "inputBytes": 651,
+          "outputBytes": 0,
+          "descriptionBytes": 376,
+          "definitionCount": 0,
+          "sha256": "5bdd94a2d2c106e02d379b8fb979663f2da656946aba165535bd58227f8743bc"
+        }
+      }
+    ]
+  },
+  {
+    "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+    "oldSha256": "0735ffde314b6506bfb1a073861ae85cc2db882c4f576de84f66e8c28c848195",
+    "newSha256": "bf5b158f7e73eb090183d50149d14dd87193ba356883fc18355c51f0abb5ebdf",
+    "oldHeader": {
+      "toolCount": 28,
+      "totalBytes": 109082,
+      "definitionCount": 38,
+      "responseBytes": 109116
+    },
+    "newHeader": {
+      "toolCount": 28,
+      "totalBytes": 109755,
+      "definitionCount": 38,
+      "responseBytes": 109789
+    },
+    "changedRows": [
+      {
+        "old": {
+          "name": "fill_battle_hole",
+          "totalBytes": 25040,
+          "inputBytes": 24661,
+          "outputBytes": 0,
+          "descriptionBytes": 50,
+          "definitionCount": 0,
+          "sha256": "06398e0605e220ed4982cb1d0cc930fb3945c605091b0a33fa0b7a51eafe0122"
+        },
+        "new": {
+          "name": "fill_battle_hole",
+          "totalBytes": 25713,
+          "inputBytes": 25334,
+          "outputBytes": 0,
+          "descriptionBytes": 50,
+          "definitionCount": 0,
+          "sha256": "db763ce327a869494b45d67c2d5df395e5e8a34a74eac967db82966ecd2f3390"
+        }
+      }
+    ]
+  },
+  {
+    "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+    "oldSha256": "d83a1f2fc0350008e43b30d95743b91ad3a1b0ac53219edc0434a4d0a5f0afd5",
+    "newSha256": "b56d582317e6050c3563340f5870cbb73d7f81f454dedd667c6946644c3ef508",
+    "oldHeader": {
+      "toolCount": 154,
+      "totalBytes": 279011,
+      "definitionCount": 170,
+      "responseBytes": 279045
+    },
+    "newHeader": {
+      "toolCount": 154,
+      "totalBytes": 279039,
+      "definitionCount": 170,
+      "responseBytes": 279073
+    },
+    "changedRows": [
+      {
+        "old": {
+          "name": "resolve_fall_damage_landing",
+          "totalBytes": 1296,
+          "inputBytes": 651,
+          "outputBytes": 0,
+          "descriptionBytes": 348,
+          "definitionCount": 0,
+          "sha256": "b5ebd50b4d3e9304d44bda380e2b90ca37abfd8304a6fb2b669c59cd2a077f86"
+        },
+        "new": {
+          "name": "resolve_fall_damage_landing",
+          "totalBytes": 1324,
+          "inputBytes": 651,
+          "outputBytes": 0,
+          "descriptionBytes": 376,
+          "definitionCount": 0,
+          "sha256": "5bdd94a2d2c106e02d379b8fb979663f2da656946aba165535bd58227f8743bc"
+        }
+      }
+    ]
+  },
+  {
+    "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+    "oldSha256": "92ed31d215ac92c6a5cdda5a872107a724f0c31fff1e16a002ce38f44290b428",
+    "newSha256": "068e7f6e5caf56a1502a196c69dbbbdce01d7a3993ca959b5e75aa326ad56fc7",
+    "oldHeader": {
+      "toolCount": 26,
+      "totalBytes": 106664,
+      "definitionCount": 38,
+      "responseBytes": 106698
+    },
+    "newHeader": {
+      "toolCount": 26,
+      "totalBytes": 107337,
+      "definitionCount": 38,
+      "responseBytes": 107371
+    },
+    "changedRows": [
+      {
+        "old": {
+          "name": "fill_battle_hole",
+          "totalBytes": 24986,
+          "inputBytes": 24661,
+          "outputBytes": 0,
+          "descriptionBytes": 50,
+          "definitionCount": 0,
+          "sha256": "9ffe2540891c415ad175f145e663df186b87f0121fc35ced72a7d12a6271ee4a"
+        },
+        "new": {
+          "name": "fill_battle_hole",
+          "totalBytes": 25659,
+          "inputBytes": 25334,
+          "outputBytes": 0,
+          "descriptionBytes": 50,
+          "definitionCount": 0,
+          "sha256": "8f6788f9a738367dfd911a8bd18df044ab491e5e6866b6588b622765165e1054"
+        }
+      }
+    ]
+  }
+]

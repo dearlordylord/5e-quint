@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "python3",
+    "[evidence]/train75-generation-v1/child.py",
+    "[evidence]/train75-generation-v1/second/public",
+    "pnpm",
+    "regenerate"
+  ],
+  "elapsedSeconds": 251.88041853904724,
+  "wrapperExit": 0
+}

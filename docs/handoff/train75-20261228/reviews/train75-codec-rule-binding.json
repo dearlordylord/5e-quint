@@ -1,0 +1,22 @@
+{
+  "sourceHead": "ad8e60dad56f2c31cd0f6717b19762a250c06d0e",
+  "sourceTree": "f5d90bfce9ddf0c59a9687dcbfb6e1a230ff1ea0",
+  "verdict": "DESCRIPTOR_ARTIFACT_RULE_ACCEPT_BOUNDED",
+  "reportSha256": "a85348e1a6f19697021d7f1b4cf89ea9a4c916c375eb666f3b369c736435b3e2",
+  "structuralBindingSha256": "6eee306fed6ed1e9dbc15322cda971063d7f8d44b8e5b0cf8e337030bfadd7bc",
+  "producerReceipt": {
+    "argv": ["pnpm", "--filter", "@dnd/mcp", "generate:continuation-codec"],
+    "cwd": "[repository]",
+    "exit": 0,
+    "elapsedSeconds": 11.207151889801025,
+    "startedEpoch": 1798447711.5314147
+  },
+  "evidenceHashes": {
+    "train75-codec/export/canonical-codec.ts": "ecc9e2354e23f11c8771d6cd82ddf96ee835e2fa87503567d4735a4b49cc3b3a",
+    "train75-codec/export/stages/continuation.json": "32cd6152927b076105a22b37567ae01b15597c59b04f673421ccb4583abbe904",
+    "train75-codec/export/stages/continuation.stdout": "e13c315d5d2fa6a05c517d480d1c95755953f8f283334a1a4987ce72bccec5e5",
+    "train75-codec/export/stages/continuation.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "train75-codec/export/changed-paths.json": "18dbe808b189c7b348a192c5794d1bf84fa901420f2c17bcb54929baa79fa688",
+    "train75-codec/root-terminal-verification.json": "b3dd5a91ab67112a4d24620340d64f1257da1e4aef73b58a49b331f12f03be10"
+  }
+}

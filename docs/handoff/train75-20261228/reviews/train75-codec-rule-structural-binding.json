@@ -1,0 +1,21 @@
+{
+  "oldSha256": "f31ba64f1e6f1054fb4c17f1fcf338b5260a4af28e3998af7bf0982e4eacf499",
+  "newSha256": "ecc9e2354e23f11c8771d6cd82ddf96ee835e2fa87503567d4735a4b49cc3b3a",
+  "oldNodeCount": 13533,
+  "newNodeCount": 13530,
+  "rootReachableComparedNodePairs": 13514,
+  "allowedStructuralChanges": [
+    {
+      "kind": "landingFrameRename",
+      "oldNode": 8945,
+      "newNode": 7161
+    },
+    {
+      "kind": "checkpointReduction",
+      "oldNode": 8942,
+      "newNode": 8942
+    }
+  ],
+  "otherReachableDifferences": [],
+  "nonGraphSourceExact": true
+}

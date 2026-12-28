@@ -1,0 +1,7 @@
+{
+  "sourceEqualsReviewedCodecCandidateAndHost": true,
+  "allActualModuleCriticalSharedMapsSameVM": true,
+  "commandsRenderedFromActualPlan": true,
+  "profileOnlyWithinRequiredNormalNeighbor": true,
+  "noFullGENorAPIPassClaim": true
+}

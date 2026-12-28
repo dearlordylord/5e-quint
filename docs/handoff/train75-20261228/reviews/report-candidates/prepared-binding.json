@@ -1,0 +1,17 @@
+{
+  "state": "FUTURE corrected caller only; original executed runner immutable under export; no dispatch GO",
+  "head": "ed40795837a74a849b1e1b2ffe79e535d7b67ada",
+  "approvedPotentialRollbackTargets": 39,
+  "note": "Same39 potential targets as74v2;32 was prior observed changed count, not authorization denominator. No new targets.",
+  "files": {
+    "run.sh": "975ff2cdbcbfd9bb04c3a7ed53badbe5c3415f9ea2d0cdb93ae7883d47cc0c77",
+    "collect.py": "9db1563b4d5dff5303f520ee0e31eb85489bb0d36a2b663837b59b23e9b08186",
+    "retain_before_restore.py": "399f17b3d8802ef83a1d280cfa977335218c027a32903cc5fcdbf249cbe28ec3",
+    "allowed.json": "5a07f9330dc8ec86839a8597698987fdd635467cdcb4ad5ea7f347755636741d",
+    "guard.py": "ecb329c2c0dfb7c856b9716d70fea7fd86eed001d13556e379622d8032d209df",
+    "new-server-full-guard.py": "0577fd9e51e44b859a219a8d2d6c2f31ffaf92be8abfad39411c943c0d5cc9ac",
+    "capture-actual.json": "5656b6de35f6e3b219b8210f1edca94057b177b21fe47d6f4167de7ba6848bb2",
+    "binding.json": "a582287710d3e38c9052e5d0fced37be7c822d822b63a1b1fba3cde027b1c750"
+  },
+  "conventionProbeSHA256": "9aba2a0f6f33be6fe74adb9c090ed38f24a5f6f548244be6b1e08b5963b08c6c"
+}

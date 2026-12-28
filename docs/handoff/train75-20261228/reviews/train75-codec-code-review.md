@@ -1,0 +1,9 @@
+# Train75 canonical descriptor artifact CODE review
+
+ACCEPT the exact candidate ecc9e2354e23f11c8771d6cd82ddf96ee835e2fa87503567d4735a4b49cc3b3a on sourcead8e60dad56f2c31cd0f6717b19762a250c06d0e/treef5d90bfce9ddf0c59a9687dcbfb6e1a230ff1ea0. CONTRIBUTING read. No CODE blocker found.
+
+Parsed both complete descriptor graphs (13533→13530 nodes) and compared their root-reachable structure through actual references, memoizing node pairs rather than comparing renumbered integers. All65 refinement import identities are preserved and compared by exported name/module, not numeric alias. Structural traversal found exactly three semantic differences: remove landingMitigations, add required fallDamageReductionAmount, rename fallDamageLandingMitigation literal→fallDamageLanding. The removed field was an array of landing records (kind/targetId/reductionAmount); replacement is the existing branded DamageAmount refinement, not an unchecked number. Current source declares that required aggregate amount and the renamed landing hole. The three fewer nodes follow the eliminated array/record/kind representation; arbitrary node-number shifts are not missing contracts.
+
+Every other compared field, optionality, union branch, literal and refinement is structurally unchanged. Current Silence/report membership, Phantasmal Force/study/damage, Daylight and free-Rebuke structures remain; there is no new compatibility branch or widened generic validator. This approves the accepted source projection, not fall-damage behavior or whole capability readiness.
+
+Existing canonical generate:continuation-codec child0/11.207s, settlement original0/finalguard0. Root verified only the descriptor changed and all other maps stayed exact; this review reuses that physical guard evidence, not a new11415-file audit. No product edit, generator, tests, compiler or remote execution performed by reviewer. Future owning consumers/API/CI remain separate.

@@ -1,0 +1,6 @@
+{
+  "status": "DIAGNOSTIC_FAILED",
+  "testChildExit": 0,
+  "profiles": [],
+  "diagnosticError": "missing native profile; no rerun"
+}

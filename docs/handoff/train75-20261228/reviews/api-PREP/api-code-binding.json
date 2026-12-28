@@ -1,0 +1,64 @@
+{
+  "verdict": "ACCEPT_FIVE_DECLARATION_ARTIFACTS",
+  "head": "37a8441eb97aa880bb27bbd8aaf5bed6fba375d2",
+  "tree": "21c2d47764d48f4ba7d3230906571f7ef05d09f0",
+  "declarations": [
+    {
+      "path": "packages/battle-runtime/src/battle-execution-composition.d.ts",
+      "oldSHA256": "7f85ded465ac94dd9d6b0710c867aae8f0f6a175ee67838cd5fdedb393bec487",
+      "newSHA256": "7527468cb4f711c17b256daee924519e557eb6f04757d6f0b8cb6c85456527c7",
+      "oldBytes": 4849,
+      "newBytes": 4618
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/battle-snapshot.d.ts",
+      "oldSHA256": "7ec46f6224871a087cf8a7f349576558c1a86034ca0ad8d19777550d80e991d7",
+      "newSHA256": "28f3a4ffbbba46e408619aa59eb007da90bf9007b54394e34c91e3d4b0e1fb75",
+      "oldBytes": 1707,
+      "newBytes": 1492
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.d.ts",
+      "oldSHA256": "025e46b02886e204467766a825f9df75a1e9daf3bdb2328bab9f35d1740ce78e",
+      "newSHA256": "7b33c31605e98a217973d61a8beaf81036855407ad0dc2f701bf08ecf31ee2cd",
+      "oldBytes": 3742,
+      "newBytes": 3865
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.d.ts",
+      "oldSHA256": "3c8841c2c4b9af642531ad8adef7ef8abf23b99d7756178b97dd31f47d162c38",
+      "newSHA256": "1f9b9e6ccb3fbe5a80012eb307a084b3fb95e4f4bec04332ff314b14903c98c1",
+      "oldBytes": 471762,
+      "newBytes": 471394
+    },
+    {
+      "path": "packages/battle-runtime/src/index.d.ts",
+      "oldSHA256": "d1ef81bc3da9e84b2dc3984c0c6cf1f224812339006febcf827df55e5188d330",
+      "newSHA256": "a47a7b3dc6dfcc07cd83cfd0571f6d1fd34cd472a2898cfcbea6c6970e45a7dd",
+      "oldBytes": 37361,
+      "newBytes": 37299
+    }
+  ],
+  "sourceSHA256": {
+    "packages/battle-runtime/src/battle-execution-composition.ts": "2a35a7e25571098bf718713a015d23c7e38299da29ef1174f2cadaa9be8a0d8b",
+    "packages/battle-runtime/src/battle-reducer/battle-snapshot.ts": "a2c1f05d5d224337f7594caa6e39a4af5845a6e2bd7e1979e3ae3c6f11316fbd",
+    "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.ts": "0d3d354e4efafc5d25d32e679d8fe2b56a56e980fc99f519de73b0332b360fbe",
+    "packages/battle-runtime/src/battle-state-execution.ts": "4d2ebd7b7d535a1d889d63f4b21e753053ff7a6d255c000da5bc13525ca30cb3",
+    "packages/battle-runtime/src/index.ts": "b0dab2bb0506105ce48ad96124f66f393758ae67897304c6ea8d90939b15f930"
+  },
+  "artifactsSHA256": {
+    "complete-declarations.diff": "10c97e1106b7971fd36ef572fe0051a1ae97d3c99b0fde996a16d19b87027491",
+    "comparison.json": "5f54703681ec7d6c88537dc51ebccc7d8061391353a15b31a689c9140ef1a8d4",
+    "physical-manifest.json": "cbfc182a57d00c5e0cc6ad23744049b82e40aebed8de23b8c0b0661a5a34d9d6",
+    "child.json": "2d2dda744d03d7983c96fa536815eeb09c32b0ae54b978188dcb065f032dcf97",
+    "result.json": "35792890660ee324637acf0878ff1265304e54d72b38bf604f3521af6382fa8a",
+    "api-bundle/declaration-review.json": "5de5770786e220b2ec2a69a05c82669a5467aab423fe3aaff8619648edf5d26e"
+  },
+  "recommendedLedger": {
+    "measure.bytes": 11171379,
+    "contentLedgerSha256": "733d75484700f4fd3a6d790ae4dc5135ed349cca00fb4d849e38d7ab14a21b76"
+  },
+  "reportSHA256": "b55d87c40f465b54943aef9607b14c9a2b4945f1c3525ccd06b29bc038c87743",
+  "productEdits": false,
+  "newRuns": false
+}

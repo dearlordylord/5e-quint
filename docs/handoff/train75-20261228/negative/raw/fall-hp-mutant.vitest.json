@@ -1,0 +1,76 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 3,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 3,
+  "numPassedTests": 0,
+  "numFailedTests": 3,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798448957098,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a created flier on the regular surface"],
+          "fullName": "a created flier on the regular surface takes the offered landing's damage and lands Prone",
+          "status": "failed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 1747.3347959999992,
+          "failureMessages": [
+            "AssertionError: expected 37 to be 30 // Object.is equality\n    at [repository]/packages/mcp/src/created-fall-landing-play.test.ts:79:45\n    at Table.open ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory ([repository]/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at [repository]/packages/mcp/src/created-fall-landing-play.test.ts:30:7\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a created flier on the chatgpt surface"],
+          "fullName": "a created flier on the chatgpt surface takes the offered landing's damage and lands Prone",
+          "status": "failed",
+          "title": "takes the offered landing's damage and lands Prone",
+          "duration": 2254.049843999999,
+          "failureMessages": [
+            "AssertionError: expected 37 to be 30 // Object.is equality\n    at [repository]/packages/mcp/src/created-fall-landing-play.test.ts:79:45\n    at Table.open ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory ([repository]/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at [repository]/packages/mcp/src/created-fall-landing-play.test.ts:30:7\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "failed",
+          "title": "what this file plays is on record",
+          "duration": 1.8358339999995223,
+          "failureMessages": [
+            "AssertionError: expected [] to not deeply equal []\n    at [repository]/packages/mcp/src/table-plays.test-support.ts:349:23\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798448969085,
+      "endTime": 1798448973087.836,
+      "status": "failed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/created-fall-landing-play.test.ts"
+    }
+  ]
+}

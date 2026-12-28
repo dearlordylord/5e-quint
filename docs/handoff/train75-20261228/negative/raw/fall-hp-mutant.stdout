@@ -1,0 +1,21 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/created-fall-landing-play.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train75-negative-v1/fall-hp-mutant.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ❯ src/created-fall-landing-play.test.ts (3 tests | 3 failed) 4005ms
+     × takes the offered landing's damage and lands Prone 1747ms
+     × takes the offered landing's damage and lands Prone 2254ms
+   × what this file plays is on record 2ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  09:09:17
+   Duration  15.99s (transform 7.62s, setup 0ms, import 11.88s, tests 4.01s, environment 0ms)
+
+JSON report written to [evidence]/train75-negative-v1/fall-hp-mutant.vitest.json
+[repository]/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/created-fall-landing-play.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train75-negative-v1/fall-hp-mutant.vitest.json`
+Exit status 1

@@ -1,0 +1,40 @@
+{
+  "verdict": "RECORDER_ARTIFACT_RULE_ACCEPT_BOUNDED",
+  "executionHead": "852be5db6127fc85bf2f2657cada762c4ef90151",
+  "currentAncestryOnlyHead": "b627f76c853fd34ea0b78b99906e75ce9056de73",
+  "sameTree": "82c6f3657da0f12a24dde2893decee272b77afd4",
+  "sourceTestSha256": "2a24a09a296ee32fbd4877c4d0758fb2be6232dc69c139e6b37a3b4e69d4cb0f",
+  "stage": {
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/mcp",
+      "test",
+      "src/created-fall-landing-play.test.ts",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=[evidence]/train75-owning-v1/mcp-created-fall.vitest.json"
+    ],
+    "cwd": "[repository]",
+    "exit": 0,
+    "elapsedSeconds": 16.58424997329712,
+    "startedEpoch": 1798448197.1373289
+  },
+  "gameCases": 2,
+  "recorderChecks": 1,
+  "passed": 3,
+  "originalFinalGuardExit": 1,
+  "rootDiagnosticNotReplacement": true,
+  "reportSha256": "048fa993efea0198618f3f3c4168c6d16e0e5cfde760014007655566aedbbd6e",
+  "evidenceHashes": {
+    "train75-owning/extracted/train75-owning-diagnostic-v1/created-fall-landing-play.json": "6fed3199ba94cb5eed4cc44ee503e61bd32ea8c942d67ce6dcecbda74fb3bfd5",
+    "train75-owning/extracted/train75-owning-v1/mcp-created-fall.vitest.json": "179a6ebc35645fd751f36da4ff427e677b978e9d204a2ed029e1ddc79c2084a5",
+    "train75-owning/extracted/train75-owning-v1/stages/mcp-created-fall.json": "b14f933a6096876463ead4c1d64f65289ec26366f16e6f876da69ccef63875a6",
+    "train75-owning/extracted/train75-owning-v1/stages/mcp-created-fall.stdout": "058ddf724baca5fa5651fdbc99a250efa37273a7547e2774579584bdc10be12d",
+    "train75-owning/extracted/train75-owning-v1/stages/mcp-created-fall.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "train75-owning/root-owning-diagnostic-verification.json": "796faa6c4c4516eeffc2491467fcc0e09e67b49d45883620d3dbcf30f6c8e610"
+  }
+}

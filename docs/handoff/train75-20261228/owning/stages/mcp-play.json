@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/fall-damage-played.test.ts",
+    "src/slow-fall-play.test.ts",
+    "src/feather-fall-play.test.ts",
+    "src/flight-ended-by-reaction.test.ts",
+    "src/damage-reaction-questions-play.test.ts",
+    "src/act-after-its-actor-drops.test.ts",
+    "src/ending-with-lasting-effects.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train75-owning-v1/mcp-play.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 119.68695950508118,
+  "startedEpoch": 1798448214.308157
+}

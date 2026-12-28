@@ -1,0 +1,5 @@
+{
+  "head": "ed40795837a74a849b1e1b2ffe79e535d7b67ada",
+  "guardSHA256": "99297236c50839681a715cabd9562655fdcd0959171f9420a3a4bc78c9a09e06",
+  "sourceDelta": "Only four reviewed snapshot bodies; actual prior complexity remains applicable, not repeated."
+}

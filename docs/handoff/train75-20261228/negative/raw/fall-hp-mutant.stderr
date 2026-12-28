@@ -1,0 +1,42 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/created-fall-landing-play.test.ts > a created flier on the regular surface > takes the offered landing's damage and lands Prone
+ FAIL  src/created-fall-landing-play.test.ts > a created flier on the chatgpt surface > takes the offered landing's damage and lands Prone
+AssertionError: expected 37 to be 30 // Object.is equality
+
+- Expected
++ Received
+
+- 30
++ 37
+
+ ❯ src/created-fall-landing-play.test.ts:79:45
+     77|           landsFor(7),
+     78|         ]);
+     79|         expect(hitPointsOf(landed, CASTER)).toBe(
+       |                                             ^
+     80|           Number(hitPointsOf(falling, CASTER)) - 7,
+     81|         );
+ ❯ Table.open src/damage-reaction-table.test-support.ts:128:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:113:5
+ ❯ src/created-fall-landing-play.test.ts:30:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/created-fall-landing-play.test.ts > what this file plays is on record
+AssertionError: expected [] to not deeply equal []
+
+Compared values have no visual difference.
+
+ ❯ src/table-plays.test-support.ts:349:23
+    347|         "A part of the file plays a part. Run the whole file, without …
+    348|       );
+    349|     expect(plays).not.toEqual([]);
+       |                       ^
+    350|     await expect(
+    351|       `${JSON.stringify({ testPath: relative(ROOT, testPath), plays },…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+

@@ -1,0 +1,22 @@
+{
+  "strictNoUpdate": true,
+  "files": 3,
+  "passedAssertions": 22,
+  "allFullMapsEqual": true,
+  "originalExit": 0,
+  "finalGuard": 0,
+  "evidenceHashes": {
+    "after-actual.json": "5656b6de35f6e3b219b8210f1edca94057b177b21fe47d6f4167de7ba6848bb2",
+    "before-actual.json": "5656b6de35f6e3b219b8210f1edca94057b177b21fe47d6f4167de7ba6848bb2",
+    "binding.json": "a582287710d3e38c9052e5d0fced37be7c822d822b63a1b1fba3cde027b1c750",
+    "capture-actual.json": "5656b6de35f6e3b219b8210f1edca94057b177b21fe47d6f4167de7ba6848bb2",
+    "capture-summary.json": "6b7347125f71f19c9ea430734c3d2b9466662ad3fed7b4eea68909479037dcd8",
+    "guard.py": "5dff9834648521104026446718d26c364dd1eb99933422cf30c494d9a4f31a79",
+    "mcp-contract.vitest.json": "5c7b69764d60382c8f5393d3f8fb2d94b3543c8a17b8231f3e0df9563ff363d7",
+    "new-server-full-guard.py": "99297236c50839681a715cabd9562655fdcd0959171f9420a3a4bc78c9a09e06",
+    "root-plan.json": "8c6b964471b794542cceb17a1de06844b3b486158be1a9dccf80f86321126299",
+    "run.sh": "8c4c63d6a36a94cc0205413eca84f39debe50df59c398170826b3dfa36d61688",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "stage.py": "1bfe823bf56e19077a67efa298708f59bcdf38dee08502d376de529184076765"
+  }
+}

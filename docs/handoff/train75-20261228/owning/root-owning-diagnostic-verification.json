@@ -1,0 +1,31 @@
+{
+  "head": "852be5db6127fc85bf2f2657cada762c4ef90151",
+  "originalChild0FinalGuard1Preserved": true,
+  "diagnosticCaptureNotReplacementGuard": true,
+  "onlyAddedSource": "plans/unit-profile-coverage/plays/created-fall-landing-play.json",
+  "addedSHA256": "6fed3199ba94cb5eed4cc44ee503e61bd32ea8c942d67ce6dcecbda74fb3bfd5",
+  "allOtherFullMapsEqual": true,
+  "counts": [
+    {
+      "stage": "battle-neighbors",
+      "files": 12,
+      "assertions": 231
+    },
+    {
+      "stage": "mcp-created-fall",
+      "files": 1,
+      "assertions": 3
+    },
+    {
+      "stage": "mcp-play",
+      "files": 7,
+      "assertions": 163
+    },
+    {
+      "stage": "reaction-neighbor",
+      "files": 1,
+      "assertions": 56
+    }
+  ],
+  "profile": "DIAGNOSTIC_FAILED_NO_NATIVE_FILE_NO_RERUN"
+}

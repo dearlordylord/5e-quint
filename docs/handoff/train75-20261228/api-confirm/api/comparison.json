@@ -1,0 +1,22 @@
+{
+  "base": {
+    "measure": {
+      "files": 484,
+      "bytes": 11171379
+    },
+    "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+    "contentLedgerSha256": "733d75484700f4fd3a6d790ae4dc5135ed349cca00fb4d849e38d7ab14a21b76"
+  },
+  "head": {
+    "measure": {
+      "files": 484,
+      "bytes": 11171379
+    },
+    "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+    "contentLedgerSha256": "733d75484700f4fd3a6d790ae4dc5135ed349cca00fb4d849e38d7ab14a21b76"
+  },
+  "changed": [],
+  "equalFiles": 484,
+  "added": [],
+  "removed": []
+}

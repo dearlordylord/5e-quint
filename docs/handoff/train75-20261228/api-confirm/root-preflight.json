@@ -1,0 +1,8 @@
+{
+  "onlySourceDelta": [
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json"
+  ],
+  "all11416HostSourceBytesMatch": true,
+  "modulesCriticalSharedSameActualVM": true,
+  "rootGO": true
+}

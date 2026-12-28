@@ -1,0 +1,28 @@
+{
+  "head": "51754afe8cb88f9576055356e6818041ebb03a68",
+  "actualPublicChild0": true,
+  "elapsedSeconds": 255.9655864238739,
+  "fourteenActualStages": [
+    "Surface Dhall JSON peers",
+    "Surface aggregates and publications",
+    "Surface portable cases",
+    "MCP continuation descriptor",
+    "Opaque Oracle schemas",
+    "Opaque Oracle corpus",
+    "Stat-block procedure pressure",
+    "Stat-block execution reconciliation",
+    "RAW coverage reports",
+    "Rules-kernel coverage reports",
+    "Unit-profile coverage reports",
+    "SDK/RAW integration inventory",
+    "Spell lifecycle owner manifest",
+    "Authored-id site certificate"
+  ],
+  "intentionalController78": true,
+  "changed": ["scripts/authored-id-collision-sites.jsonl"],
+  "allOtherBodyMapsExact": true,
+  "allModuleInodeCriticalSharedIndexGitMapsExact": true,
+  "all34ReportBodiesExact": true,
+  "fullSourceBodiesPhysicallyVerified": 11416,
+  "apiAndArtifactsNotAutomaticallyApproved": true
+}

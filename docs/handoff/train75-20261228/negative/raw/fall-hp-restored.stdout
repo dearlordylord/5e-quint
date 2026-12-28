@@ -1,0 +1,17 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/created-fall-landing-play.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train75-negative-v1/fall-hp-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/created-fall-landing-play.test.ts (3 tests) 4360ms
+     ✓ takes the offered landing's damage and lands Prone  1942ms
+     ✓ takes the offered landing's damage and lands Prone  2413ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:09:33
+   Duration  16.74s (transform 7.75s, setup 0ms, import 12.28s, tests 4.36s, environment 0ms)
+
+JSON report written to [evidence]/train75-negative-v1/fall-hp-restored.vitest.json

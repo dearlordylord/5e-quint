@@ -1,0 +1,26 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/battle-boundary-admission.property.test.ts src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts src/battle-runtime-transaction-unwind.test.ts src/fall-damage.test.ts src/feather-fall-reaction-spell.test.ts src/slow-fall-reaction.test.ts src/slow-fall-selected-identity.test.ts src/battle-reducer/held-potion-restoration-and-poison.test.ts src/unit-profile-admission-fire-shield.test.ts src/unit-profile-admission-warding-bond.test.ts src/battle-runtime-concentration-and-readied-spells.test.ts src/hellish-rebuke-reaction-spell.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train75-owning-v1/battle-neighbors.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/battle-boundary-admission.property.test.ts (12 tests) 563ms
+ ✓ src/battle-runtime-transaction-unwind.test.ts (26 tests) 1421ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts (26 tests) 359ms
+ ✓ src/unit-profile-admission-warding-bond.test.ts (32 tests) 436ms
+ ✓ src/unit-profile-admission-fire-shield.test.ts (55 tests) 1176ms
+ ✓ src/battle-runtime-concentration-and-readied-spells.test.ts (15 tests) 274ms
+ ✓ src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts (9 tests) 109ms
+ ✓ src/feather-fall-reaction-spell.test.ts (11 tests) 140ms
+ ✓ src/battle-reducer/held-potion-restoration-and-poison.test.ts (24 tests) 252ms
+ ✓ src/fall-damage.test.ts (14 tests) 275ms
+ ✓ src/slow-fall-reaction.test.ts (6 tests) 39ms
+ ✓ src/slow-fall-selected-identity.test.ts (1 test) 13ms
+
+ Test Files  12 passed (12)
+      Tests  231 passed (231)
+   Start at  08:56:22
+   Duration  13.67s (transform 6.13s, setup 0ms, import 8.49s, tests 5.06s, environment 0ms)
+
+JSON report written to [evidence]/train75-owning-v1/battle-neighbors.vitest.json

@@ -1,0 +1,30 @@
+{
+  "pid": 21593,
+  "ppid": 21559,
+  "argv": [
+    "/opt/node/bin/node",
+    "[repository]/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/workers/forks.js"
+  ],
+  "execArgv": [
+    "--experimental-import-meta-resolve",
+    "--require",
+    "[repository]/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/suppress-warnings.cjs",
+    "--conditions",
+    "node",
+    "--conditions",
+    "development",
+    "--cpu-prof",
+    "--cpu-prof-dir=[evidence]/train75-owning-v1/worker-cpu",
+    "--cpu-prof-interval=1000",
+    "--require=[evidence]/train75-owning-v1/worker-cpu/worker-context.cjs"
+  ],
+  "node": "24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "logicalCpus": 8,
+  "cpuModel": "AMD EPYC-Milan Processor",
+  "totalMemoryBytes": 32857493504,
+  "GOMEMLIMIT": "8GiB",
+  "GOGC": "75",
+  "startedEpochMilliseconds": 1798448335095
+}

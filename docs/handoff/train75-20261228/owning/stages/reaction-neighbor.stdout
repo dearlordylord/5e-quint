@@ -1,0 +1,71 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/attack-roll-after-reaction.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train75-owning-v1/reaction-neighbor.vitest.json --execArgv=--cpu-prof --execArgv=--cpu-prof-dir=[evidence]/train75-owning-v1/worker-cpu --execArgv=--cpu-prof-interval=1000 --execArgv=--require=[evidence]/train75-owning-v1/worker-cpu/worker-context.cjs
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/attack-roll-after-reaction.test.ts (56 tests) 71567ms
+     ✓ Fire Bolt hits a Hunter when the Bard keeps its Cutting Words  2053ms
+     ✓ Ray of Frost hits a Hunter when the Bard keeps its Cutting Words  1146ms
+     ✓ Chill Touch hits a Hunter when the Bard keeps its Cutting Words  1102ms
+     ✓ Ray of Sickness hits a Hunter when the Bard keeps its Cutting Words  1113ms
+     ✓ Chromatic Orb hits a Hunter when the Bard keeps its Cutting Words  1068ms
+     ✓ Guiding Bolt hits a Hunter when the Bard keeps its Cutting Words  1139ms
+     ✓ Fire Bolt misses a Hunter when Cutting Words lowers its roll  1124ms
+     ✓ Ray of Frost misses a Hunter when Cutting Words lowers its roll  1112ms
+     ✓ Chill Touch misses a Hunter when Cutting Words lowers its roll  1092ms
+     ✓ Ray of Sickness misses a Hunter when Cutting Words lowers its roll  1015ms
+     ✓ Chromatic Orb misses a Hunter when Cutting Words lowers its roll  911ms
+     ✓ Guiding Bolt misses a Hunter when Cutting Words lowers its roll  1001ms
+     ✓ Scorching Ray has Disadvantage after its first hit on a Hunter  1068ms
+     ✓ Eldritch Blast has Disadvantage after its first hit on a Hunter  663ms
+     ✓ Scorching Ray has no Disadvantage after Cutting Words turned its first hit into a miss  921ms
+     ✓ Eldritch Blast has no Disadvantage after Cutting Words turned its first hit into a miss  556ms
+     ✓ Scorching Ray has no Disadvantage after Shield turned its first hit into a miss  514ms
+     ✓ a weapon attack has no Disadvantage after Shield turned the one before it into a miss  413ms
+     ✓ a weapon attack has Disadvantage after one that hit a Hunter who kept its Shield  393ms
+     ✓ Ice Knife hits and bursts when the Bard keeps its Cutting Words  910ms
+     ✓ Spiritual Weapon hits when the Bard keeps its Cutting Words  811ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of undefined  1278ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of wizard  1346ms
+     ✓ a weapon attack keeps the Advantage that its rerolled die had  1380ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of undefined  1674ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of wizard  1709ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of undefined  1623ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of fighter  1666ms
+     ✓ Fire Bolt hits a Hunter when the Bard keeps its Cutting Words  2628ms
+     ✓ Ray of Frost hits a Hunter when the Bard keeps its Cutting Words  1623ms
+     ✓ Chill Touch hits a Hunter when the Bard keeps its Cutting Words  1577ms
+     ✓ Ray of Sickness hits a Hunter when the Bard keeps its Cutting Words  1573ms
+     ✓ Chromatic Orb hits a Hunter when the Bard keeps its Cutting Words  1432ms
+     ✓ Guiding Bolt hits a Hunter when the Bard keeps its Cutting Words  1523ms
+     ✓ Fire Bolt misses a Hunter when Cutting Words lowers its roll  1537ms
+     ✓ Ray of Frost misses a Hunter when Cutting Words lowers its roll  1520ms
+     ✓ Chill Touch misses a Hunter when Cutting Words lowers its roll  1540ms
+     ✓ Ray of Sickness misses a Hunter when Cutting Words lowers its roll  1447ms
+     ✓ Chromatic Orb misses a Hunter when Cutting Words lowers its roll  1270ms
+     ✓ Guiding Bolt misses a Hunter when Cutting Words lowers its roll  1335ms
+     ✓ Scorching Ray has Disadvantage after its first hit on a Hunter  1244ms
+     ✓ Eldritch Blast has Disadvantage after its first hit on a Hunter  759ms
+     ✓ Scorching Ray has no Disadvantage after Cutting Words turned its first hit into a miss  1140ms
+     ✓ Eldritch Blast has no Disadvantage after Cutting Words turned its first hit into a miss  684ms
+     ✓ Scorching Ray has no Disadvantage after Shield turned its first hit into a miss  677ms
+     ✓ a weapon attack has no Disadvantage after Shield turned the one before it into a miss  466ms
+     ✓ a weapon attack has Disadvantage after one that hit a Hunter who kept its Shield  489ms
+     ✓ Ice Knife hits and bursts when the Bard keeps its Cutting Words  1064ms
+     ✓ Spiritual Weapon hits when the Bard keeps its Cutting Words  1001ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of undefined  1719ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of wizard  1774ms
+     ✓ a weapon attack keeps the Advantage that its rerolled die had  1701ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of undefined  2200ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of wizard  2257ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of undefined  2249ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of fighter  2324ms
+
+ Test Files  1 passed (1)
+      Tests  56 passed (56)
+   Start at  08:58:55
+   Duration  83.91s (transform 7.63s, setup 0ms, import 12.22s, tests 71.57s, environment 0ms)
+
+JSON report written to [evidence]/train75-owning-v1/reaction-neighbor.vitest.json

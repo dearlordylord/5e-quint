@@ -1,0 +1,24 @@
+{
+  "pid": 21593,
+  "code": 0,
+  "endedEpochMilliseconds": 1798448418970,
+  "cpuMicroseconds": { "user": 86064399, "system": 3244377 },
+  "resourceUsage": {
+    "userCPUTime": 86090648,
+    "systemCPUTime": 3255068,
+    "maxRSS": 1315580,
+    "sharedMemorySize": 0,
+    "unsharedDataSize": 0,
+    "unsharedStackSize": 0,
+    "minorPageFault": 566401,
+    "majorPageFault": 0,
+    "swappedOut": 0,
+    "fsRead": 0,
+    "fsWrite": 8,
+    "ipcSent": 0,
+    "ipcReceived": 0,
+    "signalsCount": 0,
+    "voluntaryContextSwitches": 134071,
+    "involuntaryContextSwitches": 280
+  }
+}

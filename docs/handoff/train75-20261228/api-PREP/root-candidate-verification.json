@@ -1,0 +1,9 @@
+{
+  "status": "VERIFIED",
+  "fullBeforeAfterMapsEqual": true,
+  "physicalBaseBodies": 484,
+  "physicalHeadBodies": 484,
+  "ordinaryChildExit": 1,
+  "reason": "reviewed-ledger mismatch",
+  "strictApiPass": false
+}

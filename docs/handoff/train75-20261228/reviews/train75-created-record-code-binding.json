@@ -1,0 +1,61 @@
+{
+  "verdict": "ACCEPT_EXACT_FINITE_PLAY_RECORD",
+  "executionHead": "852be5db6127fc85bf2f2657cada762c4ef90151",
+  "executionTree": "82c6f3657da0f12a24dde2893decee272b77afd4",
+  "observedCurrentHead": "b627f76c853fd34ea0b78b99906e75ce9056de73",
+  "observedCurrentTree": "82c6f3657da0f12a24dde2893decee272b77afd4",
+  "currentTreeEqualsExecutionTree": true,
+  "record": {
+    "path": "[qualification]/train75-owning/extracted/train75-owning-diagnostic-v1/created-fall-landing-play.json",
+    "sha256": "6fed3199ba94cb5eed4cc44ee503e61bd32ea8c942d67ce6dcecbda74fb3bfd5",
+    "bytes": 233
+  },
+  "vitestJSON": {
+    "path": "[qualification]/train75-owning/extracted/train75-owning-v1/mcp-created-fall.vitest.json",
+    "sha256": "179a6ebc35645fd751f36da4ff427e677b978e9d204a2ed029e1ddc79c2084a5",
+    "bytes": 1510
+  },
+  "stageReceipt": {
+    "path": "[qualification]/train75-owning/extracted/train75-owning-v1/stages/mcp-created-fall.json",
+    "sha256": "b14f933a6096876463ead4c1d64f65289ec26366f16e6f876da69ccef63875a6",
+    "bytes": 447
+  },
+  "rootDiagnosticVerification": {
+    "path": "[qualification]/train75-owning/root-owning-diagnostic-verification.json",
+    "sha256": "796faa6c4c4516eeffc2491467fcc0e09e67b49d45883620d3dbcf30f6c8e610",
+    "bytes": 785
+  },
+  "testResults": {
+    "files": 1,
+    "passedTests": 3,
+    "failedTests": 0,
+    "pendingTests": 0,
+    "meaning": "regular route, ChatGPT route, recorder assertion"
+  },
+  "sources": [
+    {
+      "path": "packages/mcp/src/created-fall-landing-play.test.ts",
+      "gitBlob": "fdc8d79d137a289ad763adae48b311babc8e97ed",
+      "sha256": "2a24a09a296ee32fbd4877c4d0758fb2be6232dc69c139e6b37a3b4e69d4cb0f"
+    },
+    {
+      "path": "packages/mcp/src/table-plays.test-support.ts",
+      "gitBlob": "c592793da6f6e7ac611b3c733d2ddef1e54c02b5",
+      "sha256": "1022b1cd7a0109b178771edf0a08f6984cd0c869dcb8ef478acc2aa568774778"
+    },
+    {
+      "path": "packages/mcp/src/damage-reaction-table.test-support.ts",
+      "gitBlob": "c8336ff4f6c36c885e409dabea6eb100ef8ef9eb",
+      "sha256": "29051237ca665b1801d6be1b49480de5084049b41d7fdfced0d73866ece4a24f"
+    },
+    {
+      "path": "packages/mcp/src/character-over-tools.test-support.ts",
+      "gitBlob": "c26fe7f4c19fc66938f83436c48308221d413848",
+      "sha256": "242775dff21a4d084ff18fc85a4a47daf5570061a7885ada01c0c2fed0164de9"
+    }
+  ],
+  "originalGuardExit": 1,
+  "originalGuardRewritten": false,
+  "newExecutionByReviewer": false,
+  "wholeFlyReadinessApproval": false
+}

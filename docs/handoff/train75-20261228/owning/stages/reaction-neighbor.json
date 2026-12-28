@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/attack-roll-after-reaction.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train75-owning-v1/reaction-neighbor.vitest.json",
+    "--execArgv=--cpu-prof",
+    "--execArgv=--cpu-prof-dir=[evidence]/train75-owning-v1/worker-cpu",
+    "--execArgv=--cpu-prof-interval=1000",
+    "--execArgv=--require=[evidence]/train75-owning-v1/worker-cpu/worker-context.cjs"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 85.13005137443542,
+  "startedEpoch": 1798448334.5649328
+}

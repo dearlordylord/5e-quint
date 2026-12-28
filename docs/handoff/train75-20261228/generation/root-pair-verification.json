@@ -1,0 +1,14 @@
+{
+  "head": "37a8441eb97aa880bb27bbd8aaf5bed6fba375d2",
+  "tree": "21c2d47764d48f4ba7d3230906571f7ef05d09f0",
+  "FIRSTPublic0Seconds": 255.9655864238739,
+  "FIRSTController78Retained": true,
+  "FIRSTSoleArtifactTwoReviewedNormalCommit": "37a8441eb97aa880bb27bbd8aaf5bed6fba375d2",
+  "SECONDPublicAndController0Seconds": 251.85280466079712,
+  "all14StagesEach": true,
+  "allSourceBodiesPhysicallyVerified": 11416,
+  "all34ReportsPhysicallyVerifiedAndStable": true,
+  "allSourceBodyAndModuleInodeCriticalSharedGitIndexMapsStable": true,
+  "noGeneratedDiff": true,
+  "notAPIAcceptance": true
+}

@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/battle-boundary-admission.property.test.ts",
+    "src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts",
+    "src/battle-runtime-transaction-unwind.test.ts",
+    "src/fall-damage.test.ts",
+    "src/feather-fall-reaction-spell.test.ts",
+    "src/slow-fall-reaction.test.ts",
+    "src/slow-fall-selected-identity.test.ts",
+    "src/battle-reducer/held-potion-restoration-and-poison.test.ts",
+    "src/unit-profile-admission-fire-shield.test.ts",
+    "src/unit-profile-admission-warding-bond.test.ts",
+    "src/battle-runtime-concentration-and-readied-spells.test.ts",
+    "src/hellish-rebuke-reaction-spell.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train75-owning-v1/battle-neighbors.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 14.326598882675171,
+  "startedEpoch": 1798448182.2407675
+}

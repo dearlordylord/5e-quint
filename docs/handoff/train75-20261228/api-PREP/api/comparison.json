@@ -1,0 +1,28 @@
+{
+  "base": {
+    "measure": {
+      "files": 484,
+      "bytes": 11172132
+    },
+    "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+    "contentLedgerSha256": "c71bf5da7495418c18a9590ae58a8bbfc01d5774af3aa2e913362ac55d2cd2a9"
+  },
+  "head": {
+    "measure": {
+      "files": 484,
+      "bytes": 11171379
+    },
+    "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+    "contentLedgerSha256": "733d75484700f4fd3a6d790ae4dc5135ed349cca00fb4d849e38d7ab14a21b76"
+  },
+  "changed": [
+    "packages/battle-runtime/src/battle-execution-composition.d.ts",
+    "packages/battle-runtime/src/battle-reducer/battle-snapshot.d.ts",
+    "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.d.ts",
+    "packages/battle-runtime/src/battle-state-execution.d.ts",
+    "packages/battle-runtime/src/index.d.ts"
+  ],
+  "equalFiles": 479,
+  "added": [],
+  "removed": []
+}

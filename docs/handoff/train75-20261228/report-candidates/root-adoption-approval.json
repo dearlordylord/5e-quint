@@ -1,0 +1,18 @@
+{
+  "bothArtifactReviewsRootRead": true,
+  "fiveExactCandidateBodies": true,
+  "all34BodiesVerified": true,
+  "originalControllerExit": 1,
+  "originalFinalGuard": 0,
+  "noProducerRerun": true,
+  "coarsePlayedNotWholeFlyReady": true,
+  "candidateSHA256": {
+    "plans/rules-kernel-coverage/matrix.json": "003979e1b1c16983fb5b288b7be4ef22a65e2fc0ea521fec28635ed3a3d467c9",
+    "plans/unit-profile-coverage/generated-reports.sha256": "c9da536a0e68ed689c5ababf01e11562a1bbc0dc150a17b4995e9573844a88a9",
+    "plans/unit-profile-coverage/plays-owed.json": "6c9fb0bb38eb2376ae4fc275ac223d390eba5648b8e2bcf9ded97f13bcd01340",
+    "plans/unit-profile-coverage/ultra-golden-gate.json": "59a928b04cc8f834b3d11e56f6063532e6579b917de4acef4443b0a56938fa05",
+    "plans/unit-profile-coverage/unit-matrix.json": "12245da9f1a46fb81676162726762dd32c138bbdacb4342ac2b86dba84329adb"
+  },
+  "normalCommit": "33a8bf576003ed7445be44185272a3cbd66cb130",
+  "normalHooks0ExactPosthookBodies": true
+}

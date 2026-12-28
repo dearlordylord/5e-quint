@@ -1,0 +1,16 @@
+{
+  "changed": [
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/hosted-regular.snap",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/localProcess-regular.snap"
+  ],
+  "allOtherFullMapsEqual": true,
+  "settlement": "original=0 finalguard=0\n",
+  "candidateHashes": {
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap": "806a5d66a3b0ec9f7adc75c9935a05b11e817b38972442fec14d2cb4a52ed60f",
+    "packages/mcp/test-support/tool-context/hosted-regular.snap": "bf5b158f7e73eb090183d50149d14dd87193ba356883fc18355c51f0abb5ebdf",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap": "b56d582317e6050c3563340f5870cbb73d7f81f454dedd667c6946644c3ef508",
+    "packages/mcp/test-support/tool-context/localProcess-regular.snap": "068e7f6e5caf56a1502a196c69dbbbdce01d7a3993ca959b5e75aa326ad56fc7"
+  }
+}

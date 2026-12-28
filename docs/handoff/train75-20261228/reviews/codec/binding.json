@@ -1,0 +1,10 @@
+{
+  "head": "ad8e60dad56f2c31cd0f6717b19762a250c06d0e",
+  "tree": "f5d90bfce9ddf0c59a9687dcbfb6e1a230ff1ea0",
+  "serverId": 183338354,
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "newCaptureSHA256": "ebfda28dc82ac83ea3a2e5370bbf83f56b06e573dc9b9d9d4a5c8ca01effe0c3",
+  "fullGuardSHA256": "6cb5fb6f324241b62f26eea229d2c51b7a4efa13cc34abe39c783ea2235130a4",
+  "scope": "canonical descriptor early before consumer tests; candidate not approved"
+}

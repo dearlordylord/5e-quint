@@ -1,0 +1,27 @@
+{
+  "verdict": "ACCEPT_SOLE_CERTIFICATE_ARTIFACT",
+  "head": "51754afe8cb88f9576055356e6818041ebb03a68",
+  "tree": "f3fd57268c79a53bff7a4134131e51cf9cef3d8a",
+  "path": "scripts/authored-id-collision-sites.jsonl",
+  "beforeSHA256": "b17c68c718e6e57e4174f209a9672c87a842e2db3de34179d014038b01bcce29",
+  "afterSHA256": "dcbe8599f94c62df889d3eef5415037c32699498b7242170c2d3565adf0e3995",
+  "rows": [1983, 1984],
+  "normalizedRemoved": {},
+  "normalizedAdded": {
+    "{\"identifier\": \"command\", \"relativePath\": \"packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.ts\", \"role\": \"declaration-identifier\", \"spellId\": \"command\"}": 1
+  },
+  "rawSHA256": {
+    "result.json": "f2e42de76bafb6b4d5edc5a531bbec128180bd5902843eec53db22cadd3f7d49",
+    "public.child.json": "8c0833f07818c3e4d3c9511cbe316efc58726515d223866b424d55bc7249fb96",
+    "steps.json": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "public.stdout.log": "5c5c3e1fa6731568f1e6c1fefba6419e7acb86dc869d5993be5a4cdbb5b10f45",
+    "public.stderr.log": "a28824f37b39501ccaa2f0424bb69a72d14514f5362b29b59d173f8e20f3e692"
+  },
+  "sourceSHA256": {
+    "fallProcedures": "0d3d354e4efafc5d25d32e679d8fe2b56a56e980fc99f519de73b0332b360fbe",
+    "generator": "8839cd08331058122ac25b7dd9c032a21d6c15c579c05d332c71e8b5ab261338"
+  },
+  "reportSHA256": "b58501f38785354cd59ea8ee7bac13ae918afdc128e2dd1372b2646088af5af1",
+  "noNewRuns": true,
+  "noProductEdits": true
+}

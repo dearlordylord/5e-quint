@@ -1,0 +1,13 @@
+# Train 75 — created fall play-record CODE artifact review
+
+**ACCEPT_EXACT_FINITE_PLAY_RECORD.** Approve only the new `plans/unit-profile-coverage/plays/created-fall-landing-play.json` bytes with SHA-256 `6fed3199ba94cb5eed4cc44ee503e61bd32ea8c942d67ce6dcecbda74fb3bfd5` for deliberate metadata adoption.
+
+The complete JSON contains one row: `fly`, by offered `act`, in `battle`, on `chatgpt` and `regular`, linked to `packages/mcp/src/created-fall-landing-play.test.ts`. It contains no new profile coverage, other spell, ready state or capability-wide assertion.
+
+Read the actual recorder and test/helper source. The test creates its Sorcerer through public creation tools, casts offered Fly on itself, ends Concentration, answers the asked fall disposition, resolves the offered landing, checks seven actual Hit Points lost and Prone, and ends the turn/battle through `goesOn`. It does not mark the session prepared or inject a loaded sheet. The recorder derives `fly` from the offered act's presentation, retains completed acts when the frontier returns to acts, and commits the in-battle record on end_battle. The final `playsGoOnRecord(import.meta.filename)` binds the correct path and emits the two surfaces in sorted order. The new JSON matches that finite contract exactly.
+
+The actual preserved `mcp-created-fall.vitest.json` at source `852be5db6127fc85bf2f2657cada762c4ef90151` has one file, **3 passed tests**, zero failed/pending: the regular route, the ChatGPT route and the recorder assertion. The matching stage receipt has child exit 0 and elapsed 16.584 seconds. These are existing results, not a new review execution. This review does not re-audit the other owning stages. The bound test, recorder, Table and creation helper bodies are unchanged at the observed current head.
+
+The owning run's **original final guard remains 1**, because the recorder created this previously untracked JSON. Root's diagnostic verification reports that it is the sole added source and all other full maps match. This review uses that existing guard diagnosis, does not replace the original guard, and does not turn the whole owning controller into a guarded success. The exact one-file metadata addition is approved; any later reconciliation must retain the original failure evidence.
+
+No checks, regeneration or SDK execution were run by this reviewer. This record does not establish general Fly readiness, all fall reactions, all fall mitigation, explicit read-none cleanup, regenerated coverage matrices, or any new baseline/API/snapshot approval. It is evidence of this created-character landing route on both surfaces and nothing broader.
