@@ -50,6 +50,28 @@ for (const [ref, environment] of Object.entries(validate.schemaEnv.refs)) {
     });
 }
 
+const holeReference =
+  validate.schema.$id + "#/$defs/BattleMechanicalOrdinaryHole";
+const holeName = [...references].find(
+  ([, value]) => value.ref === holeReference,
+)?.[0];
+const memberSizes = [...references].flatMap(([name, value]) => {
+  const source = sources.get(name);
+  return value.ref.startsWith(holeReference + "/anyOf/") && source !== undefined
+    ? [{ ref: value.ref, characters: source.length }]
+    : [];
+});
+console.log(
+  JSON.stringify({
+    holeReference,
+    unionCharacters: sources.get(holeName)?.length,
+    members: memberSizes.length,
+    largestMember: memberSizes.sort(
+      (left, right) => right.characters - left.characters,
+    )[0],
+  }),
+);
+
 const battle = trace.creation.outcome.sheet.battle;
 const continuation = battle.segment.outcome.continuation;
 const holes = continuation.frontier.holes;

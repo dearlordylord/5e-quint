@@ -1,0 +1,79 @@
+Candidate implementation commit cb0aee1dabb445805ee4ea347b985adcd4d25da3
+
+Trace schema representation comparison
+Whole Trace JSON schema equals the baseline after dereferencing 152 wrappers.
+Baseline Trace schema SHA-256: 0f2cd17e9638a873f5923b95921cb7ed4348482594e6cf4513b23bb96e052ddf
+Candidate Trace schema SHA-256: c7b53550d4a94c9eee5ed75c7b69b88766d652ced32c31794924b594fd5ba73f
+Byte-for-byte baseline match: packages/opaque-oracle/publication/oracle-case.schema.json
+Byte-for-byte baseline match: packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json
+Byte-for-byte baseline match: packages/opaque-oracle/corpus/oracle-evaluation-corpus.json
+
+Lint, types, and schema generation (exit 0)
+[broad-workspace-check] waiting: bash at 2026-12-28T22:59:17Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-28T22:59:17Z after 101ms
+{
+  "diagnostics": [],
+  "number_of_files": 2,
+  "number_of_rules": 109,
+  "threads_count": 12,
+  "start_time": 1.586253076,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+
+> @dnd/opaque-oracle@0.0.0 typecheck /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+> tsc --noEmit --singleThreaded
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+> tsx scripts/generate-schemas.ts
+
+
+Publication regression and independent document parity (exit 0)
+[broad-workspace-check] waiting: pnpm at 2026-12-28T23:01:58Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-28T23:01:58Z after 170ms
+
+> @dnd/opaque-oracle@0.0.0 test /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+> vitest run src/oracle-publication.test.ts src/oracle-document.test.ts --maxWorkers=1
+
+
+ RUN  v4.1.11 /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  15:02:00
+   Duration  45.72s (transform 10.35s, setup 0ms, import 23.98s, tests 21.46s, environment 0ms)
+
+
+Generated validator source size and exact Trace 5 (exit 0)
+[broad-workspace-check] waiting: pnpm at 2026-12-28T23:02:41Z holder: 2026-12-28T23:01:58Z pid=2007330 event=broad-workspace-check command=pnpm;2026-12-28T23:02:21Z pid=2009207 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this worktree
+[broad-workspace-check] acquired: pnpm at 2026-12-28T23:02:46Z after 4913ms
+{"holeReference":"urn:dnd:opaque-oracle:oracle-trace.schema.json#/$defs/BattleMechanicalOrdinaryHole","unionCharacters":59017,"members":152,"largestMember":{"ref":"urn:dnd:opaque-oracle:oracle-trace.schema.json#/$defs/BattleMechanicalOrdinaryHole/anyOf/96/$defs/member","characters":447926}}
+{"path":"/traces/5/creation/outcome/sheet/battle/segment/outcome/continuation/frontier/holes/0","steps":["next","awaitingInput"],"holeCount":1,"hole":{"holeInstanceKey":"battle:movement","holeId":"battle:movement","kind":"movement","actorId":"corpus:stat-block-a","movementBudgetFeet":30,"speedKinds":[{"kind":"walk","movementBudgetFeet":30}],"opportunityAttackReactors":[{"reactorId":"corpus:stat-block-b","reachesFeet":[5],"factRequests":[{"field":"cover"},{"field":"moverSightFacts"}]}],"factRequests":[]}}
+{"traceAccepted":true,"errors":null}
+
+Full Oracle corpus read-only generation and exact byte comparison (exit 0)
+[broad-workspace-check] waiting: bash at 2026-12-28T23:03:16Z holder: 2026-12-28T23:02:46Z pid=2012044 event=broad-workspace-check command=pnpm;2026-12-28T23:02:58Z pid=2013507 event=mbt-proof-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this worktree
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 6 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-28T23:04:22Z after 65889ms
+2207113 /tmp/1349-corpus-prototype-generated.json
+3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e  /tmp/1349-corpus-prototype-generated.json
+3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e  packages/opaque-oracle/corpus/oracle-evaluation-corpus.json
+
+Independent inline TSX baseline Trace 0 and Trace 5 controls (both exit 0)
+[broad-workspace-check] waiting: pnpm at 2026-12-28T23:02:21Z holder: 2026-12-28T23:01:58Z pid=2007330 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-28T23:02:21Z after 124ms
+{"path":"/traces/0","corpusSha256":"3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e","traceSha256":"18005c475a3605b13465d18c1c5270b92d2f4118fc9ba79aa0f1a7e65125eff3"}
+{"accepted":true,"errors":null}
+[broad-workspace-check] waiting: pnpm at 2026-12-28T23:03:11Z holder: 2026-12-28T23:02:46Z pid=2012044 event=broad-workspace-check command=pnpm;2026-12-28T23:02:58Z pid=2013507 event=mbt-proof-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 9 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-28T23:03:24Z after 12883ms
+{"path":"/traces/5","corpusSha256":"3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e","traceSha256":"eb577ac80d2227306361ccdc7b52941761202390d2f1187c6f0bda4d77b134bf"}
+{"accepted":true,"errors":null}
