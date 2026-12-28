@@ -1,8 +1,12 @@
 import {
+  CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
   resolveCharacterClassLevelGain,
+  type CharacterBuildAdvancementIssue,
   type CharacterBuildClassLevelGain,
   type CharacterBuildClassLevelGainSchemaInput,
 } from "@dnd/character-creation-runtime";
+import type { CharacterSheetIssue } from "@dnd/character-sheet-runtime";
 import { Match, Result } from "effect";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 
@@ -37,4 +41,54 @@ export function runtimeIssueMessage(issue: {
   readonly message: string;
 }): string {
   return issue.message;
+}
+
+/**
+ * The choices that a refused level gain still asks for. Each gives the start of
+ * the gainedChoices entry that answers it, and the options to finish it with.
+ */
+export function openClassLevelChoices(
+  issue: CharacterBuildAdvancementIssue | CharacterSheetIssue,
+) {
+  if (!("openChoices" in issue) || issue.openChoices === undefined)
+    return undefined;
+  const { classLevel, holes } = issue.openChoices;
+  return holes.flatMap(({ source, cardinality, options }) => {
+    if (source.tag !== "unitChoice") return [];
+    const { unitId: featureUnitId, choiceKey } = source;
+    const feat = {
+      kind: "feat" as const,
+      featureUnitId,
+      grantLevel: classLevel,
+    };
+    const optionIds = {
+      cardinality,
+      options: options.map(({ optionId }) => optionId),
+    };
+    return [
+      Match.value(choiceKey).pipe(
+        Match.when(CLASS_FEATURE_FEAT_CHOICE_KEY, () => ({
+          gainedChoice: feat,
+          selectedFeatUnitId: {
+            cardinality,
+            options: options.flatMap(({ unitRef }) =>
+              unitRef === undefined ? [] : [unitRef.unitId],
+            ),
+          },
+        })),
+        Match.when(CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY, () => ({
+          gainedChoice: feat,
+          abilityScoreIncreaseOptionId: optionIds,
+        })),
+        Match.orElse(() => ({
+          gainedChoice: {
+            kind: "unitChoice" as const,
+            featureUnitId,
+            choiceKey,
+          },
+          optionIds,
+        })),
+      ),
+    ];
+  });
 }

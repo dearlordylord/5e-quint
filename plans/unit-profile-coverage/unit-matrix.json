@@ -8610,6 +8610,7 @@
       ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-advancement.ts",
+        "packages/character-creation-runtime/src/discovery.ts",
         "packages/character-creation-runtime/src/finalization.ts"
       ],
       "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -8628,11 +8629,19 @@
         },
         {
           "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+        },
+        {
+          "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
         },
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
         }
       ]
     },
@@ -35052,6 +35061,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -35070,11 +35080,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -35386,6 +35404,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -35404,11 +35423,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -35503,6 +35530,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -35521,11 +35549,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -37608,6 +37644,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -37626,11 +37663,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -37805,6 +37850,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -37823,11 +37869,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -38962,6 +39016,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -38980,11 +39035,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -41318,6 +41381,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -41336,11 +41400,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -42295,6 +42367,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -42313,11 +42386,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -43025,6 +43106,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -43043,11 +43125,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -45566,6 +45656,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -45584,11 +45675,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -46675,6 +46774,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -46693,11 +46793,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -47257,6 +47365,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -47275,11 +47384,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -50002,6 +50119,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -50020,11 +50138,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }

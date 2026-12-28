@@ -555,28 +555,26 @@ function selectedUnarmoredBaseSource(
   }
   /* v8 ignore stop -- @preserve */
   const candidates = [defaultBase, ...classFeatureCandidateResult.success];
+  const choiceIssue = (problem: string) =>
+    characterSheetIssue(
+      `${problem} ${equipment.wieldingShield ? "with" : "without"} a Shield; choose one of: ${candidates.map(({ choice }) => (choice.kind === "class_feature" ? choice.unitId : choice.kind)).join(", ")}.`,
+    );
   const baseChoice = input.baseChoice;
   if (baseChoice !== undefined) {
     const selected = candidates.find((candidate) =>
       armorClassChoiceEquals(candidate.choice, baseChoice),
     );
-    /* v8 ignore start -- @preserve -- Malformed retained selection: a stored Armor Class base identity must name a candidate reprojected from the same admitted build. */
-    if (selected !== undefined) return Result.succeed(selected.base);
-    return characterSheetIssue(
-      "Selected Armor Class base formula is not available.",
-    );
-    /* v8 ignore stop -- @preserve */
+    return selected === undefined
+      ? choiceIssue("Selected Armor Class base formula is not available")
+      : Result.succeed(selected.base);
   }
-  const classFeatureCandidates = candidates.filter(
-    (candidate) => candidate.choice.kind === "class_feature",
-  );
-  if (classFeatureCandidates.length === 0)
-    return Result.succeed(defaultBase.base);
-  if (classFeatureCandidates.length === 1) {
-    return Result.succeed(classFeatureCandidates[0].base);
-  }
-  return characterSheetIssue(
-    "Multiple class-feature Armor Class base formulas are available; choose one.",
+  const [classFeatureBase, ...otherClassFeatureBases] =
+    classFeatureCandidateResult.success;
+  if (classFeatureBase === undefined) return Result.succeed(defaultBase.base);
+  if (otherClassFeatureBases.length === 0)
+    return Result.succeed(classFeatureBase.base);
+  return choiceIssue(
+    "Multiple class-feature Armor Class base formulas are available",
   );
 }
 

@@ -26,4 +26,19 @@ module featGrantOccurrencesExamples {
   }
   run earlierIncreaseQualifiesLaterFeat = assert(qualifiesAfterPriorIncreases(11,List(2),13,1,20))
   run ownIncreaseCannotSupplyPrerequisite = assert(not(qualifiesAfterPriorIncreases(12,List(),13,1,20)))
+
+  val boon = { feat: "boon", category: "epic_boon", repeatable: false }
+  val style = { feat: "style-one", category: "fighting_style", repeatable: false }
+  val increase = { feat: "ability-increase", category: "general", repeatable: true }
+  run openGrantOffersEpicBoonFromCharacterLevel19 = all {
+    assert(offersFeat(boon,Set("general"),true,19,Set())),
+    assert(not(offersFeat(boon,Set("general"),true,18,Set()))),
+    assert(not(offersFeat(boon,Set("fighting_style"),false,20,Set()))),
+    assert(not(offersFeat(boon,Set("epic_boon"),false,18,Set()))),
+  }
+  run featHeldThroughAnotherGrantIsOfferedOnlyIfRepeatable = all {
+    assert(offersFeat(style,Set("fighting_style"),false,2,Set("style-two"))),
+    assert(not(offersFeat(style,Set("fighting_style"),false,2,Set("style-one")))),
+    assert(offersFeat(increase,Set("general"),true,8,Set("ability-increase"))),
+  }
 }
