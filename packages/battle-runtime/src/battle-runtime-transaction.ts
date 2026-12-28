@@ -2926,9 +2926,101 @@ export function settleBattleRuntimeTransaction(input: {
   return settleTransactionOperation(input);
 }
 
+// Isolated #1349 trial. This owner carries protocol identity, never spell payment.
+export class BattleRuntimeInvocation {
+  private readonly invocationBrand = true;
+  private constructor() {}
+  static create(): BattleRuntimeInvocation {
+    return new BattleRuntimeInvocation();
+  }
+}
+type InvocationData = {
+  readonly subject: BattleSubject;
+  currentSession: BattleRuntimeSession;
+  currentTransaction: BattlePendingTransaction;
+  closed: boolean;
+};
+const battleRuntimeInvocations = new WeakMap<
+  BattleRuntimeInvocation,
+  InvocationData
+>();
+export type BattleRuntimeInvocationResult =
+  | BattleRuntimeTransactionResult
+  | {
+      readonly tag: "returnedToInvocation";
+      readonly invocation: BattleRuntimeInvocation;
+      readonly session: BattleRuntimeSession;
+    };
+
+export function openBattleRuntimeInvocation(
+  input: Parameters<typeof settleBoundBattleRuntimeResolution>[0],
+):
+  | BattleRuntimeTransactionResult
+  | (Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }> & {
+      readonly invocation: BattleRuntimeInvocation;
+    }) {
+  if (input.transaction !== null || input.operation.kind !== "ordinarySubject")
+    return transactionDefectResult(input.resolution, {
+      tag: "foreignTransaction",
+    });
+  const subject = ownedFrozenClone(input.operation.subject);
+  const result = settleBoundBattleRuntimeResolution(input);
+  if (result.tag !== "needsHoles") return result;
+  const invocation = BattleRuntimeInvocation.create();
+  battleRuntimeInvocations.set(invocation, {
+    subject,
+    currentSession: result.resolution.session,
+    currentTransaction: result.transaction,
+    closed: false,
+  });
+  return { ...result, invocation };
+}
+
+export function stepBattleRuntimeInvocation(
+  input: Parameters<typeof settleBattleRuntimeTransaction>[0] & {
+    readonly invocation: BattleRuntimeInvocation;
+  },
+): BattleRuntimeInvocationResult {
+  const owner = battleRuntimeInvocations.get(input.invocation);
+  if (
+    !owner ||
+    owner.closed ||
+    owner.currentSession !== input.session ||
+    owner.currentTransaction !== input.transaction
+  )
+    return transactionDefectResult(
+      invalidTransactionResolution(
+        input.session,
+        "Foreign or completed invocation owner.",
+      ),
+      { tag: "foreignTransaction" },
+    );
+  const result = settleTransactionOperation(input, {
+    owner,
+    invocation: input.invocation,
+  });
+  if (result.tag === "needsHoles") {
+    owner.currentSession = result.resolution.session;
+    owner.currentTransaction = result.transaction;
+  }
+  return result;
+}
+
+type InvocationReturnOwner = {
+  readonly owner: InvocationData;
+  readonly invocation: BattleRuntimeInvocation;
+};
 function settleTransactionOperation(
   input: Omit<OperationToResolve, "pendingData">,
-): BattleRuntimeTransactionResult {
+): BattleRuntimeTransactionResult;
+function settleTransactionOperation(
+  input: Omit<OperationToResolve, "pendingData">,
+  invocation: InvocationReturnOwner,
+): BattleRuntimeInvocationResult;
+function settleTransactionOperation(
+  input: Omit<OperationToResolve, "pendingData">,
+  invocation?: InvocationReturnOwner,
+): BattleRuntimeInvocationResult {
   const transactionValidation = validateTransaction(input);
   if (Result.isFailure(transactionValidation)) {
     return transactionDefectResult(
@@ -2973,6 +3065,26 @@ function settleTransactionOperation(
     }),
     input.session,
   );
+  if (
+    invocation &&
+    resolution.tag === "resolved" &&
+    resolution.session.state.interruptStack.length === 0
+  ) {
+    const phase = resolution.session.state.subjectResolutionPhase;
+    if (
+      phase.kind !== "subjectContinuation" ||
+      !sameBattleSubject(phase.subject, invocation.owner.subject)
+    )
+      return transactionDefectResult(resolution, {
+        tag: "unsettledSubjectContinuation",
+      });
+    invocation.owner.closed = true;
+    return {
+      tag: "returnedToInvocation",
+      invocation: invocation.invocation,
+      session: resolution.session,
+    };
+  }
   return rememberPendingTransactionStep(
     input,
     operationAdmission.operation,

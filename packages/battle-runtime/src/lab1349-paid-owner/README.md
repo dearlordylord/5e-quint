@@ -1,5 +1,27 @@
 # Admission-owned caller experiment
 
+## Explicit return without test interception
+
+Branch `research/1349-explicit-invocation-return` builds on `c0c962143f`. The candidate calls Runtime's experimental `openBattleRuntimeInvocation` and `stepBattleRuntimeInvocation` directly. The test has no lifecycle spy, callback interceptor or private return exception. The ordinary public transaction result type and entry route are unchanged.
+
+Runtime binds an invocation owner to the supplied subject and exact session/token pair. Child answers pass through shared native transaction validation, operation admission and resolution. A child may return `returnedToInvocation` only with an empty interrupt stack and a matching unfinished subject. A returned owner is retired. The owner carries protocol identity, not spell payment.
+
+The executable result is **negative**. Ray release, target, attack and damage work. On the failed Concentration answer, native resolution returns an empty stack and `subjectResolutionPhase: { kind: "subjectSelection" }`. The candidate refuses with `unsettledSubjectContinuation`. It neither invents an unfinished Touch nor reaches Touch damage or End Turn. Independent source review confirmed that `battleResolutionWithExecutionSnapshot` projects a resolved result to a reported-Ready resume phase or subject selection before the Runtime return check. An attack-hit checkpoint does not satisfy that exception. Source inspection identifies this overwrite, but does not by itself establish the mechanical phase just before it.
+
+```sh
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts src/battle-runtime-readied-attack-transaction.test.ts
+```
+
+This deliberately exits 1: one full candidate fails, two laboratory controls and all 19 existing readied-transaction tests pass. The owner control mixes real owners and tokens from two identical scenes. Both foreign combinations are refused without changing state. The original pair advances afterward, its old step token is refused, and the second original pair still advances. Successful-return retirement is unverified because no return occurs. Separately, 39 existing admission, unwind and SR04 tests pass.
+
+Final `pnpm --filter @dnd/battle-runtime typecheck` passes, including the experiment and its tests. No Quint driver or spec changed. The earlier ordinary-order MBT result does not qualify this failed mixed return.
+
+Independent expectations preceded this candidate. Read-only review confirmed native validation and the unchanged public route. It also found that opening trusts a computed resolution rather than proving its origin in the offered Action. This is an internal laboratory boundary, not verified production admission.
+
+Next carry a typed invocation return before whole-action completion projection. An empty stack and resolved operation do not prove a return to an unfinished caller. Do not recreate its phase, introduce a Touch payment record or weaken validation. Preserve the existing retry/damage/End Turn assertions. Exact mixed-call Quint MBT, fresh-process recovery, publication and MCP qualification remain open.
+
+## Historical registered-entry comparison at c0c962143f
+
 This laboratory selects the Touch caller at admission and runs the native Ray child through the existing transaction API. Revision `16d70a1cc9` first failed at Ray release: the caller opened an interrupt stack without a pending transaction token. Runtime returned `unsettledInterruptStack`, depth 1. The registered-entry comparison below keeps that negative witness reproducible.
 
 Use Node 22.19.0 and installed frozen pnpm dependencies. Run from the repository root:

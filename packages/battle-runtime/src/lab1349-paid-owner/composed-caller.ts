@@ -11,7 +11,9 @@ import {
 import { currentBattleCheckpointFrontierEnvelope } from "../battle-session-execution.ts";
 import {
   settleBattleRuntimeTransaction,
-  settleBoundBattleRuntimeResolution,
+  openBattleRuntimeInvocation,
+  stepBattleRuntimeInvocation,
+  type BattleRuntimeInvocation,
   type BattleRuntimeTransactionResult,
 } from "../battle-runtime-transaction.ts";
 import { BattleFillSchema } from "../battle-reducer/battle-codecs.ts";
@@ -47,15 +49,12 @@ type Question = {
         holes: readonly BattleHole[];
       };
 };
-type RunChild = (
-  parent: BattleSubject,
-  input: Input,
-) => BattleRuntimeTransactionResult | { closedWorld: BattleState };
 const isFill = Schema.is(BattleFillSchema);
 
-export function composeCaller(runChild: RunChild) {
+export function composeCaller() {
   return (initial: BattleRuntimeSession, subject: BattleSubject) => {
     let session = initial;
+    const events: { readonly kind: "nativeInvocationReturned" }[] = [];
     const setWorld = (world: BattleState) => {
       session = battleRuntimeSessionWithState(session, world);
     };
@@ -63,7 +62,9 @@ export function composeCaller(runChild: RunChild) {
       who: subject.actorId,
       frontier: { kind: "holes", replaySubject: subject, holes: [hole] },
     });
-    function* nativeWindow(opening: Pending): Rule<BattleState, Question> {
+    function* nativeWindow(
+      opening: Pending & { invocation: BattleRuntimeInvocation },
+    ): Rule<BattleState, Question> {
       session = opening.resolution.session;
       let transaction: Input["transaction"] =
         process.env.LAB_SKIP_ENTRY_REGISTRATION === "1"
@@ -110,12 +111,29 @@ export function composeCaller(runChild: RunChild) {
               fills: [raw],
             };
           }
-          const next = runChild(subject, { session, transaction, operation });
-          return "closedWorld" in next || next.tag === "needsHoles"
+          const next = stepBattleRuntimeInvocation({
+            session,
+            transaction,
+            operation,
+            invocation: opening.invocation,
+          });
+          if (next.tag !== "needsHoles" && next.tag !== "returnedToInvocation")
+            console.info(
+              "Explicit invocation refusal",
+              next.tag,
+              "issue" in next ? next.issue : undefined,
+              next.resolution.session.state.subjectResolutionPhase,
+              next.resolution.session.state.interruptStack.length,
+            );
+          return next.tag === "returnedToInvocation" ||
+            next.tag === "needsHoles"
             ? next
             : undefined;
         });
-        if ("closedWorld" in result) return result.closedWorld;
+        if (result.tag === "returnedToInvocation") {
+          events.push({ kind: "nativeInvocationReturned" });
+          return result.session.state;
+        }
         session = result.resolution.session;
         transaction = result.transaction;
         frontier = result.resolution.envelope.frontier;
@@ -163,7 +181,7 @@ export function composeCaller(runChild: RunChild) {
       const envelope = currentBattleCheckpointFrontierEnvelope(session);
       if (envelope.frontier.kind !== "interruptDecision")
         return yield* refuse("Expected the native Ray release frontier");
-      const opening = settleBoundBattleRuntimeResolution({
+      const opening = openBattleRuntimeInvocation({
         session: initial,
         transaction: null,
         operation: {
@@ -180,15 +198,12 @@ export function composeCaller(runChild: RunChild) {
           },
         },
       });
-      if (opening.tag !== "needsHoles")
+      if (opening.tag !== "needsHoles" || !("invocation" in opening))
         return yield* refuse(`Candidate entry refused: ${opening.tag}`);
       const closed = yield* nativeWindow(opening);
       if (closed.interruptStack.length !== 0)
         return yield* refuse("Unexpected residual child ownership");
-      setWorld({
-        ...closed,
-        subjectResolutionPhase: { kind: "subjectContinuation", subject },
-      });
+      setWorld(closed);
 
       const critical = attackRollIsCriticalHit(attack.value);
       const damageHole = spellDamageHole(invocation, critical);
@@ -240,6 +255,6 @@ export function composeCaller(runChild: RunChild) {
       setWorld(complete.state);
       return { dealt: application.damageAmount };
     }
-    return { rule: rule(), read: () => session.state };
+    return { rule: rule(), read: () => session.state, events: () => events };
   };
 }

@@ -1,72 +1,16 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { interruptedTouchBattle } from "./parent-fixture.ts";
 import { composeCaller } from "./composed-caller.ts";
-import { InterruptLifecycleExecution } from "../battle-reducer/interrupt-lifecycle.ts";
-import { sameBattleSubject } from "../battle-subjects.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { discoverBattleActs } from "../battle-act-composition.ts";
-import * as legacySpells from "../battle-reducer/spells-resolve.ts";
 
-class NativeReturn {
-  constructor(readonly closedWorld: BattleState) {}
-}
-let nativeReturns = 0;
-const openPaidTouch = composeCaller((parent, input) => {
-  expect(JSON.stringify(input.session.state)).not.toContain(
-    "siphoningSpellCastCommitCheckpoint",
-  );
-  const resume = InterruptLifecycleExecution.prototype.resumeContinuation;
-  const resolveSpellAct = legacySpells.resolveSpellAct;
-  const resolveSpellAttackDamageAct = legacySpells.resolveSpellAttackDamageAct;
-  const ordinaryParent = vi
-    .spyOn(legacySpells, "resolveSpellAct")
-    .mockImplementation((cast, registry) => {
-      if (sameBattleSubject(cast.subject, parent))
-        throw Error("Native parent reentry");
-      return resolveSpellAct(cast, registry);
-    });
-  const profileParent = vi
-    .spyOn(legacySpells, "resolveSpellAttackDamageAct")
-    .mockImplementation((cast, registry) => {
-      if (sameBattleSubject(cast.input.subject, parent))
-        throw Error("Native parent reentry");
-      return resolveSpellAttackDamageAct(cast, registry);
-    });
-  const boundary = vi
-    .spyOn(InterruptLifecycleExecution.prototype, "resumeContinuation")
-    .mockImplementation(function (this: InterruptLifecycleExecution, result) {
-      if (
-        result.continuation.kind === "resolved" &&
-        sameBattleSubject(result.continuation.subject, parent)
-      ) {
-        expect(result.handledInterruptOccurrence.trigger).toBe("attackHit");
-        expect(result.continuation.objectOutcomes).toBeUndefined();
-        nativeReturns++;
-        throw new NativeReturn(result.state);
-      }
-      return resume.call(this, result);
-    });
-  try {
-    const outcome = settleBattleRuntimeTransaction(input);
-    if (outcome.tag !== "needsHoles" && outcome.tag !== "settled")
-      console.info("Candidate native child refusal", {
-        tag: outcome.tag,
-        issue: "issue" in outcome ? outcome.issue : undefined,
-      });
-    return outcome;
-  } catch (returned) {
-    if (returned instanceof NativeReturn) return returned;
-    throw returned;
-  } finally {
-    boundary.mockRestore();
-    ordinaryParent.mockRestore();
-    profileParent.mockRestore();
-  }
-});
+const openPaidTouch = composeCaller();
 
 import { startGame, restore } from "./engine.ts";
 import {
   settleBattleRuntimeTransaction,
+  openBattleRuntimeInvocation,
+  stepBattleRuntimeInvocation,
   type BattleRuntimeTransactionResult,
 } from "../battle-runtime-transaction.ts";
 import {
@@ -131,8 +75,7 @@ function baseline(initial: BattleRuntimeSession) {
   };
 }
 
-test("admitted caller privately resumes paid Action Touch after the native Ray", () => {
-  const maintained = false;
+function admittedTouchFixture() {
   const prep = baseline(interruptedTouchBattle(false));
   const ready = findAct(prep.get(), {
     tag: "actionSpell",
@@ -170,6 +113,12 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
     ),
     mode: { tag: "cast" },
   });
+  return { initial, cast };
+}
+
+test("admitted caller privately resumes paid Action Touch after the native Ray", () => {
+  const maintained = false;
+  const { initial, cast } = admittedTouchFixture();
   let game = startGame(initial, cast.subject, openPaidTouch);
   let view = game.view();
   const control = baseline(initial);
@@ -232,10 +181,10 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
       expect(["needsHoles", "settled"], JSON.stringify(native)).toContain(
         native.tag,
       );
-    const returnsBeforeReply = nativeReturns;
+    const returnsBeforeReply = view.events.length;
     view = game.reply({ id: q.id, who: q.who, value: fill });
     expect(view.rejected, JSON.stringify(view.refusal)).toBe(false);
-    expect(nativeReturns - returnsBeforeReply).toBe(
+    expect(view.events.length - returnsBeforeReply).toBe(
       fill.kind === "concentrationSavingThrow" ? 1 : 0,
     );
     if (compareNative)
@@ -429,7 +378,8 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
   console.info(JSON.stringify({ maintained, cold, snapshots }));
 });
 
-import { siphoningInvocation } from "./admission.ts";
+import { siphoningInvocation, openPaidHit } from "./admission.ts";
+import { currentBattleCheckpointFrontierEnvelope } from "../battle-session-execution.ts";
 import {
   spellDamageHole,
   spellAttackRollHole,
@@ -463,4 +413,105 @@ test("damage validator refuses a well-shaped roll carrying the attack hole ident
   expect(validateSpellDamageFill(foreign, spell, false)).toContain(
     "damage hole",
   );
+});
+
+function invocationAtRayRelease() {
+  const { initial, cast } = admittedTouchFixture();
+  if (cast.subject.tag !== "actionSpell") throw Error("Expected spell");
+  const targetHole = findHole(cast.initialHoles, "targetChoice");
+  const request = targetHole.spellTargetSpatialFactRequest;
+  if (!request) throw Error("Expected spatial request");
+  const target = targetFill(targetHole, fighterId, [
+    {
+      kind: "spellTarget",
+      casterId: wizardId,
+      targetId: fighterId,
+      sourceProcedureRef: request.sourceProcedureRef,
+      distanceFeet: movementFeet(5),
+    },
+  ]);
+  const spell = siphoningInvocation(initial.state, cast.subject);
+  if (!spell) throw Error("Expected fixed siphoning spell");
+  const attack = attackRollFill(
+    spellAttackRollHole(initial.state, wizardId, spell),
+    {
+      naturalD20: 15,
+      total: 20,
+    },
+  );
+  const window = openPaidHit(initial.state, cast.subject, target, attack);
+  if (!window) throw Error("Expected native child window");
+  const session = battleRuntimeSessionWithState(initial, window.state);
+  const envelope = currentBattleCheckpointFrontierEnvelope(session);
+  if (envelope.frontier.kind !== "interruptDecision")
+    throw Error("Expected decision");
+  const opened = openBattleRuntimeInvocation({
+    session: initial,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: cast.subject,
+      fills: [target, attack],
+    },
+    resolution: {
+      tag: "needsHoles",
+      session,
+      envelope: {
+        checkpoint: envelope.checkpoint,
+        frontier: envelope.frontier,
+      },
+    },
+  });
+  if (opened.tag !== "needsHoles" || !("invocation" in opened))
+    throw Error("Expected registered owner");
+  const choice = envelope.frontier.choices.find(
+    (choice) =>
+      choice.kind === "nestedProcedure" &&
+      choice.subject.tag === "runtimeCommand" &&
+      choice.subject.command === "releaseReadiedSpell",
+  );
+  if (
+    choice?.kind !== "nestedProcedure" ||
+    choice.subject.tag !== "runtimeCommand" ||
+    choice.subject.command !== "releaseReadiedSpell"
+  )
+    throw Error("Expected native Ray");
+  return {
+    session: opened.resolution.session,
+    transaction: opened.transaction,
+    invocation: opened.invocation,
+    operation: {
+      kind: "interruptDecision" as const,
+      fill: interruptDecisionFill(envelope.frontier.decisionHole, {
+        kind: "resolve",
+        responderId: secondWizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: choice.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+  };
+}
+
+test("invocation rejects foreign owners, foreign tokens and a consumed step token", () => {
+  const first = invocationAtRayRelease();
+  const second = invocationAtRayRelease();
+  const before = structuredClone(first.session.state);
+  for (const mixed of [
+    { ...first, invocation: second.invocation },
+    { ...first, transaction: second.transaction },
+  ]) {
+    const refused = stepBattleRuntimeInvocation(mixed);
+    expect(refused.tag).toBe("defect");
+    if (refused.tag !== "defect")
+      throw Error("Expected foreign ownership refusal");
+    expect(refused.issue).toEqual({ tag: "foreignTransaction" });
+    expect(refused.resolution.session.state).toEqual(before);
+  }
+  const correct = stepBattleRuntimeInvocation(first);
+  expect(correct.tag).toBe("needsHoles");
+  expect(stepBattleRuntimeInvocation(first).tag).toBe("defect");
+  expect(stepBattleRuntimeInvocation(second).tag).toBe("needsHoles");
 });
