@@ -1,5 +1,7 @@
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type {
   MovementFeet,
+  ReadonlyNonEmptyArray,
   ResourceCount,
   Size,
   SpellSlotLevel,
@@ -172,6 +174,13 @@ export type SpellTargeting =
       readonly kind: "pointOriginCylinder";
       readonly radiusFeet: MovementFeet;
       readonly heightFeet: MovementFeet;
+    }
+  | {
+      // A Cylinder that hampers the creature types its caster chooses.
+      readonly kind: "creatureTypeWardedCylinder";
+      readonly radiusFeet: MovementFeet;
+      readonly heightFeet: MovementFeet;
+      readonly creatureTypeChoices: ReadonlyNonEmptyArray<CreatureType>;
     }
   | {
       readonly kind: "pointOriginCubeExcludingCaster";

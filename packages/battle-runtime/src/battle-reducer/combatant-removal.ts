@@ -65,7 +65,10 @@ function effectWithoutRemovedMembers(
 ): BattleActiveEffect {
   const remaining = (ids: readonly CombatantId[]) =>
     ids.filter((id) => !removeIds.has(id));
-  if (effect.kind === "soundlessArea") {
+  if (
+    effect.kind === "creatureTypeWardedArea" ||
+    effect.kind === "soundlessArea"
+  ) {
     return { ...effect, insideIds: remaining(effect.insideIds) };
   }
   return effect.kind === "magicSuppressionEmanation"

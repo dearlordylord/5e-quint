@@ -164,8 +164,19 @@ const DECLINED_REROLLS: Json = {
  * The target fails the save, with Advantage where the question lists it. A
  * Bard who could have the save rolled again (Countercharm) declines.
  */
-export const failsSave =
-  (targetId: string, area?: Json): Answer =>
+export const failsSave = (targetId: string, area?: Json): Answer =>
+  rollsSave(targetId, { succeeded: false, face: 2 }, area);
+
+/** The target succeeds on the save, with Advantage where the question lists it. */
+export const succeedsOnSave = (targetId: string): Answer =>
+  rollsSave(targetId, { succeeded: true, face: 19 });
+
+const rollsSave =
+  (
+    targetId: string,
+    { succeeded, face }: { readonly succeeded: boolean; readonly face: number },
+    area?: Json,
+  ): Answer =>
   (hole) =>
     hole.kind === "savingThrowOutcome"
       ? {
@@ -174,15 +185,15 @@ export const failsSave =
             outcomes: [
               {
                 targetId,
-                succeeded: false,
+                succeeded,
                 d20TestRoll: hasAdvantage(hole, targetId)
                   ? {
                       tag: "multiple",
-                      first: 2,
-                      second: 2,
+                      first: face,
+                      second: face,
                       rollMode: "advantage",
                     }
-                  : { tag: "single", naturalD20: 2 },
+                  : { tag: "single", naturalD20: face },
                 ...(Array.isArray(hole.failedSavingThrowReactionRerolls)
                   ? DECLINED_REROLLS
                   : {}),

@@ -33,8 +33,7 @@ describe("spell resource continuation rejection", () => {
     expect(rejected).toMatchObject({
       tag: "invalid",
       reason: "staleSubject",
-      message:
-        "The Stat Block spell has not completed its required casting time.",
+      message: "The spell has not completed its required casting time.",
     });
     expect(rejected.snapshot).toEqual(snapshotBattle(state));
   });
