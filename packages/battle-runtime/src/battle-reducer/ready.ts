@@ -27,6 +27,7 @@ import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 import { attackTargetChoices } from "./hole-helpers.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { isObjectInteractionSubject } from "./object-interaction.ts";
 
 export const READY_DECLARATION_HOLE_ID = holeId("battle:ready:declaration");
@@ -34,6 +35,7 @@ export const READY_DECLARATION_HOLE_INSTANCE = holeInstanceKey(
   "battle:ready:declaration",
 );
 
+/** What the creature can Ready: some of what it could do now. */
 export function readyResponseChoices(
   state: BattleState,
   actorId: CombatantId,
@@ -41,6 +43,7 @@ export function readyResponseChoices(
 ): readonly BattleReadyResponse[] {
   const responses = candidates.flatMap((candidate): BattleReadyResponse[] => {
     const subject = candidate.subject;
+    if (mistCloudFormSubjectIssue(state, subject) !== null) return [];
     if (
       subject.tag === "action" &&
       subject.actorId === actorId &&

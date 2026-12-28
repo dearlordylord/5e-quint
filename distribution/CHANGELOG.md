@@ -2,6 +2,8 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: Twinned Spell costs its Sorcery Point on Heroism and Freedom of
+  Movement. Before, the second target was free.
 - Daylight runs in battle, through a new spell procedure, `sunlightEmission`.
   Its area fill, `sunlightArea`, names the point or the object that the sunlight
   comes from and the magical Darkness of level 3 or lower that it reaches, which
@@ -1364,6 +1366,17 @@
   Session continuations saved before this change no longer decode.
   Settling a battle into a Character Sheet now writes the battle's Exhaustion
   level to the sheet.
+- Gaseous Form runs in battle (new spell procedure and active effect
+  `mistCloudForm`). For up to an hour of Concentration its targets fly 10 feet
+  and move in no other way, may enter and stop in other creatures' spaces, have
+  Resistance to Bludgeoning, Piercing and Slashing damage, Immunity to Prone and
+  Advantage on Strength, Dexterity and Constitution saves, and aren't offered
+  attacks, spells or uses of objects. The form ends on a target that drops to 0
+  Hit Points, or that takes the new action `endMistCloudForm` (MCP tool
+  `end_misty_form`), or that Dispel Magic frees; when it was aloft, the table is
+  asked about the fall. The Cloud Giant, Djinni, Efreeti and Oni cast it from
+  their stat blocks. It can't be Readied or Quickened yet. The readings are in
+  ASSUMPTIONS A174.
 - Freedom of Movement runs in battle (new spell procedure
   `unhinderedMovement`, new active effect of the same kind). For an hour,
   Difficult Terrain costs its targets no extra movement, spells don't reduce

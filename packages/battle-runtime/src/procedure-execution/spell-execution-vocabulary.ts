@@ -19,6 +19,7 @@ import type {
   BattleActiveEffect,
   BattleSpellActiveEffectTemplate,
   MarkedDamageRiderFindingAdvantage,
+  MistCloudFormEffect,
   SpellConditionEscape,
   SpellDemiplaneTransport,
   SpellTurnStartDamage,
@@ -379,6 +380,43 @@ export type UnhinderedMovementEffectTemplates = {
       readonly speedKind: "swim";
       readonly expiresAt: UnhinderedMovementEffect["expiresAt"];
     }
+  >;
+};
+
+type WhileMistCloudForm = Pick<MistCloudFormEffect, "expiresAt">;
+
+/** What each target of a spell that turns it into a misty cloud gets. */
+export type MistCloudFormEffectTemplates = {
+  readonly form: BattleSpellActiveEffectTemplate<
+    Omit<MistCloudFormEffect, "sourceSpellLevel">
+  >;
+  readonly flySpeed: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "specialSpeedGrant"; readonly speedKind: "fly" }
+    > &
+      WhileMistCloudForm & {
+        readonly speed: { readonly kind: "fixed" };
+        readonly hover: true;
+      }
+  >;
+  readonly damageResistances: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "damageResistance" }> &
+        WhileMistCloudForm
+    >
+  >;
+  readonly conditionImmunities: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "conditionImmunity" }> &
+        WhileMistCloudForm
+    >
+  >;
+  readonly savingThrowAdvantages: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "savingThrowRollMode" }> &
+        WhileMistCloudForm
+    >
   >;
 };
 

@@ -9,6 +9,8 @@ import {
   awayFromBattlefieldSubjectIssue,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
+import { resolveEndMistCloudForm } from "./mist-cloud-form-action.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import {
@@ -436,6 +438,7 @@ const ACTIVE_EFFECT_ENDING_ACTIONS = [
   "studyPhantasm",
   "detachCreature",
   "extinguishFire",
+  "endMistCloudForm",
 ] as const;
 
 /**
@@ -541,6 +544,9 @@ function resolveActiveEffectEndingAction(
     ),
     Match.when({ action: "extinguishFire" }, (extinguish) =>
       resolveExtinguishFire({ ...input, subject: extinguish }),
+    ),
+    Match.when({ action: "endMistCloudForm" }, (end) =>
+      resolveEndMistCloudForm({ ...input, subject: end }),
     ),
     Match.exhaustive,
   );
@@ -1422,6 +1428,13 @@ function uncommittedBattleSubjectAdmissionResult(
       "staleSubject",
       magicSuppressionInterdictionMessage(input.state, input.subject),
     );
+  }
+  const mistCloudFormIssue = mistCloudFormSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (mistCloudFormIssue !== null) {
+    return invalidResult(input.state, "staleSubject", mistCloudFormIssue);
   }
   const actionEligibilityIssue = battleSubjectActionEligibilityIssue(
     input.state,

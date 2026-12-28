@@ -107,6 +107,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     "action.studyPhantasm": BATTLE_SUBJECT_EXPOSURE["action.studyPhantasm"],
     "action.detachCreature": BATTLE_SUBJECT_EXPOSURE["action.detachCreature"],
     "action.extinguishFire": BATTLE_SUBJECT_EXPOSURE["action.extinguishFire"],
+    "action.endMistCloudForm":
+      BATTLE_SUBJECT_EXPOSURE["action.endMistCloudForm"],
     "runtimeCommand.interactWithObject":
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.interactWithObject"],
     "runtimeCommand.pickUpHeldWeapon":

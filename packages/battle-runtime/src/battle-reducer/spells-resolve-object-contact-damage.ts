@@ -8,6 +8,7 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HEAT_METAL_OBJECT_CONTACT_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION
 
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
 import {
   resolveSpellDamageRollWithCurses,
@@ -1049,14 +1050,19 @@ function resolveObjectContactDamage(input: {
       : input.fillSet.objectContactSavingThrowOutcome.value.outcomes
           .filter((outcome) => !outcome.succeeded)
           .map((outcome) => outcome.targetId);
+  // "or drop the object if it can": a misty cloud can't drop what it holds
+  // (spells.md "Heat Metal" and "Gaseous Form"), so nothing is left to ask.
+  const canDrop = (targetId: CombatantId) =>
+    !creatureIsMistCloud(input.state.combatants.get(targetId));
+  const ableToDropTargetIds = failedSaveTargetIds.filter(canDrop);
   const objectDropHole =
-    failedSaveTargetIds.length === 0
+    ableToDropTargetIds.length === 0
       ? null
       : objectDropResolutionHole({
           actorId: input.actorId,
           invocation: input.invocation,
           objectId: input.objectId,
-          targetIds: failedSaveTargetIds,
+          targetIds: ableToDropTargetIds,
         });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
@@ -1112,11 +1118,13 @@ function resolveObjectContactDamage(input: {
             ]
           : [],
     ) ?? [];
-  const penaltyTargetIds =
-    input.fillSet.objectDropResolution?.value.outcomes.flatMap(
+  const penaltyTargetIds = [
+    ...failedSaveTargetIds.filter((targetId) => !canDrop(targetId)),
+    ...(input.fillSet.objectDropResolution?.value.outcomes.flatMap(
       (outcome): readonly CombatantId[] =>
         outcome.result.kind === "notDropped" ? [outcome.targetId] : [],
-    ) ?? [];
+    ) ?? []),
+  ];
   const damageDispositionByTargetId = new Map(
     resolvedDamageTargets.map(({ target }) => [
       target.combatantId,

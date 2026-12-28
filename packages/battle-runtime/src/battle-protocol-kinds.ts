@@ -350,6 +350,7 @@ function actionSubjectKind(
       { action: "studyPhantasm" },
       { action: "detachCreature" },
       { action: "extinguishFire" },
+      { action: "endMistCloudForm" },
       () => "actionConditionIntervention" as const,
     ),
     Match.exhaustive,

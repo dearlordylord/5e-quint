@@ -84,6 +84,7 @@ import type {
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
+  MistCloudFormEffectTemplates,
   UnhinderedMovementEffectTemplates,
 } from "./spell-execution-vocabulary.ts";
 import type { SpellRuleExecutionFacts } from "./spell-rule-facts.ts";
@@ -414,6 +415,19 @@ export type UnhinderedMovementSpellProcedureExecution =
     readonly procedure: "unhinderedMovement";
     readonly actionCost: "magicAction" | "bonusAction";
     readonly activeEffects: UnhinderedMovementEffectTemplates;
+    readonly rangeFeet: MovementFeet;
+    readonly targeting: SpellTargetListTargeting & {
+      readonly requiredTargetDisposition: "willing";
+    };
+  };
+
+export type MistCloudFormSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "mistCloudForm";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffects: MistCloudFormEffectTemplates;
     readonly rangeFeet: MovementFeet;
     readonly targeting: SpellTargetListTargeting & {
       readonly requiredTargetDisposition: "willing";
@@ -2220,6 +2234,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
   readonly unhinderedMovement: UnhinderedMovementSpellProcedureExecution;
+  readonly mistCloudForm: MistCloudFormSpellProcedureExecution;
   readonly saveGatedCurse: SaveGatedCurseSpellProcedureExecution;
   readonly saveGatedPhantasm: SaveGatedPhantasmSpellProcedureExecution;
   readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;

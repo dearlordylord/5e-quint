@@ -14,6 +14,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.escapeSpellRestraint": tool("escape_spell_restraint"),
   "action.detachCreature": tool("detach_monster"),
   "action.extinguishFire": tool("extinguish_fire"),
+  "action.endMistCloudForm": tool("end_misty_form"),
   "action.grapple": tool("grapple"),
   "action.helpAbilityCheck": tool("help_ability_check"),
   "action.helpAttack": tool("help_attack"),
