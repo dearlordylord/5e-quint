@@ -102,6 +102,23 @@ test("Fighter repeated grant learns another independent style and rejects duplic
       failure: { code: "invalidFeatChoiceGains" },
     });
 });
+test("a gain refused with every choice answered lists no open choices", () => {
+  const six = success(advance(buildFor("fighter", 5), [asi]));
+  const refused = advance(six, [
+    {
+      kind: "feat",
+      featureUnitId: unitId("fighter_additional_fighting_style"),
+      grantLevel: characterClassLevel(7),
+      selectedFeatUnitId: unitId("feat_archery"),
+      // Archery raises no ability score.
+      abilityScoreIncreaseOptionId: asi.abilityScoreIncreaseOptionId,
+    },
+  ]);
+  expect(refused).toMatchObject({
+    failure: { code: "invalidFeatChoiceGains" },
+  });
+  expect(refused).not.toHaveProperty("failure.openChoices");
+});
 test("Fighter grant admission rejects forged origins, missing scores, unmet prerequisites and cap overflow", () => {
   const five = buildFor("fighter", 5);
   for (const invalid of [
@@ -633,4 +650,56 @@ test("derives the historical minimum when two legal ASI histories reach equal sc
   expect(success(characterBuildHitPoints(laterCon, unitLibrary)).maximum).toBe(
     success(characterBuildHitPoints(earlierCon, unitLibrary)).maximum + 1,
   );
+});
+// SRD 5.2.1 feats.md, Grappler: "Prerequisite: Level 4+, Strength or Dexterity
+// 13+" and "Increase your Strength or Dexterity score by 1, to a maximum of 20."
+test("a refused feat gain lists only the feats and the ability scores that the character qualifies for", () => {
+  const five = buildFor("fighter", 5);
+  const grappler = {
+    kind: "feat",
+    featureUnitId: asi.featureUnitId,
+    grantLevel: asi.grantLevel,
+    selectedFeatUnitId: unitId("feat_grappler"),
+  } as const;
+  const openOptions = (
+    scores: Readonly<Record<string, number>>,
+    choice?: Parameters<typeof advance>[1][0],
+  ) => {
+    const changed = Object.entries(scores).map(([ability, score]) => [
+      ability,
+      abilityScore(score),
+    ]);
+    const abilityScores = {
+      ...five.abilityScores,
+      ...Object.fromEntries(changed),
+    };
+    const refused = advanceCharacterBuildClassLevel({
+      build: { ...five, abilityScores },
+      unitLibrary,
+      levelGain:
+        choice === undefined ? base : { ...base, gainedChoices: [choice] },
+    });
+    if (
+      Result.isSuccess(refused) ||
+      refused.failure.code !== "invalidFeatChoiceGains"
+    )
+      throw new Error("Expected a refused feat gain.");
+    return refused.failure.openChoices?.holes.map(({ options }) =>
+      options.map(({ unitRef, optionId }) => unitRef?.unitId ?? optionId),
+    );
+  };
+  const improvement = "feat_ability_score_improvement";
+  const strengthTen = { str: 10, dex: 10 };
+  expect(openOptions({ str: 13, dex: 10 })).toEqual([
+    [improvement, "feat_grappler"],
+  ]);
+  expect(openOptions(strengthTen)).toEqual([[improvement]]);
+  expect(openOptions(strengthTen, grappler)).toEqual([[improvement]]);
+  expect(openOptions({ str: 20, dex: 20 })).toEqual([[improvement]]);
+  expect(openOptions({ str: 20, dex: 10 }, grappler)).toEqual([
+    ["ability_score:dex:+1:max20"],
+  ]);
+  const [scores = []] = openOptions({ con: 20 }, asi) ?? [];
+  expect(scores).toContain("ability_score:str:+2:max20");
+  expect(scores.filter((option) => option.includes(":con:"))).toEqual([]);
 });
