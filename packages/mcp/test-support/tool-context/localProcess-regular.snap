@@ -1,4 +1,4 @@
-{"toolCount":26,"totalBytes":105007,"definitionCount":38,"responseBytes":105041}
+{"toolCount":26,"totalBytes":105515,"definitionCount":38,"responseBytes":105549}
 {"name":"apply_character_creation_choices","totalBytes":3588,"inputBytes":3167,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"0dca95d2fc4b1c10763299827c57aa25cf683ad02959e6ddb2895ad39808d632"}
 {"name":"apply_character_session_operation","totalBytes":36300,"inputBytes":35391,"outputBytes":0,"descriptionBytes":608,"definitionCount":29,"sha256":"d874a1d97d905efdbc08ef1f2a167756e5213ecad1d5765d9ef36de6b009b975"}
 {"name":"battle_lifecycle","totalBytes":7988,"inputBytes":6551,"outputBytes":0,"descriptionBytes":1155,"definitionCount":2,"sha256":"bb8460c37cd19b82604d9f3772d8f9d287a51d434492525ab1aeaf5295c2944c"}
