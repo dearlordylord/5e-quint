@@ -521,6 +521,18 @@ function spellActChoiceFillIssue(
   return earlierChoice === undefined ? undefined : `${label} was filled twice.`;
 }
 
+const isTeleportationFill = (fill: BattleFill): fill is TeleportationFill =>
+  fill.kind === "teleportDestination" ||
+  fill.kind === "accompaniedTeleportation";
+
+/** The blocked arrival checks the order, with everything else its damage asks. */
+const ordersBlockedArrivalDamage = (
+  { procedure }: RuntimeSpellProcedure,
+  { kind }: BattleFill,
+): boolean =>
+  procedure === "accompaniedTeleportation" &&
+  kind === "simultaneousDamageOrder";
+
 /** Why the fill can't be the teleport the spell act asks for. */
 function teleportationFillIssue(
   invocation: RuntimeSpellProcedure,
@@ -1142,10 +1154,7 @@ export function spellFillSet(
       continue;
     }
 
-    if (
-      fill.kind === "teleportDestination" ||
-      fill.kind === "accompaniedTeleportation"
-    ) {
+    if (isTeleportationFill(fill)) {
       const issue = teleportationFillIssue(invocation, fill, teleportationFill);
       if (issue !== undefined) return { tag: "invalid", message: issue };
       teleportationFill = fill;
@@ -2201,13 +2210,7 @@ export function spellFillSet(
       continue;
     }
 
-    if (
-      fill.kind === "simultaneousDamageOrder" &&
-      invocation.procedure === "accompaniedTeleportation"
-    ) {
-      // The blocked arrival checks it, with everything else its damage asks.
-      continue;
-    }
+    if (ordersBlockedArrivalDamage(invocation, fill)) continue;
 
     if (fill.kind === "attackDamageDisposition") {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

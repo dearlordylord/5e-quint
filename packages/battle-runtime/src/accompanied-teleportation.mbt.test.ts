@@ -174,26 +174,24 @@ function blockedAnswer(
   hole: BattleHole,
   { damage, companionFirst }: BlockedArrival,
 ): BattleFill {
-  switch (hole.kind) {
-    case "rolledDice":
-      return {
-        kind: hole.kind,
-        holeId: hole.holeId,
-        value: [{ results: diceOf(damage).map(DieRollResult) }],
-      };
-    case "simultaneousDamageOrder":
-      return {
-        kind: hole.kind,
-        holeId: hole.holeId,
-        value: {
-          damagedIds: companionFirst
-            ? [spellTargetId, spellCasterId]
-            : [spellCasterId, spellTargetId],
-        },
-      };
-    default:
-      throw new Error(`Unexpected question: ${hole.kind}.`);
-  }
+  const { kind, holeId } = hole;
+  if (kind === "rolledDice")
+    return {
+      kind,
+      holeId,
+      value: [{ results: diceOf(damage).map(DieRollResult) }],
+    };
+  if (kind === "simultaneousDamageOrder")
+    return {
+      kind,
+      holeId,
+      value: {
+        damagedIds: companionFirst
+          ? [spellTargetId, spellCasterId]
+          : [spellCasterId, spellTargetId],
+      },
+    };
+  throw new Error(`Unexpected question: ${kind}.`);
 }
 
 /** Sends the answer that ends the spell, and reads who arrived from its result. */
