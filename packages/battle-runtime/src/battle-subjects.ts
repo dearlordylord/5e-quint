@@ -105,6 +105,7 @@ export const BATTLE_SUBJECT_ACTIONS = [
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
+  "studyPhantasm",
   "detachCreature",
   "extinguishFire",
 ] as const;
@@ -254,6 +255,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "creatureTypeProtectionPossessionAttempt",
   "endPersistentAreaTraitForEnvironment",
   "endBurningForEnvironment",
+  "dealPhantasmDamage",
   "endAttachment",
   "linkedDefenseResistanceDamageShareSeparation",
   "completeSuggestedActivity",
@@ -502,6 +504,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "spellCreatedHeldObject",
   "compelledNextTurnBehavior",
   "saveGatedCurse",
+  "saveGatedPhantasm",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",
@@ -1153,6 +1156,12 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("action"),
     actorId: CombatantId,
+    action: Schema.Literal("studyPhantasm"),
+    effectRef: BattleEffectExecutionRef,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("action"),
+    actorId: CombatantId,
     action: Schema.Literal("detachCreature"),
     targetId: CombatantId,
     effectRef: BattleEffectExecutionRef,
@@ -1736,6 +1745,13 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("dealPhantasmDamage"),
+    ...RejectRedundantSpellSourceFields,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("detachFromCreature"),
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
@@ -1941,6 +1957,7 @@ function battleActionSubjectProcedureRefs(
       shakeAwakeFromStagedCondition: noProcedureExecutionReferences,
       shakeAwakeFromAreaControl: noProcedureExecutionReferences,
       stanchWound: noProcedureExecutionReferences,
+      studyPhantasm: noProcedureExecutionReferences,
       detachCreature: noProcedureExecutionReferences,
       extinguishFire: noProcedureExecutionReferences,
     }),
@@ -2006,6 +2023,7 @@ function battleRuntimeCommandProcedureRefs(
       creatureTypeProtectionPossessionAttempt: noProcedureExecutionReferences,
       endPersistentAreaTraitForEnvironment: noProcedureExecutionReferences,
       endBurningForEnvironment: noProcedureExecutionReferences,
+      dealPhantasmDamage: noProcedureExecutionReferences,
       detachFromCreature: noProcedureExecutionReferences,
       endAttachment: noProcedureExecutionReferences,
       linkedDefenseResistanceDamageShareSeparation:
@@ -2116,6 +2134,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         creatureTypeProtectionPossessionAttempt: (v) => v.actorId,
         endPersistentAreaTraitForEnvironment: (v) => v.actorId,
         endBurningForEnvironment: (v) => v.actorId,
+        dealPhantasmDamage: (v) => v.actorId,
         detachFromCreature: (v) => v.actorId,
         endAttachment: (v) => v.actorId,
         linkedDefenseResistanceDamageShareSeparation: (v) => v.actorId,
@@ -2181,6 +2200,16 @@ export type BattleSubjectBoundExecutionReference =
 const noBoundExecutionReferences =
   (): readonly BattleSubjectBoundExecutionReference[] => [];
 
+const actorActiveEffectReference = ({
+  actorId,
+  effectRef,
+}: {
+  readonly actorId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+}): readonly BattleSubjectBoundExecutionReference[] => [
+  { kind: "activeEffect", ownerId: actorId, effectRef },
+];
+
 const targetActiveEffectReference = ({
   targetId,
   effectRef,
@@ -2213,6 +2242,7 @@ function battleActionSubjectBoundExecutionReferences(
       shakeAwakeFromStagedCondition: noBoundExecutionReferences,
       shakeAwakeFromAreaControl: noBoundExecutionReferences,
       stanchWound: targetActiveEffectReference,
+      studyPhantasm: actorActiveEffectReference,
       detachCreature: targetActiveEffectReference,
       extinguishFire: noBoundExecutionReferences,
     }),
@@ -2256,16 +2286,6 @@ function battleDruidWildShapeBoundExecutionReferences(
 function battleRuntimeCommandBoundExecutionReferences(
   subject: Extract<BattleSubject, { readonly tag: "runtimeCommand" }>,
 ): readonly BattleSubjectBoundExecutionReference[] {
-  const actorEffect = (value: {
-    readonly actorId: CombatantId;
-    readonly effectRef: BattleEffectExecutionRef;
-  }): readonly BattleSubjectBoundExecutionReference[] => [
-    {
-      kind: "activeEffect",
-      ownerId: value.actorId,
-      effectRef: value.effectRef,
-    },
-  ];
   const targetEffect = (value: {
     readonly targetId: CombatantId;
     readonly effectRef: BattleEffectExecutionRef;
@@ -2339,25 +2359,26 @@ function battleRuntimeCommandBoundExecutionReferences(
       persistentAreaSaveDamageExit: activeEffectOccurrence,
       movableZoneReposition: activeEffectOccurrence,
       movableZoneRam: activeEffectOccurrence,
-      releaseSpellCreatedHeldObject: actorEffect,
-      protectionRelevantEffectSave: actorEffect,
+      releaseSpellCreatedHeldObject: actorActiveEffectReference,
+      protectionRelevantEffectSave: actorActiveEffectReference,
       creatureTypeProtectionConditionAttempt: noBoundExecutionReferences,
       creatureTypeProtectionPossessionAttempt: noBoundExecutionReferences,
       endPersistentAreaTraitForEnvironment: noBoundExecutionReferences,
       endBurningForEnvironment: noBoundExecutionReferences,
+      dealPhantasmDamage: noBoundExecutionReferences,
       detachFromCreature: targetEffect,
       endAttachment: targetEffect,
       linkedDefenseResistanceDamageShareSeparation: targetEffect,
       completeSuggestedActivity: targetEffect,
-      fixedCostMovementReplacement: actorEffect,
-      grantedAreaSaveDamageAction: actorEffect,
-      replaceSelfTransformationMode: actorEffect,
-      executeCompelledGrovel: actorEffect,
-      executeCompelledDrop: actorEffect,
-      executeCompelledApproach: actorEffect,
-      executeCompelledFlee: actorEffect,
+      fixedCostMovementReplacement: actorActiveEffectReference,
+      grantedAreaSaveDamageAction: actorActiveEffectReference,
+      replaceSelfTransformationMode: actorActiveEffectReference,
+      executeCompelledGrovel: actorActiveEffectReference,
+      executeCompelledDrop: actorActiveEffectReference,
+      executeCompelledApproach: actorActiveEffectReference,
+      executeCompelledFlee: actorActiveEffectReference,
       designateDirectedMove: noBoundExecutionReferences,
-      executeDirectedMove: actorEffect,
+      executeDirectedMove: actorActiveEffectReference,
       controlledVerticalSuspensionAltitudeControl: targetEffect,
       resolveFallDamageLanding: noBoundExecutionReferences,
       resolveGrantedFlightEnd: noBoundExecutionReferences,
@@ -2789,6 +2810,14 @@ function battleSubjectKey(subject: BattleSubject): string {
                 action.procedureRef,
                 action.standardAction,
               ]),
+          ),
+          Match.when({ tag: "action", action: "studyPhantasm" }, (action) =>
+            JSON.stringify([
+              action.tag,
+              action.actorId,
+              action.action,
+              action.effectRef,
+            ]),
           ),
           Match.when({ tag: "bonusActionStandardAction" }, (action) =>
             JSON.stringify([
