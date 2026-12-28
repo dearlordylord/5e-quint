@@ -1,25 +1,40 @@
-// Action Vampiric Touch interrupted by a legal release of readied Ray of Frost.
+// Vampiric Touch interrupted by a legal release of readied Ray of Frost.
 // SRD 5.2.1 rules-glossary.md:451–459 (Concentration), 1199–1212 (Ready).
 // spells.md:4501–4514 (Ray of Frost), 5744–5757 (Vampiric Touch).
 // ASSUMPTIONS.md A190: a paid hit continues after Concentration ends.
-// The fixture has no resistance, cover, critical hit, lethal damage or extra Reaction.
+// SRD classes.md:7761–7773 (Quickened and Seeking Spell).
+// The fixture has no resistance, cover, lethal damage or extra Reaction.
 // Saves are table outcomes. Rejecting and restoring answers are driver operations.
 
 module battleRuntimeTouchRayTouchMbt {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import battleRuntimeSiphoningSpellAttack.* from "./battle-runtime-siphoning-spell-attack"
 
+  import attackRollDamageDiceCore.* from "../shared-algebras/proofs/rule-core/attack-roll-damage-dice-core"
+  import unitFeatureMetamagicOptionFactCore.* from "../shared-algebras/proofs/rule-core/unit-feature-metamagic-option-fact-core"
+  import unitFeatureMetamagicSpellModificationAdmissionCore.* from "../shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core"
+  import unitFeatureQuickenedActionSpellProcedureSupportCore.* from "../shared-algebras/proofs/rule-core/unit-feature-quickened-action-spell-procedure-support-core"
+  import battleRuntimeMetamagicSeeking.* from "./battle-runtime-metamagic-seeking"
+
+  type CastStyle = PlainAction | Quickened | SeekingHit | SeekingCritical
   type Actor = RayCaster | TouchCaster | Fighter
   type Phase =
     | BeforeReady | RayHeld | BeforeTouch
-    | TouchTarget | TouchAttack
+    | TouchTarget | TouchAttack | SeekingReroll(int)
     | RayOffer | RayTarget | RayAttack | RayDamage | RaySave({ damage: int, dc: int })
-    | TouchDamage | TouchComplete | FighterTurn | RayTurn | NextTouchTurn
+    | TouchDamage(int) | TouchComplete | FighterTurn | RayTurn | NextTouchTurn
+
+  type QuickenedOffers = NoOfferCheck | AfterQuickened({ dodge: bool, cast: bool })
 
   type Scene = {
     phase: Phase,
     acting: Actor,
     actionSpent: bool,
+    bonusActionSpent: bool,
+    quickenedOffers: QuickenedOffers,
+    sorceryPoints: int,
+    touchCritical: bool,
+    touchSlotsTotal: int,
     touchSlotsSpent: int,
     rayReady: bool,
     rayConcentrating: bool,
@@ -33,6 +48,10 @@ module battleRuntimeTouchRayTouchMbt {
 
   var scene: Scene
   var saveSucceeds: bool
+  var castStyle: CastStyle
+
+  pure def usesSeeking(style: CastStyle): bool =
+    style == SeekingHit or style == SeekingCritical
 
   pure def standing(hp: int, maximum: int): CreatureVitals = {
     kind: PlayerCharacter,
@@ -43,12 +62,18 @@ module battleRuntimeTouchRayTouchMbt {
     unconscious: false,
   }
 
-  action initial(succeeds: bool): bool = all {
+  action initial(style: CastStyle, succeeds: bool): bool = all {
+    castStyle' = style,
     saveSucceeds' = succeeds,
     scene' = {
       phase: BeforeReady,
       acting: RayCaster,
       actionSpent: false,
+      bonusActionSpent: false,
+      quickenedOffers: NoOfferCheck,
+      sorceryPoints: if (style == Quickened) 3 else if (usesSeeking(style)) 1 else 0,
+      touchCritical: false,
+      touchSlotsTotal: if (style == Quickened) 2 else 1,
       touchSlotsSpent: 0,
       rayReady: false,
       rayConcentrating: false,
@@ -60,12 +85,19 @@ module battleRuntimeTouchRayTouchMbt {
       repeatOffered: false,
     },
   }
-  action initFailed = initial(false)
-  action initHeld = initial(true)
+  action initFailed = initial(PlainAction, false)
+  action initHeld = initial(PlainAction, true)
+  action initQuickenedFailed = initial(Quickened, false)
+  action initQuickenedHeld = initial(Quickened, true)
+  action initSeekingFailed = initial(SeekingHit, false)
+  action initSeekingHeld = initial(SeekingHit, true)
+  action initSeekingCriticalFailed = initial(SeekingCritical, false)
+  action initSeekingCriticalHeld = initial(SeekingCritical, true)
 
   action progress(nextScene: Scene): bool = all {
     scene' = nextScene,
     saveSucceeds' = saveSucceeds,
+    castStyle' = castStyle,
   }
 
   action doReadyRay = all {
@@ -90,13 +122,53 @@ module battleRuntimeTouchRayTouchMbt {
     progress({ ...scene, phase: TouchAttack }),
   }
 
-  // The bounded first attack is a legal hit. A190 retains that hit through the Ray.
-  action doTouchAttack = all {
-    scene.phase == TouchAttack,
-    progress({
-      ...scene, phase: RayOffer, actionSpent: true, touchSlotsSpent: scene.touchSlotsSpent + 1,
-      touchConcentrating: true,
-    }),
+  pure def paidTouch(before: Scene, style: CastStyle, points: int, critical: bool): Scene = {
+    ...before,
+    phase: RayOffer,
+    actionSpent: style != Quickened,
+    bonusActionSpent: style == Quickened,
+    sorceryPoints: points,
+    touchCritical: critical,
+    touchSlotsSpent: before.touchSlotsSpent + 1,
+    touchConcentrating: true,
+  }
+
+  // Fixed noncritical hit or initial miss, followed by the selected Seeking profile.
+  // The unarmored target's AC is 10 and the Sorcerer's attack bonus is +6.
+  action doTouchAttack = {
+    val seeking = usesSeeking(castStyle)
+    val quickened = castStyle == Quickened
+    val quickenedOptions = Set(quickenedSpellMetamagicFact)
+    val seekingOptions = Set(seekingSpellMetamagicFact)
+    val cost = if (quickened) selectedMetamagicSorceryPointCost(quickenedOptions) else 0
+    all {
+      scene.phase == TouchAttack,
+      not(quickened) or all {
+        selectedMetamagicOptionAdmission(
+          quickenedSpellMetamagicFact, quickenedOptions, quickenedOptions, scene.sorceryPoints, 1
+        ),
+        selectedMetamagicOptionsSupportedByQuickenedActionSpell(QuickenedSpellAttackProcedure, quickenedOptions),
+      },
+      not(seeking) or seekingSpellCanRerollMissedSpellAttack(
+        SeekingSpellAttackDamageProcedure, 8, 2, 10, seekingOptions, Set(), scene.sorceryPoints
+      ),
+      progress(if (seeking)
+        { ...scene, phase: SeekingReroll(selectedMetamagicSorceryPointCost(seekingOptions)) }
+        else paidTouch(scene, castStyle, scene.sorceryPoints - cost, false)),
+    }
+  }
+
+  action doSeekingReroll = {
+    nondet replacementD20 = Set(if (castStyle == SeekingCritical) 20 else 15).oneOf()
+    val rerolled = resolveSeekingSpellAttackReroll(
+      SeekingSpellAttackDamageProcedure, 8, 2, replacementD20 + 6, replacementD20, 10,
+      Set(seekingSpellMetamagicFact), Set(), scene.sorceryPoints,
+    )
+    all {
+      scene.phase == SeekingReroll(selectedMetamagicSorceryPointCost(Set(seekingSpellMetamagicFact))),
+      rerolled.hit,
+      progress(paidTouch(scene, castStyle, rerolled.sorceryPointsRemaining, rerolled.critical)),
+    }
   }
 
   action doReleaseRay = all {
@@ -134,7 +206,7 @@ module battleRuntimeTouchRayTouchMbt {
     all {
       damage > 0,
       progress({
-        ...scene, phase: TouchDamage, touch: harmed.vitals,
+        ...scene, phase: TouchDamage(criticalDamageDiceCount(3, scene.touchCritical)), touch: harmed.vitals,
         touchConcentrating: succeeds, rayReady: false,
         rayConcentrating: false, touchSpeedDelta: -10,
       }),
@@ -145,12 +217,16 @@ module battleRuntimeTouchRayTouchMbt {
     nondet first = 1.to(6).oneOf()
     nondet second = 1.to(6).oneOf()
     nondet third = 1.to(6).oneOf()
-    val harmed = applyResolvedDamageToPositiveHitPoints(scene.fighter, first + second + third)
+    // Critical fixtures add three ones. The total stays below the target's current HP.
+    val extra = if (scene.touchCritical) 3 else 0
+    val harmed = applyResolvedDamageToPositiveHitPoints(scene.fighter, first + second + third + extra)
     val healed = siphoningRepeatSettlement(true, harmed.damageToHitPoints, scene.touch.hitPoints, scene.touch.hitPointMaximum)
     all {
-      scene.phase == TouchDamage,
+      scene.phase == TouchDamage(criticalDamageDiceCount(3, scene.touchCritical)),
       progress({
         ...scene, phase: TouchComplete, fighter: harmed.vitals,
+        quickenedOffers: if (castStyle == Quickened) AfterQuickened({ dodge: not(scene.actionSpent), cast: false }) else NoOfferCheck,
+        repeatOffered: repeatOnTouchTurn(scene.touchConcentrating, not(scene.actionSpent), 1),
         touch: { ...scene.touch, hitPoints: healed.casterHitPoints },
       }),
     }
@@ -158,7 +234,7 @@ module battleRuntimeTouchRayTouchMbt {
 
   action doEndTouchTurn = all {
     scene.phase == TouchComplete,
-    progress({ ...scene, phase: FighterTurn, acting: Fighter, actionSpent: false }),
+    progress({ ...scene, phase: FighterTurn, acting: Fighter, actionSpent: false, bonusActionSpent: false, quickenedOffers: NoOfferCheck, repeatOffered: false }),
   }
 
   action doEndFighterTurn = all {
@@ -169,19 +245,19 @@ module battleRuntimeTouchRayTouchMbt {
     }),
   }
 
-  pure def repeatOnNextTouchTurn(concentrating: bool): bool =
+  pure def repeatOnTouchTurn(concentrating: bool, actionAvailable: bool, round: int): bool =
     siphoningRepeatAdmitted({
       occurrence: { caster: 0, slotLevel: 3 },
-      actionActor: 0, activeActor: 0, witnessedTurn: 2, activeTurn: 2,
+      actionActor: 0, activeActor: 0, witnessedTurn: round, activeTurn: round,
       concentrating: concentrating,
-      durationRemaining: true, magicActionAvailable: true, targetInReach: true,
+      durationRemaining: true, magicActionAvailable: actionAvailable, targetInReach: true,
     })
 
   action doEndRayTurn = all {
     scene.phase == RayTurn,
     progress({
       ...scene, phase: NextTouchTurn, acting: TouchCaster, actionSpent: false,
-      repeatOffered: repeatOnNextTouchTurn(scene.touchConcentrating),
+      repeatOffered: repeatOnTouchTurn(scene.touchConcentrating, true, 2),
     }),
   }
 
@@ -193,7 +269,13 @@ module battleRuntimeTouchRayTouchMbt {
     scene.fighter.hitPoints > 0,
     scene.fighter.hitPoints <= scene.fighter.hitPointMaximum,
     0 <= scene.touchSlotsSpent and scene.touchSlotsSpent <= 1,
-    scene.repeatOffered == (terminalWitness and scene.touchConcentrating),
+    scene.touchSlotsSpent <= scene.touchSlotsTotal,
+    scene.sorceryPoints >= 0,
+    not(scene.bonusActionSpent) or (castStyle == Quickened and not(scene.actionSpent)),
+    scene.repeatOffered == (
+      scene.touchConcentrating and not(scene.actionSpent) and
+      (scene.phase == TouchComplete or terminalWitness)
+    ),
     scene.acting == (match scene.phase {
       | BeforeReady => RayCaster
       | RayHeld => RayCaster
@@ -205,7 +287,7 @@ module battleRuntimeTouchRayTouchMbt {
 
   action step = any {
     doReadyRay, doEndReadyTurn, doStartTouch, doTouchTarget, doTouchAttack,
-    doReleaseRay, doRayTarget, doRayAttack, doRayDamage, doRaySave,
+    doSeekingReroll, doReleaseRay, doRayTarget, doRayAttack, doRayDamage, doRaySave,
     doTouchDamage, doEndTouchTurn, doEndFighterTurn, doEndRayTurn,
   }
 }
