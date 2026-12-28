@@ -145,6 +145,10 @@ export const DAMAGE_REACTION_INSTRUCTIONS = [
   ACCOMPANIED_TELEPORTATION_INSTRUCTION,
 ] as const;
 
+/** SRD 5.2.1 "Phantasmal Force" (ASSUMPTIONS A207). */
+export const PHANTASM_REACH_INSTRUCTION =
+  "When a hole has phantasmReachRequest, copy it into spatialFacts with two more fields: dangerous, true when the phantasm is of a dangerous creature or a hazard, and distanceFeet, the target's distance from it, 0 inside its area. A phantasm that is harmless or too far away can't deal damage: the fill is refused, and cancel_battle_action drops the act.";
+
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
   "When hole.attack.endsReactionIfImpossible is true, this is a Reaction attack and its target may have moved since, for example by a push that came with the damage: report the true distance and cover as they are now. A distance out of the attack's reach or range, or cover total, is a valid answer: it ends the Reaction with no attack, the Reaction stays unspent, and the battle goes on.";

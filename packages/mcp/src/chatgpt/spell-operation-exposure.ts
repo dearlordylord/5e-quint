@@ -43,6 +43,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "chosenDamageResistance",
   ),
   saveGatedCurse: refineOperations("spellOperations", "saveGatedCurse"),
+  saveGatedPhantasm: refineOperations("spellOperations", "saveGatedPhantasm"),
   compelledNextTurnBehavior: refineOperations(
     "spellOperations",
     "compelledNextTurnBehavior",
@@ -307,6 +308,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   chosenDamageResistance: tool("cast_spell"),
   compelledNextTurnBehavior: tool("cast_spell"),
   saveGatedCurse: tool("cast_spell"),
+  saveGatedPhantasm: tool("cast_spell"),
   compositeTargetBuffWithAftermath: tool("cast_spell"),
   conditionImmunityAndTurnStartTemporaryHitPoints: tool("cast_spell"),
   conditionRemovalProtection: tool("cast_spell"),

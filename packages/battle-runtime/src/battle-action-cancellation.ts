@@ -150,6 +150,7 @@ const CANCELLABLE_COMMANDS = {
   exchangeSpellSlotForFeatureUse: true,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: true,
+  dealPhantasmDamage: true,
   interactWithObject: true,
   linkedDefenseResistanceDamageShareSeparation: true,
   movableZoneRam: true,
