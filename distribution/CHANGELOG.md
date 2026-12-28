@@ -569,7 +569,7 @@
   Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
   Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
-  Person, Geas, Greater Restoration, Remove Curse, Silence, Suggestion or
+  Person, Geas, Greater Restoration, Remove Curse, Silence or
   Telepathic Bond prepared can enter battle. None of these spells has a battle
   procedure, so none is offered there; until now each was taken for an
   unsupported form of a spell that has one, and stopped the battle from
@@ -1327,6 +1327,27 @@
   save against the cast deals half the damage and the caster doesn't
   concentrate. Stored in a Glyph of Warding, it lasts its full duration.
 
+- Suggestion runs in battle, through `saveGatedCondition`: one creature within 30
+  feet that the caster sees is Charmed while the caster concentrates, up to 8
+  hours. Its `spellTargetList` question has the new `targetHearingFactRequest`:
+  answer it with that `spellTargetHearsAndUnderstandsCaster` fact beside the
+  `spellTarget` fact, or the target is refused. A Deafened creature isn't
+  offered. The table plays how the creature pursues the suggestion, and reports
+  the activity done with the new runtime command `completeSuggestedActivity`, the
+  MCP tool `report_suggested_activity_done`, on any creature's turn. That ends
+  the spell, as damage from the caster or an ally does. The condition effect's
+  `targetDamagedByCasterOrAlly` escape has a new optional `alsoEndsWhen`
+  (ASSUMPTIONS A211).
+- Fixed: when a creature's save, an immunity or damage from the caster's side
+  ends a Concentration spell whose Charmed condition such damage ends, and it has
+  no other target, the caster stops concentrating.
+- Dispel Magic ends Suggestion, Charm Person and Charm Monster: aimed at the
+  charmed creature or at the spell itself (`activeEffectKind` `condition`), with
+  the ability check for a casting of a higher level than its Spell Slot
+  (ASSUMPTIONS A212).
+- In the Surface schema a duration's `earlyEnd` can be
+  `target_completes_suggested_activity`, and a creature target selection can ask
+  for `comprehension`: `hears_and_understands_caster`.
 - Charm Monster joins the SRD unit catalog and runs in battle, through
   `saveGatedCondition` as Charm Person does: any creature within 30 feet, one
   more for each slot level above 4, Charmed for 1 hour or until the caster or
