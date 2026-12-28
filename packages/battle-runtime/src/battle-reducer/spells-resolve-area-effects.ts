@@ -51,6 +51,7 @@ import {
   applyPersistentAreaTraitCastEffect,
   applyDirectionalPersistentAreaCastEffect,
   applyMagicalDarknessPointOriginCastEffect,
+  stateAfterMagicalDarknessDispelsLight,
   applyTranslatingPersistentAreaAreaHazardCastEffect,
   applyOriginAttachedPersistentAreaAreaHazardCastEffect,
   applyCasterMoveRepositionPersistentAreaCastEffect,
@@ -80,6 +81,12 @@ import { validateDirectionalPersistentAreaAreaPushFacts } from "./directional-ar
 import type { SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { isTrackedOngoingSpellLightEmitter } from "./magic-suppression-ongoing-effect.ts";
+import { spellAreaChoiceHoleWithOverlaps } from "./spell-area-overlap-choices.ts";
+import {
+  castDarknessAndLightAffectEachOther,
+  sunlightDispelsCastDarkness,
+} from "./sunlight-and-darkness.ts";
+import { breakBattleConcentration } from "./damage-apply.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 
 const byProcedure = Match.discriminator("procedure");
@@ -111,6 +118,10 @@ type AreaOngoingSpellReleaseResource =
       readonly kind: "storedGlyphSpellRelease";
       readonly selfOriginAreaAnchorId: CombatantId;
     };
+
+/** Who puts the area in its place: the caster, or the glyph that stores the spell. */
+const areaOriginOf = (resource: AreaOngoingSpellReleaseResource | undefined) =>
+  resource?.kind === "storedGlyphSpellRelease" ? "triggeredGlyph" : "caster";
 
 function ordinarySpellCastResource(
   metamagicApplications:
@@ -431,7 +442,7 @@ export function resolveMagicalDarknessPointOriginSpellAct(input: {
   /* v8 ignore stop -- @preserve */
   if (input.fillSet.areaChoice === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellAreaChoiceHole(input.invocation),
+      spellAreaChoiceHoleWithOverlaps(input.input.state, input.invocation),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -471,13 +482,36 @@ export function resolveMagicalDarknessPointOriginSpellAct(input: {
     actorId: input.actorId,
     invocation: input.invocation,
     resource: input.releaseResource ?? ordinarySpellCastResource(),
-    applyEffect: (state) =>
-      applyMagicalDarknessPointOriginCastEffect({
-        state,
-        actorId: input.actorId,
+    applyEffect: (resourcedState) => {
+      const state = stateAfterMagicalDarknessDispelsLight({
+        state: resourcedState,
         areaChoice,
         invocation: input.invocation,
-      }),
+      });
+      const lights = trackedOngoingSpellLightEmittersByEffectRef(state);
+      const appearsInSunlight = areaChoice.spellCreatedLightOverlaps.some(
+        ({ effectRef }) => {
+          const light = lights.get(effectRef);
+          return (
+            light !== undefined &&
+            sunlightDispelsCastDarkness(state, light, input.invocation)
+          );
+        },
+      );
+      if (!appearsInSunlight) {
+        return applyMagicalDarknessPointOriginCastEffect({
+          state,
+          actorId: input.actorId,
+          areaChoice,
+          invocation: input.invocation,
+        });
+      }
+      // The sunlight it appeared in dispels it. A glyph's release has no
+      // Concentration to end.
+      return input.releaseResource?.kind === "storedGlyphSpellRelease"
+        ? state
+        : breakBattleConcentration(state, input.actorId);
+    },
   });
 }
 
@@ -495,11 +529,8 @@ function magicalDarknessAreaChoiceInvalidReason(
     if (emitter === undefined) {
       return "Darkness spell-light overlap must reference a tracked ongoing spell light.";
     }
-    if (
-      emitter.sourceSpellLevel >
-      invocation.dispelledSpellCreatedLightMaxSpellLevel
-    ) {
-      return "Darkness can only dispel overlapping spell-created light at or below its supported spell level limit.";
+    if (!castDarknessAndLightAffectEachOther(state, emitter, invocation)) {
+      return "A Darkness overlap must name spell-created light that the Darkness dispels, or sunlight that dispels the Darkness.";
     }
   }
   return null;
@@ -973,7 +1004,11 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (areaOngoingSpellFillSetHasUnrelatedFills(input.fillSet)) {
+  if (
+    areaOngoingSpellFillSetHasUnrelatedFills(input.fillSet) ||
+    (input.fillSet.areaChoice !== undefined &&
+      !("areaId" in input.fillSet.areaChoice))
+  ) {
     return invalidResult(
       input.input.state,
       "invalidFill",
@@ -985,9 +1020,7 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
     return needsHolesResult(input.input.state, input.input.subject, [
       spellAreaChoiceHole(
         input.invocation,
-        input.releaseResource?.kind === "storedGlyphSpellRelease"
-          ? "triggeredGlyph"
-          : "caster",
+        areaOriginOf(input.releaseResource),
       ),
     ]);
   }

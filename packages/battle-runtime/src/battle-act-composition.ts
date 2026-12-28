@@ -1181,7 +1181,26 @@ function runtimeSpellCommandPresentationText(
       suffixOperation: ({ operation }) => `${spellName}: ${operation}`,
     }),
   );
-  return { label, summary: `Use ${label}.` };
+  return {
+    label,
+    summary:
+      presentation.kind === "disperse"
+        ? dispersalSummary(state, spellName, runtimeCommandAreaId(subject))
+        : `Use ${label}.`,
+  };
+}
+
+/** The id the table gave the area tells two castings of one spell apart. */
+function dispersalSummary(
+  state: BattleState,
+  spellName: string,
+  areaId: BattleAreaId | undefined,
+): string {
+  const area = `the area of ${spellName} (${areaId})`;
+  return activeSpellEffectForAreaId(state, areaId)?.kind ===
+    "magicalDarknessPointOrigin"
+    ? `Report that a spell's sunlight now reaches ${area}, which dispels it.`
+    : `Report that ${area} was dispersed.`;
 }
 
 /**

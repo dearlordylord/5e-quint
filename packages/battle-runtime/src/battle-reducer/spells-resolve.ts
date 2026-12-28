@@ -1650,6 +1650,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      sunlightEmission: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       magicSuppressionEmanation: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2208,6 +2219,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedCurse",
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
+  "sunlightEmission",
   "magicSuppressionEmanation",
   "persistentAreaSaveConditionEscape",
   "persistentAreaSaveComposite",
@@ -4401,6 +4413,7 @@ function spendSpellActResolutionResources(
       persistentAreaSaveConditionEscape: spendSpellCast,
       persistentAreaSaveComposite: spendSpellCast,
       magicalDarknessPointOrigin: spendSpellCast,
+      sunlightEmission: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,
       compelledNextTurnBehavior: spendSpellCast,
       saveGatedCurse: spendSpellCast,
