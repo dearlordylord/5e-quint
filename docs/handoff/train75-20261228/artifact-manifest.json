@@ -69,17 +69,19 @@
       "artifact": "reviews/train75-composition-code-review.md",
       "sourceArtifact": "train75-composition-code-review.md",
       "originalSHA256": "2d94aa1174f0aa8116ab76111310a6912ad6d708e354efba6b98288960ec4898",
-      "publishedSHA256": "2d94aa1174f0aa8116ab76111310a6912ad6d708e354efba6b98288960ec4898",
+      "publishedSHA256": "1d959f9d48209202021ef104a6fd27167bcf9a1ba54f4b4a67ca4be2378502b5",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/train75-composition-rule-review.md",
       "sourceArtifact": "train75-composition-rule-review.md",
       "originalSHA256": "8ba3283d9f0fe3250603c407a551ee8befeea9e5417f1f2ac3b693c85d642256",
-      "publishedSHA256": "8ba3283d9f0fe3250603c407a551ee8befeea9e5417f1f2ac3b693c85d642256",
+      "publishedSHA256": "4cede7b0265a9963ebbb2cbae3813ae4570b7e782f84223500add834ab499ec5",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/train75-created-fall-code-review.md",
@@ -133,9 +135,10 @@
       "artifact": "reviews/train75-snapshot-rule-review.md",
       "sourceArtifact": "train75-snapshot-rule-review.md",
       "originalSHA256": "dae01e45247c59332d43c16ebbf841bda8c0733b2b57268bb1ae0394ba2232fb",
-      "publishedSHA256": "dae01e45247c59332d43c16ebbf841bda8c0733b2b57268bb1ae0394ba2232fb",
+      "publishedSHA256": "ae8f490ad47e387245ca2f84e0df8ac788f4055536acd4169ebd9ddf7643232c",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/train75-snapshot-code-review.md",
@@ -213,17 +216,19 @@
       "artifact": "reviews/train75-created-fall-rule-binding.json",
       "sourceArtifact": "train75-created-fall-rule-binding.json",
       "originalSHA256": "b237e253fd512f2b7e8bd01c3e72279713cb306c43aa45f3f52587c54397d86b",
-      "publishedSHA256": "b237e253fd512f2b7e8bd01c3e72279713cb306c43aa45f3f52587c54397d86b",
+      "publishedSHA256": "ae1ea49ddeace86c34a58771c1b4718ace6f1d4ee317da13d787b6ff825129d9",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/train75-codec-code-binding.json",
       "sourceArtifact": "train75-codec-code-binding.json",
       "originalSHA256": "1863e8cfc26cde002fba03efd22b1e564d8e68e95e9150bc90a1946ecb4d87ec",
-      "publishedSHA256": "1863e8cfc26cde002fba03efd22b1e564d8e68e95e9150bc90a1946ecb4d87ec",
+      "publishedSHA256": "27b0d337c0e6de68fcc87a098ed3ef358870d486ba37a7bb06568591fc7f6a76",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/train75-codec-rule-structural-binding.json",
@@ -237,9 +242,10 @@
       "artifact": "reviews/train75-codec-rule-binding.json",
       "sourceArtifact": "train75-codec-rule-binding.json",
       "originalSHA256": "8bc0b23b1e158f5a1261344b1c185e3280ded585023c87e798c976e48dc463fb",
-      "publishedSHA256": "79209af8b6c19cc6169e1493a2d2f991b93554f27b9a198d7c67b080506ee490",
+      "publishedSHA256": "5b4ffd9ef8229df83f10a829662dfa304e283705144f5b5f265028d7f344ea23",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/train75-created-record-code-binding.json",
@@ -301,9 +307,10 @@
       "artifact": "reviews/train75-first-code-binding.json",
       "sourceArtifact": "train75-first-code-binding.json",
       "originalSHA256": "51d8fdfa8ca86245ed3d14b7ca1f504eedd312836a46f04f94979671805c33ed",
-      "publishedSHA256": "51d8fdfa8ca86245ed3d14b7ca1f504eedd312836a46f04f94979671805c33ed",
+      "publishedSHA256": "aa5e2eaa8b303b10f02d5fbe1bc9883010d6f9ae6d320cd360b57468127a008b",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/train75-first-rule-binding.json.gz",
@@ -325,25 +332,28 @@
       "artifact": "reviews/snapshot-candidate/binding.json",
       "sourceArtifact": "train75-snapshot-candidate/binding.json",
       "originalSHA256": "05447c82b05deef09beb7756965a4b19dba8e976a73a029eb3a441d29e9656b6",
-      "publishedSHA256": "05447c82b05deef09beb7756965a4b19dba8e976a73a029eb3a441d29e9656b6",
+      "publishedSHA256": "964c07721e454bcfadea1dc69c895f5ad19021709ab04492ff0575bc425f96a9",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/generation-prep/first-adoption-root-review.json",
       "sourceArtifact": "train75-generation-prep/first-adoption-root-review.json",
       "originalSHA256": "6b56090aaf65d464e523ba216344cbf8fe3e0832920b24b4b4d66735bc52add7",
-      "publishedSHA256": "6b56090aaf65d464e523ba216344cbf8fe3e0832920b24b4b4d66735bc52add7",
+      "publishedSHA256": "e79a97cfba0ec8ea38e4ed5722d11c78c655dd25e4d81b0426fd1343a035e571",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/api-PREP/binding.json",
       "sourceArtifact": "train75-api-PREP/binding.json",
       "originalSHA256": "2d33cffd010932032d7b95f43a955f28428b48ca6d35febc188ee10368fe4e25",
-      "publishedSHA256": "2d33cffd010932032d7b95f43a955f28428b48ca6d35febc188ee10368fe4e25",
+      "publishedSHA256": "4419c43f8ecca73586b32e72c753ce751ed852adc0757360c9c8ae470a24df81",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/api-PREP/api-code-review.md",
@@ -397,33 +407,37 @@
       "artifact": "negative/root-plan.json",
       "sourceArtifact": "train75-negative/root-plan.json",
       "originalSHA256": "31c7834e2b473632e5d857e5f70f281e80abe7e2a39ae6f17f0fc674d558ad6d",
-      "publishedSHA256": "31c7834e2b473632e5d857e5f70f281e80abe7e2a39ae6f17f0fc674d558ad6d",
+      "publishedSHA256": "dd49c1ccbc3d23606ae084ae16262009df303d5f730d74466831ef82e0325032",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/root-verification.json",
       "sourceArtifact": "train75-negative/root-verification.json",
       "originalSHA256": "3f4afb5a09c4122ceb9047ce37cef23ad3594b4d7035d8e6d06d54b901f29e22",
-      "publishedSHA256": "3f4afb5a09c4122ceb9047ce37cef23ad3594b4d7035d8e6d06d54b901f29e22",
+      "publishedSHA256": "8a4bd01e482310a0b4b2834f3f2e592164dc9c0665869694d88e1ea4def02148",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "contract-strict/root-plan.json",
       "sourceArtifact": "train75-contract-strict/root-plan.json",
       "originalSHA256": "8c6b964471b794542cceb17a1de06844b3b486158be1a9dccf80f86321126299",
-      "publishedSHA256": "8c6b964471b794542cceb17a1de06844b3b486158be1a9dccf80f86321126299",
+      "publishedSHA256": "35fdc6160c8786e136d3602c468dc6ec4b3d719b7499efd2bfbe496bbd083705",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "contract-strict/root-verification.json",
       "sourceArtifact": "train75-contract-strict/root-verification.json",
       "originalSHA256": "415ffb0cac03ae51d808b3b3158d9d5c7dccee2fd796b3936bf936f7520546a8",
-      "publishedSHA256": "415ffb0cac03ae51d808b3b3158d9d5c7dccee2fd796b3936bf936f7520546a8",
+      "publishedSHA256": "89495e555f14aeb0545d68a55c0ddc5b691e2189ee4720ffe30d05d3060d4c61",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "contract-strict/settlement.exit",
@@ -437,17 +451,19 @@
       "artifact": "contract-strict/mcp-contract.vitest.json",
       "sourceArtifact": "train75-contract-strict/export/mcp-contract.vitest.json",
       "originalSHA256": "5c7b69764d60382c8f5393d3f8fb2d94b3543c8a17b8231f3e0df9563ff363d7",
-      "publishedSHA256": "f9d3c7d28d077c5c4d9dce7d4509395b5116b743dc826bd7e74934ed584e1c31",
+      "publishedSHA256": "8633c0b64196127a1b00b07ac08206264e31aebe23e00dc7d6b23507f99b9551",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "contract-strict/stages/mcp-contract.json",
       "sourceArtifact": "train75-contract-strict/export/stages/mcp-contract.json",
       "originalSHA256": "61ac2a2e689edccf91d44909ac3522fecc240c8b795421ab2595c2bd373f2af6",
-      "publishedSHA256": "7fbb133196124274e75c24b3bf710003340b854fecc80a859c8adcf7eb7c1bca",
+      "publishedSHA256": "cae37bd6c559277512fd6947f64deccb6cee086dc5c81035558184b907178b00",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "contract-strict/stages/mcp-contract.stderr",
@@ -469,9 +485,10 @@
       "artifact": "snapshot-candidate/root-map-verification.json",
       "sourceArtifact": "train75-snapshot-candidate/root-map-verification.json",
       "originalSHA256": "d861a4009e0af5b82c8093a4aa4e06f57213a8abecd5ebc1e28cc8fd07184473",
-      "publishedSHA256": "d861a4009e0af5b82c8093a4aa4e06f57213a8abecd5ebc1e28cc8fd07184473",
+      "publishedSHA256": "a4501a01c064992f33cee3a56b0808ca4d27cb9c78a4690787f91468e63f72ad",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "snapshot-candidate/settlement.exit",
@@ -485,9 +502,10 @@
       "artifact": "snapshot-candidate/stages/snapshot-candidate.json",
       "sourceArtifact": "train75-snapshot-candidate/export/stages/snapshot-candidate.json",
       "originalSHA256": "5104185dcb124f45a9ff470a642521c96c03bd6cf738c5bdb0e0ddae8a82a0b7",
-      "publishedSHA256": "81802a4924a3e573d7bb5620323831f930d636cff9bd25142424f55f4aa1c5fd",
+      "publishedSHA256": "6db4fc5ee97540f5f8664294b9e5b199e12dcdbfa913b476d253142fc06e7eb5",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "snapshot-candidate/stages/snapshot-candidate.stderr",
@@ -509,17 +527,19 @@
       "artifact": "report-candidates/root-recovered-candidates.json",
       "sourceArtifact": "train75-report-candidates/root-recovered-candidates.json",
       "originalSHA256": "444ddc9abd55455f270a3c29ab30fc238cd1587f0f200c2c58928e19172b9861",
-      "publishedSHA256": "444ddc9abd55455f270a3c29ab30fc238cd1587f0f200c2c58928e19172b9861",
+      "publishedSHA256": "c03fcdb95fdb0a7984237a03a728086d4897e99dc091e94f7a3bbb53a51387c9",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "report-candidates/root-adoption-approval.json",
       "sourceArtifact": "train75-report-candidates/root-adoption-approval.json",
       "originalSHA256": "a1bbb6c452aceb284051d9bde2ee0d2c45559faaae320f5602944b52e63ced06",
-      "publishedSHA256": "a1bbb6c452aceb284051d9bde2ee0d2c45559faaae320f5602944b52e63ced06",
+      "publishedSHA256": "afbdb3e1b2a33563439246b49b1ea374a01fde89d1e6111f2de0c2cad131a146",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "report-candidates/settlement.exit",
@@ -533,9 +553,10 @@
       "artifact": "postgen-owning/root-verification.json",
       "sourceArtifact": "train75-postgen-owning/root-verification.json",
       "originalSHA256": "912c6bdeee202f699bd58b5cda09dda290315fa2e6f05ce82bd462901c0aaaad",
-      "publishedSHA256": "912c6bdeee202f699bd58b5cda09dda290315fa2e6f05ce82bd462901c0aaaad",
+      "publishedSHA256": "ba2b4a14bd9b3b698e63e480950bb35a39e14e02d15d9df40ad29c2f65d446d1",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "postgen-owning/settlement.exit",
@@ -557,9 +578,10 @@
       "artifact": "postgen-owning/stages/opaque-tests.json",
       "sourceArtifact": "train75-postgen-owning/export/stages/opaque-tests.json",
       "originalSHA256": "d94fc1b93eaad04b1542c463be5dd62c0ab0bb3f301f51466c8845d8653b2889",
-      "publishedSHA256": "3e1f296095440f5ce69c84e5744019e2b3eaa91ce92a31565b9cce6be296afc8",
+      "publishedSHA256": "3ea323c956a72c43cc2e32a9faef36df636b52187ff5d90aa0f711f78633c049",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "postgen-owning/stages/opaque-tests.stderr",
@@ -589,25 +611,28 @@
       "artifact": "api-PREP/root-adoption-approval.json",
       "sourceArtifact": "train75-api-PREP/root-adoption-approval.json",
       "originalSHA256": "c08e400aafc76f6a4117aed52463e5c5cc6419cace5af40fa0422161e7fd3022",
-      "publishedSHA256": "c08e400aafc76f6a4117aed52463e5c5cc6419cace5af40fa0422161e7fd3022",
+      "publishedSHA256": "7393a2e44be7b353c393ac693555db05e348bf76c4d693597c4f0ac07394501f",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-PREP/api/child.json",
       "sourceArtifact": "train75-api-PREP/export/api/child.json",
       "originalSHA256": "2d2dda744d03d7983c96fa536815eeb09c32b0ae54b978188dcb065f032dcf97",
-      "publishedSHA256": "7c28f26dd2551702bddcc2de571fbfb575bbf4da5f6325acdb3fd85b0271e55d",
+      "publishedSHA256": "7a4c798f6899495e38403239290588b5614bbb08dfd7a8508c272030bd07538b",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-PREP/api/comparison.json",
       "sourceArtifact": "train75-api-PREP/export/api/comparison.json",
       "originalSHA256": "5f54703681ec7d6c88537dc51ebccc7d8061391353a15b31a689c9140ef1a8d4",
-      "publishedSHA256": "5f54703681ec7d6c88537dc51ebccc7d8061391353a15b31a689c9140ef1a8d4",
+      "publishedSHA256": "29c206a4f537a8003bfea3502f88761a77c628d183a7dc5dc1eda0a680e9c10f",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-PREP/api/complete-declarations.diff.gz",
@@ -621,9 +646,10 @@
       "artifact": "api-PREP/api/native-version.json",
       "sourceArtifact": "train75-api-PREP/export/api/native-version.json",
       "originalSHA256": "8bc127bd6af0f167cee4ae287fb4b5f8ea1678d6f57b113c2ee1d919cd616d14",
-      "publishedSHA256": "9ca720c1674df21bb44c9c6f1990875e34236e2c7c8c10607e97eb8f7a20cb5c",
+      "publishedSHA256": "686b78ae82c2d0ccf680ee8ee7873629dea142c99181be836fb97372023bd608",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-PREP/api/physical-manifest.json.gz",
@@ -637,17 +663,19 @@
       "artifact": "api-PREP/api/result.json",
       "sourceArtifact": "train75-api-PREP/export/api/result.json",
       "originalSHA256": "35792890660ee324637acf0878ff1265304e54d72b38bf604f3521af6382fa8a",
-      "publishedSHA256": "35792890660ee324637acf0878ff1265304e54d72b38bf604f3521af6382fa8a",
+      "publishedSHA256": "9c5279b4abaeb9575cac56bb7782fb3f4cb367abcd9acee3064202c1f9ad6956",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-PREP/api/source-ledger.json",
       "sourceArtifact": "train75-api-PREP/export/api/source-ledger.json",
       "originalSHA256": "52d3b0905833096dbcba010ee8da4a9b2f8850b36d92609a2de1d79424c933c9",
-      "publishedSHA256": "52d3b0905833096dbcba010ee8da4a9b2f8850b36d92609a2de1d79424c933c9",
+      "publishedSHA256": "ff9b0d6b2984ab6c28454109302e9e33113a890344ca12fd2f72e05978d802a3",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-PREP/api/stderr",
@@ -693,17 +721,19 @@
       "artifact": "api-confirm/api/child.json",
       "sourceArtifact": "train75-api-confirm/export/api/child.json",
       "originalSHA256": "cbb8977cc546882b12f3698101c4959d7ff3aabb154e0ccbb03e83c7cb200e65",
-      "publishedSHA256": "4efa18656bbb63f0f28f17e669cf4354c2d1f271f6f2cbb36d21afd9d87d00bc",
+      "publishedSHA256": "3c01836aa660b1f9b5a4a4bee9a3830c1731c1d6c32ac541d6b95317d1893291",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-confirm/api/comparison.json",
       "sourceArtifact": "train75-api-confirm/export/api/comparison.json",
       "originalSHA256": "6e35c87c91d7e04c140a020a847206dfb176f4f0b9c5262a7900f635baff438a",
-      "publishedSHA256": "6e35c87c91d7e04c140a020a847206dfb176f4f0b9c5262a7900f635baff438a",
+      "publishedSHA256": "e312248560382d13e392380e271dd11af9b78334a286c65769d534e02865e1ec",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-confirm/api/complete-declarations.diff",
@@ -717,9 +747,10 @@
       "artifact": "api-confirm/api/native-version.json",
       "sourceArtifact": "train75-api-confirm/export/api/native-version.json",
       "originalSHA256": "8bc127bd6af0f167cee4ae287fb4b5f8ea1678d6f57b113c2ee1d919cd616d14",
-      "publishedSHA256": "9ca720c1674df21bb44c9c6f1990875e34236e2c7c8c10607e97eb8f7a20cb5c",
+      "publishedSHA256": "686b78ae82c2d0ccf680ee8ee7873629dea142c99181be836fb97372023bd608",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-confirm/api/physical-manifest.json.gz",
@@ -733,17 +764,19 @@
       "artifact": "api-confirm/api/result.json",
       "sourceArtifact": "train75-api-confirm/export/api/result.json",
       "originalSHA256": "32f45fa9b70d7d662c077d8355183e936fa632b84efcbcdfc9bb887c64c0f2a9",
-      "publishedSHA256": "32f45fa9b70d7d662c077d8355183e936fa632b84efcbcdfc9bb887c64c0f2a9",
+      "publishedSHA256": "b94f608d4b0654943431ac22fd5ec6291c93794ff7c5c146a3230d39e573ad0b",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-confirm/api/source-ledger.json",
       "sourceArtifact": "train75-api-confirm/export/api/source-ledger.json",
       "originalSHA256": "cb44a60c5892293c86361a6c598f9489b7aeeb9b72b94afe4d19bf51a03ae2c6",
-      "publishedSHA256": "cb44a60c5892293c86361a6c598f9489b7aeeb9b72b94afe4d19bf51a03ae2c6",
+      "publishedSHA256": "c207ca27da2cb7b2e5669c07002cf6e85b9c08e5d440b7c341560289d72b7b5b",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "api-confirm/api/stderr",
@@ -773,17 +806,19 @@
       "artifact": "negative/raw/fall-hp-mutant.actual-results.json",
       "sourceArtifact": "train75-negative/export/fall-hp-mutant.actual-results.json",
       "originalSHA256": "df8aac0ecf510f400cda5f122fc282ee6f48424400844596cd82e4505cc23131",
-      "publishedSHA256": "af64571effdc20350a3c578e42524e803f670069c8a11fd786ad58832fdb9792",
+      "publishedSHA256": "436c6e20a331322d654eabc331c901b00d0f58bc2370dd57f532cabc242414aa",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/fall-hp-mutant.child.json",
       "sourceArtifact": "train75-negative/export/fall-hp-mutant.child.json",
       "originalSHA256": "ec05e0cdd05c24188e5829b2e2de92a45531fef985d11a836646ebead0bba1e9",
-      "publishedSHA256": "33ab14a25f7e172907c7e7858b55de27683e5e5eb0d81fa31e5c284ef357b858",
+      "publishedSHA256": "858288eb20df8ba97c45b4d0b59d6bdf416d56d8146c4b6cb6fd1b43b58a6276",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/fall-hp-mutant.stderr",
@@ -805,25 +840,28 @@
       "artifact": "negative/raw/fall-hp-mutant.vitest.json",
       "sourceArtifact": "train75-negative/export/fall-hp-mutant.vitest.json",
       "originalSHA256": "d0ff81b79059b3d0c189d85e844208457b3a7037d5d97058b8e416db9ffd49fc",
-      "publishedSHA256": "a7fb601f4237bdf2190f64df3aae2d0a00939757a9ae5273b626b17965509b8f",
+      "publishedSHA256": "7d1526b111087b16347a2c6759aefa92c632aa5677e0491177ccb1290ec59a70",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/fall-hp-restored.actual-results.json",
       "sourceArtifact": "train75-negative/export/fall-hp-restored.actual-results.json",
       "originalSHA256": "d0156bd97e69feba44478c22486f7d174479f4eecaa1be7565414fbf7d1fb3bd",
-      "publishedSHA256": "5698871372b821e33aacf706bc664955f6051199bd647e568faa525f1f958c82",
+      "publishedSHA256": "cb1be8d4056172887fb628358c8d0f3e92810aa1c4724f1546f145e45712b081",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/fall-hp-restored.child.json",
       "sourceArtifact": "train75-negative/export/fall-hp-restored.child.json",
       "originalSHA256": "1546263f8a841a5605461ec1a845b5f2d6c8dcb62cff6b46a9d859e4f08d9c52",
-      "publishedSHA256": "86dffa20c5767df2c71ec7af29ce1313a7cd1362c2d97d5e75801d4f40c6d26b",
+      "publishedSHA256": "4446a5906d2b37128548d14f35b023fa3addca394ef0f90efb8698e8684554a4",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/fall-hp-restored.stderr",
@@ -845,17 +883,19 @@
       "artifact": "negative/raw/fall-hp-restored.vitest.json",
       "sourceArtifact": "train75-negative/export/fall-hp-restored.vitest.json",
       "originalSHA256": "d10327e01ffe4eb307506275e8e85b7c37e0445d33d9b87d765485afed562f36",
-      "publishedSHA256": "47f4238451e00dfcddd727b6e794be8ccac8934fccba654d06c0359e4e4d9a1a",
+      "publishedSHA256": "3fe4256dd22edc43d545ea93b0707e787f894fd872d3e477a71f9ccdda37046f",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/guard-after.child.json",
       "sourceArtifact": "train75-negative/export/guard-after.child.json",
       "originalSHA256": "58863d6376e7f6c745b3ffd3b806f25db0d104c08bd1007a14545d44cd9e53cf",
-      "publishedSHA256": "30271758ea5485ffd1db63aa9d5150d852408036476c81337dcfe1118e895b16",
+      "publishedSHA256": "1a9825e90e4e0cdeb669fefee9cce79a6fb8cbff2fbeb8eddd8dfa587fb749cc",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/guard-after.stderr",
@@ -877,9 +917,10 @@
       "artifact": "negative/raw/guard-before.child.json",
       "sourceArtifact": "train75-negative/export/guard-before.child.json",
       "originalSHA256": "aadcf92b45f0a297352765a47ee560bd922cb5048ff860331b9246d1c86c3525",
-      "publishedSHA256": "57ab5640e128eb20c466cdcae8c3f56fbcce15ecefd360b2037f751fff582663",
+      "publishedSHA256": "82662331554ed67f8abee11a698ebb363ed47705585f7a2777a12b0fd755e6c6",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "negative/raw/guard-before.stderr",
@@ -901,9 +942,10 @@
       "artifact": "generation/first/public.child.json",
       "sourceArtifact": "train75-generation-prep/first-export/first/public.child.json",
       "originalSHA256": "8c0833f07818c3e4d3c9511cbe316efc58726515d223866b424d55bc7249fb96",
-      "publishedSHA256": "a0075a4b67e811e4fc132548549d962fb42cd38e6c48d0f283dda917ccdd85c7",
+      "publishedSHA256": "c56378724164d9715cae702e09c5f6f96f43fe55253771fe725a57bfd9bf314b",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "generation/first/public.stdout.log",
@@ -933,9 +975,10 @@
       "artifact": "generation/first/result.json",
       "sourceArtifact": "train75-generation-prep/first-export/first/result.json",
       "originalSHA256": "f2e42de76bafb6b4d5edc5a531bbec128180bd5902843eec53db22cadd3f7d49",
-      "publishedSHA256": "f2e42de76bafb6b4d5edc5a531bbec128180bd5902843eec53db22cadd3f7d49",
+      "publishedSHA256": "aab565e4699b25d711ff39b603955ffcf99dbf0c28255105067f98d50424cd73",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "generation/first/steps.json",
@@ -957,17 +1000,19 @@
       "artifact": "generation/first/changed-paths.json",
       "sourceArtifact": "train75-generation-prep/first-export/first/changed-paths.json",
       "originalSHA256": "925c6b4502c41a19d640b5fbdd65043a46661458be9163d3df76013a936a6279",
-      "publishedSHA256": "925c6b4502c41a19d640b5fbdd65043a46661458be9163d3df76013a936a6279",
+      "publishedSHA256": "78f4da1314e58551851115432f1f1eafecaf612b6eefbc7e5b5edb7b0b1eed60",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "generation/second/public.child.json",
       "sourceArtifact": "train75-generation-prep/second-export/second/public.child.json",
       "originalSHA256": "85992682cf58f649d233bad141d540854afa56a1e60fe18cc37b7786fe057a0d",
-      "publishedSHA256": "8793d90219f0a208d86da2c9bb94c95dc5bd604219a14316a4e177b81ef4d46b",
+      "publishedSHA256": "d97a7f3c0b332fc62fb8caa8089be2d866d31b50304c4f5e83c6edc9152dea61",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "generation/second/public.stdout.log",
@@ -1029,25 +1074,28 @@
       "artifact": "generation/root-pair-verification.json",
       "sourceArtifact": "train75-generation-prep/root-pair-verification.json",
       "originalSHA256": "91261301bf72fb203a3298c5d6f23b77100864ecfcd72a312ae343e5cd4effed",
-      "publishedSHA256": "91261301bf72fb203a3298c5d6f23b77100864ecfcd72a312ae343e5cd4effed",
+      "publishedSHA256": "e9cb6cd9ee94825a5b2ee3188e7a763f6e35fef9693e702efe2f44c3bd949684",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "generation/first-root-terminal-verification.json",
       "sourceArtifact": "train75-generation-prep/first-root-terminal-verification.json",
       "originalSHA256": "74d64fb155876eaa26709dd9f4e0879a9f65a5484db3f0466449cf21b7b51d45",
-      "publishedSHA256": "74d64fb155876eaa26709dd9f4e0879a9f65a5484db3f0466449cf21b7b51d45",
+      "publishedSHA256": "0c8c36f5d6766fa3d50819ceff7065560528f6882edd183543c0ebf7f6083fb3",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "generation/first-adoption-root-review.json",
       "sourceArtifact": "train75-generation-prep/first-adoption-root-review.json",
       "originalSHA256": "6b56090aaf65d464e523ba216344cbf8fe3e0832920b24b4b4d66735bc52add7",
-      "publishedSHA256": "6b56090aaf65d464e523ba216344cbf8fe3e0832920b24b4b4d66735bc52add7",
+      "publishedSHA256": "e79a97cfba0ec8ea38e4ed5722d11c78c655dd25e4d81b0426fd1343a035e571",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "generation/first-controller.exit",
@@ -1101,9 +1149,10 @@
       "artifact": "owning/mcp-created-fall.vitest.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/mcp-created-fall.vitest.json",
       "originalSHA256": "179a6ebc35645fd751f36da4ff427e677b978e9d204a2ed029e1ddc79c2084a5",
-      "publishedSHA256": "35e156c8e9e5d2f7ec7c2e5bb51b524deb580744eef454d2188b93b729a8dfce",
+      "publishedSHA256": "acf3acd2794df5ce024cc94add3daf194c91ac6d2eaef14566c3748ac5b836de",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/battle-neighbors.stderr",
@@ -1117,9 +1166,10 @@
       "artifact": "owning/stages/mcp-created-fall.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/stages/mcp-created-fall.json",
       "originalSHA256": "b14f933a6096876463ead4c1d64f65289ec26366f16e6f876da69ccef63875a6",
-      "publishedSHA256": "31b2d2d6ff4e675a0d9100a23d25ee4591a33a7ae61fd69dd8f3bfb94f916cae",
+      "publishedSHA256": "f283828115807370114714cb59a55b88f20f04dddbb5f650cbe0e79753e5335a",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/reaction-neighbor.stdout",
@@ -1133,17 +1183,19 @@
       "artifact": "owning/stages/battle-neighbors.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/stages/battle-neighbors.json",
       "originalSHA256": "4636832f876d38bf1b12be222ce24f1d2b64b068c74afd64a60af797bb1c2dbd",
-      "publishedSHA256": "0d3f6f88909b3b8ebc5828d4279f3ac8626958cbed629961087afed312c09420",
+      "publishedSHA256": "96660bccfd639adff6866f2e9868e83355ac1d019f9a9d69464031a3916e39af",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/mcp-play.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/stages/mcp-play.json",
       "originalSHA256": "2592b05f9bc1a525de28b04dc5895b911efd87de2811a48944f14d0f951e5146",
-      "publishedSHA256": "cc48862c1f6bff7ea8f39609d2f671499e5d98743469a27a960ec9bb6a518cf5",
+      "publishedSHA256": "2721226fd829e6ae2d94448ea0ca916507b95452832e77ada18eb1c3c6bcad6d",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/workspace-types.stderr",
@@ -1173,17 +1225,19 @@
       "artifact": "owning/stages/workspace-types.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/stages/workspace-types.json",
       "originalSHA256": "7758e51089c7531bf10128047a12b2eb8599bbe86b6e44a284ac6faa81f50a6e",
-      "publishedSHA256": "fd13bd80bb41c459b8c4c48b0542f7de93927e019a87e39e65ac3a9e9d79a1be",
+      "publishedSHA256": "6c855c746dcb03bf4d4bbe8d2cac8038fad7ca87ecea90ca4b443325cd8187a4",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/early-lint.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/stages/early-lint.json",
       "originalSHA256": "742df00f04bb64dbfdfbef09239277e36b8631237ac8e77ff56b79b985a38c0b",
-      "publishedSHA256": "c8ecb14f97873c299828acae1ed4052a500b6497b2ea77b83c86181b6b40fe7e",
+      "publishedSHA256": "ffede28bac11d7e88f9e751730fb92ddff91bb6adbcf757e676b49955023f93f",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/mcp-created-fall.stdout",
@@ -1221,9 +1275,10 @@
       "artifact": "owning/stages/complexity.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/stages/complexity.json",
       "originalSHA256": "27610098aab96ca0f57e96760830bb4ef14af9a57d3133148559f3b3ee506cbe",
-      "publishedSHA256": "96bce5adc5f961ba8f8d44badbc9c3a36ddfe94d40aae400355994e2da1408a7",
+      "publishedSHA256": "3448649025c9bac165dcaa5abb975bd877e3e9bacb2e09308f8247e437b591a9",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/mcp-play.stderr",
@@ -1245,9 +1300,10 @@
       "artifact": "owning/stages/reaction-neighbor.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/stages/reaction-neighbor.json",
       "originalSHA256": "a301c5ce777cbb4136afef108f948273d5762833e88601a1f86e998980859580",
-      "publishedSHA256": "b878eb334e6b7efef40408fdfeffbb66c4879ebb3a834d1a6b23ad13e335f524",
+      "publishedSHA256": "f4df5ebe6b74b744d3b433c256f06bde840740d9efce963e4f1e1f20d246eba6",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/stages/workspace-types.stdout",
@@ -1277,17 +1333,19 @@
       "artifact": "owning/worker-cpu/worker-21593.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/worker-cpu/worker-21593.json",
       "originalSHA256": "3f1010b9c9a8d8efac4a87c9c59bf9b3d867860525a300c7c6bcd86d02f3150e",
-      "publishedSHA256": "6bca03cf75db291ee28b2cf14f5dae024bbfdd47d81ee0494dbb24e3edb679f7",
+      "publishedSHA256": "d88872dd2930134d42d778306d7fc3ed7ce3e704ecaac703d05f564b0ac205ec",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/worker-cpu/worker-21593-exit.json",
       "sourceArtifact": "train75-owning/extracted/train75-owning-v1/worker-cpu/worker-21593-exit.json",
       "originalSHA256": "fcb7eac35fe84c85249d024a9242b5d6473bc395992c46854d244bc6cce2c679",
-      "publishedSHA256": "fcb7eac35fe84c85249d024a9242b5d6473bc395992c46854d244bc6cce2c679",
+      "publishedSHA256": "aff6f5da140e679badc1ca98360c96f20ac714f82106cf19a368bdc4711d2417",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "owning/worker-cpu/capture-result.json",
@@ -1301,25 +1359,28 @@
       "artifact": "report-candidates/baseline-convention-probe.json",
       "sourceArtifact": "train75-report-candidates/baseline-convention-probe.json",
       "originalSHA256": "9aba2a0f6f33be6fe74adb9c090ed38f24a5f6f548244be6b1e08b5963b08c6c",
-      "publishedSHA256": "9aba2a0f6f33be6fe74adb9c090ed38f24a5f6f548244be6b1e08b5963b08c6c",
+      "publishedSHA256": "c9dfa0f63f25eefbf5ad1acce2f7dce7476a778a908db7999bfce66b2f0176f9",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/report-candidates/binding.json",
       "sourceArtifact": "train75-report-candidates/binding.json",
       "originalSHA256": "a582287710d3e38c9052e5d0fced37be7c822d822b63a1b1fba3cde027b1c750",
-      "publishedSHA256": "a582287710d3e38c9052e5d0fced37be7c822d822b63a1b1fba3cde027b1c750",
+      "publishedSHA256": "f2724dee7da1b884d6a1ef7d339388c630addaabbe09cfa39b67a8c991c06230",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "reviews/report-candidates/prepared-binding.json",
       "sourceArtifact": "train75-report-candidates/prepared-binding.json",
       "originalSHA256": "f58f5b0d06c443375119dad6986706ec3dd140c9958bfa87c79e03a2e61f3f41",
-      "publishedSHA256": "f58f5b0d06c443375119dad6986706ec3dd140c9958bfa87c79e03a2e61f3f41",
+      "publishedSHA256": "26f57bb357c24520c8f4903215070589011d6c06b3e38352a0eed59aacbb5424",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "normalHooksFormatting": true
     },
     {
       "artifact": "report-candidates/quarantine/retention.json.gz",
