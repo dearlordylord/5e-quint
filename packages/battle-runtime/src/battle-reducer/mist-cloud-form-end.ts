@@ -2,8 +2,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-mist-cloud-form
 //
 // The ways a misty form ends on one creature while the spell may go on for its
-// other targets: its own Magic action, a drop to 0 Hit Points, and an effect
-// that returns a shape-shifter to its true form (ASSUMPTIONS A174).
+// other targets: its own Magic action, a drop to 0 Hit Points, Dispel Magic, and
+// an effect that returns a shape-shifter to its true form (ASSUMPTIONS A174).
 // RAW: .references/srd-5.2.1/spells.md, "Gaseous Form" ("The spell ends on the
 // target if it drops to 0 Hit Points or if it takes a Magic action to end the
 // spell on itself.").
