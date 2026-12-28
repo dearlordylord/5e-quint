@@ -19,10 +19,27 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
+- Added: Silence works in battle. Its cast asks one `spellAreaChoice` for a
+  `pointOriginSphere`, answered with `kind: "soundlessArea"`, a name for the area
+  (`areaId`) and the creatures entirely inside it (`insideIds`, the caster too if
+  it is one). They take no Thunder damage, have the Deafened condition, and can't
+  cast a spell with a Verbal component. A Sorcerer who knows Subtle Spell is
+  offered its Magic action casts with Subtle Spell only. When a creature crosses
+  the edge, report who is inside with the `runtimeCommand`
+  `reportSoundlessAreaOccupants`, or `report_aura_members` in ChatGPT, on any
+  creature's turn. The snapshot lists the areas in `soundlessAreas`. A creature
+  in an Antimagic Field's aura is free of the area. Sound, objects and the
+  Sphere's place stay with the table (ASSUMPTIONS A210).
+- Fixed: a spell cast with Subtle Spell always costs its Sorcery Point. For many
+  spells, such as Blur or True Strike, it cost none.
 - Breaking: `characterSheetResources` lists each recovery that works once until a Long
   Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
   resource with its `count` and `expended`, which MCP's character output shows
   too. Code that matches every resource `tag` needs a case for it.
+- Fixed: a Tiefling's Hellish Rebuke without a spell slot (Fiendish Legacy, the
+  Infernal legacy) was offered after damage and then refused with "Triggered
+  Reaction spell command requires a prepared slotted Reaction spell". It now
+  resolves at level 1 and spends the use, and no spell slot.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's
@@ -596,7 +613,7 @@
   Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
   Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
-  Person, Geas, Greater Restoration, Remove Curse, Silence, Suggestion or
+  Person, Geas, Greater Restoration, Remove Curse, Suggestion or
   Telepathic Bond prepared can enter battle. None of these spells has a battle
   procedure, so none is offered there; until now each was taken for an
   unsupported form of a spell that has one, and stopped the battle from

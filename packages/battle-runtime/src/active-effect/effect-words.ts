@@ -67,6 +67,7 @@ const EFFECT_WORDS: Readonly<
     "disadvantage on attack rolls and ability checks",
   selfTransformation: "changed body",
   smotheringGrapple: "smothering",
+  soundlessArea: "area without sound",
   sourceDamageRollPenalty: "weakened damage",
   spatialMeleeSpellAttackProxy: "floating weapon made by magic",
   spawnedCompanionSharedSenses: "senses shared with a familiar",

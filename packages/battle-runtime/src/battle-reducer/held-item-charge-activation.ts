@@ -51,7 +51,7 @@ import {
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { healingDiceTotal } from "./healing-dice.ts";
 import { applyHpHealing } from "./damage-apply.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   heldItemSavingThrowEffect,
   heldItemSavingThrowHole,

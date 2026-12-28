@@ -8,6 +8,7 @@ import { movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
   AREA_ID,
+  PICKED,
   POSITION_ID,
   SEEN,
   UNSEEN,
@@ -61,6 +62,7 @@ const spheres = (): readonly BattleSpellAreaIdentityChoice[] => [
   },
   { kind: "unanchoredPointOriginSphereArea", areaId: AREA_ID },
   { kind: "anchoredPointOriginSphereArea", ...placed },
+  { kind: "soundlessArea", areaId: AREA_ID, insideIds: [PICKED] },
 ];
 const sunlight = (): readonly BattleSpellAreaIdentityChoice[] => [
   {

@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 251,
-      "numerator": 246,
+      "denominator": 252,
+      "numerator": 247,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 251,
-      "numerator": 240,
+      "denominator": 252,
+      "numerator": 241,
       "percent": "95.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 297,
-      "numerator": 283,
+      "denominator": 298,
+      "numerator": 284,
       "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 297,
-      "numerator": 295,
+      "denominator": 298,
+      "numerator": 296,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 251,
-      "numerator": 246,
+      "denominator": 252,
+      "numerator": 247,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 251,
-      "numerator": 246,
+      "denominator": 252,
+      "numerator": 247,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -2792,7 +2792,7 @@
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
         "packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts"
       ],
-      "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and slot-level continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
+      "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot or free cast, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and payment continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
       "taskRefs": [
         "SRDINV69A",
         "SRDINV69B"
@@ -2810,6 +2810,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
         }
       ]
     },
@@ -5299,11 +5303,13 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/metamagic.ts",
-        "packages/battle-runtime/src/battle-reducer/metamagic-support.ts"
+        "packages/battle-runtime/src/battle-reducer/metamagic-support.ts",
+        "packages/battle-runtime/src/battle-reducer/effective-spell-components.ts"
       ],
-      "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, Silence, and future procedure-specific component consumers outside this profile subset.",
+      "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, lets the cast it suppresses the Verbal component of be made inside a soundless area, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, and future procedure-specific component consumers outside this profile subset.",
       "taskRefs": [
-        "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE"
+        "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE",
+        "SPELLS-L2-SILENCE"
       ],
       "title": "Unit feature applies Subtle Spell cast-local component suppression projection",
       "verificationOwners": [
@@ -5318,6 +5324,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
         }
       ]
     },
@@ -5760,6 +5770,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
         }
       ]
     },
@@ -11450,18 +11464,56 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-soundless-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-1-or-higher action spell that keeps a Sphere of silence at a point within a fixed range while its caster concentrates. The runtime owns the casting, the stored area with its Concentration, the Immunity to Thunder damage, the Deafened condition, and which casts are offered and accepted inside. The table says which creatures are entirely inside, at the casting and whenever one crosses the edge (ASSUMPTIONS A210).",
+      "taskRefs": [
+        "SPELLS-L2-SILENCE-QNT",
+        "SPELLS-L2-SILENCE"
+      ],
+      "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 297,
-        "numerator": 283,
+        "denominator": 298,
+        "numerator": 284,
         "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 297,
-        "numerator": 295,
+        "denominator": 298,
+        "numerator": 296,
         "percent": "99.3%"
       }
     },
@@ -16620,6 +16672,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SOUNDLESS_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
+          }
+        ],
+        "profileId": "spell.invocation-soundless-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
         ]
       }
     ],
@@ -33136,6 +33204,23 @@
         "spell.invocation-phantasm"
       ],
       "taskId": "SPELLS-L2-PHANTASMAL-FORCE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model silences only the creatures inside an area whose magic isn't suppressed: no Thunder damage, Deafened, and no cast that takes a Verbal component, which Subtle Spell takes away. A report changes one area only, and the area stands for 100 rounds of Concentration.",
+      "profileIds": [
+        "spell.invocation-soundless-area"
+      ],
+      "taskId": "SPELLS-L2-SILENCE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Silence from its Surface record, cast it, and refuse areas and creatures that don't fit and records of another shape. They check Thunder damage, Deafened, refused and unoffered casts with a Verbal component by the Magic action, a Bonus Action, a Reaction and a longer casting, the casts that Subtle Spell still allows, readied and ongoing spells, reports of who is inside, the end of Concentration, Dispel Magic and Antimagic Field.",
+      "profileIds": [
+        "spell.invocation-soundless-area",
+        "unit-feature.metamagic-cast-component-suppression"
+      ],
+      "taskId": "SPELLS-L2-SILENCE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -33186,14 +33271,14 @@
         "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 247,
-        "profileSubsetSupportedUnits": 85,
+        "profileFactDenominator": 248,
+        "profileSubsetSupportedUnits": 86,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 69
+        "unsupportedOrOtherUnits": 68
       },
       {
         "executableUnitDenominator": 157,
@@ -39753,6 +39838,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -45357,11 +45446,13 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/metamagic.ts",
-            "packages/battle-runtime/src/battle-reducer/metamagic-support.ts"
+            "packages/battle-runtime/src/battle-reducer/metamagic-support.ts",
+            "packages/battle-runtime/src/battle-reducer/effective-spell-components.ts"
           ],
-          "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, Silence, and future procedure-specific component consumers outside this profile subset.",
+          "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, lets the cast it suppresses the Verbal component of be made inside a soundless area, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, and future procedure-specific component consumers outside this profile subset.",
           "taskRefs": [
-            "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE"
+            "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE",
+            "SPELLS-L2-SILENCE"
           ],
           "title": "Unit feature applies Subtle Spell cast-local component suppression projection",
           "verificationOwners": [
@@ -45376,6 +45467,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
             }
           ]
         },
@@ -48633,6 +48728,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -48718,6 +48817,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -48803,6 +48906,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -52709,6 +52816,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -54015,6 +54126,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55336,6 +55451,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55452,6 +55571,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -61766,6 +61889,7 @@
         "testPaths": [
           "packages/mcp/src/dispelled-charm-played.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
@@ -72379,6 +72503,7 @@
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
+          "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
@@ -72667,19 +72792,117 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime soundless area owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored area with its Concentration, and what it does to the creatures inside. The Sphere's place, who is entirely inside it, and the sound it stops remain with the table."
         },
-        "reason": "Silence is authored and installed as an SRD Surface Spell Definition with Action casting that spends a level-2 Spell Slot, Ritual casting that takes 10 extra minutes and expends no Spell Slot, point-origin 20-foot-radius Sphere area identity, caster-owned Concentration up to 10 minutes, no sound creation or passage through the Sphere, Thunder damage Immunity for creatures and objects entirely inside it, Deafened for creatures entirely inside it, and Verbal-component spellcasting impossibility there. Task 5 claims no promoted battle-runtime profile because automatic sound propagation, area membership, entirely-inside adjudication, and Verbal-component availability are runtime-detached table-spatial/audio facts outside promoted battle Unit profiles.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future ritual casting owner",
+              "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle."
+            },
+            "mechanic": "casting Silence as a Ritual"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner",
+              "reason": "The glyph isn't offered Silence to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside."
+            },
+            "mechanic": "Immunity to Thunder damage for objects, sound itself, and automatic derivation of who is entirely inside the Sphere"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-soundless-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Silence admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting with Concentration for up to 10 minutes, from the authored SRD Silence Unit, spending a level-2-or-higher Spell Slot",
+          "a 20-foot-radius Sphere on a point within 120 feet, with the creatures the table says are entirely inside it",
+          "Immunity to Thunder damage and the Deafened condition for those creatures",
+          "none of those creatures can cast a spell with a Verbal component, as a Magic action, Bonus Action or Reaction or over a longer casting time",
+          "a Magic action casting with Subtle Spell, a spell without a Verbal component, a readied spell's release and later uses of a running spell still work inside",
+          "the table's report of who is inside, on any creature's turn",
+          "the area ends with its caster's Concentration or Dispel Magic, and a creature in an Antimagic Field's aura is free of it while others stay in it"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L2-SILENCE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-soundless-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-1-or-higher action spell that keeps a Sphere of silence at a point within a fixed range while its caster concentrates. The runtime owns the casting, the stored area with its Concentration, the Immunity to Thunder damage, the Deafened condition, and which casts are offered and accepted inside. The table says which creatures are entirely inside, at the casting and whenever one crosses the edge (ASSUMPTIONS A210).",
+          "taskRefs": [
+            "SPELLS-L2-SILENCE-QNT",
+            "SPELLS-L2-SILENCE"
+          ],
+          "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/silence.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/silence-play.test.ts"
+        ]
+      },
       "unitId": "silence"
     },
     {
@@ -74374,14 +74597,11 @@
       "sourceRecordPath": "packages/surface/content/thunderwave.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/silence-play.test.ts"
+        ]
       },
       "unitId": "thunderwave"
     },
@@ -75036,7 +75256,7 @@
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
             "packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts"
           ],
-          "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and slot-level continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
+          "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot or free cast, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and payment continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
           "taskRefs": [
             "SRDINV69A",
             "SRDINV69B"
@@ -75054,6 +75274,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         },
@@ -75121,6 +75345,7 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
+          "packages/mcp/src/free-rebuke-created-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts"

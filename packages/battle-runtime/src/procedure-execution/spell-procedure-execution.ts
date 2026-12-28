@@ -1222,6 +1222,19 @@ export type SunlightEmissionSpellProcedureExecution =
     };
   };
 
+export type SoundlessAreaSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "soundlessArea";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "pointOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    };
+  };
+
 export type MagicalDarknessPointOriginSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -2238,6 +2251,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly controlledVerticalSuspension: ControlledVerticalSuspensionSpellProcedureExecution;
   readonly magicalDarknessPointOrigin: MagicalDarknessPointOriginSpellProcedureExecution;
   readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
+  readonly soundlessArea: SoundlessAreaSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;

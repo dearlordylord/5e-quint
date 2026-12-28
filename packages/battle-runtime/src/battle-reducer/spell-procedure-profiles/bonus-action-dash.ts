@@ -32,7 +32,7 @@ import {
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
-import { activeOngoingFeaturesPreventSpellInvocation } from "../spells-invocation-guards.ts";
+import { preventedCastReason } from "../soundless-area-spellcasting.ts";
 import { snapshotBattle } from "../interrupt-execution.ts";
 import { CombatantId } from "../../identity.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "../../effect-execution-ref.ts";
@@ -610,18 +610,13 @@ function resolveGrantedAlternateActionCost(
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (
-    activeOngoingFeaturesPreventSpellInvocation(
-      input.input.state,
-      actor,
-      input.invocation,
-    )
-  ) {
-    return invalidResult(
-      input.input.state,
-      "staleSubject",
-      "bonus-action Dash effect is unavailable while an active ongoing feature prevents spellcasting.",
-    );
+  const preventedReason = preventedCastReason("bonus-action Dash effect", {
+    state: input.input.state,
+    actor,
+    invocation: input.invocation,
+  });
+  if (preventedReason !== undefined) {
+    return invalidResult(input.input.state, "staleSubject", preventedReason);
   }
 
   /* v8 ignore start -- @preserve -- Admitted Expeditious Retreat always has its SRD Verbal component; the non-revealing branch is retained only by the generic spell-facts shape. */
@@ -633,7 +628,6 @@ function resolveGrantedAlternateActionCost(
     input,
     [subject.actorId],
     { kind: "bonusAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;

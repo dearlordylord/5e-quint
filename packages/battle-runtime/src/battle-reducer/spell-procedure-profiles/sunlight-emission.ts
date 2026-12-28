@@ -491,9 +491,6 @@ function resolveSunlightEmission(
         areaChoice,
         invocation: input.invocation,
       }),
-    ...(input.metamagicApplications === undefined
-      ? {}
-      : { metamagicApplications: input.metamagicApplications }),
   });
 }
 

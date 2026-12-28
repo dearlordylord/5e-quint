@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "d59557195448ba75d8319bc12a6e6077a49e70867f4bfbaf38aa15c7e76ff3af"
+        "sha256": "7cb7954f4833d6314ea03be7d8c7fecf4d5787e81013202bafcbf185cc78b55d"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "fbea35006737144eee7050245989e3e7c6460e24c0a569532e1ef57ccc883391"
+        "sha256": "a275e1e4dcc6f4ebba11f668ad5d2ea249ca81c5bf30ed7f74d01eb7c2300f28"
       }
     ]
   },
@@ -110,7 +110,8 @@
     "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
     "BATTLE.SPELL.WIND_WALL",
     "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
-    "BATTLE.SPELL.PHANTASM"
+    "BATTLE.SPELL.PHANTASM",
+    "BATTLE.SPELL.SOUNDLESS_AREA"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -185,7 +186,8 @@
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
-      "BATTLE.SPELL.PHANTASM"
+      "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SOUNDLESS_AREA"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -259,7 +261,8 @@
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
-      "BATTLE.SPELL.PHANTASM"
+      "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SOUNDLESS_AREA"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -333,7 +336,8 @@
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
-      "BATTLE.SPELL.PHANTASM"
+      "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SOUNDLESS_AREA"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -441,7 +445,8 @@
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
-      "BATTLE.SPELL.PHANTASM"
+      "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SOUNDLESS_AREA"
     ]
   },
   "sourceOrPurePaths": [
@@ -642,6 +647,10 @@
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.ts",
     "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
+    "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts",
+    "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+    "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+    "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts",
     "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
@@ -690,6 +699,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/see-invisible-observer-sight.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-transformation-mode.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spatial-manifestation-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-attack-damage.ts",
@@ -761,6 +771,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
@@ -825,6 +836,7 @@
     "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts",
     "packages/battle-runtime/src/heat-metal-object-contact.mbt.test.ts",
     "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts",
+    "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
     "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts",
     "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
@@ -850,6 +862,8 @@
     "packages/battle-runtime/src/sleep-repeat-save.mbt.test.ts",
     "packages/battle-runtime/src/sleet-storm-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts",
+    "packages/battle-runtime/src/soundless-area.mbt.test.ts",
+    "packages/battle-runtime/src/soundless-area.test.ts",
     "packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/spell-curse.test.ts",
     "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.test.ts",
@@ -903,6 +917,7 @@
     "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-shining-smite.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-silence.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-sleet-storm-area-hazard.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-slow-active-penalties.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts",
@@ -936,6 +951,7 @@
     "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
     "packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
@@ -951,6 +967,7 @@
     "packages/battle-runtime/battle-runtime-sleep-repeat-save.mbt.qnt",
     "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-slow-active-penalties.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-soundless-area.mbt.qnt",
     "packages/battle-runtime/battle-runtime-spell-created-held-object-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
@@ -964,13 +981,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 161,
+      "semanticCore": 162,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 180
+      "totalResolvedOwnerPaths": 181
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1124,6 +1141,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
@@ -1208,10 +1226,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 81,
-    "sourceOrPure": 328,
-    "parityOrFixture": 144,
-    "qntFixtureSpec": 39,
+    "obligationCount": 82,
+    "sourceOrPure": 334,
+    "parityOrFixture": 148,
+    "qntFixtureSpec": 41,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
