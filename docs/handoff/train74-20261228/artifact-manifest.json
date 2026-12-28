@@ -213,9 +213,10 @@
       "artifact": "owning/root-terminal-verification.json",
       "sourceArtifact": "train74-owning/root-terminal-verification.json",
       "originalSHA256": "ed838260481be59fc5f752c76e121e0ee1c1f5ccfe654e9d8450d118131f99c1",
-      "publishedSHA256": "908e83d8dec627d25488020de7edc110f1bf784ad7578a858d3a04018bb61cb8",
+      "publishedSHA256": "42f231dd6da94d07dba66b52a6b0cadc7c488e0f6b59fecbdd7d821ae5b03b62",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning/settlement.exit",
@@ -229,9 +230,10 @@
       "artifact": "owning/stages/workspace-types.json",
       "sourceArtifact": "train74-owning/export/stages/workspace-types.json",
       "originalSHA256": "73bac3bbc2d71f41b3f3fa3c624ca9723f22ce41065d91199197a9a04af07cb4",
-      "publishedSHA256": "37566ab081593dc50bd62d6e158bfaa36fb2c1ed1e4c0c1e544803e77173d931",
+      "publishedSHA256": "ab0a207ba2d4b10ba032ffedc06c031625fb463f744140dc72f374ca5083f0bf",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning/stages/workspace-types.stderr",
@@ -253,9 +255,10 @@
       "artifact": "owning-resume/root-terminal-verification.json",
       "sourceArtifact": "train74-owning-resume/root-terminal-verification.json",
       "originalSHA256": "149e212eebf89429fd66a12e45bd828b5101fa53fe8f1766ea9a9b48c4822e32",
-      "publishedSHA256": "8bb098d70d7e2fa626e2bb625e27682309907445da54ec5d8b51abfcea37d7df",
+      "publishedSHA256": "61f5fb43e65fb6b885bf66815d225c907189d08b3e51c002b3618edbe950de15",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/settlement.exit",
@@ -293,9 +296,10 @@
       "artifact": "owning-resume/character-metamagic.vitest.json",
       "sourceArtifact": "train74-owning-resume/export/character-metamagic.vitest.json",
       "originalSHA256": "776aec758395325edf11c82f33d06fa35a15398cd59c39940a7e0d9fc6432317",
-      "publishedSHA256": "c735d3a855224aca537c9339fa8cef5e98dd5dbc3a67724e6b79880466137d12",
+      "publishedSHA256": "aceb2f1916fd7e8baa121a0787bab765fd2e33b51af25b18a77320ae6711a8e4",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/mcp-subtle.vitest.json.gz",
@@ -309,9 +313,10 @@
       "artifact": "owning-resume/stages/battle-neighbors.json",
       "sourceArtifact": "train74-owning-resume/export/stages/battle-neighbors.json",
       "originalSHA256": "5744c7ba65476bd717108c3d057a41962d357779ee53d3b3d432acad3fd37172",
-      "publishedSHA256": "123d89b4632682d66fc345680e3a16f4505d0e412fcdd793c4c7c9db43be5b2a",
+      "publishedSHA256": "30e7c018a0e42bf9b4cb1aa9274cb0f7cd219ad83bdc21daec441d1d450d1c68",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/stages/battle-neighbors.stderr",
@@ -333,9 +338,10 @@
       "artifact": "owning-resume/stages/character-metamagic.json",
       "sourceArtifact": "train74-owning-resume/export/stages/character-metamagic.json",
       "originalSHA256": "0b88ab391652f004c2ad2b263c3f6f46a2993d200a5d0afb4e5c762e96963c29",
-      "publishedSHA256": "f8d21f916ede0f47393215b308eb6fb4b2496044121ba975fadeb32a6336595a",
+      "publishedSHA256": "c856dd7e02b69f1ce723e0cb818bcdb04cc82b8823c801de85dd18cabc16604c",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/stages/character-metamagic.stderr",
@@ -357,9 +363,10 @@
       "artifact": "owning-resume/stages/import-fix-lint.json",
       "sourceArtifact": "train74-owning-resume/export/stages/import-fix-lint.json",
       "originalSHA256": "fd647ad2e96bacb3a1d67807dd2b343def305c1d40fc01f0421fa9f9a41fd613",
-      "publishedSHA256": "92a5f9d3e97c6d9fcf6d4f1122be9e1e8e591e60d043d8c9058c6df08a5a3e4b",
+      "publishedSHA256": "76798756c7d78c5d6f383c71b3530c27766b41caeb50e014e8b0ad7f92bd14a6",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/stages/import-fix-lint.stderr",
@@ -381,9 +388,10 @@
       "artifact": "owning-resume/stages/mcp-contract.json",
       "sourceArtifact": "train74-owning-resume/export/stages/mcp-contract.json",
       "originalSHA256": "75f6398c7b5f45031efd546055500e556d645e154c344e85a31c74ad226ffbbe",
-      "publishedSHA256": "e16a9f018a703134fb40b678ab241fce8606f264d79574f5476c2f8742022c56",
+      "publishedSHA256": "4fd50ba0233012d01e4e3e46aca1230065ecb8bf23f64f427d16ebc16f8789e2",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/stages/mcp-contract.stderr.gz",
@@ -405,9 +413,10 @@
       "artifact": "owning-resume/stages/mcp-play.json",
       "sourceArtifact": "train74-owning-resume/export/stages/mcp-play.json",
       "originalSHA256": "2af4de8e2b9bd03e0614ca42c109d22c4df36ce42dcb6326803cff5180da471b",
-      "publishedSHA256": "444e9863f51912072304075f4ca63104a9b142ccd3274cf70986549e8cc1fa6c",
+      "publishedSHA256": "10285bd0da9dace19b468db5737601b503bba7d325ab325e725853b663c0d8ab",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/stages/mcp-play.stderr",
@@ -429,9 +438,10 @@
       "artifact": "owning-resume/stages/mcp-subtle.json",
       "sourceArtifact": "train74-owning-resume/export/stages/mcp-subtle.json",
       "originalSHA256": "f877e62bf476b177f14719caf1d51f009622e6d85021873c7e9104b91bdadc5f",
-      "publishedSHA256": "605795a0d010cbed925b9668c98143f4f65075093374c87a555e98e641f1d060",
+      "publishedSHA256": "737762f93833476c41b64fa36ea92cada40981e9fb217cd28696d770388d28b6",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/stages/mcp-subtle.stderr",
@@ -453,9 +463,10 @@
       "artifact": "owning-resume/stages/workspace-types.json",
       "sourceArtifact": "train74-owning-resume/export/stages/workspace-types.json",
       "originalSHA256": "7f744c32a97038a35f7904d3f339650b624019cd51dab9aae89f2d28ad76fb27",
-      "publishedSHA256": "072dd270e66218e7828f1cf2b3894cc1159bde25e56e831f01d5f02dd36fa214",
+      "publishedSHA256": "1dd9bb2ba03de706e99fb9032167e0b8c25ea1857e61703340998093b6873c98",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "owning-resume/stages/workspace-types.stderr",
@@ -485,17 +496,19 @@
       "artifact": "contract-strict/mcp-contract.vitest.json",
       "sourceArtifact": "train74-contract-strict/export/mcp-contract.vitest.json",
       "originalSHA256": "eb4435b46ac2427c9cace9f7467b59ff2ff83386eb4b6f268e5b93f89764c174",
-      "publishedSHA256": "176ac6f2c26681754969620ca9c1b8c558f65585ae363b1c2494196892cf9fa2",
+      "publishedSHA256": "8a4895964631d34776e4ebfb086d1c872e8d29740c9957f62734593fb33f302a",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "contract-strict/stages/complexity.json",
       "sourceArtifact": "train74-contract-strict/export/stages/complexity.json",
       "originalSHA256": "0ea2b6ca9ae6950f4413fc6f3e2f1708d8b63970727467588ca6ae9bcd8bacb1",
-      "publishedSHA256": "b37dba77b71387845b86b2633445be861376fcce2b2e0bca63bffe10be9dd9be",
+      "publishedSHA256": "cf5fec5b29d409cb615c47f9ec3bfd70d2006d96194472c35087f93391c52c58",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "contract-strict/stages/complexity.stderr",
@@ -517,9 +530,10 @@
       "artifact": "contract-strict/stages/mcp-contract.json",
       "sourceArtifact": "train74-contract-strict/export/stages/mcp-contract.json",
       "originalSHA256": "5f8e2d982c8faf92db2e1da2177ce3ce18625626c8c5b5cb25c0ad429a6458e6",
-      "publishedSHA256": "3d6dcfe7a146d8280c209eb789bc46a989b819179bcb1d3f4bcae36b14bc1d8e",
+      "publishedSHA256": "d1255f9348602966274eaf61f15fb7dacf61669b696a36849c8512137f84026c",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "contract-strict/stages/mcp-contract.stderr",
@@ -549,9 +563,10 @@
       "artifact": "focused-mbt/stages/focused-mbt.json",
       "sourceArtifact": "train74-focused-mbt/export/stages/focused-mbt.json",
       "originalSHA256": "dce24a97100d702a1a07690c2cd3126aed6cd3a1545b6d3502f8df1b56b87efe",
-      "publishedSHA256": "a7fafb3ae18a61c93e4564ee0d4ec68b0b558c87615555dfa6d23162186f3b1c",
+      "publishedSHA256": "37d562fa6f24e6ffaff900a51156c12260af798e8463880f16b3197c0031907d",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "focused-mbt/stages/focused-mbt.stderr",
@@ -581,9 +596,10 @@
       "artifact": "snapshot-candidate/stages/snapshot-candidate.json",
       "sourceArtifact": "train74-snapshot-candidate/export/stages/snapshot-candidate.json",
       "originalSHA256": "41666f7908d57f858e64ad4a9f6e2cd654959ca2a99e9d333b9e1927cb0fa009",
-      "publishedSHA256": "93ca0554ecea3f18526ffa7075f08df2ce52181523e96c7358759a7add7bdac3",
+      "publishedSHA256": "86b3544b741118f4ed4d1c5cb118949bcfca706f922861c783e85bb84e9e4eb4",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "snapshot-candidate/stages/snapshot-candidate.stderr",
@@ -645,9 +661,10 @@
       "artifact": "postgen-owning/stages/opaque-tests.json",
       "sourceArtifact": "train74-postgen-owning/export/stages/opaque-tests.json",
       "originalSHA256": "21f080893a1fa781b08322fef7a0a5646773a32b57124a4a4653e10fb3c7383c",
-      "publishedSHA256": "28d4e20b1ace288aa8421f11de460282ca1bbd0cd36dbf6aae476ae0c5eab769",
+      "publishedSHA256": "ed50ebbbaa5cc569731f4d77d76a75de705e9bb5e0f7fe7ba6798722f13c51b2",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "postgen-owning/stages/opaque-tests.stderr",
@@ -669,9 +686,10 @@
       "artifact": "postgen-owning/stages/opaque-types.json",
       "sourceArtifact": "train74-postgen-owning/export/stages/opaque-types.json",
       "originalSHA256": "320333e9f971cb916a0dab69b051295b28cd30aa6bdb698e38e6b3418f254c49",
-      "publishedSHA256": "3b406b81b2521e9b6559717cb9ac1b4ed6fa5854e28a638e59eec6e0b8cb0b59",
+      "publishedSHA256": "f52a899162560b6f57715687ea2224a6588b2d04ce80eb32309e7cabaf256ccf",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "postgen-owning/stages/opaque-types.stderr",
@@ -717,17 +735,19 @@
       "artifact": "api-PREP/api/child.json",
       "sourceArtifact": "train74-api-PREP/export/api/child.json",
       "originalSHA256": "e5cb4a518bf801be97ce19e0b60fb7b300f718553c9d35a285303ec1d4fc7391",
-      "publishedSHA256": "9a90b7563a44338f3c548bd077f3ed7a8dae1634b8ca8a09a562768e8d0b4586",
+      "publishedSHA256": "80d9c17dab5883e85e70e1472cdf166c46ab407f09db4e0b46ddfcc4656df4cd",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-PREP/api/comparison.json",
       "sourceArtifact": "train74-api-PREP/export/api/comparison.json",
       "originalSHA256": "d1ae4acca4d0b0bb5f23582bc78a569e45fe5c9cac19187dbfd20fac51ab86f7",
-      "publishedSHA256": "d1ae4acca4d0b0bb5f23582bc78a569e45fe5c9cac19187dbfd20fac51ab86f7",
+      "publishedSHA256": "1ea057655eb7f769dfe73f8075bcedbc335cc6b69445cee46d52e1e375a46688",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-PREP/api/complete-declarations.diff.gz",
@@ -741,9 +761,10 @@
       "artifact": "api-PREP/api/native-version.json",
       "sourceArtifact": "train74-api-PREP/export/api/native-version.json",
       "originalSHA256": "f0b9ddb0cf18b1b72d56affdd7da137a00fac82fb1153312ddceec764d53fa25",
-      "publishedSHA256": "9ca720c1674df21bb44c9c6f1990875e34236e2c7c8c10607e97eb8f7a20cb5c",
+      "publishedSHA256": "686b78ae82c2d0ccf680ee8ee7873629dea142c99181be836fb97372023bd608",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-PREP/api/physical-manifest.json.gz",
@@ -757,17 +778,19 @@
       "artifact": "api-PREP/api/result.json",
       "sourceArtifact": "train74-api-PREP/export/api/result.json",
       "originalSHA256": "813740a6579eee3b32d754f54579b44d7ccca0a96d66df28e589aec51a7833ef",
-      "publishedSHA256": "813740a6579eee3b32d754f54579b44d7ccca0a96d66df28e589aec51a7833ef",
+      "publishedSHA256": "4de8f9c0c74af91298d3d9d64885b3bc188d3f60f17a3f57bd089f8e8f5c4452",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-PREP/api/source-ledger.json",
       "sourceArtifact": "train74-api-PREP/export/api/source-ledger.json",
       "originalSHA256": "8f77ea87dd70636ac5d072d0d3d136edf5892d4ea5b3503fa2d5ad22fefbfe49",
-      "publishedSHA256": "8f77ea87dd70636ac5d072d0d3d136edf5892d4ea5b3503fa2d5ad22fefbfe49",
+      "publishedSHA256": "78ca71656236e9a8d1c8dc8f9417d29503cecddd25a5b50da3b96ae5fcb50f43",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-PREP/api/stderr",
@@ -813,17 +836,19 @@
       "artifact": "api-confirm/api/child.json",
       "sourceArtifact": "train74-api-confirm/export/api/child.json",
       "originalSHA256": "409dcd43f0e3435d404985959a4cbdbb6bdd8041321c03a68659cb85950552bd",
-      "publishedSHA256": "1e7e8e1e79761f29a9d53e7dbb37642d5a7bd310e6329a30983853942d8c92c7",
+      "publishedSHA256": "9e096a2739b40cdc9898614393ffc08a56894bfcc9bfa61af41ec2268575c6a0",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-confirm/api/comparison.json",
       "sourceArtifact": "train74-api-confirm/export/api/comparison.json",
       "originalSHA256": "61890ea9d2d2f214a24a555e6c4d21731111c5ad6a54e594567cb58bc002f06a",
-      "publishedSHA256": "61890ea9d2d2f214a24a555e6c4d21731111c5ad6a54e594567cb58bc002f06a",
+      "publishedSHA256": "a529aec5fb29677af3defecb7298e9b3be7acf356fe103621214a8534336483e",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-confirm/api/complete-declarations.diff",
@@ -837,9 +862,10 @@
       "artifact": "api-confirm/api/native-version.json",
       "sourceArtifact": "train74-api-confirm/export/api/native-version.json",
       "originalSHA256": "f0b9ddb0cf18b1b72d56affdd7da137a00fac82fb1153312ddceec764d53fa25",
-      "publishedSHA256": "9ca720c1674df21bb44c9c6f1990875e34236e2c7c8c10607e97eb8f7a20cb5c",
+      "publishedSHA256": "686b78ae82c2d0ccf680ee8ee7873629dea142c99181be836fb97372023bd608",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-confirm/api/physical-manifest.json.gz",
@@ -853,17 +879,19 @@
       "artifact": "api-confirm/api/result.json",
       "sourceArtifact": "train74-api-confirm/export/api/result.json",
       "originalSHA256": "24b20a647fff9d8bbc4a3ba71e93791c4040d7e80491a4dde55296337351074a",
-      "publishedSHA256": "24b20a647fff9d8bbc4a3ba71e93791c4040d7e80491a4dde55296337351074a",
+      "publishedSHA256": "bb878fdc9af63800f81f2ae9aeef10c2710563f5072e75e5e1da8e27c0fd981f",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-confirm/api/source-ledger.json",
       "sourceArtifact": "train74-api-confirm/export/api/source-ledger.json",
       "originalSHA256": "52d3b0905833096dbcba010ee8da4a9b2f8850b36d92609a2de1d79424c933c9",
-      "publishedSHA256": "52d3b0905833096dbcba010ee8da4a9b2f8850b36d92609a2de1d79424c933c9",
+      "publishedSHA256": "ff9b0d6b2984ab6c28454109302e9e33113a890344ca12fd2f72e05978d802a3",
       "pathNormalization": false,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "api-confirm/api/stderr",
@@ -933,33 +961,37 @@
       "artifact": "negative/raw/ordinary-dispel-control-control-mutant.vitest.json",
       "sourceArtifact": "train74-negative/export/ordinary-dispel-control-control-mutant.vitest.json",
       "originalSHA256": "e6735314bcade40d1a7730cc68876375090de1196885a94e2f41a8b3fdcc44fa",
-      "publishedSHA256": "2e116bee2db0cf0baa94bff1018386b39594d09996f4f084d74fe33d77042767",
+      "publishedSHA256": "49055d55133288bf960fbaf1b90843d86fac3876e5ade563955cfa9eef5cbafd",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/guard-after.child.json",
       "sourceArtifact": "train74-negative/export/guard-after.child.json",
       "originalSHA256": "fb5eb8f40c60e290320c46764225fec9023a06adf9604ee1c2e9172001e24120",
-      "publishedSHA256": "e5d7fe60083d245b0ed99d93deb99581504b985d7eabb3273247d1afc30e3711",
+      "publishedSHA256": "c36002d3d07dc23981eb32c4bc3af7afa3ea8a8f1933cabfe49669f275df4c2f",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/ordinary-dispel-control-control-restored.child.json",
       "sourceArtifact": "train74-negative/export/ordinary-dispel-control-control-restored.child.json",
       "originalSHA256": "ecb63817b453a35ef5d8afe482d40b6bc1beca3790df9e336da318ea86e6d2b7",
-      "publishedSHA256": "0d1129bc7c85a26b246ae8176222783f9bcd74b9bfcfe3d02580ddd592d9cd52",
+      "publishedSHA256": "c5d8a34dc42abda3baf9fca1b83a175bb2ad0badd682c300886c9eb7833dfaad",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/ordinary-dispel-control-control-mutant.child.json",
       "sourceArtifact": "train74-negative/export/ordinary-dispel-control-control-mutant.child.json",
       "originalSHA256": "927d015e92492d217da1304736b7255f2404085901282a18c739cb099f7151f2",
-      "publishedSHA256": "5c6af9ed1abf7dc448c4886b93315f4cb5c0db42b6ac7f6e8882293e30fbf361",
+      "publishedSHA256": "03eaf9e92d88bae740cdec36360a47d4e642255e321f3de1df6020794838d15d",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/free-rebuke-restored.actual-results.json.gz",
@@ -989,9 +1021,10 @@
       "artifact": "negative/raw/soundless-mutant.child.json",
       "sourceArtifact": "train74-negative/export/soundless-mutant.child.json",
       "originalSHA256": "7a63283dc9bc31253d7906a9620fdd20dfdc58f09b79cebe59339d1cd506e350",
-      "publishedSHA256": "8da23ae230efcbd862a49fa807d7e9f11c844c3a48e9de454383bfa969c518c4",
+      "publishedSHA256": "72a8a67d47410fe57ea5ab4b2001fc4050f94cc16cd79e8499bf105d1dc987f2",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/free-rebuke-mutant.vitest.json.gz",
@@ -1045,17 +1078,19 @@
       "artifact": "negative/raw/ordinary-dispel-control-control-restored.vitest.json",
       "sourceArtifact": "train74-negative/export/ordinary-dispel-control-control-restored.vitest.json",
       "originalSHA256": "a3aaad6080ef66c486e2dfeaa7c846fe57adc53a7caba2709b6e9033b3ed8bf3",
-      "publishedSHA256": "8ca5a88e7c3e06597c7fe72ce03bd3375ca83654541449102adb3e9a33abe263",
+      "publishedSHA256": "25094a6d90f26707514c19154617e90cab30ad6d84b41e4a554687f10722e911",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/soundless-restored.child.json",
       "sourceArtifact": "train74-negative/export/soundless-restored.child.json",
       "originalSHA256": "521da56765de223e96bb47cb17049447ec0f8b62ff851e49c93074dcd6b6750b",
-      "publishedSHA256": "6fe0e1b81de2de7be0dbc45675d77b7de71a464b934bebaf1e4e26f47ead5ea9",
+      "publishedSHA256": "417e668b88406907b8df821f72472356a3e087a2d778353bed7d09f75d718890",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/ordinary-dispel-control-control-mutant.stderr",
@@ -1069,17 +1104,19 @@
       "artifact": "negative/raw/guard-before.child.json",
       "sourceArtifact": "train74-negative/export/guard-before.child.json",
       "originalSHA256": "2bfc211343d4cc0ccb29467bd089fe25e80da256690cc0dd76141c3dd20f3d11",
-      "publishedSHA256": "40e39d26ebfb136c498dc729d28918aaa4fd6026723af9f7acae4bb700f59129",
+      "publishedSHA256": "b1cbd9d52246e99ff2a7dac73349dc442bbca61ccd8173365ff3a3c3f1498498",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/soundless-restored.vitest.json",
       "sourceArtifact": "train74-negative/export/soundless-restored.vitest.json",
       "originalSHA256": "ef655a5751d9f7f849140519670f9054201d9d8d632452dbb64ba6bd52a2b4e8",
-      "publishedSHA256": "de1a7bad18607cbd0916453a282b09c61b8f878d0be0b7f098bb15c1e956b061",
+      "publishedSHA256": "9c9a620124f0af162b2b04bb528f5f89e44aadc1cb367a2b9dc632c7eaaa575b",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/ordinary-dispel-control-control-restored.stdout",
@@ -1093,25 +1130,28 @@
       "artifact": "negative/raw/free-rebuke-mutant.child.json",
       "sourceArtifact": "train74-negative/export/free-rebuke-mutant.child.json",
       "originalSHA256": "fa16eb6fdcbc1f9f23b5ba66b7e9078a472854cd833f3d9d5af368bd7b47a8e2",
-      "publishedSHA256": "0179ea15ce45d80893df7a7f044f37ce5cb8194e8de83ccc1b7874b09ad712c1",
+      "publishedSHA256": "a8c10910038474d8c6df94c1c044c9f300f883426eb087d1a01682f5bcd015b1",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/free-rebuke-restored.child.json",
       "sourceArtifact": "train74-negative/export/free-rebuke-restored.child.json",
       "originalSHA256": "6e82e835934c79144e3babaad9302616c1040e6e887fad98f1fdea6497d9c610",
-      "publishedSHA256": "b8fa4605b766f221cb7e795da806ac6652a8970844f64db8649f97d368d8e025",
+      "publishedSHA256": "decf77ee2b8206df0e3baee01f90ea3c46256dda80cf1564f1fa6da2805b3958",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/ordinary-dispel-control-control-restored.actual-results.json",
       "sourceArtifact": "train74-negative/export/ordinary-dispel-control-control-restored.actual-results.json",
       "originalSHA256": "e4be33fd9078aa52d52b2402eda38f8ff2df9625a82183e9e790adeb8db0c341",
-      "publishedSHA256": "965c459e7fa5bc43bfe69bbd937f292fde3360581d84db1423262ae8da89ab9a",
+      "publishedSHA256": "635be8b3d6c948292e3973a468a24ebbb6c6a6c64027b62ec7ec15dfaed43b22",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/free-rebuke-mutant.stdout",
@@ -1149,9 +1189,10 @@
       "artifact": "negative/raw/ordinary-dispel-control-control-mutant.actual-results.json",
       "sourceArtifact": "train74-negative/export/ordinary-dispel-control-control-mutant.actual-results.json",
       "originalSHA256": "a424f04e59a9f6e38a2ebfad2cd7a4edc732e68712ce0e27c87f0b6b3d413d35",
-      "publishedSHA256": "aaa4d6d205c5041857952f5b88fc1707f420aae13551169e409027894357caa6",
+      "publishedSHA256": "4fa607b665e94ccdc4cb14c11ded10790ac6ac4b8abcf9cb3ce93e03a9a1bab4",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "negative/raw/guard-after.stderr",
@@ -1173,17 +1214,19 @@
       "artifact": "negative/raw/free-rebuke-restored.vitest.json",
       "sourceArtifact": "train74-negative/export/free-rebuke-restored.vitest.json",
       "originalSHA256": "c4e22cab1093e754181cd72126da4d9a2452eb79f742833d500af9d10c741dbe",
-      "publishedSHA256": "5dfa6f91750cb76cd98646277cb7afa5847fa231a93ebb795ed6038899dd6eb0",
+      "publishedSHA256": "f6712424f0260199ec4e5b19dd4d2bed9d8a6aeb9d91c0589e506ce41186a86b",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "generation/first/public.child.json",
       "sourceArtifact": "train74-generation-prep/first-export/first/public.child.json",
       "originalSHA256": "fb92dc681e9c35d74e990cd505b3f19743479c6f383e7270321a06a99ac8a7ae",
-      "publishedSHA256": "117f23a8b385326378471bd3a8ad070b835836fdf4998fe6e102f705a9ae464d",
+      "publishedSHA256": "282a16f204c11f1bfc1b919d3d50b38ae07e66a58ed7955d8a9ca1b40b270163",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "generation/first/public.stdout.log",
@@ -1245,9 +1288,10 @@
       "artifact": "generation/second/public.child.json",
       "sourceArtifact": "train74-generation-prep/second-export/second/public.child.json",
       "originalSHA256": "91abd11e3cd3052801ca1064069ec2cb39808ad2593e181954044207f59691f8",
-      "publishedSHA256": "6977604325009919dbb9212d002ab6ba978ab6c24d72ceafd7feaddb1fcadcce",
+      "publishedSHA256": "d4ad5625272de0aa9f7bc05682b834bf4f72392c28d853cd02d049e88ff2f036",
       "pathNormalization": true,
-      "gzip": false
+      "gzip": false,
+      "publicationFormatting": true
     },
     {
       "artifact": "generation/second/public.stdout.log",
