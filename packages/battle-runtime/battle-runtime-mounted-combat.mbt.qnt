@@ -8,8 +8,10 @@ module battleRuntimeMountedCombatMbt {
   // and spells.md, "Find Steed": the steed "functions as a controlled mount
   // while you ride it".
   //
-  // A Medium caster beside its Large steed, in a fight with a foe that shoves
-  // one of them, or commands the steed to halt, on each of its turns. The turns go round: caster, steed, foe.
+  // A Medium caster beside its Large steed. On each of its turns a second
+  // spellcaster shoves one of them, pushes both with a spell, commands the steed
+  // to halt, or turns the rider or its steed into a misty cloud. The turns go
+  // round: caster, steed, foe.
   // The core says what each step does; this model only draws the steps.
 
   type Turn = RidersTurn | MountsPlace | FoesTurn
@@ -99,8 +101,12 @@ module battleRuntimeMountedCombatMbt {
     onRidersTurn(canDirectMount(qState.qPair), afterDirectingMount(qState.qPair, choice))
   }
 
+  // A misty cloud is immune to the Prone condition (spells.md, "Gaseous Form").
+  pure def canDropProne(prone: bool, mistyCloud: bool): bool =
+    not(prone) and not(mistyCloud)
+
   action doRiderDropsProne =
-    onRidersTurn(not(qState.qPair.rider.prone), afterRiderDropsProne(qState.qPair))
+    onRidersTurn(canDropProne(qState.qPair.rider.prone, qState.qPair.rider.mistyCloud), afterRiderDropsProne(qState.qPair))
 
   action doRiderStands =
     onRidersTurn(canStandRider(qState.qPair), afterRiderStands(qState.qPair))
@@ -119,25 +125,43 @@ module battleRuntimeMountedCombatMbt {
       if (shovesRider) afterRiderMovedAlone(pair) else afterMountMovedAgainstItsWill(pair)
     }
 
-  action doShove = all {
+  action onFoesTurn(allowed: bool, after: Pair): bool = all {
     qState.qTurn == FoesTurn,
     not(qState.qFoeActed),
     nothingIsOwed,
-    nondet shovesRider = oneOf(Bool)
-    nondet prone = oneOf(Bool)
-    goesOn(afterShove(qState.qPair, shovesRider, prone), FoesTurn, true),
+    allowed,
+    goesOn(after, FoesTurn, true),
   }
 
-  action doCompelMount = all {
-    qState.qTurn == FoesTurn,
-    not(qState.qFoeActed),
-    nothingIsOwed,
-    goesOn(afterMountCompelled(qState.qPair), FoesTurn, true),
+  action doShove = {
+    nondet shovesRider = oneOf(Bool)
+    nondet prone = oneOf(Bool)
+    val misty =
+      if (shovesRider) qState.qPair.rider.mistyCloud else qState.qPair.mount.mistyCloud
+    onFoesTurn(not(prone and misty), afterShove(qState.qPair, shovesRider, prone))
+  }
+
+  action doPushBoth =
+    onFoesTurn(true, afterRiderAndMountMoved(qState.qPair))
+
+  action doCompelMount =
+    onFoesTurn(true, afterMountCompelled(qState.qPair))
+
+  // Only while it rides, and only a creature that isn't Prone, whose condition
+  // the form would suppress.
+  action doBecomeMistyCloud = {
+    nondet riderDoes = oneOf(Bool)
+    val prone = if (riderDoes) qState.qPair.rider.prone else qState.qPair.mount.prone
+    onFoesTurn(
+      isMounted(qState.qPair) and not(prone),
+      if (riderDoes) afterRiderBecomesMistyCloud(qState.qPair)
+      else afterMountBecomesMistyCloud(qState.qPair),
+    )
   }
 
   action doMountDropsProne = all {
     qState.qOffers.mountActsForItself,
-    not(qState.qPair.mount.prone),
+    canDropProne(qState.qPair.mount.prone, qState.qPair.mount.mistyCloud),
     nothingIsOwed,
     goesOn(afterMountDropsProne(qState.qPair), MountsPlace, false),
   }
@@ -171,7 +195,9 @@ module battleRuntimeMountedCombatMbt {
     doRiderStands,
     doChangeIncapacitated,
     doShove,
+    doPushBoth,
     doCompelMount,
+    doBecomeMistyCloud,
     doMountDropsProne,
     doSave,
     doEndTurn,

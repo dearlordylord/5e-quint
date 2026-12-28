@@ -1,8 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.MOUNTED_COMBAT
 // RAW trace: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
-// spells.md, "Find Steed". A caster rides its steed in a fight with a foe that
-// shoves them, or casts Command on the steed. The model says what each step does; the driver plays it through
-// the acts that the battle offers.
+// spells.md, "Find Steed". A caster rides its steed beside a second spellcaster
+// that shoves them, pushes both with Thunderwave, or casts Command or Gaseous
+// Form on one of them. The model says what each step does; the driver plays it
+// through the acts that the battle offers.
 import {
   hasCondition,
   removeCondition,
@@ -14,6 +15,7 @@ import {
 } from "@dnd/shared/mbt-runner";
 import { movementFeet } from "@dnd/shared/types";
 import { expect, it } from "vitest";
+import { creatureIsMistCloud } from "./active-effect/mist-cloud-form.ts";
 import { playedThrough, type BattlePlay } from "./battle-play.test-support.ts";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-state-execution.ts";
@@ -37,13 +39,15 @@ import {
   type BattleRuntimeCommand,
 } from "./index.ts";
 import {
-  besideCommandedSteed,
+  besideSteedAndCaster,
   commanded,
   commandedToHalt,
   creature,
   isRiding,
   mountActed,
   riderId,
+  thunderwaved,
+  turnedToMist,
   withCondition,
   withCreature,
 } from "./mounted-combat.test-support.ts";
@@ -66,7 +70,9 @@ const driverSchema = {
   doRiderStands: {},
   doChangeIncapacitated: {},
   doShove: { shovesRider: mbtPickSchemas.bool, prone: mbtPickSchemas.bool },
+  doPushBoth: {},
   doCompelMount: {},
+  doBecomeMistyCloud: { riderDoes: mbtPickSchemas.bool },
   doMountDropsProne: {},
   doSave: { total: mbtPickSchemas.int },
   doEndTurn: {},
@@ -132,13 +138,13 @@ const isIncapacitated = (play: BattlePlay) =>
 
 const createMountedCombatDriver = () =>
   defineDriver(driverSchema, () => {
-    let play = besideCommandedSteed();
+    let play = besideSteedAndCaster();
     const commands = (command: BattleRuntimeCommand) => () => {
       play = commanded(play, command);
     };
     return {
       init: () => {
-        play = besideCommandedSteed();
+        play = besideSteedAndCaster();
       },
       doMount: commands("mountCreature"),
       doDismount: commands("dismount"),
@@ -157,6 +163,12 @@ const createMountedCombatDriver = () =>
       doShove: ({ shovesRider, prone }) => {
         play = shoved(play, shovesRider, prone);
       },
+      doPushBoth: () => {
+        play = thunderwaved(play, [riderId, steedId]);
+      },
+      doBecomeMistyCloud: ({ riderDoes }) => {
+        play = turnedToMist(play, riderDoes ? riderId : steedId);
+      },
       doCompelMount: () => {
         play = commandedToHalt(play, steedId);
       },
@@ -171,7 +183,7 @@ const createMountedCombatDriver = () =>
 
 /**
  * The mount's movement and Disengage count on its rider's turn alone, and the
- * rider's movement too.
+ * rider's movement too, while it isn't a misty cloud with a Speed of its own.
  */
 function projection(play: BattlePlay) {
   const { state } = play.session;
@@ -182,11 +194,16 @@ function projection(play: BattlePlay) {
     Number(battleMovementBudgetForActor(state, id).remainingFeet);
   const isProne = (id: typeof riderId) =>
     hasCondition(combatantConditions(state, creature(play, id)), "prone");
+  const isMisty = (id: typeof riderId) =>
+    creatureIsMistCloud(creature(play, id));
   return {
     turn,
     mounted: isRiding(play),
     riderProne: isProne(riderId),
-    riderMovementLeft: turn === "RidersTurn" ? movementLeft(riderId) : null,
+    riderMisty: isMisty(riderId),
+    mountMisty: isMisty(steedId),
+    riderMovementLeft:
+      turn === "RidersTurn" && !isMisty(riderId) ? movementLeft(riderId) : null,
     mountProne: isProne(steedId),
     mountDodging: creature(play, steedId).dodging,
     mountDisengaged: directed
@@ -231,7 +248,12 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     turn,
     mounted: quintVariantTag(pair["seat"]) === "Mounted",
     riderProne: booleanField(rider, "prone"),
-    riderMovementLeft: ridersTurn ? Number(rider["movementLeftFeet"]) : null,
+    riderMisty: booleanField(rider, "mistyCloud"),
+    mountMisty: booleanField(mount, "mistyCloud"),
+    riderMovementLeft:
+      ridersTurn && !booleanField(rider, "mistyCloud")
+        ? Number(rider["movementLeftFeet"])
+        : null,
     mountProne: booleanField(mount, "prone"),
     mountDodging: booleanField(mount, "dodging"),
     mountDisengaged: directed ? booleanField(mount, "disengaged") : null,

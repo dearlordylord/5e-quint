@@ -312,7 +312,8 @@ export function battleAfterOwnMovement(
 
 /**
  * The battle once something moved these creatures against their will. A rider
- * moved itself is off its mount. One whose mount was moved owes a save.
+ * whose mount was moved owes a save, also when it was moved with its mount. One
+ * that was moved alone is off its mount.
  */
 export function battleAfterCreaturesWereMoved(
   state: BattleState,
@@ -321,13 +322,13 @@ export function battleAfterCreaturesWereMoved(
   if (movedIds.length === 0) return state;
   return battleRides(state).reduce(
     (battle, { rider, riding }) =>
-      movedIds.includes(rider.combatantId)
-        ? battleWithRiderOnFoot(battle, rider.combatantId)
-        : movedIds.includes(riding.mountId)
-          ? battleWithCreature(battle, {
-              ...rider,
-              riding: { ...riding, mountMoved: true },
-            })
+      movedIds.includes(riding.mountId)
+        ? battleWithCreature(battle, {
+            ...rider,
+            riding: { ...riding, mountMoved: true },
+          })
+        : movedIds.includes(rider.combatantId)
+          ? battleWithRiderOnFoot(battle, rider.combatantId)
           : battle,
     state,
   );

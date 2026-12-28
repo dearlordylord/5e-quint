@@ -151,6 +151,7 @@ module mountedCombatExamples {
       assert(fallOffSaveIsDue(afterMountKnockedProne(RIDING))),
       assert(fallOffSaveIsDue(afterMountMovedAgainstItsWill(RIDING))),
       assert(not(fallOffSaveIsDue(afterMountMovedAgainstItsWill(ON_FOOT)))),
+      assert(fallOffSaveIsDue(afterRiderAndMountMoved(RIDING))),
       assert(not(fallOffSaveIsDue(afterRiderDropsProne(RIDING)))),
       assert(not(fallOffSaveIsDue(afterMountDropsProne(RIDING)))),
       assert(not(isMounted(afterRiderMovedAlone(RIDING)))),

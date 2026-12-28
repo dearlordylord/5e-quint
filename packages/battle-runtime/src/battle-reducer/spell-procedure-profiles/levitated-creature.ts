@@ -930,8 +930,7 @@ function resolveControlledVerticalSuspension(
         : input.input.state;
   const initialRiseFeet =
     input.fillSet.controlledVerticalSuspensionInitialRiseFeet;
-  // Only an unwilling target makes the saving throw.
-  const targetIsWilling = input.fillSet.savingThrowOutcomes === undefined;
+  const { targetIsWilling } = saveGate;
   const suspended = applyControlledVerticalSuspensionSpellEffect(
     concentrationBase,
     input.actorId,

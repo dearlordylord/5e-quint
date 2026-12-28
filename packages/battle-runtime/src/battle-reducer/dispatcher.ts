@@ -245,6 +245,7 @@ import {
 import {
   isMountedCombatSubject,
   resolveMountedCombat,
+  resolveSaveToStayMounted,
   type MountedCombatSubject,
 } from "./mounted-combat-procedures.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
@@ -1611,7 +1612,7 @@ function resolveOwedRoll(
 ): BattleResolutionResult {
   const { subject } = input;
   return isFallSaveSubject(subject)
-    ? resolveMountedCombat({ ...input, subject })
+    ? resolveSaveToStayMounted({ ...input, subject })
     : resolveHeldItemDestructionRoll({ ...input, subject });
 }
 

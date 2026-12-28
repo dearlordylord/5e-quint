@@ -54,6 +54,7 @@ import {
   type BattleDirectedRide,
   type BattleRide,
 } from "./mounted-combat.ts";
+import { halfSpeedCostFeet } from "./half-speed-cost.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   battleMovementBudgetForActor,
@@ -75,7 +76,6 @@ const MOUNTED_COMBAT_COMMANDS = [
   "dismount",
   "directMount",
   "standMountFromProne",
-  "saveToStayMounted",
 ] as const;
 
 export type MountedCombatSubject = Extract<
@@ -109,16 +109,13 @@ export function resolveMountedCombat(
       directMount: (subject) => resolveDirectMount({ ...input, subject }),
       standMountFromProne: (subject) =>
         resolveStandMountFromProne({ ...input, subject }),
-      saveToStayMounted: (subject) =>
-        resolveSaveToStayMounted({ ...input, subject }),
     }),
   );
 }
 
-type SubjectOf<Command extends MountedCombatSubject["command"]> = Extract<
-  MountedCombatSubject,
-  { readonly command: Command }
->;
+type SubjectOf<
+  Command extends MountedCombatSubject["command"] | "saveToStayMounted",
+> = Extract<BattleSubject, { readonly command: Command }>;
 
 /**
  * What it costs the creature to mount or dismount, or null when it can't: "an
@@ -129,13 +126,12 @@ function seatChangeCostFeet(
   state: BattleState,
   rider: BattleCreatureState,
 ): number | null {
-  const speedFeet = Number(effectiveWalkSpeed(state, rider));
-  const costFeet = Math.floor(speedFeet / 2);
+  const costFeet = halfSpeedCostFeet(state, rider);
   const { remainingFeet } = battleMovementBudgetForActor(
     state,
     rider.combatantId,
   );
-  return speedFeet > 0 &&
+  return costFeet !== null &&
     costFeet <= Number(remainingFeet) &&
     canSpendMovement(state.currentTurnResources) &&
     !hasCondition(combatantConditions(state, rider), "prone")
@@ -392,7 +388,7 @@ export function fallSaveActs(
 }
 
 /** "you must succeed on a DC 10 Dexterity saving throw or fall off". */
-function resolveSaveToStayMounted({
+export function resolveSaveToStayMounted({
   state,
   subject,
   fills,

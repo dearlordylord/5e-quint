@@ -78,11 +78,11 @@ module mountedCombat {
       | Mounted(_) => true
     }
 
-  // Half the Speed, which a Speed of 0 has nothing to pay with.
+  // Half the Speed. A Speed too low for any has nothing to pay with.
   pure def halfSpeedCostFeet(speedFeet: int): int = speedFeet / 2
 
   pure def canPayHalfSpeed(speedFeet: int, movementLeftFeet: int): bool = and {
-    speedFeet > 0,
+    halfSpeedCostFeet(speedFeet) > 0,
     movementLeftFeet >= halfSpeedCostFeet(speedFeet),
   }
 
@@ -312,6 +312,11 @@ module mountedCombat {
       | Mounted(state) => Mounted({ ...state, mountMoved: true })
     },
   }
+
+  // An effect that moves the rider too still moves the mount "while you're on
+  // it".
+  pure def afterRiderAndMountMoved(pair: Pair): Pair =
+    afterMountMovedAgainstItsWill(pair)
 
   // What moves the rider alone takes it off its mount.
   pure def afterRiderMovedAlone(pair: Pair): Pair = { ...pair, seat: OnFoot }
