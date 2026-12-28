@@ -1241,8 +1241,11 @@ function acceptTouchHit(
 }
 
 function restorePendingTouch(result: BattleRuntimeTransactionResult) {
-  if (result.tag !== "needsHoles")
-    throw new Error("Expected an interrupted paid hit.");
+  if (
+    (result.tag !== "needsHoles" && result.tag !== "invalid") ||
+    result.transaction === null
+  )
+    throw new Error("Expected a pending Touch transaction.");
   const retained = retainBattleRuntimeContinuation(
     result.resolution.session,
     result.transaction,
@@ -1532,12 +1535,29 @@ test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
     }
     expectTouchResourcesPaid(driver.session(), route);
 
-    const atTouchDamage = answerBoth(save.replaySubject, [
-      concentrationSavingThrowFill(con, maintained),
-    ]);
+    const raySave = concentrationSavingThrowFill(con, maintained);
+    const atTouchDamage = answerBoth(save.replaySubject, [raySave]);
     const resumed = pendingReadiedSpellHoles(atTouchDamage);
     const damage = restorePendingTouch(atTouchDamage);
     driver = transactionDriver(damage.session, damage.transaction);
+    if (route === "Action" && !maintained) {
+      const replayedSave = driver.preview({
+        kind: "ordinarySubject",
+        subject: save.replaySubject,
+        fills: [raySave],
+      });
+      if (replayedSave.tag !== "invalid")
+        throw new Error("Expected the completed Ray save to be refused.");
+      expect(replayedSave.resolution.reason).toBe("staleSubject");
+      expect(replayedSave.resolution.envelope).toEqual(
+        atTouchDamage.resolution.envelope,
+      );
+      expect(replayedSave.resolution.session.state).toEqual(
+        damage.session.state,
+      );
+      const retry = restorePendingTouch(replayedSave);
+      driver = transactionDriver(retry.session, retry.transaction);
+    }
     expect(resumed.replaySubject).toEqual(cast.subject);
     expect(resumed.holes.map(({ kind }) => kind)).toEqual(["rolledDice"]);
     const touchDamage = findHole(resumed.holes, "rolledDice");
@@ -1560,9 +1580,26 @@ test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
     expectTouchResourcesPaid(driver.session(), route);
     expect(driver.session().state.combatants.get(wizardId)?.hp).toBe(17);
     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(24);
+    expect(
+      driver.session().state.combatants.get(secondWizardId)?.reactionAvailable,
+    ).toBe(false);
     expectTouchContinuationOwnership(driver.session(), maintained);
-    for (const actorId of [wizardId, fighterId, secondWizardId])
-      answerBoth({ tag: "runtimeCommand", actorId, command: "endTurn" }, []);
+    for (const [actorId, nextActorId] of [
+      [wizardId, fighterId],
+      [fighterId, secondWizardId],
+      [secondWizardId, wizardId],
+    ] as const) {
+      const ended = answerBoth(
+        { tag: "runtimeCommand", actorId, command: "endTurn" },
+        [],
+      );
+      expect(ended).toMatchObject({
+        tag: "settled",
+        resolution: {
+          envelope: { checkpoint: { currentActorId: nextActorId } },
+        },
+      });
+    }
     const retained = retainBattleRuntimeContinuation(driver.session(), null);
     if (Result.isFailure(retained)) throw new Error(retained.failure);
     const nextTurn = restoreBattleRuntimeContinuation(
