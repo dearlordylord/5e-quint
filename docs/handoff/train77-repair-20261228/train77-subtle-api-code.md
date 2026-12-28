@@ -1,0 +1,9 @@
+# Repair77 measured declarations — CODE artifact review
+
+**ACCEPT only the measured current ledger fields** (`measure`, `pathLedgerSha256`, `contentLedgerSha256`) recorded in the binding. Preserve `comparisonBaseline` exactly as historical metadata. No ledger was edited in this review.
+
+Independently read and hashed all488 BASE and488 HEAD declaration bodies, reconstructed both physical manifests and both path/content ledger fingerprints, and matched the approved BASE, actual physical manifest and ordinary emitter report. Paths are identical;487 declaration bodies are byte-identical. The sole changed `spell-execution-facts.d.ts` adds exactly99 bytes: `creatureSummoning.resolution.acceptsMetamagicApplications: true`. Reversing those three emitted lines restores the old declaration byte-for-byte. This is precisely the accepted facts opt-in; no Quickened rewrite or action-cost override is advertised. The dispatch forwarding adds no separate declaration change.
+
+The actual source is7925a9bcd7d06f3b68cc7c18388c52c4ec0efed7. Native7.0.2 performed ordinary emit on cache MISS; its retained child exit1 is the reported reviewed-ledger mismatch (`matchesReview:false`), not an approved passing rerun. The completed declaration report and physical files agree; stderr is empty. Collection wrapper success is not child success. Before/after full captures are identical.
+
+Measured HEAD totals488 files/11193410 bytes (BASE11193311 bytes). These count emitted declarations, not spell behaviors. All other exports and current declarations are byte-preserved. Approval covers the precise measured fields for deliberate manual adoption only; it does not replace owning gameplay, compiler checks, exact-head CI, or establish broader API capability readiness. No emit, check or compiler was run by this reviewer.

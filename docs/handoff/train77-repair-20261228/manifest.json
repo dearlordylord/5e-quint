@@ -1,0 +1,68 @@
+{
+  "source": "da7450c125543648d0695bb1e5eccf11c2ec4a5b",
+  "status": "STRICT_API_PASS; canonical repair CI not claimed",
+  "artifacts": [
+    {
+      "path": "train77-subtle-fix-code.md",
+      "originalSHA256": "e48b2ecebd819682c2b2c346882b636f48079d2fe90ec3e60f25c387c329559c",
+      "publishedSHA256": "e48b2ecebd819682c2b2c346882b636f48079d2fe90ec3e60f25c387c329559c",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "train77-subtle-fix-rule.md",
+      "originalSHA256": "c1465e46207dbb74fa876ffde3e5c0ac7bc94f989cca3e686afd6c5c0d9aa431",
+      "publishedSHA256": "c1465e46207dbb74fa876ffde3e5c0ac7bc94f989cca3e686afd6c5c0d9aa431",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "train77-subtle-fix-final-code.md",
+      "originalSHA256": "092712fea19a159c0f5d3e1c165eeafcfc2e227b8ecc5bc837f4354a63249ca1",
+      "publishedSHA256": "092712fea19a159c0f5d3e1c165eeafcfc2e227b8ecc5bc837f4354a63249ca1",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "train77-subtle-fix-final-rule.md",
+      "originalSHA256": "5a667685d0156e716329ec97f3a419c7faf0049768ab5baffb20ebd70ba8c879",
+      "publishedSHA256": "5a667685d0156e716329ec97f3a419c7faf0049768ab5baffb20ebd70ba8c879",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "train77-subtle-gen-code.md",
+      "originalSHA256": "cf1fc6a306e37936631d90919efb90fcde7f3e296a6fa2654e4290e5e9872ad3",
+      "publishedSHA256": "cf1fc6a306e37936631d90919efb90fcde7f3e296a6fa2654e4290e5e9872ad3",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "train77-subtle-gen-rule.md",
+      "originalSHA256": "d2ea95e097b6b2ca850ff4420b4d2d526f535c88ff5a7a6eb0409a293741ba5c",
+      "publishedSHA256": "d2ea95e097b6b2ca850ff4420b4d2d526f535c88ff5a7a6eb0409a293741ba5c",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "train77-subtle-api-code.md",
+      "originalSHA256": "2fb203a16a2e57baba6908a8eb00cd3ec71094ed974ba805ec756f4f96c8703f",
+      "publishedSHA256": "2fb203a16a2e57baba6908a8eb00cd3ec71094ed974ba805ec756f4f96c8703f",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "train77-subtle-api-rule.md",
+      "originalSHA256": "930864f9b635dc0d9521bc18a810055fdec8d3274ce97e040d71743d3217a6e6",
+      "publishedSHA256": "930864f9b635dc0d9521bc18a810055fdec8d3274ce97e040d71743d3217a6e6",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "source1739-code.md",
+      "originalSHA256": "99ca084a50053e3c3431b0473351cfd5d94dc08e246488288a98da68166c82d4",
+      "publishedSHA256": "99ca084a50053e3c3431b0473351cfd5d94dc08e246488288a98da68166c82d4",
+      "normalization": "Absolute machine paths and email addresses replaced; original digest retained. Review conclusions otherwise unchanged."
+    },
+    {
+      "path": "README.md",
+      "publishedSHA256": "b6c5ca1ae4604ed1e4227bb9f020cd6746c9ece3ee56d049cfbc7ad8cd4a8a15"
+    },
+    {
+      "path": "validation-summary.json",
+      "publishedSHA256": "1858b576966c37276186129327c982d28e9a2b3b89b40d8f885b33ce44273340"
+    }
+  ]
+}

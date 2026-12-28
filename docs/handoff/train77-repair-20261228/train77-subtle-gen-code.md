@@ -1,0 +1,9 @@
+# Repair77 FIRST generated certificate — CODE review
+
+**ACCEPT the exact collision-certificate candidate.** The complete JSONL retains1996 site rows and2166 occurrences. Removing only `siteFingerprint` makes the complete old/new multisets identical: no path, spell identity, role, identifier, occurrence count or exemption was added or removed. Exactly16 rows acquire new fingerprints, all in the two repaired source files (8 each); sorting accounts for the surrounding line movement.
+
+The canonical writer `check-authored-id-dispatch-boundary.cjs:5154–5175` chooses the enclosing top-level statement, prints it without comments, collapses whitespace and hashes that normalized AST text. The changed facts registry statement and common dispatch function therefore change fingerprints for existing Darkness/Light/Resistance/Teleport sites inside those statements even though those identities are unchanged. This is the expected consequence of the two reviewed Metamagic insertions, not a new authored-identity exemption.
+
+The retained actual child is `pnpm regenerate`, exit0 in320.11720180511475s on a9f34234f5c3dd4d7a37c0c9f5b45a66027d5a67. Its complete stdout records all14 named stages and final completion; the boundary check passes with1996 sites/2166 occurrences. The source map contains11452 bodies and differs only at this candidate path. Before/after Git head/tree/blob/index, module, critical/shared and report maps agree. All34 physical retained report bodies independently hash to their unchanged expected pins.
+
+Those numbers count certificate sites, occurrences, mapped files and retained reports; they do not establish spell-play coverage. No generator or check was rerun in this review. This accepts the finite FIRST artifact only: SECOND stability, owning execution, API approval and whole capability readiness remain separate. Exact source/candidate/raw/map hashes are in the accompanying binding.

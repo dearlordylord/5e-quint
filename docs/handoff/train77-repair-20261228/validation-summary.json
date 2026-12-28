@@ -1,0 +1,63 @@
+{
+  "finalSource": "da7450c125543648d0695bb1e5eccf11c2ec4a5b",
+  "originalSource": "b13c5e4ff6f9381493b453bd88a69d9842bc932d",
+  "qualifiedRepairSource": "a9f34234f5c3dd4d7a37c0c9f5b45a66027d5a67",
+  "generatedSource": "7925a9bcd7d06f3b68cc7c18388c52c4ec0efed7",
+  "owning": {
+    "head": "a9f34234f5c3dd4d7a37c0c9f5b45a66027d5a67",
+    "sourceCount": 11452,
+    "allMapsExact": true,
+    "stagesAllZero": true,
+    "tests": [
+      {
+        "suite": "battle",
+        "files": 8,
+        "passed": 198
+      },
+      {
+        "suite": "mcp",
+        "files": 3,
+        "passed": 167
+      }
+    ],
+    "settlement": "original=0 finalguard=0",
+    "archiveSHA256": "41a118ed92521f40ec66516d876b1b4abe2cee31b38be1d60f0e6623e316383d"
+  },
+  "generation": {
+    "head": "7925a9bcd7d06f3b68cc7c18388c52c4ec0efed7",
+    "firstSeconds": 320.11720180511475,
+    "secondSeconds": 307.8207607269287,
+    "secondByteStableSourceBodies": 11452,
+    "reports": 34,
+    "allMapsExact": true,
+    "secondArchiveSHA256": "8d983b1cbbc37ca70f879da326639d568dbb792229688227cce093c061e93237"
+  },
+  "api": {
+    "files": 488,
+    "baseBytes": 11193311,
+    "candidateBytes": 11193410,
+    "changedBodies": 1,
+    "addedBytes": 99,
+    "candidateChildExit": 1,
+    "reason": "Reviewed ledger mismatch; collection success is not approval.",
+    "strictConfirmation": {
+      "head": "da7450c125543648d0695bb1e5eccf11c2ec4a5b",
+      "status": "STRICT_ORDINARY_API_PASS",
+      "child0": true,
+      "cache": "miss",
+      "seconds": 89.0066614151001,
+      "all488PhysicalBodiesEqualApprovedCandidate": true,
+      "allGuardsExact": true,
+      "sourceCarry": "code/test/generation inputsexact7925; docs1739+manualledger onlydelta"
+    }
+  },
+  "originalCI": {
+    "workflow": 52298225576,
+    "job": 161738500826,
+    "rawSHA256": "b0bf7926a09146eb66fd29f15403fca6d3ac8eae9b46ec017f5155c07308634a",
+    "url": "https://github.com/dearlordylord/5e-quint/actions/runs/52298225576/job/161738500826",
+    "result": "FAILURE",
+    "failure": "subtle-cast.test.ts: find_steed Subtle Spell expected Sorcery Points [4], actual [5]."
+  },
+  "canonicalRepairCI": "NOT CLAIMED"
+}
