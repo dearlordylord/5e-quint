@@ -1,3 +1,5 @@
+import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
+import { invalidResult } from "../battle-reducer/result-helpers.ts";
 import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
 import { Result } from "effect";
 import {
@@ -786,231 +788,434 @@ test("native child return releases a grapple when Ray incapacitates its holder",
   );
 });
 
+const RAY_IMPLEMENTATION_ID = "lab1349/ray/v1";
+const RAY_REFUSAL = "Candidate Ray refused the corrected save";
+
+type PendingReverseStep = Extract<
+  BattleRuntimeTransactionResult,
+  { readonly tag: "needsHoles" }
+>;
+type PendingReverseHandle = {
+  readonly session: BattleRuntimeSession;
+  readonly transaction: PendingReverseStep["transaction"];
+};
+
+function openReverseWindow() {
+  const { initial, cast } = admittedTouchFixture();
+  const native = baseline(initial);
+  let result = native.run({
+    kind: "ordinarySubject",
+    subject: cast.subject,
+    fills: [],
+  });
+  if (
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "holes"
+  )
+    throw Error("Expected native Touch target");
+  const target = findHole(
+    result.resolution.envelope.frontier.holes,
+    "targetChoice",
+  );
+  const request = target.spellTargetSpatialFactRequest;
+  if (!request) throw Error("Expected Touch reach request");
+  result = native.run({
+    kind: "ordinarySubject",
+    subject: cast.subject,
+    fills: [
+      targetFill(target, fighterId, [
+        {
+          kind: "spellTarget",
+          casterId: wizardId,
+          targetId: fighterId,
+          sourceProcedureRef: request.sourceProcedureRef,
+          distanceFeet: movementFeet(5),
+        },
+      ]),
+    ],
+  });
+  if (
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "holes"
+  )
+    throw Error("Expected native Touch attack");
+  result = native.run({
+    kind: "ordinarySubject",
+    subject: cast.subject,
+    fills: [
+      attackRollFill(
+        findHole(result.resolution.envelope.frontier.holes, "attackRoll"),
+        { naturalD20: 15, total: 20 },
+      ),
+    ],
+  });
+  if (
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "interruptDecision"
+  )
+    throw Error("Expected actual native Ready window");
+  const frontier = result.resolution.envelope.frontier;
+  const choice = frontier.choices.find(
+    (choice) =>
+      choice.kind === "nestedProcedure" &&
+      choice.subject.tag === "runtimeCommand" &&
+      choice.subject.command === "releaseReadiedSpell",
+  );
+  if (
+    choice?.kind !== "nestedProcedure" ||
+    choice.subject.tag !== "runtimeCommand" ||
+    choice.subject.command !== "releaseReadiedSpell"
+  )
+    throw Error("Expected offered native Ray release");
+  const input = {
+    session: result.resolution.session,
+    transaction: result.transaction,
+    operation: {
+      kind: "interruptDecision" as const,
+      fill: interruptDecisionFill(frontier.decisionHole, {
+        kind: "resolve",
+        responderId: secondWizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: choice.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+    resolution: result.resolution,
+  };
+  return { input, cast, raySubject: choice.subject };
+}
+
+function reversePending(
+  step: BattleRuntimeTransactionResult,
+  subject: Parameters<
+    typeof settleBattleRuntimeTransactionWithProcedure
+  >[0]["procedure"]["subject"],
+) {
+  if (step.tag !== "needsHoles")
+    throw Error(
+      `Expected pending questions, got ${step.tag}: ${"message" in step.resolution ? step.resolution.message : ""}`,
+    );
+  const frontier = step.resolution.envelope.frontier;
+  if (frontier.kind !== "holes") throw Error("Expected ordinary questions");
+  expect(frontier.replaySubject).toEqual(subject);
+  return {
+    frontier,
+    handle: { session: step.resolution.session, transaction: step.transaction },
+  };
+}
+
+function reverseReply(
+  handle: PendingReverseHandle,
+  frontier: ReturnType<typeof reversePending>["frontier"],
+  fill: BattleFill,
+) {
+  return settleBattleRuntimeTransaction({
+    ...handle,
+    operation: {
+      kind: "ordinarySubject",
+      subject: frontier.replaySubject,
+      fills: [fill],
+    },
+  });
+}
+
+function saveReverseHandle(handle: PendingReverseHandle) {
+  const saved = retainBattleRuntimeContinuation(
+    handle.session,
+    handle.transaction,
+  );
+  if (Result.isFailure(saved)) throw Error(saved.failure);
+  return saved.success;
+}
+
+function restoreReverseHandle(
+  handle: PendingReverseHandle,
+  dependencies: ReadonlyMap<string, BattleProcedureRoute["resolve"]>,
+): PendingReverseHandle {
+  const restored = restoreBattleRuntimeContinuation(
+    structuredClone(saveReverseHandle(handle)),
+    undefined,
+    dependencies,
+  );
+  if (Result.isFailure(restored)) throw Error(restored.failure);
+  const { session, transaction } = restored.success;
+  if (transaction === null)
+    throw Error("Expected a restored pending transaction");
+  expect(session.state).toEqual(handle.session.state);
+  return { session, transaction };
+}
+
+function refuseReverseReply(
+  pending: ReturnType<typeof reversePending>,
+  fill: BattleFill,
+  message?: string,
+): PendingReverseHandle {
+  const rejected = reverseReply(pending.handle, pending.frontier, fill);
+  if (rejected.tag !== "invalid")
+    throw Error(`Expected an invalid reply, got ${rejected.tag}`);
+  if (message !== undefined) expect(rejected.resolution.message).toBe(message);
+  expect(rejected.resolution.session.state).toEqual(
+    pending.handle.session.state,
+  );
+  expect(rejected.resolution.envelope.frontier).toEqual(pending.frontier);
+  if (rejected.transaction === null) throw Error("Expected a returned retry");
+  return {
+    session: rejected.resolution.session,
+    transaction: rejected.transaction,
+  };
+}
+
+function playReverse({
+  maintained,
+  restoreRay,
+  poison = false,
+}: {
+  readonly maintained: boolean;
+  readonly restoreRay: boolean;
+  readonly poison?: boolean;
+}) {
+  const { input, cast, raySubject } = openReverseWindow();
+  let calls = 0;
+  let refuseCorrectedSave = false;
+  const resolve: BattleProcedureRoute["resolve"] = (admitted) => {
+    calls++;
+    const { subject, state, fills } = admitted.input;
+    if (
+      subject.tag !== "runtimeCommand" ||
+      subject.command !== "releaseReadiedSpell"
+    )
+      throw Error("Wrong candidate subject");
+    expect(subject).toEqual(raySubject);
+    if (
+      refuseCorrectedSave &&
+      fills.some((fill) => fill.kind === "concentrationSavingThrow")
+    )
+      return invalidResult(state, "invalidFill", RAY_REFUSAL);
+    return resolveCandidateReadiedSpell(
+      { ...admitted.input, subject },
+      admitted.interruptRouteOptions,
+    );
+  };
+  const dependencies = new Map([[RAY_IMPLEMENTATION_ID, resolve]]);
+  const opened = settleBattleRuntimeTransactionWithProcedure({
+    ...input,
+    procedure: {
+      subject: raySubject,
+      implementationId: RAY_IMPLEMENTATION_ID,
+      resolve,
+    },
+  });
+  const target = reversePending(opened, raySubject);
+  expect(calls).toBeGreaterThan(0);
+
+  function rayReply(
+    pending: ReturnType<typeof reversePending>,
+    fill: BattleFill,
+  ) {
+    const previousCalls = calls;
+    const answer = reverseReply(pending.handle, pending.frontier, fill);
+    expect(calls).toBeGreaterThan(previousCalls);
+    return answer;
+  }
+
+  const attack = reversePending(
+    rayReply(
+      target,
+      targetFill(findHole(target.frontier.holes, "targetChoice"), wizardId),
+    ),
+    raySubject,
+  );
+  const attackAnswer = attackRollFill(
+    findHole(attack.frontier.holes, "attackRoll"),
+    {
+      naturalD20: 15,
+      total: 20,
+    },
+  );
+  const damage = reversePending(rayReply(attack, attackAnswer), raySubject);
+  const raySave = reversePending(
+    rayReply(
+      damage,
+      damageRollFill(findHole(damage.frontier.holes, "rolledDice"), 4),
+    ),
+    raySubject,
+  );
+  const save = findHole(raySave.frontier.holes, "concentrationSavingThrow");
+  expect(save).toMatchObject({
+    dc: 10,
+    damageAmount: 4,
+    combatantId: wizardId,
+  });
+  expect(paid(raySave.handle.session.state)).toMatchObject({
+    hp: 18,
+    target: 30,
+    con: true,
+    reaction: false,
+    ready: true,
+    action: true,
+    slots: [{ expended: 1 }],
+  });
+  const saveAnswer = concentrationSavingThrowFill(save, maintained);
+  let correction = raySave;
+  if (restoreRay) {
+    if (poison) {
+      const unavailable = restoreBattleRuntimeContinuation(
+        structuredClone(saveReverseHandle(raySave.handle)),
+        undefined,
+        new Map(),
+      );
+      expect(Result.isFailure(unavailable)).toBe(true);
+      if (Result.isSuccess(unavailable))
+        throw Error("Restored without the selected candidate");
+      expect(unavailable.failure).toContain(
+        "selected procedure dependency is unavailable",
+      );
+    }
+    const coldSave = {
+      ...raySave,
+      handle: restoreReverseHandle(raySave.handle, dependencies),
+    };
+    const retry = refuseReverseReply(coldSave, {
+      ...saveAnswer,
+      holeId: attackAnswer.holeId,
+    });
+    correction = {
+      ...coldSave,
+      handle: restoreReverseHandle(retry, dependencies),
+    };
+  }
+
+  if (poison) {
+    refuseCorrectedSave = true;
+    const previousCalls = calls;
+    refuseReverseReply(correction, saveAnswer, RAY_REFUSAL);
+    expect(calls).toBeGreaterThan(previousCalls);
+    return;
+  }
+
+  let touchDamage = reversePending(
+    rayReply(correction, saveAnswer),
+    cast.subject,
+  );
+  const aftermath = touchDamage.handle.session.state;
+  expect(paid(aftermath)).toMatchObject({
+    hp: 14,
+    target: 30,
+    con: maintained,
+    reaction: false,
+    ready: false,
+    action: true,
+    slots: [{ expended: 1 }],
+  });
+  expect(aftermath.combatants.get(secondWizardId)?.concentration).toBeNull();
+  const speed = aftermath.combatants
+    .get(wizardId)
+    ?.activeEffects.filter(
+      (effect) =>
+        effect.kind === "speedModifier" &&
+        effect.sourceCombatantId === secondWizardId,
+    );
+  expect(speed).toMatchObject([{ change: { kind: "delta", deltaFeet: -10 } }]);
+
+  if (restoreRay) {
+    touchDamage = {
+      ...touchDamage,
+      handle: restoreReverseHandle(touchDamage.handle, dependencies),
+    };
+    const oldSaveRetry = refuseReverseReply(touchDamage, saveAnswer);
+    touchDamage = {
+      ...touchDamage,
+      handle: restoreReverseHandle(oldSaveRetry, dependencies),
+    };
+    const touchHole = findHole(touchDamage.frontier.holes, "rolledDice");
+    const badDiceRetry = refuseReverseReply(
+      touchDamage,
+      damageRollFillWithGroups(touchHole, [[1, 2]]),
+    );
+    touchDamage = {
+      ...touchDamage,
+      handle: restoreReverseHandle(badDiceRetry, dependencies),
+    };
+  }
+  finishReverseTouch(touchDamage, maintained);
+}
+
+function finishReverseTouch(
+  touchDamage: ReturnType<typeof reversePending>,
+  maintained: boolean,
+) {
+  const touchAnswer = damageRollFillWithGroups(
+    findHole(touchDamage.frontier.holes, "rolledDice"),
+    [[1, 2, 3]],
+  );
+  const settled = reverseReply(
+    touchDamage.handle,
+    touchDamage.frontier,
+    touchAnswer,
+  );
+  expect(settled.tag).toBe("settled");
+  if (settled.tag !== "settled") throw Error("Expected completed Touch");
+  expect(paid(settled.session.state)).toMatchObject({
+    hp: 17,
+    target: 24,
+    con: maintained,
+    action: true,
+    slots: [{ expended: 1 }],
+  });
+  const duplicate = reverseReply(
+    { session: settled.session, transaction: touchDamage.handle.transaction },
+    touchDamage.frontier,
+    touchAnswer,
+  );
+  expect(["invalid", "defect"]).toContain(duplicate.tag);
+  expect(duplicate.resolution.session.state).toEqual(settled.session.state);
+
+  let next = settled.session;
+  for (const [actorId, nextActorId] of [
+    [wizardId, fighterId],
+    [fighterId, secondWizardId],
+    [secondWizardId, wizardId],
+  ] as const) {
+    const end = findAct(next, {
+      tag: "runtimeCommand",
+      actorId,
+      command: "endTurn",
+    });
+    const ended = settleBattleRuntimeTransaction({
+      session: next,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: end.subject, fills: [] },
+    });
+    expect(ended.tag).toBe("settled");
+    if (ended.tag !== "settled") throw Error("Expected End Turn to settle");
+    expect(currentActorId(ended.session.state)).toBe(nextActorId);
+    next = ended.session;
+  }
+  expect(
+    discoverBattleActs(next).some(
+      ({ subject }) =>
+        subject.tag === "actionSpell" &&
+        subject.actorId === wizardId &&
+        subject.mode.tag === "repeatSiphon",
+    ),
+  ).toBe(maintained);
+  expect(paid(next.state)).toMatchObject({
+    hp: 17,
+    target: 24,
+    con: maintained,
+    slots: [{ expended: 1 }],
+  });
+}
+
 test.each([
   { maintained: false, restoreRay: false },
   { maintained: true, restoreRay: false },
   { maintained: false, restoreRay: true },
-])(
-  "reverse candidate Ray returns to native Touch %j",
-  ({ maintained, restoreRay }) => {
-    const { initial, cast } = admittedTouchFixture();
-    const native = baseline(initial);
-    let result = native.run({
-      kind: "ordinarySubject",
-      subject: cast.subject,
-      fills: [],
-    });
-    if (
-      result.tag !== "needsHoles" ||
-      result.resolution.envelope.frontier.kind !== "holes"
-    )
-      throw Error("Expected native Touch target");
-    const target = findHole(
-      result.resolution.envelope.frontier.holes,
-      "targetChoice",
-    );
-    const request = target.spellTargetSpatialFactRequest;
-    if (!request) throw Error("Expected Touch reach request");
-    result = native.run({
-      kind: "ordinarySubject",
-      subject: cast.subject,
-      fills: [
-        targetFill(target, fighterId, [
-          {
-            kind: "spellTarget",
-            casterId: wizardId,
-            targetId: fighterId,
-            sourceProcedureRef: request.sourceProcedureRef,
-            distanceFeet: movementFeet(5),
-          },
-        ]),
-      ],
-    });
-    if (
-      result.tag !== "needsHoles" ||
-      result.resolution.envelope.frontier.kind !== "holes"
-    )
-      throw Error("Expected native Touch attack");
-    result = native.run({
-      kind: "ordinarySubject",
-      subject: cast.subject,
-      fills: [
-        attackRollFill(
-          findHole(result.resolution.envelope.frontier.holes, "attackRoll"),
-          { naturalD20: 15, total: 20 },
-        ),
-      ],
-    });
-    if (
-      result.tag !== "needsHoles" ||
-      result.resolution.envelope.frontier.kind !== "interruptDecision"
-    )
-      throw Error("Expected actual native Ready window");
-    const frontier = result.resolution.envelope.frontier;
-    const choice = frontier.choices.find(
-      (choice) =>
-        choice.kind === "nestedProcedure" &&
-        choice.subject.tag === "runtimeCommand" &&
-        choice.subject.command === "releaseReadiedSpell",
-    );
-    if (
-      choice?.kind !== "nestedProcedure" ||
-      choice.subject.tag !== "runtimeCommand" ||
-      choice.subject.command !== "releaseReadiedSpell"
-    )
-      throw Error("Expected offered native Ray release");
-    const input = {
-      session: result.resolution.session,
-      transaction: result.transaction,
-      operation: {
-        kind: "interruptDecision" as const,
-        fill: interruptDecisionFill(frontier.decisionHole, {
-          kind: "resolve",
-          responderId: secondWizardId,
-          choice: {
-            kind: "releaseReadiedSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [],
-          },
-        }),
-      },
-      resolution: result.resolution,
-    };
-    let calls = 0;
-    let current = settleBattleRuntimeTransactionWithProcedure({
-      ...input,
-      procedure: {
-        subject: choice.subject,
-        resolve: (admitted) => {
-          calls++;
-          const subject = admitted.input.subject;
-          if (
-            subject.tag !== "runtimeCommand" ||
-            subject.command !== "releaseReadiedSpell"
-          )
-            throw Error("Wrong candidate subject");
-          return resolveCandidateReadiedSpell(
-            { ...admitted.input, subject },
-            admitted.interruptRouteOptions,
-          );
-        },
-      },
-    });
-    function holes() {
-      if (
-        current.tag !== "needsHoles" ||
-        current.resolution.envelope.frontier.kind !== "holes"
-      )
-        throw Error(`Expected pending holes: ${JSON.stringify(current)}`);
-      return current.resolution.envelope.frontier;
-    }
-    function reply(fill: BattleFill): BattleRuntimeTransactionResult {
-      if (current.tag !== "needsHoles") throw Error("Expected pending child");
-      const frontier = holes();
-      const previousCalls = calls;
-      current = settleBattleRuntimeTransaction({
-        session: current.resolution.session,
-        transaction: current.transaction,
-        operation: {
-          kind: "ordinarySubject",
-          subject: frontier.replaySubject,
-          fills: [fill],
-        },
-      });
-      if (
-        frontier.replaySubject.tag === "runtimeCommand" &&
-        frontier.replaySubject.command === "releaseReadiedSpell"
-      )
-        expect(calls).toBeGreaterThan(previousCalls);
-      return current;
-    }
-    expect(calls).toBeGreaterThan(0);
-    expect(holes().replaySubject).toEqual(choice.subject);
-    reply(targetFill(findHole(holes().holes, "targetChoice"), wizardId));
-    reply(
-      attackRollFill(findHole(holes().holes, "attackRoll"), {
-        naturalD20: 15,
-        total: 20,
-      }),
-    );
-    reply(damageRollFill(findHole(holes().holes, "rolledDice"), 4));
-    const save = findHole(holes().holes, "concentrationSavingThrow");
-    expect(save).toMatchObject({
-      dc: 10,
-      damageAmount: 4,
-      combatantId: wizardId,
-    });
-    const priorRecoveryCalls = calls;
-    if (restoreRay) {
-      if (current.tag !== "needsHoles") throw Error("Ray save must be pending");
-      const saved = retainBattleRuntimeContinuation(
-        current.resolution.session,
-        current.transaction,
-      );
-      if (Result.isFailure(saved)) throw Error(saved.failure);
-      const restored = restoreBattleRuntimeContinuation(
-        structuredClone(saved.success),
-      );
-      expect(
-        Result.isSuccess(restored),
-        Result.isFailure(restored) ? restored.failure : "",
-      ).toBe(true);
-      if (Result.isFailure(restored)) throw Error(restored.failure);
-      const answer = settleBattleRuntimeTransaction({
-        ...restored.success,
-        operation: {
-          kind: "ordinarySubject",
-          subject: holes().replaySubject,
-          fills: [concentrationSavingThrowFill(save, maintained)],
-        },
-      });
-      expect(calls).toBeGreaterThan(priorRecoveryCalls);
-      current = answer;
-    }
-    const priorCalls = calls;
-    if (!restoreRay) reply(concentrationSavingThrowFill(save, maintained));
-    if (!restoreRay) expect(calls).toBeGreaterThan(priorCalls);
-    expect(holes().replaySubject).toEqual(cast.subject);
-    if (current.tag !== "needsHoles")
-      throw Error("Touch must still be pending");
-    expect(paid(current.resolution.session.state)).toMatchObject({
-      hp: 14,
-      target: 30,
-      con: maintained,
-      reaction: false,
-      ready: false,
-      action: true,
-      slots: [{ expended: 1 }],
-    });
-    const settled = reply(
-      damageRollFillWithGroups(findHole(holes().holes, "rolledDice"), [
-        [1, 2, 3],
-      ]),
-    );
-    expect(settled.tag).toBe("settled");
-    if (settled.tag !== "settled")
-      throw Error("Touch must settle after damage");
-    expect(paid(settled.session.state)).toMatchObject({
-      hp: 17,
-      target: 24,
-      con: maintained,
-      slots: [{ expended: 1 }],
-    });
-    const end = settleBattleRuntimeTransaction({
-      session: settled.session,
-      transaction: null,
-      operation: {
-        kind: "ordinarySubject",
-        subject: {
-          tag: "runtimeCommand",
-          actorId: wizardId,
-          command: "endTurn",
-        },
-        fills: [],
-      },
-    });
-    expect(end.tag).toBe("settled");
-    if (end.tag === "settled")
-      expect(currentActorId(end.session.state)).not.toBe(wizardId);
-  },
-);
+  { maintained: true, restoreRay: true },
+])("reverse candidate Ray returns to native Touch %j", playReverse);
+
+test("reverse candidate refuses the corrected save after recovery", () => {
+  playReverse({ maintained: false, restoreRay: true, poison: true });
+});

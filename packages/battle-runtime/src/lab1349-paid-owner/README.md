@@ -1,3 +1,20 @@
+## Recovered dependency and first closed-save reply gap
+
+Branch `research/1349-recovered-ray-dependency` builds on `71b659c56d`. An accepted release operation now retains `{id, implementationId, subject}`. Restore takes a deployment resolver registry and reconstructs the selected route before frontier derivation and accepted-operation replay. Code is not serialized. Missing selection or dependency refuses before deriving that active child's question; the native owner remains sole owner.
+
+Both restored save outcomes pass Ray save restoration, wrong-hole refusal, restoration of the returned retry and corrected save. They reach the original Touch damage question at Wizard 14/Fighter 30 HP with one Ray slow effect, used Reaction, Ready ended and one Touch Action/slot. Restoring Touch damage also works. The next assertion fails: submitting the completed Ray save there yields `needsHoles`, not `invalid`. Both cases stop before later Touch answers or End Turn. A separate native-entry control gives the same first gap. Independent contract review preserves the invalid-answer criterion: retained answers used internally during reconstruction do not authorize newly submitting a closed save.
+
+A separate poison control passes. With the selected candidate disabled only for the corrected save after restoring the returned retry, ordinary Runtime returns that candidate's refusal and unchanged question/world. Missing-registry restore also refuses. This distinguishes selected candidate execution from a silent native replacement.
+
+The full laboratory deliberately has nine passes and two failures; the poison-only control passes one with ten skipped. Package typecheck and type-aware lint of the three changed TypeScript files pass. All 33 neighboring native cases passed before the fail-closed derivation refinement. Exact mixed-call MBT, fresh-process publication and MCP play remain open. No Quint bridge changed.
+
+```sh
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t 'refuses the corrected save'
+```
+
+The first gap is shared with native answer admission. `unaskedFactRefusal` skips fills without table facts; its check therefore does not reject this completed Saving Throw. Preserve this branch before trying a shared question-admission correction. Do not weaken the criterion or feed more inputs to the stopped variants. The corrected route must still pass stale-answer rejection, returned retries, once-only Touch damage/healing and real End Turn. The older first-recovery refusal remains reproducible on `71b659c56d`.
+
 ## Reverse candidate Ray and first recovery refusal
 
 Branch `research/1349-reverse-candidate-entry` builds on `11f70f03cc`. It selects an explicit child resolver at the actual offered Ready release, before native child admission. Native lifecycle still validates the choice, spends the Reaction and closes the child under the existing Touch transaction. No second root invocation, lifecycle spy or native Ray interception is used.

@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import type {
+  BattleProcedureRoute,
+  BattleProcedureSelection,
+  BattleProcedureDependencies,
+} from "./battle-procedure-route.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
@@ -401,9 +405,10 @@ type CreatureFallsTransactionInput = {
   readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
 };
 
-type PendingTransactionOperation =
+type PendingTransactionOperation = (
   | BattleRuntimeTransactionOperation
-  | ({ readonly kind: "creatureFalls" } & CreatureFallsTransactionInput);
+  | ({ readonly kind: "creatureFalls" } & CreatureFallsTransactionInput)
+) & { readonly procedureSelection?: BattleProcedureSelection };
 
 type PendingTransactionReplay<Session> = {
   readonly rootSession: Session;
@@ -1966,6 +1971,7 @@ function restoreContinuationCheckpoints(
 export function restoreBattleRuntimeContinuation(
   continuation: BattleRuntimeContinuation,
   statBlockCatalog?: BattleStatBlockExecutionCatalog,
+  procedureDependencies: BattleProcedureDependencies = new Map(),
 ): Result.Result<
   {
     readonly session: BattleRuntimeSession;
@@ -2044,6 +2050,13 @@ export function restoreBattleRuntimeContinuation(
       baseSession: BattleRuntimeSession,
       currentSession: BattleRuntimeSession,
     ): Result.Result<BattlePendingTransactionFrontier, string> {
+      const procedureRoute = restoredProcedureRoute(
+        currentSession,
+        continuation.pendingReplay,
+        procedureDependencies,
+      );
+      if (Result.isFailure(procedureRoute))
+        return Result.fail(procedureRoute.failure);
       const envelope = currentBattleCheckpointFrontierEnvelope(currentSession);
       const resolved =
         retained.frontier.kind === "interruptDecision"
@@ -2059,6 +2072,7 @@ export function restoreBattleRuntimeContinuation(
             : null
           : resolvePendingTransactionSubject({
               transaction: { baseSession, currentSession },
+              ...optionalProperty("procedureRoute", procedureRoute.success),
               subject: retained.subject,
               acceptedFills: retained.fills,
               ...optionalProperty("statBlockCatalog", statBlockCatalog),
@@ -2194,6 +2208,7 @@ export function restoreBattleRuntimeContinuation(
         continuation,
         rootSession,
         operations,
+        procedureDependencies,
         ...optionalProperty("statBlockCatalog", statBlockCatalog),
       });
     }
@@ -2205,6 +2220,32 @@ export function restoreBattleRuntimeContinuation(
       return yield* Result.fail(UNSETTLED_BATTLE_REQUIRES_TRANSACTION);
     return { session, transaction: null };
   });
+}
+
+function restoredProcedureRoute(
+  session: BattleRuntimeSession,
+  replay: BattleRuntimeContinuation["pendingReplay"],
+  dependencies: BattleProcedureDependencies,
+): Result.Result<BattleProcedureRoute | undefined, string> {
+  const checkpoint = currentInterruptCheckpoint(session.state);
+  const active = checkpoint?.activeInterrupt;
+  if (checkpoint === null || active?.procedureRouteId === undefined)
+    return Result.succeed(undefined);
+  const selection = replay?.operations.find(
+    (operation) => operation.procedureSelection?.id === active.procedureRouteId,
+  )?.procedureSelection;
+  if (!selection || !sameBattleSubject(selection.subject, active.subject))
+    return Result.fail(
+      "The selected procedure has no matching accepted release.",
+    );
+  const resolve = dependencies.get(selection.implementationId);
+  return resolve === undefined
+    ? Result.fail("The selected procedure dependency is unavailable.")
+    : Result.succeed({
+        ...selection,
+        checkpoint: interruptCheckpointIdentity(checkpoint),
+        resolve,
+      });
 }
 
 function restorePendingReplayRoot(
@@ -2232,6 +2273,7 @@ function restorePendingReplayRoot(
 }
 
 function replayPendingTransaction(input: {
+  readonly procedureDependencies: BattleProcedureDependencies;
   readonly continuation: BattleRuntimeContinuation;
   readonly rootSession: BattleRuntimeSession;
   readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
@@ -2255,13 +2297,10 @@ function replayPendingTransaction(input: {
             transaction,
             ...catalog,
           })
-        : settleTransactionOperation({
-            operation,
-            session,
-            transaction,
-            isReplay: true,
-            ...catalog,
-          });
+        : replaySelectedProcedureOperation(
+            { operation, session, transaction, ...catalog },
+            input.procedureDependencies,
+          );
     if (step.tag !== "needsHoles")
       return Result.fail(
         "Saved pending Battle transaction does not replay to an input frontier.",
@@ -2283,6 +2322,30 @@ function replayPendingTransaction(input: {
       "Saved pending Battle transaction differs from its replayed predecessor.",
     );
   return Result.succeed({ session, transaction });
+}
+
+function replaySelectedProcedureOperation(
+  input: Omit<OperationToResolve, "pendingData"> & {
+    readonly operation: PendingTransactionOperation;
+  },
+  dependencies: BattleProcedureDependencies,
+): BattleRuntimeTransactionResult {
+  const selection = input.operation.procedureSelection;
+  if (selection === undefined)
+    return settleTransactionOperation({ ...input, isReplay: true });
+  const resolve = dependencies.get(selection.implementationId);
+  if (resolve === undefined)
+    return transactionDefectResult(
+      invalidTransactionResolution(
+        input.session,
+        "The selected procedure dependency is unavailable.",
+      ),
+      { tag: "foreignTransaction" },
+    );
+  return settleSelectedProcedureOperation(
+    { ...input, isReplay: true },
+    { ...selection, resolve },
+  );
 }
 
 export type BattleRuntimeTransactionOperation =
@@ -2879,6 +2942,7 @@ function rememberPendingTransactionStep(
   input: {
     readonly session: BattleRuntimeSession;
     readonly transaction: BattlePendingTransaction | null;
+    readonly procedureSelection?: BattleProcedureSelection;
   },
   operation: PendingTransactionOperation,
   result: BattleRuntimeTransactionResult,
@@ -2894,7 +2958,10 @@ function rememberPendingTransactionStep(
   const replay = appendPendingReplayOperation(
     input.session,
     input.transaction,
-    operation,
+    {
+      ...operation,
+      ...optionalProperty("procedureSelection", input.procedureSelection),
+    },
   );
   if (replay !== undefined) pendingTransactionReplay.set(next, replay);
   return result;
@@ -2927,8 +2994,21 @@ const pendingProcedureRoutes = new WeakMap<
 /** Isolated #1349 entry: choose the procedure before native child admission. */
 export function settleBattleRuntimeTransactionWithProcedure(
   input: Parameters<typeof settleBattleRuntimeTransaction>[0] & {
-    readonly procedure: Pick<BattleProcedureRoute, "subject" | "resolve">;
+    readonly procedure: Pick<
+      BattleProcedureRoute,
+      "implementationId" | "subject" | "resolve"
+    >;
   },
+): BattleRuntimeTransactionResult {
+  return settleSelectedProcedureOperation(input, {
+    ...input.procedure,
+    id: randomUUID(),
+  });
+}
+
+function settleSelectedProcedureOperation(
+  input: Omit<OperationToResolve, "pendingData">,
+  selected: BattleProcedureSelection & Pick<BattleProcedureRoute, "resolve">,
 ): BattleRuntimeTransactionResult {
   const checkpoint = currentInterruptCheckpoint(input.session.state);
   if (
@@ -2943,18 +3023,26 @@ export function settleBattleRuntimeTransactionWithProcedure(
       ),
       { tag: "foreignTransaction" },
     );
-  let selected = false;
+  let called = false;
   const procedureRoute: BattleProcedureRoute = {
-    id: randomUUID(),
-    subject: input.procedure.subject,
+    ...selected,
     checkpoint: interruptCheckpointIdentity(checkpoint),
     resolve: (admitted) => {
-      selected = true;
-      return input.procedure.resolve(admitted);
+      called = true;
+      return selected.resolve(admitted);
     },
   };
-  const result = settleTransactionOperation({ ...input, procedureRoute });
-  if (!selected)
+  const procedureSelection: BattleProcedureSelection = {
+    id: selected.id,
+    implementationId: selected.implementationId,
+    subject: selected.subject,
+  };
+  const result = settleTransactionOperation({
+    ...input,
+    procedureRoute,
+    procedureSelection,
+  });
+  if (!called)
     return transactionDefectResult(
       invalidTransactionResolution(
         input.session,
@@ -3380,6 +3468,7 @@ function acceptedOperationBeforeInvalid(
 }
 
 type OperationToResolve = {
+  readonly procedureSelection?: BattleProcedureSelection;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
