@@ -269,6 +269,7 @@ import {
   SpellSlotLevel,
   StatBlockAttackForcedMovementRiderSchema,
   SupportedAttackActionOptionSchema,
+  TurnEndEtherealPhaseRollSchema,
   PointOriginWallTargetingSchema,
   PointOriginDeflectingWallTargetingSchema,
 } from "./codec-building-blocks.ts";
@@ -4647,6 +4648,15 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollWithCursesHoleOptionsFields,
   ),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
+    turnEndEtherealPhase: Schema.Struct({
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      roll: TurnEndEtherealPhaseRollSchema,
+    }),
+  }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
@@ -10469,6 +10479,12 @@ function serializedBattleHoleExecutionReferences(
         activeOccurrenceSource(
           hole.rolledTurnBehavior,
           activeEffect("rolledTurnBehavior"),
+        ),
+      ),
+      Match.when({ turnEndEtherealPhase: Match.any }, (hole) =>
+        activeOccurrenceSource(
+          hole.turnEndEtherealPhase,
+          activeEffect("turnEndEtherealPhase"),
         ),
       ),
       Match.when({ woundHitPointLoss: Match.any }, (hole) => [
