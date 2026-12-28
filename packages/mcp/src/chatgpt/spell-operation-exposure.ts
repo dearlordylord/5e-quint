@@ -61,6 +61,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "conditionRemovalProtection",
   ),
   unhinderedMovement: refineOperations("spellOperations", "unhinderedMovement"),
+  mistCloudForm: refineOperations("spellOperations", "mistCloudForm"),
   spellDamageZeroHitPointProtection: refineOperations(
     "spellOperations",
     "spellDamageZeroHitPointProtection",
@@ -315,6 +316,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   conditionRemovalProtection: tool("cast_spell"),
   spellDamageZeroHitPointProtection: tool("cast_spell"),
   unhinderedMovement: tool("cast_spell"),
+  mistCloudForm: tool("cast_spell"),
   savingThrowAdvantageAndMaximizedHealing: tool("cast_spell"),
   controlledVerticalSuspension: tool("cast_spell"),
   creatureSizeDecrease: tool("cast_spell"),

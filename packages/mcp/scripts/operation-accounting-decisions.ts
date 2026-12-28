@@ -410,6 +410,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.endMistCloudForm": account(
+      "operation",
+      "action.endMistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "resolveEndMistCloudForm",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
@@ -1538,6 +1547,15 @@ export const OPERATION_ACCOUNTING = {
     "action.extinguishFire": account(
       "operation",
       "action.extinguishFire",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.endMistCloudForm": account(
+      "operation",
+      "action.endMistCloudForm",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",
@@ -2919,6 +2937,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    mistCloudForm: account(
+      "dispatch",
+      "mistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     spellDamageZeroHitPointProtection: account(
       "dispatch",
       "spellDamageZeroHitPointProtection",
@@ -3698,6 +3725,15 @@ export const OPERATION_ACCOUNTING = {
     unhinderedMovement: account(
       "operation",
       "cast:unhinderedMovement",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    mistCloudForm: account(
+      "operation",
+      "cast:mistCloudForm",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

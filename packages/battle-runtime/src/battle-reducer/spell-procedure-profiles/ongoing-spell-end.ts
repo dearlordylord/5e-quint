@@ -87,6 +87,7 @@ import {
   ongoingSpellEffectRefKey,
 } from "../magic-suppression-ongoing-effect.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
+import { battleWithoutMistCloudForm } from "../mist-cloud-form-end.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   removeConditionEffectFromTarget,
@@ -1295,7 +1296,10 @@ function settleOngoingSpellEnding(input: {
   if (resourced.tag === "invalid") return resourced;
   return resolutionFromStateResult({
     tag: "resolved",
-    state: endDispelledTargetSpells(resourced.state, input.endedOccurrences),
+    state: battleWithoutDispelledMistCloudForms(
+      endDispelledTargetSpells(resourced.state, input.endedOccurrences),
+      input.endedOccurrences,
+    ),
   });
 }
 
@@ -1319,6 +1323,25 @@ function endDispelledTargetSpells(
       ? breakBattleConcentration(state, occurrence.effect.sourceCombatantId)
       : state;
   }, paidState);
+}
+
+/** The form takes the casting's other effects with it, and can lead to a fall. */
+function battleWithoutDispelledMistCloudForms(
+  paidState: BattleState,
+  endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[],
+): BattleState {
+  return endedOccurrences.reduce(
+    (state, occurrence) =>
+      occurrence.kind === "activeEffect" &&
+      occurrence.effect.kind === "mistCloudForm"
+        ? battleWithoutMistCloudForm(
+            state,
+            occurrence.ownerId,
+            occurrence.effect,
+          )
+        : state,
+    paidState,
+  );
 }
 
 function battleWithoutDispelledEffects(

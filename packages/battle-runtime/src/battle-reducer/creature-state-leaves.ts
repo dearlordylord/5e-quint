@@ -8,6 +8,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
 
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -515,7 +516,8 @@ export function combatantCanTakeReactions(
 
 /**
  * Whether the creature has a Reaction for an Opportunity Attack: its own, or
- * one a trait gives it for nothing else (Reactive Heads).
+ * one a trait gives it for nothing else (Reactive Heads). A creature in the form
+ * of a misty cloud can't attack, so it has none.
  */
 export function combatantCanTakeOpportunityAttackReaction(
   state: CombatantConditionsBattle,
@@ -523,6 +525,7 @@ export function combatantCanTakeOpportunityAttackReaction(
 ): boolean {
   return (
     combatantMayReact(state, combatant) &&
+    !creatureIsMistCloud(combatant) &&
     (combatant.reactionAvailable ||
       hasOpportunityAttackReactionOfAHead(combatant))
   );

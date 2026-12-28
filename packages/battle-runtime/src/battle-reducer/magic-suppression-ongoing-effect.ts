@@ -30,6 +30,7 @@ type TrackedOngoingSpellActiveEffect =
       {
         readonly kind:
           | "spellEndTargetState"
+          | "mistCloudForm"
           | "phantasm"
           | "creatureTypeWardedArea"
           | "soundlessArea";

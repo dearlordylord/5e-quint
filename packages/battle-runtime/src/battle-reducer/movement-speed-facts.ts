@@ -1,5 +1,5 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-fly-speed-grant
-// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-fly-speed-grant spell.invocation-mist-cloud-form
+// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.MIST_CLOUD_FORM
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import {
@@ -23,6 +23,8 @@ import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
+import { mistCloudFormEffect } from "../active-effect/mist-cloud-form.ts";
+import { activeEffectSourceMatches } from "../active-effect/source.ts";
 import { activeOngoingFeatureSpeedGrants } from "./creature-state-queries.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
 import { selfTransformationModeSpecialSpeedKind } from "./self-transformation-speed.ts";
@@ -30,6 +32,7 @@ import {
   speedChangesFromContributions,
   speedContributions,
   speedIsZeroFromContributions,
+  type SpeedContribution,
 } from "./speed-collector.ts";
 
 type BattleSpecialSpeedCandidate =
@@ -100,12 +103,59 @@ export function battleCreatureSpeedFacts(
   combatant: BattleCreatureState,
 ): CreatureSpeedFacts {
   const contributions = speedContributions(state, combatant);
+  const mistSpeed = mistCloudFormSpeed(combatant);
   return {
-    ordinarySpeedFeet: movementFeet(baseWalkSpeed(state, combatant)),
-    speedChanges: speedChangesFromContributions(contributions),
-    specialSpeeds: battleSpecialSpeedCandidates(state, combatant),
+    // A misty cloud's Speed is its Fly Speed: it has no other to be 0 or to
+    // spend (ASSUMPTIONS A174).
+    ordinarySpeedFeet:
+      mistSpeed?.speedFeet ?? movementFeet(baseWalkSpeed(state, combatant)),
+    speedChanges: speedChangesFromContributions(
+      mistSpeed === undefined
+        ? contributions
+        : contributions.filter(contributionLastsForATime),
+    ),
+    specialSpeeds:
+      mistSpeed === undefined
+        ? battleSpecialSpeedCandidates(state, combatant)
+        : [mistSpeed],
     terminalSpeedZero: speedIsZeroFromContributions(contributions),
   };
+}
+
+/**
+ * Whether the change is one that a special speed follows. RAW:
+ * .references/srd-5.2.1/rules-glossary.md, "Changes to Your Speeds": "If an
+ * effect increases or decreases your Speed for a time, any special speed you
+ * have increases or decreases by an equal amount for the same duration."
+ */
+function contributionLastsForATime({ source }: SpeedContribution): boolean {
+  return source !== "passiveFeature" && source !== "heavyArmorStrength";
+}
+
+/**
+ * The Fly Speed that is a misty cloud's only method of movement (SRD 5.2.1
+ * Spells, Gaseous Form), or undefined for any other creature.
+ */
+function mistCloudFormSpeed(
+  combatant: BattleCreatureState,
+):
+  | Extract<BattleSpecialSpeedCandidate, { readonly kind: "fixed" }>
+  | undefined {
+  const form = mistCloudFormEffect(combatant);
+  if (form === undefined) return undefined;
+  return combatant.activeEffects.flatMap((effect) =>
+    effect.kind === "specialSpeedGrant" &&
+    effect.speed.kind === "fixed" &&
+    activeEffectSourceMatches(effect, form)
+      ? [
+          {
+            kind: "fixed" as const,
+            speedType: effect.speedKind,
+            speedFeet: effect.speed.speedFeet,
+          },
+        ]
+      : [],
+  )[0];
 }
 
 export function battleSpecialSpeedCandidates(
@@ -127,23 +177,7 @@ export function battleSpecialSpeedCandidates(
       speedType: grant.speedKind,
     })),
   );
-  const activeForm = activeDruidWildShapeForm(state, combatant);
-  const statBlockSpeeds =
-    activeForm?.statBlock.speeds ??
-    (combatant.origin.kind === "statBlock"
-      ? combatant.origin.mechanics.speeds
-      : null);
-  if (statBlockSpeeds !== null) {
-    for (const speed of statBlockSpeeds) {
-      if (isBattleLiteralSpecialSpeed(speed)) {
-        candidates.push({
-          kind: "fixed",
-          speedType: speed.kind,
-          speedFeet: movementFeet(speed.feet.value),
-        });
-      }
-    }
-  }
+  candidates.push(...statBlockSpecialSpeeds(state, combatant));
   return candidates;
 }
 
@@ -151,6 +185,8 @@ export function representedMovementSpeedKinds(
   state: BattleState,
   combatant: BattleCreatureState,
 ): readonly BattleMovementSpeedKind[] {
+  const mistSpeed = mistCloudFormSpeed(combatant);
+  if (mistSpeed !== undefined) return [mistSpeed.speedType];
   const kinds = new Set<BattleMovementSpeedKind>(["walk"]);
   for (const kind of passiveSpeedKindGrantKinds(combatant)) {
     kinds.add(kind);
@@ -161,20 +197,33 @@ export function representedMovementSpeedKinds(
   activeOngoingFeatureSpeedGrants(state, combatant).forEach((grant) =>
     kinds.add(grant.speedKind),
   );
-  const activeForm = activeDruidWildShapeForm(state, combatant);
-  const statBlockSpeeds =
-    activeForm?.statBlock.speeds ??
-    (combatant.origin.kind === "statBlock"
-      ? combatant.origin.mechanics.speeds
-      : null);
-  if (statBlockSpeeds !== null) {
-    for (const speed of statBlockSpeeds) {
-      if (isBattleLiteralSpecialSpeed(speed)) {
-        kinds.add(speed.kind);
-      }
-    }
+  for (const { speedType } of statBlockSpecialSpeeds(state, combatant)) {
+    kinds.add(speedType);
   }
   return BATTLE_MOVEMENT_SPEED_KINDS.filter((kind) => kinds.has(kind));
+}
+
+/** The special speeds of a Wild Shape's stat block, or of the creature's own. */
+function statBlockSpecialSpeeds(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): readonly Extract<BattleSpecialSpeedCandidate, { readonly kind: "fixed" }>[] {
+  const speeds =
+    activeDruidWildShapeForm(state, combatant)?.statBlock.speeds ??
+    (combatant.origin.kind === "statBlock"
+      ? combatant.origin.mechanics.speeds
+      : []);
+  return speeds.flatMap((speed) =>
+    isBattleLiteralSpecialSpeed(speed)
+      ? [
+          {
+            kind: "fixed" as const,
+            speedType: speed.kind,
+            speedFeet: movementFeet(speed.feet.value),
+          },
+        ]
+      : [],
+  );
 }
 
 function activeSpecialSpeedGrantKinds(
