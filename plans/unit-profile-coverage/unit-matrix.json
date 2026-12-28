@@ -32875,7 +32875,7 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "The model rolls at the end of ten of the caster's turns, takes it to the Ethereal Plane on 4 to 6 and returns it as its next turn starts, also after the last roll, and keeps creatures on different planes from affecting each other.",
+      "note": "The model rolls at the end of ten of the caster's turns, takes it to the Ethereal Plane on 4 to 6 and returns it as its next turn starts or as the minute ends after the last roll, and keeps creatures on different planes from affecting each other.",
       "profileIds": [
         "spell.invocation-turn-end-ethereal-phase"
       ],
@@ -32883,7 +32883,7 @@
     },
     {
       "claimKind": "runtime-evidence",
-      "note": "Battle tests admit Blink from its Surface record, ask for the d6 after the turn's other saves, refuse wrong rolls, keep the caster on 1 to 3 and take it away on 4 to 6, refuse attacks on it there, end its grapples, show it only to a creature with See Invisibility, take its Emanation along, return it at the start of its turn even when the minute has run out, combine with Banishment, and refuse records of another shape.",
+      "note": "Battle tests admit Blink from its Surface record, ask for the d6 after the turn's other saves, refuse wrong rolls, keep the caster on 1 to 3 and take it away on 4 to 6, refuse attacks on it there, end its grapples, show it only to a creature with See Invisibility, take its Emanation along, return it at the start of its turn or when the minute has run out, combine with Banishment, and refuse records of another shape.",
       "profileIds": [
         "spell.invocation-turn-end-ethereal-phase"
       ],

@@ -203,10 +203,6 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
   };
 }
 
-const spec = mbtSpecPath(
-  import.meta.dirname,
-  "battle-runtime-turn-end-ethereal-phase.mbt.qnt",
-);
 const followsTheModel = stateCheck(normalizeQuintState, (quint, runtime) => {
   expect(runtime).toEqual(quint);
   return true;
@@ -216,7 +212,10 @@ it(
   "Blink's rolls, time away and end follow the model",
   async () => {
     await runMbt({
-      spec,
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+      ),
       init: "init",
       step: "step",
       driver: createDriver(),
@@ -231,7 +230,10 @@ it(
   "the end of Blink's minute brings the caster back before its turn",
   async () => {
     await runMbt({
-      spec,
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+      ),
       init: "initAtLastRoll",
       step: "stepEndOfMinute",
       driver: createDriver(),
