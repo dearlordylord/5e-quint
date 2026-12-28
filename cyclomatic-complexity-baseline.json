@@ -493,8 +493,6 @@
       "module/binding:weaponAttackOverrideExecutor/binding:resolveWeaponAttackOverride": 9
     },
     "packages/battle-runtime/src/stat-block-execution.ts": {
-      "module/binding:admitStatBlock": 17,
-      "module/binding:allocateStatBlockExecution": 12,
       "module/binding:persistedValuesEqual": 12
     },
     "packages/battle-runtime/src/stat-block-procedure-pressure.ts": {

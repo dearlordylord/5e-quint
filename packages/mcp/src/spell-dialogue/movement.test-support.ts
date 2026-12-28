@@ -1,8 +1,9 @@
 // The table's answers about creatures that move.
-import type {
-  BattleFill,
-  BattleMovementFillValue,
-  BattleTargetSpatialFact,
+import {
+  combatantId,
+  type BattleFill,
+  type BattleMovementFillValue,
+  type BattleTargetSpatialFact,
 } from "@dnd/battle-runtime";
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
@@ -166,6 +167,31 @@ export function teleportDestination(
   return world(
     [to(movementFeet(Math.min(10, question.maxDistanceFeet)))],
     [to(movementFeet(0)), to(beyond(question.maxDistanceFeet))],
+  );
+}
+
+/** One answer for each form, since the caster chooses it. */
+export function summonedCreaturePlacement(
+  question: Asked<"summonedCreaturePlacement">,
+): Handling {
+  const appears = (
+    formOrdinal: (typeof question.forms)[number]["formOrdinal"],
+    distanceFeet: MovementFeet,
+  ): BattleFill => ({
+    kind: "summonedCreaturePlacement",
+    holeId: question.holeId,
+    value: {
+      combatantId: combatantId("summoned"),
+      formOrdinal,
+      positionId: POSITION_ID,
+      distanceFeet,
+      occupancy: "unoccupied",
+    },
+  });
+  const [{ formOrdinal: first }] = question.forms;
+  return world(
+    question.forms.map(({ formOrdinal }) => appears(formOrdinal, NEAR_FEET)),
+    [appears(first, beyond(question.rangeFeet))],
   );
 }
 

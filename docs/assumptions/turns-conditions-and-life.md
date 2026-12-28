@@ -57,6 +57,15 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `rules-glossary.md`, "Prone" lets a creature right itself for half its Speed and not at Speed 0; "Paralyzed", "Petrified" and "Restrained" set the Speed to 0, and "Unconscious" leaves a creature Prone when it ends. The rules don't say when a creature stands up after combat. A sheet has no turns, so the model takes the first moment at which it could.
 
+## A215: A summoned creature takes its turn directly after its caster's
+
+**Assumption:** A creature that a spell brings into the battle on its caster's Initiative count (Find Steed) takes its turn directly after its caster's, ahead of any other creature with that count, and has a whole turn from the round it appears in.
+
+- **Unridden steed:** It acts as its Stat Block says, and the table chooses what it does, also while its caster is Incapacitated.
+- **Leaving:** The steed leaves the battle at 0 Hit Points or when its caster dies; killed on its own turn, that turn is over. One that an attack knocks out has 1 Hit Point and stays, and so does the steed of a caster at 0 Hit Points who isn't dead. What it wore or carried lies where the table says.
+
+**Rules basis / gap:** `spells.md`, "Find Steed" says that the steed "shares your Initiative count", and that it "takes its turn immediately after yours" while its caster is Incapacitated, but not in what order the two act otherwise; `playing-the-game.md`, "Initiative" leaves the order of equal counts to the GM or the players. The model takes the one order the entry names, so that it doesn't change with a condition. The entry also says that the steed "disappears if it drops to 0 Hit Points or if you die", and nothing else ends its stay: the steed of a living caster whom the table takes out of the battle stays, while a familiar goes with its owner.
+
 ### Compelled Turns, Restricted Actions, and Banishment
 
 ## A52: Command's Halt prevents Dropping Prone

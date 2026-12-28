@@ -45,7 +45,10 @@ import type {
   SpellPostSaveAreaEffect,
   SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
+  SpellCreatureSummoning,
   SpellRevival,
+  SummonedCreatureDeparture,
+  SummoningCast,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
@@ -2362,6 +2365,14 @@ export type BattleTeleportDestinationFact = BattleTeleportDestination & {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly magicSuppressionTransit: readonly BattleMagicSuppressionTransitWitness[];
 };
+/** The creature the caster summons, with the id the table gives it. */
+export type BattleSummonedCreaturePlacement = {
+  readonly combatantId: CombatantId;
+  readonly formOrdinal: PositiveIntegerType;
+  readonly positionId: BattleTablePositionId;
+  readonly distanceFeet: MovementFeet;
+  readonly occupancy: "unoccupied";
+};
 export type BattleSpatialMeleeSpellAttackProxyPosition = {
   readonly positionId: BattleTablePositionId;
 } & (
@@ -4115,6 +4126,17 @@ type SelfTeleportSpellInvocationShape = {
 };
 export type SelfTeleportSpellInvocation =
   CanonicalAuthoredSpellInvocation<SelfTeleportSpellInvocationShape>;
+type CreatureSummoningSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "creatureSummoning";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly summoning: SpellCreatureSummoning;
+  readonly summoningCast: SummoningCast;
+};
+export type CreatureSummoningSpellInvocation =
+  CanonicalAuthoredSpellInvocation<CreatureSummoningSpellInvocationShape>;
 type TargetingSaveInterdictionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4613,6 +4635,7 @@ type SupportedSpellInvocationShape =
   | ReviveDeadCreatureSpellInvocation
   | FixedCostMovementReplacementSpellInvocation
   | SelfTeleportSpellInvocation
+  | CreatureSummoningSpellInvocation
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
@@ -5481,6 +5504,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "repeatableAreaSaveDamage"
       | "compositeTargetBuffWithAftermath"
       | "selfTeleport"
+      | "creatureSummoning"
       | "targetingSaveInterdiction"
       | "directCondition"
       | "directConditionRemoval"
@@ -5902,6 +5926,15 @@ export type BattleCreatureDeathTime =
        */
       readonly actorId: CombatantId | null;
     };
+/** The spell that brought a creature into the battle, and what ends its stay. */
+export type BattleCreatureSummoning = {
+  readonly summonerId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly formOrdinal: PositiveIntegerType;
+  readonly spellCombiningKey: SpellCombiningKey;
+  readonly departure: SummonedCreatureDeparture;
+};
+
 type BattleCreatureStateCommon = {
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;
@@ -5930,6 +5963,8 @@ type BattleCreatureStateCommon = {
    * until the table removes it.
    */
   readonly onAnotherPlane?: true;
+  /** The spell that brought the creature into the battle, if one did. */
+  readonly summoning?: BattleCreatureSummoning;
   /**
    * The lights the table last reported the creature in, of those its traits
    * name (Sunlight Sensitivity). Absent while it is in none.
@@ -7318,6 +7353,18 @@ export type BattleTeleportDestinationHole = {
   readonly label: string;
   readonly actorId: CombatantId;
   readonly maxDistanceFeet: MovementFeet;
+  readonly requiresTableSpatialFact: true;
+};
+/** Which creature the spell brings into the battle, and where. */
+export type BattleSummonedCreaturePlacementHole = {
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "summonedCreaturePlacement";
+  readonly label: string;
+  readonly summonerId: CombatantId;
+  readonly rangeFeet: MovementFeet;
+  readonly forms: SpellCreatureSummoning["forms"];
   readonly requiresTableSpatialFact: true;
 };
 export type BattleSpatialMeleeSpellAttackProxyPositionHole = {
@@ -10772,6 +10819,7 @@ export type BattleHole =
   | BattleObjectDropResolutionHole
   | BattleSpellAreaChoiceHole
   | BattleTeleportDestinationHole
+  | BattleSummonedCreaturePlacementHole
   | BattleSpatialMeleeSpellAttackProxyPositionHole
   | BattleFrightenedSourceSightHole
   | BattleHeldObjectFactsHole
@@ -11446,6 +11494,11 @@ export type BattleFill =
       readonly kind: "teleportDestination";
       readonly holeId: BattleHoleId;
       readonly value: BattleTeleportDestinationFact;
+    }
+  | {
+      readonly kind: "summonedCreaturePlacement";
+      readonly holeId: BattleHoleId;
+      readonly value: BattleSummonedCreaturePlacement;
     }
   | {
       readonly kind: "spatialMeleeSpellAttackProxyPosition";
@@ -12224,6 +12277,8 @@ export type BattleCreatureAwayPlace =
 
 type BattleCreatureSnapshotCommon = {
   readonly combatantId: CombatantId;
+  /** Whose spell brought the creature into the battle, if one did. */
+  readonly summonerId?: CombatantId;
   readonly initiative: InitiativeScore;
   readonly hp: Hp;
   readonly maxHp: Hp;

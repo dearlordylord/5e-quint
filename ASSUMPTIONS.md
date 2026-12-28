@@ -113,6 +113,7 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A73](docs/assumptions/turns-conditions-and-life.md#a73-a-dead-creatures-turn-passes-without-being-taken): A dead creature's turn passes without being taken
 - [A183](docs/assumptions/turns-conditions-and-life.md#a183-the-table-can-end-a-battle-while-spells-and-features-still-last): The table can end a battle while spells and features still last
 - [A187](docs/assumptions/turns-conditions-and-life.md#a187-a-character-rights-itself-when-it-leaves-a-battle-unless-a-condition-it-keeps-holds-it): A character rights itself when it leaves a battle, unless a condition it keeps holds it
+- [A215](docs/assumptions/turns-conditions-and-life.md#a215-a-summoned-creature-takes-its-turn-directly-after-its-casters): A summoned creature takes its turn directly after its caster's
 
 ### Compelled Turns, Restricted Actions, and Banishment
 

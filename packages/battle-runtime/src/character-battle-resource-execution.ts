@@ -2,6 +2,7 @@ import {
   resourceCount,
   type AbilityModifier,
   type ProficiencyBonus,
+  type ReadonlyNonEmptyArray,
   type ResourceCount,
   type Round,
   type SpellSlotLevel,
@@ -175,6 +176,17 @@ export type CharacterBattleSpellcastingExecutionState = {
   readonly spawnedCompanionLifecycle:
     | import("./character-execution.ts").SpawnedCompanionLifecycleExecutionFacts
     | null;
+  /** What each of the character's summoning spells can bring into the battle. */
+  readonly summonableCreatures?: readonly SummonableCreatures[];
+};
+
+/** The creatures one casting can bring in, prepared before the battle starts. */
+export type SummonableCreatures = {
+  readonly procedureRef: import("./identity.ts").BattleProcedureExecutionRef;
+  /** In the order of the spell's forms. */
+  readonly templates: ReadonlyNonEmptyArray<
+    import("./stat-block-combatant-template.ts").StatBlockCombatantTemplate
+  >;
 };
 export type CharacterBattlePointPoolSpendIssue = {
   readonly tag: "characterBattlePointPoolSpendIssue";

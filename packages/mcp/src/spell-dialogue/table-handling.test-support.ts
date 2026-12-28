@@ -74,6 +74,7 @@ export const tableHandling = (
       weaponAttackDamageEnhancementTargetItem: targets.weaponItem,
       spellAreaChoice,
       teleportDestination: moves.teleportDestination,
+      summonedCreaturePlacement: moves.summonedCreaturePlacement,
       movement: moves.movement,
       movableZoneRamMovement: moves.movableZoneRamMovement,
       movableZoneRepositionMovement: moves.movableZoneRepositionMovement,

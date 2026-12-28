@@ -536,11 +536,16 @@ function fillsSaveProtectedTargets(
 
 /**
  * The answers of a spell's act that other steps of its procedure read: who is an
- * enemy, whether a warded or suppressed cast fails, and that a spectral force
- * makes no attack.
+ * enemy, whether a warded or suppressed cast fails, that a spectral force makes
+ * no attack, and which creature a summoning brings.
  */
-function isReadElsewhere(fill: BattleFill): boolean {
+function isReadElsewhere(
+  fill: BattleFill,
+  { procedure }: RuntimeSpellProcedure,
+): boolean {
   return (
+    (fill.kind === "summonedCreaturePlacement" &&
+      procedure === "creatureSummoning") ||
     isDamageRelationshipAnswer(fill) ||
     fill.kind === "turnConstraintSomaticSpellFailureOutcome" ||
     fill.kind === "targetingSaveInterdictionOutcome" ||
@@ -739,7 +744,7 @@ export function spellFillSet(
     });
     if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
 
-    if (isReadElsewhere(fill)) continue;
+    if (isReadElsewhere(fill, invocation)) continue;
 
     const triggeredUse = admitSpellAttackOutcomeFill({
       received: triggeredUseFills,

@@ -882,6 +882,12 @@ export function spellProcedureExecution(
         procedure: value.procedure,
         ...projectCastingFacts(value),
       }),
+      creatureSummoning: (value) => ({
+        procedure: value.procedure,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        summoning: value.summoning,
+        ...projectCastingFacts(value),
+      }),
       selfTransformationMode: (value) => ({
         expiresAt: value.expiresAt,
         modeChoices: value.modeChoices,

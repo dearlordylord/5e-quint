@@ -1533,26 +1533,26 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "companion-control-boundary"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
+      "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "reason": "The Unit has selected-identity-replay evidence.",
+        "status": "witness-present"
       },
       "sourceRecordPath": "packages/surface/content/find_steed.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Find Steed",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -1561,7 +1561,7 @@
             "lineStart": 5827,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-companion-control-boundary",
@@ -4017,8 +4017,8 @@
       "numerator": 607,
       "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 456,
-        "accepted-no-battle-effect": 151,
+        "accepted": 457,
+        "accepted-no-battle-effect": 150,
         "owner-evidence-required": 3
       }
     },
@@ -11747,18 +11747,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 173,
-      "numerator": 173,
+      "denominator": 174,
+      "numerator": 174,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 9,
-      "witness-present": 164
+      "witness-present": 165
     },
     "rowsByStatus": {
       "not-applicable": 9,
-      "not-required": 34,
-      "witness-present": 164
+      "not-required": 33,
+      "witness-present": 165
     }
   },
   "sourceArtifacts": {
@@ -13424,9 +13424,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 225,
     "groupsByClaimTag": {
-      "profile-subset-supported": 25,
+      "profile-subset-supported": 26,
       "supported-profile": 148,
-      "unsupported-profile": 34
+      "unsupported-profile": 33
     },
     "groupsByStatus": {
       "closed-character-fact-and-runtime-detached-split": 4,

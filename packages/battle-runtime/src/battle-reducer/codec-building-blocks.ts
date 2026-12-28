@@ -107,6 +107,15 @@ export const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.brand("PositiveInteger"),
 );
 
+/** The creatures a summoning spell lets its caster choose from. */
+export const SpellCreatureSummoningFormsSchema = Schema.NonEmptyArray(
+  Schema.Struct({
+    formOrdinal: PositiveIntegerSchema,
+    creatureType: Schema.Literals(CREATURE_TYPES),
+    size: SizeSchema,
+  }),
+);
+
 /** A roll modifier effect's number or dice, and whether it adds or subtracts. */
 export const BattleD20RollModifierDeltaSchema = Schema.Union([
   Schema.Struct({

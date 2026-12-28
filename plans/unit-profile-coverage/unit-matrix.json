@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 253,
-      "numerator": 248,
+      "denominator": 254,
+      "numerator": 249,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 253,
-      "numerator": 242,
+      "denominator": 254,
+      "numerator": 243,
       "percent": "95.7%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 299,
-      "numerator": 285,
+      "denominator": 300,
+      "numerator": 286,
       "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 299,
-      "numerator": 297,
+      "denominator": 300,
+      "numerator": 298,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 253,
-      "numerator": 248,
+      "denominator": 254,
+      "numerator": 249,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 253,
-      "numerator": 248,
+      "denominator": 254,
+      "numerator": 249,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11441,6 +11441,43 @@
       ]
     },
     {
+      "id": "spell.invocation-creature-summoning",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+      "taskRefs": [
+        "SPELLS-L2-FIND-STEED-QNT",
+        "SPELLS-L2-FIND-STEED"
+      ],
+      "title": "Spell invocation brings one creature with an inline Stat Block into the battle, in one of the forms the spell lists",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-sunlight-emission",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -11542,13 +11579,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 299,
-        "numerator": 285,
+        "denominator": 300,
+        "numerator": 286,
         "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 299,
-        "numerator": 297,
+        "denominator": 300,
+        "numerator": 298,
         "percent": "99.3%"
       }
     },
@@ -16691,6 +16728,22 @@
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
+          }
+        ],
+        "profileId": "spell.invocation-creature-summoning",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
         ]
       },
       {
@@ -33242,6 +33295,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The summoning model bounds the forms and the range, needs a free id, puts the creature directly after its summoner on the same Initiative count, replaces only what the same caster's same spell brought, and takes a creature away at 0 Hit Points or when its summoner dies if the spell says so.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L2-FIND-STEED-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Find Steed from its Surface record; bring in each creature type with the Armor Class, Hit Points, Speeds and Slam of its slot level for an action and a Spell Slot; refuse an unknown form, a space past 30 feet and a taken id; give the steed its own turn directly after its caster's and its Slam on a save and restore; replace it by another casting, also after an unused Counterspell; and take it away when it is dropped to 0 Hit Points or its caster dies, but not when it is knocked out or its caster is only at 0.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L2-FIND-STEED"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The model lights 60 feet brightly and 60 more dimly, lets opaque cover block only sunlight from an object, dispels Darkness of level 3 or lower whichever spell came first, and ends only the Concentration that held it.",
       "profileIds": [
         "spell.invocation-sunlight-emission"
@@ -33338,14 +33407,14 @@
         "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 249,
-        "profileSubsetSupportedUnits": 87,
+        "profileFactDenominator": 250,
+        "profileSubsetSupportedUnits": 88,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 154,
+        "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
-        "selectedIdentityReplayWitnessUnits": 153,
+        "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 67
+        "unsupportedOrOtherUnits": 66
       },
       {
         "executableUnitDenominator": 157,
@@ -50229,16 +50298,16 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet-runtime plus the find_steed spell companion-control boundary",
-          "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. Casting Find Steed, and the summoned steed's lifecycle, rider and control state, stat block, actions, disappearance and item drop, stay with the find_steed Spell Definition, which remains closed at its companion-control boundary. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity."
+          "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. The casting in battle, and the summoned steed's Stat Block, turn, attacks and disappearance, belong to the find_steed Spell Definition and its summoning profile, which lists what doesn't run yet. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity."
         },
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future mount companion lifecycle/control owner",
-              "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary."
+              "owner": "future Character Sheet steed owner",
+              "reason": "The Character Sheet doesn't record a steed, so spending the free use there only marks it as spent."
             },
-            "mechanic": "casting Find Steed with the free use, and the steed it summons"
+            "mechanic": "casting Find Steed with the free use outside a battle"
           }
         ],
         "profileIds": [
@@ -50250,7 +50319,8 @@
           "A finalized Paladin 4 build that advances to Paladin 5 gains the retained Faithful Steed feature ref from the class_paladin level-5 grant, without adding Find Steed to the class prepared-spell choices",
           "The Surface class-feature record grants prepared Find Steed Spell Access plus one Find Steed free cast that resets on Long Rest, the same shape as Paladin's Smite",
           "Character Sheet projects Find Steed as prepared access from the retained Faithful Steed feature Unit at Paladin level 5 without storing duplicate prepared-spell state, and projects neither the access nor the free cast at Paladin level 4",
-          "Character Sheet projects the once-per-Long-Rest Faithful Steed free-cast resource, spends it without changing Spell Slot state, rejects a second use before a Long Rest, keeps it spent through a Short Rest, and clears the expenditure on Long Rest"
+          "Character Sheet projects the once-per-Long-Rest Faithful Steed free-cast resource, spends it without changing Spell Slot state, rejects a second use before a Long Rest, keeps it spent through a Short Rest, and clears the expenditure on Long Rest",
+          "The once-per-Long-Rest free casting brings the steed into a battle without a Spell Slot, through the find_steed Unit's summoning profile"
         ],
         "tag": "profile-subset-supported"
       },
@@ -64135,18 +64205,130 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "companion-control-boundary",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code."
+          "owner": "battle-runtime creature summoning owner plus table and controller of the steed",
+          "reason": "The runtime owns spell admission, resource spend, the steed's Stat Block, turn, attacks and disappearance. The steed's space and id, what it does on its turn, and the equipment it leaves behind are the table's."
         },
-        "reason": "Find Steed's Surface record has SRD provenance and partial structured spawned-creature facts for Action casting, 30-foot range, V/S components, instantaneous duration, an inline Otherworldly Steed stat block, caster-chosen Celestial/Fey/Fiend creature type mode, slot-scaled AC and Hit Points, walking and level-4+ flying Speeds, ability scores, a slot-scaled Slam action whose damage type follows the creature type, Life Bond healing, shared-Initiative control metadata with 1-mile telepathy and one steed at a time, and disappearance metadata for 0 Hit Points and equipment left behind. The record leaves out what no typed field states: the steed's disappearance when its caster dies, its independent turn after an Incapacitated caster's, riding it as a controlled mount, and the Bonus Action of each creature type. No promoted battle-runtime profile is claimed because these represented clauses require a mount companion owner for summoned steed identity, rider/control state, stat-block projection and action execution, disappearance, and item-drop boundaries; the existing Find Familiar profile is source-specific and is not admission evidence for Find Steed.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future mounted combat and steed owner",
+              "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature."
+            },
+            "mechanic": "riding the steed as a controlled mount"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future mounted combat and steed owner",
+              "reason": "No healing owner shares a spell's healing with a creature beside its target yet."
+            },
+            "mechanic": "Life Bond, which heals the steed when its caster regains Hit Points from a spell within 5 feet of it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future mounted combat and steed owner",
+              "reason": "The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them."
+            },
+            "mechanic": "the Bonus Action of each creature type: Fell Glare, Fey Step and Healing Touch, which recharge after a Long Rest"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future Character Sheet steed owner",
+              "reason": "The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster."
+            },
+            "mechanic": "keeping the steed after the battle"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future readied summoning spell owner",
+              "reason": "The Ready action offers only the spell procedures it can release, and a summoning isn't among them."
+            },
+            "mechanic": "casting the spell as a Readied spell"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-creature-summoning"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Magic Action level-2-or-higher Spell Slot casting from the authored SRD Find Steed Unit, and the free casting of Faithful Steed",
+          "the caster's choice of a Celestial, Fey or Fiend steed in a caller-supplied unoccupied space within 30 feet",
+          "the Otherworldly Steed's Armor Class, Hit Points, Speeds and Slam for the level of the slot and the caster's spell attack modifier",
+          "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A215)",
+          "another casting replaces the steed",
+          "the steed disappears when it drops to 0 Hit Points or its caster dies"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L2-FIND-STEED"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "SPELLS-L2-FIND-STEED"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-summoning",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+          "taskRefs": [
+            "SPELLS-L2-FIND-STEED-QNT",
+            "SPELLS-L2-FIND-STEED"
+          ],
+          "title": "Spell invocation brings one creature with an inline Stat Block into the battle, in one of the forms the spell lists",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/find_steed.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/find-steed-played.test.ts"
+        ]
+      },
       "unitId": "find_steed"
     },
     {
@@ -65706,14 +65888,11 @@
       "sourceRecordPath": "packages/surface/content/ice_knife.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/find-steed-played.test.ts"
+        ]
       },
       "unitId": "ice_knife"
     },
@@ -69876,14 +70055,11 @@
       "sourceRecordPath": "packages/surface/content/scorching_ray.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-independent-attack-sequence"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/find-steed-played.test.ts"
+        ]
       },
       "unitId": "scorching_ray"
     },
@@ -72564,6 +72740,7 @@
         "testPaths": [
           "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
+          "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
@@ -75496,6 +75673,7 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
+          "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/free-rebuke-created-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",

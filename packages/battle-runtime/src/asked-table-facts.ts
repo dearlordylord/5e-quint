@@ -260,6 +260,8 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "allyId",
     "allyChoices",
     "skillChoices",
+    "summonerId",
+    "forms",
     "actorId",
     "attackerId",
     "casterId",

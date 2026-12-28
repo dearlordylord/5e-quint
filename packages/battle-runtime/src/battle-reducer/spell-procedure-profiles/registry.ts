@@ -76,6 +76,7 @@ import { scalarBuffProfile } from "./scalar-buff.ts";
 import { seeInvisibleObserverSightProfile } from "./see-invisible-observer-sight.ts";
 import { selfTransformationModeProfile } from "./self-transformation-mode.ts";
 import { selfTeleportProfile } from "./self-teleport.ts";
+import { creatureSummoningProfile } from "./creature-summoning.ts";
 import { triggeredArmorDefenseProfile } from "./triggered-armor-defense.ts";
 import { stagedSaveConditionProfile } from "./hit-point-budget-condition-admission.ts";
 import { persistentAreaSaveCompositeProfile } from "./persistent-area-save-composite.ts";
@@ -662,6 +663,14 @@ const selfTeleportRegistration: SelfTeleportRegistration =
     selfTeleportProfile,
   );
 
+type CreatureSummoningRegistration = RegisteredProfileDeclaration<
+  typeof creatureSummoningProfile
+>;
+const creatureSummoningRegistration: CreatureSummoningRegistration =
+  registeredSpellProcedureDeclaration<typeof creatureSummoningProfile>(
+    creatureSummoningProfile,
+  );
+
 type SelfTransformationModeRegistration = RegisteredProfileDeclaration<
   typeof selfTransformationModeProfile
 >;
@@ -1091,6 +1100,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   fallingCreatureMitigationReaction:
     fallingCreatureMitigationReactionRegistration,
   selfTeleport: selfTeleportRegistration,
+  creatureSummoning: creatureSummoningRegistration,
   selfTransformationMode: selfTransformationModeRegistration,
   grantedAreaSaveDamageAction: grantedAreaSaveDamageActionRegistration,
   repeatableAreaSaveDamage: repeatableAreaSaveDamageRegistration,
