@@ -138,6 +138,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       spellDamageZeroHitPointProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      mistCloudForm: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       unhinderedMovement: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       savingThrowAdvantageAndMaximizedHealing: (value) =>

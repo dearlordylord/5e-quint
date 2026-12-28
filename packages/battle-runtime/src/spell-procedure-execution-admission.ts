@@ -156,6 +156,13 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      mistCloudForm: (value) => ({
+        activeEffects: value.activeEffects,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       unhinderedMovement: (value) => ({
         activeEffects: value.activeEffects,
         procedure: value.procedure,

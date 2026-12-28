@@ -185,6 +185,7 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
         case "studyPhantasm":
         case "detachCreature":
         case "extinguishFire":
+        case "endMistCloudForm":
           return "actionConditionIntervention";
         default:
           return unknownSubjectKind(tag, discriminatorValue);

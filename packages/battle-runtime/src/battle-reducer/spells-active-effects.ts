@@ -4,7 +4,10 @@ import {
   emanationAuraMembersWithout,
 } from "./emanation-aura.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
-import type { BattleActiveEffectSource } from "../active-effect/source.ts";
+import {
+  activeEffectSourceMatches,
+  type BattleActiveEffectSource,
+} from "../active-effect/source.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleSightObscurement } from "./observer-sight.ts";
@@ -83,7 +86,6 @@ import {
 import {
   activeEffectProcedureMatches,
   activeEffectHasSourceCombatant,
-  activeEffectSourceMatches,
   activeEffectSourceRefsMatch as sourceRefsMatch,
 } from "./active-effect-replacement.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";

@@ -161,9 +161,6 @@
     "packages/battle-runtime/src/battle-reducer/interrupt-stack-routes.ts": {
       "module/binding:interruptStackResumeDiscoveryRouteForResolution": 9
     },
-    "packages/battle-runtime/src/battle-reducer/magic-suppression-action-interdiction.ts": {
-      "module/binding:magicSuppressionSubjectInterdiction": 11
-    },
     "packages/battle-runtime/src/battle-reducer/marked-damage-routes.ts": {
       "module/binding:markedDamageRiderRouteForResolution": 12
     },
@@ -200,9 +197,7 @@
       "module/binding:movementSubstrateRouteForResolution": 12
     },
     "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts": {
-      "module/binding:battleSpecialSpeedCandidates": 10,
-      "module/binding:passiveSpeedKindGrantKinds": 9,
-      "module/binding:representedMovementSpeedKinds": 9
+      "module/binding:passiveSpeedKindGrantKinds": 9
     },
     "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts": {
       "module/binding:resolveOpenHandTechniqueSaveChoice": 11

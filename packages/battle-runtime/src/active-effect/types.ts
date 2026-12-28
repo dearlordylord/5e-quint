@@ -149,6 +149,20 @@ export type UnhinderedMovementEffect = BattleSpellEffectBase & {
     { readonly kind: "duration" }
   >;
 };
+/**
+ * A spell's shape-shift into a misty cloud (Gaseous Form). It can't attack,
+ * cast spells or handle objects, and moves only by the Fly Speed that the same
+ * casting grants. Talking, narrow openings and liquids are the table's.
+ */
+export type MistCloudFormEffect = BattleSpellEffectBase & {
+  readonly kind: "mistCloudForm";
+  /** The level it was cast at, which Dispel Magic reads. */
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  >;
+};
 export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
   readonly kind: "spellDamageZeroHitPointProtection";
   readonly expiresAt: Extract<
@@ -1329,6 +1343,7 @@ export type BattleActiveEffect = (
     })
   | SpellDamageZeroHitPointProtectionEffect
   | UnhinderedMovementEffect
+  | MistCloudFormEffect
   | (BattleSpellEffectBase & {
       readonly kind: "duplicateHitInterception";
       readonly remainingDuplicates: DuplicateHitInterceptionDuplicateCount;
@@ -1679,6 +1694,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
   "unhinderedMovement",
+  "mistCloudForm",
   "spellEmanationAura",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",

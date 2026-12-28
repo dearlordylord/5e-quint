@@ -25,6 +25,7 @@ import {
   type CombatantId,
 } from "./battle-runtime.test-support.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
+import { withMistCloudForm } from "./gaseous-form.test-support.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { speedContributions } from "./battle-reducer/speed-collector.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
@@ -157,6 +158,13 @@ describe("Speed collector", () => {
     const strongFighter = requireCreature(strong, fighterId);
     expect(effectiveWalkSpeed(strong, strongFighter)).toBe(30);
     expect(speedContributions(strong, strongFighter)).toEqual([]);
+  });
+
+  test("heavy armor doesn't slow a creature in the form of a misty cloud", () => {
+    const misty = withMistCloudForm(armoredFighterBattle(10), fighterId);
+    expect(effectiveWalkSpeed(misty, requireCreature(misty, fighterId))).toBe(
+      10,
+    );
   });
 
   test("a grapple link holds the target's Speed at 0", () => {
