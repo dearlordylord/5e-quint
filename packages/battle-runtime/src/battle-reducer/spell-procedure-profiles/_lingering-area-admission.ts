@@ -11,11 +11,12 @@ import {
   spellOngoingInitialPhasePath,
   spellOngoingOperationEffectPath,
   spellOngoingOperationPath,
-  type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { SpellMechanics } from "@dnd/surface/surface/types";
 
 import {
+  failureUnless,
+  type SpellMechanicsFailure,
   spellConsumedMaterialEvidencePaths,
   spellDurationChildCoordinates,
   spellDurationChildPath,
@@ -24,19 +25,6 @@ import {
 } from "./spell-mechanics-admission.ts";
 
 type OngoingOperation = SpellOngoingMechanics["operations"][number];
-
-export type LingeringAreaFailure<FailedFact extends string> = {
-  readonly failedFact: FailedFact;
-  readonly mechanicsPath: SpellMechanicsBranchPath;
-};
-
-export function failureUnless<const FailedFact extends string>(
-  supported: boolean,
-  failedFact: FailedFact,
-  mechanicsPath: SpellMechanicsBranchPath,
-): readonly LingeringAreaFailure<FailedFact>[] {
-  return supported ? [] : [{ failedFact, mechanicsPath }];
-}
 
 export function lingeringAreaHeaderFailures(
   mechanics: SpellOngoingMechanics,
@@ -136,7 +124,7 @@ export function lingeringAreaOperationFailures<
 >(
   roles: readonly Role[],
   occurrences: readonly SpellOngoingOperationOccurrence[],
-): readonly LingeringAreaFailure<Role["failedFact"] | "operationCount">[] {
+): readonly SpellMechanicsFailure<Role["failedFact"] | "operationCount">[] {
   const operations = lingeringAreaOperations(roles, occurrences);
   return [
     ...operations.flatMap(({ role, occurrence, ordinal }) =>

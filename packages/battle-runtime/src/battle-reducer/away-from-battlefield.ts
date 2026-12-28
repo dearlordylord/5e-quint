@@ -18,6 +18,7 @@ import type {
   BattleCreatureAwayPlace,
   BattleCreatureState,
   BattleFill,
+  BattleInvalidReasonCode,
   BattleState,
 } from "../battle-state-execution.ts";
 import type {
@@ -75,6 +76,37 @@ export function combatantIdsOnBattlefield(
   state: CombatantsBattle,
 ): readonly CombatantId[] {
   return combatantsOnBattlefield(state).map(({ combatantId }) => combatantId);
+}
+
+/** Why the table's report is refused: what an invalid result needs to say so. */
+export type ReportedCreaturesIssue = {
+  readonly reason: Extract<
+    BattleInvalidReasonCode,
+    "unsupportedActOption" | "missingCombatant"
+  >;
+  readonly message: string;
+};
+
+/**
+ * Why a table's report can't name these creatures, or undefined if it can: it
+ * names creatures on the battlefield, each once.
+ */
+export function reportedCreaturesIssue(
+  state: CombatantsBattle,
+  ids: readonly CombatantId[],
+  messages: Readonly<Record<"repeated" | "notInBattle" | "away", string>>,
+): ReportedCreaturesIssue | undefined {
+  if (new Set(ids).size !== ids.length) {
+    return { reason: "unsupportedActOption", message: messages.repeated };
+  }
+  if (!ids.every((id) => state.combatants.has(id))) {
+    return { reason: "missingCombatant", message: messages.notInBattle };
+  }
+  return ids.some((id) =>
+    combatantIsAwayFromBattlefield(state.combatants.get(id)),
+  )
+    ? { reason: "unsupportedActOption", message: messages.away }
+    : undefined;
 }
 
 /**

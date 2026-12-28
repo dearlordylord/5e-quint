@@ -15,7 +15,6 @@ import {
 import type {
   BattleCreatureTypeWardedAreaCrossingSavingThrowOutcomeHole,
   BattleFill,
-  BattleInvalidReasonCode,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleSavingThrowOutcome,
@@ -23,12 +22,15 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
-import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import {
+  reportedCreaturesIssue,
+  type ReportedCreaturesIssue,
+} from "./away-from-battlefield.ts";
 import {
   creatureTypeWardedAreas,
   creatureTypeWardedAreasBarring,
   stateWithCreaturesInsideWard,
+  stateWithReportedCreaturesInsideWard,
   type CreatureTypeWardedAreaEffect,
 } from "./creature-type-warded-area.ts";
 import { combatantCanTakeActions } from "./creature-state-leaves.ts";
@@ -36,6 +38,7 @@ import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 
 type RuntimeCommandSubject<Command extends string> = Extract<
@@ -43,40 +46,26 @@ type RuntimeCommandSubject<Command extends string> = Extract<
   { readonly tag: "runtimeCommand"; readonly command: Command }
 >;
 
-type InsideIdsIssue = {
-  readonly reason: Extract<
-    BattleInvalidReasonCode,
-    "unsupportedActOption" | "missingCombatant"
-  >;
-  readonly message: string;
-};
+/** A creature can teleport on another's turn, as with a Reaction. */
+export function isCreatureTypeWardedAreaCrossingSaveSubject(
+  subject: BattleSubject,
+): subject is RuntimeCommandSubject<"creatureTypeWardedAreaCrossingSave"> {
+  return (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "creatureTypeWardedAreaCrossingSave"
+  );
+}
 
 /** Why these can't be the creatures inside a ward, or undefined if they can. */
 export function wardedAreaInsideIdsIssue(
   state: BattleState,
   insideIds: readonly CombatantId[],
-): InsideIdsIssue | undefined {
-  if (new Set(insideIds).size !== insideIds.length) {
-    return {
-      reason: "unsupportedActOption",
-      message: "Report each creature inside a warded area once.",
-    };
-  }
-  if (!insideIds.every((id) => state.combatants.has(id))) {
-    return {
-      reason: "missingCombatant",
-      message: "The creatures inside a warded area must be in the battle.",
-    };
-  }
-  return insideIds.some((id) =>
-    combatantIsAwayFromBattlefield(state.combatants.get(id)),
-  )
-    ? {
-        reason: "unsupportedActOption",
-        message:
-          "The creatures inside a warded area must be on the battlefield.",
-      }
-    : undefined;
+): ReportedCreaturesIssue | undefined {
+  return reportedCreaturesIssue(state, insideIds, {
+    repeated: "Report each creature inside a warded area once.",
+    notInBattle: "The creatures inside a warded area must be in the battle.",
+    away: "The creatures inside a warded area must be on the battlefield.",
+  });
 }
 
 /**
@@ -111,20 +100,15 @@ export function resolveCreatureTypeWardedAreaOccupantsReport(
   }
   const issue = wardedAreaInsideIdsIssue(input.state, insideIds);
   return issue === undefined
-    ? resolvedResult(stateWithCreaturesInsideWard(input.state, ward, insideIds))
+    ? resolvedResult(
+        stateWithReportedCreaturesInsideWard(input.state, ward, insideIds),
+      )
     : invalidResult(input.state, issue.reason, issue.message);
 }
 
 function crossingSave(state: BattleState, ward: CreatureTypeWardedAreaEffect) {
-  const caster = state.combatants.get(ward.sourceCombatantId);
-  const procedure =
-    caster === undefined
-      ? undefined
-      : creatureRetainedSpellProcedureExecution(
-          caster,
-          ward.sourceProcedureRef,
-        );
-  return procedure?.procedure === "creatureTypeWardedArea"
+  const procedure = spellProcedureBoundToActiveEffect(state, ward);
+  return procedure.procedure === "creatureTypeWardedArea"
     ? procedure.magicalCrossingSave
     : undefined;
 }
@@ -148,7 +132,7 @@ function crossingSaveHole(
   ward: CreatureTypeWardedAreaEffect,
 ): BattleCreatureTypeWardedAreaCrossingSavingThrowOutcomeHole | undefined {
   const save = crossingSave(state, ward);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: a ward is only ever made by casting this procedure, which its caster retains. */
+  /* v8 ignore start -- @preserve -- Defensive internal guard: a ward is only ever made by casting this procedure. */
   if (save === undefined) return undefined;
   /* v8 ignore stop -- @preserve */
   const key = `battle:creature-type-warded-area-crossing:${creatureId}:${ward.effectRef}`;

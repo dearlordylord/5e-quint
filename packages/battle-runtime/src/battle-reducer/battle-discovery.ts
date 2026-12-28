@@ -250,7 +250,10 @@ import {
 } from "./linked-defense-damage-share.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
-import { creatureTypeWardedAreas } from "./creature-type-warded-area.ts";
+import {
+  creaturesSeenInsideWard,
+  creatureTypeWardedAreas,
+} from "./creature-type-warded-area.ts";
 import { creatureTypeWardedAreaCrossingSaveHoles } from "./creature-type-warded-area-commands.ts";
 import {
   strongWindEndsPersistentArea,
@@ -1635,7 +1638,7 @@ function reportCreatureTypeWardedAreaOccupantsActs(
       command: "reportCreatureTypeWardedAreaOccupants" as const,
       effectOwnerId: ward.sourceCombatantId,
       effectRef: ward.effectRef,
-      insideIds: ward.insideIds,
+      insideIds: creaturesSeenInsideWard(state, ward),
     },
     initialHoles: [],
   }));

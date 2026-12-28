@@ -58,6 +58,7 @@ import { Match } from "effect";
 import {
   resolveCreatureTypeWardedAreaCrossingSave,
   resolveCreatureTypeWardedAreaOccupantsReport,
+  isCreatureTypeWardedAreaCrossingSaveSubject,
 } from "./creature-type-warded-area-commands.ts";
 import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
 import { resolveLightExposureReport } from "./light-exposure-report.ts";
@@ -1274,6 +1275,7 @@ function battleSubjectHasWrongActor(
     !isLegendaryAttackSubject(input.state, input.subject) &&
     !isReleaseGrappleSubject(input.subject) &&
     !isHeldItemDestructionRollSubject(input.subject) &&
+    !isCreatureTypeWardedAreaCrossingSaveSubject(input.subject) &&
     !isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(input.subject)
   );
 }

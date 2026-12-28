@@ -14,7 +14,10 @@ import type { BattleCompanionSnapshot } from "../companion-state.ts";
 import { battleCompanionEntries } from "../spawned-companion-state.ts";
 import { CombatantId, battleReplayStackDepth } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { creatureTypeWardedAreas } from "./creature-type-warded-area.ts";
+import {
+  creaturesSeenInsideWard,
+  creatureTypeWardedAreas,
+} from "./creature-type-warded-area.ts";
 import {
   combatantSnapshot,
   normalizeEarlyEndedOngoingFeatures,
@@ -123,7 +126,7 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       areaId: ward.areaId,
       creatureTypes: ward.creatureTypes,
       direction: ward.direction,
-      insideIds: ward.insideIds,
+      insideIds: creaturesSeenInsideWard(state, ward),
     })),
   };
   return { snapshot };

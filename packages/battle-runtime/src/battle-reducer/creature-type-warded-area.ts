@@ -17,7 +17,10 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantOnBattlefield } from "./away-from-battlefield.ts";
+import {
+  combatantIsAwayFromBattlefield,
+  combatantOnBattlefield,
+} from "./away-from-battlefield.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 import {
   magicSuppressionOngoingSpellEffectRefForActiveEffect,
@@ -97,22 +100,30 @@ export function creatureTypeWardedAreasBarring(
   );
 }
 
-/** The battle once no ward counts a creature that isn't there among those inside. */
-export function stateWithWardsVacatedBy(
+/**
+ * The creatures the table sees inside the ward. One that is away keeps its
+ * place in `insideIds`, since it returns to the space it left (Banishment: "the
+ * target reappears in the space it left or in the nearest unoccupied space").
+ */
+export function creaturesSeenInsideWard(
   state: BattleState,
-  isGone: (creatureId: CombatantId) => boolean,
+  { insideIds }: CreatureTypeWardedAreaEffect,
+): readonly CombatantId[] {
+  return insideIds.filter(
+    (id) => !combatantIsAwayFromBattlefield(state.combatants.get(id)),
+  );
+}
+
+/** The battle once the table has reported whom it sees inside this ward. */
+export function stateWithReportedCreaturesInsideWard(
+  state: BattleState,
+  ward: CreatureTypeWardedAreaEffect,
+  seenIds: readonly CombatantId[],
 ): BattleState {
-  return creatureTypeWardedAreas(state)
-    .filter(({ insideIds }) => insideIds.some(isGone))
-    .reduce(
-      (next, ward) =>
-        stateWithCreaturesInsideWard(
-          next,
-          ward,
-          ward.insideIds.filter((id) => !isGone(id)),
-        ),
-      state,
-    );
+  const awayIds = ward.insideIds.filter((id) =>
+    combatantIsAwayFromBattlefield(state.combatants.get(id)),
+  );
+  return stateWithCreaturesInsideWard(state, ward, [...seenIds, ...awayIds]);
 }
 
 /** The battle once the creatures inside this ward are the ones given. */

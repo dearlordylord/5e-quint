@@ -48,7 +48,6 @@ export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.t
 import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { givesCondition } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
-import { stateWithWardsVacatedBy } from "./creature-type-warded-area.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
@@ -2035,15 +2034,14 @@ export function applyFailedSaveSpellConditionEffects(
 }
 
 /**
- * A creature that leaves the battlefield leaves its grapples, the Emanations and
- * the warded areas it is in, and its own Emanations lose the members they had
- * there.
+ * A creature that leaves the battlefield leaves its grapples and the Emanations
+ * it is in, and its own Emanations lose the members they had there.
  */
 function stateWithoutTiesOffBattlefield(state: BattleState): BattleState {
   const isAway = (id: CombatantId) =>
     combatantIsAwayFromBattlefield(state.combatants.get(id));
   return normalizeBattleGrapples({
-    ...stateWithWardsVacatedBy(state, isAway),
+    ...state,
     emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
       isAway(entry.originId)
         ? []

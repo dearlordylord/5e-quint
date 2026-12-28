@@ -331,8 +331,6 @@ export function isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(
   subject: BattleSubject,
 ): boolean {
   if (subject.tag !== "runtimeCommand") return false;
-  // A creature can teleport on another's turn, as with a Reaction.
-  if (subject.command === "creatureTypeWardedAreaCrossingSave") return true;
   if (subject.command === "persistentAreaSaveDamageSave") {
     return Match.value(subject.areaMembershipTrigger.kind).pipe(
       Match.when("appearsInArea", () => true),

@@ -24,10 +24,20 @@ import {
   withState,
   withWard,
 } from "./creature-type-warded-area.test-support.ts";
-import { battleAreaId, combatantId, type CombatantId } from "./identity.ts";
+import {
+  battleAreaId,
+  combatantId,
+  type BattleProcedureExecutionRef,
+  type CombatantId,
+} from "./identity.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 import {
   applyCondition,
   battleEffectExecutionRefForTest,
+  battleProcedureExecutionRefForTest,
   assertBattleSnapshotCodecRoundTripForTest,
   monsterMultiattackStatBlock,
   testBattleCreatureStateWithConditions,
@@ -420,6 +430,39 @@ describe("the save to cross a ward by magic", () => {
   });
 });
 
+/** The caster's Banishment sends the creature to another plane. */
+function banished(
+  session: BattleRuntimeSession,
+  creatureId: CombatantId,
+): BattleRuntimeSession {
+  const { state } = session;
+  const spellId = "banishment";
+  const { subject, initialHoles } = spellAct({
+    session,
+    spellId,
+    slotLevel: 5,
+  });
+  const targets = spellTargetListFill(
+    requireHole(initialHoles, "spellTargetList"),
+    spellCasterId,
+    spellId,
+    [creatureId],
+  );
+  const save = requireResultHole(
+    resolveBattleSubject({ state, subject, fills: [targets] }),
+    "savingThrowOutcome",
+  );
+  const failed = savingThrowOutcomeFill(save, [
+    { targetId: creatureId, succeeded: false, withoutRoll: true },
+  ]);
+  return withState(
+    session,
+    requireResolved(
+      resolveBattleSubject({ state, subject, fills: [targets, failed] }),
+    ).state,
+  );
+}
+
 describe("other magic against a ward", () => {
   const warded = (spellId: string) =>
     atNextTurnOf(
@@ -499,6 +542,41 @@ describe("other magic against a ward", () => {
     expect(crossingSave(suppressed, fiendId).asked.tag).toBe("invalid");
   });
 
+  test("still holds a creature that returns to the space it left", () => {
+    const held = withWard(wardBattle({}, ["banishment"]), {
+      direction: "keepsIn",
+      insideIds: [fiendId],
+    });
+    expect(hindered(held, fiendId, spellTargetId)).toEqual(HINDERED);
+
+    const away = banished(atNextTurnOf(held, spellCasterId), fiendId);
+    expect(snapshotBattle(away.state).creatureTypeWardedAreas).toMatchObject([
+      { insideIds: [] },
+    ]);
+    expect(reportInside(away, [fiendId]).tag).toBe("invalid");
+    // The table reports whom it sees, which says nothing about the one away.
+    const reported = settled(reportInside(away, [spellCasterId]));
+    const returned = withState(
+      reported,
+      requireResolved(
+        resolveBattleSubject({
+          state: reported.state,
+          subject: {
+            tag: "runtimeCommand",
+            actorId: spellCasterId,
+            command: "endConcentration",
+          },
+          fills: [],
+        }),
+      ).state,
+    );
+    expect(
+      snapshotBattle(returned.state).creatureTypeWardedAreas,
+    ).toMatchObject([{ insideIds: [spellCasterId, fiendId] }]);
+    expect(hindered(returned, fiendId, spellTargetId)).toEqual(HINDERED);
+    expect(crossingSave(returned, fiendId).asked.tag).toBe("needsHoles");
+  });
+
   test("a creature that is away is neither protected nor hampered", () => {
     const session = ward("keepsOut", [spellTargetId]);
     const away = withState(
@@ -507,6 +585,36 @@ describe("other magic against a ward", () => {
     );
     expect(hindered(away, fiendId, spellTargetId)).toEqual(UNHINDERED);
   });
+});
+
+test("a saved battle whose ward has lost its casting is refused", () => {
+  const session = ward("keepsOut", []);
+  const { state } = session;
+  const caster = requireCombatant(state, spellCasterId);
+  const reopened = (sourceProcedureRef: BattleProcedureExecutionRef) =>
+    Result.flatMap(
+      retainBattleRuntimeContinuation(
+        withState(session, {
+          ...state,
+          combatants: new Map(state.combatants).set(spellCasterId, {
+            ...caster,
+            activeEffects: caster.activeEffects.map((effect) =>
+              effect.kind === "creatureTypeWardedArea"
+                ? { ...effect, sourceProcedureRef }
+                : effect,
+            ),
+          }),
+        }),
+        null,
+      ),
+      (saved) => restoreBattleRuntimeContinuation(structuredClone(saved)),
+    );
+  expect(Result.isSuccess(reopened(onlyWard(state).sourceProcedureRef))).toBe(
+    true,
+  );
+  expect(reopened(battleProcedureExecutionRefForTest("missing"))).toEqual(
+    Result.fail("Saved lasting spell has no retained casting."),
+  );
 });
 
 test("a ward cast with a creature already inside protects at once", () => {

@@ -78,6 +78,8 @@ import type {
   SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
 import {
+  failureUnless,
+  type SpellMechanicsFailure,
   spellConsumedMaterialEvidencePaths,
   spellDurationChildCoordinates,
   spellDurationChildPath,
@@ -112,10 +114,7 @@ export const CREATURE_TYPE_WARDED_AREA_FAILED_FACTS = [
   "crossingSaveDc",
 ] as const;
 type FailedFact = (typeof CREATURE_TYPE_WARDED_AREA_FAILED_FACTS)[number];
-type Failure = {
-  readonly failedFact: FailedFact;
-  readonly mechanicsPath: SpellMechanicsBranchPath;
-};
+type Failure = SpellMechanicsFailure<FailedFact>;
 export type CreatureTypeWardedAreaAdmissionIssue = SpellProcedureAdmissionIssue<
   "creatureTypeWardedArea",
   FailedFact,
@@ -123,14 +122,6 @@ export type CreatureTypeWardedAreaAdmissionIssue = SpellProcedureAdmissionIssue<
 >;
 
 const LEVEL = 3;
-
-function failureUnless(
-  supported: boolean,
-  failedFact: FailedFact,
-  mechanicsPath: SpellMechanicsBranchPath,
-): readonly Failure[] {
-  return supported ? [] : [{ failedFact, mechanicsPath }];
-}
 
 /** Whether every casting's duration is one the battle can count in turns. */
 function isCountedDuration(duration: SpellMechanics["duration"]): boolean {

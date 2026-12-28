@@ -5,7 +5,9 @@
 import { PositiveInteger } from "@dnd/shared/types";
 import {
   spellDurationEndingPath,
+  spellDurationExtensionPath,
   spellDurationValuePath,
+  spellMaterialComponentPath,
   spellMechanicsHeaderPath,
   spellWardedCylinderPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
@@ -112,9 +114,31 @@ function concentration(state: BattleState) {
 describe("creature-type warded area admission", () => {
   test("consumes every fact of the spell", () => {
     const inspection = inspect();
-    expect(inspection).toMatchObject({
-      tag: "supported",
-      admitted: { evidence: { unowned: [] } },
+    if (inspection.tag !== "supported") {
+      throw new Error(`Expected support, got ${inspection.tag}.`);
+    }
+    expect(inspection.admitted.evidence).toEqual({
+      consumed: [
+        spellMechanicsHeaderPath("level"),
+        spellMechanicsHeaderPath("school"),
+        spellMechanicsHeaderPath("range"),
+        spellMechanicsHeaderPath("components"),
+        spellMechanicsHeaderPath("duration"),
+        spellMechanicsHeaderPath("castingTime"),
+        spellMechanicsHeaderPath("family"),
+        spellDurationValuePath(),
+        // One more hour for each slot level from 4 to 9.
+        ...[1, 2, 3, 4, 5, 6].map((tier) =>
+          spellDurationExtensionPath(PositiveInteger(tier)),
+        ),
+        spellWardedCylinderPath("occurrence"),
+        spellWardedCylinderPath("creatureTypeChoice"),
+        spellWardedCylinderPath("defaultDirection"),
+        spellWardedCylinderPath("reversedDirection"),
+        spellMaterialComponentPath("cost"),
+        spellMaterialComponentPath("consumption"),
+      ],
+      unowned: [],
     });
   });
 
