@@ -1,0 +1,32 @@
+{
+  "testPath": "packages/mcp/src/dispelled-charm-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "charm_monster",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "charm_person",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "dispel_magic",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

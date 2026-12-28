@@ -107,6 +107,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endAttachment":
     case "endPersistentAreaSaveDamageForEnvironment":
     case "linkedDefenseResistanceDamageShareSeparation":
+    case "completeSuggestedActivity":
     case "endConcentration":
     case "endOngoingFeature":
       return "runtimeEffectCleanup";

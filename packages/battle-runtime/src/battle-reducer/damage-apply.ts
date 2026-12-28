@@ -43,6 +43,7 @@ import type {
 import {
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
+  isConditionEndedByCastersSide,
 } from "../active-effect/condition-ledger.ts";
 import type {
   StatBlockAttackLimit,
@@ -192,6 +193,7 @@ import {
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
   battleAfterDamageEndsDependentConditions,
+  combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources,
   removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffectFromTarget,
 } from "./spell-condition-effects-helpers.ts";
@@ -1697,18 +1699,21 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   if (target === undefined) {
     return state;
   }
+  const endedByCastersSide = target.activeEffects.filter(
+    (effect): effect is ConditionActiveEffect =>
+      isConditionEndedByCastersSide(effect) &&
+      (damageSourceId === effect.sourceCombatantId ||
+        relationshipDecisions.some(
+          (decision) =>
+            decision.kind === "targetDamagedByCasterOrAlly" &&
+            decision.targetId === targetId &&
+            decision.effectSourceId === effect.sourceCombatantId &&
+            decision.sourceIsAlly,
+        )),
+  );
   const expiring = target.activeEffects.filter(
     (effect): effect is ConditionActiveEffect =>
-      (isConditionActiveEffectEndingBy(effect, "escape") &&
-        effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
-        (damageSourceId === effect.sourceCombatantId ||
-          relationshipDecisions.some(
-            (decision) =>
-              decision.kind === "targetDamagedByCasterOrAlly" &&
-              decision.targetId === targetId &&
-              decision.effectSourceId === effect.sourceCombatantId &&
-              decision.sourceIsAlly,
-          ))) ||
+      endedByCastersSide.some((ended) => ended === effect) ||
       isConditionActiveEffectEndingBy(effect, "anyDamage") ||
       isConditionActiveEffectEndingBy(
         effect,
@@ -1724,7 +1729,11 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   const nextCombatant: BattleCreatureState = { ...target, activeEffects };
   return {
     ...state,
-    combatants: new Map(state.combatants).set(targetId, nextCombatant),
+    combatants:
+      combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources(
+        new Map(state.combatants).set(targetId, nextCombatant),
+        endedByCastersSide,
+      ),
   };
 }
 
