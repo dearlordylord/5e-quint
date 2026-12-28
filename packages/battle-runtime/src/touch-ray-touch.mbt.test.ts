@@ -1,4 +1,4 @@
-// Bounded Action cast on the experiment revision. The native Runtime and both
+// Bounded Vampiric Touch casts on the experiment revision. The native Runtime and both
 // experimental routes replay the same Quint model independently. The driver
 // checks refusal and recovery at each damage boundary without modeling transport.
 // QUINT_SEED=1349 pnpm --filter @dnd/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
@@ -7,6 +7,7 @@ import {
   mbtSpecPath,
   runMbt,
 } from "@dnd/shared/mbt-runner";
+import { DieRollResult } from "@dnd/shared/types";
 import { Result } from "effect";
 import { expect, it } from "vitest";
 import { discoverBattleActs } from "./battle-act-composition.ts";
@@ -62,11 +63,19 @@ import {
   type BattleState,
 } from "./battle-state-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
+import {
+  QUICKENED_SPELL_METAMAGIC_SELECTION,
+  SEEKING_METAMAGIC_EFFECT_KIND,
+} from "./battle-reducer/metamagic.ts";
+import { characterBattleResourceIsPointPool } from "./character-battle-resource-execution.ts";
 import type { CombatantId } from "./identity.ts";
 import { resolveCandidateReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { composeCaller } from "./lab1349-paid-owner/composed-caller.ts";
 import { restore, startGame } from "./lab1349-paid-owner/engine.ts";
-import { interruptedTouchBattle } from "./lab1349-paid-owner/parent-fixture.ts";
+import {
+  interruptedTouchBattle,
+  type TouchCastRoute,
+} from "./lab1349-paid-owner/parent-fixture.ts";
 
 const openCandidateTouch = composeCaller();
 function openForward(session: BattleRuntimeSession, subject: BattleSubject) {
@@ -77,7 +86,7 @@ type ForwardGame = ReturnType<typeof openForward>;
 type Question = NonNullable<ReturnType<ForwardGame["view"]>["question"]>;
 type Frontier = Question["frontier"];
 type OrdinaryFrontier = Extract<Frontier, { kind: "holes" }>;
-type Route = "native Runtime" | "candidate Touch" | "candidate Ray";
+type Route = (typeof ROUTES)[number];
 type SelectedRay = Extract<
   BattleSubject,
   { tag: "runtimeCommand"; command: "releaseReadiedSpell" }
@@ -136,8 +145,8 @@ function runtimeOperation(
   return { kind: "interruptDecision", fill };
 }
 
-function createBattle(route: Route) {
-  let session = interruptedTouchBattle();
+function createBattle(route: Route, cast: TouchCastRoute) {
+  let session = interruptedTouchBattle(cast);
   let transaction: BattlePendingTransaction | null = null;
   let pending: ReturnType<typeof observeRuntimeQuestion> | null = null;
   let forward: ForwardGame | null = null;
@@ -263,11 +272,16 @@ function createBattle(route: Route) {
       throw Error(`Runtime returned no retry: ${invalid.tag}`);
     expect(invalid.resolution.session.state).toEqual(session.state);
     expect(invalid.resolution.envelope.frontier).toEqual(before);
+    recoverRuntime(invalid.resolution.session, invalid.transaction, before);
+  }
+
+  function recoverRuntime(
+    savedSession: BattleRuntimeSession,
+    savedTransaction: BattlePendingTransaction,
+    before: Frontier,
+  ) {
     const retained = unwrap(
-      retainBattleRuntimeContinuation(
-        invalid.resolution.session,
-        invalid.transaction,
-      ),
+      retainBattleRuntimeContinuation(savedSession, savedTransaction),
     );
     const recovered = unwrap(
       restoreBattleRuntimeContinuation(
@@ -285,13 +299,36 @@ function createBattle(route: Route) {
     if (envelope.tag !== "valid")
       throw Error(`Recovered no frontier: ${envelope.tag}`);
     expect(envelope.envelope.frontier).toEqual(before);
-    expect(recovered.session.state).toEqual(invalid.resolution.session.state);
+    expect(recovered.session.state).toEqual(savedSession.state);
     session = recovered.session;
     transaction = recovered.transaction;
     pending = observeRuntimeQuestion(envelope.envelope.frontier);
   }
 
-  return { observe, command, beginTouch, ask, reply, restoreReturnedRetry };
+  function restorePending() {
+    if (forward !== null) {
+      const before = forward.view();
+      forward = restore(
+        structuredClone(forward.checkpoint()),
+        openCandidateTouch,
+      );
+      expect(forward.view().question).toEqual(before.question);
+      expect(forward.view().state).toEqual(before.state);
+      return;
+    }
+    if (transaction === null) throw Error("No Runtime transaction to restore");
+    recoverRuntime(session, transaction, ask().frontier);
+  }
+
+  return {
+    observe,
+    command,
+    beginTouch,
+    ask,
+    reply,
+    restorePending,
+    restoreReturnedRetry,
+  };
 }
 
 type Battle = ReturnType<typeof createBattle>;
@@ -304,10 +341,11 @@ function ordinaryQuestion(battle: Battle): OrdinaryFrontier {
   return frontier;
 }
 
-function answerAttack(battle: Battle) {
+function answerAttack(battle: Battle, naturalD20 = 15, expectedBonus?: number) {
   const attack = findHole(ordinaryQuestion(battle).holes, "attackRoll");
   if (attack.attackBonus === undefined) throw Error("No spell attack bonus");
-  const naturalD20 = 15;
+  if (expectedBonus !== undefined)
+    expect(attack.attackBonus).toBe(expectedBonus);
   battle.reply(
     attackRollFill(attack, {
       naturalD20,
@@ -334,20 +372,68 @@ function prepareRay(battle: Battle) {
   );
 }
 
-function castTouch(battle: Battle) {
+function castTouch(battle: Battle, cast: TouchCastRoute) {
   const { session } = battle.observe();
   const procedureRef = requireCharacterSpellProcedureRefForTest(
     session,
     wizardId,
     spellSlotInvocationRef("vampiric_touch", 3, "spellAttackDamage"),
   );
-  const { subject } = findAct(session, {
-    tag: "actionSpell",
-    actorId: wizardId,
-    procedureRef,
-    mode: { tag: "cast" },
-  });
+  const { subject } = findAct(
+    session,
+    cast === "Quickened"
+      ? {
+          tag: "bonusActionSpell",
+          actorId: wizardId,
+          procedureRef,
+          mode: { tag: "cast" },
+          metamagic: QUICKENED_SPELL_METAMAGIC_SELECTION,
+        }
+      : {
+          tag: "actionSpell",
+          actorId: wizardId,
+          procedureRef,
+          mode: { tag: "cast" },
+        },
+  );
   battle.beginTouch(subject);
+}
+
+function seekingReroll(battle: Battle, replacementD20: number) {
+  battle.restorePending();
+  const hole = findHole(ordinaryQuestion(battle).holes, "attackRoll");
+  if (hole.attackBonus === undefined) throw Error("No spell attack bonus");
+  expect(hole.attackBonus).toBe(6);
+  const bonus = hole.attackBonus;
+  const fill = (total: number) =>
+    attackRollFill(hole, {
+      naturalD20: 2,
+      total: 2 + bonus,
+      d20TestRerolls: [
+        {
+          kind: "reroll",
+          effectKind: SEEKING_METAMAGIC_EFFECT_KIND,
+          replacement: {
+            total,
+            d20TestRoll: {
+              tag: "single",
+              naturalD20: DieRollResult(replacementD20),
+            },
+          },
+        },
+      ],
+    });
+  battle.restoreReturnedRetry(fill(99));
+  battle.reply(fill(replacementD20 + bonus));
+}
+
+function touchDamageDiceCount(
+  hole: Extract<BattleHole, { kind: "rolledDice" }>,
+) {
+  const dice = /^Spell damage \((\d+)d6-necrotic\)$/.exec(hole.label)?.[1];
+  if (dice === undefined)
+    throw Error("Expected Touch damage dice in " + hole.label);
+  return Number(dice);
 }
 
 function releaseRay(battle: Battle) {
@@ -395,11 +481,18 @@ function endTurn(battle: Battle, actorId: CombatantId) {
 const driverSchema = {
   initFailed: {},
   initHeld: {},
+  initQuickenedFailed: {},
+  initQuickenedHeld: {},
+  initSeekingFailed: {},
+  initSeekingHeld: {},
+  initSeekingCriticalFailed: {},
+  initSeekingCriticalHeld: {},
   doReadyRay: {},
   doEndReadyTurn: {},
   doStartTouch: {},
   doTouchTarget: {},
   doTouchAttack: {},
+  doSeekingReroll: { replacementD20: mbtPickSchemas.int },
   doReleaseRay: {},
   doRayTarget: {},
   doRayAttack: {},
@@ -415,20 +508,26 @@ const driverSchema = {
   doEndRayTurn: {},
 } as const;
 
-function createDriver(route: Route) {
+function createDriver(route: Route, cast: TouchCastRoute) {
   return defineDriver(driverSchema, () => {
-    let battle = createBattle(route);
+    let battle = createBattle(route, cast);
     let rayAttackId: BattleFill["holeId"] | undefined;
     const init = () => {
-      battle = createBattle(route);
+      battle = createBattle(route, cast);
       rayAttackId = undefined;
     };
     return {
       initHeld: init,
+      initQuickenedFailed: init,
+      initQuickenedHeld: init,
+      initSeekingFailed: init,
+      initSeekingHeld: init,
+      initSeekingCriticalFailed: init,
+      initSeekingCriticalHeld: init,
       initFailed: init,
       doReadyRay: () => prepareRay(battle),
       doEndReadyTurn: () => endTurn(battle, secondWizardId),
-      doStartTouch: () => castTouch(battle),
+      doStartTouch: () => castTouch(battle, cast),
       doTouchTarget: () => {
         const hole = findHole(ordinaryQuestion(battle).holes, "targetChoice");
         const request = hole.spellTargetSpatialFactRequest;
@@ -446,7 +545,17 @@ function createDriver(route: Route) {
         );
       },
       doTouchAttack: () => {
-        answerAttack(battle);
+        answerAttack(
+          battle,
+          cast === "Seeking" ? 2 : 15,
+          cast === "Action" ? 5 : 6,
+        );
+      },
+      doSeekingReroll: ({ replacementD20 }) => {
+        seekingReroll(
+          battle,
+          numberFromQuintInt(replacementD20, "Seeking d20"),
+        );
       },
       doReleaseRay: () => releaseRay(battle),
       doRayTarget: () => {
@@ -482,15 +591,16 @@ function createDriver(route: Route) {
         const dice = [first, second, third].map((value) =>
           numberFromQuintInt(value, "Touch die"),
         );
+        if (touchDamageDiceCount(hole) === 6) dice.push(1, 1, 1);
         battle.restoreReturnedRetry(
-          damageRollFillWithGroups(hole, [dice.slice(0, 2)]),
+          damageRollFillWithGroups(hole, [dice.slice(1)]),
         );
         battle.reply(damageRollFillWithGroups(hole, [dice]));
       },
       doEndTouchTurn: () => endTurn(battle, wizardId),
       doEndFighterTurn: () => endTurn(battle, fighterId),
       doEndRayTurn: () => endTurn(battle, secondWizardId),
-      getState: () => observeBattle(battle.observe()),
+      getState: () => observeBattle(battle.observe(), cast),
     };
   });
 }
@@ -498,7 +608,6 @@ function createDriver(route: Route) {
 const TOUCH_QUESTIONS = {
   targetChoice: "TouchTarget",
   attackRoll: "TouchAttack",
-  rolledDice: "TouchDamage",
 } satisfies Partial<Record<BattleHole["kind"], string>>;
 const RAY_QUESTIONS = {
   targetChoice: "RayTarget",
@@ -535,6 +644,18 @@ function pendingPhase(
   if (touchSubject === null) throw Error("Touch was never offered");
   expect(sameBattleSubject(subject, touchSubject)).toBe(true);
   expect(who).toBe(wizardId);
+  if (hole.kind === "rolledDice")
+    return { phase: "TouchDamage", diceCount: touchDamageDiceCount(hole) };
+  if (
+    hole.kind === "attackRoll" &&
+    "spellAttackRerolls" in hole &&
+    hole.spellAttackRerolls?.length
+  ) {
+    const [reroll] = hole.spellAttackRerolls;
+    expect(hole.spellAttackRerolls).toHaveLength(1);
+    expect(reroll.effectKind).toBe(SEEKING_METAMAGIC_EFFECT_KIND);
+    return { phase: "SeekingReroll", cost: reroll.sorceryPointCost };
+  }
   return { phase: mapOrdinaryQuestion(TOUCH_QUESTIONS, hole.kind) };
 }
 
@@ -561,11 +682,10 @@ function settledPhase(state: BattleState, slotsSpent: number) {
     : "TouchComplete";
 }
 
-function observeBattle({
-  session,
-  question,
-  touchSubject,
-}: Observation): ReturnType<typeof observeQuint> {
+function observeBattle(
+  { session, question, touchSubject }: Observation,
+  cast: TouchCastRoute,
+): ReturnType<typeof observeQuint> {
   const { state } = session;
   const touch = state.combatants.get(wizardId);
   const ray = state.combatants.get(secondWizardId);
@@ -578,13 +698,38 @@ function observeBattle({
     throw Error("Missing combatants in the three-creature fixture");
   const slots = touch.origin.spellcasting?.spellSlots[0];
   if (slots === undefined) throw Error("No Touch slot pool");
+  const acts = discoverBattleActs(session);
+  const tableQuestion =
+    question === null
+      ? { phase: settledPhase(state, slots.expended) }
+      : pendingPhase(question, touchSubject);
   return {
-    question:
-      question === null
-        ? { phase: settledPhase(state, slots.expended) }
-        : pendingPhase(question, touchSubject),
+    question: tableQuestion,
+    quickenedOffers:
+      cast === "Quickened" && tableQuestion.phase === "TouchComplete"
+        ? {
+            dodge: acts.some(
+              ({ subject }) =>
+                subject.tag === "action" &&
+                subject.actorId === wizardId &&
+                subject.action === "dodge",
+            ),
+            cast: acts.some(
+              ({ subject }) =>
+                (subject.tag === "actionSpell" ||
+                  subject.tag === "bonusActionSpell") &&
+                subject.actorId === wizardId &&
+                subject.mode.tag === "cast",
+            ),
+          }
+        : null,
     acting: currentActorId(state),
     actionSpent: state.currentTurnResources.actionTakenThisTurn,
+    bonusActionSpent: !state.currentTurnResources.currentHasBonusAction,
+    sorceryPoints:
+      touch.origin.resources.filter(characterBattleResourceIsPointPool)[0]
+        ?.pointsRemaining ?? 0,
+    touchSlotsTotal: slots.count,
     touchSlotsSpent: slots.expended,
     rayReady: state.readiedSpells.has(secondWizardId),
     rayConcentrating: ray.concentration !== null,
@@ -602,7 +747,7 @@ function observeBattle({
         throw Error("Expected Ray to apply a flat speed reduction");
       return [effect.change];
     }),
-    repeatOffered: discoverBattleActs(session).some(
+    repeatOffered: acts.some(
       ({ subject }) =>
         subject.tag === "actionSpell" &&
         subject.actorId === wizardId &&
@@ -618,7 +763,8 @@ const ACTORS = {
 };
 
 function observeQuint(raw: unknown) {
-  const scene = quintRecordField(quintStateRecord(raw), "scene");
+  const state = quintStateRecord(raw);
+  const scene = quintRecordField(state, "scene");
   const phaseValue = quintField(scene, "phase");
   const phase = quintVariantTag(phaseValue, "scene.phase");
   const save =
@@ -630,13 +776,44 @@ function observeQuint(raw: unknown) {
   const actor = quintVariantTag(quintField(scene, "acting"), "scene.acting");
   if (!Object.hasOwn(ACTORS, actor)) throw Error("Unknown Quint actor");
   const deltaFeet = integer(scene, "touchSpeedDelta");
+  const offerValue = quintField(scene, "quickenedOffers");
+  const offers =
+    quintVariantTag(offerValue, "quickenedOffers") === "AfterQuickened"
+      ? quintStateRecord(quintVariantValue(offerValue, "AfterQuickened"))
+      : null;
   return {
     question:
-      save === undefined
-        ? { phase }
-        : { phase, dc: integer(save, "dc"), damage: integer(save, "damage") },
+      save !== undefined
+        ? { phase, dc: integer(save, "dc"), damage: integer(save, "damage") }
+        : phase === "SeekingReroll"
+          ? {
+              phase,
+              cost: numberFromQuintInt(
+                quintVariantValue(phaseValue, phase),
+                phase,
+              ),
+            }
+          : phase === "TouchDamage"
+            ? {
+                phase,
+                diceCount: numberFromQuintInt(
+                  quintVariantValue(phaseValue, phase),
+                  phase,
+                ),
+              }
+            : { phase },
+    quickenedOffers:
+      offers === null
+        ? null
+        : {
+            dodge: booleanField(offers, "dodge"),
+            cast: booleanField(offers, "cast"),
+          },
     acting: ACTORS[actor as keyof typeof ACTORS],
     actionSpent: booleanField(scene, "actionSpent"),
+    bonusActionSpent: booleanField(scene, "bonusActionSpent"),
+    sorceryPoints: integer(scene, "sorceryPoints"),
+    touchSlotsTotal: integer(scene, "touchSlotsTotal"),
     touchSlotsSpent: integer(scene, "touchSlotsSpent"),
     rayReady: booleanField(scene, "rayReady"),
     rayConcentrating: booleanField(scene, "rayConcentrating"),
@@ -649,18 +826,26 @@ function observeQuint(raw: unknown) {
   };
 }
 
-const TRACES = [
-  ["native Runtime", "initFailed"],
-  ["native Runtime", "initHeld"],
-  ["candidate Touch", "initFailed"],
-  ["candidate Touch", "initHeld"],
-  ["candidate Ray", "initFailed"],
-  ["candidate Ray", "initHeld"],
+const ROUTES = ["native Runtime", "candidate Touch", "candidate Ray"] as const;
+
+const SCENES = [
+  ["Action", "initFailed", 14],
+  ["Action", "initHeld", 14],
+  ["Quickened", "initQuickenedFailed", 14],
+  ["Quickened", "initQuickenedHeld", 14],
+  ["Seeking", "initSeekingFailed", 15],
+  ["Seeking", "initSeekingHeld", 15],
+  ["Seeking", "initSeekingCriticalFailed", 15],
+  ["Seeking", "initSeekingCriticalHeld", 15],
 ] as const;
 
-it.each(TRACES)(
-  "%s Touch and Ray follows Quint for %s",
-  async (route, init) => {
+it.each(
+  ROUTES.flatMap((route) =>
+    SCENES.map(([cast, init, steps]) => [route, cast, init, steps] as const),
+  ),
+)(
+  "%s %s Touch and Ray follows Quint for %s",
+  async (route, cast, init, maxSteps) => {
     await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
@@ -668,9 +853,9 @@ it.each(TRACES)(
       ),
       init,
       step: "step",
-      maxSteps: 14,
+      maxSteps,
       needsAllSteps: true,
-      driver: createDriver(route),
+      driver: createDriver(route, cast),
       stateCheck: stateCheck(observeQuint, (expected, actual) => {
         expect(actual).toEqual(expected);
         return true;

@@ -5,7 +5,6 @@
 module battleRuntimeMetamagicSeeking {
   import unitFeatureMetamagicOptionFactCore.* from "../shared-algebras/proofs/rule-core/unit-feature-metamagic-option-fact-core"
   import unitFeatureMetamagicSpellModificationAdmissionCore.* from "../shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core"
-  import battleRuntimeModel.* from "./battle-runtime-model"
 
   type BattleRuntimeSeekingSpellAttackRerollResult = {
     finalTotal: int,
