@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "f8ccf1dbdf3c36328906e996cd6890258c55b68691399ee609a1da0ab282e0d9"
+        "sha256": "d10331b8d3fdfe312338ed0e2e8e0f8191f15883e62560b5398ef08827edb56a"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -798,6 +798,7 @@
     "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts",
     "packages/battle-runtime/src/heat-metal-object-contact.mbt.test.ts",
     "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts",
+    "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
     "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts",
     "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
@@ -903,6 +904,7 @@
     "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
     "packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
@@ -1169,8 +1171,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 318,
-    "parityOrFixture": 136,
-    "qntFixtureSpec": 36,
+    "parityOrFixture": 137,
+    "qntFixtureSpec": 37,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
