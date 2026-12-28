@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next viable experiment, phase 1.** [Register the pending caller before the native Ray window opens](migration.md#admission-owned-caller-enters-the-native-child). The admission-owned candidate fails at Ray release with `unsettledInterruptStack` because no pending transaction owns the window. First prove native child entry under one owner, then require the restored retry, Touch damage and actual End Turn.
+**Next viable experiment, phase 1.** [Replace the laboratory Ray return interception with an explicit invocation return](migration.md#registered-native-child-return) under the same Runtime owner. Registration now lets the failed-save Action witness restore the returned retry, finish Touch damage and actually advance three turns. Preserve that witness, then check maintained Concentration and the reverse call direction.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, unasked saves and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [new candidate entry failure and independent damage validator control](migration.md#admission-owned-caller-enters-the-native-child). The candidate fails with the old parent comparator disabled. It reaches neither Ray completion nor Touch damage. Existing Runtime controls remain passing.
+**Pending owner decision** — none. **Last evidence** — [registered native child return](migration.md#registered-native-child-return). The candidate passes with the old parent comparator disabled; omitting the token reproduces the Ray release refusal. The caller's manual phases and damage and its private return interception remain laboratory mechanisms. Production migration is still paused.
 
 ## Run the work
 
@@ -50,7 +50,7 @@ Record the proposal and both next actions above before asking. Apply a yes or no
 | [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)            |
 | [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route) |
 | [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open      |
-| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Reconsider the return boundary](migration.md#paid-hit-trial-on-pinned-master)               |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Continue isolated registered-return trial](migration.md#registered-native-child-return)     |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
 

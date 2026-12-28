@@ -324,3 +324,25 @@ Reproduce from the experiment branch with `LAB_SKIP_NATIVE_PARENT=1 pnpm --filte
 The laboratory also fails package typecheck with seven diagnostics: its inferred invocation is broader than the shared damage helpers accept and loses the repeat-duration refinement. Vitest executes the refusal witness without that static check. This is a preserved negative experiment, not a typechecked replacement or evidence for the requested restored-damage tail.
 
 The next change to test is registration of a pending candidate invocation with Runtime before the native child window opens. That entry must preserve one owner and privately return to the candidate after child closure. Reuse the failed Ray release as the first gate, then require the restored retry, Touch damage and End Turn checks already specified. Removing the unsettled-stack check or introducing another Touch-specific payment record does not meet the migration conditions.
+
+### Registered native child return
+
+**Continue the isolated phase 1 trial.** Local branch `research/1349-registered-ray-return`, revision `c0c962143f`, builds on `16d70a1cc9` and registers the computed opening through existing `settleBoundBattleRuntimeResolution`. A laboratory-only export exposes that operation. It validates against the initial settled session and creates Runtime's native pending token before the first Ray answer. Subsequent replies use `settleBattleRuntimeTransaction` with that token. No settled-stack guard is removed. Omitting the supplied token with `LAB_SKIP_ENTRY_REGISTRATION=1` reproduces the original release refusal.
+
+The failed-Concentration Action candidate now completes Ray and returns to the same suspended caller. Its test interception of `resumeContinuation` captures the child's world once on the live save answer, before native parent continuation. Native Touch resolver reentry is poisoned. The next question is Touch damage at Wizard 14 HP and Fighter 30 HP. The test restores before eight accepted replies, rejects the completed Ray save and malformed Touch dice, restores each returned retry, then rolls 1, 2 and 3. Final HP are 17 and 24, with one slot and Reaction spent. Repeating the completed damage reply is refused without another effect. Three real End Turns return initiative to the Wizard, with no repeat Touch after failed Concentration. The final candidate and separate damage-hole control pass with the old parent comparator disabled; a prior comparison-enabled run also passed.
+
+The candidate's child states and saved accepted-input record contain no `siphoningSpellCastCommitCheckpoint`. This is narrower than independence from all native checkpoints: entry still projects the native interrupt checkpoint to recover the parent subject. Independent expectations were supplied before the run. Read-only review confirmed Runtime token registration and identified the first-choice responder assumption as a counterexample for a broader reaction frontier. The caller's manual phase changes, repeat-effect installation, damage and healing, and the thrown private return remain laboratory mechanisms.
+
+Nearby native checks passed 19 readied-transaction tests and 39 transaction admission, unwind and SR04 tests. Final battle-runtime typecheck passed, including the laboratory; the earlier seven laboratory diagnostics are repaired. Existing spell-attack ordering MBT passed one test, replaying four Quint traces with seed `0xfebe503d8ddb`. Those traces check ordinary target/attack/damage order, not interrupted Touch, healing or End Turn. The exact mixed-call Quint walk remains required. The experiment is pinned to `04c77f646c`, not current master. Fresh-process recovery, exclusive publication and both MCP surfaces remain unqualified.
+
+Reproduce under Node 22.19.0 on that branch:
+
+```sh
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts
+LAB_SKIP_NATIVE_PARENT=1 LAB_SKIP_ENTRY_REGISTRATION=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts
+pnpm --filter @dnd/battle-runtime typecheck
+```
+
+The first command passes two tests; the second deliberately exits 1 at Ray release and retains the passing validator control.
+
+Next replace the test interception with an explicit invocation return operation under the same Runtime owner. Require the existing failed-save witness unchanged, then test maintained Concentration and the reverse call direction before Quickened and Seeking. Preserve the production route until the full migration conditions pass; this result does not authorize cutover.
