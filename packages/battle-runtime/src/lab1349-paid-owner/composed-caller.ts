@@ -11,6 +11,7 @@ import {
 import { currentBattleCheckpointFrontierEnvelope } from "../battle-session-execution.ts";
 import {
   settleBattleRuntimeTransaction,
+  settleBoundBattleRuntimeResolution,
   type BattleRuntimeTransactionResult,
 } from "../battle-runtime-transaction.ts";
 import { BattleFillSchema } from "../battle-reducer/battle-codecs.ts";
@@ -62,9 +63,13 @@ export function composeCaller(runChild: RunChild) {
       who: subject.actorId,
       frontier: { kind: "holes", replaySubject: subject, holes: [hole] },
     });
-    function* nativeWindow(): Rule<BattleState, Question> {
-      let transaction: Input["transaction"] = null;
-      let frontier = currentBattleCheckpointFrontierEnvelope(session).frontier;
+    function* nativeWindow(opening: Pending): Rule<BattleState, Question> {
+      session = opening.resolution.session;
+      let transaction: Input["transaction"] =
+        process.env.LAB_SKIP_ENTRY_REGISTRATION === "1"
+          ? null
+          : opening.transaction;
+      let frontier = opening.resolution.envelope.frontier;
       for (;;) {
         if (frontier.kind !== "holes" && frontier.kind !== "interruptDecision")
           return yield* refuse(
@@ -155,7 +160,29 @@ export function composeCaller(runChild: RunChild) {
       if (!window)
         return yield* refuse("Expected a paid opening hit with a Reaction");
       setWorld(window.state);
-      const closed = yield* nativeWindow();
+      const envelope = currentBattleCheckpointFrontierEnvelope(session);
+      if (envelope.frontier.kind !== "interruptDecision")
+        return yield* refuse("Expected the native Ray release frontier");
+      const opening = settleBoundBattleRuntimeResolution({
+        session: initial,
+        transaction: null,
+        operation: {
+          kind: "ordinarySubject",
+          subject,
+          fills: [target, attack],
+        },
+        resolution: {
+          tag: "needsHoles",
+          session,
+          envelope: {
+            checkpoint: envelope.checkpoint,
+            frontier: envelope.frontier,
+          },
+        },
+      });
+      if (opening.tag !== "needsHoles")
+        return yield* refuse(`Candidate entry refused: ${opening.tag}`);
+      const closed = yield* nativeWindow(opening);
       if (closed.interruptStack.length !== 0)
         return yield* refuse("Unexpected residual child ownership");
       setWorld({
@@ -180,6 +207,7 @@ export function composeCaller(runChild: RunChild) {
         critical,
         {
           damageSourceId: subject.actorId,
+          spatialFacts: target.spatialFacts ?? [],
           concentrationSavingThrow: undefined,
           linkedDefenseResistanceDamageShareConcentrationSavingThrows: [],
           saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },

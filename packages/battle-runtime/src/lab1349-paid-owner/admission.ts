@@ -23,14 +23,14 @@ export function siphoningInvocation(
   const actor = state.combatants.get(subject.actorId);
   const invocation =
     actor && creatureSpellProcedure(actor, subject.procedureRef);
-  const hasSiphoningRepeat = invocation
-    ? spellAttackHasSiphoningRepeat(invocation)
-    : false;
-  return invocation?.procedure === "spellAttackDamage" &&
-    invocation.damage.kind === "fixedSpellAttackDamage" &&
-    hasSiphoningRepeat
-    ? invocation
-    : undefined;
+  if (
+    !invocation ||
+    invocation.procedure !== "spellAttackDamage" ||
+    invocation.damage.kind !== "fixedSpellAttackDamage" ||
+    !spellAttackHasSiphoningRepeat(invocation)
+  )
+    return;
+  return { ...invocation, damage: invocation.damage };
 }
 
 export function openPaidHit(

@@ -5,12 +5,33 @@ import { InterruptLifecycleExecution } from "../battle-reducer/interrupt-lifecyc
 import { sameBattleSubject } from "../battle-subjects.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { discoverBattleActs } from "../battle-act-composition.ts";
+import * as legacySpells from "../battle-reducer/spells-resolve.ts";
 
 class NativeReturn {
   constructor(readonly closedWorld: BattleState) {}
 }
+let nativeReturns = 0;
 const openPaidTouch = composeCaller((parent, input) => {
+  expect(JSON.stringify(input.session.state)).not.toContain(
+    "siphoningSpellCastCommitCheckpoint",
+  );
   const resume = InterruptLifecycleExecution.prototype.resumeContinuation;
+  const resolveSpellAct = legacySpells.resolveSpellAct;
+  const resolveSpellAttackDamageAct = legacySpells.resolveSpellAttackDamageAct;
+  const ordinaryParent = vi
+    .spyOn(legacySpells, "resolveSpellAct")
+    .mockImplementation((cast, registry) => {
+      if (sameBattleSubject(cast.subject, parent))
+        throw Error("Native parent reentry");
+      return resolveSpellAct(cast, registry);
+    });
+  const profileParent = vi
+    .spyOn(legacySpells, "resolveSpellAttackDamageAct")
+    .mockImplementation((cast, registry) => {
+      if (sameBattleSubject(cast.input.subject, parent))
+        throw Error("Native parent reentry");
+      return resolveSpellAttackDamageAct(cast, registry);
+    });
   const boundary = vi
     .spyOn(InterruptLifecycleExecution.prototype, "resumeContinuation")
     .mockImplementation(function (this: InterruptLifecycleExecution, result) {
@@ -20,6 +41,7 @@ const openPaidTouch = composeCaller((parent, input) => {
       ) {
         expect(result.handledInterruptOccurrence.trigger).toBe("attackHit");
         expect(result.continuation.objectOutcomes).toBeUndefined();
+        nativeReturns++;
         throw new NativeReturn(result.state);
       }
       return resume.call(this, result);
@@ -37,6 +59,8 @@ const openPaidTouch = composeCaller((parent, input) => {
     throw returned;
   } finally {
     boundary.mockRestore();
+    ordinaryParent.mockRestore();
+    profileParent.mockRestore();
   }
 });
 
@@ -159,6 +183,9 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
   const snapshots: unknown[] = [];
   function send(fill: BattleFill) {
     const cp = game.checkpoint();
+    expect(JSON.stringify(cp)).not.toContain(
+      "siphoningSpellCastCommitCheckpoint",
+    );
     if ("tag" in cp) throw Error("expected pending checkpoint");
     // No suspended parent is handed to restore; opening+native accepted values only.
     game = restore(structuredClone(cp), openPaidTouch);
@@ -205,8 +232,12 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
       expect(["needsHoles", "settled"], JSON.stringify(native)).toContain(
         native.tag,
       );
+    const returnsBeforeReply = nativeReturns;
     view = game.reply({ id: q.id, who: q.who, value: fill });
     expect(view.rejected, JSON.stringify(view.refusal)).toBe(false);
+    expect(nativeReturns - returnsBeforeReply).toBe(
+      fill.kind === "concentrationSavingThrow" ? 1 : 0,
+    );
     if (compareNative)
       expect(paid(view.state)).toEqual(paid(control.get().state));
     snapshots.push({ kind: fill.kind, ...paid(view.state) });
@@ -329,11 +360,14 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
     reaction: false,
     ready: false,
   });
-  send(
-    damageRollFillWithGroups(findHole(holes().holes, "rolledDice"), [
+  const damageReply = {
+    id: view.question!.id,
+    who: view.question!.who,
+    value: damageRollFillWithGroups(findHole(holes().holes, "rolledDice"), [
       [1, 2, 3],
     ]),
-  );
+  };
+  send(damageReply.value);
   expect(view.result).toEqual({ dealt: 6 });
   expect(paid(view.state)).toMatchObject({
     hp: 17,
@@ -343,6 +377,10 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
     slots: [{ expended: 1 }],
   });
   expect(cold).toBe(8);
+  const completedState = view.state;
+  const duplicate = game.reply(damageReply);
+  expect(duplicate.rejected).toBe(true);
+  expect(duplicate.state).toEqual(completedState);
   const end = findAct(view.session, {
     tag: "runtimeCommand",
     actorId: wizardId,
@@ -355,6 +393,37 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
   });
   expect(ended.tag).toBe("settled");
   expect(ended.resolution.envelope.checkpoint.currentActorId).toBe(fighterId);
+  if (ended.tag !== "settled") throw Error("Expected End Turn to settle");
+  let next = ended.session;
+  for (const actorId of [fighterId, secondWizardId]) {
+    const turn = findAct(next, {
+      tag: "runtimeCommand",
+      actorId,
+      command: "endTurn",
+    });
+    const result = settleBattleRuntimeTransaction({
+      session: next,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: turn.subject, fills: [] },
+    });
+    expect(result.tag).toBe("settled");
+    if (result.tag !== "settled") throw Error("Expected next turn to settle");
+    next = result.session;
+  }
+  expect(
+    discoverBattleActs(next).some(
+      ({ subject }) =>
+        subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon",
+    ),
+  ).toBe(false);
+  expect(paid(next.state)).toMatchObject({ hp: 17, target: 24, con: false });
+  expect(
+    findAct(next, {
+      tag: "runtimeCommand",
+      actorId: wizardId,
+      command: "endTurn",
+    }),
+  ).toBeDefined();
   if (compareNative)
     expect(paid(view.state)).toEqual(paid(control.get().state));
   console.info(JSON.stringify({ maintained, cold, snapshots }));

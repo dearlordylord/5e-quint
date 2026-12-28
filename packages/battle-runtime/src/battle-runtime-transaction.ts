@@ -3023,7 +3023,8 @@ export function settleCreatureFallsRuntimeTransaction(
   );
 }
 
-function settleBoundBattleRuntimeResolution(input: {
+// Laboratory export, isolated #1349 branch only.
+export function settleBoundBattleRuntimeResolution(input: {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
   readonly operation: BattleRuntimeTransactionOperation;
