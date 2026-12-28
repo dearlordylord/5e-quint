@@ -18,6 +18,7 @@ import {
   serializeOraclePublicationArtifact,
 } from "./oracle-publication.ts";
 import { checkOraclePublicationSync } from "../scripts/check-schema-sync.ts";
+import { validateOraclePublicationSchemaBytes } from "../scripts/oracle-publication-validation.ts";
 
 const publicationDirectory = fileURLToPath(
   new URL("../publication/", import.meta.url),
@@ -91,6 +92,46 @@ describe("Opaque Oracle schema publication", () => {
       }).compile(parsed);
       expect(validate({})).toBe(false);
     }
+  }, 120_000);
+
+  test("published Trace accepts a pending movement question and rejects a negative movement budget", () => {
+    const corpus: unknown = JSON.parse(
+      readFileSync(
+        new URL("../corpus/oracle-evaluation-corpus.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    if (!isJsonRecord(corpus) || !Array.isArray(corpus.traces)) {
+      throw new Error("Expected corpus Traces.");
+    }
+    const initialTrace: unknown = corpus.traces[0];
+    const pendingMovement: unknown = corpus.traces[5];
+    const malformed: unknown = structuredClone(pendingMovement);
+    const hole = schemaRecords(malformed).find(
+      (record) =>
+        record.kind === "movement" && record.holeId === "battle:movement",
+    );
+    if (hole === undefined)
+      throw new Error("Expected a pending movement question.");
+    Object.assign(hole, { movementBudgetFeet: -1 });
+
+    const schema = readFileSync(
+      join(publicationDirectory, ORACLE_PUBLICATION_ARTIFACTS.trace.fileName),
+    );
+    const publication = validateOraclePublicationSchemaBytes("trace", schema);
+    if (publication.tag !== "valid")
+      throw new Error(JSON.stringify(publication.issues));
+
+    expect(publication.validate(initialTrace)).toBe(true);
+    expect(publication.validate(pendingMovement)).toBe(true);
+    expect(publication.validate(malformed)).toBe(false);
+    expect(publication.validate.errors).toContainEqual(
+      expect.objectContaining({
+        instancePath:
+          "/creation/outcome/sheet/battle/segment/outcome/continuation/frontier/holes/0/movementBudgetFeet",
+        keyword: "minimum",
+      }),
+    );
   }, 120_000);
 
   test("sync checking rejects missing, orphaned, malformed, and stale artifacts", () => {

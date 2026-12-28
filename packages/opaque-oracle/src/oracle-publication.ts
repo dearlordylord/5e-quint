@@ -41,12 +41,37 @@ function withPublicationRootId<T extends DocumentJsonSchema>(
   return { ...schema, $id: rootId };
 }
 
+function withReferencedOrdinaryHoleMembers(
+  schema: DocumentJsonSchema,
+): DocumentJsonSchema {
+  const name = "BattleMechanicalOrdinaryHole";
+  const hole = schema.$defs?.[name];
+  if (!Array.isArray(hole?.anyOf)) {
+    throw new Error(
+      "Expected an ordinary hole union in the Oracle Trace schema.",
+    );
+  }
+
+  // With inlineRefs disabled, Ajv compiles the referenced members separately.
+  const anyOf = hole.anyOf.map((member: unknown, index: number) => ({
+    $defs: { member },
+    $ref: `#/$defs/${name}/anyOf/${index}/$defs/member`,
+  }));
+  return {
+    ...schema,
+    $defs: {
+      ...schema.$defs,
+      [name]: { ...hole, anyOf },
+    },
+  };
+}
+
 const caseSchema = withPublicationRootId(
   OracleCaseDocumentJsonSchema,
   ORACLE_PUBLICATION_ROOT_IDS.case,
 );
 const traceSchema = withPublicationRootId(
-  OracleTraceDocumentJsonSchema,
+  withReferencedOrdinaryHoleMembers(OracleTraceDocumentJsonSchema),
   ORACLE_PUBLICATION_ROOT_IDS.trace,
 );
 const evaluationBatchSchema = withPublicationRootId(
