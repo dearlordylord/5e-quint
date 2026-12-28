@@ -17,8 +17,8 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 44,
-      "catalog-only/dead-for-now": 26,
+      "catalog-installed-owner-evidence-present": 45,
+      "catalog-only/dead-for-now": 25,
       "missing-authored-runtime-closed": 6
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -32,8 +32,8 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 634,
-      "accepted-no-battle-effect": 290,
+      "accepted": 637,
+      "accepted-no-battle-effect": 287,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
@@ -52,9 +52,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 638,
+      "catalog-installed-owner-evidence-present": 641,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 181,
+      "catalog-only/dead-for-now": 178,
       "missing-authored-runtime-closed": 9,
       "non-runtime": 96
     },
@@ -89,9 +89,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 142,
+      "profile-subset-supported": 145,
       "supported-profile": 365,
-      "unsupported-profile": 409
+      "unsupported-profile": 406
     }
   },
   "rows": [
