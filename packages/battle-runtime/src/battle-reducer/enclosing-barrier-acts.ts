@@ -20,6 +20,7 @@ import {
   fillCreatureIds,
   subjectOwnTurnActorId,
 } from "./away-from-battlefield.ts";
+import { SEARCH_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
 import {
   barrierSeparates,
   combatantIsEnclosed,
@@ -227,7 +228,10 @@ export function enclosedCasterCannotPlaceArea(
   );
 }
 
-/** Why the fills reach a creature through a barrier, or null. */
+/**
+ * Why the fills reach a creature through a barrier, or null. A Search only sees
+ * or hears its creature, and a barrier stops neither.
+ */
 export function enclosingBarrierFillIssue(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
@@ -242,6 +246,7 @@ export function enclosingBarrierFillIssue(input: {
       ? !barrierSeparates(state, subjectDoerId(subject), id)
       : !combatantIsEnclosed(state, id);
   return fills
+    .filter(({ holeId }) => holeId !== SEARCH_TARGET_HOLE_ID)
     .flatMap((fill) => fillCreatureIds(fill, ownTurnActorId))
     .every(isReached)
     ? null

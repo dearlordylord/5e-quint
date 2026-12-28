@@ -161,7 +161,7 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 **Assumption:** While Resilient Sphere encloses a creature, nothing gets from it to another creature or back:
 
 - That covers attacks, spells, features (Help, Bardic Inspiration, Lay On Hands, orders to a companion), areas, auras, holds and Reactions such as an Opportunity Attack, Counterspell or Hellish Rebuke. Warding Bond's damage isn't shared through it. A grapple or an attachment across it ends when it appears.
-- The sphere doesn't block sight. What the creature does to itself works, and so do effects that were already on it.
+- The sphere doesn't block sight, so a Search finds a hidden creature through it. What the creature does to itself works, and so do effects that were already on it.
 - An area the enclosed creature had left outside goes on, and still affects creatures there, but the creature can't move it or turn it. What comes from the creature itself, an Emanation or Gust of Wind's Line, stays inside with it.
 - An enclosed creature can't cast a spell that leaves an area in place, such as Web. Its point of origin would be inside the sphere, where the area affects nobody else. Light passes the barrier as sight does, so it can cast Daylight, from a point or an object in the sphere with it.
 - Antimagic Field doesn't reach a creature through the sphere, from either side. The table decides whether it suppresses the sphere itself. A spell that it stored in a Glyph of Warding outside still reaches the creature that sets it off.

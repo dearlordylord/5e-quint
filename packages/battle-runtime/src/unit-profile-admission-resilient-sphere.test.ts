@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.ENCLOSING_BARRIER
 //
 // RAW: .references/srd-5.2.1/spells.md, "Resilient Sphere".
+import { difficultyClass } from "@dnd/shared/types";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -374,6 +375,29 @@ describe("nothing passes the barrier", () => {
       ).choices;
     expect(targets(spellTargetId)).toEqual([spellCasterId, allyId]);
     expect(targets(spellCasterId)).toEqual([spellCasterId]);
+  });
+
+  test.each([
+    { side: "inside", enclosedId: spellTargetId },
+    { side: "outside", enclosedId: spellCasterId },
+  ])("a Search still finds a creature hidden $side", ({ enclosedId }) => {
+    const hidden = new Map(open.state.combatants).set(spellTargetId, {
+      ...requireCombatant(open.state, spellTargetId),
+      hidden: { discoveryDc: difficultyClass(15) },
+    });
+    const session = sessionWithState(open, {
+      ...open.state,
+      combatants: hidden,
+    });
+    const asked = takes(enclosing(session, enclosedId), isAction("search"));
+    const targets = askedHole(asked, "targetChoice");
+    expect(targets.choices).toEqual([spellTargetId]);
+    const found = answered(asked, {
+      kind: "targetChoice",
+      holeId: targets.holeId,
+      value: spellTargetId,
+    });
+    expect(askedHole(found, "abilityCheck").dc).toBe(15);
   });
 
   test("an Opportunity Attack can't be made through it", () => {
@@ -819,6 +843,13 @@ describe("how an enclosed creature moves", () => {
         message:
           "Rolling the barrier takes one movement with the creature's Speed, which provokes no Opportunity Attacks, drags nobody and changes no altitude.",
       });
+  });
+
+  test("not by a path of no distance", () => {
+    expect(rolls(enclosed, { distanceFeet: 0 })).toMatchObject({
+      tag: "refused",
+      message: "Movement path segment distance must be a positive integer.",
+    });
   });
 
   test("once for its action", () => {

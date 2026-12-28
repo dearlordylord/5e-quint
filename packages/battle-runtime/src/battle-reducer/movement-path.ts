@@ -71,12 +71,14 @@ export type BattleMovementPathCostResult =
  */
 export function carriedMovementPathCost(
   path: BattleMovementPath,
-): Extract<BattleMovementPathCostResult, { readonly tag: "ok" }> {
-  return {
-    tag: "ok",
-    distanceFeet: sumFeet(path, (segment) => segment.distanceFeet),
-    extraCostFeet: movementFeet(0),
-  };
+): BattleMovementPathCostResult {
+  return path.every(segmentDistanceIsValid)
+    ? {
+        tag: "ok",
+        distanceFeet: sumFeet(path, (segment) => segment.distanceFeet),
+        extraCostFeet: movementFeet(0),
+      }
+    : { tag: "invalid", message: SEGMENT_DISTANCE_MESSAGE };
 }
 
 /** The cost of a priced path when every foot is spent at its own price. */
@@ -292,17 +294,21 @@ function movementPathActivity(
   );
 }
 
+const SEGMENT_DISTANCE_MESSAGE =
+  "Movement path segment distance must be a positive integer.";
+
+function segmentDistanceIsValid({
+  distanceFeet,
+}: BattleMovementPathSegment): boolean {
+  return Number.isInteger(distanceFeet) && Number(distanceFeet) > 0;
+}
+
 function movementPathSegmentIssue(
   state: CombatantConditionsBattle,
   mover: BattleCreatureState,
   segment: BattleMovementPathSegment,
 ): string | null {
-  if (
-    !Number.isInteger(segment.distanceFeet) ||
-    Number(segment.distanceFeet) <= 0
-  ) {
-    return "Movement path segment distance must be a positive integer.";
-  }
+  if (!segmentDistanceIsValid(segment)) return SEGMENT_DISTANCE_MESSAGE;
   if (
     plainStepMovementActivity(state, mover) === "crawling" &&
     segment.activity !== "crawling"

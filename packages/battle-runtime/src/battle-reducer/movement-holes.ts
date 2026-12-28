@@ -17,6 +17,7 @@ import {
   battleMovementBudgetForActor,
   effectiveMovementSpeed,
   effectiveWalkSpeed,
+  halfSpeedRoundedDown,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { maxFixedCostMovementReplacementDistanceFeet } from "./fixed-cost-movement-replacement.ts";
@@ -193,9 +194,7 @@ export function rollEnclosingBarrierMovementHole(
 ): BattleMovementHole | null {
   const actor = state.combatants.get(actorId);
   if (actor === undefined || !creatureIsEnclosed(actor)) return null;
-  const budgetFeet = movementFeet(
-    Math.floor(Number(effectiveWalkSpeed(state, actor)) / 2),
-  );
+  const budgetFeet = halfSpeedRoundedDown(effectiveWalkSpeed(state, actor));
   return Number(budgetFeet) === 0
     ? null
     : {

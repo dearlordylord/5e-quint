@@ -104,6 +104,11 @@ import {
 } from "./movement-speed-facts.ts";
 import { rolledTurnBehaviorForbidsMovement } from "./rolled-turn-behavior.ts";
 
+/** Half a Speed, by the Rules Glossary's "Round Down". */
+export function halfSpeedRoundedDown(speed: MovementFeet): MovementFeet {
+  return movementFeet(Math.floor(Number(speed) / 2));
+}
+
 export function halfCurrentSpeedMovementBudget(
   state: BattleState,
   actorId: CombatantId,
@@ -121,8 +126,8 @@ export function halfCurrentSpeedMovementBudget(
   const speedKinds = representedMovementSpeedKinds(state, actor).map(
     (kind) => ({
       kind,
-      movementBudgetFeet: movementFeet(
-        Math.floor(Number(effectiveMovementSpeed(state, actor, kind)) / 2),
+      movementBudgetFeet: halfSpeedRoundedDown(
+        effectiveMovementSpeed(state, actor, kind),
       ),
     }),
   );

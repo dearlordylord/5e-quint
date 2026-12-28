@@ -33,7 +33,7 @@ export function spellTargetHasNonSpatialPrerequisites(
   targetId: CombatantId,
   invocation: RuntimeSpellProcedure,
 ): boolean {
-  const target = targetNoBarrierKeeps(state, actorId, targetId, invocation);
+  const target = targetNoBarrierKeeps(state, actorId, targetId);
   if (target === undefined) return false;
   if (
     magicalEffectTargetsInterdictionMessage({
@@ -63,6 +63,12 @@ export function spellTargetHasNonSpatialPrerequisites(
   ) {
     return false;
   }
+  if (invocation.procedure === "enclosingBarrier") {
+    return creatureSizeIsAtMost(
+      combatantEffectiveSize(state, target),
+      invocation.maxTargetSize,
+    );
+  }
   if (invocation.procedure === "makeStable") {
     return combatantCanBeMadeStable(target);
   }
@@ -71,8 +77,7 @@ export function spellTargetHasNonSpatialPrerequisites(
   }
   return (
     invocation.procedure !== "saveGatedCondition" ||
-    (targetMayHearTheSpell(state, target, invocation) &&
-      targetHasTheSpellsCreatureType(target, invocation))
+    targetSuitsTheSpellsCondition(state, target, invocation)
   );
 }
 
@@ -80,6 +85,17 @@ type SaveGatedConditionProcedure = Extract<
   RuntimeSpellProcedure,
   { readonly procedure: "saveGatedCondition" }
 >;
+
+function targetSuitsTheSpellsCondition(
+  state: BattleState,
+  target: BattleCreatureState,
+  invocation: SaveGatedConditionProcedure,
+): boolean {
+  return (
+    targetMayHearTheSpell(state, target, invocation) &&
+    targetHasTheSpellsCreatureType(target, invocation)
+  );
+}
 
 /** A Deafened creature "can't hear" (SRD 5.2.1 rules glossary). */
 function targetMayHearTheSpell(
@@ -115,25 +131,19 @@ export function spellSpeaksToItsTarget(
 }
 
 /**
- * The target, unless a barrier around it is in the way or the spell's own is
- * too small. A barrier around the caster doesn't count here, because a glyph
- * releases its stored spell from where it is: the target choices and
- * enclosing-barrier-acts.ts stop the spells that the caster casts itself.
+ * The target, unless a barrier around it is in the way. A barrier around the
+ * caster doesn't count here, because a glyph releases its stored spell from
+ * where it is: the target choices and enclosing-barrier-acts.ts stop the spells
+ * that the caster casts itself.
  */
 function targetNoBarrierKeeps(
   state: BattleState,
   actorId: CombatantId,
   targetId: CombatantId,
-  invocation: RuntimeSpellProcedure,
 ): BattleCreatureState | undefined {
   const target = combatantOnBattlefield(state, targetId);
   return target === undefined ||
-    (targetId !== actorId && combatantIsEnclosed(state, targetId)) ||
-    (invocation.procedure === "enclosingBarrier" &&
-      !creatureSizeIsAtMost(
-        combatantEffectiveSize(state, target),
-        invocation.maxTargetSize,
-      ))
+    (targetId !== actorId && combatantIsEnclosed(state, targetId))
     ? undefined
     : target;
 }
