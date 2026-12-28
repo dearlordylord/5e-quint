@@ -34,7 +34,6 @@ import {
 } from "./battle-reducer/dispatcher.ts";
 import {
   openCreatureFallsInterruptWindow as openCreatureFallsInterruptWindowStateOnly,
-  resolveFallDamageLanding as resolveFallDamageLandingStateOnly,
   resolveFallingCreatureMitigationLanding as resolveFallingCreatureMitigationLandingStateOnly,
   resolveFlySpeedGrantEndFallCleanup as resolveFlySpeedGrantEndFallCleanupStateOnly,
 } from "./battle-reducer/environmental-fall-procedures.ts";
@@ -355,18 +354,6 @@ export function resolveFallingCreatureMitigationLanding(
   return resultWithExecutionSnapshot(
     resolveFallingCreatureMitigationLandingStateOnly(input),
   );
-}
-
-export function resolveFallDamageLanding(
-  input: Parameters<typeof resolveFallDamageLandingStateOnly>[0],
-): ReturnType<typeof resolveFallDamageLandingStateOnly> {
-  const result = resolveFallDamageLandingStateOnly(input);
-  return result.tag === "invalid"
-    ? resultWithExecutionSnapshot(result)
-    : resultWithExecutionSnapshot({
-        ...result,
-        state: stateAfterCompletedProcedure(result.state),
-      });
 }
 
 export function resolveFlySpeedGrantEndFallCleanup(

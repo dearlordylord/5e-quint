@@ -53,7 +53,7 @@ export const threeSorcerers = (): Battle => {
   });
 };
 
-const flyingWarlock = () =>
+export const flyingWarlock = () =>
   casterSheet("class_warlock", CASTER, 20, [
     "fly",
     "hex",

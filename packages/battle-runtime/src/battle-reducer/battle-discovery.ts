@@ -364,7 +364,7 @@ function discoverStandaloneFrameAct(
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] | null {
   const frame = currentInterruptFrame(state);
-  if (frame?.kind === "fallDamageLandingMitigation") {
+  if (frame?.kind === "fallDamageLanding") {
     return [
       {
         subject: {
@@ -373,8 +373,11 @@ function discoverStandaloneFrameAct(
           command: "resolveFallDamageLanding",
           targetId: frame.targetId,
         },
-        initialHoles: [fallDamageLandingHole(frame)],
+        initialHoles: [fallDamageLandingHole(frame.targetId)],
       },
+      // A fall can take the two of a Warding Bond too far apart, which ends the
+      // spell before they share the damage of the landing.
+      ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
     ];
   }
   if (frame?.kind === "grantedFlightEndFallCleanup") {

@@ -204,7 +204,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   resolve_fall_damage_landing: {
     family: "events",
     description:
-      "Use when the table confirms the falling creature has landed. The result gives the damage after mitigation and whether the creature lands Prone.",
+      "Use when the table confirms the falling creature has landed. The creature takes the damage of the fall, and the result gives the damage it took and whether it lands Prone.",
   },
   resolve_granted_flight_end: {
     family: "events",
