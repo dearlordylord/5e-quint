@@ -1,3 +1,22 @@
+## Cold Action and guarded MCP reopening
+
+Merge `ca5304ba87` integrates cold Action commits `34600ae23f` and `b4d3d2417f60` with the MCP refusal witness `69da5262fce1`, deployment registry `abf15d9ca2e7` and precommit guard `1901c2aa77f4`. Production selection remains unchanged. The existing mixed Quint model and adapters are retained.
+
+The cold producer retains the retry returned after a wrong Ray save, writes a same-version Node V8 file and exits before any consumer starts. Consumers verify separate PIDs and the same digest. Held and failed Concentration both resume the same Touch, apply six damage and three healing once, advance real initiative and expose the appropriate next-turn repeat. Missing dependencies fail restoration. A selected callback armed only after reopening refuses the new corrected save, proving the route receives that answer. Four checks pass independently. An author synchronous run has a cleanup timeout after passing its game assertions. The asynchronous correction and its independent repeat pass four checks with exit 0. Types and selected lint pass.
+
+The first legitimate MCP root committed a selected Ray but could not reopen it. That refusal is preserved in `69da5262fce1`. Application services now own a copy of the optional implementation registry and provide it to both Runtime restore arms. Fresh configured services recover the returned save retry and route the corrected answer to selected Ray, then the original Touch damage question. Unknown implementations now fail a real recoverable registry call before commit, retaining the exact record and original Ready decision. The guard decodes a copy before Runtime validation so it does not alter live checkpoint identities. Implementation IDs must retain their semantics while available; callbacks must remain pure during private replay.
+
+The selected and existing storage files pass seven checks independently. The existing recoverable protocol passes 17. MCP types, descriptor and selected lint pass. At the integrated merge, the same mixed bridge passes 24 cases with one sampled trace per adapter at seed 1349, and the selected/storage files pass seven again. These repeats verify integration, not additional gameplay coverage.
+
+```sh
+. scripts/resource-lock-owner.sh
+with_resource_lock_owner scripts/with-mbt-lock.sh env QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --filter @dnd/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --filter @dnd/mcp exec vitest run src/selected-ray-play-session-restore.test.ts src/play-session-storage-boundary.test.ts
+with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/cold-ray-recovery.test.ts
+```
+
+Cold recovery covers native Touch calling selected Ray through V8 on the same Node version. Configured MCP recovery currently exercises codec, repository and Runtime in one process. Both public surfaces, same-revision publication, loss of an actual response, cold Metamagic and the forward direction remain unqualified. Replaying changed pending games before commit adds unmeasured cost. Full regeneration and inherited complexity remain open gates.
+
 ## Quickened and Seeking mixed Quint walks
 
 The extension `5e75e020d3f0` and route checks `0e1bdd9c1d74` are integrated at `4c3e30a688ed`. One shared model retains Action and adds Quickened, Seeking ordinary replacement and Seeking natural-20 replacement, each with both Concentration outcomes and all three real adapters. Runtime and laboratory procedures are unchanged. The shared Seeking owner loses only its unused large-model import; the existing Metamagic owner test passes and the MBT import closure remains within its limit.
