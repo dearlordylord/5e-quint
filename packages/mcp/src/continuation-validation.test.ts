@@ -215,7 +215,7 @@ describe("the shape of a saved game", () => {
       selectedStatBlockId: null,
       selectionOrdinal: 0n,
       battle: { tag: "none" },
-      dice: { kind: "GeneratorState", words: [0, 0, 0, 1] },
+      dice: { kind: "GeneratorState", words: ["0", "0", "0", "1"] },
     };
     expect(Result.isSuccess(parseCanonicalContinuation(saved))).toBe(true);
     saved.battle.tag = "missing";
@@ -224,13 +224,13 @@ describe("the shape of a saved game", () => {
     );
     saved.battle.tag = "none";
     expect(Result.isSuccess(parseCanonicalContinuation(saved))).toBe(true);
-    saved.dice.words[1] = Number.NaN;
+    Object.assign(saved.dice.words, { 1: Number.NaN });
     expect(parseCanonicalContinuation(saved)).toEqual(
       Result.fail(
         "Saved canonical state is invalid at continuation.dice.words.1.",
       ),
     );
-    saved.dice.words[1] = 0;
+    saved.dice.words[1] = "0";
     expect(Result.isSuccess(parseCanonicalContinuation(saved))).toBe(true);
   });
 
