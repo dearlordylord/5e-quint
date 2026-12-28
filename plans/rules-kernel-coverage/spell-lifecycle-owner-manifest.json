@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "dd7c8b15726a2f649d6c9cbf2155fa555a819d9fa7924b3e67b8c5eda640bb61"
+        "sha256": "63977b85e450c698d613bd01beee8eab5eba843c9b2664578e8bc847a13e9898"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -795,6 +795,7 @@
     "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
     "packages/battle-runtime/src/counterspell-reaction-spell.test.ts",
     "packages/battle-runtime/src/creature-size-change-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts",
     "packages/battle-runtime/src/creature-type-warded-area.test.ts",
     "packages/battle-runtime/src/death-ward-donor-oracle.test.ts",
     "packages/battle-runtime/src/direct-condition-lifecycle.mbt.test.ts",
@@ -906,6 +907,7 @@
     "packages/battle-runtime/battle-runtime-cloudkill-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
     "packages/battle-runtime/battle-runtime-creature-size-change-lifecycle.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-creature-type-warded-area.mbt.qnt",
     "packages/battle-runtime/battle-runtime-direct-condition-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dragons-breath-granted-action.mbt.qnt",
@@ -1181,8 +1183,8 @@
   "pathCounts": {
     "obligationCount": 79,
     "sourceOrPure": 322,
-    "parityOrFixture": 138,
-    "qntFixtureSpec": 36,
+    "parityOrFixture": 139,
+    "qntFixtureSpec": 37,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

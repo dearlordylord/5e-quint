@@ -14,6 +14,7 @@ import {
   beastId,
   completeWard,
   fiendId,
+  hindered,
   onlyWard,
   readyToComplete,
   reportInside,
@@ -44,11 +45,9 @@ import {
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
-  conditionApplicationPreventedByCreatureTypeProtection,
   discoverBattleActCandidates,
   requireCombatant,
   requireHole,
-  resolveBattlePossessionAttempt,
   resolveBattleSubject,
   spellCasterId,
   spellTargetId,
@@ -74,32 +73,6 @@ function attackRollMode(
     }),
     "attackRoll",
   ).rollMode;
-}
-
-/** What the source can't do to the target, each asked where the rule applies. */
-function hindered(
-  { state }: BattleRuntimeSession,
-  sourceId: CombatantId,
-  targetId: CombatantId,
-) {
-  const target = requireCombatant(state, targetId);
-  const prevented = (condition: "charmed" | "frightened" | "prone") =>
-    conditionApplicationPreventedByCreatureTypeProtection(
-      state,
-      sourceId,
-      target,
-      condition,
-    );
-  return {
-    charmed: prevented("charmed"),
-    frightened: prevented("frightened"),
-    prone: prevented("prone"),
-    possession: resolveBattlePossessionAttempt({
-      state,
-      sourceCombatantId: sourceId,
-      targetId,
-    }).tag,
-  };
 }
 
 const HINDERED = {

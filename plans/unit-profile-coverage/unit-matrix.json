@@ -11161,6 +11161,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
         }
       ]
     },
@@ -71021,6 +71025,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
             }
           ]
         }

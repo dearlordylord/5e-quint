@@ -20,6 +20,9 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  conditionApplicationPreventedByCreatureTypeProtection,
+  requireCombatant,
+  resolveBattlePossessionAttempt,
   spellAct,
   spellCasterId,
   spellRecord,
@@ -99,6 +102,32 @@ export function settled(
 ): BattleRuntimeSession {
   if (result.tag === "resolved") return result.session;
   throw new Error(`Expected a settled act, got ${JSON.stringify(result)}.`);
+}
+
+/** What the source can't do to the target, each asked where the rule applies. */
+export function hindered(
+  { state }: BattleRuntimeSession,
+  sourceId: CombatantId,
+  targetId: CombatantId,
+) {
+  const target = requireCombatant(state, targetId);
+  const prevented = (condition: "charmed" | "frightened" | "prone") =>
+    conditionApplicationPreventedByCreatureTypeProtection(
+      state,
+      sourceId,
+      target,
+      condition,
+    );
+  return {
+    charmed: prevented("charmed"),
+    frightened: prevented("frightened"),
+    prone: prevented("prone"),
+    possession: resolveBattlePossessionAttempt({
+      state,
+      sourceCombatantId: sourceId,
+      targetId,
+    }).tag,
+  };
 }
 
 /** The battle at the next start of this creature's turn. */
