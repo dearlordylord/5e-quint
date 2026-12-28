@@ -303,3 +303,12 @@ Start with the Action branch and failed Concentration save. Restore at Touch's d
 The smallest alternative is owner selection at the initial cast. Exercise the native Ray through its own closing Reaction, privately return its resulting world to the same composed caller, then ask for Touch damage and actually End Turn. Restore once at the Ray save and again at Touch damage. The experiment should be able to delete the two paid-siphoning recovery paths from its migrated route. If the parent is still readmitted, the stored receipt has only moved. If the Ray's result is published as act completion, the Fighter remains at 30 HP. Require those two counterexamples before trying the reverse crossing.
 
 On `04c77f646c`, we also reproduced the three Grease failures and two legal C cases, then reran all five with the isolated Shield repair. The local branch `research/1349-suspended-shield-current` records that contrast. On the same pin six existing Vampiric Touch-related MCP tests across the two surfaces passed. These cover source-ending behavior. Exact paid-hit fresh-process play through `end_battle`, the two call directions and independent Quint MBT remain open for cutover.
+
+### Supervised retry witness
+
+Replayed the failed-Concentration Action witness on local branch `research/1349-paid-touch-current`, revision `6a20caaa02`, based on master `04c77f646c`. The focused command selected one case and skipped 18. It passed under Node 22.19.0. The case rejects the completed Ray save at Touch damage, restores the returned retry, rolls 1, 2 and 3, checks Wizard 17 HP and Fighter 24 HP, verifies the paid resources, executes three End Turns and checks that the failed Concentration leaves no repeat Touch. The restored envelope is compared with the pending damage envelope. This establishes the positive control through the current transaction. The candidate return boundary still has the stop condition above.
+
+```sh
+pnpm --filter @dnd/battle-runtime test --maxWorkers=1 --no-file-parallelism \
+  src/battle-runtime-readied-attack-transaction.test.ts -t 'Action.*maintained false, stale save false'
+```
