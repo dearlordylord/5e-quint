@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next viable experiment, phase 1.** [Fresh-process recovery and publication](migration.md#metamagic-mixed-quint-bridge). Action, Quickened and Seeking mixed Quint walks now pass across native Runtime and both experimental call directions. Restore the selected implementation in a new process, correct a returned retry there and finish the same Touch and real turn; then test exclusive publication under retry/crash before considering a switch.
+**Next viable experiment, phase 1.** [MCP reopening and publication](migration.md#fresh-process-action-and-mcp-reopening). Cold Action recovery passes both Concentration outcomes and two dependency controls. A real MCP snapshot commits but refuses to reopen without its selected Ray dependency. Wire the deployment registry and reject an unreopenable graph before commit. Then test revision conflicts and lost replies through both public surfaces before considering a switch.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, full answer-admission qualification and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [Metamagic mixed bridge](migration.md#metamagic-mixed-quint-bridge). Twenty-four cases pass 96 sampled replays, independently reproduced. Final selected-Ray input checks pass eight cases and an independent repeat; native substitution fails before a target answer. Types, selected lint, eight formal starts, inventory and closure pass. Full regeneration still fails on clean master; complexity and fresh-process qualification remain open. Production remains unchanged.
+**Pending owner decision** — none. **Last evidence** — [Cold Action and the first MCP barrier](migration.md#fresh-process-action-and-mcp-reopening). Four cold checks pass independently. An author repeat has a cleanup timeout despite passing the game assertions. Research `69da5262fce1` preserves the committed MCP snapshot's missing-dependency refusal. Registry wiring, the precommit guard and publication checks are in progress. The prior Metamagic Quint bridge remains intact. Full regeneration still fails on clean master; complexity and broader qualification remain open. Production remains unchanged.
 
 ## Run the work
 
@@ -42,15 +42,15 @@ Escalate to the user only for a material product tradeoff that existing policy c
 
 Record the proposal and both next actions above before asking. Apply a yes or no only to that proposal. Treat a comment as a constraint, revise the plan and proceed within scope. Silence grants no approval. Clear the pending decision when resolved. Keep routine updates brief and send no intermediate deliberations.
 
-| Work item                                                            | Start after | Status                                                                                       |
-| -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                |
-| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)   |
-| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                   |
-| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)            |
-| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route) |
-| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open      |
-| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Qualify fresh-process recovery](migration.md#metamagic-mixed-quint-bridge)                  |
+| Work item                                                            | Start after | Status                                                                                            |
+| -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                     |
+| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)        |
+| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                        |
+| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)                 |
+| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route)      |
+| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open           |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [MCP dependencies and exclusive publication](migration.md#fresh-process-action-and-mcp-reopening) |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
 
