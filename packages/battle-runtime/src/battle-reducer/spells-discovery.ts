@@ -234,6 +234,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       persistentAreaSaveComposite: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      sunlightEmission: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       magicalDarknessPointOrigin: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       magicSuppressionEmanation: (value) =>

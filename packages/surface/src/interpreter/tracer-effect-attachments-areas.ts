@@ -59,6 +59,7 @@ export type AttachmentAndAreaEffectAtom = Extract<
       | "truthfulness_constraint"
       | "reveal_save_outcome_to_caster"
       | "end_overlapping_spell_created_bright_or_dim_light"
+      | "end_overlapping_spell_created_darkness"
       | "area_anchor_or_layering_requirement"
       | "area_section_burns_away"
       | "area_has_strong_wind"
@@ -88,6 +89,27 @@ function transportExileLabel(
   return e.afterFullDuration === undefined
     ? label
     : `${label}\nafter full duration: ${e.afterFullDuration.creatureTypes.join(", ")} to ${e.afterFullDuration.destination}`;
+}
+
+function brightAndDimIlluminationLabel(
+  e: Extract<
+    AttachmentAndAreaEffectAtom,
+    { readonly kind: "emit_bright_and_dim_illumination" }
+  >,
+): string {
+  const label = `emit_bright_and_dim_illumination\nbright: ${e.brightRadiusFeet} ft\ndim: +${e.dimAdditionalFeet} ft`;
+  return e.sunlight === true ? `${label}\nsunlight` : label;
+}
+
+function createObjectLabel(
+  e: Extract<AttachmentAndAreaEffectAtom, { readonly kind: "create_object" }>,
+): string {
+  const shapeTag = e.shape ? `\n${describeAreaShape(e.shape)}` : "";
+  const consumableTag = e.consumable === true ? "\nconsumable" : "";
+  const durabilityTag = e.durability
+    ? `\nAC ${e.durability.acValue}, HP ${e.durability.hpPerSection}/section`
+    : "";
+  return `create_object\nmax ${e.maxSize}${shapeTag}${consumableTag}${durabilityTag}`;
 }
 
 export function traceAttachmentAndAreaEffectAtom(
@@ -238,7 +260,7 @@ export function traceAttachmentAndAreaEffectAtom(
         id,
         category: "effect",
         atomKind: "emit_bright_and_dim_illumination",
-        label: `emit_bright_and_dim_illumination\nbright: ${e.brightRadiusFeet} ft\ndim: +${e.dimAdditionalFeet} ft`,
+        label: brightAndDimIlluminationLabel(e),
       });
       return id;
     }
@@ -294,16 +316,11 @@ export function traceAttachmentAndAreaEffectAtom(
     }
     case "create_object": {
       const id = ids("eff");
-      const shapeTag = e.shape ? `\n${describeAreaShape(e.shape)}` : "";
-      const consumableTag = e.consumable === true ? "\nconsumable" : "";
-      const durabilityTag = e.durability
-        ? `\nAC ${e.durability.acValue}, HP ${e.durability.hpPerSection}/section`
-        : "";
       nodes.push({
         id,
         category: "effect",
         atomKind: "create_object",
-        label: `create_object\nmax ${e.maxSize}${shapeTag}${consumableTag}${durabilityTag}`,
+        label: createObjectLabel(e),
       });
       return id;
     }
@@ -567,13 +584,14 @@ export function traceAttachmentAndAreaEffectAtom(
       });
       return id;
     }
-    case "end_overlapping_spell_created_bright_or_dim_light": {
+    case "end_overlapping_spell_created_bright_or_dim_light":
+    case "end_overlapping_spell_created_darkness": {
       const id = ids("eff");
       nodes.push({
         id,
         category: "effect",
-        atomKind: "end_overlapping_spell_created_bright_or_dim_light",
-        label: "end_overlapping_spell_created_bright_or_dim_light",
+        atomKind: e.kind,
+        label: e.kind,
       });
       return id;
     }

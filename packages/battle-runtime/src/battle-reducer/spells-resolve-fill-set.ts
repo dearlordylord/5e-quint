@@ -439,16 +439,26 @@ function partitionSpellTemporaryHitPointChoices(
 }
 
 // The procedures whose cast takes the table's area choice fill.
-function takesSpellAreaChoiceFill(invocation: RuntimeSpellProcedure) {
-  return (
-    invocation.procedure === "persistentAreaTrait" ||
-    invocation.procedure === "magicalDarknessPointOrigin" ||
-    invocation.procedure === "magicSuppressionEmanation" ||
-    invocation.procedure === "persistentAreaSaveDamage" ||
-    invocation.procedure === "areaMovementDistanceDamage" ||
-    invocation.procedure === "persistentAreaSaveComposite" ||
-    invocation.procedure === "persistentAreaSaveConditionEscape" ||
-    invocation.procedure === "repeatableAreaSaveDamage"
+const SPELL_AREA_CHOICE_PROCEDURES = [
+  "persistentAreaTrait",
+  "magicalDarknessPointOrigin",
+  "sunlightEmission",
+  "magicSuppressionEmanation",
+  "persistentAreaSaveDamage",
+  "areaMovementDistanceDamage",
+  "persistentAreaSaveComposite",
+  "persistentAreaSaveConditionEscape",
+  "repeatableAreaSaveDamage",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+
+function takesSpellAreaChoiceFill(
+  invocation: RuntimeSpellProcedure,
+): invocation is Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: (typeof SPELL_AREA_CHOICE_PROCEDURES)[number] }
+> {
+  return SPELL_AREA_CHOICE_PROCEDURES.some(
+    (procedure) => procedure === invocation.procedure,
   );
 }
 
