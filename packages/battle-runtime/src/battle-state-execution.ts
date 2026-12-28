@@ -49,6 +49,8 @@ import type {
   SpellRevival,
   SummonedCreatureDeparture,
   SummoningCast,
+  SpellAccompaniedTeleportation,
+  SpellTeleportationCompanion,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
@@ -2375,6 +2377,31 @@ export type BattleSummonedCreaturePlacement = {
   readonly distanceFeet: MovementFeet;
   readonly occupancy: "unoccupied";
 };
+
+/** Where one of a teleport's two travellers arrives, as the table answers. */
+type BattleTravellerArrival = {
+  readonly destinationId: BattleTablePositionId;
+  readonly magicSuppressionTransit: readonly BattleMagicSuppressionTransitWitness[];
+};
+/** The caster's destination, and the willing creature it brings, if any. */
+export type BattleAccompaniedTeleportationFact = BattleTravellerArrival & {
+  readonly actorId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly distanceFeet: MovementFeet;
+  readonly companion:
+    | (BattleTravellerArrival & {
+        readonly combatantId: CombatantId;
+        readonly disposition: "willing";
+        readonly distanceFromCasterFeet: MovementFeet;
+        readonly distanceFromDestinationFeet: MovementFeet;
+      })
+    | null;
+  /**
+   * Whether either traveller would arrive in a space occupied by a creature or
+   * completely filled by objects.
+   */
+  readonly arrival: "clear" | "blocked";
+};
 export type BattleSpatialMeleeSpellAttackProxyPosition = {
   readonly positionId: BattleTablePositionId;
 } & (
@@ -3200,14 +3227,24 @@ export type BattleShovePushOutcome = {
   readonly disposition: BattleForcedMovementDisposition;
 };
 export type BattleTeleportOutcome = {
-  readonly kind: "selfTeleport";
-  readonly actorId: CombatantId;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly destination: BattleTeleportDestination;
   readonly spendsMovement: false;
   readonly provokesOpportunityAttacks: false;
   readonly transportsWornAndCarriedEquipment: true;
-};
+} & (
+  | {
+      readonly kind: "selfTeleport";
+      readonly actorId: CombatantId;
+      readonly destination: BattleTeleportDestination;
+    }
+  | {
+      /** One traveller of a teleport that can bring a companion. */
+      readonly kind: "accompaniedTeleportation";
+      readonly casterId: CombatantId;
+      readonly travellerId: CombatantId;
+      readonly destinationId: BattleTablePositionId;
+    }
+);
 export type BattleAbilityCheckSpatialFact = Extract<
   BattleTargetSpatialFact,
   {
@@ -4154,6 +4191,16 @@ type CreatureSummoningSpellInvocationShape = {
 };
 export type CreatureSummoningSpellInvocation =
   CanonicalAuthoredSpellInvocation<CreatureSummoningSpellInvocationShape>;
+type AccompaniedTeleportationSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "accompaniedTeleportation";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly teleportation: SpellAccompaniedTeleportation;
+};
+export type AccompaniedTeleportationSpellInvocation =
+  CanonicalAuthoredSpellInvocation<AccompaniedTeleportationSpellInvocationShape>;
 type TargetingSaveInterdictionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4653,6 +4700,7 @@ type SupportedSpellInvocationShape =
   | FixedCostMovementReplacementSpellInvocation
   | SelfTeleportSpellInvocation
   | CreatureSummoningSpellInvocation
+  | AccompaniedTeleportationSpellInvocation
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
@@ -5524,6 +5572,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "compositeTargetBuffWithAftermath"
       | "selfTeleport"
       | "creatureSummoning"
+      | "accompaniedTeleportation"
       | "targetingSaveInterdiction"
       | "directCondition"
       | "directConditionRemoval"
@@ -7386,6 +7435,21 @@ export type BattleSummonedCreaturePlacementHole = {
   readonly forms: SpellCreatureSummoning["forms"];
   readonly requiresTableSpatialFact: true;
 };
+export type BattleAccompaniedTeleportationHole =
+  BattleDamageTakenReactionRequests & {
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "accompaniedTeleportation";
+    readonly label: string;
+    readonly actorId: CombatantId;
+    readonly maxDistanceFeet: MovementFeet;
+    /** The creatures the caster can bring, if the table finds one near enough. */
+    readonly companion: SpellTeleportationCompanion & {
+      readonly choices: readonly CombatantId[];
+    };
+    readonly requiresTableSpatialFact: true;
+  };
 export type BattleSpatialMeleeSpellAttackProxyPositionHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly holeInstanceKey: HoleInstanceKey;
@@ -10135,6 +10199,22 @@ export type BattleEndTurnOccurrenceOrderHole = {
     ...BattleEndTurnEffectOccurrenceOption[],
   ];
 };
+/**
+ * One effect damages two or more creatures at the same time, so the creature
+ * whose turn it is orders the damages (Simultaneous Effects). Each is dealt on
+ * the battle that the damage before it left.
+ */
+export type BattleSimultaneousDamageOrderHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "simultaneousDamageOrder";
+  readonly label: string;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  /** The creature whose turn it is, who orders. */
+  readonly actorId: CombatantId;
+  readonly damagedIds: DamagedTogether;
+};
+type DamagedTogether = readonly [CombatantId, CombatantId, ...CombatantId[]];
 export type BattleStartTurnOccurrenceOrderHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -10839,6 +10919,7 @@ export type BattleHole =
   | BattleSpellAreaChoiceHole
   | BattleTeleportDestinationHole
   | BattleSummonedCreaturePlacementHole
+  | BattleAccompaniedTeleportationHole
   | BattleSpatialMeleeSpellAttackProxyPositionHole
   | BattleFrightenedSourceSightHole
   | BattleHeldObjectFactsHole
@@ -10929,6 +11010,7 @@ export type BattleHole =
   | BattleConcentrationSavingThrowHole
   | BattleInterruptDecisionHole
   | BattleEndTurnOccurrenceOrderHole
+  | BattleSimultaneousDamageOrderHole
   | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
   | BattleConsumableRecipientHole
@@ -11065,6 +11147,12 @@ export type BattleSelfRestorationChoiceFill = {
   readonly value:
     | { readonly kind: "decline" }
     | { readonly kind: "remove"; readonly condition: SelfRestorationCondition };
+};
+/** Every creature the effect damages, in the order that it takes the damage. */
+export type BattleSimultaneousDamageOrderFill = {
+  readonly kind: "simultaneousDamageOrder";
+  readonly holeId: BattleHoleId;
+  readonly value: { readonly damagedIds: DamagedTogether };
 };
 export type BattleEndTurnOccurrenceOrderFill = {
   readonly kind: "endTurnOccurrenceOrder";
@@ -11520,6 +11608,13 @@ export type BattleFill =
       readonly value: BattleSummonedCreaturePlacement;
     }
   | {
+      readonly kind: "accompaniedTeleportation";
+      readonly holeId: BattleHoleId;
+      readonly value: BattleAccompaniedTeleportationFact;
+      /** What the damage of a blocked arrival can set off. */
+      readonly spatialFacts?: readonly BattleTargetSpatialFact[];
+    }
+  | {
       readonly kind: "spatialMeleeSpellAttackProxyPosition";
       readonly holeId: BattleHoleId;
       readonly value: BattleSpatialMeleeSpellAttackProxyPosition;
@@ -11577,6 +11672,7 @@ export type BattleFill =
     }
   | BattlePersistentAreaSourceTurnTranslationFill
   | BattleEndTurnOccurrenceOrderFill
+  | BattleSimultaneousDamageOrderFill
   | BattleSelfRestorationChoiceFill
   | BattleStartTurnOccurrenceOrderFill
   | BattleMovementFill

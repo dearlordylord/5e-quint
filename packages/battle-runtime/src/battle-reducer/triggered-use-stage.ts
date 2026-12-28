@@ -36,6 +36,7 @@ import {
   TRIGGERED_USE_FOLLOW_UP_FILL_KINDS,
   USE_OR_DECLINE_CHOICES,
 } from "../battle-state-execution.ts";
+import { listsEachOnce } from "./lists-each-once.ts";
 import {
   currentActorId,
   zeroHpLifecycleIsTerminal,
@@ -1783,11 +1784,7 @@ function simultaneousEffectOrderIssue(
   }
   const expected = [...freelyOrdered, ...alwaysAfterDamage];
   const listed = order.value.effects.map(simultaneousEffectKey);
-  const listsEachOnce =
-    listed.length === expected.length &&
-    new Set(listed).size === listed.length &&
-    expected.every((key) => listed.includes(key));
-  return listsEachOnce
+  return listsEachOnce(listed, expected)
     ? null
     : "A simultaneous effect order must list each thing that happens at its point once.";
 }

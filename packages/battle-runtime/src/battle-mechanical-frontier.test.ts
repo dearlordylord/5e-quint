@@ -657,6 +657,13 @@ const projectionHoles = [
     maxDistanceFeet: 30,
     requiresTableSpatialFact: true,
   }),
+  projectionHole("accompaniedTeleportation", {
+    sourceProcedureRef: projectionProcedureRef,
+    actorId: "projection-actor",
+    maxDistanceFeet: 500,
+    companion: { withinFeet: 5, arrivesWithinFeet: 5, choices: [] },
+    requiresTableSpatialFact: true,
+  }),
   projectionHole("temporaryAbilityCheckRollModeActiveEffectCount", {
     sourceProcedureRef: projectionProcedureRef,
     maximumActiveOneMinuteEffects: 3,
@@ -664,6 +671,11 @@ const projectionHoles = [
   }),
   projectionHole("temporaryHitPointChoice", turnStartTemporaryHitPointChoice),
   projectionHole("temporaryHitPointChoice", spellTemporaryHitPointChoice),
+  projectionHole("simultaneousDamageOrder", {
+    sourceProcedureRef: projectionProcedureRef,
+    actorId: "projection-actor",
+    damagedIds: ["projection-actor", "projection-companion"],
+  }),
   projectionHole("simultaneousEffectOrder", {
     actorId: "projection-actor",
     point: { attackRollHoleId: "projection-attack-roll", outcome: "attackHit" },

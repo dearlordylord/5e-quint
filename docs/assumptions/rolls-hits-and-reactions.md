@@ -788,7 +788,8 @@ smother after the hit settles and before damage is rolled:
   grapple start), suffocates and shares the rug's damage per A154, and loses all
   smothering effects however the grapple ends.
 - A creature held by Tarrasque's Bite ("can't teleport") is not offered
-  self-only teleport spells (such as Misty Step); the table rules on other
+  self-only teleport spells (such as Misty Step) or Dimension Door, and another
+  caster can't bring it along with Dimension Door; the table rules on other
   teleportation.
 
 **Rules basis / gap:** `monsters-A-Z.md`, "Animated Rug of Smothering" and

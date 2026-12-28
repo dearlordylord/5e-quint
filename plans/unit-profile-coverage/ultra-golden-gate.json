@@ -1060,7 +1060,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 133,
+          "blockingCount": 132,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1069,7 +1069,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 15
+              "numerator": 16
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1261,7 +1261,6 @@
             "starry_wisp",
             "true_strike",
             "vicious_mockery",
-            "warding_bond",
             "warlock_dark_ones_blessing",
             "warlock_eldritch_invocations",
             "warlock_fiend_spells",
@@ -1447,7 +1446,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 146,
+          "blockingCount": 145,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1456,7 +1455,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 15
+              "numerator": 16
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1659,7 +1658,6 @@
             "starry_wisp",
             "true_strike",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_eldritch_invocations",
@@ -1848,7 +1846,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 170,
+          "blockingCount": 169,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1857,7 +1855,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 17
+              "numerator": 18
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2083,7 +2081,6 @@
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_eldritch_invocations",
@@ -2283,7 +2280,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 178,
+          "blockingCount": 177,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2292,7 +2289,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 18
+              "numerator": 19
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2525,7 +2522,6 @@
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -2661,8 +2657,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 271,
-              "numerator": 271,
+              "denominator": 272,
+              "numerator": 272,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2732,7 +2728,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 188,
+          "blockingCount": 187,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2741,7 +2737,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 18
+              "numerator": 19
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2984,7 +2980,6 @@
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -3124,8 +3119,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 272,
-              "numerator": 272,
+              "denominator": 273,
+              "numerator": 273,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3195,7 +3190,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 189,
+          "blockingCount": 188,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3204,7 +3199,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 18
+              "numerator": 19
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3448,7 +3443,6 @@
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -3588,8 +3582,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 318,
-              "numerator": 318,
+              "denominator": 319,
+              "numerator": 319,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3647,7 +3641,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 198,
+          "blockingCount": 197,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3656,7 +3650,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 19
+              "numerator": 20
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3909,7 +3903,6 @@
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -4049,8 +4042,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 330,
-              "numerator": 330,
+              "denominator": 331,
+              "numerator": 331,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -4108,7 +4101,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 208,
+          "blockingCount": 207,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4117,7 +4110,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 20
+              "numerator": 21
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4379,7 +4372,6 @@
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",

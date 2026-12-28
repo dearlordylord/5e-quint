@@ -107,6 +107,7 @@ import {
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
+  accompaniedTeleportationFill,
   bonusSpellAct,
   damageTypeChoiceFill,
   directionalPersistentAreaSavingThrowOutcomeFill,
@@ -1074,28 +1075,73 @@ describe("how the enclosure ends", () => {
     expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
   });
 
-  test("when the creature teleports out", () => {
+  test.each([mistyStepUnitId, "dimension_door"] as const)(
+    "when the creature teleports out with %s",
+    (spellId) => {
+      const slotLevel = spellId === "misty_step" ? 2 : 4;
+      const session = sphereBattle({
+        targetSpellcasting: wizardSpellcasting({
+          preparedSpells: [spellRecord(spellId)],
+          spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+        }),
+      });
+      const enclosed = turnEnded(castResilientSphere(session));
+      const act =
+        spellId === "misty_step"
+          ? bonusSpellAct({ session: enclosed, spellId })
+          : spellAct({ session: enclosed, spellId, slotLevel });
+      const asked = begun(openedPlay(enclosed), act);
+      const fill =
+        spellId === "misty_step"
+          ? teleportDestinationFill({
+              hole: askedHole(asked, "teleportDestination"),
+            })
+          : accompaniedTeleportationFill(
+              askedHole(asked, "accompaniedTeleportation"),
+            );
+      const { state } = settledSession(answered(asked, fill));
+      expect(isEnclosed(state, spellTargetId)).toBe(false);
+      expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
+      expect(requireCombatant(state, allyId)).toEqual(
+        requireCombatant(enclosed.state, allyId),
+      );
+    },
+  );
+
+  test("keeps the sphere when Dimension Door's arrival is blocked", () => {
     const session = sphereBattle({
       targetSpellcasting: wizardSpellcasting({
-        preparedSpells: [spellRecord(mistyStepUnitId)],
-        spellSlots: [{ spellLevel: 2, count: 1 }],
+        preparedSpells: [spellRecord("dimension_door")],
+        spellSlots: [{ spellLevel: 4, count: 1 }],
       }),
     });
     const enclosed = turnEnded(castResilientSphere(session));
     const asked = begun(
       openedPlay(enclosed),
-      bonusSpellAct({ session: enclosed, spellId: mistyStepUnitId }),
+      spellAct({ session: enclosed, spellId: "dimension_door", slotLevel: 4 }),
+    );
+    const blocked = answered(
+      asked,
+      accompaniedTeleportationFill(
+        askedHole(asked, "accompaniedTeleportation"),
+        { arrival: "blocked" },
+      ),
     );
     const { state } = settledSession(
       answered(
-        asked,
-        teleportDestinationFill({
-          hole: askedHole(asked, "teleportDestination"),
-        }),
+        blocked,
+        damageRollFillWithGroups(askedHole(blocked, "rolledDice"), [
+          [1, 2, 3, 4],
+        ]),
       ),
     );
-    expect(isEnclosed(state, spellTargetId)).toBe(false);
-    expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
+    expect(isEnclosed(state, spellTargetId)).toBe(true);
+    expect(requireCombatant(state, spellCasterId).concentration).toEqual(
+      requireCombatant(enclosed.state, spellCasterId).concentration,
+    );
+    expect(requireCombatant(state, allyId)).toEqual(
+      requireCombatant(enclosed.state, allyId),
+    );
   });
 
   test("when Dispel Magic targets the sphere, not the creature in it", () => {
