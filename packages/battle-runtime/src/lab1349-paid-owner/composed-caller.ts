@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { Schema } from "effect";
 import { discoverBattleActs } from "../battle-act-composition.ts";
 import {
@@ -35,7 +36,10 @@ import { applyBattleHitPointDamage } from "../battle-reducer/damage-apply.ts";
 import { attackRollIsCriticalHit } from "../battle-reducer/attack-resolution.ts";
 import type { CombatantId } from "../identity.ts";
 import { ask, refuse, type Rule } from "./engine.ts";
-import { openPaidHit, siphoningInvocation } from "./admission.ts";
+import {
+  resolvePaidSiphoningAttack,
+  siphoningInvocation,
+} from "./admission.ts";
 
 type Input = Parameters<typeof settleBattleRuntimeTransaction>[0];
 type Pending = Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }>;
@@ -174,20 +178,55 @@ export function composeCaller() {
         subject.actorId,
         invocation,
       );
-      const attack = yield* ask(question(attackHole), (raw) =>
+      const initialAttack = yield* ask(question(attackHole), (raw) =>
         isFill(raw) &&
         raw.kind === "attackRoll" &&
         raw.holeId === attackHole.holeId &&
+        raw.value.d20TestRerolls === undefined &&
         raw.value.d20TestRoll.tag === "single" &&
         raw.value.total ===
           raw.value.d20TestRoll.naturalD20 + (attackHole.attackBonus ?? 0)
           ? raw
           : undefined,
       );
-      const window = openPaidHit(initial.state, subject, target, attack);
-      if (!window)
+      const initialOutcome = resolvePaidSiphoningAttack(
+        initial.state,
+        subject,
+        target,
+        initialAttack,
+      );
+      if (!initialOutcome) return yield* refuse("Invalid initial spell attack");
+      const { attack, outcome } =
+        initialOutcome.tag === "afterRollQuestion"
+          ? yield* ask(question(initialOutcome.hole), (raw) => {
+              if (
+                !isFill(raw) ||
+                raw.kind !== "attackRoll" ||
+                raw.holeId !== initialOutcome.hole.holeId ||
+                !isDeepStrictEqual(
+                  { ...raw.value, d20TestRerolls: undefined },
+                  { ...initialAttack.value, d20TestRerolls: undefined },
+                )
+              )
+                return;
+              const outcome = resolvePaidSiphoningAttack(
+                initial.state,
+                subject,
+                target,
+                raw,
+              );
+              return outcome && outcome.tag !== "afterRollQuestion"
+                ? { attack: raw, outcome }
+                : undefined;
+            })
+          : { attack: initialAttack, outcome: initialOutcome };
+      if (outcome.tag === "miss") {
+        setWorld(outcome.state);
+        return { dealt: 0 };
+      }
+      if (outcome.window === null)
         return yield* refuse("Expected a paid opening hit with a Reaction");
-      setWorld(window.state);
+      setWorld(outcome.window.state);
       const envelope = currentBattleCheckpointFrontierEnvelope(session);
       if (envelope.frontier.kind !== "interruptDecision")
         return yield* refuse("Expected the native Ray release frontier");
@@ -215,7 +254,7 @@ export function composeCaller() {
         return yield* refuse("Unexpected residual child ownership");
       setWorld(closed);
 
-      const critical = attackRollIsCriticalHit(attack.value);
+      const critical = attackRollIsCriticalHit(outcome.roll);
       const damageHole = spellDamageHole(invocation, critical);
       const damage = yield* ask(question(damageHole), (raw) =>
         isFill(raw) &&

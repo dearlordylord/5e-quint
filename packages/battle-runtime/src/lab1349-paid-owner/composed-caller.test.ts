@@ -1,4 +1,7 @@
-import { QUICKENED_SPELL_METAMAGIC_SELECTION } from "../battle-reducer/metamagic.ts";
+import {
+  QUICKENED_SPELL_METAMAGIC_SELECTION,
+  SEEKING_METAMAGIC_EFFECT_KIND,
+} from "../battle-reducer/metamagic.ts";
 import { characterBattleResourceIsPointPool } from "../character-battle-resource-execution.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { invalidResult } from "../battle-reducer/result-helpers.ts";
@@ -11,7 +14,7 @@ import {
 import { resolveCandidateReadiedSpell } from "./candidate-ray.ts";
 import { settleBattleRuntimeTransactionWithProcedure } from "../battle-runtime-transaction.ts";
 import { expect, test } from "vitest";
-import { Hp, difficultyClass } from "@dnd/shared/types";
+import { Hp, difficultyClass, DieRollResult } from "@dnd/shared/types";
 import {
   interruptedTouchBattle,
   type TouchCastRoute,
@@ -153,6 +156,8 @@ test.each([
   { maintained: true, route: "Action" as const },
   { maintained: false, route: "Quickened" as const },
   { maintained: true, route: "Quickened" as const },
+  { maintained: false, route: "Seeking" as const },
+  { maintained: true, route: "Seeking" as const },
 ])(
   "admitted caller privately resumes paid Touch after the native Ray %j",
   ({ maintained, route }) => {
@@ -257,19 +262,69 @@ test.each([
       ]),
     );
     const parentAttackHole = findHole(holes().holes, "attackRoll");
-    send(
-      attackRollFill(parentAttackHole, {
-        naturalD20: 15,
-        total: 15 + (parentAttackHole.attackBonus ?? 0),
-      }),
-    );
+    if (route === "Seeking") {
+      const miss = {
+        naturalD20: 2,
+        total: 2 + (parentAttackHole.attackBonus ?? 0),
+      };
+      send(attackRollFill(parentAttackHole, miss));
+      expect(paid(view.state)).toMatchObject({
+        points: [1],
+        action: false,
+        slots: [{ expended: 0 }],
+      });
+      const reroll = findHole(holes().holes, "attackRoll");
+      expect(reroll).toMatchObject({
+        spellAttackRerolls: [
+          { effectKind: SEEKING_METAMAGIC_EFFECT_KIND, sorceryPointCost: 1 },
+        ],
+      });
+      const combined = (total: number) =>
+        attackRollFill(reroll, {
+          ...miss,
+          d20TestRerolls: [
+            {
+              kind: "reroll",
+              effectKind: SEEKING_METAMAGIC_EFFECT_KIND,
+              replacement: {
+                total,
+                d20TestRoll: { tag: "single", naturalD20: DieRollResult(15) },
+              },
+            },
+          ],
+        });
+      game = restore(structuredClone(game.checkpoint()), openPaidTouch);
+      view = game.view();
+      const question = view.question!;
+      const before = view.state;
+      const refused = game.reply({
+        id: question.id,
+        who: question.who,
+        value: combined(99),
+      });
+      expect(refused.rejected).toBe(true);
+      expect(refused.state).toEqual(before);
+      expect(refused.question).toEqual(question);
+      if (!refused.retry) throw Error("Expected returned Seeking retry");
+      game = restore(structuredClone(refused.retry), openPaidTouch);
+      view = game.view();
+      expect(paid(view.state).points).toEqual([1]);
+      send(combined(15 + (parentAttackHole.attackBonus ?? 0)));
+    } else {
+      send(
+        attackRollFill(parentAttackHole, {
+          naturalD20: 15,
+          total: 15 + (parentAttackHole.attackBonus ?? 0),
+        }),
+      );
+    }
     expect(paid(view.state)).toMatchObject({
       hp: 18,
       target: 30,
       con: true,
       action: route !== "Quickened",
       bonus: route !== "Quickened",
-      points: route === "Quickened" ? [1] : [],
+      points: route === "Quickened" ? [1] : route === "Seeking" ? [0] : [],
       slots: [{ expended: 1 }],
     });
     const initialConcentration = structuredClone(
@@ -320,7 +375,7 @@ test.each([
     // Cold parent is recreated while this actual save is pending, then again at damage.
     const raySaveQuestion = view.question!;
     const completedSave = concentrationSavingThrowFill(save, maintained);
-    if (route === "Quickened") {
+    if (route !== "Action") {
       const beforeSave = game.checkpoint();
       game = restore(structuredClone(beforeSave), openPaidTouch);
       view = game.view();
@@ -422,10 +477,10 @@ test.each([
       con: maintained,
       action: route !== "Quickened",
       bonus: route !== "Quickened",
-      points: route === "Quickened" ? [1] : [],
+      points: route === "Quickened" ? [1] : route === "Seeking" ? [0] : [],
       slots: [{ expended: 1 }],
     });
-    expect(cold).toBe(8);
+    expect(cold).toBe(route === "Seeking" ? 9 : 8);
     if (route === "Quickened") {
       findAct(view.session, {
         tag: "action",
@@ -572,6 +627,7 @@ test.each([
         con: true,
         action: true,
         slots: [{ expended: 1 }],
+        points: route === "Quickened" ? [1] : route === "Seeking" ? [0] : [],
       });
       expect(
         repeated.get().state.combatants.get(wizardId)?.concentration,
@@ -592,6 +648,138 @@ test.each([
       ).toBe("settled");
     }
     console.info(JSON.stringify({ maintained, route, cold, snapshots }));
+  },
+);
+
+test.each(["replacementMiss", "decline"] as const)(
+  "Seeking %s finishes the paid cast without Ray or another reroll",
+  (choice) => {
+    const { initial, cast } = admittedTouchFixture("Seeking");
+    let game = startGame(initial, cast.subject, openPaidTouch);
+    let view = game.view();
+    const native = baseline(initial);
+    expect(
+      native.run({ kind: "ordinarySubject", subject: cast.subject, fills: [] })
+        .tag,
+    ).toBe("needsHoles");
+    function holes() {
+      const frontier = view.question?.frontier;
+      if (frontier?.kind !== "holes")
+        throw Error("Expected the parent spell question");
+      return frontier;
+    }
+    function send(fill: BattleFill) {
+      game = restore(structuredClone(game.checkpoint()), openPaidTouch);
+      view = game.view();
+      const question = view.question!;
+      const control = native.run({
+        kind: "ordinarySubject",
+        subject: cast.subject,
+        fills: [fill],
+      });
+      expect(["needsHoles", "settled"]).toContain(control.tag);
+      view = game.reply({ id: question.id, who: question.who, value: fill });
+      expect(view.rejected, JSON.stringify(view.refusal)).toBe(false);
+      expect(paid(view.state)).toEqual(paid(native.get().state));
+    }
+    const target = findHole(holes().holes, "targetChoice");
+    const request = target.spellTargetSpatialFactRequest;
+    if (!request) throw Error("Expected Touch reach question");
+    send(
+      targetFill(target, fighterId, [
+        {
+          kind: "spellTarget",
+          casterId: wizardId,
+          targetId: fighterId,
+          sourceProcedureRef: request.sourceProcedureRef,
+          distanceFeet: movementFeet(5),
+        },
+      ]),
+    );
+    const attack = findHole(holes().holes, "attackRoll");
+    const bonus = attack.attackBonus ?? 0;
+    const miss = { naturalD20: 2, total: 2 + bonus };
+    send(attackRollFill(attack, miss));
+    const reroll = findHole(holes().holes, "attackRoll");
+    expect(reroll).toMatchObject({
+      spellAttackRerolls: [
+        { effectKind: SEEKING_METAMAGIC_EFFECT_KIND, sorceryPointCost: 1 },
+      ],
+    });
+    expect(paid(view.state).points).toEqual([1]);
+    const fill =
+      choice === "decline"
+        ? attackRollFill(reroll, {
+            ...miss,
+            d20TestRerolls: [
+              { kind: "decline", effectKind: SEEKING_METAMAGIC_EFFECT_KIND },
+            ],
+          })
+        : attackRollFill(reroll, {
+            ...miss,
+            d20TestRerolls: [
+              {
+                kind: "reroll",
+                effectKind: SEEKING_METAMAGIC_EFFECT_KIND,
+                replacement: {
+                  total: 1 + bonus,
+                  d20TestRoll: { tag: "single", naturalD20: DieRollResult(1) },
+                },
+              },
+            ],
+          });
+    send(fill);
+    expect(view.result).toEqual({ dealt: 0 });
+    expect(view.question).toBeNull();
+    expect(view.events).toEqual([]);
+    expect(paid(view.state)).toMatchObject({
+      hp: 18,
+      target: 30,
+      con: true,
+      action: true,
+      bonus: true,
+      points: choice === "decline" ? [1] : [0],
+      slots: [{ expended: 1 }],
+      reaction: true,
+      ready: true,
+    });
+    const before = view.state;
+    expect(
+      game.reply({ id: "completed", who: wizardId, value: fill }).rejected,
+    ).toBe(true);
+    expect(game.view().state).toEqual(before);
+    let session = view.session;
+    for (const [actorId, nextActor] of [
+      [wizardId, fighterId],
+      [fighterId, secondWizardId],
+      [secondWizardId, wizardId],
+    ] as const) {
+      const end = findAct(session, {
+        tag: "runtimeCommand",
+        actorId,
+        command: "endTurn",
+      });
+      const result = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: { kind: "ordinarySubject", subject: end.subject, fills: [] },
+      });
+      expect(result.tag).toBe("settled");
+      if (result.tag !== "settled") throw Error("Expected actual turn exit");
+      expect(currentActorId(result.session.state)).toBe(nextActor);
+      session = result.session;
+    }
+    expect(
+      discoverBattleActs(session).some(
+        ({ subject }) =>
+          subject.tag === "actionSpell" &&
+          subject.actorId === wizardId &&
+          subject.mode.tag === "repeatSiphon",
+      ),
+    ).toBe(true);
+    expect(paid(session.state).points).toEqual(
+      choice === "decline" ? [1] : [0],
+    );
   },
 );
 

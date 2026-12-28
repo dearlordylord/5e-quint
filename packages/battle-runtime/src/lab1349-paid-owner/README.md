@@ -1,3 +1,22 @@
+## Seeking with the last point
+
+Branch `research/1349-seeking-touch` builds on `b4e8416701`. The same caller now uses shared spell-attack after-roll decisions and the existing attack-roll question with Seeking options. A response retains the original miss and supplies a separate replacement d20. Shared Metamagic application and spell resource spending pay Seeking together with the cast; no new payment record or owner is retained.
+
+An earlier independent criterion demanded SP 0 while the unchosen reroll option was still offered. Before implementation, independent SRD/contract review corrected it: the existing response combines choice and replacement, so SP remains 1 while the question is open and becomes 0 after accepting that use. The test restores the offered question, rejects a replacement that changes the original modifier, restores the returned retry and verifies SP remains 1 before the valid response.
+
+Both successful replacements pass through Ray, either Concentration result, Ray save and Touch damage restoration, wrong-answer correction from returned retries, final 17/24 HP and actual End Turn. The accepted replacement leaves SP 0 before Ray and throughout the restored tail. Maintained Concentration permits the native repeat next turn without another slot or point. Separate replacement-miss and decline controls finish the paid cast without Ray, hit damage or healing. The replacement miss spends the last point; decline keeps it. Neither opens another Seeking question, both permit real turn exit and retain the initial Touch's next-turn repeat.
+
+```sh
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t Seeking
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t 'admitted.*Seeking'
+```
+
+The selected run passes four cases and skips thirteen. Independent Terra execution reproduces it and confirms the combined answer, cost boundary, returned retries and miss/decline controls. The two successful-hit cases also pass with the comparator disabled, with fifteen skipped. The full lab passes 17 cases; with 19 native readied transactions and 14 lifecycle cases the focused run passes 50. Final package typecheck passes. Type-aware lint of the three changed TypeScript files passes. Complexity remains failing, including the after-roll helper and inherited bridge/laboratory branches; no baseline was raised. No Quint spec or production driver changed and no new mixed-call MBT evidence is claimed.
+
+The fixture is a normal single-d20 attack. The candidate passes no required roll mode and does not qualify Advantage, Disadvantage or other after-roll interactions. Parent recovery is in-process accepted-input replay; the native comparison observes selected state fields rather than complete world parity. The native child retains its checkpoint. These limits prohibit general production replacement.
+
+Next replay the complete Action/Quickened/Seeking and reverse witnesses on current master before extending the profile. The observed `origin/master` is `2b0e317c55`; since pin `04c77f646c`, shared spell resource handling, spell resolution and codecs changed. Then add the exact mixed-call Quint-to-production walk and qualify fresh-process recovery/publication and both MCP surfaces. Preserve all negative branches and keep the active production route.
+
 ## Quickened initial Touch through the same caller
 
 Branch `research/1349-quickened-touch` builds on `2a9d3c86c2`. The same candidate caller now accepts an offered initial Action or Quickened Bonus Action cast. Shared Metamagic admission supplies the casting-time rewrite and applications to the existing spell resource operation. No new owner, Touch payment sidecar or legacy parent interception was added. The ordinary Action cases remain controls.
