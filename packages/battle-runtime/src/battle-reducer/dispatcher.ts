@@ -179,6 +179,7 @@ import {
 } from "./spells-resolve.ts";
 import { resolveReleaseSpellCreatedHeldObjectCommand } from "./spells-resolve-release.ts";
 import { resolveGrantedAreaSaveDamageActionCommand } from "./granted-area-save-damage.ts";
+import { resolveCompleteSuggestedActivity } from "./suggested-activity.ts";
 import type { BattleAttackRouteResolvers } from "./attack-resolvers.ts";
 import {
   resolveBonusActionDash,
@@ -335,6 +336,39 @@ function isOwnEffectEndingCommandSubject(
     (subject.command === "endConcentration" ||
       subject.command === "endOngoingFeature")
   );
+}
+
+type TableReportedEffectEndSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command:
+      | "linkedDefenseResistanceDamageShareSeparation"
+      | "completeSuggestedActivity";
+  }
+>;
+
+/** Whether the table reports what ends an effect: a distance, or a deed done. */
+function isTableReportedEffectEndSubject(
+  subject: BattleSubject,
+): subject is TableReportedEffectEndSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "linkedDefenseResistanceDamageShareSeparation" ||
+      subject.command === "completeSuggestedActivity")
+  );
+}
+
+function resolveTableReportedEffectEnd(
+  input: AdmittedBattleResolutionInput,
+  subject: TableReportedEffectEndSubject,
+): BattleResolutionResult {
+  return subject.command === "completeSuggestedActivity"
+    ? resolveCompleteSuggestedActivity({ ...input, subject })
+    : resolveLinkedDefenseResistanceDamageShareSeparationCommand({
+        ...input,
+        subject,
+      });
 }
 
 function resolveOwnEffectEndingCommand(
@@ -1847,11 +1881,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
       if (isEndedByEnvironmentSubject(subject)) {
         return resolveEndedByEnvironment(input, subject);
       }
-      if (subject.command === "linkedDefenseResistanceDamageShareSeparation") {
-        return resolveLinkedDefenseResistanceDamageShareSeparationCommand({
-          ...input,
-          subject,
-        });
+      if (isTableReportedEffectEndSubject(subject)) {
+        return resolveTableReportedEffectEnd(input, subject);
       }
       if (subject.command === "releaseReadiedSpell") {
         return castResultWithSpellDamageRollAbilityModifierUses(
