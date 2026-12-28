@@ -898,6 +898,11 @@ export function spellProcedureExecution(
         summoning: value.summoning,
         ...projectCastingFacts(value),
       }),
+      accompaniedTeleportation: (value) => ({
+        procedure: value.procedure,
+        teleportation: value.teleportation,
+        ...projectCastingFacts(value),
+      }),
       selfTransformationMode: (value) => ({
         expiresAt: value.expiresAt,
         modeChoices: value.modeChoices,

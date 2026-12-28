@@ -330,6 +330,9 @@ module mountedCombat {
   // What moves the rider alone takes it off its mount.
   pure def afterRiderMovedAlone(pair: Pair): Pair = { ...pair, seat: OnFoot }
 
+  // So does a spell that a willing mount goes along with, to a space of its own.
+  pure def afterMountGoesAlong(pair: Pair): Pair = { ...pair, seat: OnFoot }
+
   // How far a rider can move by itself outside its own move, such as with a
   // Readied movement, once it has paid for getting off.
   pure def movementAfterDismounting(pair: Pair, budgetFeet: int): int = {

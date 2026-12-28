@@ -2205,6 +2205,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    simultaneousDamageOrder: account(
+      "continuation",
+      "simultaneousDamageOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     endTurnOccurrenceOrder: account(
       "continuation",
       "endTurnOccurrenceOrder",
@@ -2280,6 +2289,15 @@ export const OPERATION_ACCOUNTING = {
     summonedCreaturePlacement: account(
       "continuation",
       "summonedCreaturePlacement",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    accompaniedTeleportation: account(
+      "continuation",
+      "accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -3486,6 +3504,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    accompaniedTeleportation: account(
+      "dispatch",
+      "accompaniedTeleportation",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     selfTeleport: account(
       "dispatch",
       "selfTeleport",
@@ -4310,6 +4337,15 @@ export const OPERATION_ACCOUNTING = {
     creatureSummoning: account(
       "operation",
       "cast:creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    accompaniedTeleportation: account(
+      "operation",
+      "cast:accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

@@ -91,6 +91,15 @@ function transportExileLabel(
     : `${label}\nafter full duration: ${e.afterFullDuration.creatureTypes.join(", ")} to ${e.afterFullDuration.destination}`;
 }
 
+function teleportLabel(
+  e: Extract<AttachmentAndAreaEffectAtom, { readonly kind: "teleport" }>,
+): string {
+  const label = `teleport\nup to ${e.maxFeet} ft\ndest: ${e.destination}`;
+  if (e.destination === "unoccupied_visible_space") return label;
+  const { companion, blockedArrivalDamage: damage } = e;
+  return `${label}\nbrings one ${companion.disposition} creature within ${companion.withinFeet} ft, to within ${companion.arrivesWithinFeet} ft of dest\nblocked arrival: ${damage.expr.dice}d${damage.expr.dieSize} ${damage.damageType} each, no teleport`;
+}
+
 function brightAndDimIlluminationLabel(
   e: Extract<
     AttachmentAndAreaEffectAtom,
@@ -126,7 +135,7 @@ export function traceAttachmentAndAreaEffectAtom(
         id,
         category: "effect",
         atomKind: "teleport",
-        label: `teleport\nup to ${e.maxFeet} ft\ndest: ${e.destination}`,
+        label: teleportLabel(e),
       });
       return id;
     }

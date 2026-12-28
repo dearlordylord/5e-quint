@@ -290,6 +290,8 @@ export function fillCreatureIds(
         value.allocations.map(({ targetId }) => targetId),
       hitPointHealingDistribution: ({ value }) =>
         value.allocations.map(({ targetId }) => targetId),
+      accompaniedTeleportation: ({ value }) =>
+        value.companion === null ? [] : [value.companion.combatantId],
       healingPoolTouch: ({ value }) => [value.targetId],
       ongoingSpellTargetChoice: ({ value }) =>
         value.kind === "combatant" ? [value.combatantId] : [],

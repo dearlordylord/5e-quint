@@ -1280,6 +1280,7 @@ function selfTest() {
       join(ROOT, "scripts/verification-budget.test.mjs"),
       join(ROOT, "scripts/affected-typecheck.test.mjs"),
       join(ROOT, "scripts/typecheck-workspace.test.mjs"),
+      join(ROOT, "scripts/typecheck-workspace-runner.test.mjs"),
     ]).status,
     0,
     "Shared deadline, affected-package selection and workspace typecheck plan self-tests must pass.",

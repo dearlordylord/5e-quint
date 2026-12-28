@@ -805,6 +805,34 @@ export function summonedCreaturePlacementFill(
   };
 }
 
+type AccompaniedTeleportationFill = Extract<
+  BattleFill,
+  { readonly kind: "accompaniedTeleportation" }
+>;
+
+/** A teleport with a clear arrival by the caster alone, unless told otherwise. */
+export function accompaniedTeleportationFill(
+  hole: Extract<BattleHole, { readonly kind: "accompaniedTeleportation" }>,
+  value: Partial<AccompaniedTeleportationFill["value"]> = {},
+  spatialFacts: AccompaniedTeleportationFill["spatialFacts"] = [],
+): AccompaniedTeleportationFill {
+  return {
+    kind: "accompaniedTeleportation",
+    holeId: hole.holeId,
+    value: {
+      actorId: hole.actorId,
+      sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
+      destinationId: battleTablePositionId("teleport-destination"),
+      distanceFeet: movementFeet(30),
+      magicSuppressionTransit: [],
+      companion: null,
+      arrival: "clear",
+      ...value,
+    },
+    spatialFacts,
+  };
+}
+
 export type ObjectTargetChoiceFill = Extract<
   BattleFill,
   { readonly kind: "objectTargetChoice" }

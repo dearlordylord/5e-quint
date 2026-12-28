@@ -122,6 +122,7 @@ export function battleReducerRouteHolesForResolution(
 const SHARED_HOLE_AND_FILL_ROUTE_KINDS = [
   "spellCurseChoice",
   "triggeredUseDecision",
+  "simultaneousDamageOrder",
   "simultaneousEffectOrder",
   "cunningStrikeOption",
   "unitFeatureDecision",

@@ -4,7 +4,7 @@ import {
   applyCondition,
   hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
-import type { Condition } from "@dnd/shared/types";
+import { movementFeet, type Condition } from "@dnd/shared/types";
 import {
   answered,
   begun,
@@ -36,6 +36,7 @@ import {
 } from "./find-steed.test-support.ts";
 import { gaseousFormUnitId } from "./gaseous-form.test-support.ts";
 import {
+  battleTablePositionId,
   discoverBattleActs,
   type AvailableBattleAct,
   type BattleFill,
@@ -59,6 +60,7 @@ import {
   requireHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
+  accompaniedTeleportationFill,
   knownWillingSpellTargetFill,
   maybeSpellAct,
   selfOriginCubePushArea,
@@ -78,6 +80,8 @@ export const besideSteed = (input: SteedBattle = {}): BattlePlay =>
 export const onSteed = (input: SteedBattle = {}): BattlePlay =>
   commanded(besideSteed(input), "mountCreature");
 
+const dimensionDoorUnitId = "dimension_door";
+
 /** The foe has a spell for each of its turns in a long fight. */
 const CASTING_FOE: SteedBattle = {
   targetSpellcasting: wizardSpellcasting({
@@ -86,6 +90,7 @@ const CASTING_FOE: SteedBattle = {
       thunderwaveUnitId,
       gaseousFormUnitId,
       resilientSphereUnitId,
+      dimensionDoorUnitId,
     ].map((unitId) => spellRecord(unitId)),
     spellSlots: [
       { spellLevel: 1, count: 4 },
@@ -165,6 +170,34 @@ export const enclosed = (
   targetId: CombatantId,
 ): BattlePlay =>
   openedPlay(resilientSphereCast(session, targetId, "failed", spellTargetId));
+
+/** The foe's Dimension Door, which brings a creature that is willing. */
+export const broughtAlong = (
+  play: BattlePlay,
+  companionId: CombatantId,
+): BattlePlay =>
+  playedThrough(
+    play,
+    spellAct({
+      session: play.session,
+      spellId: dimensionDoorUnitId,
+      slotLevel: 4,
+    }),
+    (hole) =>
+      accompaniedTeleportationFill(
+        requireHole([hole], "accompaniedTeleportation"),
+        {
+          companion: {
+            combatantId: companionId,
+            disposition: "willing",
+            destinationId: battleTablePositionId("brought-along"),
+            distanceFromCasterFeet: movementFeet(5),
+            distanceFromDestinationFeet: movementFeet(5),
+            magicSuppressionTransit: [],
+          },
+        },
+      ),
+  );
 
 /** The rider's Ready action, for a movement. */
 export const movementReadied = (play: BattlePlay): BattlePlay =>

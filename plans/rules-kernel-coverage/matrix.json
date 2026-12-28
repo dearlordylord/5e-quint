@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 263,
+    "total": 266,
     "bySubject": {
-      "battle-hole-family": 137,
-      "battle-fill-kind": 79,
+      "battle-hole-family": 138,
+      "battle-fill-kind": 81,
       "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 192,
+      "semantic-frontier": 194,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 71,
+      "table-owned-fact": 72,
       "unsupported-dead-branch": 0
     }
   },
@@ -10477,39 +10477,6 @@
       "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     },
     {
-      "id": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/mounted-combat.test.ts"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/mounted-combat.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
-          "stepAction": "step"
-        }
-      ],
-      "profiles": ["spell.invocation-creature-summoning"],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
-        "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt"
-      ],
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/mounted-combat.ts",
-        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/playing-the-game.md#Mounted Combat",
-        ".references/srd-5.2.1/spells.md#Find Steed",
-        "UBIQUITOUS_LANGUAGE.md#Mounted Combat"
-      ],
-      "title": "A caster rides the steed its spell summoned: mounting and dismounting for half its Speed, directing the mount's movement and its one action, whose turn the mount takes, and the saving throw against falling off"
-    },
-    {
       "id": "BATTLE.SPELL.ENCLOSING_BARRIER",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -10646,6 +10613,39 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Silence"],
       "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
+    },
+    {
+      "id": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/accompanied-teleportation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-accompanied-teleportation.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-accompanied-teleportation"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt",
+        "packages/battle-runtime/battle-runtime-accompanied-teleportation.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
+        "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Dimension Door",
+        ".references/srd-5.2.1/rules-glossary.md#Teleportation",
+        ".references/srd-5.2.1/rules-glossary.md#Simultaneous Effects"
+      ],
+      "title": "Battle spell teleports its caster and one willing creature beside it, or, when either would arrive in a blocked space, damages both with one roll, in the order its caster chooses, and leaves them where they were"
     }
   ],
   "battleHoleFrontier": [
@@ -10987,18 +10987,6 @@
       "holeKind": "targetSpatialFacts",
       "id": "BattleAttachedMonsterReachFactsHole",
       "reason": "Whether another creature is within 5 feet of an attached monster is table spatial evidence. The battle only checks that the fact names that creature and that monster before the creature's action detaches it.",
-      "subject": "battle-hole-family"
-    },
-    {
-      "classification": "table-owned-fact",
-      "coveredByObligationIds": [
-        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
-      ],
-      "followUpTaskIds": [],
-      "holeKind": "targetSpatialFacts",
-      "id": "BattleMountReachFactsHole",
-      "reason": "Whether a rider is within 5 feet of the creature it mounts is table spatial evidence. The battle only checks that the fact names that rider and that mount before the rider gets on.",
       "subject": "battle-hole-family"
     },
     {
@@ -13547,6 +13535,54 @@
       "id": "summonedCreaturePlacement",
       "reason": "The table answers with the creature's id, its form and its space; the reducer checks the form, the distance and that the id is free, and doesn't derive occupancy or coordinates.",
       "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "accompaniedTeleportation",
+      "id": "BattleAccompaniedTeleportationHole",
+      "reason": "The destination, the willing creature brought along and whether the arrival is clear or blocked are caller/table spatial evidence. The accompanied teleportation obligation owns the distances the spell allows and what a blocked arrival does.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+      ],
+      "fillKind": "accompaniedTeleportation",
+      "followUpTaskIds": [],
+      "id": "accompaniedTeleportation",
+      "reason": "The table answers for the destination, the companion's will and a blocked arrival; the reducer checks the distances and the companion it named, and doesn't derive visibility, occupancy or coordinates.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING",
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "simultaneousDamageOrder",
+      "id": "BattleSimultaneousDamageOrderHole",
+      "reason": "When one effect damages several creatures at the same time, the player whose turn it is orders the damages. Dimension Door's blocked arrival asks it for its two travellers; its obligation owns what each order comes to.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING",
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+      ],
+      "fillKind": "simultaneousDamageOrder",
+      "followUpTaskIds": [],
+      "id": "simultaneousDamageOrder",
+      "reason": "The fill lists every creature the hole names once, in the order they are damaged. The reducer damages each on the state the damage before left, and stores no order.",
+      "subject": "battle-fill-kind"
     }
   ],
   "profileObligations": [
@@ -14883,10 +14919,7 @@
       "profileId": "unit-feature.giant-ancestry-damage-taken"
     },
     {
-      "obligationIds": [
-        "BATTLE.SPELL.CREATURE_SUMMONING",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
-      ],
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
       "profileId": "spell.invocation-creature-summoning"
     },
     {
@@ -14904,6 +14937,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
       "profileId": "spell.invocation-soundless-area"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
+      "profileId": "spell.invocation-accompanied-teleportation"
     }
   ],
   "qntOwnerRoles": [
@@ -20368,12 +20405,6 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "Random turns of a caster, its steed and a foe: mounting, dismounting, directing the steed, dropping Prone and standing up, an Incapacitated rider, Shoves that push either of them or knock it Prone, and the saves against falling off, checked against the mounted combat model through the acts that the battle offers.",
-      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
@@ -20389,18 +20420,6 @@
       "evidence": "Run-block evidence for both ends of the forms and the range, a taken id, the Initiative order after a casting, a replacement under a new and under the same id, another spell and another caster that replace nothing, and leaving at 0 Hit Points or the summoner's death only when the spell says so.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Models one rider and its mount: when it can mount and dismount and what that costs, the movement and the one action the mount has on its rider's turn, whether the mount still takes a turn of its own, and when a rider owes the saving throw against falling off and what it settles.",
-      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Run-block evidence for what mounting takes, a mount that moves and acts on the turn it is mounted, its three actions, mounting twice in a turn, which mounts have a turn of their own, an Incapacitated rider, a Prone mount, what asks for the saving throw against falling off, and both of its results.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -20462,6 +20481,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models which teleports the spell can make (its range, and a willing companion near the caster at both ends), that one blocked space fails both travellers' teleportation, and what each traveller comes out with: its destination, or its old place and the shared roll's damage, in the order the caster chooses and with a Warding Bond of the caster on its companion or without one.",
+      "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both ends of the range, a companion that is unwilling or too far at either end, a clear arrival of both, either or both spaces blocked, one roll that damages both, and a caster with few Hit Points whose Warding Bond still halves its companion's damage only when the companion is damaged first.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of the caster and one other creature: teleports alone and with the companion, at and past each distance the spell allows, into clear and blocked spaces, with a roll that can drop either traveller, damaged in either order and with or without a Warding Bond between them, checked against the accompanied teleportation model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-accompanied-teleportation.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [
@@ -22327,16 +22364,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple-inductive.qnt",
       "role": "proof-only"
     },
@@ -22588,6 +22615,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-access-free-cast.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt",
       "role": "semantic-core"
     },
     {
@@ -32287,29 +32324,6 @@
     {
       "blockedBy": [],
       "generatorSubset": [
-        "bool",
-        "boolean-connective",
-        "comparison",
-        "if-expression",
-        "int",
-        "all-block",
-        "pattern-match",
-        "pure-def",
-        "record",
-        "variant"
-      ],
-      "obligationId": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
         "arithmetic",
         "bool",
         "boolean-connective",
@@ -32411,6 +32425,33 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "import",
+        "int",
+        "all-block",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
       ],
       "status": "generation-subset-clean"
     }
@@ -32673,6 +32714,7 @@
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",
+    "spell.invocation-accompanied-teleportation",
     "spell.invocation-acid-arrow-attack-timing",
     "spell.invocation-after-hit-damage",
     "spell.invocation-after-hit-damage-illumination",

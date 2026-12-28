@@ -43,6 +43,7 @@ import {
   spellTargetListFill,
   spellTouchedObjectTargetFill,
   targetAbilityChoicesFill,
+  accompaniedTeleportationFill,
   teleportDestinationFill,
   webAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -321,6 +322,10 @@ function catalogFrontierFills(input: {
       continue;
     }
     if (hole.kind === "rolledDice") return undefined;
+    if (hole.kind === "accompaniedTeleportation") {
+      fills.push(accompaniedTeleportationFill(hole));
+      continue;
+    }
     if (hole.kind === "teleportDestination") {
       fills.push(teleportDestinationFill({ hole }));
       continue;
@@ -657,6 +662,7 @@ describe("spell cast hole frontier catalog", () => {
     expect(firstFrontiers).toMatchInlineSnapshot(`
       [
         "abilityD20TestRollModeSaveGate: [spellTargetList] -> [spellTargetList]",
+        "accompaniedTeleportation: [accompaniedTeleportation] -> [accompaniedTeleportation]",
         "attackBurstSaveDamage: [targetChoice] -> [targetChoice]",
         "chainedSpellAttackDamage: [damageTypeChoice] -> [damageTypeChoice]",
         "chosenDamageResistance: [targetChoice, damageTypeChoice] -> [targetChoice]",
@@ -747,6 +753,7 @@ describe("spell cast hole frontier catalog", () => {
     expect(replayOutcomes).toMatchInlineSnapshot(`
       [
         "abilityD20TestRollModeSaveGate: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
+        "accompaniedTeleportation: [accompaniedTeleportation] => [accompaniedTeleportation] -> resolved",
         "attackBurstSaveDamage: [targetChoice] => [targetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
         "chainedSpellAttackDamage: [damageTypeChoice] => [damageTypeChoice] -> [targetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
         "chosenDamageResistance: [targetChoice, damageTypeChoice] => [targetChoice] -> [damageTypeChoice] -> resolved",

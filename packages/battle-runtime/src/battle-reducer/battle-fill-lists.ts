@@ -19,6 +19,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       relationshipFacts: "setOrAbsent",
       provokedOpportunityAttacks: "set",
       frightenedSourceApproaches: "setOrAbsent",
+      magicSuppressionTransit: "set",
       path: "order",
       d20TestRerolls: "order",
       d20TestAddedDice: "order",
@@ -71,6 +72,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       "sameSpellAreaMembership.areas": "set",
       // The targets save and take their damage in this order.
       "savingThrowOutcome.outcomes": "order",
+      "simultaneousDamageOrder.damagedIds": "order",
       "simultaneousEffectOrder.effects": "order",
       "spatialFacts.enemies": "set",
       "spatialFacts.targetIds": "set",
@@ -86,7 +88,6 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       "startTurnOccurrenceOrder.occurrenceIds": "order",
       "statBlockRechargeRoll.value": "set",
       "targetAbilityChoices.choices": "set",
-      "teleportDestination.magicSuppressionTransit": "set",
       "toolPossessionFacts.toolIdsOnPerson": "set",
       "weaponDamageDiceRollChoice.candidates": "order",
       "wildShapeEquipmentDisposition.choices": "set",

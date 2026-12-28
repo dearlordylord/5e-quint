@@ -2,7 +2,7 @@
 // RAW trace: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
 // spells.md, "Find Steed". A caster rides its steed beside a second spellcaster
 // that shoves them, pushes both with Thunderwave, or casts Command, Gaseous Form
-// or Resilient Sphere on one of them, while it may have a movement readied. The
+// or Resilient Sphere on one of them, or takes one along with Dimension Door, while it may have a movement readied. The
 // model says what each step does; the driver plays it through the acts that the
 // battle offers.
 import {
@@ -41,6 +41,7 @@ import {
 } from "./index.ts";
 import {
   besideSteedAndCaster,
+  broughtAlong,
   commanded,
   commandedToHalt,
   creature,
@@ -81,6 +82,7 @@ const driverSchema = {
   doBecomeMistyCloud: { riderDoes: mbtPickSchemas.bool },
   doEnclose: { enclosesRider: mbtPickSchemas.bool },
   doEndEnclosure: {},
+  doTeleportAlong: { takesRider: mbtPickSchemas.bool },
   doReadyMovement: {},
   doReleaseMovement: { feet: mbtPickSchemas.int },
   doMountDropsProne: {},
@@ -183,6 +185,9 @@ const createMountedCombatDriver = () =>
         play = enclosed(play, enclosesRider ? riderId : steedId);
       },
       doEndEnclosure: commands("endConcentration"),
+      doTeleportAlong: ({ takesRider }) => {
+        play = broughtAlong(play, takesRider ? riderId : steedId);
+      },
       doReadyMovement: () => {
         play = movementReadied(play);
       },

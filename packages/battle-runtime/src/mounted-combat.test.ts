@@ -48,6 +48,7 @@ import {
 } from "./index.ts";
 import {
   besideSteed,
+  broughtAlong,
   commanded,
   commandedToHalt,
   creature,
@@ -547,6 +548,18 @@ describe("falling off", () => {
     expect(isRiding(away)).toBe(false);
     expect(commandAct(away, "saveToStayMounted")).toBeUndefined();
   });
+
+  // "You can also teleport one willing creature ... to a space within 5 feet of
+  // your destination space" (Dimension Door).
+  test.each([riderId, steedId])(
+    "a teleport that takes the rider or its steed along parts them",
+    (id) => {
+      const gone = broughtAlong(besideFoe(), id);
+      expect(isRiding(gone)).toBe(false);
+      expect(isProne(gone, riderId)).toBe(false);
+      expect(commandAct(gone, "saveToStayMounted")).toBeUndefined();
+    },
+  );
 
   test("so is one that a spell makes move by itself", () => {
     const ridersTurn = commanded(

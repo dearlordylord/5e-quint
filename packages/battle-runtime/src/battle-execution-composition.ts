@@ -53,7 +53,7 @@ import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedur
 import { discoverBattleActCandidatesWithExecutionRegistry } from "./battle-reducer/battle-discovery.ts";
 import {
   battleAfterCreaturesWereMoved,
-  battleWithRiderOnFoot,
+  battleWithRidePartedAt,
   battleWithRidesUpToDate,
   creaturesMovedByPushes,
 } from "./battle-reducer/mounted-combat.ts";
@@ -557,7 +557,11 @@ function stateAfterForcedMovement({
   teleports = [],
 }: Extract<BattleResolutionResult, { readonly tag: "resolved" }>): BattleState {
   return teleports.reduce(
-    (battle, { actorId }) => battleWithRiderOnFoot(battle, actorId),
+    (battle, outcome) =>
+      battleWithRidePartedAt(
+        battle,
+        outcome.kind === "selfTeleport" ? outcome.actorId : outcome.travellerId,
+      ),
     battleAfterCreaturesWereMoved(state, creaturesMovedByPushes(shovePushes)),
   );
 }

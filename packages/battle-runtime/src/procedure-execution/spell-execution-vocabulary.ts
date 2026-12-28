@@ -402,6 +402,24 @@ export type SpellRevival = {
   readonly exhaustionReduction: PositiveInteger;
 };
 
+/** The one willing creature a teleport can bring with its caster. */
+export type SpellTeleportationCompanion = {
+  readonly withinFeet: MovementFeet;
+  /** How far from the caster's destination the creature can arrive. */
+  readonly arrivesWithinFeet: MovementFeet;
+};
+
+/** A teleport that can bring a creature, and fails if its arrival is blocked. */
+export type SpellAccompaniedTeleportation = {
+  readonly maxDistanceFeet: MovementFeet;
+  readonly companion: SpellTeleportationCompanion;
+  /** What each traveller takes when the arrival is blocked. */
+  readonly blockedArrivalDamage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
 /** What each target of a spell that frees its movement gets. */
 export type UnhinderedMovementEffectTemplates = {
   readonly unhinderedMovement: BattleSpellActiveEffectTemplate<UnhinderedMovementEffect>;

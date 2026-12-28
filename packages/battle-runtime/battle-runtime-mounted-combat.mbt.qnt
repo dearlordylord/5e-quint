@@ -10,8 +10,8 @@ module battleRuntimeMountedCombatMbt {
   //
   // A Medium caster beside its Large steed. On each of its turns a second
   // spellcaster shoves one of them, pushes both with a spell, commands the steed
-  // to halt, turns the rider or its steed into a misty cloud, or encloses one of
-  // them in a sphere. The caster can ready a movement and release it on any turn
+  // to halt, turns the rider or its steed into a misty cloud, encloses one of
+  // them in a sphere, or teleports away with one of them. The caster can ready a movement and release it on any turn
   // before its next. The turns go round: caster, steed, foe.
   // The core says what each step does; this model only draws the steps.
 
@@ -233,6 +233,16 @@ module battleRuntimeMountedCombatMbt {
     )
   }
 
+  // Only while it rides, so that the foe has a spell slot for it.
+  action doTeleportAlong = {
+    nondet takesRider = oneOf(Bool)
+    onFoesTurn(
+      isMounted(qState.qPair),
+      if (takesRider) afterRiderMovedAlone(qState.qPair)
+      else afterMountGoesAlong(qState.qPair),
+    )
+  }
+
   action doEndEnclosure = all {
     qState.qTurn == FoesTurn,
     nothingIsOwed,
@@ -281,6 +291,7 @@ module battleRuntimeMountedCombatMbt {
     doBecomeMistyCloud,
     doEnclose,
     doEndEnclosure,
+    doTeleportAlong,
     doReadyMovement,
     doReleaseMovement,
     doMountDropsProne,

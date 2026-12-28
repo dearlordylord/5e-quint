@@ -230,6 +230,19 @@ export function battleWithRiderOnFoot(
 }
 
 /**
+ * The battle once the creature, a rider or a mount, has gone to a space of its
+ * own (Dimension Door brings another creature "to a space within 5 feet of your
+ * destination space"). It went willingly, so nobody saves.
+ */
+export function battleWithRidePartedAt(
+  state: BattleState,
+  creatureId: CombatantId,
+): BattleState {
+  const riderId = rideOnMount(state, creatureId)?.rider.combatantId;
+  return battleWithRiderOnFoot(state, riderId ?? creatureId);
+}
+
+/**
  * The battle as a creature's turn starts. It begins the turn of the mount it
  * controls with its own. A mount that has had its turn that way, or could
  * have, has none left at its own place, and what it did lasts until its next.

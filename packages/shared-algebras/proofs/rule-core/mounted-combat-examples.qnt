@@ -71,6 +71,12 @@ module mountedCombatExamples {
     }
   }
 
+  run test_a_mount_that_a_spell_takes_along_leaves_its_rider =
+    all {
+      assert(not(isMounted(afterMountGoesAlong(RIDING)))),
+      assert(not(fallOffSaveIsDue(afterMountGoesAlong(RIDING)))),
+    }
+
   run test_a_rider_pays_to_get_off_when_it_moves_outside_its_move =
     all {
       assert(readiedMovementFeet(ON_FOOT) == 30),
