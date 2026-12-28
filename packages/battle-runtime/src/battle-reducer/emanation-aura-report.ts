@@ -80,10 +80,15 @@ function memberIdsIssue(
   aura: BattleEmanationAuraOccurrence,
 ): ReportedCreaturesIssue | undefined {
   const { memberIds, originId } = input.subject;
-  const repeated =
-    "Report each member of an aura once, without its origin unless it chose itself.";
-  if (memberIds.includes(originId) && !emanationAuraOriginReportable(aura)) {
-    return { reason: "unsupportedActOption", message: repeated };
+  if (
+    new Set(memberIds).size !== memberIds.length ||
+    (memberIds.includes(originId) && !emanationAuraOriginReportable(aura))
+  ) {
+    return {
+      reason: "unsupportedActOption",
+      message:
+        "Report each member of an aura once, without its origin unless it chose itself.",
+    };
   }
   return (
     unaffectedMemberIssue(aura, memberIds) ??
