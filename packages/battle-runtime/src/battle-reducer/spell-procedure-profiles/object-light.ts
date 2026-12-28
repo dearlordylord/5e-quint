@@ -44,12 +44,9 @@ import {
   spellMechanicsHeaderPath,
   spellMechanicsRootPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
-import {
-  battleSpellEffectOccurrenceId,
-  type BattleObjectId,
-  type CombatantId,
-} from "../../identity.ts";
+import { type BattleObjectId, type CombatantId } from "../../identity.ts";
 import { allocateBattleStoredLightEmitterForCreature } from "../../effect-execution-ref.ts";
+import { nextSpellLightEffectOccurrenceId } from "../spell-light-effect-occurrence.ts";
 import {
   type BattleActDiscoveryCandidate,
   type BattleCreatureState,
@@ -911,11 +908,9 @@ function applyObjectLightEffect(
       kind: "spellLightEmitter",
       sourceProcedureRef: invocation.sourceProcedureRef,
       sourceCombatantId: actorId,
-      sourceEffectId: objectLightSpellEffectOccurrenceId(
+      sourceEffectId: nextSpellLightEffectOccurrenceId(
         state,
-        actorId,
-        objectId,
-        invocation,
+        `${actorId}:${invocation.sourceProcedureRef}:${objectId}:object-light:`,
       ),
       sourceSpellLevel: spellInvocationEffectiveSpellLevel(invocation),
       attachment: { kind: "object", objectId },
@@ -929,31 +924,6 @@ function applyObjectLightEffect(
     combatants: new Map(state.combatants).set(actorId, allocation.owner),
     lightEmitters: [...retainedEmitters, allocation.emitter],
   };
-}
-
-function objectLightSpellEffectOccurrenceId(
-  state: BattleState,
-  actorId: CombatantId,
-  objectId: BattleObjectId,
-  invocation: BattleExecutableSpellInvocation<ObjectLightInvocation>,
-) {
-  const prefix = `${actorId}:${invocation.sourceProcedureRef}:${objectId}:object-light:`;
-  const nextOrdinal =
-    Math.max(
-      0,
-      ...state.lightEmitters.flatMap((emitter) => {
-        if (
-          emitter.kind !== "spellLightEmitter" ||
-          !("sourceEffectId" in emitter) ||
-          !emitter.sourceEffectId.startsWith(prefix)
-        ) {
-          return [];
-        }
-        const ordinal = Number(emitter.sourceEffectId.slice(prefix.length));
-        return Number.isInteger(ordinal) && ordinal > 0 ? [ordinal] : [];
-      }),
-    ) + 1;
-  return battleSpellEffectOccurrenceId(`${prefix}${nextOrdinal}`);
 }
 
 function resolveObjectLight(

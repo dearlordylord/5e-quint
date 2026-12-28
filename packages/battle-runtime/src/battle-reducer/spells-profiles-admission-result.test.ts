@@ -170,7 +170,7 @@ describe("character spell procedure admission result", () => {
     },
     {
       spellId: "flaming_sphere",
-      fault: "no saving throw, like Daylight",
+      fault: "no saving throw",
       mechanics: withoutSaves,
       procedure: "persistentAreaSaveDamage",
     },
@@ -216,7 +216,6 @@ describe("character spell procedure admission result", () => {
         ["greater_restoration", "cleric"],
         ["telepathic_bond", "wizard"],
         ["silence", "cleric"],
-        ["daylight", "cleric"],
         ["remove_curse", "cleric"],
       ] as const
     ).map(([spellId, className]) => ({

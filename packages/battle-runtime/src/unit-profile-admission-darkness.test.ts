@@ -928,7 +928,7 @@ describe("battle runtime: Darkness", () => {
       tag: "invalid",
       reason: "invalidFill",
       message:
-        "Darkness can only dispel overlapping spell-created light at or below its supported spell level limit.",
+        "A Darkness overlap must name spell-created light that the Darkness dispels, or sunlight that dispels the Darkness.",
     });
   });
 
