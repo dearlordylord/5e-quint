@@ -1,0 +1,27 @@
+{
+ "about": "\"A creature that hits the pudding with a melee attack roll takes 4 (1d8) Acid damage\": text in the record, which the engine does not run.",
+ "roster": [
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "pudding",
+   "sheet": "srd-black-pudding",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "greatclub pudding",
+  "d20 15",
+  "dice 1 1",
+  "end"
+ ],
+ "known": {
+  "finding": "F26",
+  "says": "at input 3 \"dice 1 1\": TS [pudding.hp: 68 -> 62; turn.action: 1 -> 0; asks: command] Lean [asks: dice 1d8]"
+ }
+}

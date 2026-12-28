@@ -1,0 +1,40 @@
+grant 1 shield
+grant 1 healing-word
+grant 0 healing-word
+end
+attack 1
+d20 20
+shield
+dice 8
+end
+end
+d20 10
+healing-word 1
+dice 9
+dice 5
+healing-word 1
+attack 3
+d20 2
+end
+attack 1
+d20 12 3
+decline
+dice 1
+end
+end
+healing-word 1
+dice 8
+stand-up
+dodge
+end
+attack 2
+d20 18
+dice 8
+healing-word 2
+healing-word 0
+dice 2
+end
+attack 1
+d20 19 18
+decline
+dice 1

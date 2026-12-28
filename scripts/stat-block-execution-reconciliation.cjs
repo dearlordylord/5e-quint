@@ -628,7 +628,8 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
   if (
     pressure.kind !== "statBlockProcedurePressureReport" ||
     pressure.recordCount !== 330 ||
-    pressure.occurrenceCount !== 2712
+    pressure.recordCount !== pressure.records.length ||
+    pressure.occurrenceCount !== pressure.occurrences.length
   ) {
     fail("#350 pressure inventory denominator or kind changed.");
   }
@@ -637,10 +638,68 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
     "Pressure row ID",
   );
   assertUnique(
+    pressure.records.map(({ recordOrdinal }) => recordOrdinal),
+    "Pressure record ordinal",
+  );
+  assertUnique(
+    pressure.records.map(({ statBlockId }) => statBlockId),
+    "Pressure Stat Block ID",
+  );
+  for (const record of pressure.records) {
+    const members = pressure.occurrences.filter(
+      ({ witness }) => witness.recordOrdinal === record.recordOrdinal,
+    );
+    if (
+      !Number.isInteger(record.recordOrdinal) ||
+      record.recordOrdinal < 1 ||
+      record.recordOrdinal > pressure.recordCount ||
+      record.occurrenceCount !== members.length ||
+      members.some(
+        ({ kind, witness, rowId }) =>
+          witness.statBlockId !== record.statBlockId ||
+          witness.statBlockName !== record.statBlockName ||
+          JSON.stringify(witness.source) !== JSON.stringify(record.source) ||
+          witness.location.kind !== kind ||
+          rowId !==
+            `stat-block-${record.recordOrdinal}:${JSON.stringify(witness.location)}`,
+      )
+    ) {
+      fail(`Pressure record ${record.recordOrdinal} has inconsistent rows.`);
+    }
+  }
+  if (
+    pressure.records.reduce(
+      (total, record) => total + record.occurrenceCount,
+      0,
+    ) !== pressure.occurrenceCount
+  ) {
+    fail(
+      "Pressure record counts do not cover the current occurrence population.",
+    );
+  }
+  for (const [kind, count] of Object.entries(pressure.occurrenceCounts)) {
+    if (
+      pressure.occurrences.filter((row) => row.kind === kind).length !== count
+    )
+      fail(`Pressure occurrence kind ${kind} has inconsistent count.`);
+  }
+  if (
+    pressure.occurrences.some(
+      ({ kind }) => !Object.hasOwn(pressure.occurrenceCounts, kind),
+    )
+  )
+    fail("Pressure occurrence kinds do not cover the current population.");
+  assertUnique(
     familyDefinitions.map(({ id }) => id),
     "Reconciliation family ID",
   );
   const missingMemberships = proposalMembership(pressure);
+  const missingRowIds = pressure.occurrences
+    .filter(({ disposition }) => disposition.kind === "missingOwner")
+    .map(({ rowId }) => rowId);
+  if (!sameMembers([...missingMemberships.keys()], missingRowIds)) {
+    fail("Capability proposals do not cover exactly the missing-owner rows.");
+  }
   const assignments = pressure.occurrences.map((occurrence) => ({
     rowId: occurrence.rowId,
     familyId: familyIdForOccurrence(occurrence, missingMemberships),
@@ -694,12 +753,18 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
     const invocation = families.find(
       (family) => family.id === "stat-block.spell-invocation.unrestricted",
     );
-    if (
-      invocation.dispositionCounts.executable !== 114 ||
-      invocation.dispositionCounts.missingOwner !== 172
-    )
+    const spellReferences = pressure.occurrences.filter(
+      ({ kind }) => kind === "spellReference",
+    );
+    const unrestrictedRowIds = spellReferences
+      .filter(
+        ({ structuralShape }) =>
+          !Object.hasOwn(JSON.parse(structuralShape), "restriction"),
+      )
+      .map(({ rowId }) => rowId);
+    if (!sameMembers(invocation.memberRowIds, unrestrictedRowIds))
       fail(
-        "Unrestricted invocation partition must remain114 executable and172 typed unsupported.",
+        "Unrestricted invocation partition does not match current spell-reference shapes.",
       );
     const selfOnly = families.find(
       (family) =>
@@ -715,6 +780,22 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
     const createdSubstance = families.find(
       (family) => family.id === createdSubstanceContinuationFamily.id,
     );
+    const restrictedRowIds = spellReferences
+      .filter(({ structuralShape }) =>
+        Object.hasOwn(JSON.parse(structuralShape), "restriction"),
+      )
+      .map(({ rowId }) => rowId);
+    if (
+      !sameMembers(
+        [selfOnly, armorClassIncluded, createdSubstance, restricted].flatMap(
+          ({ memberRowIds }) => memberRowIds,
+        ),
+        restrictedRowIds,
+      )
+    )
+      fail(
+        "Restricted invocation partition does not match current spell-reference shapes.",
+      );
     if (
       selfOnly.occurrenceCount !== 1 ||
       armorClassIncluded.occurrenceCount !== 2 ||
@@ -724,14 +805,23 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
       fail(
         "Restricted invocation partition must contain 1 self-only at-will condition, 2 initialization-owned effects, 1 table/world continuation and 19 typed unsupported.",
       );
-    const limited = families.find(
-      (family) => family.id === "stat-block.spellcasting.limited-group",
-    );
-    const atWill = families.find(
-      (family) => family.id === "stat-block.spellcasting.at-will-group",
-    );
-    if (limited.occurrenceCount !== 59 || atWill.occurrenceCount !== 48)
-      fail("Canonical group partition must remain59 limited and48 at-will.");
+    for (const [groupKind, familyId] of [
+      ["limited", "stat-block.spellcasting.limited-group"],
+      ["at_will", "stat-block.spellcasting.at-will-group"],
+    ]) {
+      const expectedRowIds = pressure.occurrences
+        .filter(
+          ({ kind, structuralShape }) =>
+            kind === "spellcastingGroup" &&
+            JSON.parse(structuralShape).kind === groupKind,
+        )
+        .map(({ rowId }) => rowId);
+      const family = families.find(({ id }) => id === familyId);
+      if (!sameMembers(family.memberRowIds, expectedRowIds))
+        fail(
+          `Canonical ${groupKind} group partition does not match current structural shapes.`,
+        );
+    }
   }
 
   const emptyFamilies = families.filter(
@@ -1242,74 +1332,198 @@ function assertThrowsWith(label, fn, expectedMessage) {
 }
 
 async function runSelfTest() {
-  const occurrences = [
-    {
-      rowId: "synthetic-executable",
-      kind: "section",
-      disposition: {
-        kind: "executable",
-        owner: "battle-runtime Stat Block Action lifecycle",
-      },
-      witness: { recordOrdinal: 1 },
-    },
-    {
-      rowId: "synthetic-missing",
-      kind: "spellReference",
-      disposition: {
-        kind: "missingOwner",
-        surfaceShape: { kind: "spellReference", restrictionPresence: "absent" },
-      },
-      witness: { recordOrdinal: 2 },
-    },
-    {
-      rowId: "synthetic-text",
-      kind: "trait",
-      disposition: { kind: "textOnly" },
-      witness: { recordOrdinal: 3 },
-    },
-  ];
-  const pressure = {
-    kind: "statBlockProcedurePressureReport",
-    recordCount: 330,
-    occurrenceCount: 2712,
-    dispositionCounts: {
-      executable: 1,
-      missingOwner: 1,
-      textOnly: 1,
-      tableOwned: 0,
-      initializationOwned: 0,
-      tableWorldContinuation: 0,
-      malformed: 0,
-    },
-    occurrences,
-    capabilityProposals: [{ rank: 1, memberRowIds: ["synthetic-missing"] }],
-  };
-  pressure.occurrences = [
-    ...occurrences,
-    ...Array.from({ length: 2709 }, (_, index) => ({
-      rowId: `synthetic-padding-${index}`,
-      kind: "procedure",
-      disposition: { kind: "textOnly" },
-      witness: { recordOrdinal: 4 },
-    })),
-  ];
-  pressure.dispositionCounts.textOnly = 2710;
+  const realPressure = readJson(pressurePath);
+  const expanded = structuredClone(realPressure);
+  const extraRow = structuredClone(
+    expanded.occurrences.find(
+      ({ kind, disposition }) =>
+        kind === "spellcastingGroup" &&
+        disposition.owner ===
+          "battle-runtime Stat Block at-will spellcasting group",
+    ),
+  );
+  extraRow.witness.location.procedureOrdinal = 999;
+  extraRow.rowId = `stat-block-${extraRow.witness.recordOrdinal}:${JSON.stringify(extraRow.witness.location)}`;
+  expanded.occurrences.push(extraRow);
+  expanded.occurrenceCount++;
+  expanded.occurrenceCounts.spellcastingGroup++;
+  expanded.dispositionCounts.executable++;
+  expanded.records.find(
+    ({ recordOrdinal }) => recordOrdinal === extraRow.witness.recordOrdinal,
+  ).occurrenceCount++;
+  const expandedReconciliation = buildReconciliation(expanded);
+  if (
+    expandedReconciliation.assignments.length !== expanded.occurrences.length ||
+    !expandedReconciliation.families
+      .find(({ id }) => id === "stat-block.spellcasting.at-will-group")
+      .memberRowIds.includes(extraRow.rowId)
+  )
+    fail("Expanded current population did not preserve exact membership.");
   assertThrowsWith(
-    "superseded pressure denominator",
-    () => buildReconciliation({ ...pressure, occurrenceCount: 2602 }, false),
+    "mismatched current occurrence count",
+    () =>
+      buildReconciliation({
+        ...expanded,
+        occurrenceCount: expanded.occurrenceCount - 1,
+      }),
     "#350 pressure inventory denominator or kind changed",
   );
-  const reconciliation = buildReconciliation(pressure, false);
-  if (
-    reconciliation.assignments.find(
-      ({ rowId }) => rowId === "synthetic-missing",
-    ).familyId !== "stat-block.spell-invocation.unrestricted" ||
-    reconciliation.stateCounts.textOnly !== 2710
-  ) {
-    fail("Synthetic reconciliation did not preserve exact membership.");
-  }
-
-  const realPressure = readJson(pressurePath);
+  assertThrowsWith(
+    "wrong pressure kind",
+    () => buildReconciliation({ ...realPressure, kind: "other" }),
+    "denominator or kind changed",
+  );
+  assertThrowsWith(
+    "wrong catalog scope",
+    () => buildReconciliation({ ...realPressure, recordCount: 331 }),
+    "denominator or kind changed",
+  );
+  const wrongRecord = structuredClone(realPressure);
+  wrongRecord.occurrences[0].witness.statBlockId = "foreign-record";
+  assertThrowsWith(
+    "wrong record witness",
+    () => buildReconciliation(wrongRecord),
+    "has inconsistent rows",
+  );
+  const wrongRecordCount = structuredClone(realPressure);
+  wrongRecordCount.records[0].occurrenceCount++;
+  assertThrowsWith(
+    "wrong record occurrence count",
+    () => buildReconciliation(wrongRecordCount),
+    "has inconsistent rows",
+  );
+  const wrongKindCount = structuredClone(realPressure);
+  wrongKindCount.occurrenceCounts.spellcastingGroup++;
+  assertThrowsWith(
+    "wrong occurrence-kind count",
+    () => buildReconciliation(wrongKindCount),
+    "has inconsistent count",
+  );
+  const wrongDispositionCount = structuredClone(realPressure);
+  wrongDispositionCount.dispositionCounts.executable++;
+  assertThrowsWith(
+    "wrong disposition count",
+    () => buildReconciliation(wrongDispositionCount),
+    "executable rows; #350 reports",
+  );
+  const duplicateRow = structuredClone(realPressure);
+  duplicateRow.occurrences[1].rowId = duplicateRow.occurrences[0].rowId;
+  assertThrowsWith(
+    "duplicate occurrence row",
+    () => buildReconciliation(duplicateRow),
+    "Pressure row ID repeats",
+  );
+  const missingMembership = structuredClone(realPressure);
+  missingMembership.capabilityProposals[0].memberRowIds.pop();
+  assertThrowsWith(
+    "missing proposal row",
+    () => buildReconciliation(missingMembership),
+    "cover exactly the missing-owner rows",
+  );
+  const extraMembership = structuredClone(realPressure);
+  extraMembership.capabilityProposals[0].memberRowIds.push(
+    realPressure.occurrences[0].rowId,
+  );
+  assertThrowsWith(
+    "extraneous proposal row",
+    () => buildReconciliation(extraMembership),
+    "cover exactly the missing-owner rows",
+  );
+  const wrongOwner = structuredClone(realPressure);
+  wrongOwner.occurrences.find(
+    ({ disposition }) => disposition.kind === "executable",
+  ).disposition.owner = "unsupported owner";
+  assertThrowsWith(
+    "unmapped executable owner",
+    () => buildReconciliation(wrongOwner),
+    "has unmapped owner",
+  );
+  const unknownDisposition = structuredClone(realPressure);
+  unknownDisposition.occurrences[0].disposition.kind = "unknown";
+  assertThrowsWith(
+    "unknown disposition",
+    () => buildReconciliation(unknownDisposition),
+    "has unknown disposition",
+  );
+  const contradictoryFamily = structuredClone(realPressure);
+  const group = contradictoryFamily.occurrences.find(
+    ({ kind, structuralShape }) =>
+      kind === "spellcastingGroup" &&
+      JSON.parse(structuralShape).kind === "at_will",
+  );
+  group.disposition = {
+    kind: "missingOwner",
+    surfaceShape: { kind: "spellcastingGroup", groupKind: "at_will" },
+  };
+  contradictoryFamily.capabilityProposals[0].memberRowIds.push(group.rowId);
+  contradictoryFamily.dispositionCounts.executable--;
+  contradictoryFamily.dispositionCounts.missingOwner++;
+  assertThrowsWith(
+    "executable group family with missing owner",
+    () => buildReconciliation(contradictoryFamily),
+    "state executable contradicts",
+  );
+  const wrongGroupPartition = structuredClone(realPressure);
+  const groupRows = wrongGroupPartition.occurrences.filter(
+    ({ kind }) => kind === "spellcastingGroup",
+  );
+  const atWill = groupRows.find(
+    ({ disposition }) =>
+      disposition.owner ===
+      "battle-runtime Stat Block at-will spellcasting group",
+  );
+  const limited = groupRows.find(
+    ({ disposition }) =>
+      disposition.owner ===
+      "battle-runtime Stat Block limited spellcasting group",
+  );
+  [atWill.disposition.owner, limited.disposition.owner] = [
+    limited.disposition.owner,
+    atWill.disposition.owner,
+  ];
+  assertThrowsWith(
+    "swapped group owners preserve counts",
+    () => buildReconciliation(wrongGroupPartition),
+    "group partition does not match current structural shapes",
+  );
+  const wrongInvocationPartition = structuredClone(realPressure);
+  const unrestricted = wrongInvocationPartition.occurrences.find(
+    ({ disposition }) =>
+      disposition.kind === "missingOwner" &&
+      disposition.surfaceShape.kind === "spellReference" &&
+      disposition.surfaceShape.restrictionPresence === "absent",
+  );
+  const restricted = wrongInvocationPartition.occurrences.find(
+    ({ disposition }) =>
+      disposition.kind === "missingOwner" &&
+      disposition.surfaceShape.kind === "spellReference" &&
+      disposition.surfaceShape.restrictionPresence === "present",
+  );
+  [unrestricted.disposition.surfaceShape, restricted.disposition.surfaceShape] =
+    [
+      restricted.disposition.surfaceShape,
+      unrestricted.disposition.surfaceShape,
+    ];
+  assertThrowsWith(
+    "swapped restriction metadata preserves counts",
+    () => buildReconciliation(wrongInvocationPartition),
+    "Unrestricted invocation partition does not match current spell-reference shapes",
+  );
+  const wrongFamilyDisposition = structuredClone(realPressure);
+  wrongFamilyDisposition.occurrences.find(
+    ({ kind, disposition }) =>
+      kind === "trait" && disposition.kind === "textOnly",
+  ).disposition = {
+    kind: "executable",
+    owner: "battle-runtime Stat Block spell invocation",
+  };
+  wrongFamilyDisposition.dispositionCounts.textOnly--;
+  wrongFamilyDisposition.dispositionCounts.executable++;
+  assertThrowsWith(
+    "wrong family occurrence kind",
+    () => buildReconciliation(wrongFamilyDisposition),
+    "Unrestricted invocation partition does not match current spell-reference shapes",
+  );
   const realReconciliation = buildReconciliation(realPressure);
   const oniBonusSpell = realPressure.occurrences.find(
     ({ kind, witness }) =>

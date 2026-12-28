@@ -272,14 +272,8 @@ function expectedArcaneHandProjection(): ArcaneHandSelectedIdentityProjection {
     rangeFeet: 120,
     durationMinutes: 1,
     handArmorClass: 20,
-    handHitPointMaximum: Number(
-      characterSheetHitPointMaximum(
-        arcaneHandWizardSheet({
-          preparedSpells: ["arcane_hand"],
-          slots: 1,
-        }),
-      ),
-    ),
+    // The caster's maximum: Wizard 9 with Constitution 13, 6 + 1 and 8 * (4 + 1).
+    handHitPointMaximum: 47,
     occupiesSpace: false,
     laterTurnAction: "bonus_action",
     moveDistanceFeet: 60,

@@ -224,9 +224,26 @@ export const StatBlockSpellInvocationRefSchema = Schema.Struct({
 export type StatBlockSpellInvocationRef =
   typeof StatBlockSpellInvocationRefSchema.Type;
 
+const MovableEmitterForm = Schema.Struct({
+  procedure: Schema.Literal("movableLightManifestation"),
+  operation: Schema.Literal("create"),
+  form: Schema.Literals(["separateLights", "combinedMediumForm"]),
+});
+export const isMovableEmitterForm = Schema.is(MovableEmitterForm);
+export type StatBlockSpellChildSelector =
+  | Exclude<
+      import("./character-execution.ts").BattleSpellProcedureKey,
+      "movableLightManifestation"
+    >
+  | typeof MovableEmitterForm.Type;
+
+function movableEmitterFormIdentity(selector: typeof MovableEmitterForm.Type) {
+  return { operation: selector.operation, form: selector.form };
+}
+
 export function statBlockSpellInvocationProcedureRef(
   ref: StatBlockSpellInvocationRef,
-  procedure: import("./character-execution.ts").BattleSpellProcedureKey,
+  selector: StatBlockSpellChildSelector,
 ): BattleProcedureExecutionRef {
   return BattleProcedureExecutionRef.make(
     JSON.stringify({
@@ -234,7 +251,10 @@ export function statBlockSpellInvocationProcedureRef(
       procedureRef: ref.procedureRef,
       groupOrdinal: ref.groupOrdinal,
       invocationOrdinal: ref.invocationOrdinal,
-      procedure,
+      procedure: typeof selector === "string" ? selector : selector.procedure,
+      ...(typeof selector === "string"
+        ? {}
+        : movableEmitterFormIdentity(selector)),
     }),
   );
 }
@@ -1041,16 +1061,32 @@ function statBlockSpellInvocationProcedureReferenceIsCanonical(
   reference: string,
 ): boolean {
   const decoded = parseExecutionReference(reference);
+  if (decoded === null || !hasCanonicalStatBlockInvocationFields(decoded))
+    return false;
+  const keys = [
+    "kind",
+    "procedureRef",
+    "groupOrdinal",
+    "invocationOrdinal",
+    "procedure",
+  ];
+  if (decoded.procedure === "movableLightManifestation") {
+    return (
+      hasExactKeys(decoded, [...keys, "operation", "form"]) &&
+      isMovableEmitterForm(decoded) &&
+      reference ===
+        JSON.stringify({
+          kind: "statBlockSpellInvocation",
+          procedureRef: decoded.procedureRef,
+          groupOrdinal: decoded.groupOrdinal,
+          invocationOrdinal: decoded.invocationOrdinal,
+          procedure: decoded.procedure,
+          ...movableEmitterFormIdentity(decoded),
+        })
+    );
+  }
   return (
-    decoded !== null &&
-    hasExactKeys(decoded, [
-      "kind",
-      "procedureRef",
-      "groupOrdinal",
-      "invocationOrdinal",
-      "procedure",
-    ]) &&
-    hasCanonicalStatBlockInvocationFields(decoded) &&
+    hasExactKeys(decoded, keys) &&
     reference ===
       JSON.stringify({
         kind: "statBlockSpellInvocation",

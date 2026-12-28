@@ -1,0 +1,14 @@
+grant 1 fireball
+grant 2 hellish-rebuke
+grant 3 hellish-rebuke
+end
+end
+end
+fireball 2 3
+dice 8
+d20 1
+hellish-rebuke
+d20 1
+dice 12
+d20 1
+end

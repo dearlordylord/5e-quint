@@ -2,6 +2,7 @@
 import { Match } from "effect";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import type { BattleRuntimeCommand, BattleSubject } from "./battle-subjects.ts";
+import type { CombatantId } from "./identity.ts";
 
 /**
  * What an answer says. A choice and a fact of the table commit nothing until
@@ -28,6 +29,7 @@ const ANSWER_KINDS = {
   helpAttackEnemyDecision: "choice",
   heroicInspirationDamageDieDecision: "choice",
   hitPointHealingDistribution: "choice",
+  healingPoolTouch: "choice",
   movableLightPlacement: "choice",
   movableZoneRamMovement: "choice",
   movableZoneRepositionMovement: "choice",
@@ -124,25 +126,14 @@ const tellsOfDefense = (hole: BattleHole): boolean =>
   );
 
 /**
- * Whether an open question tells the player how the target they named is
- * defended: a ward's save, the target's own save, the DC a spell on it sets, or
- * an attack roll with Advantage or Disadvantage. Cancelling then would let them
- * look, and act against somebody else. These questions always have a true
- * answer, so nobody gets stuck on them.
+ * The runtime commands that can be cancelled: what a creature's player chooses,
+ * the report of a creature in a standing area, which the table can open for the
+ * wrong creature, and the end of a Warding Bond, whose question has no true
+ * answer while the two are within 60 feet. The others are what else the table
+ * reports, a turn's start and end, what a creature has to do or roll, and
+ * Reactions, which are declined and not cancelled.
  */
-export const tellsOfNamedTarget = (
-  fills: readonly BattleFill[],
-  holes: readonly BattleHole[],
-): boolean =>
-  fills.some(({ kind }) => TARGET_ANSWERS.has(kind)) &&
-  holes.some(tellsOfDefense);
-
-/**
- * The runtime commands a creature's player chooses. The others are what the
- * table reports, a turn's start and end, what a creature has to do or roll,
- * and Reactions, which are declined and not cancelled.
- */
-const CHOSEN_COMMANDS = {
+const CANCELLABLE_COMMANDS = {
   activateHeldItemCharge: true,
   changeWeaponAfterAttack: true,
   changeWeaponGrip: true,
@@ -160,6 +151,7 @@ const CHOSEN_COMMANDS = {
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: true,
   interactWithObject: true,
+  linkedDefenseResistanceDamageShareSeparation: true,
   movableZoneRam: true,
   movableZoneReposition: true,
   move: true,
@@ -184,14 +176,13 @@ const CHOSEN_COMMANDS = {
   endPersistentAreaSaveConditionEscapeForDeparture: false,
   endPersistentAreaSaveDamageForEnvironment: false,
   endPersistentAreaTraitForEnvironment: false,
-  linkedDefenseResistanceDamageShareSeparation: false,
   persistentAreaSaveDamageExit: false,
-  directionalPersistentAreaSave: false,
-  movableZoneSave: false,
-  persistentAreaSaveCompositeSave: false,
-  persistentAreaSaveConditionEscapeSave: false,
-  persistentAreaSaveConditionSave: false,
-  persistentAreaSaveDamageSave: false,
+  directionalPersistentAreaSave: true,
+  movableZoneSave: true,
+  persistentAreaSaveCompositeSave: true,
+  persistentAreaSaveConditionEscapeSave: true,
+  persistentAreaSaveConditionSave: true,
+  persistentAreaSaveDamageSave: true,
   protectionRelevantEffectSave: false,
   resolveFallDamageLanding: false,
   resolveGrantedFlightEnd: false,
@@ -211,5 +202,58 @@ const CHOSEN_COMMANDS = {
   retaliationAttack: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 
-export const isChosenAct = (subject: BattleSubject): boolean =>
-  subject.tag !== "runtimeCommand" || CHOSEN_COMMANDS[subject.command];
+type CancellableCommand = {
+  [Command in BattleRuntimeCommand]: (typeof CANCELLABLE_COMMANDS)[Command] extends true
+    ? Command
+    : never;
+}[BattleRuntimeCommand];
+type CancellableAct =
+  | Exclude<BattleSubject, { readonly tag: "runtimeCommand" }>
+  | Extract<BattleSubject, { readonly command: CancellableCommand }>;
+
+export const isCancellableAct = (
+  subject: BattleSubject,
+): subject is CancellableAct =>
+  subject.tag !== "runtimeCommand" || CANCELLABLE_COMMANDS[subject.command];
+
+type CreatureFieldOf<Act> = Act extends unknown
+  ? {
+      [Field in keyof Act]-?: [Act[Field]] extends [never]
+        ? never
+        : Act[Field] extends CombatantId
+          ? Field
+          : never;
+    }[keyof Act]
+  : never;
+
+/**
+ * The fields in which such an act names a creature, and whether that creature
+ * is the one the act is aimed at.
+ */
+const CREATURE_FIELDS = {
+  actorId: "own",
+  companionId: "own",
+  familiarId: "own",
+  targetId: "target",
+} as const satisfies Record<CreatureFieldOf<CancellableAct>, "own" | "target">;
+
+/** A ram, for one, names its target itself, and no answer does. */
+const namesItsTarget = (act: CancellableAct): boolean =>
+  Object.entries(CREATURE_FIELDS).some(
+    ([field, creature]) => creature === "target" && field in act,
+  );
+
+/**
+ * Whether an open question tells the player how the target they named is
+ * defended: a ward's save, the target's own save, the DC a spell on it sets, or
+ * an attack roll with Advantage or Disadvantage. Cancelling then would let them
+ * look, and act against somebody else. These questions always have a true
+ * answer, so nobody gets stuck on them.
+ */
+export const tellsOfNamedTarget = (
+  act: CancellableAct,
+  fills: readonly BattleFill[],
+  holes: readonly BattleHole[],
+): boolean =>
+  (namesItsTarget(act) || fills.some(({ kind }) => TARGET_ANSWERS.has(kind))) &&
+  holes.some(tellsOfDefense);

@@ -17,6 +17,7 @@ import {
   targetFactMembers,
   thrownWeaponLandingConstraint,
 } from "./battle-target-fact-schema.ts";
+import { requestedFactSchema } from "./spatial-fact-input-schema.ts";
 
 const ATTACK_SUPPLEMENTAL_FACT_DEFINITION = "AttackSupplementalSpatialFact";
 
@@ -39,8 +40,12 @@ function attackTargetSchemas(
       ? [thrownWeaponLandingConstraint(facts, definitions, scope)]
       : []),
   ];
-  return hole.choices.flatMap((targetId) =>
-    attackDistanceWitnesses(member, attack, targetId, definitions).map(
+  return hole.choices.flatMap((targetId) => {
+    const required = [
+      ...supplemental,
+      ...secondTargetConstraints(facts, hole, targetId, definitions),
+    ];
+    return attackDistanceWitnesses(member, attack, targetId, definitions).map(
       (witness) => ({
         ...member,
         required: [
@@ -54,11 +59,11 @@ function attackTargetSchemas(
           value: { const: targetId },
           spatialFacts: {
             type: "array",
-            minItems: 1 + supplemental.length,
+            minItems: 1 + required.length,
             prefixItems: [witness],
             items: { $ref: `#/$defs/${ATTACK_SUPPLEMENTAL_FACT_DEFINITION}` },
             allOf: [
-              ...supplemental,
+              ...required,
               ...(attack.requiresThrownWeaponLanding === true
                 ? []
                 : [NO_THROWN_WEAPON_LANDING]),
@@ -66,8 +71,20 @@ function attackTargetSchemas(
           },
         },
       }),
-    ),
-  );
+    );
+  });
+}
+
+/** The fact that lets a follow-up attack have this creature as its target. */
+function secondTargetConstraints(
+  facts: readonly McpOutputSchema[],
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  secondTargetId: string,
+  definitions: McpOutputSchema,
+): readonly McpOutputSchema[] {
+  if (hole.targetSpatialFactRequest === undefined) return [];
+  const answer = { ...hole.targetSpatialFactRequest, secondTargetId };
+  return [{ contains: requestedFactSchema(facts, answer, definitions) }];
 }
 
 function creatureTargetInputSchemas(
@@ -115,6 +132,70 @@ function creatureTargetInputSchemas(
   };
 }
 
+/** A new target for the attack roll, when the ward offers another creature. */
+function offersAttackRollNewTarget(
+  outcome: McpOutputSchema,
+  hole: Extract<
+    BattleHole,
+    { readonly kind: "targetingSaveInterdictionOutcome" }
+  >,
+): boolean {
+  const replacement = record(record(outcome.properties).replacementTargetKind);
+  return (
+    hole.choices.length > 0 &&
+    (replacement.const === "attackRoll" ||
+      (Array.isArray(replacement.enum) &&
+        replacement.enum.includes("attackRoll")))
+  );
+}
+
+/**
+ * A ward that turns Cleave's or Horde Breaker's attack asks, of the new
+ * target, the same fact that the use's own target question asks.
+ */
+function wardSecondTargetConstraints(
+  outcome: McpOutputSchema,
+  constrained: McpOutputSchema,
+  hole: Extract<
+    BattleHole,
+    { readonly kind: "targetingSaveInterdictionOutcome" }
+  >,
+  definitions: McpOutputSchema,
+): McpOutputSchema {
+  const request =
+    "targetSpatialFactRequest" in hole
+      ? hole.targetSpatialFactRequest
+      : undefined;
+  if (
+    request?.kind !== "cleaveSecondTargetWithin5FeetOfFirstTarget" &&
+    request?.kind !== "hordeBreakerSecondTargetEligible"
+  )
+    return constrained;
+  const facts = targetFactMembers(outcome, definitions);
+  return {
+    ...constrained,
+    allOf: [
+      ...(Array.isArray(constrained.allOf) ? constrained.allOf : []),
+      ...hole.choices.map((targetId) => {
+        const answer = { ...request, secondTargetId: targetId };
+        return {
+          if: {
+            required: ["targetId"],
+            properties: { targetId: { const: targetId } },
+          },
+          then: {
+            properties: {
+              spatialFacts: {
+                contains: requestedFactSchema(facts, answer, definitions),
+              },
+            },
+          },
+        };
+      }),
+    ],
+  };
+}
+
 function replacementTargetInputSchemas(
   members: readonly McpOutputSchema[],
   hole: Extract<
@@ -129,22 +210,17 @@ function replacementTargetInputSchemas(
     outcome: McpOutputSchema,
   ): readonly McpOutputSchema[] => {
     if (!hasKind(outcome, "newTarget", definitions)) return [outcome];
-    const replacement = record(
-      record(outcome.properties).replacementTargetKind,
-    );
-    if (
-      !(
-        replacement.const === "attackRoll" ||
-        (Array.isArray(replacement.enum) &&
-          replacement.enum.includes("attackRoll"))
-      )
-    )
-      return [];
-    const constrained = targetSpatialConstraints(
-      rangedSpellTargetSchema(outcome, hole, definitions),
+    if (!offersAttackRollNewTarget(outcome, hole)) return [];
+    const constrained = wardSecondTargetConstraints(
+      outcome,
+      targetSpatialConstraints(
+        rangedSpellTargetSchema(outcome, hole, definitions),
+        hole,
+        definitions,
+        "targetId",
+      ),
       hole,
       definitions,
-      "targetId",
     );
     if (hole.attack?.targetConstraint.kind !== "rangedRange")
       return [constrained];

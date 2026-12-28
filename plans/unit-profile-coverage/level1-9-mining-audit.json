@@ -19,8 +19,8 @@
       "spell-level-5": 88
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 81,
-      "catalog-only/dead-for-now": 27,
+      "catalog-installed-owner-evidence-present": 80,
+      "catalog-only/dead-for-now": 28,
       "missing-authored-runtime-closed": 6
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -35,13 +35,13 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 725,
-      "accepted-no-battle-effect": 326,
+      "accepted": 722,
+      "accepted-no-battle-effect": 329,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 1019,
-      "not-installed": 35
+      "installed": 1020,
+      "not-installed": 34
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 196,
@@ -55,9 +55,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 729,
+      "catalog-installed-owner-evidence-present": 726,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 205,
+      "catalog-only/dead-for-now": 208,
       "missing-authored-runtime-closed": 9,
       "non-runtime": 108
     },
@@ -94,9 +94,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 213,
-      "supported-profile": 385,
-      "unsupported-profile": 445
+      "profile-subset-supported": 211,
+      "supported-profile": 384,
+      "unsupported-profile": 448
     }
   },
   "rows": [
@@ -7751,7 +7751,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "Character Sheet Font of Magic conversion state plus Character Battle aggregate Spell Slot handoff",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -14244,26 +14244,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
+          "state": "authored-record-present",
+          "unitId": "bard_countercharm"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future class-feature triggered-Reaction save-failure reroll owner plus condition-application and range-witness owners",
-          "reason": "A future owner must consume a selected Countercharm source fact, observe an in-flight failed Saving Throw event, verify that the failed save's source effect applies the Charmed or Frightened condition, verify the triggering creature is the Bard or is within 30 feet through caller/table range witnesses, open an optional Reaction window for the Bard, spend the Bard's existing Reaction resource on commit, and reroll the same Saving Throw with Advantage while preserving the ordinary save outcome pipeline. The closure must not model Countercharm as a passive save bonus, preemptively grant Advantage to all Charmed/Frightened saves, copy spell or condition state into Bard-local storage, create a second Reaction ledger, or dispatch on Bard, Countercharm, Charmed/Frightened source spell, or condition authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future offer through the failed-save Reaction window",
+          "reason": "The offer reads the conditions from the spell save hole's failedSaveConditions. The other saves don't carry that field, though a save at the end of a turn names its conditions in its own way, so they do not offer Countercharm yet.; The save's question takes one decision for all listed reactors, so one save is rerolled this way at most once.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "bard_countercharm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -17085,10 +17087,10 @@
           "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "character-sheet-runtime Contact Patron session invocation",
-          "reason": "Contact Patron is a nonbattle Warlock feature and table-facing spell invocation override. The promoted owner is Character Sheet/session runtime; battle reducers do not need a standalone Unit procedure unless a future battle handoff consumes this nonbattle invocation fact.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future MCP nonbattle spell-casting session operation",
+          "reason": "castContactPatron runs only from tests: no MCP session operation calls it. Battle lists the always-prepared Contact Other Plane but never offers it, because the spell has no battle procedure. Issue #1247 tracks prepared spells that MCP can't cast.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -17097,7 +17099,7 @@
         },
         "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "supported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -44962,22 +44964,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -47046,22 +47048,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -47706,22 +47708,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -48254,22 +48256,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -52354,7 +52356,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-          "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+          "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -53010,7 +53012,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-          "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+          "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -54228,7 +54230,7 @@
       ".references/srd-5.2.1/character-creation.md": "1c8f477398cc7ca5721542698d67147f303e4dd5a5dacdad7cb7cec1119f7c42",
       ".references/srd-5.2.1/classes.md": "960dee9f008dbcdc082f693c023a39d760259f3a016e75b6216547587496b9d7",
       ".references/srd-5.2.1/feats.md": "3894f4a147df40adb8b090825b4c2e3e5ee2c67851aca42305b11f2477bcfbf7",
-      ".references/srd-5.2.1/spells.md": "3960cb4438235d5ab4ba24542d9939f9332b774c55a59ee782547d8f09ebcb09"
+      ".references/srd-5.2.1/spells.md": "90152a88952cc0bbfa5c8be88695fb6af00972e8884204f2147a8feb2e33dcc6"
     },
     "status": "complete",
     "supplementalSpellSources": {
@@ -57890,22 +57892,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future readied teleport spell owner; table/spatial distance owner",
-          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
+          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -59741,7 +59743,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-          "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+          "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

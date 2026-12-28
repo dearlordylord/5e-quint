@@ -1,0 +1,8 @@
+{
+  "about": "Two attacks for one action.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 25, "with": {"content": true, "features": ["extra-attack"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["attack ogre", "d20 15", "dice 3", "attack-again ogre", "d20 15", "dice 4", "attack-again ogre", "attack ogre"]
+}

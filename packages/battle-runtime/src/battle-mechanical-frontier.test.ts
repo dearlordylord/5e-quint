@@ -14,6 +14,7 @@ import {
 } from "./battle-mechanical-frontier.ts";
 import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import {
+  altitudeRangeRequestForTest,
   combatantId,
   attackTargetFill,
   battleEffectExecutionRefForTest,
@@ -387,6 +388,12 @@ const projectionHoles = [
       poolHitPoints: 5,
       perTargetCap: "halfHitPointMaximum",
     },
+    targetSpatialFactRequest: {
+      kind: "magicActionHealingPoolTargetWithinRange",
+      actorId: "projection-source",
+      sourceProcedureRef: projectionProcedureRef,
+      rangeFeet: 60,
+    },
     choices: [],
   }),
   projectionHole("controlledVerticalSuspensionAltitudeChange", {
@@ -395,7 +402,12 @@ const projectionHoles = [
     targetId: "projection-target",
     maxDistanceFeet: 20,
     directions: ["up"],
-    requiresTargetWithinRangeFact: true,
+    targetRangeFactRequest: altitudeRangeRequestForTest({
+      effectRef: projectionEffectRef,
+      sourceCombatantId: "projection-actor",
+      sourceProcedureRef: projectionProcedureRef,
+      targetId: "projection-target",
+    }),
   }),
   projectionHole("controlledVerticalSuspensionInitialRise", {
     actorId: "projection-actor",
@@ -431,6 +443,8 @@ const projectionHoles = [
     actorId: "projection-actor",
     movementBudgetFeet: 30,
     speedKinds: [],
+    opportunityAttackReactors: [],
+    factRequests: [],
   }),
   projectionHole("objectContactTargets", {
     objectContact: {
@@ -439,6 +453,7 @@ const projectionHoles = [
       objectId: "projection-object",
       rangeFeet: 30,
       requiresObjectWithinRange: true,
+      requestsHoldingOrWearing: true,
     },
     choices: [],
     requiresTableSpatialFact: true,
@@ -460,6 +475,12 @@ const projectionHoles = [
     casterId: "projection-caster",
     procedureRef: projectionProcedureRef,
     rangeFeet: 60,
+    targetSpatialFactRequest: {
+      kind: "ongoingSpellTargetWithinRange",
+      casterId: "projection-caster",
+      sourceProcedureRef: projectionProcedureRef,
+      rangeFeet: 60,
+    },
     choices: [],
   }),
   projectionRolledDiceWithSpellDamageRerolls,
@@ -507,6 +528,18 @@ const projectionHoles = [
         rollerId: "projection-target",
       },
     ],
+    failedSavingThrowReactionRerolls: ["reactor", "second-reactor"].map(
+      (reactorId) => ({
+        effectKind: "failed_saving_throw_reaction_reroll",
+        label: "Failed saving throw Reaction reroll",
+        reactorId: `projection-${reactorId}`,
+        rollerId: "projection-target",
+        procedureRef: projectionProcedureRef,
+        rangeFeet: 30,
+        reactorWithinRangeFact: "required",
+        newRollMode: "advantage",
+      }),
+    ),
   }),
   projectionHole("selfTransformationModeChoice", {
     sourceProcedureRef: projectionProcedureRef,
@@ -606,6 +639,16 @@ const projectionHoles = [
       castLevel: 1,
       components: [],
     },
+    spellCastReactionRequests: [
+      {
+        kind: "spellCasterWithinReactionRange",
+        reactorId: "projection-reactor",
+        casterId: "projection-caster",
+        sourceProcedureRef: projectionProcedureRef,
+        rangeFeet: 60,
+        requiresVisibleCaster: true,
+      },
+    ],
     requiresTableSpatialFact: true,
   }),
   projectionHole("teleportDestination", {
@@ -1268,6 +1311,20 @@ describe("battle mechanical frontier", () => {
     expect(savingThrows).toHaveLength(2);
     expect(savingThrows[0]).toHaveProperty("d20TestNaturalOneRerolls");
     expect(savingThrows[1]).not.toHaveProperty("d20TestNaturalOneRerolls");
+    expect(savingThrows[1]).toMatchObject({
+      failedSavingThrowReactionRerolls: [
+        { reactorId: "projection-reactor", newRollMode: "advantage" },
+        { reactorId: "projection-second-reactor", newRollMode: "advantage" },
+      ],
+    });
+    expect(
+      Result.isSuccess(
+        Schema.decodeUnknownResult(
+          BattleMechanicalOrdinaryHoleSchema,
+          STRICT_OBJECT_PARSE_OPTIONS,
+        )(savingThrows[1]),
+      ),
+    ).toBe(true);
     const order = projectedHoles.find(
       (hole) => hole.kind === "simultaneousEffectOrder",
     );

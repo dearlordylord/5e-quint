@@ -246,6 +246,7 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       hitPointHealingDistribution: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      healingPoolTouch: (value) => projectHoleWithoutPresentationLabel(value),
       interruptDecision: (value) => projectHoleWithoutPresentationLabel(value),
       movement: (value) => projectHoleWithoutPresentationLabel(value),
       movableLightPlacement: (value) =>
@@ -438,6 +439,20 @@ function mechanicalFailedSavingThrowRerollOptions(
       };
 }
 
+/** A saving throw hole's Reaction reroll options, without their labels. */
+function mechanicalFailedSavingThrowReactionRerollOptions(
+  options: BattleSavingThrowRerollHoleOptions,
+) {
+  if (options.failedSavingThrowReactionRerolls === undefined) return {};
+  const [first, ...rest] = options.failedSavingThrowReactionRerolls;
+  return {
+    failedSavingThrowReactionRerolls: [
+      projectNestedPresentationLabel(first),
+      ...rest.map(projectNestedPresentationLabel),
+    ] as const,
+  };
+}
+
 /** A saving throw hole's choice to succeed on a failure, without its label. */
 function mechanicalFailedSavingThrowSuccessOptions(
   options: BattleFailedSavingThrowSuccessHoleOptions,
@@ -609,6 +624,7 @@ function projectMechanicalSavingThrowHole(
   const mechanical = {
     ...withoutLabel,
     ...mechanicalFailedSavingThrowRerollOptions(hole),
+    ...mechanicalFailedSavingThrowReactionRerollOptions(hole),
     ...mechanicalFailedSavingThrowSuccessOptions(hole),
     ...mechanicalBardicInspirationDieOptions(hole),
     ...mechanicalD20TestFeatureDieOptions(hole),

@@ -1,0 +1,38 @@
+{
+ "about": "Half of the damage after a success.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "blight"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "blight ogre",
+   "d20 20",
+   "dice 4 4 4 4 4 4 4 4"
+  ],
+  "end",
+  "end",
+  [
+   "blight ogre",
+   "d20 2",
+   "dice 4 4 4 4 4 4 4 4"
+  ],
+  "end"
+ ]
+}

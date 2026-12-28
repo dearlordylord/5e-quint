@@ -188,7 +188,7 @@ type WeaponAttackDamageEnhancementMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly bonus: WeaponAttackDamageEnhancementBonusFacts;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for WeaponAttackDamageEnhancementFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for WeaponAttackDamageEnhancementFailedFact.
 const WEAPON_ATTACK_DAMAGE_ENHANCEMENT_FAILED_FACTS = [
   "level",
   "school",

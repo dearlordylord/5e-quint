@@ -23,6 +23,15 @@ module hitPointDamage {
   pure def nonnegative(n: int): int =
     if (n < 0) 0 else n
 
+  // rules-glossary.md, Concentration, "Damage": "The DC equals 10 or half the
+  // damage taken (round down), whichever number is higher, up to a maximum DC
+  // of 30."
+  pure def concentrationSavingThrowDc(effectiveDamage: int): int = {
+    val halfDamage = effectiveDamage / 2
+    val rawDc = if (halfDamage > 10) halfDamage else 10
+    if (rawDc > 30) 30 else rawDc
+  }
+
   pure def clampHitPoints(hitPoints: int, hitPointMaximum: int): int =
     if (hitPoints < 0) 0
     else if (hitPoints > hitPointMaximum) hitPointMaximum

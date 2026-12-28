@@ -6,23 +6,23 @@ import { Schema } from "effect";
 import { SpellLevelSchema } from "@dnd/surface/surface/schema";
 import { describe, it } from "vitest";
 import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import {
   decodeSpellRecordForTest,
   spellRecord,
 } from "./unit-profile-admission-spell-record.test-support.ts";
 import { joinStatBlockSpellDefinition } from "./procedure-admission/stat-block-spell-definition.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -79,7 +79,7 @@ describe("Stat Block invocation boundary focused MBT", () => {
   it(
     "compares production catalog cast-level admission with the semantic core",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "stat-block-spell-invocation.mbt.qnt",
@@ -87,10 +87,7 @@ describe("Stat Block invocation boundary focused MBT", () => {
         init: "init",
         step: "step",
         driver: invocationDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(25),
+        maxSteps: 25,
         stateCheck: stateCheck(
           (raw): CastLevelResult => {
             const state = quintStateRecord(raw);

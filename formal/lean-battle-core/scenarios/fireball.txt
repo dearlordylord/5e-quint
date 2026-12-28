@@ -1,0 +1,20 @@
+grant 0 burning-hands
+grant 1 fireball
+burning-hands 2 3 2
+burning-hands 2 3 1
+dice 2
+dice 9
+d20 6
+d20 6
+end
+d20 20
+end
+end
+end
+fireball 0 1 2 3
+dice 49
+dice 20
+d20 20
+d20 1
+d20 1
+d20 10

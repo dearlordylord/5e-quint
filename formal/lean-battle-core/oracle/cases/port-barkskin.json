@@ -1,0 +1,32 @@
+{
+ "about": "The Armor Class is 17, whatever it was.",
+ "roster": [
+  {
+   "id": "d",
+   "sheet": "caster-ranger",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "barkskin"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "barkskin d",
+  "end",
+  [
+   "greatclub d",
+   "d20 10"
+  ],
+  "end"
+ ]
+}

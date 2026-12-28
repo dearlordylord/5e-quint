@@ -9,7 +9,7 @@ module characterBattleSettlementMbt {
     | CharacterBattleSettlementSettlePurePactMagicSlotExpenditure
     | CharacterBattleSettlementSettleMixedSpellAndPactSlotExpenditure
     | CharacterBattleSettlementSettleFeatureResourceExpenditure
-    | CharacterBattleSettlementAmbiguousCreatedSpellSlotSourceRejected
+    | CharacterBattleSettlementSettleOrdinarySpellSlotBeforeCreated
     | CharacterBattleSettlementMismatchedCharacterIdentityRejected
     | CharacterBattleSettlementMaximumHpDriftRejected
     | CharacterBattleSettlementActiveWildShapeHandoffRejected
@@ -100,7 +100,8 @@ module characterBattleSettlementMbt {
         .with("currentHp", 6)
         .with("temporaryHitPoints", 3)
         .with("poisoned", true)
-        .with("prone", true)
+        // The Wizard keeps no condition with Speed 0, so it stands (A187).
+        .with("prone", false)
         .with("spellLevel1Expended", 2)
         .with("spentHitDice", 1)
         .with("restFeatureUsed", true),
@@ -149,15 +150,18 @@ module characterBattleSettlementMbt {
     ),
   }
 
-  action doRejectAmbiguousCreatedSpellSlotSource = all {
+  action doSettleOrdinarySpellSlotBeforeCreated = all {
     qState.replayIndex == 4,
     recordProjection(
-      CharacterBattleSettlementAmbiguousCreatedSpellSlotSourceRejected,
-      false,
-      "Battle handoff Spell Slot expenditure is source-ambiguous for level 3.",
+      CharacterBattleSettlementSettleOrdinarySpellSlotBeforeCreated,
+      true,
+      "none",
+      // A slot of level 3 was spent, and the created one is still there.
       emptySettlementFacts
+        .with("currentHp", 24)
         .with("createdLevel3Capacity", 1)
-        .with("createdLevel3Expended", 0),
+        .with("createdLevel3Expended", 0)
+        .with("featureResourceExpended", 5),
       5,
     ),
   }
@@ -237,7 +241,7 @@ module characterBattleSettlementMbt {
     doSettlePurePactMagicSlotExpenditure,
     doSettleMixedSpellAndPactSlotExpenditure,
     doSettleFeatureResourceExpenditure,
-    doRejectAmbiguousCreatedSpellSlotSource,
+    doSettleOrdinarySpellSlotBeforeCreated,
     doRejectMismatchedCharacterIdentity,
     doRejectMaximumHpDrift,
     doRejectActiveWildShapeHandoff,

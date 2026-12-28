@@ -1,0 +1,46 @@
+{
+ "about": "A Blinded dodger is attacked.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "blindness-deafness"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "rogue",
+   "sheet": "rogue1",
+   "init": 10,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "dodge",
+  "end",
+  [
+   "blindness-deafness/blinded/3 fighter",
+   "d20 1 for=fighter.con"
+  ],
+  "end",
+  [
+   "attack fighter",
+   "d20 2 3"
+  ]
+ ],
+ "known": {
+  "finding": "F100",
+  "says": "at input 5 \"attack fighter & d20 2 3\": TS [accepted; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: attack-roll by rogue against fighter]"
+ }
+}

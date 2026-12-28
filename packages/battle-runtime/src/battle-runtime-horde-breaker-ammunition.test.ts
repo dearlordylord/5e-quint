@@ -33,6 +33,12 @@ import {
   uncannyDodgeUnit,
   unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
+import {
+  sanctuaryCleric,
+  wardSaveFill,
+  withSanctuaryOn,
+} from "./sanctuary-reaction-attacks.test-support.ts";
+import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { withDefense } from "./weapon-attack-routes.test-support.ts";
 
 const HIT = { total: 18, naturalD20: 15 } as const;
@@ -65,9 +71,11 @@ function hordeBreakerShot(input: {
   readonly magic?: true;
   readonly weapon?: RangedWeapon;
   readonly secondTargetReacts?: true;
+  /** A Cleric's Sanctuary wards the second target. */
+  readonly secondTargetWarded?: true;
 }) {
   const weapon = input.weapon ?? LONGBOW;
-  const state = startBattleRight({
+  const started = startBattleRight({
     battleId: battleId("battle-horde-breaker-ammunition"),
     combatants: [
       characterSeed({
@@ -107,8 +115,12 @@ function hordeBreakerShot(input: {
             characterUnitRefs: [reactionModifierUnitRef("rogue_uncanny_dodge")],
           })
         : statBlockCreatureInit({ combatantId: skeletonId, initiative: 9 }),
+      ...(input.secondTargetWarded ? [sanctuaryCleric()] : []),
     ],
   });
+  const state = input.secondTargetWarded
+    ? withSanctuaryOn(started, skeletonId)
+    : started;
   const subject = {
     ...fighterAttackSubject(state, weapon.name),
     ...(input.magic ? { ammunitionMagicBonus: 1 as const } : {}),
@@ -131,8 +143,8 @@ function hordeBreakerShot(input: {
       [1],
     ]),
   ];
-  /** The fills up to Horde Breaker's attack roll, once `primary` is made. */
-  const aimed = (primary: readonly BattleFill[], from?: BattleState) => {
+  /** The fills up to Horde Breaker's target, once `primary` is made. */
+  const targeted = (primary: readonly BattleFill[], from?: BattleState) => {
     const used = [
       ...primary,
       unitFeatureDecisionFill(
@@ -141,7 +153,7 @@ function hordeBreakerShot(input: {
       ),
     ];
     const target = requireHole(resolve(used, from), "targetChoice");
-    const targeted = [
+    return [
       ...used,
       targetFill(target, skeletonId, [
         attackTargetSpatialFact(fighterId, skeletonId, selection),
@@ -155,13 +167,26 @@ function hordeBreakerShot(input: {
         },
       ]),
     ];
-    const roll = requireHole(resolve(targeted, from), "attackRoll");
+  };
+  /** The fills up to Horde Breaker's attack roll, once `primary` is made. */
+  const aimed = (primary: readonly BattleFill[], from?: BattleState) => {
+    const fills = targeted(primary, from);
+    const roll = requireHole(resolve(fills, from), "attackRoll");
     return {
-      hit: [...targeted, attackRollFill(roll, HIT)],
-      miss: [...targeted, attackRollFill(roll, MISS)],
+      hit: [...fills, attackRollFill(roll, HIT)],
+      miss: [...fills, attackRollFill(roll, MISS)],
     };
   };
-  return { state, subject, resolve, primaryHit, primaryMiss, damaged, aimed };
+  return {
+    state,
+    subject,
+    resolve,
+    primaryHit,
+    primaryMiss,
+    damaged,
+    targeted,
+    aimed,
+  };
 }
 
 function piecesLeft(state: BattleState): readonly number[] {
@@ -210,6 +235,27 @@ describe("Horde Breaker's ammunition", () => {
       resolve([...hit, duplicateRoll], mirrored),
     ).state;
     expect(piecesLeft(after)).toEqual([0]);
+  });
+
+  // spells.md:4709, Sanctuary: "must succeed on a Wisdom saving throw or
+  // either choose a new target or lose the attack" (ASSUMPTIONS.md A202).
+  test("a second shot that Sanctuary makes the Ranger lose spends no arrow", () => {
+    const { resolve, damaged, targeted } = hordeBreakerShot({
+      pieces: 20,
+      secondTargetWarded: true,
+    });
+    const aimedAtWarded = targeted(damaged());
+    const ward = requireHole(
+      resolve(aimedAtWarded),
+      "targetingSaveInterdictionOutcome",
+    );
+    const { state } = requireResolved(
+      resolve([...aimedAtWarded, wardSaveFill(ward, "losesTheAttack")]),
+    );
+    expect(piecesLeft(state)).toEqual([resourceCount(19)]);
+    expect(state.combatants.get(skeletonId)?.hp).toBe(
+      requireCombatant(state, skeletonId).maxHp,
+    );
   });
 
   test("a hit after a hit spends a second arrow", () => {

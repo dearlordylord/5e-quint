@@ -59,11 +59,12 @@ const COVERAGE_REPORTERS = [
 
 // CI runs the coverage gate as parallel jobs, one per shard. Each production
 // package names its shard in PACKAGE_POLICIES; the groups balance measured
-// wall time (2026-11-19: Surface about 14 minutes, MCP plus Opaque Oracle
-// about 11, the rest about 6). Local `pnpm coverage` still runs every shard.
+// wall time (2026-12-25: MCP 33 to 55 minutes, Opaque Oracle about 5, the
+// others less than MCP). Local `pnpm coverage` still runs every shard.
 const COVERAGE_SHARDS = Object.freeze([
   "surface",
-  "mcp-and-opaque-oracle",
+  "mcp",
+  "opaque-oracle",
   "runtimes-and-libraries",
 ]);
 
@@ -155,7 +156,7 @@ const PACKAGE_POLICIES = {
       functions: 90.85,
       branches: 81.15,
     },
-    coverageShard: "mcp-and-opaque-oracle",
+    coverageShard: "mcp",
     circularBaseline: 0,
     duplicationCeiling: 2,
   },
@@ -168,7 +169,7 @@ const PACKAGE_POLICIES = {
       functions: 69.08,
       branches: 47.9,
     },
-    coverageShard: "mcp-and-opaque-oracle",
+    coverageShard: "opaque-oracle",
     circularBaseline: 0,
     duplicationCeiling: 2,
   },
@@ -735,19 +736,11 @@ function duplicationPercentage(reportPath) {
 
 async function checkCyclomaticComplexity(pruneBaseline) {
   checkInventory();
-  const { ESLint } = await import("eslint");
+  const { complexityResults } =
+    await import("./cyclomatic-complexity-oxlint.mjs");
   const { complexityIdentityResolver } =
     await import("./cyclomatic-complexity-identities.mjs");
-  const eslint = new ESLint({
-    cwd: ROOT,
-    overrideConfigFile: join(ROOT, "eslint.complexity.config.mjs"),
-    errorOnUnmatchedPattern: false,
-  });
-  const results = await eslint.lintFiles(
-    Object.keys(PACKAGE_POLICIES).map(
-      (packageName) => `packages/${packageName}/src/**/*.{ts,tsx,mts,cts}`,
-    ),
-  );
+  const results = complexityResults(ROOT, Object.keys(PACKAGE_POLICIES));
   const fatalDiagnostics = results.flatMap((result) =>
     result.messages
       .filter((message) => message.fatal === true)
@@ -823,12 +816,20 @@ async function checkCyclomaticComplexity(pruneBaseline) {
   );
 }
 
-function coverageArguments(coverage) {
+/**
+ * One worker keeps a shared host usable. A GitHub runner has four cores for
+ * this job alone, and with one worker the MCP suite came near the job's limit.
+ */
+function coverageWorkers(environment) {
+  return environment.GITHUB_ACTIONS === "true" ? 2 : 1;
+}
+
+function coverageArguments(coverage, workers = coverageWorkers(process.env)) {
   const execution = [
     "run",
     "test",
     "--coverage",
-    "--maxWorkers=1",
+    `--maxWorkers=${workers}`,
     "--coverage.reportOnFailure",
     ...COVERAGE_REPORTERS,
     `--coverage.reportsDirectory=${COVERAGE_REPORT_DIRECTORY}`,
@@ -1276,10 +1277,12 @@ function selfTest() {
     run(process.execPath, [
       "--test",
       join(ROOT, "scripts/verification-deadline-policy.test.mjs"),
+      join(ROOT, "scripts/verification-budget.test.mjs"),
       join(ROOT, "scripts/affected-typecheck.test.mjs"),
+      join(ROOT, "scripts/typecheck-workspace.test.mjs"),
     ]).status,
     0,
-    "Shared deadline and affected-package selection self-tests must pass.",
+    "Shared deadline, affected-package selection and workspace typecheck plan self-tests must pass.",
   );
   checkInventory();
   const rootPackage = JSON.parse(
@@ -1528,7 +1531,8 @@ function selfTest() {
     }),
     [
       'unknown: unknown coverage shard "elsewhere"',
-      "coverage shard mcp-and-opaque-oracle has no packages",
+      "coverage shard mcp has no packages",
+      "coverage shard opaque-oracle has no packages",
       "coverage shard runtimes-and-libraries has no packages",
     ],
   );
@@ -1849,7 +1853,9 @@ function selfTest() {
     ]).length,
     2,
   );
-  assert.deepEqual(coverageArguments("packageConfig"), [
+  assert.equal(coverageWorkers({}), 1);
+  assert.equal(coverageWorkers({ GITHUB_ACTIONS: "true" }), 2);
+  assert.deepEqual(coverageArguments("packageConfig", 1), [
     "run",
     "test",
     "--coverage",

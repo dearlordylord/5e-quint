@@ -18,18 +18,13 @@ import { isDeepStrictEqual } from "node:util";
 import * as Match from "effect/Match";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintList,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -51,6 +46,11 @@ import type {
   AuthoredExecutableProcedure,
   StatBlockRecord,
 } from "@dnd/surface/surface/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   battleId,
@@ -134,7 +134,6 @@ const driverSchema = {
   doResolveProcedureOneDispatch: {},
   doResolveProcedureTwoDispatch: {},
   doEndTurnClosesDispatches: {},
-  step: {},
 } as const;
 
 function createRuleCoreStatBlockMultiattackDriver() {
@@ -264,7 +263,6 @@ function createRuleCoreStatBlockMultiattackDriver() {
           assertNoPendingDispatchesAfterEndTurn(result.state);
         }
       },
-      step: () => {},
       getState: () =>
         projectRuleCoreStatBlockMultiattackState({
           state,
@@ -295,7 +293,7 @@ describe("rule-core Stat Block Multiattack focused MBT", () => {
   it(
     "replays Stat Block Multiattack dispatch parity through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-stat-block-multiattack.mbt.qnt",
@@ -303,12 +301,7 @@ describe("rule-core Stat Block Multiattack focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreStatBlockMultiattackDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(
-          ruleCoreStatBlockMultiattackDefaultMbtSteps,
-        ),
+        maxSteps: ruleCoreStatBlockMultiattackDefaultMbtSteps,
         stateCheck: statBlockMultiattackStateCheck,
       });
     },

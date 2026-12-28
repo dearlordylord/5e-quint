@@ -1,0 +1,11 @@
+{
+  "about": "A Beast is Charmed until the caster or an ally of the caster damages it. Damage by somebody else does not end it, and no other creature can be a target.",
+  "roster": [
+    {"id": "bard", "sheet": "caster-bard", "init": 25, "team": "party", "with": {"spells": ["animal-friendship"], "cantrips": []}},
+    {"id": "wolf", "sheet": "srd-dire-wolf", "init": 15, "team": "foes"},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 10, "team": "foes"},
+    {"id": "fighter", "sheet": "fighter5", "init": 5, "team": "party"}
+  ],
+  "inputs": ["animal-friendship ogre", "animal-friendship wolf", "d20 2", "end", "end", "greatclub wolf", "d20 15", "dice 1 1", "end", "attack wolf", "d20 15", "dice 1", "end", "end"],
+  "known": {"finding": "F40", "says": "at input 1 \"animal-friendship ogre\": TS [rejected: bad-target] Lean [accepted; bard.slot1: 4 -> 3; turn.action: 1 -> 0]"}
+}

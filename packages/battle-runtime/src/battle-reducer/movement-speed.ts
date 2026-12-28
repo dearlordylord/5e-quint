@@ -63,7 +63,6 @@ import {
   opportunityAttackReactorMaySee,
   opportunityAttackReactorSight,
 } from "./opportunity-attack-sight.ts";
-import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
 import { GRAPPLE_TARGET_REACH_FEET } from "./domain-constants.ts";
 import { grappleTargetRejection } from "./stat-block-grapple.ts";
 import {
@@ -339,38 +338,60 @@ export function opportunityAttackThreatsForMovement(
   return { tag: "ok", threats };
 }
 
-export function opportunityAttackOptionForReactor(
+/** A melee attack that a reactor could make its Opportunity Attack with. */
+export type OpportunityAttackOption = {
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly selection: BattleOpportunityAttackSelection;
+  readonly reachFeet: MovementFeet;
+};
+
+/**
+ * The reactor's melee attacks that could make its Opportunity Attack against
+ * the target.
+ */
+export function opportunityAttackOptionsForReactor(
   state: BattleState,
   reactorId: CombatantId,
   targetId: CombatantId,
-  selection: BattleOpportunityAttackSelection,
-): BoundSupportedAttackActionOption | undefined {
-  if (isPresentSpawnedCompanionCombatant(state, reactorId)) {
-    return undefined;
-  }
+): readonly OpportunityAttackOption[] {
   if (
+    !state.combatants.has(targetId) ||
     state.combatants
       .get(reactorId)
-      ?.activeEffects.some(
-        (effect) => effect.kind === "opportunityAttackDenied",
-      )
+      ?.activeEffects.some(({ kind }) => kind === "opportunityAttackDenied")
   ) {
-    return undefined;
+    return [];
   }
-  return attackActionOptionsForActor(state, reactorId).find((attack) => {
+  return attackActionOptionsForActor(state, reactorId).flatMap((attack) => {
     const constraint = attackTargetConstraint(attack);
-    return (
-      interruptAttackExecutionSelectionMatchesOption(selection, attack) &&
-      constraint.kind === "meleeReach" &&
-      state.combatants.has(targetId) &&
+    return constraint.kind === "meleeReach" &&
       attackerHoldsLetAttackTarget({
         state,
         attackerId: reactorId,
         targetId,
         attack,
       })
-    );
+      ? [
+          {
+            attack,
+            selection: attackExecutionSelectionForOption(attack),
+            reachFeet: constraint.reachFeet,
+          },
+        ]
+      : [];
   });
+}
+
+export function opportunityAttackOptionForReactor(
+  state: BattleState,
+  reactorId: CombatantId,
+  targetId: CombatantId,
+  selection: BattleOpportunityAttackSelection,
+): BoundSupportedAttackActionOption | undefined {
+  return opportunityAttackOptionsForReactor(state, reactorId, targetId).find(
+    ({ attack }) =>
+      interruptAttackExecutionSelectionMatchesOption(selection, attack),
+  )?.attack;
 }
 
 export function opportunityAttackSelectionForReactor(
@@ -506,31 +527,9 @@ export function opportunityAttackExecutionCandidates(
   ) {
     return [];
   }
-  return attackActionOptionsForActor(state, reactorId).reduce<
-    BattleOpportunityAttackExecutionCandidate[]
-  >((candidates, option) => {
-    const selection = attackExecutionSelectionForOption(option);
-    const attack = opportunityAttackOptionForReactor(
-      state,
-      reactorId,
-      moverId,
-      selection,
-    );
-    if (attack === undefined) return candidates;
-    const constraint = attackTargetConstraint(attack);
-    if (
-      constraint.kind !== "meleeReach" ||
-      candidates.some((candidate) =>
-        interruptAttackExecutionSelectionsEqual(candidate.selection, selection),
-      )
-    ) {
-      return candidates;
-    }
-    return [
-      ...candidates,
-      { reactorId, selection, reachFeet: constraint.reachFeet },
-    ];
-  }, []);
+  return opportunityAttackOptionsForReactor(state, reactorId, moverId).map(
+    ({ selection, reachFeet }) => ({ reactorId, selection, reachFeet }),
+  );
 }
 
 export function attackKindForDeflectRedirect(

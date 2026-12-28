@@ -2361,7 +2361,8 @@ function spellAttackSequencePartIndexForDuplicateInterceptionRoll(
 
 /**
  * The Outcome Points a spell act offers triggered uses at: the hit of each of
- * its attack rolls.
+ * its attack rolls, and the damage dealt by the weapon attack that a spell
+ * makes (True Strike), where Slow and Hill's Tumble are offered.
  */
 function spellAttackOutcomePointsWithUses(
   invocation: RuntimeSpellProcedure,
@@ -2377,6 +2378,12 @@ function spellAttackOutcomePointsWithUses(
         outcome: "attackHit",
       }),
     );
+  }
+  if (invocation.procedure === "spellHostedWeaponAttack") {
+    return [
+      { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackHit" },
+      { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackDamageDealt" },
+    ];
   }
   return spellInvocationMakesOneAttackRoll(invocation)
     ? [{ attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackHit" }]

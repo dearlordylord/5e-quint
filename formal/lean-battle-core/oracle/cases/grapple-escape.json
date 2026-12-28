@@ -1,0 +1,8 @@
+{
+  "about": "Grapple: a save against 8 + Strength + Proficiency Bonus. No movement until an action and a check end it.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 25},
+    {"id": "rogue", "sheet": "rogue5", "init": 18, "team": "foes"}
+  ],
+  "inputs": ["grapple rogue", "d20 12", "end", "escape", "d20 12", "end", "end", "escape @rogue:way-1", "d20 10", "end", "grapple rogue:way-1", "d20 7", "end"]
+}

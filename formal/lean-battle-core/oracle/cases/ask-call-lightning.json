@@ -1,0 +1,47 @@
+{
+ "about": "The bolt, and another one on a later turn for an action.",
+ "roster": [
+  {
+   "id": "druid",
+   "sheet": "caster-druid",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "call-lightning"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "call-lightning ogre giant",
+   "dice 1 1 1",
+   "d20 1",
+   "d20 20"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "call-lightning.again ogre giant",
+   "dice 1 1 1",
+   "d20 1",
+   "d20 20"
+  ],
+  "end"
+ ]
+}

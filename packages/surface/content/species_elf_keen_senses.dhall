@@ -33,7 +33,7 @@ let keenSenses =
       , name = "Keen Senses"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Elf"
+        , section = "character-origins.md:231"
         }
       , species = "elf"
       }

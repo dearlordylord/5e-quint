@@ -1,0 +1,8 @@
+{
+  "about": "Guiding Bolt is a spell like any other. The countered caster keeps the slot.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "wizard", "sheet": "wizard5", "init": 16, "team": "foes"}
+  ],
+  "inputs": ["guiding-bolt wizard", "counterspell", "d20 3", "end"]
+}

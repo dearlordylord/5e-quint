@@ -1,0 +1,9 @@
+{
+ "about": "Two spells on one target: Bless of level 1 ends, Death Ward of level 4 needs a check.",
+ "roster": [
+  {"id": "cleric", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["death-ward", "bless"], "cantrips": []}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 20, "team": "foes", "with": {"spells": ["dispel-magic"], "cantrips": []}}
+ ],
+ "inputs": ["death-ward cleric", "end", "end", "bless cleric", "end", "dispel-magic cleric", "d20 10", "end"],
+ "known": {"finding": "F60", "says": "at input 7 \"d20 10\": TS [] Lean [- cleric has bless; - cleric has concentrating]"}
+}

@@ -38,6 +38,9 @@ export function acceptedSubjectReplayEvidence(
   source: BattleAcceptedSubjectReplayEvidence,
 ): BattleAcceptedSubjectReplayEvidence {
   return {
+    ...optionalProperty("acceptedAttack", source.acceptedAttack),
+    ...optionalProperty("acceptedActSource", source.acceptedActSource),
+    ...optionalProperty("acceptedEffectAction", source.acceptedEffectAction),
     ...optionalProperty(
       "acceptedAttackBurstAttack",
       source.acceptedAttackBurstAttack,
@@ -71,6 +74,10 @@ export function acceptedSubjectReplayEvidence(
       source.acceptedFailedSavingThrowSuccesses,
     ),
     ...optionalProperty(
+      "acceptedFailedSavingThrowReactionRerolls",
+      source.acceptedFailedSavingThrowReactionRerolls,
+    ),
+    ...optionalProperty(
       "acceptedSavingThrowDecisions",
       source.acceptedSavingThrowDecisions,
     ),
@@ -97,16 +104,26 @@ export function acceptedSubjectReplayEvidence(
   };
 }
 
-/** Freeze the parent's accepted witnesses before a nested subject executes. */
+/**
+ * Freeze the parent's accepted witnesses, and what a Reaction could take from
+ * its act, before a nested subject executes.
+ */
 export function checkpointWithAcceptedSubjectReplayEvidence<
   Checkpoint extends BattleInterruptCheckpoint,
->(state: BattleState, frame: Checkpoint): Checkpoint {
-  const accepted = acceptedSubjectReplayEvidence(
-    subjectContinuationPhaseFor(
-      state,
-      interruptedProcedureSubject(frame.continuation),
+>(
+  state: BattleState,
+  frame: Checkpoint,
+  act: BattleAcceptedSubjectReplayEvidence,
+): Checkpoint {
+  const accepted = {
+    ...acceptedSubjectReplayEvidence(
+      subjectContinuationPhaseFor(
+        state,
+        interruptedProcedureSubject(frame.continuation),
+      ),
     ),
-  );
+    ...act,
+  };
   if (Object.keys(accepted).length === 0) return frame;
   const checkpoint = {
     ...frame,
@@ -125,6 +142,9 @@ export function stateForSubjectContinuation(
   continuation: BattleInterruptedProcedure,
 ): BattleState {
   const {
+    acceptedAttack: _previousAttack,
+    acceptedActSource: _previousActSource,
+    acceptedEffectAction: _previousEffectAction,
     acceptedAttackBurstAttack: _previousAttackBurst,
     acceptedReactionRollReductions: _previousReactionRollReductions,
     acceptedAbilityCheckSuccessWindows: _previousAbilityCheckSuccessWindows,
@@ -132,6 +152,8 @@ export function stateForSubjectContinuation(
     acceptedHeroicInspirationRerolls: _previousHeroicInspiration,
     acceptedFailedSavingThrowRerolls: _previousFailedSavingThrowRerolls,
     acceptedFailedSavingThrowSuccesses: _previousFailedSavingThrowSuccesses,
+    acceptedFailedSavingThrowReactionRerolls:
+      _previousFailedSavingThrowReactionRerolls,
     acceptedSavingThrowDecisions: _previousSavingThrowDecisions,
     acceptedBardicInspirationDice: _previousBardicInspirationDice,
     acceptedD20TestFeatureDice: _previousD20TestFeatureDice,

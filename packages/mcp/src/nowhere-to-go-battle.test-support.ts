@@ -3,9 +3,7 @@
 import { combatantId } from "@dnd/battle-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
-import { attackExecutionSelectionForSubjectForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {
-  attackSubject,
   characterSheet,
   monsterBattleInput,
   srdStatBlock,
@@ -13,6 +11,8 @@ import {
 import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
+import { monkLevelPathScenario } from "../../character-creation-runtime/src/monk-level-path-scenario.test-support.ts";
+import { rangerLevelPathScenario } from "../../character-creation-runtime/src/ranger-level-path-scenario.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import { battleOf } from "./damage-reaction-battle.test-support.ts";
@@ -27,7 +27,10 @@ export const SECOND_MONSTER = "second-monster";
 
 /** The scenario with one of the spells gained at level 9 swapped for another. */
 const learning = (
-  scenario: typeof bardLevelPathScenario | typeof wizardLevelPathScenario,
+  scenario:
+    | typeof bardLevelPathScenario
+    | typeof rangerLevelPathScenario
+    | typeof wizardLevelPathScenario,
   learned: string,
   insteadOf: string,
 ) => ({
@@ -49,9 +52,19 @@ const CASTERS = {
   Cleric: clericLevelPathScenario,
   Bard: learning(bardLevelPathScenario, "dissonant_whispers", "major_image"),
   Wizard: learning(wizardLevelPathScenario, "cloudkill", "wall_of_force"),
+  Jumper: learning(wizardLevelPathScenario, "jump", "wall_of_force"),
+  Levitator: learning(wizardLevelPathScenario, "levitate", "wall_of_force"),
+  "Wind caster": learning(
+    wizardLevelPathScenario,
+    "gust_of_wind",
+    "wall_of_force",
+  ),
+  "Spike grower": learning(rangerLevelPathScenario, "spike_growth", "revivify"),
+  Commander: learning(bardLevelPathScenario, "compulsion", "major_image"),
+  Monk: monkLevelPathScenario,
 };
 
-type Monster = "ogre" | "ghoul";
+type Monster = "ogre" | "ghoul" | "dire_wolf";
 
 const casterAmong = (
   caster: keyof typeof CASTERS,
@@ -87,22 +100,6 @@ export const casterAgainst = (
     monsters.map((name, index) => [name, 10 - index] as const),
   );
 
-/** How the second Ogre attacks a creature that leaves its reach. */
-export const secondOgreAttacks = () => ({
-  reactorId: SECOND_MONSTER,
-  distanceFeet: 5,
-  ...attackExecutionSelectionForSubjectForTest(
-    attackSubject(
-      casterAmong("Cleric", [
-        ["ogre", 10],
-        ["ogre", 30],
-      ]).session,
-      combatantId(SECOND_MONSTER),
-      "Greatclub",
-    ),
-  ),
-});
-
 /** The answer that the asked move or attack isn't taken. */
 export const notTaken =
   (kind: "movement" | "targetChoice"): Answer =>
@@ -136,6 +133,34 @@ export const AWAY = {
   kind: "compelledFleeFastestAvailableRouteAwayFromSource",
 };
 
+const CompelledRouteSchema = Schema.Struct({
+  compelledRoute: Schema.Struct({
+    fact: Schema.Literals(["compelledFlee", "compelledApproach"]),
+  }),
+});
+
+/**
+ * The route that the question's order asks for, past the creatures it
+ * provokes: away from the source, or to within 5 feet of it.
+ */
+export const followsOrder =
+  (distanceFeet: number, provokedOpportunityAttacks: readonly Json[]): Answer =>
+  (hole) => {
+    if (hole.kind !== "movement") return undefined;
+    const { fact } =
+      Schema.decodeUnknownSync(CompelledRouteSchema)(hole).compelledRoute;
+    return goes(distanceFeet, {
+      provokedOpportunityAttacks,
+      [fact]:
+        fact === "compelledFlee"
+          ? AWAY
+          : {
+              kind: "compelledApproachShortestDirectRouteTowardSource",
+              movedWithinFiveFeetOfSource: true,
+            },
+    })(hole);
+  };
+
 const TargetListHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
     casterId: Schema.String,
@@ -143,28 +168,34 @@ const TargetListHoleSchema = Schema.Struct({
   }),
 });
 
-/** Gives the monster one of Command's orders, which it can't resist. */
-export const orders =
-  (order: "approach" | "flee"): Answer =>
+/** Chooses the one target of a spell that asks for a list of them. */
+export const touches =
+  (targetId: string): Answer =>
   (hole) => {
-    if (hole.kind === "compelledBehaviorOptionChoice") return { value: order };
     if (hole.kind !== "spellTargetList") return undefined;
     const { casterId, sourceProcedureRef } =
       Schema.decodeUnknownSync(TargetListHoleSchema)(
         hole,
       ).spellTargetSpatialFactRequest;
+    const target = { casterId, targetId, sourceProcedureRef };
     return {
-      value: { targetIds: [MONSTER] },
+      value: { targetIds: [targetId] },
       spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId,
-          targetId: MONSTER,
-          sourceProcedureRef,
-        },
+        { kind: "spellTarget", ...target },
+        ...(hole.requiresKnownWillingTargets === true
+          ? [{ kind: "spellTargetKnownWilling", ...target }]
+          : []),
       ],
     };
   };
+
+/** Gives the monster one of Command's orders, which it can't resist. */
+export const orders =
+  (order: "approach" | "flee"): Answer =>
+  (hole) =>
+    hole.kind === "compelledBehaviorOptionChoice"
+      ? { value: order }
+      : touches(MONSTER)(hole);
 
 const RangeRequestSchema = Schema.Struct({
   targetSpatialFactRequest: Schema.Record(Schema.String, Schema.Unknown),

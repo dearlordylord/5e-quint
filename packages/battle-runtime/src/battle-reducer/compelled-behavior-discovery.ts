@@ -28,6 +28,7 @@ import type {
   BattleMovementHole,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { movementHole } from "./movement-holes.ts";
 import { combatantCanMoveInState } from "./movement-speed.ts";
 
@@ -121,12 +122,18 @@ export function compelledMovementHole(
   actorId: CombatantId,
   effect: BattleActiveEffect & { readonly sourceCombatantId: CombatantId },
   option: "approach" | "flee",
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): BattleMovementHole | null {
   const sourceId = effect.sourceCombatantId;
   const hole = isDashAwayConditionEffect(effect)
-    ? dashAwayMovementHole(state, actorId, sourceId)
+    ? dashAwayMovementHole(state, actorId, battleObserverSenses, sourceId)
     : combatantCanMoveInState(state, actorId)
-      ? movementHole(state, actorId, option === "flee" ? sourceId : undefined)
+      ? movementHole(
+          state,
+          actorId,
+          battleObserverSenses,
+          option === "flee" ? sourceId : undefined,
+        )
       : null;
   return hole === null
     ? null

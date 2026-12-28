@@ -1,0 +1,46 @@
+{
+ "about": "A melee spell attack with a range of touch. Half of the damage comes back, and the attack can be made again on a later turn.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "vampiric-touch"
+    ],
+    "cantrips": []
+   },
+   "hp": 50
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "vampiric-touch ogre",
+   "d20 20",
+   "dice 6 6 6 6 6 6"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "vampiric-touch.again ogre",
+   "d20 19",
+   "dice 1 1 1"
+  ],
+  "end"
+ ]
+}

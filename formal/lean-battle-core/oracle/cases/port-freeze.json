@@ -1,0 +1,38 @@
+{
+ "about": "Cold damage slows a water elemental until the end of its next turn.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "cone-of-cold"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "elemental",
+   "sheet": "srd-water-elemental",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "cone-of-cold elemental",
+   "dice 1 1 1 1 1 1 1 1",
+   "d20 1"
+  ],
+  "end",
+  "end",
+  "end",
+  "end"
+ ],
+ "known": {
+  "finding": "F26",
+  "says": "at input 2 \"end\": TS [] Lean [turn.movement: 30 -> 10]"
+ }
+}

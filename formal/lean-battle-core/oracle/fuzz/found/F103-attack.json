@@ -1,0 +1,30 @@
+{
+ "about": "Piercing damage at a Rakshasa, without Bless.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "rakshasa",
+   "sheet": "srd-rakshasa",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "attack rakshasa",
+  "d20 19",
+  "dice 1"
+ ],
+ "known": {
+  "finding": "F103",
+  "says": "at input 3 \"dice 1\": TS [rakshasa.hp: 221 -> 215] Lean [rakshasa.hp: 221 -> 218]"
+ }
+}

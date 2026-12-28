@@ -27,6 +27,7 @@ import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { senseFeature } from "./conjure-woodland-beings-caster-sight.test-support.ts";
 import {
   battleObserverSensesForContext,
+  discoverBattleActs,
   type BattleRuntimeSession,
   type BattleState,
 } from "./index.ts";
@@ -269,15 +270,12 @@ describe("an Opportunity Attack needs the reactor to see the mover", () => {
 });
 
 describe("a character's own senses reach its Opportunity Attacks", () => {
-  function goblinMoves(
-    session: BattleRuntimeSession,
-    moverSightFacts?: ObserverSightLineFacts,
-  ) {
-    const subject = {
-      tag: "runtimeCommand",
-      actorId: goblinId,
-      command: "move",
-    } as const;
+  const subject = {
+    tag: "runtimeCommand",
+    actorId: goblinId,
+    command: "move",
+  } as const;
+  function movementQuestion(session: BattleRuntimeSession) {
     const asked = resolveBattleRuntimeSubject({ session, subject, fills: [] });
     if (
       asked.tag !== "needsHoles" ||
@@ -285,11 +283,26 @@ describe("a character's own senses reach its Opportunity Attacks", () => {
     ) {
       throw new Error("Expected the movement hole.");
     }
+    return findHole(asked.envelope.frontier.holes, "movement");
+  }
+  /** The question that comes with the Move among the turn's acts. */
+  function offeredMove(session: BattleRuntimeSession) {
+    const act = discoverBattleActs(session).find(
+      (candidate) =>
+        candidate.subject.tag === "runtimeCommand" &&
+        candidate.subject.command === "move",
+    );
+    return findHole(act?.initialHoles ?? [], "movement");
+  }
+  function goblinMoves(
+    session: BattleRuntimeSession,
+    moverSightFacts?: ObserverSightLineFacts,
+  ) {
     const moved = resolveBattleRuntimeSubject({
       session,
       subject,
       fills: [
-        movementFill(findHole(asked.envelope.frontier.holes, "movement"), {
+        movementFill(movementQuestion(session), {
           distanceFeet: 5,
           provokedOpportunityAttacks: [
             fighterThreat(
@@ -317,6 +330,20 @@ describe("a character's own senses reach its Opportunity Attacks", () => {
         state: withBlindedCombatant(session.state, fighterId),
       });
       expect(goblinMoves(blinded)).toBe(outcome);
+      // Blindsight needs neither light nor a line, so only cover is asked for.
+      const reactors = candidate
+        ? [
+            {
+              reactorId: fighterId,
+              reachesFeet: [5],
+              factRequests: [{ field: "cover" }],
+            },
+          ]
+        : [];
+      expect(movementQuestion(blinded).opportunityAttackReactors).toEqual(
+        reactors,
+      );
+      expect(offeredMove(blinded).opportunityAttackReactors).toEqual(reactors);
       expect(
         opportunityAttackExecutionCandidates(
           blinded.state,
@@ -345,5 +372,18 @@ describe("a character's own senses reach its Opportunity Attacks", () => {
     expect(
       opportunityAttackExecutionCandidates(state, fighterId, goblinId),
     ).toEqual([]);
+    expect(
+      movementQuestion(battleRuntimeSessionForTest({ ...session, state }))
+        .opportunityAttackReactors,
+    ).toEqual([
+      {
+        reactorId: fighterId,
+        reachesFeet: [5],
+        factRequests: [
+          { field: "cover" },
+          { field: "moverSightFacts", required: true },
+        ],
+      },
+    ]);
   });
 });

@@ -1,0 +1,8 @@
+{
+  "about": "Blinded until the end of the caster's next turn.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["color-spray"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": [["color-spray giant", "d20 1"], "end", "greatclub wizard", "d20 2 2", "end", "end", "greatclub wizard", "d20 2"]
+}

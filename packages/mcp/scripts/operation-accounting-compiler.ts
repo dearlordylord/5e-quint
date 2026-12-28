@@ -13,15 +13,15 @@ import {
   type Project,
   type Diagnostic,
   type Type,
-} from "@typescript/native/unstable/sync";
+} from "@typescript/native-7.0/unstable/sync";
 import {
   isCallExpression as isNativeCallExpression,
   isObjectLiteralExpression as isNativeObjectLiteralExpression,
-} from "@typescript/native/unstable/ast/is";
+} from "@typescript/native-7.0/unstable/ast/is";
 import type {
   CallExpression as NativeCallExpression,
   ObjectLiteralExpression as NativeObjectLiteralExpression,
-} from "@typescript/native/unstable/ast";
+} from "@typescript/native-7.0/unstable/ast";
 import type {
   ExecutionEvidence,
   OperationAccount,
@@ -252,7 +252,7 @@ function nativeAccountingExpression(
         NativeCallExpression | NativeObjectLiteralExpression
       >();
       function visit(
-        node: import("@typescript/native/unstable/ast").Node,
+        node: import("@typescript/native-7.0/unstable/ast").Node,
       ): void {
         if (isNativeCallExpression(node))
           index.set(span("call", node.getStart(), node.end), node);

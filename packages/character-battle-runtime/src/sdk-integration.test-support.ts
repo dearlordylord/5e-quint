@@ -192,7 +192,7 @@ export const syntheticFinesseWeaponUnitLibrary: UnitCatalog = {
     return synthetic ?? canonicalUnitLibrary.requireUnit(id);
   },
 };
-const statBlockCatalog = statBlockCatalogResult.catalog;
+export const statBlockCatalog = statBlockCatalogResult.catalog;
 
 /** The SRD's Nick mastery record, given a mechanics family Battle lacks. */
 const unsupportedNickMastery: UnitRecord = {
@@ -363,6 +363,9 @@ export function characterSheet<History extends FixtureHistory>(input: {
   >[0]["heroicInspiration"];
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
   readonly druidCircleLand?: CharacterSheetDruidCircleLand;
+  readonly fiendishResilience?: NonNullable<
+    Parameters<typeof rebuildCharacterSheet>[0]["fiendishResilience"]
+  >;
   readonly resourceExpenditures?: readonly CharacterSheetResourceExpenditure[];
   readonly unitLibrary?: UnitCatalog;
 }): SheetFixture<History> {
@@ -397,6 +400,9 @@ export function characterSheet<History extends FixtureHistory>(input: {
         ...(input.druidCircleLand === undefined
           ? {}
           : { druidCircleLand: input.druidCircleLand }),
+        ...(input.fiendishResilience === undefined
+          ? {}
+          : { fiendishResilience: input.fiendishResilience }),
         ...(input.resourceExpenditures === undefined
           ? {}
           : { resourceExpenditures: input.resourceExpenditures }),

@@ -1,0 +1,47 @@
+{
+ "about": "Land's Aid against Magic Resistance.",
+ "roster": [
+  {
+   "id": "druid",
+   "sheet": "caster-druid",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "features": [
+     "lands-aid"
+    ],
+    "spells": [],
+    "cantrips": [],
+    "subclass": "druid_circle_of_the_land",
+    "land": {
+     "land": "temperate"
+    }
+   }
+  },
+  {
+   "id": "friend",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party",
+   "hp": 5
+  },
+  {
+   "id": "archmage",
+   "sheet": "srd-archmage",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "lands-aid archmage @friend:healed-by-srd-druid-lands-aid",
+   "d20 10 10 for=archmage.con",
+   "dice 1 1 1 1",
+   "dice 1 1 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F81",
+  "says": "at input 1 \"lands-aid archmage @friend:healed-by-srd-druid-lands-aid & d20 10 10 for=archmage.con & dice 1 1 1 1 & dice 1 1 1 1\": TS [accepted; archmage.hp: 170 -> 166; friend.hp: 5 -> 9; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: save by archmage con]"
+ }
+}

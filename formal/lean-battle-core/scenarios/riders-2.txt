@@ -1,0 +1,22 @@
+grant 0 srd-weapon-club
+grant 0 srd-mastery-slow
+grant 0 srd-fighter-tactical-master
+grant 3 srd-ogre
+attack 3
+d20 15
+srd-fighter-tactical-master/slow-push
+dice 2
+end
+attack 0
+d20 15
+dice 8
+end
+end
+end
+attack 3
+d20 15
+decline
+srd-fighter-tactical-master/slow-sap
+dice 2
+end
+attack 0

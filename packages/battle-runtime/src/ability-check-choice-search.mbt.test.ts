@@ -7,19 +7,14 @@ import { Match } from "effect";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
   stringLiteralField,
   type MbtWitnessLastResult,
@@ -72,6 +67,11 @@ import {
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const abilityCheckChoiceSearchScenarios = [
   "init",
@@ -206,7 +206,6 @@ const driverSchema = {
   doEnhanceAbilityChoiceOpen: {},
   doEnhanceAbilityInvalidSkillFillRejected: {},
   doEnhanceAbilityDex: {},
-  step: {},
 } as const;
 
 function initialRouteProjection(): AbilityCheckChoiceSearchRouteProjection {
@@ -315,16 +314,6 @@ function createDriver() {
       projection = applyScenario(scenario);
     }
 
-    function replayNext(): void {
-      const currentIndex = abilityCheckChoiceSearchScenarios.indexOf(
-        projection.scenario,
-      );
-      const nextScenario = abilityCheckChoiceSearchScenarios[currentIndex + 1];
-      if (nextScenario !== undefined && nextScenario !== "init") {
-        replay(nextScenario);
-      }
-    }
-
     return {
       init: reset,
       doSearchTargetChoiceOpen: () => replay("search-target-choice-open"),
@@ -343,7 +332,6 @@ function createDriver() {
       doEnhanceAbilityInvalidSkillFillRejected: () =>
         replay("enhance-ability-invalid-skill-fill-rejected"),
       doEnhanceAbilityDex: () => replay("enhance-ability-dex"),
-      step: replayNext,
       getState: () => projection,
     };
   });
@@ -361,16 +349,6 @@ function createRouteDriver() {
       projection = applyRouteScenario(scenario);
     }
 
-    function replayNext(): void {
-      const currentIndex = abilityCheckChoiceSearchScenarios.indexOf(
-        projection.surface,
-      );
-      const nextScenario = abilityCheckChoiceSearchScenarios[currentIndex + 1];
-      if (nextScenario !== undefined && nextScenario !== "init") {
-        replay(nextScenario);
-      }
-    }
-
     return {
       init: reset,
       doSearchTargetChoiceOpen: () => replay("search-target-choice-open"),
@@ -389,7 +367,6 @@ function createRouteDriver() {
       doEnhanceAbilityInvalidSkillFillRejected: () =>
         replay("enhance-ability-invalid-skill-fill-rejected"),
       doEnhanceAbilityDex: () => replay("enhance-ability-dex"),
-      step: replayNext,
       getState: () => projection,
     };
   });
@@ -919,7 +896,7 @@ describe("Ability Check choice and Search focused MBT", () => {
     async () => {
       expectGuidanceReplaySkillsMatchRuntimeChoices();
 
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-ability-check-choice-search.mbt.qnt",
@@ -927,11 +904,7 @@ describe("Ability Check choice and Search focused MBT", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(
-          abilityCheckChoiceSearchScenarios.length - 1,
-        ),
+        maxSteps: abilityCheckChoiceSearchScenarios.length - 1,
         stateCheck: abilityCheckChoiceSearchStateCheck,
       });
     },
@@ -941,7 +914,7 @@ describe("Ability Check choice and Search focused MBT", () => {
   it(
     "routes Search and choice holes through explicit reducer owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-ability-check-choice-search.route.mbt.qnt",
@@ -949,11 +922,7 @@ describe("Ability Check choice and Search focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(
-          abilityCheckChoiceSearchScenarios.length - 1,
-        ),
+        maxSteps: abilityCheckChoiceSearchScenarios.length - 1,
         stateCheck: abilityCheckChoiceSearchRouteStateCheck,
       });
     },
