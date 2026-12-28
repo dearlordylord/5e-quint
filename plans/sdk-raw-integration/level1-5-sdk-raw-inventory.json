@@ -760,8 +760,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future Character Sheet steed owner",
-          "reason": "The Character Sheet doesn't record a steed, so spending the free use there only marks it as spent.",
+          "owner": "future mount companion lifecycle/control owner",
+          "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -25834,8 +25834,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future Character Sheet steed owner",
-          "reason": "The Character Sheet doesn't record a steed, so spending the free use there only marks it as spent.",
+          "owner": "future mount companion lifecycle/control owner",
+          "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -41375,13 +41375,23 @@
       "category": "spell Unit pressure",
       "className": "Paladin",
       "concept": "Paladin spell list Find Steed",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-2",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "companion-control-boundary",
+          "owner": "future mount companion lifecycle/control owner",
+          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 5827,
         "lineStart": 5827,
@@ -41400,22 +41410,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future mounted combat and steed owner; future Character Sheet steed owner; future readied summoning spell owner",
-          "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "companion-control-boundary",
+          "owner": "future mount companion lifecycle/control owner",
+          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "find_steed"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -52534,23 +52544,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Phantasmal Force",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4033,
         "lineStart": 4033,
@@ -52569,22 +52569,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_force"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52595,23 +52595,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Phantasmal Force",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4033,
         "lineStart": 4033,
@@ -52630,22 +52620,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_force"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52656,23 +52646,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Phantasmal Force",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4033,
         "lineStart": 4033,
@@ -52691,22 +52671,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_force"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -56765,16 +56745,16 @@
           "unitId": "enthrall"
         },
         {
-          "claimTag": "profile-subset-supported",
+          "claimTag": "unsupported-profile",
           "kind": "spell",
-          "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
+          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "accepted-no-battle-effect",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Paladin spell list Find Steed",
-              "finalDisposition": "catalog-installed-owner-evidence-present",
+              "finalDisposition": "catalog-only/dead-for-now",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -56783,7 +56763,7 @@
                 "lineStart": 5827,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "profile-subset-supported"
+              "unitProfileDisposition": "unsupported-profile"
             }
           ],
           "status": "closed-companion-control-boundary",
@@ -57816,16 +57796,16 @@
           "unitId": "pass_without_trace"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -57834,14 +57814,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Sorcerer spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -57850,14 +57830,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Wizard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -57866,10 +57846,10 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-outside-battle-runtime-boundary",
+          "status": "closed-runtime-detached-table-adjudication",
           "unitId": "phantasmal_force"
         },
         {
@@ -58559,8 +58539,8 @@
         "numerator": 607,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 451,
-          "accepted-no-battle-effect": 156,
+          "accepted": 453,
+          "accepted-no-battle-effect": 154,
           "owner-evidence-required": 3
         }
       },
@@ -58586,8 +58566,8 @@
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
           "closed-later-level-only": 2,
-          "closed-outside-battle-runtime-boundary": 9,
-          "closed-runtime-detached-table-adjudication": 42,
+          "closed-outside-battle-runtime-boundary": 8,
+          "closed-runtime-detached-table-adjudication": 43,
           "supported-profile": 148
         },
         "nonSupportedFrontier": 59,
@@ -59829,16 +59809,16 @@
           "unitId": "enthrall"
         },
         {
-          "claimTag": "profile-subset-supported",
+          "claimTag": "unsupported-profile",
           "kind": "spell",
-          "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
+          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "accepted-no-battle-effect",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Paladin spell list Find Steed",
-              "finalDisposition": "catalog-installed-owner-evidence-present",
+              "finalDisposition": "catalog-only/dead-for-now",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -59847,7 +59827,7 @@
                 "lineStart": 5827,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "profile-subset-supported"
+              "unitProfileDisposition": "unsupported-profile"
             }
           ],
           "status": "closed-companion-control-boundary",
@@ -60880,16 +60860,16 @@
           "unitId": "pass_without_trace"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -60898,14 +60878,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Sorcerer spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -60914,14 +60894,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Wizard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -60930,10 +60910,10 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-outside-battle-runtime-boundary",
+          "status": "closed-runtime-detached-table-adjudication",
           "unitId": "phantasmal_force"
         },
         {
@@ -61624,8 +61604,8 @@
         "numerator": 632,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 464,
-          "accepted-no-battle-effect": 168,
+          "accepted": 466,
+          "accepted-no-battle-effect": 166,
           "owner-evidence-required": 3
         }
       },
@@ -61651,8 +61631,8 @@
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
           "closed-later-level-only": 2,
-          "closed-outside-battle-runtime-boundary": 9,
-          "closed-runtime-detached-table-adjudication": 42,
+          "closed-outside-battle-runtime-boundary": 8,
+          "closed-runtime-detached-table-adjudication": 43,
           "supported-profile": 161
         },
         "nonSupportedFrontier": 59,
@@ -61707,8 +61687,8 @@
           "numerator": 607,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 451,
-            "accepted-no-battle-effect": 156,
+            "accepted": 453,
+            "accepted-no-battle-effect": 154,
             "owner-evidence-required": 3
           }
         },
@@ -61726,8 +61706,8 @@
           "numerator": 632,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 464,
-            "accepted-no-battle-effect": 168,
+            "accepted": 466,
+            "accepted-no-battle-effect": 166,
             "owner-evidence-required": 3
           }
         },
@@ -61789,13 +61769,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 354,
+      "character-battle-to-battle": 356,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 41,
+      "future-runtime-owner-before-sdk": 39,
       "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 106,
       "table-only-closure": 22
@@ -61822,8 +61802,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 41,
-      "sdk-scenario-needed": 432,
+      "future-owner-before-sdk": 39,
+      "sdk-scenario-needed": 434,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 22
     },
@@ -75697,48 +75677,6 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
-      "candidateUnitIds": ["find_steed"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Paladin"],
-      "groupId": "l15-sdk-raw-05:battle-spell-sdk:find-steed",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-2"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-spell-sdk\",\"find_steed\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:5827",
-        ".references/srd-5.2.1/spells.md:2301"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "find_steed",
-          "className": "Paladin",
-          "concept": "Paladin spell list Find Steed",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 5827,
-            "lineStart": 5827,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2301,
-            "lineStart": 2301,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Paladin spell list Find Steed"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-05"
-    },
-    {
       "candidateUnitIds": ["flame_blade"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid", "Sorcerer"],
@@ -77015,6 +76953,89 @@
       "sampleConcepts": [
         "Druid spell list Pass without Trace",
         "Ranger spell list Pass without Trace"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-05"
+    },
+    {
+      "candidateUnitIds": ["phantasmal_force"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-05:battle-spell-sdk:phantasmal-force",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-spell-sdk\",\"phantasmal_force\"]",
+      "rawSources": [".references/srd-5.2.1/spells.md:4033"],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "phantasmal_force",
+          "className": "Bard",
+          "concept": "Bard spell list Phantasmal Force",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "phantasmal_force",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Phantasmal Force",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "phantasmal_force",
+          "className": "Wizard",
+          "concept": "Wizard spell list Phantasmal Force",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Phantasmal Force",
+        "Sorcerer spell list Phantasmal Force",
+        "Wizard spell list Phantasmal Force"
       ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-05"
@@ -78831,85 +78852,44 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
-      "candidateUnitIds": ["phantasmal_force"],
+      "candidateUnitIds": ["find_steed"],
       "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-05:future-owner-before-sdk:phantasmal-force",
+      "classNames": ["Paladin"],
+      "groupId": "l15-sdk-raw-05:future-owner-before-sdk:find-steed",
       "lane": "future-owner-before-sdk",
       "levelBands": ["spell-level-2"],
       "ownerBoundaryStatuses": ["resolved"],
       "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"future-owner-before-sdk\",\"phantasmal_force\"]",
-      "rawSources": [".references/srd-5.2.1/spells.md:4033"],
-      "rowCount": 3,
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"future-owner-before-sdk\",\"find_steed\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:5827",
+        ".references/srd-5.2.1/spells.md:2301"
+      ],
+      "rowCount": 1,
       "rowKinds": ["spell-unit-pressure"],
       "rows": [
         {
-          "candidateUnitId": "phantasmal_force",
-          "className": "Bard",
-          "concept": "Bard spell list Phantasmal Force",
+          "candidateUnitId": "find_steed",
+          "className": "Paladin",
+          "concept": "Paladin spell list Find Steed",
           "levelBand": "spell-level-2",
           "ownerBoundaryStatus": "resolved",
           "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
           "sdkInventoryDisposition": "future-owner-before-sdk",
           "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
+            "lineEnd": 5827,
+            "lineStart": 5827,
+            "path": ".references/srd-5.2.1/classes.md"
           },
           "spellDescriptionSource": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "phantasmal_force",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Phantasmal Force",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "phantasmal_force",
-          "className": "Wizard",
-          "concept": "Wizard spell list Phantasmal Force",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
+            "lineEnd": 2301,
+            "lineStart": 2301,
             "path": ".references/srd-5.2.1/spells.md"
           }
         }
       ],
-      "sampleConcepts": [
-        "Bard spell list Phantasmal Force",
-        "Sorcerer spell list Phantasmal Force",
-        "Wizard spell list Phantasmal Force"
-      ],
+      "sampleConcepts": ["Paladin spell list Find Steed"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-05"
     },

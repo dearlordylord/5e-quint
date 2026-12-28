@@ -302,6 +302,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a combatant takes an action to stanch a wound that keeps losing Hit Points, its own or that of a creature within 5 feet.",
   },
+  study_phantasm: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes the Study action to examine a phantasm that a spell put in its mind. The check that the hole names, against the caster's spell save DC, sees through it, which ends the spell.",
+  },
+  deal_phantasm_damage: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant has the phantasm of its spell deal its damage to the creature that perceives it, once on each of the caster's turns. It takes no action. The table says whether the phantasm is a dangerous creature or a hazard, and how far the target is from it.",
+  },
   stand_up: {
     family: "battleActions",
     description:

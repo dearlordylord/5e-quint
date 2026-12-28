@@ -547,19 +547,24 @@ export function metamagicSorceryPointCost(
   );
 }
 
-function spellInvocationSupportsSaveMetamagic(
-  invocation: RuntimeSpellProcedure,
-): boolean {
-  return (
-    invocation.procedure === "saveGatedDamage" ||
-    invocation.procedure === "saveGatedCondition" ||
-    invocation.procedure === "saveGatedConditionImmunity" ||
-    invocation.procedure === "saveGatedAttackRollAdvantage" ||
-    invocation.procedure === "saveGatedConditionWithRepeat" ||
-    invocation.procedure === "compelledNextTurnBehavior" ||
-    invocation.procedure === "persistentAreaSaveCondition" ||
-    invocation.procedure === "directionalPersistentArea"
-  );
+const SAVE_METAMAGIC_PROCEDURES: ReadonlySet<
+  RuntimeSpellProcedure["procedure"]
+> = new Set([
+  "saveGatedDamage",
+  "saveGatedCondition",
+  "saveGatedConditionImmunity",
+  "saveGatedAttackRollAdvantage",
+  "saveGatedConditionWithRepeat",
+  "compelledNextTurnBehavior",
+  "saveGatedPhantasm",
+  "persistentAreaSaveCondition",
+  "directionalPersistentArea",
+]);
+
+function spellInvocationSupportsSaveMetamagic({
+  procedure,
+}: RuntimeSpellProcedure): boolean {
+  return SAVE_METAMAGIC_PROCEDURES.has(procedure);
 }
 
 /* v8 ignore start -- @preserve -- Unsupported Transmuted Spell projection: supported selection binds one replacement type to an eligible action-time damage spell and excludes the source type; the projection remains measured. */

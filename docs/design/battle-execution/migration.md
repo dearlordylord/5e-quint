@@ -4,9 +4,11 @@
 
 ## Current frontier
 
+Start with [how a developer writes a Core procedure](procedures.md#what-can-a-procedure-read-or-change). The migration trials below test what production would have to preserve. A workaround for an existing checkpoint has no claim on the Core interface. The [next design comparison](README.md#resume-the-design-session) concerns what survives a nested call even in uninterrupted play.
+
 **Keep the current transaction in charge.** [The production rehearsal](#production-rehearsal) found that a reconstructed parent could return the right HP and still leave the Wizard unable to end the turn. Delegating the entire settlement passed but moved no rules. Keep the new execution path isolated.
 
-The [first production branch](#first-shared-calculation) moved one real calculation inside that transaction. The [second branch](#a-choice-on-each-hit) delegates a fresh choice on each hit. The [third](#damage-before-the-next-target) lets the first target respond before the next attack. The [fourth branch](#which-cast-owns-the-slot) accounts for a slot owed during hit and damage responses. A failed save exposed a different way to suspend the same obligation. Test which caster owes a slot across responses before extending the approach.
+The [first production branch](#first-shared-calculation) moved one real calculation inside that transaction. The [second branch](#a-choice-on-each-hit) delegates a fresh choice on each hit. The [third](#damage-before-the-next-target) lets the first target respond before the next attack. The [fourth branch](#which-cast-owns-the-slot) accounts for a slot owed during hit and damage responses. A failed save exposed a different way to suspend the same obligation. When migration resumes, test which caster owes a slot across responses before extending the approach.
 
 Keep the admission question open for answers submitted alongside a readied attack’s spatial facts. Require [a correction on the returned transaction](#can-the-table-correct-the-last-answer) before judging a route.
 
