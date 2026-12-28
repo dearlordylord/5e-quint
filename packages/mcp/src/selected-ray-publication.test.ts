@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
 import { BattleFillSchema } from "@dnd/battle-runtime";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -14,7 +15,7 @@ import {
   type JSONRPCResultResponse,
   type RequestId,
 } from "@modelcontextprotocol/sdk/types.js";
-import { Schema } from "effect";
+import { Result, Schema } from "effect";
 import { expect, test } from "vitest";
 import type { BattleFill } from "../../battle-runtime/src/battle-state-execution.ts";
 import {
@@ -246,6 +247,80 @@ function createRow(
   ).toEqual({ tag: "created" });
 }
 
+function assertPaidWorld(
+  services: ReturnType<typeof deployedResolver>,
+  record: RecoverablePlaySessionRecord,
+  maintained: boolean,
+  expectedHp: { readonly touch: number; readonly target: number },
+) {
+  const restored = value(
+    decodePlaySessionContinuation(
+      services,
+      record.diceReplay.seed,
+      record.continuation,
+    ),
+    "open the committed world",
+  );
+  const world = restored.sessionStore.battleSession?.state;
+  assert(world);
+  const wizard = world.combatants.get(TOUCH);
+  const ray = world.combatants.get(RAY);
+  assert(wizard?.origin.kind === "character" && ray);
+  expect(wizard.hp).toBe(expectedHp.touch);
+  expect(world.combatants.get(TARGET)?.hp).toBe(expectedHp.target);
+  expect(wizard.concentration !== null).toBe(maintained);
+  expect(
+    wizard.origin.spellcasting?.spellSlots.find((pool) => pool.spellLevel === 3)
+      ?.expended,
+  ).toBe(1);
+  expect(world.currentTurnResources.actionTakenThisTurn).toBe(true);
+  expect(ray.reactionAvailable).toBe(false);
+  expect(world.readiedSpells.has(RAY)).toBe(false);
+  expect(
+    wizard.activeEffects.filter(
+      (effect) =>
+        effect.kind === "speedModifier" && effect.sourceCombatantId === RAY,
+    ),
+  ).toMatchObject([{ change: { kind: "delta", deltaFeet: -10 } }]);
+}
+
+async function rejectResend(
+  host: Awaited<ReturnType<typeof connect>>,
+  repository: PlaySessionRepository,
+  id: RecoverablePlaySessionRecord["playSessionId"],
+  answer: ReturnType<typeof answerTool>,
+) {
+  const before = recordFrom(repository, id);
+  const response = await host.client.callTool(answer.call);
+  expect(response.isError, JSON.stringify(response.structuredContent)).toBe(
+    true,
+  );
+  expect(recordFrom(repository, id)).toEqual(before);
+}
+
+async function advanceTurn(
+  host: Awaited<ReturnType<typeof connect>>,
+  surface: Surface,
+  playSessionId: RecoverablePlaySessionRecord["playSessionId"],
+  played: typeof PlayedSchema.Type,
+  actorId: string,
+) {
+  const endOffer = played.chatGptBattleOperations?.acts
+    ?.flatMap((act) => act.readyCalls ?? [])
+    .find((ready) => ready.tool === "end_turn");
+  if (surface === "chatgpt") assert(endOffer);
+  const result = await host.client.callTool({
+    name: "end_turn",
+    arguments: endOffer
+      ? { ...endOffer.arguments, playSessionId }
+      : { playSessionId, actorId },
+  });
+  expect(result.isError, JSON.stringify(result.structuredContent)).not.toBe(
+    true,
+  );
+  return Schema.decodeUnknownSync(PlayedSchema)(result.structuredContent);
+}
+
 const LOST_REPLIES = [
   ["regular", false],
   ["regular", true],
@@ -277,8 +352,19 @@ test.each(LOST_REPLIES)(
         openSqlitePlaySessionRepository(path, services),
         "open delivery SQLite",
       );
-      const host = await connect(surface, services, repository);
+      let lastWriteFailure: string | undefined;
+      const observedRepository: PlaySessionRepository = {
+        ...repository,
+        commit(record, change) {
+          const result = repository.commit(record, change);
+          if (Result.isFailure(result))
+            lastWriteFailure = result.failure.message;
+          return result;
+        },
+      };
+      const host = await connect(surface, services, observedRepository);
       let durable: RecoverablePlaySessionRecord;
+      let rayAnswer: ReturnType<typeof answerTool>;
       try {
         createRow(repository, fixture.record);
         const before = await readBattle(host.client, playSessionId);
@@ -293,8 +379,46 @@ test.each(LOST_REPLIES)(
             withoutRoll: true,
           },
         );
+        rayAnswer = reply;
         observed.answer = reply.decoded;
         const predecessor = recordFrom(repository, playSessionId);
+        const fault = new DatabaseSync(path);
+        try {
+          fault.exec(`
+            CREATE TRIGGER refuse_ray_write
+            BEFORE UPDATE OF continuation_json ON play_sessions
+            BEGIN
+              SELECT RAISE(ABORT, 'selected Ray write interrupted');
+            END;
+          `);
+          try {
+            const refused = await host.client.callTool(reply.call);
+            expect(
+              refused.isError,
+              JSON.stringify(refused.structuredContent),
+            ).toBe(true);
+            expect(refused.content).toEqual([
+              {
+                type: "text",
+                text: JSON.stringify({
+                  error: "Play Session storage is unavailable.",
+                  details: {
+                    code: "PLAY_SESSION_STORAGE_FAILURE",
+                    reason: "unreadable",
+                  },
+                }),
+              },
+            ]);
+            expect(lastWriteFailure).toBe("selected Ray write interrupted");
+            expect(observed.seen).toBe(true);
+            expect(recordFrom(repository, playSessionId)).toEqual(predecessor);
+          } finally {
+            fault.exec("DROP TRIGGER refuse_ray_write");
+          }
+        } finally {
+          fault.close();
+        }
+        observed.seen = false;
         const drop = dropToolReply(host, reply.call.name, () =>
           recordFrom(repository, playSessionId),
         );
@@ -333,36 +457,16 @@ test.each(LOST_REPLIES)(
       try {
         const retained = recordFrom(reopenedRepository, playSessionId);
         expect(retained).toEqual(durable);
-        const restored = value(
-          decodePlaySessionContinuation(
-            fresh,
-            retained.diceReplay.seed,
-            retained.continuation,
-          ),
-          "open the committed world",
+        assertPaidWorld(fresh, retained, maintained, {
+          touch: fixture.touchHp - 4,
+          target: fixture.targetHp,
+        });
+        await rejectResend(
+          recoveredHost,
+          reopenedRepository,
+          playSessionId,
+          rayAnswer,
         );
-        const world = restored.sessionStore.battleSession?.state;
-        assert(world);
-        const wizard = world.combatants.get(TOUCH);
-        const ray = world.combatants.get(RAY);
-        assert(wizard?.origin.kind === "character" && ray);
-        expect(wizard.hp).toBe(fixture.touchHp - 4);
-        expect(wizard.concentration !== null).toBe(maintained);
-        expect(
-          wizard.origin.spellcasting?.spellSlots.find(
-            (pool) => pool.spellLevel === 3,
-          )?.expended,
-        ).toBe(1);
-        expect(world.currentTurnResources.actionTakenThisTurn).toBe(true);
-        expect(ray.reactionAvailable).toBe(false);
-        expect(world.readiedSpells.has(RAY)).toBe(false);
-        expect(
-          wizard.activeEffects.filter(
-            (effect) =>
-              effect.kind === "speedModifier" &&
-              effect.sourceCombatantId === RAY,
-          ),
-        ).toMatchObject([{ change: { kind: "delta", deltaFeet: -10 } }]);
 
         const resumed = await readBattle(recoveredHost.client, playSessionId);
         expect(resumed.frontier.replaySubject).toEqual(fixture.touch);
@@ -396,23 +500,67 @@ test.each(LOST_REPLIES)(
             (creature) => creature.combatantId === TARGET,
           )?.hp,
         ).toBe(fixture.targetHp - 6);
-        const endOffer = played.chatGptBattleOperations?.acts
-          ?.flatMap((act) => act.readyCalls ?? [])
-          .find((ready) => ready.tool === "end_turn");
-        if (surface === "chatgpt") assert(endOffer);
-        const end = await recoveredHost.client.callTool({
-          name: "end_turn",
-          arguments: endOffer
-            ? { ...endOffer.arguments, playSessionId }
-            : { playSessionId, actorId: TOUCH },
-        });
-        expect(end.isError, JSON.stringify(end.structuredContent)).not.toBe(
-          true,
+        await rejectResend(
+          recoveredHost,
+          reopenedRepository,
+          playSessionId,
+          damage,
+        );
+        assertPaidWorld(
+          fresh,
+          recordFrom(reopenedRepository, playSessionId),
+          maintained,
+          { touch: fixture.touchHp - 4 + 3, target: fixture.targetHp - 6 },
+        );
+        const targetTurn = await advanceTurn(
+          recoveredHost,
+          surface,
+          playSessionId,
+          played,
+          TOUCH,
         );
         expect(
-          Schema.decodeUnknownSync(PlayedSchema)(end.structuredContent)
-            .operation.result.envelope.checkpoint.currentActorId,
+          targetTurn.operation.result.envelope.checkpoint.currentActorId,
         ).toBe(TARGET);
+        const rayTurn = await advanceTurn(
+          recoveredHost,
+          surface,
+          playSessionId,
+          targetTurn,
+          TARGET,
+        );
+        expect(
+          rayTurn.operation.result.envelope.checkpoint.currentActorId,
+        ).toBe(RAY);
+        const touchTurn = await advanceTurn(
+          recoveredHost,
+          surface,
+          playSessionId,
+          rayTurn,
+          RAY,
+        );
+        expect(
+          touchTurn.operation.result.envelope.checkpoint.currentActorId,
+        ).toBe(TOUCH);
+        const discovered = await recoveredHost.client.callTool({
+          name: "discover_battle_acts",
+          arguments: { playSessionId },
+        });
+        expect(
+          discovered.isError,
+          JSON.stringify(discovered.structuredContent),
+        ).not.toBe(true);
+        const choices = Schema.decodeUnknownSync(PlayedSchema)(
+          discovered.structuredContent,
+        );
+        const acts =
+          surface === "chatgpt"
+            ? choices.chatGptBattleOperations?.acts
+            : choices.operation.result.envelope.frontier.acts;
+        assert(acts);
+        expect(acts.some((act) => act.label === "Vampiric Touch attack")).toBe(
+          maintained,
+        );
       } finally {
         await recoveredHost.close();
         reopenedRepository.close();
