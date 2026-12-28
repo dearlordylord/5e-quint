@@ -56,6 +56,7 @@ import {
   mistyStepUnitId,
   spellCasterId,
   spellTargetId,
+  webUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   movementFill,
@@ -109,6 +110,7 @@ function openingPlay(): BattlePlay {
       preparedSpells: [
         spellRecord(mistyStepUnitId),
         spellRecord(dispelMagicUnitId),
+        spellRecord(webUnitId),
       ],
       spellSlots: SPELL_SLOTS,
       attack: longsword,
@@ -118,6 +120,7 @@ function openingPlay(): BattlePlay {
           spellRecord(resilientSphereUnitId),
           spellRecord(mistyStepUnitId),
           spellRecord(dispelMagicUnitId),
+          spellRecord(webUnitId),
         ],
         spellSlots: SPELL_SLOTS,
       }),
@@ -308,6 +311,9 @@ function projection(play: BattlePlay, refused: boolean) {
     ),
     refused,
     castTargets: namesOf((id) => castTargets.includes(id)),
+    placesArea:
+      maybeSpellAct({ session, spellId: webUnitId, slotLevel: 2 }) !==
+      undefined,
     attackTargets: namesOf((id) => attackTargets.includes(id)),
     dispelBarriers: namesOf((id) =>
       dispelTargets.some(
@@ -346,6 +352,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     concentrating: names("qConcentrating"),
     refused: booleanField(state, "qRefused"),
     castTargets: names("qCastTargets"),
+    placesArea: booleanField(state, "qPlacesArea"),
     attackTargets: names("qAttackTargets"),
     dispelBarriers: names("qDispelBarriers"),
     dispelCreatures: names("qDispelCreatures"),

@@ -139,6 +139,27 @@ describe("enclosing barrier admission", () => {
     );
   });
 
+  test("refuses a duration with an early end, or cover that the save denies", () => {
+    const deniesCover = withPhase((phase) => ({
+      ...phase,
+      saveCoverBenefit: "denied",
+    }));
+    expect(issues(deniesCover)).toEqual([
+      { failedFact: "phase", mechanicsPath: PHASE_PATH },
+    ]);
+    const endsEarly = admit((mechanics) => ({
+      ...mechanics,
+      duration: {
+        kind: "concentration",
+        upTo: { unit: "minute", amount: 1 },
+        earlyEnd: [{ kind: "target_makes_attack_roll" }],
+      },
+    }));
+    expect(issues(endsEarly).map(({ failedFact }) => failedFact)).toEqual([
+      "durationModifier",
+    ]);
+  });
+
   test("refuses another casting time, range or duration, and a second phase", () => {
     expect(
       issues(

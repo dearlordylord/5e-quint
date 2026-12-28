@@ -69,8 +69,9 @@ export function unprovokingMovementTableFacts(
 }
 
 /**
- * The table facts of rolling the barrier around a creature. The barrier goes
- * through nobody's space, and the creature in it runs along no wall or liquid.
+ * The table facts of rolling the barrier around a creature: only how a
+ * suspended creature pushes itself along. The barrier goes through nobody's
+ * space, and the ground doesn't slow it.
  */
 export function rollingBarrierTableFacts(
   state: BattleState,
@@ -80,8 +81,7 @@ export function rollingBarrierTableFacts(
   return {
     ...facts,
     factRequests: facts.factRequests.filter(
-      ({ kind }) =>
-        kind !== "creatureSpaceTraversal" && kind !== "acrobaticMovement",
+      ({ kind }) => kind === "controlledVerticalSuspensionMovement",
     ),
   };
 }

@@ -60,6 +60,8 @@ import {
   snapshotRoundTrip,
   withImmunityTo,
 } from "./stat-block-attack-rider.test-support.ts";
+import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import { zeroHpLifecycleIsTerminal } from "./zero-hp-lifecycle.ts";
 import {
   abilityCheckFill,
@@ -138,6 +140,18 @@ const attachments = (state: BattleState, creatureId: CombatantId = fighterId) =>
   );
 
 const isAttached = (state: BattleState) => attachments(state).length > 0;
+
+test.each([
+  ["the creature it is on", fighterId, false],
+  ["the monster", goblinId, false],
+  ["another creature", helperId, true],
+] as const)(
+  "a barrier that appears around %s ends an attachment across it",
+  (_, enclosedId, stays) => {
+    const enclosed = withEnclosingBarrier(attached("stirge"), enclosedId);
+    expect(isAttached(normalizeBattleMonsterHolds(enclosed))).toBe(stays);
+  },
+);
 
 const exhaustion = (state: BattleState) =>
   requireCombatant(state, fighterId).exhaustionLevel;

@@ -14,6 +14,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { rollEnclosingBarrierMovementHole } from "./movement-holes.ts";
+import { battleMovementPathDragsGrappledCreature } from "./movement-path.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
@@ -31,18 +32,20 @@ function rollFill(fills: readonly BattleFill[]): MovementFill | null {
     : null;
 }
 
-/** A roll can't change the altitude of a suspended creature. */
+/** A roll drags nobody and can't change the altitude of a suspended creature. */
 function isRollAlongTheGround(movement: MovementFill["value"]): boolean {
   return (
     movement.speedKind === "walk" &&
     movement.provokedOpportunityAttacks.length === 0 &&
+    !battleMovementPathDragsGrappledCreature(movement) &&
     movement.controlledVerticalSuspensionMovement?.altitudeChange === undefined
   );
 }
 
 /**
  * The barrier rolls with the creature in it. That isn't the creature's own
- * movement: it spends none, and nobody outside can make an Opportunity Attack
+ * movement: it spends none, what slows that movement (being Prone, Difficult
+ * Terrain) doesn't shorten it, and nobody outside can make an Opportunity Attack
  * through the barrier.
  */
 export function resolveRollEnclosingBarrier(
@@ -65,13 +68,12 @@ export function resolveRollEnclosingBarrier(
     return invalidResult(
       state,
       "invalidFill",
-      "Rolling the barrier takes one movement with the creature's Speed, which provokes no Opportunity Attacks and changes no altitude.",
+      "Rolling the barrier takes one movement with the creature's Speed, which provokes no Opportunity Attacks, drags nobody and changes no altitude.",
     );
   }
   const movement = parseBattleMovement(state, actorId, fill, {
-    kind: "budgetedMovement",
+    kind: "rollOfBarrier",
     movementBudgetFeet: hole.movementBudgetFeet,
-    spendsTurnMovement: false,
   });
   return movement.tag === "invalid"
     ? invalidResult(state, "invalidFill", movement.message)

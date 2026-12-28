@@ -129,7 +129,10 @@ export function failedSavingThrowReactionRerollOptions(input: {
   const { state, scope, roll, context } = input;
   if (context === undefined) return [];
   const paidReactorId = reactorTakenOnRoll(state, scope, roll);
-  return [...state.combatants.values()].flatMap((reactor) => {
+  const reactors = [...state.combatants.values()].filter(
+    ({ combatantId }) => !barrierSeparates(state, combatantId, roll.rollerId),
+  );
+  return reactors.flatMap((reactor) => {
     if (!isCharacterBattleCreatureState(reactor)) return [];
     const reactorId = reactor.combatantId;
     const canReact =
@@ -137,8 +140,7 @@ export function failedSavingThrowReactionRerollOptions(input: {
       (paidReactorId === undefined &&
         !context.committedReactorIds.includes(reactorId) &&
         combatantCanTakeReactions(state, reactor));
-    if (!canReact || barrierSeparates(state, reactorId, roll.rollerId))
-      return [];
+    if (!canReact) return [];
     const binding = failedSavingThrowReactionRerollBindings(
       reactor.origin.execution,
     ).find(({ reroll }) =>

@@ -33,6 +33,8 @@ import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const NOT_IN_RANGE = "target must be a creature within range";
+const NOTHING_PASSES =
+  "Nothing passes the barrier around a creature to target or affect another.";
 const NO_SUCH_ROLL =
   "takes one movement with the creature's Speed, which provokes no Opportunity Attacks";
 
@@ -118,15 +120,18 @@ const DispelHoleSchema = Schema.Struct({
   choices: Schema.Array(JsonSchema),
 });
 
-/** Aims Dispel Magic at the one magical effect that it can reach. */
-const dispelsTheSphere: Answer = (hole) => {
-  if (!Schema.is(DispelHoleSchema)(hole)) return undefined;
-  const target = hole.choices.find(({ kind }) => kind === "magicalEffect");
-  return {
-    value: target,
-    spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+/** Aims Dispel Magic at this, or at the one magical effect that it can reach. */
+const dispels =
+  (aim?: Json): Answer =>
+  (hole) => {
+    if (!Schema.is(DispelHoleSchema)(hole)) return undefined;
+    const target =
+      aim ?? hole.choices.find(({ kind }) => kind === "magicalEffect");
+    return {
+      value: target,
+      spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+    };
   };
-};
 
 /** The check against DC 10 plus the sphere's spell level, above the slot's. */
 const succeedsOnTheCheck: Answer = (hole) =>
@@ -295,7 +300,7 @@ describe.each(SURFACES)(
         const asked: Json[] = [];
         await table.act(castsSpell("Dispel Magic"), [
           noting(asked),
-          dispelsTheSphere,
+          dispels(),
           succeedsOnTheCheck,
         ]);
         // The creature in it is out of reach.
@@ -320,6 +325,16 @@ describe.each(SURFACES)(
           [castsAt(OGRE, undefined, { cover: "total" }), NOT_IN_RANGE],
           [castsAt("nobody"), NOT_IN_RANGE],
         ]);
+        // The turn and the battle wait for the answer.
+        for (const tool of ["end_turn", "end_battle"])
+          expect(
+            (
+              await table.call(
+                tool,
+                tool === "end_turn" ? { actorId: CASTER } : {},
+              )
+            ).refused,
+          ).toBe(true);
         await callsOff(table);
         expect(await labels(table)).toEqual(before);
 
@@ -347,6 +362,20 @@ describe.each(SURFACES)(
         ]);
         await callsOff(table);
         expect(await labels(table)).toEqual(beforeRoll);
+
+        await refusesEach(table, casts("with Greatclub"), "targetChoice", [
+          [attacksFrom(CASTER, 5), NOTHING_PASSES],
+        ]);
+        await callsOff(table);
+        for (let turn = 0; turn < 2; turn++) await table.endTurn();
+
+        await refusesEach(
+          table,
+          castsSpell("Dispel Magic"),
+          "ongoingSpellTargetChoice",
+          [[dispels({ kind: "combatant", combatantId: OGRE }), NOTHING_PASSES]],
+        );
+        await callsOff(table);
         await table.goesOn();
       }),
     );

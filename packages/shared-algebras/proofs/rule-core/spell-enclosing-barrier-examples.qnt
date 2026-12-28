@@ -41,6 +41,12 @@ module spellEnclosingBarrierExamples {
     }
   }
 
+  run test_only_a_caster_outside_places_an_area =
+    all {
+      assert(canPlaceArea(OGRE, "wizard")),
+      assert(not(canPlaceArea(OGRE, "ogre"))),
+    }
+
   run test_an_enclosed_creature_only_rolls =
     all {
       assert(movementFeet(OGRE, "ogre", OwnMovement, 40) == 0),

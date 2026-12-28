@@ -238,6 +238,10 @@ export function fillCreatureIds(
         const newTarget = targetingSaveInterdictionNewTarget(value);
         return newTarget === undefined ? [] : [newTarget.targetId];
       },
+      spellAreaChoice: ({ value }) =>
+        value.kind === "magicSuppressionSelfEmanation"
+          ? value.auraMembership.nonOriginCombatantIds
+          : [],
       persistentAreaSourceTurnTranslation: ({ value }) =>
         value.affectedCombatantIdsInResolutionOrder,
       savingThrowOutcome: (save) =>

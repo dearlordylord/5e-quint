@@ -14,7 +14,10 @@ import {
   elapsedTimeTicks,
 } from "./battle-runtime.test-support.ts";
 import {
+  battleAreaId,
   discoverBattleActs,
+  type BattleFill,
+  type BattleHole,
   type BattleState,
   type BattleSubject,
   type CombatantId,
@@ -158,6 +161,19 @@ export const enclosing = (
   creatureId: CombatantId,
 ): BattleRuntimeSession =>
   sessionWithState(session, withEnclosingBarrier(session.state, creatureId));
+
+/** Spirit Guardians around its caster, sparing nobody. */
+export const spiritGuardiansAreaFill = ({
+  holeId,
+}: Extract<BattleHole, { readonly kind: "spellAreaChoice" }>): BattleFill => ({
+  kind: "spellAreaChoice",
+  holeId,
+  value: {
+    kind: "casterDesignatedSelfEmanationArea",
+    areaId: battleAreaId("resilient-sphere-spirit-guardians"),
+    unaffectedCreatureIds: [],
+  },
+});
 
 /** Encloses a creature in a battle where nobody can cast the spell. */
 export function withEnclosingBarrier(

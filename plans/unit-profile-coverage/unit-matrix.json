@@ -68771,6 +68771,14 @@
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime enclosing barrier owner",
+              "reason": "The point of origin would be inside the sphere, so the area could affect only its caster until the sphere ends. Battle does not offer the cast (ASSUMPTIONS A175)."
+            },
+            "mechanic": "An enclosed caster casting a spell whose lasting area stays in the sphere with it"
+          },
+          {
+            "battleReadinessClosure": {
               "kind": "table-spatial-derivation",
               "owner": "table spatial owner",
               "reason": "Battle doesn't track where objects are, so the table settles which ones the sphere holds or keeps out."
@@ -68817,7 +68825,7 @@
           "Magic Action level-4-or-higher Spell Slot casting with Concentration for up to 1 minute from the authored SRD Resilient Sphere Unit on a Large or smaller creature within 30 feet, the caster included",
           "an unwilling target makes a Dexterity Saving Throw against the caster's spell save DC and is enclosed on a failure; a willing one is enclosed without a save",
           "no attack, spell, feature, area, aura, hold, shared damage or Reaction gets from an enclosed creature to another or back (ASSUMPTIONS A175)",
-          "an enclosed creature doesn't move by itself; it can take an action, also a readied one, to roll the sphere up to half its Speed, which provokes no Opportunity Attacks",
+          "an enclosed creature doesn't move by itself; it can take an action, also a readied one, to roll the sphere up to half its Speed, which provokes no Opportunity Attacks and isn't slowed by being Prone or by Difficult Terrain",
           "a grapple, an attachment or an aura membership across the sphere ends when it appears",
           "the spell ends when the enclosed creature teleports out or a second sphere takes its place",
           "Dispel Magic can target the sphere itself, from outside or from inside, and nothing else through it"

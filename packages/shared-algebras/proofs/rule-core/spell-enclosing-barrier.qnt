@@ -53,6 +53,11 @@ module spellEnclosingBarrier {
     sizeRank(targetSize) <= sizeRank(LargeSize),
   }
 
+  // Whether the caster can put down an area that stays there, and affects who
+  // comes near it later. One from inside a barrier would have to pass it.
+  pure def canPlaceArea(barriers: Barriers, caster: str): bool =
+    not(isEnclosed(barriers, caster))
+
   pure def isConcentrating(barriers: Barriers, caster: str): bool =
     barriers.keys().exists(creature => barriers.get(creature) == caster)
 

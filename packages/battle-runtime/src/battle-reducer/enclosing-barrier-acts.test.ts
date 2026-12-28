@@ -4,12 +4,23 @@ import { describe, expect, test } from "vitest";
 
 import {
   attackExecutionSelectionForSubjectForTest,
+  battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
   characterAttackSubjectForTest,
+  cuttingWordsResource,
+  cuttingWordsUnit,
+  movementFeet,
+  reactionModifierUnitRef,
   testBattleCreatureStateWithConditions,
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
-import type { BattleState, BattleSubject, CombatantId } from "../index.ts";
+import {
+  battleAreaId,
+  battleLineDirectionId,
+  type BattleState,
+  type BattleSubject,
+  type CombatantId,
+} from "../index.ts";
 import {
   sphereAllyId as allyId,
   sphereBattle,
@@ -38,6 +49,7 @@ import {
   spellCastInterruptionReactionCapableReactors,
   spellCastReactionFactsHole,
 } from "./spell-cast-interruption-reaction-discovery.ts";
+import { abilityCheckReductionCandidates } from "./reaction-modifiers.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
 import { healingPoolTouchChoices } from "./unit-feature-discovery.ts";
 
@@ -72,11 +84,124 @@ describe("which acts a barrier stops", () => {
     expect(stops(allyEnclosed, subject)).toBe(true);
   });
 
+  const place = {
+    areaId: battleAreaId("area"),
+    effectRef: battleEffectExecutionRefForTest("effect"),
+  };
+  const areaMembershipTrigger = { kind: "firstEntryOnTurn", ...place } as const;
+  const line = { ...place, directionId: battleLineDirectionId("north") };
+
+  // The caster is the creature whose turn it is: the area is outside its barrier.
+  test.each<BattleSubject>([
+    {
+      ...command,
+      ...place,
+      command: "persistentAreaSaveConditionSave",
+      trigger: "entersArea",
+    },
+    {
+      ...command,
+      ...place,
+      command: "persistentAreaSaveConditionEscapeSave",
+      trigger: "entersArea",
+    },
+    {
+      ...command,
+      command: "persistentAreaSaveCompositeSave",
+      areaMembershipTrigger,
+    },
+    {
+      ...command,
+      command: "persistentAreaSaveDamageSave",
+      areaMembershipTrigger,
+    },
+    {
+      ...command,
+      ...line,
+      command: "directionalPersistentAreaSave",
+      trigger: "endsTurnInLine",
+    },
+    {
+      ...command,
+      ...line,
+      command: "directionalPersistentAreaDirectionChange",
+    },
+    { ...command, ...place, command: "movableZoneSave", trigger: "entersArea" },
+    { ...command, ...place, command: "movableZoneReposition" },
+    { ...command, command: "designateDirectedMove" },
+  ])("$command, for the enclosed creature only", (subject) => {
+    expect(stops(casterEnclosed, subject)).toBe(true);
+    expect(stops(targetEnclosed, subject)).toBe(false);
+  });
+
+  // Each is the caster's act on the target, or one that the target set off.
+  test.each<BattleSubject>([
+    {
+      ...command,
+      ...place,
+      command: "movableZoneRam",
+      targetId: spellTargetId,
+      trigger: "rammedBySphere",
+    },
+    {
+      ...command,
+      command: "creatureTypeProtectionConditionAttempt",
+      sourceCombatantId: spellTargetId,
+      condition: "charmed",
+    },
+    {
+      ...command,
+      command: "creatureTypeProtectionPossessionAttempt",
+      sourceCombatantId: spellTargetId,
+    },
+    {
+      ...command,
+      command: "controlledVerticalSuspensionAltitudeControl",
+      effectRef: place.effectRef,
+      targetId: spellTargetId,
+    },
+    {
+      ...command,
+      command: "opportunityAttack",
+      reactorId: spellCasterId,
+      targetId: spellTargetId,
+      distanceFeet: movementFeet(5),
+      ...longsword,
+    },
+    {
+      ...command,
+      command: "releaseReadiedAttack",
+      reactorId: spellCasterId,
+      targetId: spellTargetId,
+      procedureRef: longsword.procedureRef,
+    },
+    {
+      tag: "spawnedCompanionTouchSpellProxy",
+      actorId: spellCasterId,
+      procedureRef,
+      companionId: spellTargetId,
+      spellAction: "action",
+      mode: { tag: "cast" },
+    },
+    {
+      tag: "spawnedCompanionSharedSenses",
+      actorId: spellCasterId,
+      familiarId: spellTargetId,
+    },
+  ])("an act between two creatures: %o", (subject) => {
+    expect(stops(open, subject)).toBe(false);
+    expect(stops(allyEnclosed, subject)).toBe(false);
+    expect(stops(casterEnclosed, subject)).toBe(true);
+    expect(stops(targetEnclosed, subject)).toBe(true);
+  });
+
   test("not the acts a creature does by itself, or on its own turn", () => {
     const subjects: readonly BattleSubject[] = [
       { ...command, command: "endTurn" },
       { ...command, command: "endConcentration" },
       { ...command, command: "dropProne" },
+      // It rolled its barrier out of Moonbeam, and can shape-shift again.
+      { ...command, ...place, command: "persistentAreaSaveDamageExit" },
       { tag: "action", actorId: spellCasterId, action: "dodge" },
       // Letting go of a creature needs no way to it.
       { ...command, command: "releaseGrapple", targetId: spellTargetId },
@@ -208,6 +333,20 @@ describe("what reaches a creature only on the same side", () => {
     expect(reactors(withEnclosingBarrier(state, allyId), allyId)).toEqual([]);
     expect(reactors(bardEnclosed, allyId)).toEqual([]);
     expect(reactors(bardEnclosed, spellTargetId)).toEqual([spellTargetId]);
+  });
+
+  test("Cutting Words, on an ability check", () => {
+    const { state } = sphereBattle({
+      targetClassLevels: [{ className: "bard", level: 3 }],
+      targetResources: [cuttingWordsResource()],
+      targetUnitRefs: [reactionModifierUnitRef(cuttingWordsUnit().id)],
+    });
+    const bards = (battle: BattleState) =>
+      abilityCheckReductionCandidates(battle, spellCasterId, undefined).length;
+    expect(bards(state)).toBe(1);
+    expect(bards(withEnclosingBarrier(state, allyId))).toBe(1);
+    expect(bards(withEnclosingBarrier(state, spellTargetId))).toBe(0);
+    expect(bards(withEnclosingBarrier(state, spellCasterId))).toBe(0);
   });
 
   test("no movement through the space of an Incapacitated creature", () => {

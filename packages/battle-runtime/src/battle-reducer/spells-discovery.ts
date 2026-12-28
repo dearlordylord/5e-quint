@@ -9,6 +9,7 @@ import {
   creatureSiphoningSpellAttacks,
   spellAttackHasSiphoningRepeat,
 } from "../creature-spell-procedure.ts";
+import { enclosedCasterCannotPlaceArea } from "./enclosing-barrier-acts.ts";
 import { spellTargetHole } from "./spells-targeting.ts";
 import { discoverLongCastingSpellActs } from "./long-casting-discovery.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
@@ -339,7 +340,9 @@ export function discoverSupportedSpellInvocations(
   }
   const spellcastingPreventedByMagicSuppression =
     combatantInsideActiveMagicSuppressionEmanation(state, actorId);
-  const invocations = supportedSpellActs(state, actor);
+  const invocations = supportedSpellActs(state, actor).filter(
+    (invocation) => !enclosedCasterCannotPlaceArea(actor, invocation),
+  );
   const executionInvocations = invocations;
   const interruptionReactors =
     spellCastInterruptionReactionCapableReactors(state);

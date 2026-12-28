@@ -65,6 +65,20 @@ export type BattleMovementPathCostResult =
   | ({ readonly tag: "ok" } & BattleMovementPathCost)
   | { readonly tag: "invalid"; readonly message: string };
 
+/**
+ * The cost of a path that something else carries the mover along: its distance,
+ * whatever the ground and the mover's posture.
+ */
+export function carriedMovementPathCost(
+  path: BattleMovementPath,
+): Extract<BattleMovementPathCostResult, { readonly tag: "ok" }> {
+  return {
+    tag: "ok",
+    distanceFeet: sumFeet(path, (segment) => segment.distanceFeet),
+    extraCostFeet: movementFeet(0),
+  };
+}
+
 /** The cost of a priced path when every foot is spent at its own price. */
 export function battleMovementPathCostFeet(
   cost: BattleMovementPathCost,
