@@ -602,3 +602,21 @@ pnpm --filter @dnd/mcp exec vitest run src/selected-ray-publication.test.ts src/
 ```
 
 These hosts still run in one test process and close normally before reopening. Next kill the owning MCP process after commit but before delivery, wait for its exit and reopen the same session in a fresh process. Start regular/failed, then both surfaces and outcomes. Power loss, fsync behavior, cold Metamagic, the converted parent direction, `end_battle` and broader readiness remain unqualified. Production and prior negative witnesses remain intact.
+
+### Cold MCP process termination
+
+Research `6ac325a452ef` adds `selected-ray-cold-crash.test.ts` and its process worker. The parent prepares only the initial stored retry. A producer runs the actual MCP host, accepts the corrected Ray save, observes R+1 through a separate SQLite connection and suppresses the matching successful response. It records a receipt and kills itself with SIGKILL before cleanup. The parent waits for signal exit before starting a distinct consumer process.
+
+The consumer receives the database path, session identifier and surface, with a static deployment registry. It compares the logical row digest before public reads and recovers the same original Touch 3d6 question. It completes Touch once, checks Wizard 18 to 14 to 17 and Ogre 59 to 53, one slot, Action, Reaction and 10-foot Speed reduction, then performs three actual End Turns. Only held Concentration offers the next-turn repeat. Four cases pass independently on unchanged committed source, covering regular/ChatGPT and held/failed. Earlier stale-answer and duplicate-publication checks remain separate; this cold matrix does not repeat them.
+
+```sh
+pnpm --filter @dnd/mcp exec vitest run src/selected-ray-cold-crash.test.ts
+```
+
+This qualifies process termination after the observed commit, not power loss, fsync behavior, cold Metamagic or repeat execution. Public play still begins from a prepared stored retry. Next admit the candidate through the offered public Ready choice, retain the original native Touch owner, finish the battle publicly and verify returned sheets. Validate the exact reaction command before consulting deployment selection. Missing selected implementations must refuse without spending or publishing; restoration must use the saved selection without consulting the selector again. No production switch follows from the cold result.
+
+### Oracle regeneration and the next certificate
+
+On clean master `2b0e317c5503`, the normal corpus command overflows AJV's generated validator stack. Research `cb0aee1dabb4` moves the 152 ordinary-hole alternatives behind local schema references without changing validation options or corpus input. Expanding those references reproduces the original schema. `2443e16449b4` makes Trace parity validate the actual published schema rather than a transformed proxy, including a rejected negative movement budget. Independent execution passes 25 tests and the normal corpus command; its 2,207,113 output bytes equal the tracked corpus. An inline probe's baseline success does not reproduce the normal CLI failure.
+
+Integration `9dc1eab97f` passes the Oracle stage during full `pnpm regenerate`. The first later failure is the authored-id site certificate, reporting three authored identities in `lab1349-paid-owner/parent-fixture.ts`. Its consumers are test and MBT support. Rename that fixture as test support and update imports, preserving the certificate and executable Quint bridge. The failed run leaves no generated diff. Full regeneration and the second byte-stability run remain open.
