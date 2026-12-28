@@ -55,6 +55,26 @@ const labelled = (label: string) => (act: { readonly label: string }) =>
   act.label === label;
 const isMove = labelled("Move");
 
+/** Answers only the self-altitude route the current movement question offers. */
+const changesOwnAltitude = (distanceFeet: number, remainingFeet: number) =>
+  movesBy(
+    "controlledVerticalSuspensionMovement",
+    { distanceFeet },
+    ({
+      maxAltitudeChangeFeet: _maximum,
+      required: _required,
+      selfAltitude,
+      ...suspension
+    }) => {
+      expect(selfAltitude).toMatchObject({ remainingFeet });
+      return {
+        ...suspension,
+        movementMode: "selfAltitude",
+        altitudeChange: { direction: "up", distanceFeet },
+      };
+    },
+  );
+
 const answers =
   (kind: string, value: Json | readonly Json[]): Answer =>
   (hole) =>
@@ -125,6 +145,35 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
           }),
         ),
       ]);
+      expect(await movementSpentBy(table, CASTER)).toBe(20);
+    });
+  });
+
+  // Levitate: changing your own altitude is part of your move, up to 20 feet.
+  it("keeps one self-altitude budget across a recast and resets it next turn", async () => {
+    await plays("Levitator", async (table) => {
+      const levitates = () =>
+        table.act(labelled("Levitate"), [
+          castsAt(CASTER),
+          answers("controlledVerticalSuspensionInitialRise", {
+            distanceFeet: 10,
+          }),
+        ]);
+      await levitates();
+      // A fresh caster turn leaves its Action available for the recast.
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      await table.act(isMove, [changesOwnAltitude(15, 20)]);
+      expect(await movementSpentBy(table, CASTER)).toBe(15);
+      await levitates();
+      // Replacing the spell occurrence must leave only five feet this turn.
+      await table.act(isMove, [changesOwnAltitude(5, 5)]);
+      expect(await movementSpentBy(table, CASTER)).toBe(20);
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      await table.act(isMove, [changesOwnAltitude(20, 20)]);
       expect(await movementSpentBy(table, CASTER)).toBe(20);
     });
   });
