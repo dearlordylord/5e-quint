@@ -12,6 +12,12 @@ export function stanchWoundAbilityCheckHoleKey(
   return `battle:stanch-wound:${effectRef}:medicine-check`;
 }
 
+export function studyPhantasmAbilityCheckHoleKey(
+  effectRef: BattleEffectExecutionRef,
+): string {
+  return `battle:study-phantasm:${effectRef}:investigation-check`;
+}
+
 export function detachMonsterAbilityCheckHoleKey(
   effectRef: BattleEffectExecutionRef,
 ): string {

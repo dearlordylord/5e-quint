@@ -137,6 +137,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedCurse: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedPhantasm: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       spellDamageZeroHitPointProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       unhinderedMovement: (value) =>

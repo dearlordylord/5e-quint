@@ -105,6 +105,8 @@ const RUNTIME_NEEDS = {
   resolveGrantedFlightEnd: null,
   // The table's report of what the creature did, not the caster's act on it.
   completeSuggestedActivity: null,
+  // The phantasm is in the creature's mind, on its side of the barrier.
+  dealPhantasmDamage: null,
   // The damage follows from a hit that reached the creature.
   resolveMeleeHitRetaliatoryDamage: null,
   creatureFalls: null,

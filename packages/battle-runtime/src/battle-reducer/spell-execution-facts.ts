@@ -142,6 +142,10 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   spellDamageZeroHitPointProtection: { executionClass: "actionCast" },
   unhinderedMovement: { executionClass: "actionCast" },
   saveGatedCurse: { executionClass: "actionCast" },
+  saveGatedPhantasm: {
+    executionClass: "actionCast",
+    resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
+  },
   savingThrowAdvantageAndMaximizedHealing: { executionClass: "actionCast" },
   spellCastInterruptionReaction: {
     executionClass: "triggeredReactionOrActionCast",

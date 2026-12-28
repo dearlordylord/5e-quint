@@ -315,6 +315,7 @@ describe("BattleSubject identity", () => {
       },
       endPersistentAreaTraitForEnvironment: { areaId },
       endBurningForEnvironment: { targetId },
+      dealPhantasmDamage: { targetId },
       linkedDefenseResistanceDamageShareSeparation: { effectRef, targetId },
       completeSuggestedActivity: { effectRef, targetId },
       fixedCostMovementReplacement: { effectRef },
@@ -415,6 +416,7 @@ describe("BattleSubject identity", () => {
       detachCreature: { targetId, effectRef },
       extinguishFire: {},
       rollEnclosingBarrier: {},
+      studyPhantasm: { effectRef },
     } as const satisfies Record<
       BattleSubjectAction,
       Readonly<Record<string, unknown>>

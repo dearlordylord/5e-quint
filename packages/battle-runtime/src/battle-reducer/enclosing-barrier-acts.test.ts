@@ -203,6 +203,14 @@ describe("which acts a barrier stops", () => {
       // It rolled its barrier out of Moonbeam, and can shape-shift again.
       { ...command, ...place, command: "persistentAreaSaveDamageExit" },
       { tag: "action", actorId: spellCasterId, action: "dodge" },
+      // The table's reports of what an earlier spell does on its target.
+      { ...command, command: "dealPhantasmDamage", targetId: spellTargetId },
+      {
+        ...command,
+        command: "completeSuggestedActivity",
+        effectRef: place.effectRef,
+        targetId: spellTargetId,
+      },
       // Letting go of a creature needs no way to it.
       { ...command, command: "releaseGrapple", targetId: spellTargetId },
     ];

@@ -113,6 +113,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "designateDirectedMove":
     case "movableZoneReposition":
     case "movableZoneRam":
+    case "dealPhantasmDamage":
       return "runtimeEffectControl";
     case "releaseSpellCreatedHeldObject":
       return "runtimeHeldObjectRelease";
@@ -180,6 +181,7 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
         case "shakeAwakeFromStagedCondition":
         case "shakeAwakeFromAreaControl":
         case "stanchWound":
+        case "studyPhantasm":
         case "detachCreature":
         case "extinguishFire":
         case "rollEnclosingBarrier":

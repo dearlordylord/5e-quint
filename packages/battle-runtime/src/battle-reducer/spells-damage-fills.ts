@@ -1361,6 +1361,7 @@ export const SAVE_SELECTION_SPELL_PROCEDURES = [
   "saveGatedTurnConstraintBundle",
   "saveGatedRolledTurnBehavior",
   "compelledNextTurnBehavior",
+  "saveGatedPhantasm",
   "persistentAreaSaveCondition",
   "directionalPersistentArea",
 ] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
@@ -1474,6 +1475,7 @@ export function spellSavingThrowOutcomeHole(
           | "saveGatedRolledTurnBehavior"
           | "compelledNextTurnBehavior"
           | "saveGatedCurse"
+          | "saveGatedPhantasm"
           | "persistentAreaSaveCondition"
           | "directionalPersistentArea";
       }
@@ -1724,6 +1726,7 @@ function spellSavingThrowAreaInput(
       saveGatedRolledTurnBehavior: areaMembership,
       compelledNextTurnBehavior: areaMembership,
       saveGatedCurse: areaMembership,
+      saveGatedPhantasm: areaMembership,
     }),
   );
 }
@@ -1774,6 +1777,7 @@ function spellSaveAvoidedConditions(
       compelledNextTurnBehavior: () =>
         command === "grovel" ? (["prone"] as const) : [],
       saveGatedCurse: () => [],
+      saveGatedPhantasm: () => [],
       persistentAreaSaveCondition: () => ["prone"] as const,
       directionalPersistentArea: () => [],
     }),
@@ -1897,6 +1901,7 @@ export function spellSavingThrowAbility(
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
         | "saveGatedCurse"
+        | "saveGatedPhantasm"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle"
@@ -1940,6 +1945,7 @@ export function spellSavingThrowTargeting(
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
         | "saveGatedCurse"
+        | "saveGatedPhantasm"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle"

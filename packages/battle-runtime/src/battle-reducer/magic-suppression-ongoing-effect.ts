@@ -27,7 +27,9 @@ type TrackedOngoingSpellActiveEffect =
   | TrackedMagicSuppressionOngoingSpellActiveEffect
   | Extract<
       BattleActiveEffect,
-      { readonly kind: "spellEndTargetState" | "enclosingBarrier" }
+      {
+        readonly kind: "spellEndTargetState" | "phantasm" | "enclosingBarrier";
+      }
     >
   | (BattleActiveEffect & { readonly kind: "condition" });
 

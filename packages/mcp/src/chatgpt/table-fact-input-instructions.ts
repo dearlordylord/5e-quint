@@ -24,6 +24,7 @@ import {
   MOVEMENT_TERRAIN_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
+  PHANTASM_REACH_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
   OBJECT_IGNITION_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
@@ -68,6 +69,10 @@ const FACT_INSTRUCTIONS: readonly {
       "damageTakenReactionRequests" in hole &&
       hole.damageTakenReactionRequests !== undefined,
     instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: (hole) => "phantasmReachRequest" in hole,
+    instruction: PHANTASM_REACH_INSTRUCTION,
   },
   {
     applies: (hole) =>
