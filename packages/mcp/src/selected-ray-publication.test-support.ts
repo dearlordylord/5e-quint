@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { settleBattleRuntimeTransaction } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
@@ -7,6 +6,7 @@ import type { BattleFill } from "../../battle-runtime/src/battle-state-execution
 import { expect } from "vitest";
 import {
   battlePendingTransactionEnvelopeForSession,
+  settleBattleRuntimeTransaction,
   settleBattleRuntimeTransactionWithProcedure,
   type BattleRuntimeTransactionOperation,
 } from "../../battle-runtime/src/battle-runtime-transaction.ts";

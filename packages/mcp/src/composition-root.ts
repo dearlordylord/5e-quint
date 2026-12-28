@@ -1,4 +1,5 @@
 import type {
+  BattleInterruptProcedureDeployment,
   BattleProcedureDependencies,
   SelectOfferedInterruptProcedure,
 } from "@dnd/battle-runtime";
@@ -45,7 +46,7 @@ export type McpApplicationServices = {
   readonly statBlockCatalog: SrdStatBlockCatalog;
   readonly battleStatBlockExecutionCatalog: McpBattleStatBlockExecutionCatalog;
   readonly battleProcedureDependencies: BattleProcedureDependencies;
-  readonly selectOfferedInterruptProcedure?: SelectOfferedInterruptProcedure;
+  readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
   readonly createAdminMirrorPublication: (
     mirrorSessionId: AdminMirrorSessionId,
   ) => AdminMirrorPublication;
@@ -78,17 +79,21 @@ export function createMcpApplicationServices(
   }
 
   const adminMirror = adminMirrorConfigurationFromEnv();
+  const dependencies = new Map(input.battleProcedureDependencies);
+  const { selectOfferedInterruptProcedure } = input;
   return {
     unitLibrary: unitCatalog.catalog,
     statBlockCatalog: srdStatBlockCatalog,
     battleStatBlockExecutionCatalog:
       battleStatBlockExecutionCatalog(srdStatBlockCatalog),
-    battleProcedureDependencies: new Map(input.battleProcedureDependencies),
-    ...(input.selectOfferedInterruptProcedure === undefined
+    battleProcedureDependencies: dependencies,
+    ...(selectOfferedInterruptProcedure === undefined
       ? {}
       : {
-          selectOfferedInterruptProcedure:
-            input.selectOfferedInterruptProcedure,
+          interruptProcedureDeployment: {
+            selectOfferedInterruptProcedure,
+            dependencies,
+          },
         }),
     createAdminMirrorPublication: adminMirror.create,
     configuredAdminMirrorSessionId: adminMirror.sessionId,

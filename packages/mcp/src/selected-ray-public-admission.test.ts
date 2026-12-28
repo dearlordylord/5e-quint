@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type BattleFill, type BattleSubject } from "@dnd/battle-runtime";
 import { Schema } from "effect";
 import { expect, test } from "vitest";
+import { EndBattleOutputSchema } from "./battle-tool-output.ts";
 import {
   createMcpApplicationServices,
   createMcpPlaySessionRoot,
@@ -186,20 +187,23 @@ test.each(PUBLIC_CASES)(
         ({ label }) => label === "Vampiric Touch",
       );
       assert(cast);
-      let castSubject;
-      let attack;
-      if (surface === "chatgpt") {
+      async function targetTouchWithReadyCall() {
+        assert(cast);
         const [castCall] = cast.readyCalls ?? [];
         assert(castCall);
         const targeting = await play(castCall.tool, castCall.arguments);
-        castSubject = envelope(targeting).frontier.replaySubject;
         const touchAnswer = castsAt(TARGET, () => [], { distanceFeet: 5 })(
           asked(targeting, "targetChoice"),
         );
         assert(touchAnswer);
-        attack = await answer(targeting, "targetChoice", touchAnswer);
-      } else {
-        castSubject = cast.subject;
+        return {
+          castSubject: envelope(targeting).frontier.replaySubject,
+          attack: await answer(targeting, "targetChoice", touchAnswer),
+        };
+      }
+      async function targetTouchWithOfferedSubject() {
+        assert(cast);
+        const castSubject = cast.subject;
         const touchTarget = cast.initialHoles?.find(
           ({ kind }) => kind === "targetChoice",
         );
@@ -208,15 +212,22 @@ test.each(PUBLIC_CASES)(
           touchTarget,
         );
         assert(touchAnswer);
-        attack = await play("fill_battle_hole", {
-          subject: castSubject,
-          fill: {
-            kind: "targetChoice",
-            holeId: touchTarget.holeId,
-            ...touchAnswer,
-          },
-        });
+        return {
+          castSubject,
+          attack: await play("fill_battle_hole", {
+            subject: castSubject,
+            fill: {
+              kind: "targetChoice",
+              holeId: touchTarget.holeId,
+              ...touchAnswer,
+            },
+          }),
+        };
       }
+      const { castSubject, attack } =
+        surface === "chatgpt"
+          ? await targetTouchWithReadyCall()
+          : await targetTouchWithOfferedSubject();
       assert(castSubject);
       const interrupted = await hit(attack);
       const offered = envelope(interrupted);
@@ -370,13 +381,19 @@ test.each(PUBLIC_CASES)(
           message: SAVE_REFUSAL,
         });
         expect(envelope(refusal).frontier).toEqual(envelope(save).frontier);
+        expect(envelope(refusal).checkpoint).toEqual(envelope(save).checkpoint);
       } finally {
         await poisonHost.close();
       }
 
+      const returnedRetry = recordFrom(repository, playSessionId);
+      expect(returnedRetry.continuation).toEqual(beforeStale.continuation);
+      expect(returnedRetry.operations).toEqual(beforeStale.operations);
+      expect(returnedRetry.revision).toBe(beforeStale.revision + 1);
       const recovered = fresh(true);
       const recoveredHost = await connect(surface, recovered, repository);
       try {
+        expect(recordFrom(repository, playSessionId)).toEqual(returnedRetry);
         const resumed = await play(
           correction.call.name,
           correction.call.arguments,
@@ -463,6 +480,40 @@ test.each(PUBLIC_CASES)(
         ).toBe(maintained);
         const ended = await call("end_battle", {}, recoveredHost);
         expect(ended.isError, JSON.stringify(ended)).not.toBe(true);
+        const endOutput = Schema.decodeUnknownSync(
+          Schema.Struct({
+            operation: Schema.Struct({ result: EndBattleOutputSchema }),
+          }),
+        )(ended.structuredContent).operation.result;
+        const characterId = (combatantId: string) =>
+          start.initialCombatants.find(
+            (combatant) => combatant.combatantId === combatantId,
+          )?.characterId;
+        expect(endOutput.characters).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              characterId: characterId(TOUCH),
+              session: expect.objectContaining({
+                tag: "available",
+                hitPoints: { tag: "positive", currentHp: 17, tempHp: 0 },
+                spellSlotExpenditures: expect.arrayContaining([
+                  expect.objectContaining({ spellLevel: 3, expended: 1 }),
+                ]),
+              }),
+            }),
+            expect.objectContaining({
+              characterId: characterId(RAY),
+              session: expect.objectContaining({
+                tag: "available",
+                hitPoints: {
+                  tag: "positive",
+                  currentHp: initialHP(RAY),
+                  tempHp: 0,
+                },
+              }),
+            }),
+          ]),
+        );
         const afterEnd = recordFrom(repository, playSessionId);
         const endedRoot = value(
           decodePlaySessionContinuation(recovered, seed, afterEnd.continuation),
