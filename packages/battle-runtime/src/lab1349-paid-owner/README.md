@@ -6,6 +6,8 @@ The preliminary run passes all 17 lab cases and 19 native readied-transaction ca
 
 Node 22.22.2 / pnpm 10.29.3 frozen installation succeeds. `pnpm regenerate` refreshes the MCP continuation descriptor for the experiment's selection metadata and stops at Opaque Oracle corpus generation: AJV raises `RangeError: Maximum call stack size exceeded`. This is a failed generation gate, not a Touch/Ray mismatch. An earlier attempt ran before installation finished and failed dependency resolution; that setup attempt supplies no behavioral evidence. Remaining generators and whole-pass byte stability are not qualified. Production stays on its existing route.
 
+The four additional native files pass 48 cases: interrupt lifecycle continuation boundaries, transaction admission, unwind and SR04. Together with the preliminary 36, these are 84 distinct focused cases. Package typecheck passes. Independent execution repeats the 17 lab cases; it is a reproduction, not 17 additional cases. The catch-up merge is `8ad179ded5`. No new mixed-call MBT result is implied.
+
 ## Seeking with the last point
 
 Branch `research/1349-seeking-touch` builds on `b4e8416701`. The same caller now uses shared spell-attack after-roll decisions and the existing attack-roll question with Seeking options. A response retains the original miss and supplies a separate replacement d20. Shared Metamagic application and spell resource spending pay Seeking together with the cast; no new payment record or owner is retained.
