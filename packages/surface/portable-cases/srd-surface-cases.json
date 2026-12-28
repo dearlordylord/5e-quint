@@ -17320,7 +17320,19 @@
                     {
                       "kind": "teleport",
                       "maxFeet": 500,
-                      "destination": "unoccupied_visible_space"
+                      "destination": "seen_visualized_or_described_space",
+                      "companion": {
+                        "disposition": "willing",
+                        "withinFeet": 5,
+                        "arrivesWithinFeet": 5
+                      },
+                      "blockedArrivalDamage": {
+                        "expr": {
+                          "dice": 4,
+                          "dieSize": 6
+                        },
+                        "damageType": "force"
+                      }
                     }
                   ]
                 }

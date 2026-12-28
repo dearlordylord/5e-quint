@@ -549,6 +549,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "repeatableAreaSaveDamage",
   "selfTeleport",
   "creatureSummoning",
+  "accompaniedTeleportation",
   "targetingSaveInterdiction",
   "directCondition",
   "persistentArmorEffect",

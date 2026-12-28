@@ -280,6 +280,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       spellTargetList: (value) => projectHoleWithoutPresentationLabel(value),
       spellcastingAbilityCheck: (value) => projectMechanicalD20Hole(value),
+      simultaneousDamageOrder: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       endTurnOccurrenceOrder: (value) =>
         projectHoleWithoutPresentationLabel(value),
       selfRestorationChoice: (value) =>
@@ -297,6 +299,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
       teleportDestination: (value) =>
         projectHoleWithoutPresentationLabel(value),
       summonedCreaturePlacement: (value) =>
+        projectHoleWithoutPresentationLabel(value),
+      accompaniedTeleportation: (value) =>
         projectHoleWithoutPresentationLabel(value),
       temporaryAbilityCheckRollModeActiveEffectCount: (value) =>
         projectHoleWithoutPresentationLabel(value),

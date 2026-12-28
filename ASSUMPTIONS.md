@@ -174,6 +174,8 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A132](docs/assumptions/spells-items-weapons-and-classes.md#a132-a-chromatic-orb-that-hits-a-mirror-image-duplicate-doesnt-leap): A Chromatic Orb that hits a Mirror Image duplicate doesn't leap
 - [A174](docs/assumptions/spells-items-weapons-and-classes.md#a174-what-a-creature-in-gaseous-form-can-still-do-and-how-its-speed-changes): What a creature in Gaseous Form can still do, and how its Speed changes
 - [A175](docs/assumptions/spells-items-weapons-and-classes.md#a175-what-a-resilient-sphere-stops-and-what-it-leaves-alone): What a Resilient Sphere stops, and what it leaves alone
+
+- [A172](docs/assumptions/spells-items-weapons-and-classes.md#a172-dimension-doors-blocked-arrival-is-one-damage-roll-and-the-table-says-when-an-arrival-is-blocked): Dimension Door's blocked arrival is one damage roll, and the table says when an arrival is blocked
 - [A179](docs/assumptions/spells-items-weapons-and-classes.md#a179-a-chromatic-orb-doesnt-have-to-leap-to-its-caster): A Chromatic Orb doesn't have to leap to its caster
 - [A180](docs/assumptions/spells-items-weapons-and-classes.md#a180-a-ray-aimed-at-a-familiar-that-is-gone-is-lost): A ray aimed at a familiar that is gone is lost
 - [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage

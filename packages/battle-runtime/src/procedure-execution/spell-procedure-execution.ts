@@ -82,6 +82,7 @@ import type {
   SpellPostSaveAreaEffect,
   SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
+  SpellAccompaniedTeleportation,
   SpellRevival,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
@@ -1676,6 +1677,15 @@ export type CreatureSummoningSpellProcedureExecution =
     readonly summoning: SpellCreatureSummoning;
   };
 
+export type AccompaniedTeleportationSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "accompaniedTeleportation";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly teleportation: SpellAccompaniedTeleportation;
+  };
+
 export type SelfTransformationModeSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -2328,6 +2338,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly seeInvisibleObserverSight: SeeInvisibleObserverSightSpellProcedureExecution;
   readonly selfTeleport: SelfTeleportSpellProcedureExecution;
   readonly creatureSummoning: CreatureSummoningSpellProcedureExecution;
+  readonly accompaniedTeleportation: AccompaniedTeleportationSpellProcedureExecution;
   readonly selfTransformationMode: SelfTransformationModeSpellProcedureExecution;
   readonly triggeredArmorDefense: TriggeredArmorDefenseSpellProcedureExecution;
   readonly stagedSaveCondition: StagedSaveConditionSpellProcedureExecution;

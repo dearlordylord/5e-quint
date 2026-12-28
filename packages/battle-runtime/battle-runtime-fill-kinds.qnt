@@ -51,6 +51,7 @@ module battleRuntimeFillKinds {
     | TargetChoiceFillKind
     | TemporaryHitPointChoiceFillKind
     | TriggeredUseDecisionFillKind
+    | SimultaneousDamageOrderFillKind
     | SimultaneousEffectOrderFillKind
     | CunningStrikeOptionFillKind
     | TurnStartHeroicInspirationChoiceFillKind

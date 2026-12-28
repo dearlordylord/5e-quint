@@ -14,6 +14,21 @@
   spells that leave an area in place. The spell ends when the creature teleports
   out, and Dispel Magic can target the sphere from outside. The readings are in
   ASSUMPTIONS A175.
+
+- Dimension Door runs in battle, through a new spell procedure,
+  `accompaniedTeleportation`. The cast asks one hole of the same name: answer
+  with the destination and its distance, the willing creature brought along
+  (`companion`, or `null`), and whether the arrival is `clear` or `blocked`. A
+  clear arrival reports each traveller in the result's `teleports`, and moving
+  them stays with the client. A blocked one asks for a single 4d6 Force damage
+  roll for both travellers, and nobody moves (ASSUMPTIONS A172). With a companion
+  it then asks a new hole, `simultaneousDamageOrder`: the caster's player lists
+  the hole's `damagedIds` in the order they take the damage. The first hole's
+  `damageTakenReactionRequests` ask for what the companion needs to react to
+  that damage, with Retaliation for example.
+- Breaking: the result's `teleports` can hold a second kind of outcome,
+  `accompaniedTeleportation`, with `casterId`, `travellerId` and `destinationId`.
+  `selfTeleport` is unchanged.
 - Daylight runs in battle, through a new spell procedure, `sunlightEmission`.
   Its area fill, `sunlightArea`, names the point or the object that the sunlight
   comes from and the magical Darkness of level 3 or lower that it reaches, which

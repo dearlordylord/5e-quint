@@ -102,9 +102,12 @@ type SelfTeleportProjection = {
   readonly lastResult: LastResult;
 };
 
-type SelfTeleportOutcome = NonNullable<
-  Extract<BattleResolutionResult, { readonly tag: "resolved" }>["teleports"]
->[number];
+type SelfTeleportOutcome = Extract<
+  NonNullable<
+    Extract<BattleResolutionResult, { readonly tag: "resolved" }>["teleports"]
+  >[number],
+  { readonly kind: "selfTeleport" }
+>;
 
 type SelfTeleportRuntimeState = {
   readonly battle: BattleState;
@@ -526,7 +529,7 @@ function singleSelfTeleportOutcome(
 ): SelfTeleportOutcome {
   expect(result.teleports).toHaveLength(1);
   const teleport = result.teleports?.[0];
-  if (teleport === undefined) {
+  if (teleport?.kind !== "selfTeleport") {
     throw new Error("Expected Misty Step self-teleport outcome.");
   }
   return teleport;

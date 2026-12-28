@@ -75,6 +75,8 @@ export const tableHandling = (
       spellAreaChoice,
       teleportDestination: moves.teleportDestination,
       summonedCreaturePlacement: moves.summonedCreaturePlacement,
+      accompaniedTeleportation: moves.accompaniedTeleportation,
+      simultaneousDamageOrder: moves.simultaneousDamageOrder,
       movement: moves.movement,
       movableZoneRamMovement: moves.movableZoneRamMovement,
       movableZoneRepositionMovement: moves.movableZoneRepositionMovement,
