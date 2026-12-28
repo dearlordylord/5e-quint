@@ -243,6 +243,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       persistentAreaSaveComposite: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      creatureTypeWardedArea: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       sunlightEmission: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       soundlessArea: (value) =>

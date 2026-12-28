@@ -1730,6 +1730,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      creatureTypeWardedArea: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       magicalDarknessPointOrigin: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2319,6 +2331,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedPhantasm",
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
+  "creatureTypeWardedArea",
   "sunlightEmission",
   "soundlessArea",
   "magicSuppressionEmanation",
@@ -4523,6 +4536,7 @@ function spendSpellActResolutionResources(
       persistentAreaSaveConditionEscape: spendSpellCast,
       persistentAreaSaveComposite: spendSpellCast,
       magicalDarknessPointOrigin: spendSpellCast,
+      creatureTypeWardedArea: spendSpellCast,
       sunlightEmission: spendSpellCast,
       soundlessArea: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,

@@ -8,10 +8,12 @@ import { movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
   AREA_ID,
+  CASTER,
   PICKED,
   POSITION_ID,
   SEEN,
   UNSEEN,
+  nearWithin,
   viewOfPoint,
   world,
   type Asked,
@@ -90,6 +92,29 @@ const selfEmanations = (): readonly BattleSpellAreaIdentityChoice[] => [
   },
 ];
 
+const wards = (
+  {
+    creatureTypeChoices,
+    rangeFeet,
+  }: Extract<
+    AreaQuestion["area"],
+    { readonly kind: "creatureTypeWardedCylinder" }
+  >,
+  sight: Sight,
+): readonly BattleSpellAreaIdentityChoice[] => [
+  {
+    kind: "creatureTypeWardedArea",
+    areaId: AREA_ID,
+    casterSightFacts: {
+      ...viewOfPoint(sight),
+      distanceFeet: nearWithin(rangeFeet),
+    },
+    creatureTypes: creatureTypeChoices,
+    direction: "keepsOut",
+    insideIds: [CASTER],
+  },
+];
+
 const areasOf = (
   { area }: AreaQuestion,
   sight: Sight,
@@ -113,6 +138,7 @@ const areasOf = (
       pointOriginDeflectingWall: () => [
         { kind: "anchoredPointOriginWallArea" as const, ...placed },
       ],
+      creatureTypeWardedCylinder: (ward) => wards(ward, sight),
       selfOriginEmanation: selfEmanations,
       unoccupiedSpaceOriginEmanation: () => [
         {
