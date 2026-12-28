@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "7cb7954f4833d6314ea03be7d8c7fecf4d5787e81013202bafcbf185cc78b55d"
+        "sha256": "9bd91cbdabe5ec86cd9164eaaf960bc68a884f2370bc0eeb5e556a558852a586"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "a275e1e4dcc6f4ebba11f668ad5d2ea249ca81c5bf30ed7f74d01eb7c2300f28"
+        "sha256": "0d31597a2b2081f8ffdf95a0db09c66e171458a4fd97287195b4fe3a531cc82f"
       }
     ]
   },
@@ -111,7 +111,8 @@
     "BATTLE.SPELL.WIND_WALL",
     "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
     "BATTLE.SPELL.PHANTASM",
-    "BATTLE.SPELL.SOUNDLESS_AREA"
+    "BATTLE.SPELL.SOUNDLESS_AREA",
+    "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -187,7 +188,8 @@
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
-      "BATTLE.SPELL.SOUNDLESS_AREA"
+      "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -262,7 +264,8 @@
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
-      "BATTLE.SPELL.SOUNDLESS_AREA"
+      "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -337,7 +340,8 @@
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
-      "BATTLE.SPELL.SOUNDLESS_AREA"
+      "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -446,7 +450,8 @@
       "BATTLE.SPELL.WIND_WALL",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
-      "BATTLE.SPELL.SOUNDLESS_AREA"
+      "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
     ]
   },
   "sourceOrPurePaths": [
@@ -707,6 +712,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts",
@@ -736,6 +742,7 @@
     "packages/battle-runtime/src/battle-reducer/targeting-save-interdiction.ts",
     "packages/battle-runtime/src/battle-reducer/turn-action-bar.ts",
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+    "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
     "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
     "packages/battle-runtime/src/battle-reducer/unit-features.ts",
     "packages/battle-runtime/src/battle-reducer/weapon-attack-duplicate-hit.ts",
@@ -776,6 +783,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
@@ -803,6 +811,7 @@
     "packages/battle-runtime/battle-runtime-spell-rider-bridge.qnt",
     "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt",
     "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
     "packages/battle-runtime/battle-runtime-warding-bond.qnt",
     "packages/battle-runtime/src/acid-arrow-timing.mbt.test.ts",
     "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
@@ -874,11 +883,13 @@
     "packages/battle-runtime/src/sunlight-emission.mbt.test.ts",
     "packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts",
     "packages/battle-runtime/src/turn-boundary-effect-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/turn-end-ethereal-phase.mbt.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-alter-self.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-blink.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-blur.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-cloudkill-area-hazard.test.ts",
@@ -973,6 +984,7 @@
     "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-sunlight-emission.mbt.qnt",
     "packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
@@ -981,13 +993,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 162,
+      "semanticCore": 163,
       "bridge": 4,
-      "mbtFixture": 3,
+      "mbtFixture": 4,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 181
+      "totalResolvedOwnerPaths": 183
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1146,6 +1158,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
@@ -1163,7 +1176,8 @@
       "mbtFixture": [
         "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
         "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
-        "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt"
       ],
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-actor-combatants.qnt",
@@ -1226,10 +1240,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 82,
-    "sourceOrPure": 334,
-    "parityOrFixture": 148,
-    "qntFixtureSpec": 41,
+    "obligationCount": 83,
+    "sourceOrPure": 337,
+    "parityOrFixture": 151,
+    "qntFixtureSpec": 42,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
