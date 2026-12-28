@@ -63,6 +63,7 @@ import {
 } from "./lowering-dice-play.test-support.ts";
 import {
   castsAtOnly,
+  redirects,
   redirectsAt,
 } from "./spell-target-answers.test-support.ts";
 import {
@@ -259,10 +260,6 @@ const inSphere =
       ? { spatialFacts: [{ ...hole.sphereFactRequest, targetIds }] }
       : undefined;
 
-const redirects: Answer = (hole) =>
-  hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
-    ? { value: "use" }
-    : undefined;
 const WRONG_D8 = [[9], [1, 2]] as const;
 
 describe.each(SURFACES)(

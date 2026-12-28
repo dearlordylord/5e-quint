@@ -61,6 +61,12 @@ export const dispelsTheOnlySpell: Answer = dispels(
   ({ kind }) => kind === "magicalEffect",
 );
 
+/** The Monk spends a Focus Point to send the deflected damage at a creature. */
+export const redirects: Answer = (hole) =>
+  hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
+    ? { value: "use" }
+    : undefined;
+
 /** Deflect Attacks sends the damage at a creature within 5 feet of the Monk. */
 export const redirectsAt =
   (monkId: string, targetId: string): Answer =>

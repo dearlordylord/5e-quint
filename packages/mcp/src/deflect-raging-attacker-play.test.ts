@@ -40,9 +40,8 @@ import {
   openQuestion,
   rollsFor,
 } from "./lowering-dice-play.test-support.ts";
-import { redirectsAt } from "./spell-target-answers.test-support.ts";
+import { redirects, redirectsAt } from "./spell-target-answers.test-support.ts";
 
-const REDIRECT = "Spend a Focus Point to redirect the reduced attack damage?";
 const REDIRECT_TARGET = "Attack damage reduction redirect target";
 
 const EnemyRequestSchema = Schema.Struct({
@@ -61,9 +60,6 @@ const attacksEnemy =
       relationshipFacts: [{ ...request, targetId, targetIsEnemy: true }],
     };
   };
-
-const redirects: Answer = (hole) =>
-  hole.label === REDIRECT ? { value: "use" } : undefined;
 
 const PoolsSchema = Schema.Struct({
   resources: Schema.NonEmptyArray(
