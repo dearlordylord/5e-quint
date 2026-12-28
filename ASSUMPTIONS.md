@@ -96,6 +96,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A147](docs/assumptions/space-sight-movement-and-areas.md#a147-an-area-that-saves-on-the-first-entry-on-a-turn-or-at-a-turns-start-saves-once-per-turn): An area that saves on the first entry on a turn or at a turn's start saves once per turn
 - [A150](docs/assumptions/space-sight-movement-and-areas.md#a150-conjure-animals-pack-moves-30-feet-over-its-casters-turn-once-the-caster-has-moved): Conjure Animals' pack moves 30 feet over its caster's turn, once the caster has moved
 - [A152](docs/assumptions/space-sight-movement-and-areas.md#a152-wall-of-fire-burns-a-creature-on-entering-the-wall-and-again-when-its-turn-ends-by-it): Wall of Fire burns a creature on entering the wall and again when its turn ends by it
+- [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 

@@ -1969,7 +1969,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -3077,23 +3077,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2544,
         "lineStart": 2544,
@@ -3112,22 +3102,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -3172,7 +3162,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -3981,23 +3971,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3957,
         "lineStart": 3957,
@@ -4016,22 +3996,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -4076,7 +4056,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -4610,13 +4590,23 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 8160,
         "lineStart": 8160,
@@ -4635,22 +4625,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -4773,23 +4763,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8175,
         "lineStart": 8175,
@@ -4808,22 +4788,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -4868,7 +4848,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -5864,7 +5844,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -6514,13 +6494,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10754,
         "lineStart": 10754,
@@ -6539,22 +6529,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -6711,7 +6701,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -8204,72 +8194,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["blink"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:blink",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"blink\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10754",
-        ".references/srd-5.2.1/classes.md:8160",
-        ".references/srd-5.2.1/spells.md:842"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "blink",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 8160,
-            "lineStart": 8160,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "blink",
-          "className": "Wizard",
-          "concept": "Wizard spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10754,
-            "lineStart": 10754,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Blink",
-        "Wizard spell list Blink"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["call_lightning"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid"],
@@ -8350,6 +8274,94 @@
         }
       ],
       "sampleConcepts": ["Druid spell list Conjure Animals"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["daylight"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Druid", "Sorcerer"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:daylight",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"daylight\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2544",
+        ".references/srd-5.2.1/classes.md:3957",
+        ".references/srd-5.2.1/classes.md:8175",
+        ".references/srd-5.2.1/spells.md:1643"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "daylight",
+          "className": "Cleric",
+          "concept": "Cleric spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2544,
+            "lineStart": 2544,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Druid",
+          "concept": "Druid spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3957,
+            "lineStart": 3957,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8175,
+            "lineStart": 8175,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Daylight",
+        "Druid spell list Daylight",
+        "Sorcerer spell list Daylight"
+      ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -9366,6 +9378,72 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["blink"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:blink",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"blink\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10754",
+        ".references/srd-5.2.1/classes.md:8160",
+        ".references/srd-5.2.1/spells.md:842"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "blink",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 8160,
+            "lineStart": 8160,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "blink",
+          "className": "Wizard",
+          "concept": "Wizard spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10754,
+            "lineStart": 10754,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Blink",
+        "Wizard spell list Blink"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["create_food_and_water"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric"],
@@ -9404,94 +9482,6 @@
         }
       ],
       "sampleConcepts": ["Cleric spell list Create Food and Water"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["daylight"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Druid", "Sorcerer"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:daylight",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"daylight\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2544",
-        ".references/srd-5.2.1/classes.md:3957",
-        ".references/srd-5.2.1/classes.md:8175",
-        ".references/srd-5.2.1/spells.md:1643"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "daylight",
-          "className": "Cleric",
-          "concept": "Cleric spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2544,
-            "lineStart": 2544,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Druid",
-          "concept": "Druid spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3957,
-            "lineStart": 3957,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8175,
-            "lineStart": 8175,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Daylight",
-        "Druid spell list Daylight",
-        "Sorcerer spell list Daylight"
-      ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -46490,7 +46480,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47598,23 +47588,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2544,
         "lineStart": 2544,
@@ -47633,22 +47613,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -47693,7 +47673,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48502,23 +48482,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3957,
         "lineStart": 3957,
@@ -48537,22 +48507,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48597,7 +48567,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -49131,13 +49101,23 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 8160,
         "lineStart": 8160,
@@ -49156,22 +49136,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -49294,23 +49274,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8175,
         "lineStart": 8175,
@@ -49329,22 +49299,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49389,7 +49359,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50385,7 +50355,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51035,13 +51005,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10754,
         "lineStart": 10754,
@@ -51060,22 +51040,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -51232,7 +51212,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -61777,9 +61757,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 70,
+      "character-battle-to-battle": 71,
       "character-sheet": 4,
-      "future-runtime-owner-before-sdk": 36,
+      "future-runtime-owner-before-sdk": 35,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61788,8 +61768,8 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 36,
-      "sdk-scenario-needed": 27,
+      "future-owner-before-sdk": 35,
+      "sdk-scenario-needed": 28,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
@@ -61819,13 +61799,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 352,
+      "character-battle-to-battle": 353,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 43,
+      "future-runtime-owner-before-sdk": 42,
       "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 106,
       "table-only-closure": 22
@@ -61852,8 +61832,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 43,
-      "sdk-scenario-needed": 430,
+      "future-owner-before-sdk": 42,
+      "sdk-scenario-needed": 431,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 22
     },
@@ -81410,72 +81390,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["blink"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:blink",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"blink\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10754",
-        ".references/srd-5.2.1/classes.md:8160",
-        ".references/srd-5.2.1/spells.md:842"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "blink",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 8160,
-            "lineStart": 8160,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "blink",
-          "className": "Wizard",
-          "concept": "Wizard spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10754,
-            "lineStart": 10754,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Blink",
-        "Wizard spell list Blink"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["call_lightning"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid"],
@@ -81556,6 +81470,94 @@
         }
       ],
       "sampleConcepts": ["Druid spell list Conjure Animals"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["daylight"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Druid", "Sorcerer"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:daylight",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"daylight\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2544",
+        ".references/srd-5.2.1/classes.md:3957",
+        ".references/srd-5.2.1/classes.md:8175",
+        ".references/srd-5.2.1/spells.md:1643"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "daylight",
+          "className": "Cleric",
+          "concept": "Cleric spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2544,
+            "lineStart": 2544,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Druid",
+          "concept": "Druid spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3957,
+            "lineStart": 3957,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8175,
+            "lineStart": 8175,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Daylight",
+        "Druid spell list Daylight",
+        "Sorcerer spell list Daylight"
+      ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -82572,6 +82574,72 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["blink"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:blink",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"blink\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10754",
+        ".references/srd-5.2.1/classes.md:8160",
+        ".references/srd-5.2.1/spells.md:842"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "blink",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 8160,
+            "lineStart": 8160,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "blink",
+          "className": "Wizard",
+          "concept": "Wizard spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10754,
+            "lineStart": 10754,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Blink",
+        "Wizard spell list Blink"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["create_food_and_water"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric"],
@@ -82610,94 +82678,6 @@
         }
       ],
       "sampleConcepts": ["Cleric spell list Create Food and Water"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["daylight"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Druid", "Sorcerer"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:daylight",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"daylight\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2544",
-        ".references/srd-5.2.1/classes.md:3957",
-        ".references/srd-5.2.1/classes.md:8175",
-        ".references/srd-5.2.1/spells.md:1643"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "daylight",
-          "className": "Cleric",
-          "concept": "Cleric spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2544,
-            "lineStart": 2544,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Druid",
-          "concept": "Druid spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3957,
-            "lineStart": 3957,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8175,
-            "lineStart": 8175,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Daylight",
-        "Druid spell list Daylight",
-        "Sorcerer spell list Daylight"
-      ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },

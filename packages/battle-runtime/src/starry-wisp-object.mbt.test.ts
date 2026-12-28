@@ -1043,6 +1043,9 @@ function projectLightEmitterAttachment(
       positionId: light.positionId,
       form: light.form,
     })),
+    Match.when({ kind: "area" }, () => {
+      throw new Error("Starry Wisp sheds light from its target.");
+    }),
     Match.exhaustive,
   );
 }

@@ -5,8 +5,8 @@
 //
 // A creature a spell took off the battlefield: held in a harmless demiplane
 // until the spell ends, on the Ethereal Plane until its next turn or the end of
-// the spell, or on another plane for good. Nothing on the battlefield reaches it, and it reaches
-// nothing there (ASSUMPTIONS.md A119 and A173).
+// the spell, or on another plane for good. Nothing on the battlefield reaches
+// it, and it reaches nothing there (ASSUMPTIONS.md A119 and A173).
 // RAW: .references/srd-5.2.1/spells.md, "Banishment" ("One creature that you
 // can see within range must succeed on a Charisma saving throw or be
 // transported to a harmless demiplane for the duration. While there, the

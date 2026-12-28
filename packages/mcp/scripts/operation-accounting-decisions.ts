@@ -3063,6 +3063,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    sunlightEmission: account(
+      "dispatch",
+      "sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     makeStable: account(
       "dispatch",
       "makeStable",
@@ -3815,6 +3824,15 @@ export const OPERATION_ACCOUNTING = {
     magicalDarknessPointOrigin: account(
       "operation",
       "cast:magicalDarknessPointOrigin",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    sunlightEmission: account(
+      "operation",
+      "cast:sunlightEmission",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

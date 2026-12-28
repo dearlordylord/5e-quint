@@ -3,13 +3,14 @@
   "kind": "spell",
   "mechanics": {
     "attachment": {
-      "holeId": "daylight_point",
+      "holeId": "daylight_origin",
       "kind": "hole",
-      "label": "spell origin point",
+      "label": "spell origin point or object",
       "value": {
         "kind": "area",
         "origin": {
-          "kind": "point_within_range"
+          "kind": "point_or_object_within_range",
+          "objectTargetRelation": "not_worn_or_carried"
         },
         "shape": {
           "kind": "sphere",
@@ -39,7 +40,17 @@
         "effect": {
           "brightRadiusFeet": 60,
           "dimAdditionalFeet": 60,
-          "kind": "emit_bright_and_dim_illumination"
+          "kind": "emit_bright_and_dim_illumination",
+          "sunlight": true
+        },
+        "trigger": {
+          "kind": "passive"
+        }
+      },
+      {
+        "effect": {
+          "kind": "end_overlapping_spell_created_darkness",
+          "maxSpellLevel": 3
         },
         "trigger": {
           "kind": "passive"

@@ -190,6 +190,20 @@ export const COMPELLED_ROUTE_INSTRUCTION =
 export const NOT_TAKEN_INSTRUCTION =
   "When hole.acceptsNotTaken is true, {kind: notTaken, holeId} is an answer too. For a movement it says that the creature has nowhere to go (a wall, a corner, already beside the creature it approaches) and stays where it is; one that can go part of the way moves that far instead. For a targetChoice it says that the spell makes no attack, because no creature is within reach or its caster doesn't want one.";
 
+/** SRD 5.2.1 "Daylight" (ASSUMPTIONS A168). */
+export const SUNLIGHT_AREA_INSTRUCTION =
+  "For hole.area.kind pointOrObjectOriginSphere, send value.kind sunlightArea with origin {kind: point, areaId} or {kind: object, objectId, wornOrCarried: false}. The sunlight reaches radiusFeet from there, except where every line to it is blocked. For each entry of hole.spellCreatedDarknessOverlapChoices whose area it shares any of, put {kind: spellCreatedDarknessOverlapsArea, effectRef} in spellCreatedDarknessOverlaps; otherwise send [].";
+
+/** SRD 5.2.1 "Darkness" and "Daylight" (ASSUMPTIONS A168). */
+export const SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION =
+  "For each entry of hole.spellCreatedLightOverlapChoices whose Bright or Dim Light (for sunlight, only its Bright Light) shares any of the new Darkness's area, put {kind: spellCreatedLightOverlapsArea, effectRef} in value.spellCreatedLightOverlaps.";
+
+/** What fill_battle_hole says about a spell's sunlight and Darkness. */
+export const SUNLIGHT_AND_DARKNESS_INSTRUCTIONS = [
+  SUNLIGHT_AREA_INSTRUCTION,
+  SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
+] as const;
+
 /** What fill_battle_hole says about a walk, and about a flight that ends. */
 export const WALK_INSTRUCTIONS: readonly string[] = [
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,

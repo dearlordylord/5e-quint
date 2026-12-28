@@ -174,6 +174,7 @@ export const IlluminationEmissionSchema = Schema.Union([
     kind: Schema.Literal("brightAndDim"),
     brightRadiusFeet: MovementFeet,
     dimAdditionalFeet: MovementFeet,
+    sunlight: Schema.optionalKey(Schema.Literal(true)),
   }),
 ]);
 
