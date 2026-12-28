@@ -584,3 +584,21 @@ pnpm --filter @dnd/mcp exec vitest run src/recoverable-play-session-protocol.tes
 ```
 
 Then test the actual revision-checked SQLite commit and loss of an actual MCP response frame through regular and ChatGPT. A failure before commit must preserve the stored bytes. A lost response after commit must reopen the accepted Touch question without repeating Ray, costs or healing. Two contenders that loaded the same revision must not both commit. Server reconstruction within one test process must not be reported as another cold-process result. The publication contract here is the authoritative world snapshot followed by client reply delivery; no new external event ledger is required. Full regeneration, complexity and the remaining migration gates stay open.
+
+### Action publication, lost replies and retries
+
+**Continue with a real process crash; keep production unchanged.** Research `61f0df10b191` and `c3987cc73b94` add four regular/ChatGPT by held/failed Concentration scenarios and one opposing-answer race. Public play starts at a legitimate selected Ray's returned save retry after Action Touch setup.
+
+Each scenario aborts the real SQLite UPDATE with a temporary trigger. The entire row, revision and command archive remain unchanged. Removing the trigger and retrying the same arguments accepts once. A transparent repository observer returns the original result. The test suppresses the actual successful SDK response by request ID after observing the committed successor. New services, server and repository reopen the original Touch 3d6 question. Public resends of old Ray and completed Touch damage refuse without changing the entire record.
+
+Wizard goes from 18 to 14 after Ray and 17 after Touch; Ogre goes from 59 to 53. After Touch settles, stored state again shows one spent slot, Action and Reaction, and one 10-foot Speed reduction. This catches the independent review's counterexample of correct HP with a second slot charged at settlement. Three actual End Turns return to Wizard, with repeat offered only for held Concentration. Repeat execution is not checked here.
+
+The race uses two public clients, two hosts and two SQLite connections in one process. Both real commit calls receive the same revision. One commits, one conflicts, the losing public answer refuses, and exactly R+1 retains the winner's world and pending Touch.
+
+Five publication cases pass. Publication plus selected-restore files pass eight independently on exact clean `c3987cc73b94`, with unchanged hashes. Types, descriptor, selected lint and commit checks pass. Independent source review finds no blockers for this scope. The unchanged mixed Quint bridge passed integration at `ca5304ba87` with 24 one-trace adapter replays, adding no roll coverage. Merge `cec91d8a57` integrates publication with cold Runtime recovery; its publication, selected-restore and existing storage files pass 12 cases.
+
+```sh
+pnpm --filter @dnd/mcp exec vitest run src/selected-ray-publication.test.ts src/selected-ray-play-session-restore.test.ts
+```
+
+These hosts still run in one test process and close normally before reopening. Next kill the owning MCP process after commit but before delivery, wait for its exit and reopen the same session in a fresh process. Start regular/failed, then both surfaces and outcomes. Power loss, fsync behavior, cold Metamagic, the converted parent direction, `end_battle` and broader readiness remain unqualified. Production and prior negative witnesses remain intact.

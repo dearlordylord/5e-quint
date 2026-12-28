@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next viable experiment, phase 1.** [Exclusive publication and lost replies](migration.md#fresh-process-action-and-mcp-reopening). Cold Action recovery and configured MCP reopening pass. An unavailable selected implementation now refuses before commit and preserves the original question. Test same-revision contenders, a failure before commit and a lost actual response frame through both public surfaces before considering a switch.
+**Next viable experiment, phase 1.** [Cold MCP after a committed reply is lost](migration.md#action-publication-lost-replies-and-retries). Research `c3987cc73b94` passes both public surfaces and both save outcomes with a real SQL abort, dropped response, duplicate replies and same-revision CAS. Kill the owning MCP process after commit but before delivery, wait for its exit and reopen the same session in a fresh process. Begin regular/failed, then extend the matrix. Keep production unchanged.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, full answer-admission qualification and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [Cold Action and guarded MCP reopening](migration.md#fresh-process-action-and-mcp-reopening). Research `b4d3d2417f60` passes four cold checks independently after correcting the subprocess runner. Research `1901c2aa77f4` passes seven selected and storage checks, independently reproduced, plus 17 existing protocol checks. Types, descriptor and selected lint pass. The first MCP refusal remains preserved in `69da5262fce1`. Publication checks are next. The prior Metamagic Quint bridge remains intact. Full regeneration still fails on clean master; complexity and broader qualification remain open. Production remains unchanged.
+**Pending owner decision** — none. **Last evidence** — Research `c3987cc73b94`: five publication scenarios plus three selected-restore cases pass independently on unchanged source. Types, descriptor and selected lint pass. Four cold Runtime checks and the prior Metamagic Quint bridge remain intact. Same-process MCP publication is qualified only for the tested Action route. Cold MCP and process crash remain open. Full regeneration still fails on clean master; diagnosis and a schema representation candidate are under independent review. Complexity and broader qualification remain open.
 
 ## Run the work
 
@@ -42,15 +42,15 @@ Escalate to the user only for a material product tradeoff that existing policy c
 
 Record the proposal and both next actions above before asking. Apply a yes or no only to that proposal. Treat a comment as a constraint, revise the plan and proceed within scope. Silence grants no approval. Clear the pending decision when resolved. Keep routine updates brief and send no intermediate deliberations.
 
-| Work item                                                            | Start after | Status                                                                                            |
-| -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
-| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                     |
-| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)        |
-| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                        |
-| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)                 |
-| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route)      |
-| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open           |
-| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [MCP dependencies and exclusive publication](migration.md#fresh-process-action-and-mcp-reopening) |
+| Work item                                                            | Start after | Status                                                                                         |
+| -------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------- |
+| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                  |
+| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)     |
+| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                     |
+| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)              |
+| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route)   |
+| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open        |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Cold MCP after process termination](migration.md#action-publication-lost-replies-and-retries) |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
 

@@ -185,3 +185,14 @@ Independent expectations for the next experiment were fixed before its results. 
 - Keep missing-dependency and new-answer poison controls. An unavailable implementation must refuse before commit, retaining the original question and record. A callback armed after restoration must receive the new corrected save; its refusal must preserve the pending world and question.
 
 Server reconstruction in one test PID proves reopening from SQLite, not a cold OS restart. Dropping a response after commit does not prove storage survives an OS crash during its write. Versioned implementation IDs must retain their meaning across deployments. Deriving the same saved question does not prove the next answer has the same semantics. Registered resolvers must remain free of external effects because validation replays them privately. The extra validation cost is unmeasured; no latency qualification is claimed.
+
+## Cold MCP after a committed response
+
+Independent expectations precede the new test's results. The [same-process publication result](migration.md#action-publication-lost-replies-and-retries) does not establish cold MCP recovery. Begin regular/failed Action Touch calling selected Ray, then extend both surfaces and outcomes.
+
+- Match the corrected save's successful outbound response by request ID. A separate SQLite connection must observe R+1. Withhold the frame and SIGKILL only the owning process before cleanup. The parent must observe actual signal exit before starting a distinct consumer PID.
+- Consumer state comes only from the same SQLite session and static deployment registry. Lookup identifiers and diagnostic receipt metadata are allowed. A seeded world, live token, accepted-input reconstruction and producer closures are not. Compare a logical row digest before public reads, since WAL and checkpoint operations can change file bytes.
+- Recover the original Touch 3d6 question publicly, reject old replies without a record change, and finish once. Recheck paid resources after settlement, expected Wizard 18 to 14 to 17 and Ogre 59 to 53, three actual End Turns and the Concentration-dependent repeat offer.
+- Missing and poisoned dependencies need a separately retained still-pending Ray save. Do not assume every post-Ray snapshot needs the child implementation; use its actual archive. A poisoned new corrected save must reach the selected callback and refuse without publishing.
+
+The parent may prepare the initial stored scene. Producer and consumer must each execute their own MCP host in separate processes. Consumer preparation cannot reconstruct that scene. This checks process termination on the current Node and format, not power-loss or fsync guarantees. Preserve versioned implementation IDs and one publication owner.
