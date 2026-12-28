@@ -1,0 +1,11 @@
+{
+  "serverId": 183322762,
+  "head": "529801232ea5d7ea8683a02faed1fa9cf04cb85f",
+  "tree": "b4b634a7a64bdb449f739360ea8cc12b77081d03",
+  "newX64ActualSetupReviewed": true,
+  "rootGO": true,
+  "newCaptureSHA256": "f58e8860556be43ffa284fbc474636f3c02b7ce43cbb62ee9cabfd8eea06d4d7",
+  "fullGuardSHA256": "210ba4d1e67516a8fd914bc03ed5041fdf9214177fb5c038ac46d5f3abf98cc0",
+  "reuse": "same74actual maps afterfailedcontract are exactcapture529; beforestage reasserts; only4snapshotsmaychange",
+  "priorFailureReceiptSHA256": "149e212eebf89429fd66a12e45bd828b5101fa53fe8f1766ea9a9b48c4822e32"
+}

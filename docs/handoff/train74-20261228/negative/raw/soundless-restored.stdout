@@ -1,0 +1,15 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/soundless-area.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-negative-v1/soundless-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/soundless-area.test.ts (26 tests) 665ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  07:29:48
+   Duration  8.86s (transform 5.70s, setup 0ms, import 8.09s, tests 665ms, environment 0ms)
+
+JSON report written to [evidence]/train74-negative-v1/soundless-restored.vitest.json

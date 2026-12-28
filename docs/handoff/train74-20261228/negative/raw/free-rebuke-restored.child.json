@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/hellish-rebuke-reaction-spell.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train74-negative-v1/free-rebuke-restored.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798443014.2355707,
+  "pid": 46259,
+  "pgid": 46259,
+  "exit": 0,
+  "elapsedSeconds": 8.37334156036377
+}

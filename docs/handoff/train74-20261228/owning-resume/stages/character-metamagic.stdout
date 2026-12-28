@@ -1,0 +1,15 @@
+
+> @dnd/character-battle-runtime@0.0.0 test [repository]/packages/character-battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/sorcery-incarnate-metamagic-sdk-handoff.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-owning-resume-v1/character-metamagic.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/character-battle-runtime
+
+ ✓ src/sorcery-incarnate-metamagic-sdk-handoff.test.ts (14 tests) 2648ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  07:07:54
+   Duration  11.69s (transform 6.49s, setup 0ms, import 8.94s, tests 2.65s, environment 0ms)
+
+JSON report written to [evidence]/train74-owning-resume-v1/character-metamagic.vitest.json

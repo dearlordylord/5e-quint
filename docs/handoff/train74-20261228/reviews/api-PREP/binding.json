@@ -1,0 +1,11 @@
+{
+  "head": "82f4bab78e8ec1e86e66198b400f8392f4d813e8",
+  "tree": "3eab16cc928e3bce941aef4b55bfab75d6c8182e",
+  "serverId": 183322762,
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "finalCanonicalPairReviewed": true,
+  "newCaptureSHA256": "c3490bede3f2f5afc0af6c3d6797010b30f0bc86e37e76e79e773457f031d79f",
+  "fullGuardSHA256": "8c03f2d6d9b2350f4a996521c9e7e973dabc9fbdd904f0a5b5967e571d45d33a",
+  "owningScope": "fresh ordinary API candidate after same-head canonical pair and postgen owning"
+}

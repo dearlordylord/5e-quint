@@ -1,0 +1,44 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/hellish-rebuke-reaction-spell.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-negative-v1/free-rebuke-mutant.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ❯ src/hellish-rebuke-reaction-spell.test.ts (26 tests | 1 failed) 481ms
+     ✓ is offered after damage from a visible creature within 60 feet and resolves Dexterity save, Fire damage, Reaction, and slot spend 85ms
+     × spends an Infernal Tiefling's free cast, and no Spell Slot, for 2d10 damage 28ms
+     ✓ adds a Fire Elemental Affinity caster's Charisma modifier to its damage roll 24ms
+     ✓ rejects the Elemental Affinity modifier added twice to its damage roll 19ms
+     ✓ adds the caster's Bestow Curse damage to its damage roll 24ms
+     ✓ records Elemental Affinity's use by a cast that stops for an after-damage Reaction 39ms
+     ✓ rejects contradictory damage-source visibility facts at the attack target boundary 13ms
+     ✓ deals half Fire damage on a successful Dexterity saving throw 15ms
+     ✓ applies a low-level source damage penalty before the damaged creature's Concentration save 30ms
+     ✓ Hellish Rebuke requests an advantaged Hideous Laughter save after the affected creature's delayed damage 27ms
+     ✓ declining the offered Reaction leaves the damaging creature and resources unchanged 11ms
+     ✓ rejects a stale Hellish Rebuke continuation outside the active Reaction window 11ms
+     ✓ rejects an ineligible responder for a pending Hellish Rebuke 9ms
+     ✓ rejects a pending Hellish Rebuke after its spell slot is expended 10ms
+     ✓ rejects a pending Hellish Rebuke after another slot use commits this turn 9ms
+     ✓ retains a supplied saving throw while requesting Hellish Rebuke damage 10ms
+     ✓ is not offered without caller-supplied visibility and range facts for the damaging creature 8ms
+     ✓ is not offered when caller-supplied damager facts do not establish 60-foot range 7ms
+     ✓ is not offered when the caster cannot see the damaging creature within 60 feet 8ms
+     ✓ reads a trigger range and no-sight trigger from the record 24ms
+     ✓ is not offered when the damaged caster has no Reaction available 7ms
+     ✓ is not offered when the damaged caster has no available Spell Slot 7ms
+     ✓ records the after-damage damager, defender, and slot continuation facts 8ms
+     ✓ opens an after-damage Reaction window for the damage caused by Hellish Rebuke and resumes after decline 24ms
+     ✓ cannot be resolved through the ordinary Magic action spell lane 6ms
+     ✓ is offered after caller-supplied Magic Missile damage facts from the damaging creature 19ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  07:30:06
+   Duration  8.03s (transform 5.31s, setup 0ms, import 7.45s, tests 481ms, environment 0ms)
+
+JSON report written to [evidence]/train74-negative-v1/free-rebuke-mutant.vitest.json
+[repository]/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/hellish-rebuke-reaction-spell.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-negative-v1/free-rebuke-mutant.vitest.json`
+Exit status 1

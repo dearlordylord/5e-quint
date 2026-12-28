@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-battle-runtime",
+    "test",
+    "src/sorcery-incarnate-metamagic-sdk-handoff.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train74-owning-resume-v1/character-metamagic.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 12.307009220123291,
+  "startedEpoch": 1798441674.4455452
+}

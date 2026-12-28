@@ -1,0 +1,15 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/hellish-rebuke-reaction-spell.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-negative-v1/free-rebuke-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/hellish-rebuke-reaction-spell.test.ts (26 tests) 461ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  07:30:14
+   Duration  7.80s (transform 5.20s, setup 0ms, import 7.24s, tests 461ms, environment 0ms)
+
+JSON report written to [evidence]/train74-negative-v1/free-rebuke-restored.vitest.json

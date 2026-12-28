@@ -1,0 +1,17 @@
+{
+  "head": "71568b715d644ea0697152edd4cae5516d3c3a8d",
+  "tree": "556869f21284da56ca582183e47dffc796530e9d",
+  "serverId": 183322762,
+  "newX64ActualSetupReviewed": true,
+  "rootGO": true,
+  "newCaptureSHA256": "7be56183adb4c6424fafad3c9f544e5ee76c400ddb52890fd5bca78ae4528695",
+  "fullGuardSHA256": "8d291716e5ed59f911c1a563dd63d919671ab8cfd9e177b06f8298f77b9f1cb4",
+  "actualPlanSHA256": "125c8185b2915b8880cdd2c6099f51a65682afdfaa5035f8cd89b0366c629f8e",
+  "commandsSHA256": "29c1213d4d2c49e67ecbe2e7cd0054e435180ef75e0952152f1d4c9b0b141a13",
+  "noInstallRepeated": true,
+  "sourceBodiesExactHost": 11407,
+  "onlyReviewedImportChanged": true,
+  "allModulesSharedMatchPrevious": true,
+  "strictSnapshotsOnlyThenComplexity": true,
+  "onlyFourReviewedSnapshotsChanged": true
+}

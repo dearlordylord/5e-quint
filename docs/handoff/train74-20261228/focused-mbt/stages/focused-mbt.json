@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "mbt",
+    "packages/battle-runtime/src/soundless-area.mbt.test.ts",
+    "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 72.96006298065186,
+  "startedEpoch": 1798443068.744408
+}

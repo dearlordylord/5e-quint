@@ -1,0 +1,300 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 26,
+  "numPassedTests": 26,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798443014688,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell is offered after damage from a visible creature within 60 feet and resolves Dexterity save, Fire damage, Reaction, and slot spend",
+          "status": "passed",
+          "title": "is offered after damage from a visible creature within 60 feet and resolves Dexterity save, Fire damage, Reaction, and slot spend",
+          "duration": 89.1928769999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell spends an Infernal Tiefling's free cast, and no Spell Slot, for 2d10 damage",
+          "status": "passed",
+          "title": "spends an Infernal Tiefling's free cast, and no Spell Slot, for 2d10 damage",
+          "duration": 23.80646700000034,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell adds a Fire Elemental Affinity caster's Charisma modifier to its damage roll",
+          "status": "passed",
+          "title": "adds a Fire Elemental Affinity caster's Charisma modifier to its damage roll",
+          "duration": 21.743962999999894,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell rejects the Elemental Affinity modifier added twice to its damage roll",
+          "status": "passed",
+          "title": "rejects the Elemental Affinity modifier added twice to its damage roll",
+          "duration": 19.635056000000077,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell adds the caster's Bestow Curse damage to its damage roll",
+          "status": "passed",
+          "title": "adds the caster's Bestow Curse damage to its damage roll",
+          "duration": 25.950504999999794,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell records Elemental Affinity's use by a cast that stops for an after-damage Reaction",
+          "status": "passed",
+          "title": "records Elemental Affinity's use by a cast that stops for an after-damage Reaction",
+          "duration": 36.223932999999306,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell rejects contradictory damage-source visibility facts at the attack target boundary",
+          "status": "passed",
+          "title": "rejects contradictory damage-source visibility facts at the attack target boundary",
+          "duration": 11.004831000000195,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell deals half Fire damage on a successful Dexterity saving throw",
+          "status": "passed",
+          "title": "deals half Fire damage on a successful Dexterity saving throw",
+          "duration": 13.182870999999977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell applies a low-level source damage penalty before the damaged creature's Concentration save",
+          "status": "passed",
+          "title": "applies a low-level source damage penalty before the damaged creature's Concentration save",
+          "duration": 26.133622000000287,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell Hellish Rebuke requests an advantaged Hideous Laughter save after the affected creature's delayed damage",
+          "status": "passed",
+          "title": "Hellish Rebuke requests an advantaged Hideous Laughter save after the affected creature's delayed damage",
+          "duration": 25.530470999999125,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell declining the offered Reaction leaves the damaging creature and resources unchanged",
+          "status": "passed",
+          "title": "declining the offered Reaction leaves the damaging creature and resources unchanged",
+          "duration": 10.296111000000565,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell rejects a stale Hellish Rebuke continuation outside the active Reaction window",
+          "status": "passed",
+          "title": "rejects a stale Hellish Rebuke continuation outside the active Reaction window",
+          "duration": 10.434570999999778,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell rejects an ineligible responder for a pending Hellish Rebuke",
+          "status": "passed",
+          "title": "rejects an ineligible responder for a pending Hellish Rebuke",
+          "duration": 9.086413999999422,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell rejects a pending Hellish Rebuke after its spell slot is expended",
+          "status": "passed",
+          "title": "rejects a pending Hellish Rebuke after its spell slot is expended",
+          "duration": 9.823177000000214,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell rejects a pending Hellish Rebuke after another slot use commits this turn",
+          "status": "passed",
+          "title": "rejects a pending Hellish Rebuke after another slot use commits this turn",
+          "duration": 8.137410000000273,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell retains a supplied saving throw while requesting Hellish Rebuke damage",
+          "status": "passed",
+          "title": "retains a supplied saving throw while requesting Hellish Rebuke damage",
+          "duration": 9.29577000000063,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell is not offered without caller-supplied visibility and range facts for the damaging creature",
+          "status": "passed",
+          "title": "is not offered without caller-supplied visibility and range facts for the damaging creature",
+          "duration": 7.7883139999994455,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell is not offered when caller-supplied damager facts do not establish 60-foot range",
+          "status": "passed",
+          "title": "is not offered when caller-supplied damager facts do not establish 60-foot range",
+          "duration": 8.74130200000036,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell is not offered when the caster cannot see the damaging creature within 60 feet",
+          "status": "passed",
+          "title": "is not offered when the caster cannot see the damaging creature within 60 feet",
+          "duration": 7.3924550000001545,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell reads a trigger range and no-sight trigger from the record",
+          "status": "passed",
+          "title": "reads a trigger range and no-sight trigger from the record",
+          "duration": 21.448605999999927,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell is not offered when the damaged caster has no Reaction available",
+          "status": "passed",
+          "title": "is not offered when the damaged caster has no Reaction available",
+          "duration": 6.676574000000073,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell is not offered when the damaged caster has no available Spell Slot",
+          "status": "passed",
+          "title": "is not offered when the damaged caster has no available Spell Slot",
+          "duration": 7.167325000000346,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell records the after-damage damager, defender, and slot continuation facts",
+          "status": "passed",
+          "title": "records the after-damage damager, defender, and slot continuation facts",
+          "duration": 7.200243999999657,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell opens an after-damage Reaction window for the damage caused by Hellish Rebuke and resumes after decline",
+          "status": "passed",
+          "title": "opens an after-damage Reaction window for the damage caused by Hellish Rebuke and resumes after decline",
+          "duration": 20.505490000000464,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell cannot be resolved through the ordinary Magic action spell lane",
+          "status": "passed",
+          "title": "cannot be resolved through the ordinary Magic action spell lane",
+          "duration": 4.959170000000086,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Hellish Rebuke Reaction spell"],
+          "fullName": "Hellish Rebuke Reaction spell is offered after caller-supplied Magic Missile damage facts from the damaging creature",
+          "status": "passed",
+          "title": "is offered after caller-supplied Magic Missile damage facts from the damaging creature",
+          "duration": 16.9617989999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798443022039,
+      "endTime": 1798443022497.962,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+    }
+  ]
+}

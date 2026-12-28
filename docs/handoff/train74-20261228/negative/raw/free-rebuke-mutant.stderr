@@ -1,0 +1,15 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > spends an Infernal Tiefling's free cast, and no Spell Slot, for 2d10 damage
+Error: Expected the free Hellish Rebuke to resolve.
+ ❯ src/hellish-rebuke-reaction-spell.test.ts:446:13
+    444|     });
+    445|     if (resolved.tag !== "resolved") {
+    446|       throw new Error("Expected the free Hellish Rebuke to resolve.");
+       |             ^
+    447|     }
+    448|     expect(requireCombatant(resolved.state, damagerId).hp).toBe(12 - 5…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

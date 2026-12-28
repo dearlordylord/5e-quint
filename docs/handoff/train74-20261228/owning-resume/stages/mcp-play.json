@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/cancelled-battle-action.test.ts",
+    "src/character-battle-spell-support-output.test.ts",
+    "src/free-rebuke-created-play.test.ts",
+    "src/sculpt-spells-sight-play.test.ts",
+    "src/silence-play.test.ts",
+    "src/daylight-and-darkness.test.ts",
+    "src/phantasmal-force-played.test.ts",
+    "src/suggestion-played.test.ts",
+    "src/dispelled-charm-played.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train74-owning-resume-v1/mcp-play.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 171.40779972076416,
+  "startedEpoch": 1798441724.1208096
+}

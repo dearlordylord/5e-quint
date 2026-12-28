@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/dispel-magic-selected-identity.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train74-negative-v1/ordinary-dispel-control-control-restored.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798442996.9990735,
+  "pid": 45177,
+  "pgid": 45177,
+  "exit": 0,
+  "elapsedSeconds": 8.237057209014893
+}

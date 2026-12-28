@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/battle-runtime/src/battle-reducer/phantasm.ts"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 4.166635274887085,
+  "startedEpoch": 1798441547.9987597
+}

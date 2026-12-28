@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/battle-reducer/spells-profiles-admission-result.test.ts",
+    "src/battle-subjects.test.ts",
+    "src/hellish-rebuke-reaction-spell.test.ts",
+    "src/protection-from-evil-and-good-selected-identity.test.ts",
+    "src/soundless-area.test.ts",
+    "src/unit-profile-admission-banishment.test.ts",
+    "src/unit-profile-admission-silence.test.ts",
+    "src/unit-profile-admission-daylight.test.ts",
+    "src/unit-profile-admission-darkness.test.ts",
+    "src/unit-profile-admission-dispel-magic.test.ts",
+    "src/dispel-magic-selected-identity.test.ts",
+    "src/unit-profile-admission-phantasmal-force.test.ts",
+    "src/unit-profile-admission-death-ward.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train74-owning-resume-v1/battle-neighbors.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 14.452468156814575,
+  "startedEpoch": 1798441659.4284713
+}

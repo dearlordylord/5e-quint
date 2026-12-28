@@ -1,0 +1,39 @@
+{
+  "base": {
+    "measure": {
+      "files": 483,
+      "bytes": 11129214
+    },
+    "pathLedgerSha256": "2aac354cada2cf256d3c85f243b17a611026dd62676dee18050cb32365be67e6",
+    "contentLedgerSha256": "b2fb25bb5777d0d5eb7bf5ef8f457b4783b83f00ef8e6747c56b2f7a061b7090"
+  },
+  "head": {
+    "measure": {
+      "files": 484,
+      "bytes": 11172132
+    },
+    "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+    "contentLedgerSha256": "c71bf5da7495418c18a9590ae58a8bbfc01d5774af3aa2e913362ac55d2cd2a9"
+  },
+  "changed": [
+    "packages/battle-runtime/src/active-effect/condition-ledger.d.ts",
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts",
+    "packages/battle-runtime/src/active-effect/types.d.ts",
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+    "packages/battle-runtime/src/battle-reducer/combatant-conditions.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/resolution-contract.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts",
+    "packages/battle-runtime/src/battle-state-execution.d.ts",
+    "packages/battle-runtime/src/battle-subjects.d.ts",
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts"
+  ],
+  "equalFiles": 469,
+  "added": [
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.d.ts"
+  ],
+  "removed": []
+}

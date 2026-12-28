@@ -1,0 +1,29 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/battle-reducer/spells-profiles-admission-result.test.ts src/battle-subjects.test.ts src/hellish-rebuke-reaction-spell.test.ts src/protection-from-evil-and-good-selected-identity.test.ts src/soundless-area.test.ts src/unit-profile-admission-banishment.test.ts src/unit-profile-admission-silence.test.ts src/unit-profile-admission-daylight.test.ts src/unit-profile-admission-darkness.test.ts src/unit-profile-admission-dispel-magic.test.ts src/dispel-magic-selected-identity.test.ts src/unit-profile-admission-phantasmal-force.test.ts src/unit-profile-admission-death-ward.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-owning-resume-v1/battle-neighbors.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/unit-profile-admission-dispel-magic.test.ts (40 tests) 629ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts (26 tests) 334ms
+ ✓ src/unit-profile-admission-darkness.test.ts (22 tests) 220ms
+ ✓ src/unit-profile-admission-daylight.test.ts (41 tests) 1477ms
+     ✓ ends after its hour  565ms
+     ✓ not once the sunlight has ended or Antimagic holds it back  480ms
+ ✓ src/unit-profile-admission-phantasmal-force.test.ts (34 tests) 394ms
+ ✓ src/battle-subjects.test.ts (11 tests) 203ms
+ ✓ src/soundless-area.test.ts (26 tests) 517ms
+ ✓ src/unit-profile-admission-death-ward.test.ts (18 tests) 204ms
+ ✓ src/unit-profile-admission-banishment.test.ts (28 tests) 430ms
+ ✓ src/protection-from-evil-and-good-selected-identity.test.ts (7 tests) 250ms
+ ✓ src/dispel-magic-selected-identity.test.ts (1 test) 42ms
+ ✓ src/battle-reducer/spells-profiles-admission-result.test.ts (21 tests) 57ms
+ ✓ src/unit-profile-admission-silence.test.ts (13 tests) 262ms
+
+ Test Files  13 passed (13)
+      Tests  288 passed (288)
+   Start at  07:07:39
+   Duration  13.76s (transform 6.15s, setup 0ms, import 8.61s, tests 5.02s, environment 0ms)
+
+JSON report written to [evidence]/train74-owning-resume-v1/battle-neighbors.vitest.json

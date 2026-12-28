@@ -1,0 +1,20 @@
+{
+  "head": "bb4ea384c348a6837779e1bcd3868f6110122b17",
+  "tree": "720512fa775a78008cb0adbe36d486c47ff2fe2a",
+  "sourceBodiesBefore": 11407,
+  "sourceBodiesAfter": 11407,
+  "public14ChildExit": 0,
+  "elapsedSeconds": 257.5020287036896,
+  "controllerExit": 78,
+  "sourceChanges": [
+    "packages/opaque-oracle/publication/oracle-case.schema.json",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+    "scripts/authored-id-collision-sites.jsonl"
+  ],
+  "allOtherSourceMapsExact": true,
+  "allPhysicalModuleIndexSharedMapsExact": true,
+  "all34ReportsBeforeAfterByteHashStable": true,
+  "independentArtifactReviewPending": true
+}

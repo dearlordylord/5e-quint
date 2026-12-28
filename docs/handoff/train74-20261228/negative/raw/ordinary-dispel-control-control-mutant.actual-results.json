@@ -1,0 +1,27 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 1,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Dispel Magic selected identity replay"],
+          "fullName": "Dispel Magic selected identity replay replays selected Unit identities deterministically",
+          "status": "passed",
+          "title": "replays selected Unit identities deterministically",
+          "duration": 93.8690770000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798442987300,
+      "endTime": 1798442987393.8691,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/battle-runtime/src/dispel-magic-selected-identity.test.ts"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

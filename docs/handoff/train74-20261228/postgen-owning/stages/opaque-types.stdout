@@ -1,0 +1,4 @@
+
+> @dnd/opaque-oracle@0.0.0 typecheck [repository]/packages/opaque-oracle
+> tsc --noEmit --singleThreaded
+

@@ -1,0 +1,21 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/spell-dialogue/subtle-cast.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-owning-resume-v1/mcp-subtle.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/spell-dialogue/subtle-cast.test.ts (126 tests) 16130ms
+   ✓ 'chromatic_orb', cast with Subtle Spell: it costs 1 Sorcery Point  399ms
+   ✓ 'command', cast with Subtle Spell: it costs 1 Sorcery Point  381ms
+   ✓ 'dissonant_whispers', cast with Subtle Spell: it costs 1 Sorcery Point  318ms
+   ✓ 'enlarge_reduce', cast with Subtle Spell: it costs 1 Sorcery Point  328ms
+   ✓ 'scorching_ray', cast with Subtle Spell: it costs 1 Sorcery Point  637ms
+   ✓ 'eldritch_blast', cast with Subtle Spell: it costs 1 Sorcery Point  330ms
+
+ Test Files  1 passed (1)
+      Tests  126 passed (126)
+   Start at  07:08:07
+   Duration  35.56s (transform 7.39s, setup 0ms, import 19.33s, tests 16.13s, environment 0ms)
+
+JSON report written to [evidence]/train74-owning-resume-v1/mcp-subtle.vitest.json

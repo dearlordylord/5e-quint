@@ -1,0 +1,44 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/soundless-area.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-negative-v1/soundless-mutant.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ❯ src/soundless-area.test.ts (26 tests | 11 failed) 652ms
+     ✓ is Deafened and immune to Thunder damage 108ms
+     ✓ shows the condition in the snapshot 17ms
+     ✓ still takes other damage 27ms
+     × a Magic action spell with a Verbal component isn't offered, and is refused 12ms
+     × nor is it readied 10ms
+     × a Bonus Action spell with a Verbal component isn't offered, and is refused 8ms
+     × Expeditious Retreat, cast as its Dash is taken, is refused 7ms
+     ✓ a spell without a Verbal component is still cast 20ms
+     × a smite isn't offered at the hit 66ms
+     × a spell with a long casting time is neither started nor continued 35ms
+     ✓ an ongoing spell's later Magic actions aren't casting 25ms
+     × Shield, with a Verbal component, isn't offered and is refused, unlike Counterspell 50ms
+     ✓ is still released 41ms
+     × is the only way to cast a spell with a Verbal component 27ms
+     × doesn't get a Reaction spell or a smite around it 16ms
+     × leaves Counterspell nothing to react to 37ms
+     ✓ costs a Sorcery Point for a spell without a Verbal component too 30ms
+     × needs a Sorcery Point 20ms
+     ✓ is offered with the creatures last reported 2ms
+     ✓ moves the silence, on any creature's turn 5ms
+     ✓ names creatures on the battlefield once each, without fills 20ms
+     ✓ is stale for an area that isn't in the battle 1ms
+     ✓ a creature that leaves the battle is no longer inside 1ms
+     ✓ Dispel Magic ends it 20ms
+     ✓ it does nothing to a creature in an Antimagic Field: [ 'unit-profile-spell-target' ] 24ms
+     ✓ it does nothing to a creature in an Antimagic Field: [ 'unit-profile-spell-target', …(1) ] 20ms
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 15 passed (26)
+   Start at  07:29:30
+   Duration  8.43s (transform 5.43s, setup 0ms, import 7.68s, tests 652ms, environment 0ms)
+
+JSON report written to [evidence]/train74-negative-v1/soundless-mutant.vitest.json
+[repository]/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/soundless-area.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train74-negative-v1/soundless-mutant.vitest.json`
+Exit status 1

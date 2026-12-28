@@ -1,0 +1,20 @@
+# Train74 canonical continuation descriptor — RULE artifact review
+
+**ACCEPT exact candidate** `f31ba64f1e6f1054fb4c17f1fcf338b5260a4af28e3998af7bf0982e4eacf499`, produced from source `6abf097ba7ead6ef6fa3d81422b795f1a7f3de4b` / tree `bcc1238cfa186c89cf33620ba30f4c823c8d8f65`. Read CONTRIBUTING. This is the separately measured canonical artifact, not approval of the incoming branch's descriptor or remaining provisional outputs.
+
+The retained producer receipt records `pnpm --filter @dnd/mcp generate:continuation-codec`, repository-root working directory, exit0,11.119s. Its changed-path inventory lists only the descriptor; root terminal verification records all other source/Git/index/modules/shared maps exact, and settlement records original0/finalguard0. I read/hash-bound these existing artifacts; I did not run the producer or any product checks.
+
+## Full body comparison
+
+Parsed both complete JSON descriptor arrays and every external refinement import. Old13488 nodes become13533;65 refinement identities remain unchanged, with identical non-descriptor prefix. These counts measure serialized schema structure, not13533 behavioral cases or65 proved rules. The only new string literals are `soundlessArea` and `reportSoundlessAreaOccupants`; no old literal disappears. No numeric-refinement renumbering is interpreted as a rule change.
+
+Compared recursively by node kind, object field names and optionality, tuple flags, primitive/literal values and refinement identity; matched old union alternatives to current alternatives across the shared/cyclic graph. The retained matched graph has13612 comparison pairs. Unmatched current alternatives occur21 times at20 unique node IDs; their complete bodies are in the binding. The extra branches are all Silence-related, including shared duplicates and uninhabitable `never` specializations; they are not20 newly supported mechanics.
+
+- Stored soundless occurrence retains source procedure/caster, source spell level, area identity, creature IDs, Concentration expiry and effect reference. Creature and area identities use the existing refinements.
+- New procedure/invocation variants carry point-origin Sphere radius, range, duration and existing casting facts/payment/access shapes. The generic union includes prepared/free/item/stat-block representations already owned by the source types; serialization shape alone does not promise a new public route for each specialization.
+- The new report command carries actor, effect owner/reference and `insideIds`; forbidden source aliases remain optional `never`, rather than allowing caller-made aliases. The area-choice variant is exactly kind+areaId+insideIds.
+- Dispel's soundless effect-kind alternative joins the old occurrence union. PF/Death Ward target effects, condition/charm, Suggestion end-target state, Daylight/sunlight-area and light/darkness overlap variants remain representable. Existing optionality, field checks and refinement identities are retained. The free-Reaction payment/cast-level continuation is not reverted to the older incoming branch's shape.
+
+The schema stores the table's entirely-inside report; it does not prove geometric membership, prevent duplicate IDs by schema alone, implement sound propagation or pay Sorcery Points itself. Those are runtime/admission owners reviewed in the source composition. This descriptor introduces no claim of Ritual/Ready/Glyph/Extended Silence or native Reaction/Bonus Action Subtle support. PF/Daylight/Suggestion rule behavior and component-sensitive payment still require the current owning/MBT/public evidence; their retained schema alternatives are not substitute execution evidence.
+
+No schema removal, unrelated rule broadening or inflated proof/readiness claim found. Exact source, old/new body, candidate additions and existing raw receipt hashes are bound in `train74-codec-rule-review.binding.json`. Remaining provisional outputs/pins, full regeneration stability, API, CI and capability readiness are outside this artifact approval.

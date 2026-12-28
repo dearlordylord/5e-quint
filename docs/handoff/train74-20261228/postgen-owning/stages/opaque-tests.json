@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/opaque-oracle",
+    "test",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train74-postgen-owning-v1/opaque-tests.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 201.17589330673218,
+  "startedEpoch": 1798445976.6271112
+}

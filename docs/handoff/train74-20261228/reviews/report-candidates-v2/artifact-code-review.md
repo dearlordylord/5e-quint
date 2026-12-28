@@ -1,0 +1,27 @@
+# Train74 report artifact CODE review
+
+ACCEPT the exact 32 measured tracked candidates: 29 JSON bodies and three generated-report digest manifests. This is artifact approval only, not capability readiness or permission to refresh any other pin.
+
+Source: `71568b715d644ea0697152edd4cae5516d3c3a8d`, tree `556869f21284da56ca582183e47dffc796530e9d`. I read CONTRIBUTING and compared complete candidate JSON against the retained source bodies, the authored profile registry, the report bodies/digests, producer receipts, and full before/capture/after maps. The companion binding records every old/new candidate SHA and all 34 report hashes, source/producers and raw receipt hashes.
+
+## Changes and preservation
+
+Rules matrix adds only BATTLE.SPELL.SOUNDLESS_AREA as an obligation: total 292→293, covered 275→276, battle 244→245. The semantic-core/proof-only registry gains the two Soundless QNT owners; generator readiness records a supported syntax subset. Existing reaction-casting/source-scoped-casting obligations gain the Hellish Rebuke focused-MBT witness. No prior obligation is removed. “Covered”, syntax-clean and proof-owner categories describe registered source evidence; they do not prove that a model or game ran in this report production.
+
+Unit matrix adds one profile, spell.invocation-soundless-area, and preserves every existing profile and Unit. Its complete profile array equals the current authored profiles.jsonl. Existing profile changes are confined to source-scoped-casting witness registration, Hellish Rebuke slot-or-free-cast payment, and Subtle Spell's effective-component owner and Silence interaction. Prior Phantasmal Force, Suggestion/charm and Daylight remain intact. Changes inherited by features granting spells are propagation of these shared profile facts, not newly implemented feature rules.
+
+Silence changes from unsupported to profile-subset-supported. Its three Bard/Cleric/Ranger spell-list rows account for the repeated +3/-3 catalog/readiness counts through mining and SDK inventories; these are occurrences, not three separately played capabilities. Full-support groups move only Silence between the relevant boundary groups. Selected-identity status explicitly says not-applicable with deterministic admission evidence, not a selected-identity replay. SDK moves only the Silence scenario group to battle-spell-sdk and still says sdk-scenario-needed, not SDK execution complete. QNT modeling/proof/runtime ownership denominators increase by the single newly registered profile, and their numerators follow the declared evidence. These counters are static inventory measures.
+
+Silence retains explicit exclusions: Ritual casting, storing in Glyph, sound/object effects and automatic spatial membership derivation. The table supplies entirely-inside creature membership; the runtime owns cast admission, Concentration, Thunder immunity, Deafened, Verbal restrictions and reports. Subtle action casts may suppress the Verbal component; broader stealth, visibility, Counterspell and future consumers are not silently claimed.
+
+## Played consequences and plays owed
+
+plays-owed.json removes exactly `thunderwave spell.invocation-damage-save-or-attack battle`, adds nothing and retains every other entry. The played-unit numerator increases by one and unplayed/blocking counts decrease by one in each applicable scope; those repeated scope totals are not additional games. New test-path references for Dispel Magic and Hellish Rebuke do not independently remove other debts.
+
+The existing mcp-play Vitest JSON reports 121 assertions passed overall. Within it, silence-play.test.ts has four scenario assertions (two per surface) plus its recorder assertion, all passed. The successful path uses the offered Subtle Thunderwave: the Ogre takes zero Thunder damage while inside Silence, then 8 damage after the report moves it outside. It subsequently resolves Dispel Magic and Table.goesOn calls end_battle with refusal checking. The second scenario per surface checks wrong answers/cancellation/end. This supports Thunderwave's recorded battle consequence; it does not establish whole-Silence readiness beyond the reported subset or replace the original raw game evidence. No new play was run for this review.
+
+## Production and physical integrity
+
+The existing four Node producers each used --write --render-reports and exited zero: RAW 6.442s, Rules 3.044s, Unit 96.300s and SDK 1.293s. These are report-generation children, not engine tests. The v2 outer settlement is original=0 finalguard=0. The capture/before/after maps are exactly equal, including 11,407 source bodies, Git/index/module/shared state. The collector restored source after extracting only the allowlisted candidates. I independently rehashed all 32 candidate bodies and all 34 physical Markdown reports; every digest entry resolves to the corresponding physical report, including the unchanged RAW manifest. No blind report hash renewal is approved.
+
+The original v1 failure remains a failure: its allowlist omitted the existing Unit/table-plays writer for plays-owed. V2 includes that exact known output; it does not relax source maps or reinterpret v1 as passed. No unrelated counter inflation, debt deletion or readiness assertion was found in these candidates. No product file was changed and no test, compiler, generator or remote job was launched by this reviewer. Future GEN, API and exact-head CI remain separate.

@@ -1,0 +1,16 @@
+{
+  "firstHead": "bb4ea384c348a6837779e1bcd3868f6110122b17",
+  "closedHead": "82f4bab78e8ec1e86e66198b400f8392f4d813e8",
+  "closedTree": "3eab16cc928e3bce941aef4b55bfab75d6c8182e",
+  "firstPublic14": 0,
+  "firstController": 78,
+  "secondPublic14": 0,
+  "secondController": 0,
+  "firstSeconds": 257.5020287036896,
+  "secondSeconds": 251.3040053844452,
+  "all11407SourceBytesStableAcrossClosureAndSecond": true,
+  "all34ReportBodiesStableAcrossBoth": true,
+  "allModuleIndexCriticalSharedMapsUnchanged": true,
+  "secondChangedPaths": [],
+  "APIApprovalPending": true
+}

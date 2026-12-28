@@ -1,0 +1,43 @@
+{
+  "verdict": "ACCEPT_FIVE_ARTIFACTS_ONLY",
+  "head": "bb4ea384c348a6837779e1bcd3868f6110122b17",
+  "tree": "720512fa775a78008cb0adbe36d486c47ff2fe2a",
+  "candidates": [
+    {
+      "path": "packages/opaque-oracle/publication/oracle-case.schema.json",
+      "beforeSHA256": "225882795336a0ee059b4c5746f928d5052ca742e0d3ae646277269f673f861e",
+      "afterSHA256": "be8ab3af9e756f7751a13cec7b9582dd73554559c6551895f15ae0b01573f916"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+      "beforeSHA256": "52f9726477e526e562ec7d05e62a52baa00c135db2b932ca7c2b71cfdaf24a84",
+      "afterSHA256": "9cba29c9acdc03d451e07fac898f1aad685c537d019cbf505eec98b6f7dabd1d"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-trace.schema.json",
+      "beforeSHA256": "9516336b769ee3039715e947c3b5931d245ef8f6ee13e16619a4e890a28a3025",
+      "afterSHA256": "1f91d61dc4fc485417180214c9a36e7a33ff20eda75a4f82ee2d401dc73d7b96"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+      "beforeSHA256": "6bb63a51c839c0e8e3379640230e5e36b66e4a00a76dd9660566b07b40e4cad7",
+      "afterSHA256": "6b31f271b9f1f2aa2f0855034caa24709e75a771ed0422d9ee112b90c838dbb5"
+    },
+    {
+      "path": "scripts/authored-id-collision-sites.jsonl",
+      "beforeSHA256": "f3c8e1c01a219f6be2b420cae71004a175b87f937b2d948a29da761288c40ab6",
+      "afterSHA256": "b17c68c718e6e57e4174f209a9672c87a842e2db3de34179d014038b01bcce29"
+    }
+  ],
+  "rawHashes": {
+    "public.child.json": "fb92dc681e9c35d74e990cd505b3f19743479c6f383e7270321a06a99ac8a7ae",
+    "steps.json": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "result.json": "09feca965072f6ce2f2a92ca2cce5df63c1c6b04ada8461de570f234ae15988b",
+    "public.stdout.log": "fa1b6b44d02c68e2e5b3a4a1a9353b4507fa600b49418b0c85edbc539c4e4da5",
+    "public.stderr.log": "b105855de38aea62247f79e49987bf7b9a21b143cec4115bb1ca51170d61e1a4"
+  },
+  "descriptorSHA256": "f31ba64f1e6f1054fb4c17f1fcf338b5260a4af28e3998af7bf0982e4eacf499",
+  "reportSHA256": "6992668a0e4483101e79954192fe5affd292ddbc9a686619b60bb597437dfcc8",
+  "noNewRuns": true,
+  "noProductEdits": true
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/soundless-area.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train74-negative-v1/soundless-restored.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798442987.526405,
+  "pid": 44609,
+  "pgid": 44609,
+  "exit": 0,
+  "elapsedSeconds": 9.471889019012451
+}

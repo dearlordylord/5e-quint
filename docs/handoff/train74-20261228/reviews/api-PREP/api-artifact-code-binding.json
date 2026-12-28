@@ -1,0 +1,181 @@
+{
+  "verdict": "ACCEPT_DECLARATION_ARTIFACT_ONLY",
+  "head": "82f4bab78e8ec1e86e66198b400f8392f4d813e8",
+  "tree": "3eab16cc928e3bce941aef4b55bfab75d6c8182e",
+  "changedAndAddedBodies": [
+    {
+      "path": "packages/battle-runtime/src/active-effect/condition-ledger.d.ts",
+      "oldSHA256": "2fcccd0c9d9471320be200b639e45e676c6e7e5f082e7851dbc968f8dc5863ed",
+      "newSHA256": "a56556cef06f9bac54387437678bd5388bb9e49b7e6f3be216e406b2cd760082",
+      "oldBytes": 4946,
+      "newBytes": 5010
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts",
+      "oldSHA256": "9ffe5a82f21e6a9d7556c5c41e1e9c7f13cdc6ff5e4ac7b5d42f2cb857e7ce3d",
+      "newSHA256": "86a1281aa66dd8654720eb432a76860c73864ff0b6ac606105d9cc5830a8cee9",
+      "oldBytes": 5049,
+      "newBytes": 5067
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/types.d.ts",
+      "oldSHA256": "9430da41596aafb69b994d144c7ae5d299d421d03a893269dc110428f39bc1f4",
+      "newSHA256": "bfbdb9937eae799712f1d736225ba36f35c4c0110d7bb23a8e19ee2b462d8bb9",
+      "oldBytes": 65421,
+      "newBytes": 65831
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+      "oldSHA256": "296ce15156159b8c307dc9acb5d33e1156f658be88b39d3cf5c7ce74d34cc22f",
+      "newSHA256": "b15ec70636563ac7e4f46b54c3182017ca77ca6d70bc88d7956a45fd7796ccc4",
+      "oldBytes": 1180693,
+      "newBytes": 1181564
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/combatant-conditions.d.ts",
+      "oldSHA256": "8fd097d5c51bc424ad50efe8df1457aa3b6ad69e2790f7669b2a2b61b9d7426c",
+      "newSHA256": "df4e9149363a3f23316ccc80246c62578e56bce6541c79e1d0ccfd8a65fedf93",
+      "oldBytes": 1728,
+      "newBytes": 1748
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+      "oldSHA256": "fd051d51cf35da4825782e3a71bec76fad85bed9d86916162426db33c1c1cb99",
+      "newSHA256": "d037be72783ab4695779acd0e3e8e49e934688371560b050239ac57f16821c79",
+      "oldBytes": 17570,
+      "newBytes": 21614
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.d.ts",
+      "oldSHA256": "483501c7a3625c8026e1433d5570ec0617a203b798256d86ed684effb33338cf",
+      "newSHA256": "97e4ef45987e56256da5ccd911939d153c9284bbc036ca3f8f9ed514aab59a77",
+      "oldBytes": 34756,
+      "newBytes": 34944
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+      "oldSHA256": "beeb96617e990339a7304016c32b464a71aa45cc975f5e193c8008c0748b8ad4",
+      "newSHA256": "b3e575b109a1c4af5e5853125e288e095d3933a488176badbda27db2ddcdb836",
+      "oldBytes": 185040,
+      "newBytes": 185306
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/resolution-contract.d.ts",
+      "oldSHA256": "17c93ac674397672f72726a0001976560c73b021bfc376735a7296b641c88042",
+      "newSHA256": "9625392f492fd6cd51fdf91824c3b574d3ca5e2bc346543e58f330c07c651d01",
+      "oldBytes": 12860,
+      "newBytes": 13105
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.d.ts",
+      "oldSHA256": "68236a7ea1eb22d8c137f26f4807cd9f8b8f22531de4e75f143fa85bb04593ce",
+      "newSHA256": "eec7709fb278bcd4868611c0ca7ad84e264b286c6a6b9cc7d7ca555920b97585",
+      "oldBytes": 8250,
+      "newBytes": 9174
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts",
+      "oldSHA256": "0683193184d0456936a1b1ac5cd4153900acbba9967639858cef9134179e6361",
+      "newSHA256": "77d62027c7ff6464acfbdb0294cb6c78d042184a83f137ab28e0b6f193837151",
+      "oldBytes": 17505,
+      "newBytes": 17541
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.d.ts",
+      "oldSHA256": "36f3a288795cdd8bd6d574180ddd45088bb60f31b9dd1a126beb62598d4a3d38",
+      "newSHA256": "3c8841c2c4b9af642531ad8adef7ef8abf23b99d7756178b97dd31f47d162c38",
+      "oldBytes": 470698,
+      "newBytes": 471762
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-subjects.d.ts",
+      "oldSHA256": "a66e4c9abd673b443f11599759154a84a2ff20970daf7e30cc825d29fe776819",
+      "newSHA256": "c795f71dcf54af4e3aa5a92be2179734ec1ff005d8e0d830ab3cf6f0e8acf08f",
+      "oldBytes": 159424,
+      "newBytes": 160206
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts",
+      "oldSHA256": "75b580ee8e02794b7c45652b4cc320d84420c1288a7c19f8f5ac35eb69ccc7fb",
+      "newSHA256": "a0721e1b3971113d7ac806c3ffddd897220d9adf3aff75721c3b06dd937daf98",
+      "oldBytes": 97698,
+      "newBytes": 98192
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.d.ts",
+      "oldSHA256": null,
+      "newSHA256": "54677061ab5bb80bea4bb7bb3d9070aaff15071049118e0078bd8d2cc250688e",
+      "oldBytes": 0,
+      "newBytes": 33492
+    }
+  ],
+  "sourceBodySHA256": {
+    "packages/battle-runtime/src/active-effect/condition-ledger.ts": "0ed7f75639725680311e5b1826f9723db6eeee6f75711f1677dd8c47a6aedaac",
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.ts": "04f0ec0d94471d4442f488e388a25ee9265c1e71684df4b255a6e97683967c3d",
+    "packages/battle-runtime/src/active-effect/types.ts": "9ff0c658ab1c1ac13458f9d724979d4f918ad228fb4c5241883ffa63e866c094",
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.ts": "45a681dc65b7056aa05bcb1cd7ec4190f9a4d3b148715c1ecbd52d60534532d4",
+    "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts": "690c211b16de29078bb4c2cdccdb93e35a5ca0df9cc6dbde4c4cff09b9da38ef",
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.ts": "cdfa708daa97cf99de4ca4ba69c49980f996ff2901135c95e095cf3c32f6deb6",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts": "b3c76251f487550e082c1e10223b2b35c0f6322dc4507ab68ea83fa0bcf05970",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts": "40bff772ed65cbdccb0a513463d736b1228ab07746cd175ec00c66bfc3518f8b",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/resolution-contract.ts": "727520b8b614831b5c5c47f72470be4c368a2a42cb953966b14392c57e5ecd33",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts": "e92cc572f714f980068f0719317abdc5d84a38055891988c860b75cf8a2272b3",
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": "a6aafc009dba2c1c7df410c23973197bce4b8944e87715b08b1ee4ae962e2a56",
+    "packages/battle-runtime/src/battle-state-execution.ts": "a923abda932606ae8b1a562c481eb0bac5348e9f7643224be3a2db68bfe699ad",
+    "packages/battle-runtime/src/battle-subjects.ts": "a3b598665adb4c9fbaeeb46406fdc30e5d74620e65377a3ee19eda299c5e2c10",
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts": "893fc1de5c856b4f916e359cfc95043008c88d20cfaf429632a00a5ce6a4915a",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts": "19b326661ec8cc8483af3bd90b628978cb800107d6f7b515e37a915ed35cbadf"
+  },
+  "all484CandidatePhysicalHashesVerified": true,
+  "comparison": {
+    "base": {
+      "measure": {
+        "files": 483,
+        "bytes": 11129214
+      },
+      "pathLedgerSha256": "2aac354cada2cf256d3c85f243b17a611026dd62676dee18050cb32365be67e6",
+      "contentLedgerSha256": "b2fb25bb5777d0d5eb7bf5ef8f457b4783b83f00ef8e6747c56b2f7a061b7090"
+    },
+    "head": {
+      "measure": {
+        "files": 484,
+        "bytes": 11172132
+      },
+      "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+      "contentLedgerSha256": "c71bf5da7495418c18a9590ae58a8bbfc01d5774af3aa2e913362ac55d2cd2a9"
+    },
+    "changed": [
+      "packages/battle-runtime/src/active-effect/condition-ledger.d.ts",
+      "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts",
+      "packages/battle-runtime/src/active-effect/types.d.ts",
+      "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+      "packages/battle-runtime/src/battle-reducer/combatant-conditions.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/resolution-contract.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts",
+      "packages/battle-runtime/src/battle-state-execution.d.ts",
+      "packages/battle-runtime/src/battle-subjects.d.ts",
+      "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts"
+    ],
+    "equalFiles": 469,
+    "added": [
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.d.ts"
+    ],
+    "removed": []
+  },
+  "rawHashes": {
+    "comparison.json": "d1ae4acca4d0b0bb5f23582bc78a569e45fe5c9cac19187dbfd20fac51ab86f7",
+    "physical-manifest.json": "3d47364e637160d93ce5478c749a5a01f2e8f5d6cf5d2db4591d2580fc45b5bb",
+    "source-ledger.json": "8f77ea87dd70636ac5d072d0d3d136edf5892d4ea5b3503fa2d5ad22fefbfe49",
+    "child.json": "e5cb4a518bf801be97ce19e0b60fb7b300f718553c9d35a285303ec1d4fc7391",
+    "result.json": "813740a6579eee3b32d754f54579b44d7ccca0a96d66df28e589aec51a7833ef",
+    "api-bundle/declaration-review.json": "6a399faa40b026979be6a7c564040e934aaf10c51dbafec2784296387f55ec6f",
+    "complete-declarations.diff": "dfcc7ba8074a09cc7b968ff7af40c569b2e7cea628a3a90e7f4b45e3c133f200"
+  },
+  "reportSHA256": "4a944e3086a4d29a145aa81ca94e7191b1698bbf47d79df93df8e508276bdde3",
+  "productEdits": false,
+  "newRuns": false
+}

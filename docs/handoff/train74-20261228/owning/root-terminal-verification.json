@@ -1,0 +1,32 @@
+{
+  "head": "9db71e65bf3897f798b2c8008b470ec1262b49b4",
+  "tree": "0832f84d20ddc96f54cec99387e3a72e54624109",
+  "originalFailureRetained": true,
+  "wholeMapsEqual": true,
+  "onlyCompletedStage": {
+    "argv": ["pnpm", "run", "typecheck:turbo"],
+    "cwd": "[repository]",
+    "exit": 1,
+    "elapsedSeconds": 102.39368557929993,
+    "startedEpoch": 1798441139.527082
+  },
+  "testsNotRun": true,
+  "GENNotRun": true,
+  "artifactHashes": {
+    "actual-plan.json": "62f1586bc4961fcc500df62513bd8b4112f83d52db7303612b796b8e5f5db3b5",
+    "binding.json": "1167cde06cac1a2815873f7c8ea5f0541e8c383be6eac8385b9c917257935084",
+    "run.sh": "c9e5f68dc679b0fc6a6db638a0d86c8b31dc682b9e0cc67254cfb7ebd57f16bf",
+    "capture-actual.json": "9f9221ea86637682476434ee8946063deba5c15ffda525dc30f158a1a75a7c7b",
+    "after-actual.json": "9f9221ea86637682476434ee8946063deba5c15ffda525dc30f158a1a75a7c7b",
+    "new-server-full-guard.py": "918b464f61578527bf099055518f3eac868ffe15f82e98b48e1ab5f0db45cadc",
+    "stage.py": "7043e4987a8e43348ab9636c6e7e56a65f6a2b440f3b8e027930fcf92e773b70",
+    "commands.json": "4b372b2fc852e2adf4b189f76da3433567627f84b9ba15f564b4aff068f25f79",
+    "before-actual.json": "9f9221ea86637682476434ee8946063deba5c15ffda525dc30f158a1a75a7c7b",
+    "settlement.exit": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "capture-summary.json": "051ec2fc7f78bbd815f7530c37b6f45b222bc74b1031e6349874c53fba4071ff",
+    "guard.py": "5efca3bec4cb60a868343b7502fbdc4692c67b5eb84d79e0f82537a110dba748",
+    "stages/workspace-types.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/workspace-types.json": "73bac3bbc2d71f41b3f3fa3c624ca9723f22ce41065d91199197a9a04af07cb4",
+    "stages/workspace-types.stdout": "234932ea103ba7f1458f9b68bd06a446f318322e014a17eb939ff76682e0a70b"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "run", "typecheck:turbo"],
+  "cwd": "[repository]",
+  "exit": 1,
+  "elapsedSeconds": 102.39368557929993,
+  "startedEpoch": 1798441139.527082
+}

@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "typecheck"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 39.71501874923706,
+  "startedEpoch": 1798445936.2891219
+}

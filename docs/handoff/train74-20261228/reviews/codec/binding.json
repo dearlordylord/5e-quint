@@ -1,0 +1,14 @@
+{
+  "serverId": 183322762,
+  "head": "6abf097ba7ead6ef6fa3d81422b795f1a7f3de4b",
+  "tree": "bcc1238cfa186c89cf33620ba30f4c823c8d8f65",
+  "newX64ActualSetupReviewed": true,
+  "rootGO": true,
+  "newCaptureSHA256": "1a822523a876e56c3794082b22736f108994f2ea082b1ce6318309476002d648",
+  "fullGuardSHA256": "66ff2284cdafef4c635e681529ad818a76a1e2c9d8499ffe22d049504cf97d8a",
+  "allSourceBodiesMatchHost": 11407,
+  "moduleRoots": 14,
+  "externalModuleLinks": 0,
+  "actualSetupLogSHA256": "2bc8773ad2676281e24f141e5fa3e17ab0a1654849f739cfffcbb977fc9f63ed",
+  "baselineReuse": "same actual new74 machine capture; wholebefore/afterlint maps verified identical; codec BEFORE reasserts exactmap"
+}

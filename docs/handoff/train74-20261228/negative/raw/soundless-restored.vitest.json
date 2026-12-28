@@ -1,0 +1,300 @@
+{
+  "numTotalTestSuites": 8,
+  "numPassedTestSuites": 8,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 26,
+  "numPassedTests": 26,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798442988008,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a creature entirely inside a soundless area"],
+          "fullName": "a creature entirely inside a soundless area is Deafened and immune to Thunder damage",
+          "status": "passed",
+          "title": "is Deafened and immune to Thunder damage",
+          "duration": 68.65808499999912,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a creature entirely inside a soundless area"],
+          "fullName": "a creature entirely inside a soundless area shows the condition in the snapshot",
+          "status": "passed",
+          "title": "shows the condition in the snapshot",
+          "duration": 17.56175599999915,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a creature entirely inside a soundless area"],
+          "fullName": "a creature entirely inside a soundless area still takes other damage",
+          "status": "passed",
+          "title": "still takes other damage",
+          "duration": 27.730585999999676,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area a Magic action spell with a Verbal component isn't offered, and is refused",
+          "status": "passed",
+          "title": "a Magic action spell with a Verbal component isn't offered, and is refused",
+          "duration": 7.80691300000035,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area nor is it readied",
+          "status": "passed",
+          "title": "nor is it readied",
+          "duration": 5.832601000000068,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area a Bonus Action spell with a Verbal component isn't offered, and is refused",
+          "status": "passed",
+          "title": "a Bonus Action spell with a Verbal component isn't offered, and is refused",
+          "duration": 6.556724000000031,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area Expeditious Retreat, cast as its Dash is taken, is refused",
+          "status": "passed",
+          "title": "Expeditious Retreat, cast as its Dash is taken, is refused",
+          "duration": 7.0889070000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area a spell without a Verbal component is still cast",
+          "status": "passed",
+          "title": "a spell without a Verbal component is still cast",
+          "duration": 20.000740999999834,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area a smite isn't offered at the hit",
+          "status": "passed",
+          "title": "a smite isn't offered at the hit",
+          "duration": 66.92822200000046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area a spell with a long casting time is neither started nor continued",
+          "status": "passed",
+          "title": "a spell with a long casting time is neither started nor continued",
+          "duration": 36.184354999999414,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["casting inside a soundless area"],
+          "fullName": "casting inside a soundless area an ongoing spell's later Magic actions aren't casting",
+          "status": "passed",
+          "title": "an ongoing spell's later Magic actions aren't casting",
+          "duration": 22.95952000000034,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Reactions inside a soundless area"],
+          "fullName": "Reactions inside a soundless area Shield, with a Verbal component, isn't offered and is refused, unlike Counterspell",
+          "status": "passed",
+          "title": "Shield, with a Verbal component, isn't offered and is refused, unlike Counterspell",
+          "duration": 62.14830200000142,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a spell readied before the silence came"],
+          "fullName": "a spell readied before the silence came is still released",
+          "status": "passed",
+          "title": "is still released",
+          "duration": 38.271387999999206,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Subtle Spell inside a soundless area"],
+          "fullName": "Subtle Spell inside a soundless area is the only way to cast a spell with a Verbal component",
+          "status": "passed",
+          "title": "is the only way to cast a spell with a Verbal component",
+          "duration": 29.63557199999923,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Subtle Spell inside a soundless area"],
+          "fullName": "Subtle Spell inside a soundless area doesn't get a Reaction spell or a smite around it",
+          "status": "passed",
+          "title": "doesn't get a Reaction spell or a smite around it",
+          "duration": 30.713201999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Subtle Spell inside a soundless area"],
+          "fullName": "Subtle Spell inside a soundless area leaves Counterspell nothing to react to",
+          "status": "passed",
+          "title": "leaves Counterspell nothing to react to",
+          "duration": 60.404107000000295,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Subtle Spell inside a soundless area"],
+          "fullName": "Subtle Spell inside a soundless area costs a Sorcery Point for a spell without a Verbal component too",
+          "status": "passed",
+          "title": "costs a Sorcery Point for a spell without a Verbal component too",
+          "duration": 34.290734999998676,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Subtle Spell inside a soundless area"],
+          "fullName": "Subtle Spell inside a soundless area needs a Sorcery Point",
+          "status": "passed",
+          "title": "needs a Sorcery Point",
+          "duration": 20.205480000000534,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["reporting who is inside a soundless area"],
+          "fullName": "reporting who is inside a soundless area is offered with the creatures last reported",
+          "status": "passed",
+          "title": "is offered with the creatures last reported",
+          "duration": 1.9015020000006189,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["reporting who is inside a soundless area"],
+          "fullName": "reporting who is inside a soundless area moves the silence, on any creature's turn",
+          "status": "passed",
+          "title": "moves the silence, on any creature's turn",
+          "duration": 5.265573000000586,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["reporting who is inside a soundless area"],
+          "fullName": "reporting who is inside a soundless area names creatures on the battlefield once each, without fills",
+          "status": "passed",
+          "title": "names creatures on the battlefield once each, without fills",
+          "duration": 20.060199999999895,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["reporting who is inside a soundless area"],
+          "fullName": "reporting who is inside a soundless area is stale for an area that isn't in the battle",
+          "status": "passed",
+          "title": "is stale for an area that isn't in the battle",
+          "duration": 1.4362380000002304,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["reporting who is inside a soundless area"],
+          "fullName": "reporting who is inside a soundless area a creature that leaves the battle is no longer inside",
+          "status": "passed",
+          "title": "a creature that leaves the battle is no longer inside",
+          "duration": 1.005909999999858,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["other magic against a soundless area"],
+          "fullName": "other magic against a soundless area Dispel Magic ends it",
+          "status": "passed",
+          "title": "Dispel Magic ends it",
+          "duration": 19.856292000000394,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["other magic against a soundless area"],
+          "fullName": "other magic against a soundless area it does nothing to a creature in an Antimagic Field: [ 'unit-profile-spell-target' ]",
+          "status": "passed",
+          "title": "it does nothing to a creature in an Antimagic Field: [ 'unit-profile-spell-target' ]",
+          "duration": 25.403080000000045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["other magic against a soundless area"],
+          "fullName": "other magic against a soundless area it does nothing to a creature in an Antimagic Field: [ 'unit-profile-spell-target', …(1) ]",
+          "status": "passed",
+          "title": "it does nothing to a creature in an Antimagic Field: [ 'unit-profile-spell-target', …(1) ]",
+          "duration": 23.48460200000045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798442996220,
+      "endTime": 1798442996883.4846,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/battle-runtime/src/soundless-area.test.ts"
+    }
+  ]
+}

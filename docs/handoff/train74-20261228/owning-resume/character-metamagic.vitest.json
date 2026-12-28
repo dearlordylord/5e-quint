@@ -1,0 +1,180 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 14,
+  "numPassedTests": 14,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798441674929,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit allows two Metamagic options on each spell only while Innate Sorcery is active",
+          "status": "passed",
+          "title": "allows two Metamagic options on each spell only while Innate Sorcery is active",
+          "duration": 274.83893199999875,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit leaves a Sorcerer without Sorcery Incarnate at one option during Innate Sorcery",
+          "status": "passed",
+          "title": "leaves a Sorcerer without Sorcery Incarnate at one option during Innate Sorcery",
+          "duration": 103.6914539999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit Careful Spell and Heightened Spell both modify one Burning Hands while Innate Sorcery is active",
+          "status": "passed",
+          "title": "Careful Spell and Heightened Spell both modify one Burning Hands while Innate Sorcery is active",
+          "duration": 255.54779600000074,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit Careful Spell and Heightened Spell refuse a wrong choice as it is given, and the cast finishes without the creatures it missed",
+          "status": "passed",
+          "title": "Careful Spell and Heightened Spell refuse a wrong choice as it is given, and the cast finishes without the creatures it missed",
+          "duration": 208.92854199999965,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit Quickened Spell and Careful Spell both modify one Burning Hands on a later turn of Innate Sorcery",
+          "status": "passed",
+          "title": "Quickened Spell and Careful Spell both modify one Burning Hands on a later turn of Innate Sorcery",
+          "duration": 166.77705700000115,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit Transmuted Spell and Heightened Spell both modify one Burning Hands while Innate Sorcery is active",
+          "status": "passed",
+          "title": "Transmuted Spell and Heightened Spell both modify one Burning Hands while Innate Sorcery is active",
+          "duration": 206.16069799999968,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit Careful Spell and Subtle Spell both modify one Burning Hands while Innate Sorcery is active",
+          "status": "passed",
+          "title": "Careful Spell and Subtle Spell both modify one Burning Hands while Innate Sorcery is active",
+          "duration": 189.91686599999957,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit offers a Burning Hands act with two Metamagic options only while Innate Sorcery is active",
+          "status": "passed",
+          "title": "offers a Burning Hands act with two Metamagic options only while Innate Sorcery is active",
+          "duration": 179.91279100000065,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit offers a Quickened pair as a Bonus Action cast",
+          "status": "passed",
+          "title": "offers a Quickened pair as a Bonus Action cast",
+          "duration": 141.28224600000067,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit offers a Quickened pair once the Magic action is spent",
+          "status": "passed",
+          "title": "offers a Quickened pair once the Magic action is spent",
+          "duration": 196.5786020000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit offers only casts with Subtle Spell inside a soundless area",
+          "status": "passed",
+          "title": "offers only casts with Subtle Spell inside a soundless area",
+          "duration": 229.04449199999908,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit asks a pair for the spell-cast Reaction facts a single-option cast asks for",
+          "status": "passed",
+          "title": "asks a pair for the spell-cast Reaction facts a single-option cast asks for",
+          "duration": 236.06480700000066,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit pairs Transmuted Spell's damage types only with another option",
+          "status": "passed",
+          "title": "pairs Transmuted Spell's damage types only with another option",
+          "duration": 179.9231749999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Sorcery Incarnate's Metamagic limit"],
+          "fullName": "Sorcery Incarnate's Metamagic limit rejects the same pair without Innate Sorcery",
+          "status": "passed",
+          "title": "rejects the same pair without Innate Sorcery",
+          "duration": 75.51829599999837,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798441683981,
+      "endTime": 1798441686627.5183,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/character-battle-runtime/src/sorcery-incarnate-metamagic-sdk-handoff.test.ts"
+    }
+  ]
+}

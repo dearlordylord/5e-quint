@@ -1,0 +1,220 @@
+{
+  "head": "529801232ea5d7ea8683a02faed1fa9cf04cb85f",
+  "tree": "b4b634a7a64bdb449f739360ea8cc12b77081d03",
+  "originalExit": 1,
+  "finalguard": 0,
+  "allMapsEqual": true,
+  "stages": {
+    "character-metamagic": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "test",
+        "src/sorcery-incarnate-metamagic-sdk-handoff.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train74-owning-resume-v1/character-metamagic.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 12.307009220123291,
+      "startedEpoch": 1798441674.4455452
+    },
+    "battle-neighbors": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "test",
+        "src/battle-reducer/spells-profiles-admission-result.test.ts",
+        "src/battle-subjects.test.ts",
+        "src/hellish-rebuke-reaction-spell.test.ts",
+        "src/protection-from-evil-and-good-selected-identity.test.ts",
+        "src/soundless-area.test.ts",
+        "src/unit-profile-admission-banishment.test.ts",
+        "src/unit-profile-admission-silence.test.ts",
+        "src/unit-profile-admission-daylight.test.ts",
+        "src/unit-profile-admission-darkness.test.ts",
+        "src/unit-profile-admission-dispel-magic.test.ts",
+        "src/dispel-magic-selected-identity.test.ts",
+        "src/unit-profile-admission-phantasmal-force.test.ts",
+        "src/unit-profile-admission-death-ward.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train74-owning-resume-v1/battle-neighbors.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 14.452468156814575,
+      "startedEpoch": 1798441659.4284713
+    },
+    "mcp-contract": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "test",
+        "src/chatgpt/tool-surface.test.ts",
+        "src/http-stdio-parity.test.ts",
+        "src/hosted-protocol-host-factory.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train74-owning-resume-v1/mcp-contract.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 1,
+      "elapsedSeconds": 38.685893535614014,
+      "startedEpoch": 1798441896.0755503
+    },
+    "mcp-play": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "test",
+        "src/cancelled-battle-action.test.ts",
+        "src/character-battle-spell-support-output.test.ts",
+        "src/free-rebuke-created-play.test.ts",
+        "src/sculpt-spells-sight-play.test.ts",
+        "src/silence-play.test.ts",
+        "src/daylight-and-darkness.test.ts",
+        "src/phantasmal-force-played.test.ts",
+        "src/suggestion-played.test.ts",
+        "src/dispelled-charm-played.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train74-owning-resume-v1/mcp-play.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 171.40779972076416,
+      "startedEpoch": 1798441724.1208096
+    },
+    "mcp-subtle": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "test",
+        "src/spell-dialogue/subtle-cast.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train74-owning-resume-v1/mcp-subtle.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 36.214728593826294,
+      "startedEpoch": 1798441687.2952917
+    },
+    "workspace-types": {
+      "argv": ["pnpm", "run", "typecheck:turbo"],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 106.11653637886047,
+      "startedEpoch": 1798441552.7459836
+    },
+    "import-fix-lint": {
+      "argv": [
+        "node",
+        "scripts/run-oxlint.mjs",
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 4.166635274887085,
+      "startedEpoch": 1798441547.9987597
+    }
+  },
+  "actualFullFileCounts": {
+    "mcp-subtle.vitest.json": {
+      "files": 1,
+      "pass": 126,
+      "fail": 0,
+      "pending": 0
+    },
+    "mcp-play.vitest.json": {
+      "files": 9,
+      "pass": 121,
+      "fail": 0,
+      "pending": 0
+    },
+    "battle-neighbors.vitest.json": {
+      "files": 13,
+      "pass": 288,
+      "fail": 0,
+      "pending": 0
+    },
+    "mcp-contract.vitest.json": {
+      "files": 3,
+      "pass": 18,
+      "fail": 4,
+      "pending": 0
+    },
+    "character-metamagic.vitest.json": {
+      "files": 1,
+      "pass": 14,
+      "fail": 0,
+      "pending": 0
+    }
+  },
+  "onlyFailures": "4measured context snapshots; no unexpected gamefailure",
+  "complexity": "NOTRUN duefailfirst",
+  "GEN": "NOTRUN",
+  "API": "NOTRUN",
+  "artifactHashes": {
+    "mcp-subtle.vitest.json": "02161283ef480c0d7e11bc644eefffb6b3e8ceb2a5f507ab6f6b4ec8857d84d8",
+    "actual-plan.json": "125c8185b2915b8880cdd2c6099f51a65682afdfaa5035f8cd89b0366c629f8e",
+    "mcp-play.vitest.json": "513c8310e231594847bf16ecf5f97a510974671263d0e686c935a6d3706b7ef9",
+    "binding.json": "b7ca9d3361569080bddb73330dddc8f125a95c75957ebc1c5cfce23ff08ef0e8",
+    "battle-neighbors.vitest.json": "739a4959fb879980b46a478ede91399067114471c456a28d260881cbb0883120",
+    "mcp-contract.vitest.json": "91f9207249c7a33bab575ddb4eaa2b846705c5271070e3411f7418985e96e631",
+    "run.sh": "271663e1b01427fb219d6c566f045f008d4b73e9331f431a406393a0d66a5b31",
+    "capture-actual.json": "f58e8860556be43ffa284fbc474636f3c02b7ce43cbb62ee9cabfd8eea06d4d7",
+    "after-actual.json": "f58e8860556be43ffa284fbc474636f3c02b7ce43cbb62ee9cabfd8eea06d4d7",
+    "new-server-full-guard.py": "35ef43354e225f5f92e5fa46da95b6ee3afbccb281e9c688065bce2331df34cb",
+    "stage.py": "7551c395b9e1c3e9e48ffab610ad857dc8d276b7c22ac913603626eab69aba90",
+    "commands.json": "29c1213d4d2c49e67ecbe2e7cd0054e435180ef75e0952152f1d4c9b0b141a13",
+    "character-metamagic.vitest.json": "776aec758395325edf11c82f33d06fa35a15398cd59c39940a7e0d9fc6432317",
+    "before-actual.json": "f58e8860556be43ffa284fbc474636f3c02b7ce43cbb62ee9cabfd8eea06d4d7",
+    "settlement.exit": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "capture-summary.json": "602e315ec0f6ae7f93499f454e92ba9f309f5944397003d79b60319a38f7e6bf",
+    "guard.py": "79c6a7cb882eaac54b7a867f4c65e527074d24eb43cb29439266d1cdbea792a4",
+    "stages/battle-neighbors.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/character-metamagic.stdout": "c3116ae22db3ecc30e15620fb41c6001e4871f994d756f21ab5be71d19b7177e",
+    "stages/character-metamagic.json": "0b88ab391652f004c2ad2b263c3f6f46a2993d200a5d0afb4e5c762e96963c29",
+    "stages/battle-neighbors.json": "5744c7ba65476bd717108c3d057a41962d357779ee53d3b3d432acad3fd37172",
+    "stages/mcp-contract.json": "75f6398c7b5f45031efd546055500e556d645e154c344e85a31c74ad226ffbbe",
+    "stages/mcp-play.json": "2af4de8e2b9bd03e0614ca42c109d22c4df36ce42dcb6326803cff5180da471b",
+    "stages/workspace-types.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/mcp-subtle.json": "f877e62bf476b177f14719caf1d51f009622e6d85021873c7e9104b91bdadc5f",
+    "stages/mcp-play.stdout": "d7c62dc47c4593a7bf1e2bb8efe8d9229f18f3da0646c9f54e5302208a4e0610",
+    "stages/workspace-types.json": "7f744c32a97038a35f7904d3f339650b624019cd51dab9aae89f2d28ad76fb27",
+    "stages/mcp-subtle.stdout": "128b8b5f050367c7fef17ba6fa289300e2d7728c8a988795a8074700c94803d4",
+    "stages/mcp-contract.stderr": "c35a00e462a97687906047e0da672332e4846465a59db0dd22a2954acf45beb8",
+    "stages/import-fix-lint.stdout": "4763630749cb106d26e8b569522c8aff0e73ae4269591551b5e1106e72c6c781",
+    "stages/mcp-play.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/import-fix-lint.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/import-fix-lint.json": "fd647ad2e96bacb3a1d67807dd2b343def305c1d40fc01f0421fa9f9a41fd613",
+    "stages/workspace-types.stdout": "628aef94b2a9f8403307532d34b1c57d3abaa488e3784e71410eb99096cfcc04",
+    "stages/mcp-subtle.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/battle-neighbors.stdout": "553089caff2bc6edbb90b824e6275ec32422bf6d9215d75966b0795b26e10c52",
+    "stages/character-metamagic.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/mcp-contract.stdout": "ead47139a28ef9d975a875f9e3693b165cffcb87e44ff8420e69b9c3f97eed2f"
+  }
+}
