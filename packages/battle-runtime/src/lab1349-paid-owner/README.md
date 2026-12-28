@@ -1,3 +1,18 @@
+## Public publication and cold MCP recovery
+
+Integration `44a6dbe2d7` includes publication `c3987cc73b94`, cold MCP `6ac325a452ef`, and Oracle schema fixes `7b4c708970` / `9dc1eab97f`. Production selection remains native. No laboratory engine is mounted in MCP.
+
+Five publication scenarios cover SQL abort before commit, loss of the matching actual SDK reply after commit, stale Ray and duplicate Touch replies, and two independent SQLite contenders at the same revision. The selected-restore and publication files pass eight checks independently. These hosts run in one process.
+
+Four further scenarios independently pass real process termination: regular/ChatGPT by held/failed Concentration. The producer suppresses the committed reply and kills itself with SIGKILL. After signal exit, a new consumer receives only the database/session/surface and static deployment dependencies. It verifies the logical row before public reads, resumes the original Touch 3d6 question, settles six damage and three healing once, checks resources after settlement, and advances three actual End Turns. Only held Concentration offers repeat. Ogre damage is asserted against recorded starting HP minus six; earlier 59-to-53 narration was incorrect. The published Ogre starts at 68.
+
+These checks start from a legitimately prepared stored Ray retry. They do not qualify public admission from an offered Ready choice, `end_battle`, cold Metamagic, repeat execution, power loss or fsync behavior. The next experiment starts through the public tools and retains one native Touch owner. Full regeneration passes Oracle. Fixture role correction `3c95417e3e` preserves identical bytes and passes 45 independent checks, including 24 sampled Quint adapters. The authored-id check then stops only on three stale generic-command certificate fingerprints. Review and regenerate the certificate on final integration. Complete regeneration and byte stability remain open.
+
+```sh
+pnpm --filter @dnd/mcp exec vitest run src/selected-ray-publication.test.ts src/selected-ray-play-session-restore.test.ts
+pnpm --filter @dnd/mcp exec vitest run src/selected-ray-cold-crash.test.ts
+```
+
 ## Cold Action and guarded MCP reopening
 
 Merge `ca5304ba87` integrates cold Action commits `34600ae23f` and `b4d3d2417f60` with the MCP refusal witness `69da5262fce1`, deployment registry `abf15d9ca2e7` and precommit guard `1901c2aa77f4`. Production selection remains unchanged. The existing mixed Quint model and adapters are retained.
@@ -15,7 +30,7 @@ with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --filter @dnd/mcp exec vi
 with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/cold-ray-recovery.test.ts
 ```
 
-Cold recovery covers native Touch calling selected Ray through V8 on the same Node version. Configured MCP recovery currently exercises codec, repository and Runtime in one process. Both public surfaces, same-revision publication, loss of an actual response, cold Metamagic and the forward direction remain unqualified. Replaying changed pending games before commit adds unmeasured cost. Full regeneration and inherited complexity remain open gates.
+Cold recovery covers native Touch calling selected Ray through V8 on the same Node version. Configured MCP recovery currently exercises codec, repository and Runtime in one process. The later Action publication and cold MCP matrix above qualify both public surfaces within their prepared-retry scope. Cold Metamagic and the converted parent direction remain unqualified. Replaying changed pending games before commit adds unmeasured cost. Full regeneration and inherited complexity remain open gates.
 
 ## Quickened and Seeking mixed Quint walks
 
