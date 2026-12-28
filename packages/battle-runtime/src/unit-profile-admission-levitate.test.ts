@@ -678,7 +678,6 @@ describe("L12G deterministic Levitate creature admission", () => {
       endTurn({ state: castWillingLevitate().state, actorId: spellCasterId }),
     );
     const enclosed = withEnclosingBarrier(state, spellTargetId);
-    const { effectRef, sourceProcedureRef } = requireLevitatedEffect(enclosed);
     const rolled = (
       altitude: Pick<
         BattleControlledVerticalSuspensionMovementFact,
@@ -695,15 +694,19 @@ describe("L12G deterministic Levitate creature admission", () => {
           },
           fills,
         });
+      const hole = requireResultHole(resolve([]), "movement");
+      const asked = hole.factRequests.find(
+        ({ kind }) => kind === "controlledVerticalSuspensionMovement",
+      );
+      if (asked?.kind !== "controlledVerticalSuspensionMovement")
+        throw new Error("Expected the question about the levitated creature.");
+      const { required: _r, maxAltitudeChangeFeet: _m, ...request } = asked;
       return resolve([
-        movementFill(requireResultHole(resolve([]), "movement"), {
+        movementFill(hole, {
           path: testMovementPath({ distanceFeet: 5, activity: "climbing" }),
           provokedOpportunityAttacks: [],
           controlledVerticalSuspensionMovement: {
-            kind: "controlledVerticalSuspensionMovement",
-            effectRef,
-            sourceCombatantId: spellCasterId,
-            sourceProcedureRef,
+            ...request,
             fixedObjectOrSurfaceWithinReach: true,
             ...altitude,
           },

@@ -11,6 +11,7 @@ import {
   failsSave,
   noting,
   rolls,
+  teleportsFarOff,
 } from "./damage-reaction-answers.test-support.ts";
 import {
   tenFeet,
@@ -110,20 +111,6 @@ const rollsAsFarAsItGoes =
           },
         }
       : undefined;
-
-const teleportsFarOff: Answer = (hole) =>
-  hole.kind === "teleportDestination"
-    ? {
-        value: {
-          kind: "unoccupiedVisibleDestination",
-          actorId: hole.actorId,
-          sourceProcedureRef: hole.sourceProcedureRef,
-          destinationId: "across-the-room",
-          distanceFeet: hole.maxDistanceFeet,
-          magicSuppressionTransit: [],
-        },
-      }
-    : undefined;
 
 const DispelHoleSchema = Schema.Struct({
   kind: Schema.Literal("ongoingSpellTargetChoice"),

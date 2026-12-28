@@ -423,6 +423,21 @@ export const sendsDartsAt =
     };
   };
 
+/** Teleports to an unoccupied space as far away as the spell allows. */
+export const teleportsFarOff: Answer = (hole) =>
+  hole.kind === "teleportDestination"
+    ? {
+        value: {
+          kind: "unoccupiedVisibleDestination",
+          actorId: hole.actorId,
+          sourceProcedureRef: hole.sourceProcedureRef,
+          destinationId: "across-the-room",
+          distanceFeet: hole.maxDistanceFeet,
+          magicSuppressionTransit: [],
+        },
+      }
+    : undefined;
+
 /** A trait that could leave the creature 1 Hit Point isn't used. */
 export const dealsOrdinaryDamage: Answer = (hole) =>
   hole.kind === "attackDamageDisposition"

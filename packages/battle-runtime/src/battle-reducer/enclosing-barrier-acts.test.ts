@@ -1,9 +1,12 @@
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
   attackExecutionSelectionForSubjectForTest,
   battleProcedureExecutionRefForTest,
   characterAttackSubjectForTest,
+  testBattleCreatureStateWithConditions,
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
 import type { BattleState, BattleSubject, CombatantId } from "../index.ts";
@@ -15,22 +18,28 @@ import {
 import {
   spellCasterId,
   spellTargetId,
+  unitLibrary,
 } from "../unit-profile-admission-catalog.test-support.ts";
 import {
   requireCombatant,
   zeroAbilityWeaponAttack,
 } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { spellRecord } from "../unit-profile-admission-spell-record.test-support.ts";
+import { battleUnitRefWithSupportProfiles } from "../unit-profile-admission.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
 import {
   enclosingBarrierFillIssue,
   enclosingBarrierSubjectIssue,
 } from "./enclosing-barrier-acts.ts";
+import { failedSavingThrowReactionRerollOptions } from "./failed-saving-throw-reaction-reroll.ts";
+import { fallingCreatureReactionRequestsField } from "./falling-creature-reaction-requests.ts";
+import { mayCrossCreatureSpace } from "./movement-fact-requests.ts";
 import {
   spellCastInterruptionReactionCapableReactors,
   spellCastReactionFactsHole,
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
+import { healingPoolTouchChoices } from "./unit-feature-discovery.ts";
 
 const { state: open } = sphereBattle({
   targetAttack: zeroAbilityWeaponAttack("weapon_longsword"),
@@ -136,4 +145,84 @@ test("a barrier around either caster keeps Counterspell from the other", () => {
   expect(canBeInterrupted(withEnclosingBarrier(state, spellCasterId))).toBe(
     false,
   );
+});
+
+describe("what reaches a creature only on the same side", () => {
+  test("the touch of Lay On Hands", () => {
+    expect(healingPoolTouchChoices(open, spellCasterId)).toEqual([
+      spellCasterId,
+      spellTargetId,
+      allyId,
+    ]);
+    expect(healingPoolTouchChoices(targetEnclosed, spellCasterId)).toEqual([
+      spellCasterId,
+      allyId,
+    ]);
+    expect(healingPoolTouchChoices(casterEnclosed, spellCasterId)).toEqual([
+      spellCasterId,
+    ]);
+  });
+
+  test("Feather Fall, for a creature that falls in its sphere", () => {
+    const { state } = sphereBattle({
+      preparedSpells: [spellRecord("feather_fall")],
+      spellSlots: [{ spellLevel: 1, count: 1 }],
+    });
+    const reactors = (battle: BattleState) =>
+      (
+        fallingCreatureReactionRequestsField(battle, spellTargetId)
+          .fallingCreatureReactionRequests ?? []
+      ).map(({ reactorId }) => reactorId);
+    expect(reactors(state)).toEqual([spellCasterId]);
+    expect(reactors(withEnclosingBarrier(state, spellTargetId))).toEqual([]);
+    expect(reactors(withEnclosingBarrier(state, spellCasterId))).toEqual([]);
+  });
+
+  test("Countercharm, but the enclosed Bard's own save can be rerolled", () => {
+    const unit = unitLibrary.requireUnit("bard_countercharm");
+    const { state } = sphereBattle({
+      targetClassLevels: [{ className: "bard", level: 7 }],
+      targetUnitRefs: [
+        Result.getOrThrow(
+          battleUnitRefWithSupportProfiles({
+            unitRef: { unitId: unit.id },
+            unit,
+          }),
+        ),
+      ],
+    });
+    const reactors = (battle: BattleState, rollerId: CombatantId) =>
+      failedSavingThrowReactionRerollOptions({
+        state: battle,
+        scope: { kind: "oneStep" },
+        roll: { holeId: ATTACK_TARGET_HOLE_ID, rollerId },
+        context: {
+          failedSaveConditions: ["frightened"],
+          rollerRollMode: undefined,
+          committedReactorIds: [],
+          recorded: false,
+        },
+      }).map(({ reactorId }) => reactorId);
+    const bardEnclosed = withEnclosingBarrier(state, spellTargetId);
+    expect(reactors(state, allyId)).toEqual([spellTargetId]);
+    expect(reactors(withEnclosingBarrier(state, allyId), allyId)).toEqual([]);
+    expect(reactors(bardEnclosed, allyId)).toEqual([]);
+    expect(reactors(bardEnclosed, spellTargetId)).toEqual([spellTargetId]);
+  });
+
+  test("no movement through the space of an Incapacitated creature", () => {
+    const crosses = (battle: BattleState) => {
+      const occupant = requireCombatant(battle, spellTargetId);
+      return mayCrossCreatureSpace(
+        battle,
+        requireCombatant(battle, spellCasterId),
+        testBattleCreatureStateWithConditions(
+          occupant,
+          applyCondition(occupant.standaloneConditions, "incapacitated"),
+        ),
+      );
+    };
+    expect(crosses(open)).toBe(true);
+    expect(crosses(targetEnclosed)).toBe(false);
+  });
 });

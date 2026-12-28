@@ -2,14 +2,21 @@ import type { EnclosingBarrierActiveEffect } from "./active-effect/types.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  answered,
+  askedHole,
+  begun,
+  openedPlay,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
+import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
   elapsedTimeTicks,
-  requireResolved,
 } from "./battle-runtime.test-support.ts";
 import {
-  resolveBattleSubject,
+  discoverBattleActs,
   type BattleState,
+  type BattleSubject,
   type CombatantId,
 } from "./index.ts";
 import { BattleSpellEffectLevel } from "./procedure-execution/spell-effect-level.ts";
@@ -17,10 +24,6 @@ import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import {
-  requireHole,
-  requireResultHole,
-} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   knownWillingSpellTargetFill,
@@ -69,56 +72,92 @@ export function withFreshTurn(
   });
 }
 
+/** The battle once the act has settled. */
+export function settledSession({
+  session,
+  pending,
+}: BattlePlay): BattleRuntimeSession {
+  if (pending !== null)
+    throw new Error(
+      `Expected the act to settle, got ${pending.holes.map(({ kind }) => kind).join(", ")}.`,
+    );
+  return session;
+}
+
+/** Takes an act that the battle offers, up to its first question. */
+export function takes(
+  session: BattleRuntimeSession,
+  matches: (subject: BattleSubject) => boolean,
+): BattlePlay {
+  const act = discoverBattleActs(session).find(({ subject }) =>
+    matches(subject),
+  );
+  if (act === undefined)
+    throw new Error("Expected the battle to offer the act.");
+  return begun(openedPlay(session), act);
+}
+
+/** Takes an act that asks nothing. */
+export const acted = (
+  session: BattleRuntimeSession,
+  matches: (subject: BattleSubject) => boolean,
+): BattleRuntimeSession => settledSession(takes(session, matches));
+
+export const turnEnded = (
+  session: BattleRuntimeSession,
+): BattleRuntimeSession =>
+  acted(
+    session,
+    (subject) =>
+      subject.tag === "runtimeCommand" && subject.command === "endTurn",
+  );
+
 /** The cast at a creature that is willing, or that makes this save. */
 export function resilientSphereCast(
   session: BattleRuntimeSession,
   targetId: CombatantId,
   save: "willing" | "succeeded" | "failed",
   casterId: CombatantId = spellCasterId,
-) {
-  const { subject, initialHoles } = spellAct({
-    session,
-    spellId: resilientSphereUnitId,
-    slotLevel: 4,
-  });
-  const hole = requireHole(initialHoles, "targetChoice");
-  const resolve = (
-    fills: Parameters<typeof resolveBattleSubject>[0]["fills"],
-  ) => resolveBattleSubject({ state: session.state, subject, fills });
-  if (save === "willing")
-    return resolve([
-      knownWillingSpellTargetFill(
-        hole,
-        resilientSphereUnitId,
-        casterId,
-        targetId,
-      ),
-    ]);
-  const target = spellTargetFill(
-    hole,
-    resilientSphereUnitId,
-    casterId,
-    targetId,
+): BattleRuntimeSession {
+  const asked = begun(
+    openedPlay(session),
+    spellAct({ session, spellId: resilientSphereUnitId, slotLevel: 4 }),
   );
-  return resolve([
-    target,
-    savingThrowOutcomeFill(
-      requireResultHole(resolve([target]), "savingThrowOutcome"),
-      [{ targetId, succeeded: save === "succeeded", withoutRoll: true }],
+  const targetFill =
+    save === "willing" ? knownWillingSpellTargetFill : spellTargetFill;
+  const targeted = answered(
+    asked,
+    targetFill(
+      askedHole(asked, "targetChoice"),
+      resilientSphereUnitId,
+      casterId,
+      targetId,
     ),
-  ]);
+  );
+  return settledSession(
+    save === "willing"
+      ? targeted
+      : answered(
+          targeted,
+          savingThrowOutcomeFill(askedHole(targeted, "savingThrowOutcome"), [
+            { targetId, succeeded: save === "succeeded" },
+          ]),
+        ),
+  );
 }
 
 /** The battle once the caster has enclosed the creature. */
-export function castResilientSphere(
+export const castResilientSphere = (
   session: BattleRuntimeSession,
   targetId: CombatantId = spellTargetId,
-): BattleRuntimeSession {
-  return sessionWithState(
-    session,
-    requireResolved(resilientSphereCast(session, targetId, "failed")).state,
-  );
-}
+): BattleRuntimeSession => resilientSphereCast(session, targetId, "failed");
+
+/** The same battle with a barrier around the creature. */
+export const enclosing = (
+  session: BattleRuntimeSession,
+  creatureId: CombatantId,
+): BattleRuntimeSession =>
+  sessionWithState(session, withEnclosingBarrier(session.state, creatureId));
 
 /** Encloses a creature in a battle where nobody can cast the spell. */
 export function withEnclosingBarrier(

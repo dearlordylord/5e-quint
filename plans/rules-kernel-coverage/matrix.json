@@ -10350,13 +10350,20 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
         }
       ],
       "profiles": ["spell.invocation-enclosing-barrier"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
+        "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -19965,6 +19972,12 @@
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Random turns of two spellcasters and an ally: castings at anybody, the caster and a barrier's occupant included, on willing targets and with each saving throw outcome, rolls of the barrier, Misty Step, Dispel Magic at a barrier with and without the check, and the end of Concentration.",
+      "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
+      "role": "mbt-fixture"
     },
     {
       "evidence": "Models whom a casting encloses, which creatures anything can still get between, how far an enclosed creature gets by each way to move, what Dispel Magic can target, and what ends a barrier and its caster's Concentration.",

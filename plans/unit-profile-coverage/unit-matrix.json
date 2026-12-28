@@ -11381,6 +11381,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts"
         }
       ]
     }
@@ -61524,14 +61528,11 @@
       "sourceRecordPath": "packages/surface/content/dispel_magic.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-ongoing-spell-ending"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/resilient-sphere-played.test.ts"
+        ]
       },
       "unitId": "dispel_magic"
     },
@@ -68861,6 +68862,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts"
             }
           ]
         }
