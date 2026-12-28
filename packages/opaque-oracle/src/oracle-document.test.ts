@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
 import { Record as EffectRecord, Result, Schema } from "effect";
 import * as AST from "effect/SchemaAST";
@@ -8,6 +9,7 @@ import {
   CharacterClassLevelSchema,
 } from "@dnd/shared/game-facts";
 
+import { validateOraclePublicationSchemaBytes } from "../scripts/oracle-publication-validation.ts";
 import {
   admitOracleCaseDocument,
   admitOracleEvaluationBatchDocument,
@@ -110,11 +112,19 @@ function withNamedUnionMembers(document: JsonObject): JsonObject {
   };
 }
 
-// Compile each graph once. Every parity table below uses these independent
-// validators rather than Effect's JSON Schema implementation.
+const tracePublication = validateOraclePublicationSchemaBytes(
+  "trace",
+  readFileSync(
+    new URL("../publication/oracle-trace.schema.json", import.meta.url),
+  ),
+);
+if (tracePublication.tag !== "valid") {
+  throw new Error(JSON.stringify(tracePublication.issues));
+}
+
 const documentValidators = {
   case: ajv.compile(withNamedUnionMembers(OracleCaseDocumentJsonSchema)),
-  trace: ajv.compile(withNamedUnionMembers(OracleTraceDocumentJsonSchema)),
+  trace: tracePublication.validate,
   batch: ajv.compile(
     withNamedUnionMembers(OracleEvaluationBatchDocumentJsonSchema),
   ),
@@ -559,7 +569,7 @@ function isLeftWithIssues(value: unknown): boolean {
 }
 
 describe("Opaque Oracle document JSON Schemas", () => {
-  it("compiles every derived document graph with one independent Ajv2020", () => {
+  it("compiles the published Trace and derived Case and Batch with independent Ajv", () => {
     for (const [name, schema] of documentSchemas) {
       expect(schema, `the ${name} document schema should be present`).toBe(
         schema,
@@ -696,7 +706,7 @@ describe("Opaque Oracle document JSON Schemas", () => {
     }
   });
 
-  it("keeps Trace Ajv and Effect Document admission in parity across terminal and battle states", () => {
+  it("keeps the published Trace and Effect Document admission in parity across terminal and battle states", () => {
     const terminalTraces = [
       {
         creation: {
@@ -885,6 +895,15 @@ describe("Opaque Oracle document JSON Schemas", () => {
     }
 
     const invalidTraces = [
+      [
+        "negative movement budget",
+        nextTraceWithFrontier({
+          ...ordinaryHolesFrontier,
+          holes: [
+            { ...ordinaryHolesFrontier.holes[0], movementBudgetFeet: -1 },
+          ],
+        }),
+      ],
       [
         "unknown outcome",
         {
