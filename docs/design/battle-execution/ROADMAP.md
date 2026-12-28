@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next work, item 3.** Run the generator trial against the [ordered attacks](attack-traces.md) and the [Surface comparison](procedures.md#what-can-the-attack-author-publish-today). It should keep one damage application per attack without treating Topple and the Holy Aura save as equally conditional. Reject a choice from another hit, check current AC and HP, and keep Orb's dice separate. Record the executable result and compare it with the [independent expectations](verification.md).
+**Next work, items 4 and 5.** Reconcile the isolated #1716 payment trial with the [independent expectations](verification.md#grease-and-the-readied-orb). The current checkout offers a slotted Shield to Grease's caster before settlement refuses that choice. The isolated repair passes both defenders. For recovery, test [two independent saves](recovery.md) in either order with a repeated restore and a correction.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play.
 
-**Pending owner decision** — none. **Last evidence** — [paper traces and 349 focused runtime tests](attack-traces.md#current-checkout-comparison) at `8cfa1732f9`. The independent expectations are written. The tests do not establish the joined traces or the restart law.
+**Pending owner decision** — none. **Last evidence** — the [generator trial](experiments/ordered-hit/README.md) executes the ordered attacks using scripted answers. The [paired Trip runtime test](verification.md#first-comparison) observes the failed-save response before Hellish Rebuke and advances the turn.
 
 ## Run the work
 
@@ -46,10 +46,10 @@ Record the proposal and both next actions above before asking. Apply a yes or no
 | -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
 | [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                              |
 | [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today) |
-| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | Generator trial in progress                                                                |
-| [4. Track payment](#4-who-owes-the-slot)                             | 3           | Waiting for a Core candidate                                                               |
-| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | Waiting for payment semantics                                                              |
-| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Expectations recorded](verification.md). Compare 1 through 5 before 7                     |
+| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                 |
+| [4. Track payment](#4-who-owes-the-slot)                             | 3           | Baseline divergence reproduced. Isolated payment trial run                                 |
+| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Replay and acceptance contract](recovery.md). Paired saves in verification                |
+| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Expectations and first comparison](verification.md). Reconcile before 7                   |
 | [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | On hold                                                                                    |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.

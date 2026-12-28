@@ -76,6 +76,7 @@ import {
   attackTargetFill,
   battleFrontierInterruptDecisionForState,
   battleId,
+  battleAbilityModifier,
   characterBattleFeatureInitForTest,
   characterBonusAttackSubjectForTest,
   characterSeed,
@@ -88,6 +89,7 @@ import {
   endTurn,
   fighterAttackSubject,
   fighterId,
+  findHole,
   goblinAttackSubject,
   goblinId,
   hasCondition,
@@ -1894,6 +1896,7 @@ type CunningStrikeBattleInput = {
   /** The spell a Wizard readies before the Rogue for a failed save. */
   readonly readiedSpellOnFailedSave?: "ray_of_frost" | "fire_bolt";
   readonly withHellishRebukeTarget?: boolean;
+  readonly withPairedTripReactions?: boolean;
   readonly withSlowSling?: boolean;
   /** A Bard who can take Cutting Words to the attack's damage roll. */
   readonly withDamageCuttingWordsBard?: boolean;
@@ -2059,8 +2062,12 @@ function cunningStrikeDamageWindow(
       prefixFills,
       option,
       optionId,
-      sneakAttackResultsAfterCost:
-        optionId === "stealth_attack" ? [6, 5, 4, 3] : [6, 5],
+      sneakAttackResultsAfterCost: input.withPairedTripReactions
+        ? [2, 3]
+        : optionId === "stealth_attack"
+          ? [6, 5, 4, 3]
+          : [6, 5],
+      weaponDieResult: input.withPairedTripReactions ? 3 : 4,
     }),
   };
 }
@@ -2274,6 +2281,7 @@ function cunningStrikeDamageAppliedFills(input: {
   readonly option: BattleHole;
   readonly optionId: CunningStrikeOptionId;
   readonly sneakAttackResultsAfterCost?: readonly number[];
+  readonly weaponDieResult?: number;
 }): readonly BattleFill[] {
   const throughOption = [
     ...input.prefixFills,
@@ -2293,7 +2301,7 @@ function cunningStrikeDamageAppliedFills(input: {
   const throughDamageRoll = [
     ...throughOption,
     damageRollFillWithGroups(damage, [
-      [4],
+      [input.weaponDieResult ?? 4],
       [...(input.sneakAttackResultsAfterCost ?? [6, 5])],
     ]),
   ];
@@ -2405,7 +2413,10 @@ function cunningStrikeBattle(
             ? []
             : [{ className: "wizard" as const, level: 3 }]),
         ],
-        d20Statistics: testCharacterD20Statistics({ dex: 16 }),
+        d20Statistics: testCharacterD20Statistics({
+          dex: input.withPairedTripReactions ? 18 : 16,
+        }),
+        ...(input.withPairedTripReactions ? { currentHp: 30, maxHp: 30 } : {}),
         unitFeatures: [
           sneakAttackFeature({
             classLevel: input.withSupremeSneak === true ? 9 : 5,
@@ -2428,7 +2439,13 @@ function cunningStrikeBattle(
         ...(input.withSlowSling
           ? { weaponMasteries: [{ weaponUnitId: unitId("weapon_sling") }] }
           : {}),
-        attack,
+        attack: input.withPairedTripReactions
+          ? {
+              ...testDaggerAttack(),
+              ability: "dex",
+              abilityModifier: battleAbilityModifier(4),
+            }
+          : attack,
         ...(input.withSlowSling
           ? { ammunitionStocks: [battleAmmunitionStock("sling_bullet", 20)] }
           : {}),
@@ -2499,7 +2516,9 @@ function cunningStrikeBattle(
             combatantId: goblinId,
             displayName: "Cunning Strike Warlock Target",
             initiative: 10,
-            tempHp: 40,
+            ...(input.withPairedTripReactions
+              ? { currentHp: 30, maxHp: 30 }
+              : { tempHp: 40 }),
             classLevels: [{ className: "warlock", level: 3 }],
             spellcasting: {
               ...wizardSpellcasting({
@@ -3151,3 +3170,167 @@ function cunningStrikeTargetFill(
     ],
   };
 }
+
+test("Trip's failed-save Reaction resolves before Hellish Rebuke from the same hit", () => {
+  const window = cunningStrikeDamageWindow("trip", {
+    readiedSpellOnFailedSave: "ray_of_frost",
+    withHellishRebukeTarget: true,
+    withPairedTripReactions: true,
+  });
+  expect(window.damage).toMatchObject({
+    attackDamageRiders: [
+      expect.objectContaining({
+        damage: { dice: 2, dieSize: 6, damageType: "piercing" },
+      }),
+    ],
+  });
+  const awaitingTripSave = settleBattleRuntimeTransaction({
+    session: window.session,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: window.subject,
+      fills: window.damageAppliedFills,
+    },
+  });
+  const tripSave = transactionHoleForTest(
+    awaitingTripSave,
+    "savingThrowOutcome",
+  );
+  expect(tripSave).toMatchObject({
+    ability: "dex",
+    dc: { kind: "fixed", dc: 15 },
+    targetIds: [goblinId],
+  });
+  const trip = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(awaitingTripSave),
+    operation: {
+      kind: "ordinarySubject",
+      subject: window.subject,
+      fills: [goblinSaveFill(tripSave, false)],
+    },
+  });
+  const afterTrip = transactionNextAnswerForTest(trip).session.state;
+  const first = battleFrontierInterruptDecisionForState(afterTrip);
+  expect(first?.trigger).toBe("saveFailed");
+  expect(afterTrip.combatants.get(goblinId)?.hp).toBe(18);
+  expect(goblinProne(afterTrip)).toBe(true);
+  if (first === null) throw new Error("Expected the failed-save Reaction.");
+  const ray = reactionChoiceWithSubject(first.choices);
+  if (
+    ray.subject.tag !== "runtimeCommand" ||
+    ray.subject.command !== "releaseReadiedSpell"
+  )
+    throw new Error("Expected the Wizard's readied Ray of Frost.");
+  const rayTarget = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(trip),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(first.decisionHole, {
+        kind: "resolve",
+        responderId: wizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: ray.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+  });
+  const rayAttack = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(rayTarget),
+    operation: {
+      kind: "ordinarySubject",
+      subject: ray.subject,
+      fills: [
+        targetFill(
+          transactionHoleForTest(rayTarget, "targetChoice"),
+          fighterId,
+        ),
+      ],
+    },
+  });
+  const rayDamage = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(rayAttack),
+    operation: {
+      kind: "ordinarySubject",
+      subject: ray.subject,
+      fills: [
+        attackRollFill(transactionHoleForTest(rayAttack, "attackRoll"), {
+          total: 20,
+          naturalD20: 15,
+        }),
+      ],
+    },
+  });
+  const afterRay = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(rayDamage),
+    operation: {
+      kind: "ordinarySubject",
+      subject: ray.subject,
+      fills: [
+        damageRollFill(transactionHoleForTest(rayDamage, "rolledDice"), 4),
+      ],
+    },
+  });
+  const afterRayState = transactionNextAnswerForTest(afterRay).session.state;
+  const rebukeWindow = battleFrontierInterruptDecisionForState(afterRayState);
+  expect(rebukeWindow?.trigger).toBe("afterDamage");
+  expect(afterRayState.combatants.get(fighterId)?.hp).toBe(26);
+  expect(afterRayState.combatants.get(goblinId)?.hp).toBe(18);
+  if (rebukeWindow === null) throw new Error("Expected the damage Reaction.");
+  const rebuke = reactionChoiceWithSubject(rebukeWindow.choices);
+  if (
+    rebuke.subject.tag !== "runtimeCommand" ||
+    rebuke.subject.command !== "castTriggeredReactionSpell"
+  )
+    throw new Error("Expected the defender's Hellish Rebuke.");
+  const finished = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(afterRay),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(rebukeWindow.decisionHole, {
+        kind: "resolve",
+        responderId: goblinId,
+        choice: {
+          kind: "castTriggeredReactionSpell",
+          procedureRef: rebuke.subject.procedureRef,
+          fills: [
+            savingThrowOutcomeFill(
+              findHole(rebuke.initialHoles, "savingThrowOutcome"),
+              [{ targetId: fighterId, succeeded: false, withoutRoll: true }],
+            ),
+            damageRollFillWithGroups(
+              findHole(rebuke.initialHoles, "rolledDice"),
+              [[4, 5]],
+            ),
+          ],
+        },
+      }),
+    },
+  });
+  if (finished.tag !== "settled")
+    throw new Error(`Expected settled attack, got ${finished.tag}.`);
+  expect(snapshotBattle(finished.session.state).combatants).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ combatantId: fighterId, hp: Hp(17) }),
+      expect.objectContaining({
+        combatantId: goblinId,
+        hp: Hp(18),
+        reactionAvailable: false,
+      }),
+      expect.objectContaining({
+        combatantId: wizardId,
+        reactionAvailable: false,
+      }),
+    ]),
+  );
+  const defender = finished.session.state.combatants.get(goblinId);
+  expect(defender?.origin).toMatchObject({
+    spellcasting: { spellSlots: [{ spellLevel: 1, count: 1, expended: 1 }] },
+  });
+  const nextTurn = requireResolved(
+    endTurn({ state: finished.session.state, actorId: fighterId }),
+  );
+  expect(nextTurn.snapshot.currentActorId).toBe(goblinId);
+});

@@ -1,6 +1,6 @@
 # Independent battle execution checks
 
-These are expected outcomes for [roadmap item 6](ROADMAP.md#6-what-would-catch-the-wrong-result), derived before inspecting the candidate traces. The dice, starting HP and eligible creatures below are fixture choices. The rules and recorded assumptions determine what follows. No candidate or production run has been qualified by this document.
+These are expected outcomes for [roadmap item 6](ROADMAP.md#6-what-would-catch-the-wrong-result), derived before inspecting the candidate traces. The dice, starting HP and eligible creatures below are fixture choices. The rules and recorded assumptions determine what follows. Results are added separately after the fixtures.
 
 ## One hit and its Reactions
 
@@ -66,3 +66,11 @@ A Quint check can prove a slice's ordering or calculation. Its MBT driver must c
 ## Table play before promotion
 
 Run each capability through the regular and ChatGPT MCP tool surfaces independently, from discovery through `end_battle` and review the returned sheets. Start with legal characters and offer the table each act in play. Establish preconditions such as a Ready, prior slot use and Concentration through play. Supply only dice and facts the surface requests. Record each offer, answer, refused answer, correction, legal cancellation on a separate copy, and actual `end_turn`. Check the new actor and their legal acts. Capture the final HP, slots, remaining uses and conditions across interrupted and uninterrupted versions. For the migration witnesses repeat the save/load sequence in a fresh process on each surface. If an offer, question, restore or legal exit is inaccessible there, record the first missing operation and keep that capability unqualified. [Readiness and PR checks](../../../CONTRIBUTING.md#when-a-capability-is-ready)
+
+## First comparison
+
+On `bdb89531d4`, the [ordered-hit generator trial](experiments/ordered-hit/README.md) passed its scripted assertions and strict TypeScript check. Its HP and dice differ from the independent examples. We compared the question order, one damage application, die ownership, changes in legal choices and the scope of accepted decisions. An independent Terra review found that the Barbarian trial originally omitted one eligible Reaction in each ordering. Both responses now run in both orders. The live-reread function gives 18 HP in the healing probe, while a well-typed closure using the old HP gives 22. The caller still controls the hit ID used by the duplicate-damage probe.
+
+The [paired Trip test](../../../packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts#L3174) matches the independent Rogue's numbers through the existing transaction. At the failed-save window the defender is Prone at 18 HP. The readied Ray brings the Rogue to 26 HP. Hellish Rebuke comes next, bringing the Rogue to 17 HP without further damage to the defender. It checks both Reactions and the Rebuke slot, then actually ends the Rogue's turn. All 42 tests in the file passed, including this one, and battle-runtime typechecking passed under Node 22.19.0. The test exercises one visible, in-range path with an in-process transaction. A Quint walk for this scene remains open.
+
+The chained-attack MBT command passed all three test cases after reinstalling the pinned dependencies. The first run found an older installed `@firfi/quint-connect` without the compiler entry point. The rerun used the lockfile's 4.1.0. This verifies the existing chained-attack slice. It adds no Grease, Trip or recovery coverage.

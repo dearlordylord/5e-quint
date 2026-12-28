@@ -10,7 +10,7 @@ The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to
 
 ## What can a procedure read or change?
 
-**Leading candidate, still untested as a whole.** A developer can write a local query or combine operations without adding a case to an interpreter. The [comparison of ordinary calls and commands](README.md#does-every-operation-need-a-command) found no need for a command per read. Whether some proposed changes need to be inspectable as data remains open.
+**Leading candidate.** The [ordered-hit trial](experiments/ordered-hit/README.md) exercises the proposed composition in a small world. A developer can write a local query or combine operations without adding a case to an interpreter. The [comparison of ordinary calls and commands](README.md#does-every-operation-need-a-command) found no need for a command per read. Whether some proposed changes need to be inspectable as data remains open.
 
 | Sketch                            | What it can do                                                                                                                                    |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,0 +1,31 @@
+# Recovering the selected Battle Act
+
+The first candidate for [roadmap item 5](ROADMAP.md#5-can-the-table-continue-after-a-restart) reopens the Battle Act first offered to the table. Replaying only the last pending question can repeat a paid cost, lose another creature's earlier answer, or resume the wrong hit. The smallest check holds two independent Concentration saves open, answers either first, then restores and tries a wrong answer before correcting the second one. The unresolved save should keep its identity while the selection advances.
+
+## What to retain
+
+| Fact                                           | Who owns it and what it distinguishes                                                                                                                                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial Battle Act and settled battle snapshot | Runtime connects the act to the battle and world it began in. A nested spell or unasked question cannot become another replay root.                                                                                                               |
+| Invocation and branch                          | Runtime identifies one occurrence of a particular act. Two independent copies can take different branches. A reply bound to one branch cannot settle another, even if its text and participants match.                                            |
+| Accepted input in order                        | Keep the answer, decline or observed event and the occurrence it belongs to. A visibility report belongs to the question that used it. A report of a fall can open a Reaction. Retain accepted operations, including events that are not answers. |
+| Request and actor                              | Check the request occurrence and its owner before the value. If only one member of a group answers, the other request keeps its identity. Hold a reply for a future request outside Core until Runtime can accept it at that question.            |
+| Live revision                                  | The store gives publication authority to one successor for a given revision. Restoring a snapshot gives an isolated attempt. Two copies can be compared privately.                                                                                |
+
+The production archive already retains the initial session and ordered operations. The [operation type](../../../packages/battle-runtime/src/battle-runtime-transaction.ts#L397) includes ordinary subject answers, interrupt decisions and a report of a fall. [Restore](../../../packages/battle-runtime/src/battle-runtime-transaction.ts#L2208) replays from a settled root and rejects a replay whose resulting retained continuation differs. Its archive also includes checkpoint and frontier data for the current resolver. This gives the trial an existing replay seam. Replacing the saved frames with an input log alone still needs evidence.
+
+## Acceptance and publication
+
+- An invalid value, wrong actor or wrong request preserves the current public question and prior legal inputs. Check the live revision separately. The table can rediscover the current view and answer a sibling question that is still outstanding after another creature replies.
+- A legal decline starts the decline branch. Legal cancellation applies the policy for costs and effects already incurred and returns to newly legal acts. A technical refusal before acceptance discards the private attempted changes.
+- Validate and compute the successor privately before a revision-checked commit. Show the accepted successor after the commit. If delivery fails after acceptance, the table can reopen to the accepted state or pending question. Replay of the delivery cannot repeat gameplay. Confirm this by dropping an actual reply after commit, then reopening through each tool surface.
+- The same accepted inputs must reconstruct the same observable request. An unexpected actor, set of options or request occurrence is a restore failure, before any new world change can publish. The interpreter uses retained visibility, range and spatial reports.
+- Keep costs in their owning game procedure. Restore and reply admission bind the occurrence. Payment follows the owning cast even when a different creature raised the current Reaction.
+
+## Current checks and their limits
+
+On `bdb89531d4`, with Node 22.19.0, the transaction admission, unwind and SR04 files passed 39 tests. These include rejecting a transaction from a different session, restoring an accepted prefix after a rejected batched fill, and retrying nested damage without rerolling the outer attack. These checks exercise Runtime continuations in one process.
+
+The recoverable MCP protocol run selected three tests for concurrent draft mutations, storage failure and canonical state reopening. All passed. The [draft race](../../../packages/mcp/src/recoverable-play-session-protocol.test.ts#L1826) demonstrates one accepted write and one stale rejection with an explicit draft revision. [The recoverable operation](../../../packages/mcp/src/recoverable-play-session-operation.ts#L222) commits before publishing its projection and reloads on a storage revision conflict. Test whether a Battle Act reply bound to a still-open sibling request also rejects a stale battle revision with two clients through the live public surfaces before cutover.
+
+The [existing paid-hit test](../../../packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1360) drives a readied cantrip interrupting paid Vampiric Touch across in-process restoration and actual End Turns. It covers Action, Seeking and Quickened routes and both Concentration results. The [independent plan](verification.md#restoration-and-refusal) records the remaining comparisons for early answers, visibility, cancellation and failed delivery. Compare fresh processes with uninterrupted play before removing any spell-specific recovery. Judge the generator interface separately from this storage question.
