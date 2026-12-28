@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next work, item 7 isolated trial.** The [independent review](migration.md#decision-on-starting-the-paid-hit-trial) recommends the paid Vampiric Touch test on pinned master `04c77f646c`. Start with the failed-save Action branch and restore the returned retry after rejecting the finished Ray's stale save. Track both call directions before considering a switch.
+**Next viable experiment, phase 1.** [Select the composed caller at cast admission](migration.md#paid-hit-trial-on-pinned-master). Return the native Ray's settled world privately to that caller and check it asks for Touch damage before allowing End Turn. First run the failed-save Action case with restored retry. The current bridge reaches the right HP but cannot end the turn, or closes the act before Touch's damage if it exposes the Ray as the final result.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, unasked saves and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [five payment rows](migration.md#grease-payment-on-the-current-checkout) pass with an isolated repair. [The Warding Bond regression and probe](recovery.md#two-saves-in-the-current-orb-route) distinguish repeated restore and correction from an unasked answer that the baseline consumes.
+**Pending owner decision** — none. **Last evidence** — [phase 1 controls and negative trials](experiments/paid-hit/README.md#current-master-comparison-and-stop-condition) on `04c77f646c`. The existing Runtime passes the completed-Ray retry, pays once and advances initiative. The tried replacements hit the payment or return stop condition. Keep the current route while reconsidering the boundary.
 
 ## Run the work
 
@@ -42,15 +42,15 @@ Escalate to the user only for a material product tradeoff that existing policy c
 
 Record the proposal and both next actions above before asking. Apply a yes or no only to that proposal. Treat a comment as a constraint, revise the plan and proceed within scope. Silence grants no approval. Clear the pending decision when resolved. Keep routine updates brief and send no intermediate deliberations.
 
-| Work item                                                            | Start after | Status                                                                                        |
-| -------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
-| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                 |
-| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)    |
-| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                    |
-| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)             |
-| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route)  |
-| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open       |
-| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Adjust. Start isolated paid-hit trial](migration.md#decision-on-starting-the-paid-hit-trial) |
+| Work item                                                            | Start after | Status                                                                                       |
+| -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                |
+| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)   |
+| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                   |
+| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)            |
+| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route) |
+| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open      |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Reconsider the return boundary](migration.md#paid-hit-trial-on-pinned-master)               |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
 
