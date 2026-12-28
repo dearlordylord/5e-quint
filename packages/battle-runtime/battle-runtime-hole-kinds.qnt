@@ -52,6 +52,7 @@ module battleRuntimeHoleKinds {
     | TargetChoiceHoleKind
     | TemporaryHitPointChoiceHoleKind
     | TriggeredUseDecisionHoleKind
+    | SimultaneousDamageOrderHoleKind
     | SimultaneousEffectOrderHoleKind
     | CunningStrikeOptionHoleKind
     | TurnStartHeroicInspirationChoiceHoleKind

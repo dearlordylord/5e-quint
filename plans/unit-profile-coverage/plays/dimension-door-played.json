@@ -18,6 +18,15 @@
         "chatgpt",
         "regular"
       ]
+    },
+    {
+      "by": "act",
+      "unitId": "warding_bond",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
     }
   ]
 }
