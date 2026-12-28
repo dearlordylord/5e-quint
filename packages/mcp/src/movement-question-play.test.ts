@@ -2,6 +2,11 @@
 // each creature here moves by the question's own words.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  accepted,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
+import { castsSpell } from "./impossible-spell-battle.test-support.ts";
 import { castsAt, failsSave } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
@@ -151,9 +156,51 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
 
   // Levitate: changing your own altitude is part of your move, up to 20 feet.
   it("keeps one self-altitude budget across a recast and resets it next turn", async () => {
-    await plays("Levitator", async (table) => {
+    await Table.open(surface, async (table) => {
+      const characterId = await createsCharacter(table, {
+        name: CASTER,
+        classPath: [
+          "class_sorcerer",
+          "class_sorcerer",
+          "class_sorcerer",
+          "class_sorcerer",
+          "class_sorcerer",
+        ],
+        abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
+        options: [
+          "background_soldier",
+          "species_human",
+          "option_b",
+          "two_and_one:cha:con",
+          "levitate",
+          "shield",
+          "dispel_magic",
+        ],
+      });
+      await table.played("start_battle", {
+        battleId: "battle:levitate-turn-budget",
+        initiativeMode: "direct",
+        companionAdmissions: [],
+        initialCombatants: [
+          {
+            kind: "characterSession",
+            characterId,
+            combatantId: CASTER,
+            ammunitionStocks: [],
+            initiative: 20,
+          },
+          ...[MONSTER, "second-monster"].map((combatantId, index) => ({
+            kind: "statBlock",
+            statBlockId: "stat_block_ogre",
+            combatantId,
+            ammunitionStocks: [],
+            initiative: 10 - index,
+            admissionSource: { kind: "encounterParticipant" },
+          })),
+        ],
+      });
       const levitates = () =>
-        table.act(labelled("Levitate"), [
+        table.act(castsSpell("Levitate"), [
           castsAt(CASTER),
           answers("controlledVerticalSuspensionInitialRise", {
             distanceFeet: 10,
@@ -175,6 +222,16 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
       await table.endTurn();
       await table.act(isMove, [changesOwnAltitude(20, 20)]);
       expect(await movementSpentBy(table, CASTER)).toBe(20);
+      await table.goesOn();
+      expect(await accepted(table, "list_characters", {})).toMatchObject({
+        characters: [
+          {
+            spellSlots: expect.arrayContaining([
+              { spellLevel: 2, count: 3, expended: 2 },
+            ]),
+          },
+        ],
+      });
     });
   });
 
