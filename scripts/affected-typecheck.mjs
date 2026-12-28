@@ -177,6 +177,7 @@ export function verificationPlan(
               "test",
               "src/hosted-protocol-host-factory.test.ts",
               "src/chatgpt/tool-surface.test.ts",
+              "src/http-stdio-parity.test.ts",
             ],
           },
         ]

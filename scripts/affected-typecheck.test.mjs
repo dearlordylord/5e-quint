@@ -53,7 +53,7 @@ test("no changes require no package checks", () => {
   assert.deepEqual(affectedPackages(packages, []), []);
 });
 
-test("each known ChatGPT catalog producer requires both complete early consumers", () => {
+test("each known ChatGPT catalog producer requires all three complete early consumers", () => {
   const mcp = {
     name: "@dnd/mcp",
     directory: "packages/mcp",
@@ -80,6 +80,7 @@ test("each known ChatGPT catalog producer requires both complete early consumers
         "test",
         "src/hosted-protocol-host-factory.test.ts",
         "src/chatgpt/tool-surface.test.ts",
+        "src/http-stdio-parity.test.ts",
       ],
     },
   ];
@@ -142,6 +143,7 @@ test("the Battle fill codec also requires complete tool-catalog consumers", () =
   assert.deepEqual(result.earlyTests[0].argv.slice(5), [
     "src/hosted-protocol-host-factory.test.ts",
     "src/chatgpt/tool-surface.test.ts",
+    "src/http-stdio-parity.test.ts",
   ]);
   assert.deepEqual(
     result.tests.map(({ package: name }) => name),
