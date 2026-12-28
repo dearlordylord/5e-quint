@@ -1,0 +1,79 @@
+{
+  "id": "resilient_sphere",
+  "kind": "spell",
+  "mechanics": {
+    "castingTime": {
+      "kind": "action"
+    },
+    "components": {
+      "m": "a glass sphere",
+      "s": true,
+      "v": true
+    },
+    "duration": {
+      "kind": "concentration",
+      "upTo": {
+        "amount": 1,
+        "unit": "minute"
+      }
+    },
+    "family": "activation",
+    "level": 4,
+    "phases": [
+      {
+        "ability": "dex",
+        "attachment": {
+          "holeId": "resilient_sphere_target",
+          "kind": "hole",
+          "label": "Large or smaller creature or object",
+          "value": {
+            "kind": "target",
+            "selection": {
+              "maxCreatureSize": "large",
+              "mode": "one",
+              "objectFilter": {
+                "maxSize": "large"
+              },
+              "targetKinds": [
+                "creature",
+                "object"
+              ]
+            }
+          }
+        },
+        "dc": {
+          "kind": "caster_spell_save_dc"
+        },
+        "kind": "save_gate",
+        "onFail": {
+          "barrierDamage": "immune_to_all_damage",
+          "breathing": "can_breathe_inside",
+          "damageAcrossBarrier": "none",
+          "destroyedBySpellId": "disintegrate",
+          "kind": "enclose_target",
+          "movableBy": "other_creatures",
+          "passage": "nothing_in_or_out",
+          "rolledByEnclosedCreature": {
+            "cost": "action",
+            "maxDistance": "half_speed"
+          },
+          "weight": "weightless"
+        },
+        "onSuccess": {
+          "kind": "none"
+        },
+        "saveAppliesIf": "unwilling_creature_target"
+      }
+    ],
+    "range": {
+      "feet": 30,
+      "kind": "point"
+    },
+    "school": "abjuration"
+  },
+  "name": "Resilient Sphere",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Resilient Sphere"
+  }
+}

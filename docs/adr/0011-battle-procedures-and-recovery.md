@@ -30,10 +30,9 @@ because it tried to start a command the creature had already obeyed.
 
 ## How calls would work
 
-Surface describes each Unit's rules. Core owns shared procedures such as
-making an attack and applying damage. Core decides when to offer a Reaction
-and what it costs. Runtime records the cost when the creature pays it.
-The interpreter handles a Reaction like any other call.
+Under the [project architecture](../../ARCHITECTURE.md), Core decides when
+to offer a Reaction. Runtime records the cost when the creature pays it.
+The execution mechanism handles a Reaction like any other call.
 
 Let the vocabulary grow with the rules. A developer can add a local query
 or combine existing operations without registering each new expression

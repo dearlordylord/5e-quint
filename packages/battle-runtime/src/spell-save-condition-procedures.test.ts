@@ -57,6 +57,7 @@ const CASES = {
   creatureSizeIncrease: { spell: "enlarge_reduce", level: 2, avoids: [] },
   creatureSizeDecrease: { spell: "enlarge_reduce", level: 2, avoids: [] },
   controlledVerticalSuspension: { spell: "levitate", level: 2, avoids: [] },
+  enclosingBarrier: { spell: "resilient_sphere", level: 4, avoids: [] },
   saveGatedDamage: { spell: "contagion", level: 5, avoids: ["poisoned"] },
   saveGatedCondition: { spell: "hold_person", level: 2, avoids: ["paralyzed"] },
   saveGatedConditionImmunity: { spell: "calm_emotions", level: 2, avoids: [] },

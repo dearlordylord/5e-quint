@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 263,
+    "total": 262,
     "bySubject": {
-      "battle-hole-family": 137,
+      "battle-hole-family": 136,
       "battle-fill-kind": 79,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 192,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 71,
+      "table-owned-fact": 70,
       "unsupported-dead-branch": 0
     }
   },
@@ -10477,37 +10477,40 @@
       "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     },
     {
-      "id": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
-      "kind": "state-transition",
+      "id": "BATTLE.SPELL.ENCLOSING_BARRIER",
+      "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/mounted-combat.test.ts"
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
+          "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/mounted-combat.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
-          "stepAction": "step"
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
         }
       ],
-      "profiles": ["spell.invocation-creature-summoning"],
+      "profiles": ["spell.invocation-enclosing-barrier"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
-        "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
+        "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/mounted-combat.ts",
-        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-acts.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-end.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/playing-the-game.md#Mounted Combat",
-        ".references/srd-5.2.1/spells.md#Find Steed",
-        "UBIQUITOUS_LANGUAGE.md#Mounted Combat"
+        ".references/srd-5.2.1/spells.md#Resilient Sphere",
+        ".references/srd-5.2.1/rules-glossary.md#Speed",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
-      "title": "A caster rides the steed its spell summoned: mounting and dismounting for half its Speed, directing the mount's movement and its one action, whose turn the mount takes, and the saving throw against falling off"
+      "title": "Battle spell encloses a Large or smaller creature in a barrier: nothing gets from it to another creature or back, it can only roll the barrier up to half its Speed with an action, and the spell ends with Concentration, for another barrier or when the creature teleports out"
     },
     {
       "id": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
@@ -10951,18 +10954,6 @@
       "holeKind": "targetSpatialFacts",
       "id": "BattleAttachedMonsterReachFactsHole",
       "reason": "Whether another creature is within 5 feet of an attached monster is table spatial evidence. The battle only checks that the fact names that creature and that monster before the creature's action detaches it.",
-      "subject": "battle-hole-family"
-    },
-    {
-      "classification": "table-owned-fact",
-      "coveredByObligationIds": [
-        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
-      ],
-      "followUpTaskIds": [],
-      "holeKind": "targetSpatialFacts",
-      "id": "BattleMountReachFactsHole",
-      "reason": "Whether a rider is within 5 feet of the creature it mounts is table spatial evidence. The battle only checks that the fact names that rider and that mount before the rider gets on.",
       "subject": "battle-hole-family"
     },
     {
@@ -14847,11 +14838,12 @@
       "profileId": "unit-feature.giant-ancestry-damage-taken"
     },
     {
-      "obligationIds": [
-        "BATTLE.SPELL.CREATURE_SUMMONING",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
-      ],
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
       "profileId": "spell.invocation-creature-summoning"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
+      "profileId": "spell.invocation-enclosing-barrier"
     },
     {
       "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
@@ -20328,12 +20320,6 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "Random turns of a caster, its steed and a foe: mounting, dismounting, directing the steed, dropping Prone and standing up, an Incapacitated rider, Shoves that push either of them or knock it Prone, and the saves against falling off, checked against the mounted combat model through the acts that the battle offers.",
-      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
@@ -20352,15 +20338,21 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models one rider and its mount: when it can mount and dismount and what that costs, the movement and the one action the mount has on its rider's turn, whether the mount still takes a turn of its own, and when a rider owes the saving throw against falling off and what it settles.",
-      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
+      "evidence": "Random turns of two spellcasters and an ally: castings at anybody, the caster and a barrier's occupant included, on willing targets and with each saving throw outcome, rolls of the barrier, Misty Step, Dispel Magic at a barrier with and without the check, and the end of Concentration.",
+      "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models whom a casting encloses, which creatures anything can still get between, how far an enclosed creature gets by each way to move, what Dispel Magic can target, and what ends a barrier and its caster's Concentration.",
+      "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Run-block evidence for what mounting takes, a mount that moves and acts on the turn it is mounted, its three actions, mounting twice in a turn, which mounts have a turn of their own, an Incapacitated rider, a Prone mount, what asks for the saving throw against falling off, and both of its results.",
+      "evidence": "Run-block evidence for enclosing on a failed save or a willing target and by size, nothing passing in either direction or between two barriers, the roll at half Speed, teleportation out, one barrier for each caster and creature, and dispelling the barrier but nothing behind it.",
       "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -22269,16 +22261,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple-inductive.qnt",
       "role": "proof-only"
     },
@@ -22676,6 +22658,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
       "role": "semantic-core"
     },
     {
@@ -32219,23 +32211,28 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "arithmetic",
         "bool",
         "boolean-connective",
         "comparison",
+        "exists",
+        "filter",
         "if-expression",
+        "import",
         "int",
-        "all-block",
+        "membership",
         "pattern-match",
         "pure-def",
-        "record",
+        "set",
+        "set-operators",
         "variant"
       ],
-      "obligationId": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+      "obligationId": "BATTLE.SPELL.ENCLOSING_BARRIER",
       "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt"
       ],
       "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -32615,6 +32612,7 @@
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
     "spell.invocation-drop-held-and-dash-away",
+    "spell.invocation-enclosing-barrier",
     "spell.invocation-end-turn-save-or-damage-again",
     "spell.invocation-expeditious-retreat-dash",
     "spell.invocation-failed-save-hit-point-maximum-decrease",

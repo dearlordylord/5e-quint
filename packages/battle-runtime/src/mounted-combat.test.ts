@@ -48,6 +48,7 @@ import {
   commanded,
   commandedToHalt,
   creature,
+  enclosed,
   givenOrder,
   isProne,
   isRiding,
@@ -424,6 +425,20 @@ describe("falling off", () => {
       const cast = turnedToMist(besideFoe(), id);
       expect(isRiding(cast)).toBe(false);
       expect(isProne(cast, riderId)).toBe(false);
+      const ridersTurn = commanded(cast, "endTurn");
+      expect(turnOf(ridersTurn)).toBe(riderId);
+      expect(commandAct(ridersTurn, "mountCreature")).toBeUndefined();
+    },
+  );
+
+  // "Nothing ... can pass through the barrier, in or out" (Resilient Sphere).
+  test.each([riderId, steedId])(
+    "a barrier around the rider or its steed parts them without a save",
+    (id) => {
+      const cast = enclosed(besideFoe(), id);
+      expect(isRiding(cast)).toBe(false);
+      expect(isProne(cast, riderId)).toBe(false);
+      expect(commandAct(cast, "saveToStayMounted")).toBeUndefined();
       const ridersTurn = commanded(cast, "endTurn");
       expect(turnOf(ridersTurn)).toBe(riderId);
       expect(commandAct(ridersTurn, "mountCreature")).toBeUndefined();

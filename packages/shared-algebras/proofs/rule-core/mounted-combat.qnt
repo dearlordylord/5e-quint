@@ -22,12 +22,15 @@
 // - .references/srd-5.2.1/spells.md, "Gaseous Form": the target "shape-shifts
 //   ... into a misty cloud", and "the target's only method of movement is a Fly
 //   Speed of 10 feet".
+// - .references/srd-5.2.1/spells.md, "Resilient Sphere": a sphere "encloses a
+//   Large or smaller creature", and "Nothing ... can pass through the barrier,
+//   in or out".
 //
 // Scope: one rider and one mount that shares its Initiative count and has its
 // own place directly after it. How a mount that has moved or acted on its
 // rider's turn has had its turn, and what is settled by a save, are readings
 // (ASSUMPTIONS.md A213), and so is that a misty cloud neither carries a rider
-// nor rides. Whether the mount is willing, has the anatomy otherwise and is
+// nor rides, and that a barrier around one of the two parts them. Whether the mount is willing, has the anatomy otherwise and is
 // within 5 feet, and where a rider lands, are the table's facts.
 
 module mountedCombat {
@@ -49,6 +52,8 @@ module mountedCombat {
     prone: bool,
     incapacitated: bool,
     mistyCloud: bool,
+    // A spell's barrier encloses it, and nobody else.
+    enclosed: bool,
   }
 
   type Mount = {
@@ -61,6 +66,8 @@ module mountedCombat {
     // A spell decides what it does on its next turn.
     compelled: bool,
     mistyCloud: bool,
+    // A spell's barrier encloses it, and nobody else.
+    enclosed: bool,
     ridersTurn: RidersTurnUse,
   }
 
@@ -96,6 +103,8 @@ module mountedCombat {
     pair.mount.size > pair.rider.size,
     not(pair.mount.mistyCloud),
     not(pair.rider.mistyCloud),
+    not(pair.mount.enclosed),
+    not(pair.rider.enclosed),
   }
 
   pure def canMount(pair: Pair, distanceFeet: int): bool = and {
@@ -330,6 +339,12 @@ module mountedCombat {
 
   pure def afterMountBecomesMistyCloud(pair: Pair): Pair =
     afterRideChecked({ ...pair, mount: { ...pair.mount, mistyCloud: true } })
+
+  pure def afterRiderEnclosed(pair: Pair): Pair =
+    afterRideChecked({ ...pair, rider: { ...pair.rider, enclosed: true } })
+
+  pure def afterMountEnclosed(pair: Pair): Pair =
+    afterRideChecked({ ...pair, mount: { ...pair.mount, enclosed: true } })
 
   pure def fallOffSaveIsDue(pair: Pair): bool =
     match pair.seat {

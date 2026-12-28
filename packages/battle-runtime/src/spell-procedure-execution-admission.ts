@@ -602,6 +602,16 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      enclosingBarrier: (value) => ({
+        ability: value.ability,
+        activeEffect: value.activeEffect,
+        dc: value.dc,
+        maxTargetSize: value.maxTargetSize,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       sunlightEmission: (value) => ({
         dimAdditionalFeet: value.dimAdditionalFeet,
         dispelledSpellCreatedDarknessMaxSpellLevel:

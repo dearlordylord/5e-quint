@@ -6,7 +6,7 @@ module mountedCombatExamples {
   // A Medium rider with Speed 30 and a Large mount with Speed 60, on foot at
   // the start of the rider's turn.
   pure val ON_FOOT: Pair = {
-    rider: { size: 3, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false },
+    rider: { size: 3, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false },
     mount: {
       size: 4,
       speedFeet: 60,
@@ -16,6 +16,7 @@ module mountedCombatExamples {
       disengaged: false,
       compelled: false,
       mistyCloud: false,
+      enclosed: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,
@@ -52,6 +53,19 @@ module mountedCombatExamples {
       assert(not(mistyRider.rider.prone)),
       assert(not(canMount(ON_FOOT.withMount({ ...ON_FOOT.mount, mistyCloud: true }), 5))),
       assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, mistyCloud: true }), 5))),
+    }
+  }
+
+  run test_a_barrier_around_either_parts_rider_and_mount = {
+    val enclosedMount = afterMountEnclosed(RIDING)
+    val enclosedRider = afterRiderEnclosed(RIDING)
+    all {
+      assert(not(isMounted(enclosedMount))),
+      assert(not(isMounted(enclosedRider))),
+      assert(not(fallOffSaveIsDue(enclosedMount))),
+      assert(not(enclosedRider.rider.prone)),
+      assert(not(canMount(ON_FOOT.withMount({ ...ON_FOOT.mount, enclosed: true }), 5))),
+      assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, enclosed: true }), 5))),
     }
   }
 

@@ -174,6 +174,7 @@
       , "locate_creature"
       , "phantasmal_killer"
       , "polymorph"
+      , "resilient_sphere"
       , "stone_shape"
       , "stoneskin"
       , "vitriolic_sphere"
@@ -325,6 +326,7 @@
       , { spellId = "locate_creature", spellLevel = 4 }
       , { spellId = "phantasmal_killer", spellLevel = 4 }
       , { spellId = "polymorph", spellLevel = 4 }
+      , { spellId = "resilient_sphere", spellLevel = 4 }
       , { spellId = "stone_shape", spellLevel = 4 }
       , { spellId = "stoneskin", spellLevel = 4 }
       , { spellId = "vitriolic_sphere", spellLevel = 4 }

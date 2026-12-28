@@ -70,6 +70,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   ),
   extinguish_fire: defineChatGptBattleTool("extinguish_fire"),
   end_misty_form: defineChatGptBattleTool("end_misty_form"),
+  roll_enclosing_barrier: defineChatGptBattleTool("roll_enclosing_barrier"),
   detach_monster: defineChatGptBattleTool("detach_monster"),
   detach_self: defineChatGptBattleTool("detach_self"),
   mount_or_dismount: defineChatGptBattleTool("mount_or_dismount"),

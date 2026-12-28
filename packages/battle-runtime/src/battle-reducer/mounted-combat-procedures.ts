@@ -54,12 +54,12 @@ import {
   type BattleDirectedRide,
   type BattleRide,
 } from "./mounted-combat.ts";
-import { halfSpeedCostFeet } from "./half-speed-cost.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   battleMovementBudgetForActor,
   combatantCanMoveInState,
   effectiveWalkSpeed,
+  halfSpeedRoundedDown,
 } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
@@ -126,12 +126,14 @@ function seatChangeCostFeet(
   state: BattleState,
   rider: BattleCreatureState,
 ): number | null {
-  const costFeet = halfSpeedCostFeet(state, rider);
+  const costFeet = Number(
+    halfSpeedRoundedDown(effectiveWalkSpeed(state, rider)),
+  );
   const { remainingFeet } = battleMovementBudgetForActor(
     state,
     rider.combatantId,
   );
-  return costFeet !== null &&
+  return costFeet > 0 &&
     costFeet <= Number(remainingFeet) &&
     canSpendMovement(state.currentTurnResources) &&
     !hasCondition(combatantConditions(state, rider), "prone")

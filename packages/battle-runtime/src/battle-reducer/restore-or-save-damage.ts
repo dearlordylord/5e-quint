@@ -41,7 +41,7 @@ import {
   type CharacterBattleCreatureState,
   type UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 import { scoreModifier } from "./domain-helpers.ts";
@@ -189,13 +189,13 @@ function hasUseLeft(
   );
 }
 
-/** Another creature on the battlefield, alive, that the user may see. */
+/** Another creature the user can reach, alive, that it may see. */
 function targetChoices(
   state: BattleState,
   actorId: CombatantId,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly CombatantId[] {
-  return combatantsOnBattlefield(state).flatMap((target) =>
+  return combatantsReachableBy(state, actorId).flatMap((target) =>
     target.combatantId !== actorId &&
     !zeroHpLifecycleIsTerminal(target) &&
     creatureChoiceSight({

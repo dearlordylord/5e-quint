@@ -2,7 +2,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
 import { spellAttackFactRequests } from "./attack-target-fact-requests.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import type { SpellAnyNumberOfTargetsTargeting } from "../procedure-execution/spell-execution-vocabulary.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
@@ -176,6 +175,7 @@ import {
   SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS,
 } from "./domain-constants.ts";
 import { spellAttackSequencePartName } from "./spells-execution-facts.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 
 type RuntimeSpellProcedure = RuntimeSpellProcedureExecution;
 type RuntimeDamageSpellProcedureOf<Procedure> = Procedure extends {
@@ -643,7 +643,7 @@ export function chainedSpellTargetHole(input: {
   );
   const targeted = new Set(input.targeted);
   const previousTargetId = input.targeted[input.stepIndex - 1];
-  const choices = combatantIdsOnBattlefield(input.state).filter(
+  const choices = combatantIdsReachableBy(input.state, input.actorId).filter(
     (targetId) =>
       !targeted.has(targetId) &&
       spellTargetHasNonSpatialPrerequisites(
@@ -1462,6 +1462,7 @@ export function spellSavingThrowOutcomeHole(
           | "creatureSizeIncrease"
           | "creatureSizeDecrease"
           | "controlledVerticalSuspension"
+          | "enclosingBarrier"
           | "saveGatedDamage"
           | "saveGatedCondition"
           | "saveGatedConditionImmunity"
@@ -1545,7 +1546,7 @@ export function spellSavingThrowOutcomeHole(
             ...spellDamageTakenReactionRequestsField(state, {
               casterId: actorId,
               invocation,
-              targetIds: combatantIdsOnBattlefield(state),
+              targetIds: combatantIdsReachableBy(state, actorId),
               distanceIsAsked: false,
             }),
           }),
@@ -1717,6 +1718,7 @@ function spellSavingThrowAreaInput(
       creatureSizeIncrease: areaMembership,
       creatureSizeDecrease: areaMembership,
       controlledVerticalSuspension: areaMembership,
+      enclosingBarrier: areaMembership,
       saveGatedCondition: areaMembership,
       saveGatedConditionImmunity: areaMembership,
       spellCastInterruptionReaction: areaMembership,
@@ -1751,6 +1753,7 @@ function spellSaveAvoidedConditions(
       creatureSizeIncrease: () => [],
       creatureSizeDecrease: () => [],
       controlledVerticalSuspension: () => [],
+      enclosingBarrier: () => [],
       saveGatedDamage: ({ failedSaveConditionEffects }) =>
         failedSaveConditionEffects.flatMap(fixedFailedSaveConditions),
       saveGatedCondition: ({ effect }) => fixedFailedSaveConditions(effect),
@@ -1888,6 +1891,7 @@ export function spellSavingThrowAbility(
         | "creatureSizeIncrease"
         | "creatureSizeDecrease"
         | "controlledVerticalSuspension"
+        | "enclosingBarrier"
         | "saveGatedCondition"
         | "saveGatedConditionImmunity"
         | "saveGatedAttackRollAdvantage"
@@ -1931,6 +1935,7 @@ export function spellSavingThrowTargeting(
         | "creatureSizeIncrease"
         | "creatureSizeDecrease"
         | "controlledVerticalSuspension"
+        | "enclosingBarrier"
         | "saveGatedCondition"
         | "saveGatedConditionImmunity"
         | "saveGatedAttackRollAdvantage"

@@ -15,6 +15,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.detachCreature": tool("detach_monster"),
   "action.extinguishFire": tool("extinguish_fire"),
   "action.endMistCloudForm": tool("end_misty_form"),
+  "action.rollEnclosingBarrier": tool("roll_enclosing_barrier"),
   "action.grapple": tool("grapple"),
   "action.helpAbilityCheck": tool("help_ability_check"),
   "action.helpAttack": tool("help_attack"),

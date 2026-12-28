@@ -10,8 +10,8 @@ module battleRuntimeMountedCombatMbt {
   //
   // A Medium caster beside its Large steed. On each of its turns a second
   // spellcaster shoves one of them, pushes both with a spell, commands the steed
-  // to halt, or turns the rider or its steed into a misty cloud. The turns go
-  // round: caster, steed, foe.
+  // to halt, turns the rider or its steed into a misty cloud, or encloses one of
+  // them in a sphere. The turns go round: caster, steed, foe.
   // The core says what each step does; this model only draws the steps.
 
   type Turn = RidersTurn | MountsPlace | FoesTurn
@@ -67,7 +67,7 @@ module battleRuntimeMountedCombatMbt {
   }
 
   action init = goesOn({
-    rider: { size: MEDIUM, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false },
+    rider: { size: MEDIUM, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false },
     mount: {
       size: LARGE,
       speedFeet: 60,
@@ -77,6 +77,7 @@ module battleRuntimeMountedCombatMbt {
       disengaged: false,
       compelled: false,
       mistyCloud: false,
+      enclosed: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,
@@ -136,16 +137,35 @@ module battleRuntimeMountedCombatMbt {
   action doShove = {
     nondet shovesRider = oneOf(Bool)
     nondet prone = oneOf(Bool)
-    val misty =
-      if (shovesRider) qState.qPair.rider.mistyCloud else qState.qPair.mount.mistyCloud
-    onFoesTurn(not(prone and misty), afterShove(qState.qPair, shovesRider, prone))
+    val pair = qState.qPair
+    val misty = if (shovesRider) pair.rider.mistyCloud else pair.mount.mistyCloud
+    val enclosed = if (shovesRider) pair.rider.enclosed else pair.mount.enclosed
+    onFoesTurn(
+      not(enclosed) and not(prone and misty),
+      afterShove(pair, shovesRider, prone),
+    )
   }
 
+  // Nothing of the foe's gets through a barrier (spells.md, "Resilient Sphere").
   action doPushBoth =
-    onFoesTurn(true, afterRiderAndMountMoved(qState.qPair))
+    onFoesTurn(
+      not(qState.qPair.rider.enclosed) and not(qState.qPair.mount.enclosed),
+      afterRiderAndMountMoved(qState.qPair),
+    )
 
   action doCompelMount =
-    onFoesTurn(true, afterMountCompelled(qState.qPair))
+    onFoesTurn(not(qState.qPair.mount.enclosed), afterMountCompelled(qState.qPair))
+
+  // Only while it rides, so that the foe never gives up its Concentration on
+  // the misty form for this.
+  action doEnclose = {
+    nondet enclosesRider = oneOf(Bool)
+    onFoesTurn(
+      isMounted(qState.qPair),
+      if (enclosesRider) afterRiderEnclosed(qState.qPair)
+      else afterMountEnclosed(qState.qPair),
+    )
+  }
 
   // Only while it rides, and only a creature that isn't Prone, whose condition
   // the form would suppress.
@@ -198,6 +218,7 @@ module battleRuntimeMountedCombatMbt {
     doPushBoth,
     doCompelMount,
     doBecomeMistyCloud,
+    doEnclose,
     doMountDropsProne,
     doSave,
     doEndTurn,

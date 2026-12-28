@@ -14,10 +14,7 @@ import {
   isConditionActiveEffectEndingBy,
   isConditionActiveEffect,
 } from "../active-effect/condition-ledger.ts";
-import {
-  combatantIsAwayFromBattlefield,
-  combatantsOnBattlefield,
-} from "./away-from-battlefield.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import {
   characterFeatureConditionImmunities,
   combatantConditions,
@@ -68,6 +65,7 @@ import type {
 import { battleCreatureType } from "./domain-helpers.ts";
 
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 type ProtectionRelevantCondition = CreatureTypeProtectionPreventedCondition;
 type ProtectionRelevantEffect =
   | ConditionActiveEffectEndingBy<"repeatSave">
@@ -729,7 +727,7 @@ export function conditionShakeTargetChoices(
   actorId: CombatantId,
   shakerReach: ConditionEffectShakerReach,
 ): readonly CombatantId[] {
-  return combatantsOnBattlefield(state)
+  return combatantsReachableBy(state, actorId)
     .filter(
       (combatant) =>
         combatant.combatantId !== actorId &&

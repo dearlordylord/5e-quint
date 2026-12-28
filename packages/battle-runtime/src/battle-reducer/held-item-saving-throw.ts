@@ -26,7 +26,6 @@ import {
   extendSavingThrowOngoingFeatures,
   ongoingFeatureEnemyRelationshipDecisionRequired,
 } from "./attack-roll.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
 import { featureTargetEvidenceIssue } from "./feature-target-evidence.ts";
@@ -42,6 +41,7 @@ import {
   creatureChoiceSight,
   targetSightRequest,
 } from "./visible-creature-choice.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
 /** An activation's save, by the creature holding the item. */
 export type HeldItemSavingThrow = {
@@ -69,7 +69,7 @@ function heldItemSavingThrowTargetIds({
   actorId,
   battleObserverSenses,
 }: HeldItemSavingThrow): readonly CombatantId[] {
-  return combatantsOnBattlefield(state).flatMap((target) => {
+  return combatantsReachableBy(state, actorId).flatMap((target) => {
     const { combatantId: targetId } = target;
     return !zeroHpLifecycleIsTerminal(target) &&
       creatureChoiceSight({

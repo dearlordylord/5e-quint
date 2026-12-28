@@ -39,6 +39,7 @@ import {
   type BattleTeleportDestinationFact,
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
+import { battleWithoutEnclosingBarrier } from "../enclosing-barrier-end.ts";
 import { snapshotBattle } from "../interrupt-execution.ts";
 import { type CombatantId } from "../../identity.ts";
 
@@ -667,24 +668,27 @@ function resolveSelfTeleport(
     resolution,
     state: input.input.state,
   });
-  return resourced.tag === "invalid"
-    ? resourced
-    : {
-        tag: "resolved",
-        state: resourced.state,
-        snapshot: snapshotBattle(resourced.state),
-        teleports: [
-          {
-            kind: "selfTeleport",
-            actorId: input.actorId,
-            sourceProcedureRef: input.invocation.sourceProcedureRef,
-            destination: selfTeleportOutcomeDestination(destination),
-            spendsMovement: false,
-            provokesOpportunityAttacks: false,
-            transportsWornAndCarriedEquipment: true,
-          },
-        ],
-      };
+  if (resourced.tag === "invalid") return resourced;
+  const arrivedState = battleWithoutEnclosingBarrier(
+    resourced.state,
+    input.actorId,
+  );
+  return {
+    tag: "resolved",
+    state: arrivedState,
+    snapshot: snapshotBattle(arrivedState),
+    teleports: [
+      {
+        kind: "selfTeleport",
+        actorId: input.actorId,
+        sourceProcedureRef: input.invocation.sourceProcedureRef,
+        destination: selfTeleportOutcomeDestination(destination),
+        spendsMovement: false,
+        provokesOpportunityAttacks: false,
+        transportsWornAndCarriedEquipment: true,
+      },
+    ],
+  };
 }
 
 function selfTeleportOutcomeDestination(

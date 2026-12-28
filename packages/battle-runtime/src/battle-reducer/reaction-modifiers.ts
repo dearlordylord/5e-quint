@@ -64,6 +64,7 @@ import {
   REACTION_MODIFIER_ROLL_HOLE_ID,
   REACTION_MODIFIER_ROLL_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 
 type ReactionRollOrDamageReductionExecution = Extract<
   UnitFeatureProcedureExecution,
@@ -103,7 +104,8 @@ function rolledReactionReductionChoice(input: {
   readonly modifier: RolledReactionReductionModifier;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): readonly BattleInterruptProcedureChoice[] {
-  const { reactorId, procedureRef, kind, modifier } = input;
+  const { state, reactorId, rollerId, procedureRef, kind, modifier } = input;
+  if (barrierSeparates(state, reactorId, rollerId)) return [];
   const sight = rollerSight(input);
   if (sight.tag === "cannotSee") return [];
   return [
@@ -407,7 +409,7 @@ function attackHitDamageIsEligible(
 /**
  * The reactors who could lower the successful check and their ranges, before
  * the table places them: each can take a Reaction, holds a use, and could see
- * the roller from some place.
+ * the roller from some place, with no barrier between the two.
  */
 export function abilityCheckReductionCandidates(
   state: BattleState,
@@ -422,6 +424,7 @@ export function abilityCheckReductionCandidates(
         binding.source,
         modifier,
       ) &&
+      !barrierSeparates(state, binding.reactorId, rollerId) &&
       rollerSight({
         state,
         reactorId: binding.reactorId,

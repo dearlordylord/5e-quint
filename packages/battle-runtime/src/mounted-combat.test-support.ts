@@ -35,6 +35,10 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
+  resilientSphereCast,
+  resilientSphereUnitId,
+} from "./resilient-sphere.test-support.ts";
+import {
   commandUnitId,
   spellCasterId,
   spellTargetId,
@@ -67,13 +71,17 @@ export const onSteed = (input: SteedBattle = {}): BattlePlay =>
 /** The foe has a spell for each of its turns in a long fight. */
 const CASTING_FOE: SteedBattle = {
   targetSpellcasting: wizardSpellcasting({
-    preparedSpells: [commandUnitId, thunderwaveUnitId, gaseousFormUnitId].map(
-      (unitId) => spellRecord(unitId),
-    ),
+    preparedSpells: [
+      commandUnitId,
+      thunderwaveUnitId,
+      gaseousFormUnitId,
+      resilientSphereUnitId,
+    ].map((unitId) => spellRecord(unitId)),
     spellSlots: [
       { spellLevel: 1, count: 4 },
       { spellLevel: 2, count: 4 },
       { spellLevel: 3, count: 1 },
+      { spellLevel: 4, count: 1 },
     ],
   }),
 };
@@ -140,6 +148,13 @@ export const turnedToMist = (
         targetId,
       ),
   );
+
+/** The foe's Resilient Sphere, against which the creature fails its save. */
+export const enclosed = (
+  { session }: BattlePlay,
+  targetId: CombatantId,
+): BattlePlay =>
+  openedPlay(resilientSphereCast(session, targetId, "failed", spellTargetId));
 
 export const commandedToHalt = (
   play: BattlePlay,

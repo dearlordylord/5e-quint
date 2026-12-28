@@ -765,14 +765,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "resilient_sphere",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Barrier containment, inside/outside effect blocking, damage immunity, breathing exception, push/roll movement, external movement, and Disintegrate destruction require a future barrier Spell Effect plus table/spatial owner.",
-    },
-  ],
-  [
     "secret_chest",
     {
       kind: missingAuthoredRuntimeClosureKind,

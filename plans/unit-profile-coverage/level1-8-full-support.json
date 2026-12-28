@@ -6152,6 +6152,45 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
+        "outside-battle-runtime",
+        "table-spatial-derivation"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
+      "reason": "The point of origin would be inside the sphere, so the area could affect only its caster until the sphere ends. Battle does not offer the cast (ASSUMPTIONS A175).; Battle doesn't track where objects are, so the table settles which ones the sphere holds or keeps out.; The sphere weighs nothing and battle holds no positions, so the table moves it and the creature in it.; Disintegrate isn't an installed Unit yet. Its owner can end the sphere with the enclosing barrier's own end.; That owner suppresses the ongoing spell occurrences it tracks. This spell's barrier isn't among them yet, so the table settles it.",
+      "selectedIdentity": {
+        "owner": "battle-runtime deterministic Resilient Sphere admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/resilient_sphere.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Wizard spell list Resilient Sphere",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_resilient_sphere",
+          "levelBand": "spell-level-4",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 11003,
+            "lineStart": 11003,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "resilient_sphere"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
@@ -8382,7 +8421,7 @@
       ]
     },
     {
-      "count": 37,
+      "count": 38,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -8412,6 +8451,7 @@
         "polymorph",
         "prayer_of_healing",
         "remove_curse",
+        "resilient_sphere",
         "revivify",
         "rogue_fast_hands",
         "rogue_reliable_talent",
@@ -8476,8 +8516,8 @@
       "numerator": 951,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 651,
-        "accepted-no-battle-effect": 300,
+        "accepted": 652,
+        "accepted-no-battle-effect": 299,
         "owner-evidence-required": 3
       }
     },
@@ -8502,13 +8542,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 330,
+      "denominator": 331,
       "numerator": 207,
-      "percent": "62.7%"
+      "percent": "62.5%"
     },
     "strictTargetClosure": {
-      "denominator": 330,
-      "numerator": 330,
+      "denominator": 331,
+      "numerator": 331,
       "percent": "100%"
     }
   },
@@ -9061,47 +9101,6 @@
           }
         ],
         "unitId": "purify_food_and_drink"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future barrier containment Spell Effect plus table/spatial object and movement owner",
-              "reason": "A future owner must carry enclosed target identity, failed-save admission, barrier blocking/interdiction, inside/outside damage prevention, damage immunity, breathing exception, push/roll movement, external movement, and Disintegrate destruction. Table/spatial ownership must supply object size, spaces, movement, external movers, and inside/outside relation without duplicating map or damage state.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard spell list Resilient Sphere",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_resilient_sphere",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has spell-level-4 spell-list Unit pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Wizard spell list Resilient Sphere",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_resilient_sphere",
-            "levelBand": "spell-level-4",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 11003,
-              "lineStart": 11003,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "resilient_sphere"
       },
       {
         "inventoryAccounting": [
@@ -19238,16 +19237,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 271,
-      "numerator": 271,
+      "denominator": 272,
+      "numerator": 272,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 60,
+      "not-applicable": 61,
       "witness-present": 211
     },
     "rowsByStatus": {
-      "not-applicable": 60,
+      "not-applicable": 61,
       "not-required": 59,
       "witness-present": 211
     }
@@ -21401,7 +21400,7 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 354,
     "groupsByClaimTag": {
-      "profile-subset-supported": 64,
+      "profile-subset-supported": 65,
       "supported-profile": 207,
       "unsupported-profile": 59
     },
@@ -21410,11 +21409,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 37,
+      "closed-outside-battle-runtime-boundary": 38,
       "closed-runtime-detached-table-adjudication": 70,
       "supported-profile": 207
     },
-    "nonSupportedFrontier": 123,
-    "strictDenominator": 330
+    "nonSupportedFrontier": 124,
+    "strictDenominator": 331
   }
 }

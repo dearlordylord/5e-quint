@@ -33,6 +33,7 @@ import {
   currentActorId,
 } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 /** A rider, the mount it is on, and what its falls have settled. */
@@ -76,7 +77,8 @@ function rideOnMount(
 /**
  * SRD 5.2.1 "Mounted Combat": "at least one size larger than a rider and that
  * has an appropriate anatomy". A misty cloud has none, and doesn't ride either:
- * its "only method of movement" is its own Fly Speed (Gaseous Form).
+ * its "only method of movement" is its own Fly Speed (Gaseous Form). A barrier
+ * around one of the two keeps the other out (Resilient Sphere).
  */
 function creatureCanCarryRider(
   state: BattleState,
@@ -88,6 +90,7 @@ function creatureCanCarryRider(
     !combatantIsAwayFromBattlefield(rider) &&
     !creatureIsMistCloud(mount) &&
     !creatureIsMistCloud(rider) &&
+    !barrierSeparates(state, rider.combatantId, mount.combatantId) &&
     !creatureSizeIsAtMost(
       combatantEffectiveSize(state, mount),
       combatantEffectiveSize(state, rider),

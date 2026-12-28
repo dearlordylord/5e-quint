@@ -478,6 +478,7 @@ import type {
   SelfTransformationNaturalWeaponFacts,
   SpellCreatedHeldObjectActiveEffect,
   ControlledVerticalSuspensionActiveEffect,
+  EnclosingBarrierActiveEffect,
   SpellObjectContactDamageActiveEffect,
   BattleTurnAnchor,
   SpellBonusActionStandardAction,
@@ -607,6 +608,7 @@ export type {
   SpellCreatedHeldObjectActiveEffect,
   SpellCreatedHeldObjectState,
   ControlledVerticalSuspensionActiveEffect,
+  EnclosingBarrierActiveEffect,
   SpellObjectContactDamageActiveEffect,
   SpellMeleeHitRetaliatoryDamage,
   SpellShapeShiftedFormActiveEffect,
@@ -3712,6 +3714,21 @@ type ControlledVerticalSuspensionSpellInvocationShape = {
 };
 export type ControlledVerticalSuspensionSpellInvocation =
   CanonicalAuthoredSpellInvocation<ControlledVerticalSuspensionSpellInvocationShape>;
+type EnclosingBarrierSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "enclosingBarrier";
+  readonly spell: BattleSpellExecutionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly ability: Extract<Ability, "dex">;
+  readonly dc: DcSource;
+  readonly targeting: SpellTargetListTargeting;
+  readonly maxTargetSize: Size;
+  readonly activeEffect: BattleSpellActiveEffectTemplate<EnclosingBarrierActiveEffect>;
+  readonly rangeFeet: MovementFeet;
+};
+export type EnclosingBarrierSpellInvocation =
+  CanonicalAuthoredSpellInvocation<EnclosingBarrierSpellInvocationShape>;
 type PerceptionGatedAttackRollDefenseSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -5294,6 +5311,7 @@ type SupportedSpellInvocationShape =
   | CreatureTypeProtectionSpellInvocation
   | CreatureSizeChangeSpellInvocation
   | ControlledVerticalSuspensionSpellInvocation
+  | EnclosingBarrierSpellInvocation
   | PerceptionGatedAttackRollDefenseSpellInvocation
   | DuplicateHitInterceptionSpellInvocation
   | ConditionRemovalProtectionSpellInvocation
@@ -5488,6 +5506,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "creatureSizeIncrease"
       | "creatureSizeDecrease"
       | "controlledVerticalSuspension"
+      | "enclosingBarrier"
       | "perceptionGatedAttackRollDefense"
       | "seeInvisibleObserverSight"
       | "duplicateHitInterception"
@@ -12016,6 +12035,13 @@ export type EndMistCloudFormBattleResolutionInput =
     Extract<
       BattleSubject,
       { readonly tag: "action"; readonly action: "endMistCloudForm" }
+    >
+  >;
+export type RollEnclosingBarrierBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "rollEnclosingBarrier" }
     >
   >;
 export type ActionSpellBattleResolutionInput = BattleResolutionInputForSubject<

@@ -46,6 +46,7 @@ import type {
   BattleState,
   CombatantId,
 } from "./index.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import {
   clericChannelDivinityUnitId,
   paladinChannelDivinityUnitId,
@@ -164,6 +165,28 @@ describe("Cleric Divine Spark", () => {
     });
     expect(target.choices).not.toContain(spellCasterId);
     expect(target.choices).not.toContain(unseenId);
+  });
+
+  // spells.md, "Resilient Sphere": nothing can pass through the barrier.
+  test("offers no creature on the other side of an enclosing barrier", () => {
+    const session = divineSparkBattle();
+    const targets = (enclosedId: CombatantId) =>
+      targetHole(
+        battleRuntimeSessionForTest({
+          ...session,
+          state: withEnclosingBarrier(session.state, enclosedId),
+        }),
+        "restoreHitPoints",
+      ).choices;
+    expect(targets(allyId)).toEqual([goblinId, resistantId]);
+    expect(
+      divineSparkActs(
+        battleRuntimeSessionForTest({
+          ...session,
+          state: withEnclosingBarrier(session.state, spellCasterId),
+        }),
+      ),
+    ).toEqual([]);
   });
 
   test("refuses the Cleric, an unseen creature, and a target with no range evidence", () => {

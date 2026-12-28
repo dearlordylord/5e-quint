@@ -42,6 +42,7 @@ import {
   type D20TestSpendRecord,
   type D20TestSpendScope,
 } from "./d20-test-source-spend.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 
 const FAILED_SAVING_THROW_REACTION_REROLL_SPEND_RECORD =
   "acceptedFailedSavingThrowReactionRerolls" satisfies D20TestSpendRecord;
@@ -128,7 +129,10 @@ export function failedSavingThrowReactionRerollOptions(input: {
   const { state, scope, roll, context } = input;
   if (context === undefined) return [];
   const paidReactorId = reactorTakenOnRoll(state, scope, roll);
-  return [...state.combatants.values()].flatMap((reactor) => {
+  const reactors = [...state.combatants.values()].filter(
+    ({ combatantId }) => !barrierSeparates(state, combatantId, roll.rollerId),
+  );
+  return reactors.flatMap((reactor) => {
     if (!isCharacterBattleCreatureState(reactor)) return [];
     const reactorId = reactor.combatantId;
     const canReact =

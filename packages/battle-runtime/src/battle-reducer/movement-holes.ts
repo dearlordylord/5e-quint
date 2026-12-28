@@ -8,6 +8,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleLineDirectionId, CombatantId } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { creatureIsEnclosed } from "./enclosing-barrier.ts";
 import {
   MOVEMENT_HOLE_ID,
   MOVEMENT_HOLE_INSTANCE,
@@ -15,12 +16,15 @@ import {
 import {
   battleMovementBudgetForActor,
   effectiveMovementSpeed,
+  effectiveWalkSpeed,
+  halfSpeedRoundedDown,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { maxFixedCostMovementReplacementDistanceFeet } from "./fixed-cost-movement-replacement.ts";
 import {
   movementTableFacts,
   type MovementTableFacts,
+  rollingBarrierTableFacts,
 } from "./movement-fact-requests.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import type { BoundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
@@ -137,7 +141,11 @@ export function readiedMovementHole(
       ? []
       : representedMovementSpeedKinds(state, actor).map((kind) => ({
           kind,
-          movementBudgetFeet: effectiveMovementSpeed(state, actor, kind),
+          movementBudgetFeet: readiedMovementBudgetForActor(
+            state,
+            actorId,
+            kind,
+          ),
         }));
   return movementHoleWithBudget(
     actorId,
@@ -174,7 +182,27 @@ export function readiedMovementBudgetForActor(
   speedKind: BattleMovementSpeedKind = "walk",
 ): MovementFeet {
   const actor = state.combatants.get(actorId);
-  return actor === undefined
+  return actor === undefined || creatureIsEnclosed(actor)
     ? movementFeet(0)
     : effectiveMovementSpeed(state, actor, speedKind);
+}
+
+/** The roll an enclosed creature can give its barrier now, or null if it can't. */
+export function rollEnclosingBarrierMovementHole(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleMovementHole | null {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !creatureIsEnclosed(actor)) return null;
+  const budgetFeet = halfSpeedRoundedDown(effectiveWalkSpeed(state, actor));
+  return Number(budgetFeet) === 0
+    ? null
+    : {
+        ...movementHoleWithBudget(
+          actorId,
+          budgetFeet,
+          rollingBarrierTableFacts(state, actorId),
+        ),
+        label: "Roll of the barrier",
+      };
 }

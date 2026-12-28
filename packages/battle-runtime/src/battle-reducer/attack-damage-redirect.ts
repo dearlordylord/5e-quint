@@ -95,6 +95,7 @@ import type {
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 import {
   extendSavingThrowOngoingFeatures,
   ongoingFeatureEnemyRelationshipDecisionRequired,
@@ -1005,18 +1006,18 @@ export function attackDamageReductionZeroDamageRedirectTargetChoices(
   reactorId: CombatantId,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly CombatantId[] {
-  return [...state.combatants]
+  return combatantsReachableBy(state, reactorId)
     .filter(
-      ([targetId, target]) =>
+      (target) =>
         !zeroHpLifecycleIsTerminal(target) &&
         creatureChoiceSight({
           state,
           observerId: reactorId,
-          targetId,
+          targetId: target.combatantId,
           battleObserverSenses,
         }).tag !== "cannotSee",
     )
-    .map(([targetId]) => targetId);
+    .map(({ combatantId }) => combatantId);
 }
 
 export function attackDamageReductionRedirectResourceAvailable(

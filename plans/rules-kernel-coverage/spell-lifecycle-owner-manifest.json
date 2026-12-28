@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "03ca33bda8831ea17f7eef0f7e4c19ae510683c4f6018404b3cdc05889148946"
+        "sha256": "2f6fee92e41a0e6ec1f32fb15cf3e05825cec0f194737bf7b3eabe0a3ff684b4"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "ca47d00ed29c21e574042a8ba93953e6fde905b71eb1b0dd36a29f272f617a3a"
+        "sha256": "7fb570485a293d72031ec4110e8028f65ecfd2a3b3c12e4c5d2e3de44b05e859"
       }
     ]
   },
@@ -110,6 +110,7 @@
     "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
     "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
     "BATTLE.SPELL.WIND_WALL",
+    "BATTLE.SPELL.ENCLOSING_BARRIER",
     "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
     "BATTLE.SPELL.PHANTASM",
     "BATTLE.SPELL.SOUNDLESS_AREA"
@@ -187,6 +188,7 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA"
@@ -263,6 +265,7 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA"
@@ -339,6 +342,7 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA"
@@ -449,6 +453,7 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA"
@@ -624,6 +629,10 @@
     "packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts",
     "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
     "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+    "packages/battle-runtime/src/battle-reducer/enclosing-barrier-acts.ts",
+    "packages/battle-runtime/src/battle-reducer/enclosing-barrier-end.ts",
+    "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts",
+    "packages/battle-runtime/src/battle-reducer/enclosing-barrier.ts",
     "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
     "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts",
@@ -684,6 +693,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition-removal.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/duplicate-hit-interception.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/granted-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/levitated-creature.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
@@ -773,6 +783,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
@@ -803,6 +814,7 @@
     "packages/battle-runtime/battle-runtime-armor-spell-resolution.qnt",
     "packages/battle-runtime/battle-runtime-cloudkill-area-hazard.qnt",
     "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath-tests.qnt",
+    "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
     "packages/battle-runtime/battle-runtime-glyph-durable-occurrence.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
@@ -842,6 +854,7 @@
     "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
     "packages/battle-runtime/src/dragons-breath-granted-action.mbt.test.ts",
     "packages/battle-runtime/src/dragons-breath-initial-effect.mbt.test.ts",
+    "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts",
     "packages/battle-runtime/src/find-familiar-companion-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/find-familiar-lifecycle.test.ts",
     "packages/battle-runtime/src/flaming-sphere-hazard-ram.mbt.test.ts",
@@ -928,6 +941,7 @@
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts",
@@ -962,6 +976,7 @@
     "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dragons-breath-granted-action.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dragons-breath-initial-effect.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
     "packages/battle-runtime/battle-runtime-find-familiar-companion-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
     "packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
@@ -997,13 +1012,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 163,
+      "semanticCore": 164,
       "bridge": 4,
-      "mbtFixture": 4,
+      "mbtFixture": 5,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 183
+      "totalResolvedOwnerPaths": 185
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1148,6 +1163,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
@@ -1178,6 +1194,7 @@
         "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt"
       ],
       "mbtFixture": [
+        "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
         "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
         "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
         "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
@@ -1244,10 +1261,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 83,
-    "sourceOrPure": 341,
-    "parityOrFixture": 151,
-    "qntFixtureSpec": 42,
+    "obligationCount": 84,
+    "sourceOrPure": 347,
+    "parityOrFixture": 154,
+    "qntFixtureSpec": 43,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

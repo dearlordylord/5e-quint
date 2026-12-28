@@ -11,6 +11,11 @@ import {
 } from "./away-from-battlefield.ts";
 import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { resolveEndMistCloudForm } from "./mist-cloud-form-action.ts";
+import {
+  enclosingBarrierFillIssue,
+  enclosingBarrierSubjectIssue,
+} from "./enclosing-barrier-acts.ts";
+import { resolveRollEnclosingBarrier } from "./enclosing-barrier-roll.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import {
@@ -449,6 +454,7 @@ const ACTIVE_EFFECT_ENDING_ACTIONS = [
   "detachCreature",
   "extinguishFire",
   "endMistCloudForm",
+  "rollEnclosingBarrier",
 ] as const;
 
 /**
@@ -557,6 +563,9 @@ function resolveActiveEffectEndingAction(
     ),
     Match.when({ action: "endMistCloudForm" }, (end) =>
       resolveEndMistCloudForm({ ...input, subject: end }),
+    ),
+    Match.when({ action: "rollEnclosingBarrier" }, (roll) =>
+      resolveRollEnclosingBarrier({ ...input, subject: roll }),
     ),
     Match.exhaustive,
   );
@@ -1312,17 +1321,17 @@ function pendingTurnStartIssue(
     : null;
 }
 
-function awayFromBattlefieldAdmissionResult(
+function reachAdmissionResult(
   input: AdmittedBattleResolutionInput,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
-  const subjectIssue = awayFromBattlefieldSubjectIssue(
-    input.state,
-    input.subject,
-  );
+  const subjectIssue =
+    awayFromBattlefieldSubjectIssue(input.state, input.subject) ??
+    enclosingBarrierSubjectIssue(input.state, input.subject);
   if (subjectIssue !== null) {
     return invalidResult(input.state, "staleSubject", subjectIssue);
   }
-  const fillIssue = awayFromBattlefieldFillIssue(input);
+  const fillIssue =
+    awayFromBattlefieldFillIssue(input) ?? enclosingBarrierFillIssue(input);
   return fillIssue === null
     ? null
     : invalidResult(input.state, "invalidFill", fillIssue);
@@ -1379,8 +1388,8 @@ function battleSubjectObligationAdmissionResult(
   if (turnIssue !== null) {
     return invalidResult(input.state, "staleSubject", turnIssue);
   }
-  const awayFromBattlefieldIssue = awayFromBattlefieldAdmissionResult(input);
-  if (awayFromBattlefieldIssue !== null) return awayFromBattlefieldIssue;
+  const reachIssue = reachAdmissionResult(input);
+  if (reachIssue !== null) return reachIssue;
   // What a creature can still do off the battlefield waits for no obligation
   // it had there.
   if (

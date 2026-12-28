@@ -1,9 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.MOUNTED_COMBAT
 // RAW trace: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
 // spells.md, "Find Steed". A caster rides its steed beside a second spellcaster
-// that shoves them, pushes both with Thunderwave, or casts Command or Gaseous
-// Form on one of them. The model says what each step does; the driver plays it
-// through the acts that the battle offers.
+// that shoves them, pushes both with Thunderwave, or casts Command, Gaseous Form
+// or Resilient Sphere on one of them. The model says what each step does; the
+// driver plays it through the acts that the battle offers.
 import {
   hasCondition,
   removeCondition,
@@ -20,6 +20,7 @@ import { playedThrough, type BattlePlay } from "./battle-play.test-support.ts";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-state-execution.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { creatureIsEnclosed } from "./battle-reducer/enclosing-barrier.ts";
 import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
 import {
   booleanField,
@@ -43,6 +44,7 @@ import {
   commanded,
   commandedToHalt,
   creature,
+  enclosed,
   isRiding,
   mountActed,
   riderId,
@@ -73,6 +75,7 @@ const driverSchema = {
   doPushBoth: {},
   doCompelMount: {},
   doBecomeMistyCloud: { riderDoes: mbtPickSchemas.bool },
+  doEnclose: { enclosesRider: mbtPickSchemas.bool },
   doMountDropsProne: {},
   doSave: { total: mbtPickSchemas.int },
   doEndTurn: {},
@@ -169,6 +172,9 @@ const createMountedCombatDriver = () =>
       doBecomeMistyCloud: ({ riderDoes }) => {
         play = turnedToMist(play, riderDoes ? riderId : steedId);
       },
+      doEnclose: ({ enclosesRider }) => {
+        play = enclosed(play, enclosesRider ? riderId : steedId);
+      },
       doCompelMount: () => {
         play = commandedToHalt(play, steedId);
       },
@@ -183,7 +189,8 @@ const createMountedCombatDriver = () =>
 
 /**
  * The mount's movement and Disengage count on its rider's turn alone, and the
- * rider's movement too, while it isn't a misty cloud with a Speed of its own.
+ * rider's movement too, while it isn't a misty cloud with a Speed of its own or
+ * enclosed without room to move.
  */
 function projection(play: BattlePlay) {
   const { state } = play.session;
@@ -196,14 +203,20 @@ function projection(play: BattlePlay) {
     hasCondition(combatantConditions(state, creature(play, id)), "prone");
   const isMisty = (id: typeof riderId) =>
     creatureIsMistCloud(creature(play, id));
+  const isEnclosed = (id: typeof riderId) =>
+    creatureIsEnclosed(creature(play, id));
   return {
     turn,
     mounted: isRiding(play),
     riderProne: isProne(riderId),
     riderMisty: isMisty(riderId),
     mountMisty: isMisty(steedId),
+    riderEnclosed: isEnclosed(riderId),
+    mountEnclosed: isEnclosed(steedId),
     riderMovementLeft:
-      turn === "RidersTurn" && !isMisty(riderId) ? movementLeft(riderId) : null,
+      turn === "RidersTurn" && !isMisty(riderId) && !isEnclosed(riderId)
+        ? movementLeft(riderId)
+        : null,
     mountProne: isProne(steedId),
     mountDodging: creature(play, steedId).dodging,
     mountDisengaged: directed
@@ -250,8 +263,12 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     riderProne: booleanField(rider, "prone"),
     riderMisty: booleanField(rider, "mistyCloud"),
     mountMisty: booleanField(mount, "mistyCloud"),
+    riderEnclosed: booleanField(rider, "enclosed"),
+    mountEnclosed: booleanField(mount, "enclosed"),
     riderMovementLeft:
-      ridersTurn && !booleanField(rider, "mistyCloud")
+      ridersTurn &&
+      !booleanField(rider, "mistyCloud") &&
+      !booleanField(rider, "enclosed")
         ? Number(rider["movementLeftFeet"])
         : null,
     mountProne: booleanField(mount, "prone"),

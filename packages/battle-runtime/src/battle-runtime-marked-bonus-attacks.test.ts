@@ -12,6 +12,7 @@ import {
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import { syntheticMarkedDamageFeature } from "./marked-secondary-damage.test-support.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import {
   type BattleFill,
   concentrationSavingThrowFill,
@@ -669,6 +670,16 @@ test.each([
       ...(scenario === "ordered" ? [secondReactionFact()] : []),
     ]);
     if (scenario === "direct") {
+      // Nothing passes the barrier of Resilient Sphere (ASSUMPTIONS A175).
+      const { choices: reachedPastBarrier } = requireHole(
+        resolveBattleSubject({
+          state: withEnclosingBarrier(state, secondId),
+          subject,
+          fills: current.prefix ?? [],
+        }),
+        "targetChoice",
+      );
+      expect(current.choice.choices).toEqual([...reachedPastBarrier, secondId]);
       expect(
         current.apply([targetFill(current.choice, originalId)]),
       ).toMatchObject({

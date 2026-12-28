@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 601,
-      "numerator": 510,
+      "denominator": 602,
+      "numerator": 511,
       "percent": "84.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 689,
-      "numerator": 597,
-      "percent": "86.6%"
+      "denominator": 690,
+      "numerator": 598,
+      "percent": "86.7%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 598
+      "value": 599
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 319,
@@ -143,28 +143,28 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 598,
-      "numerator": 598,
+      "denominator": 599,
+      "numerator": 599,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 254,
-      "numerator": 249,
+      "denominator": 255,
+      "numerator": 250,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 254,
-      "numerator": 243,
+      "denominator": 255,
+      "numerator": 244,
       "percent": "95.7%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 300,
-      "numerator": 286,
+      "denominator": 301,
+      "numerator": 287,
       "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 300,
-      "numerator": 298,
+      "denominator": 301,
+      "numerator": 299,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 254,
-      "numerator": 249,
+      "denominator": 255,
+      "numerator": 250,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 254,
-      "numerator": 249,
+      "denominator": 255,
+      "numerator": 250,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 511,
+      "denominator": 512,
       "numerator": 319,
-      "percent": "62.4%"
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -11478,6 +11478,40 @@
       ]
     },
     {
+      "id": "spell.invocation-enclosing-barrier",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-acts.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-end.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Concentration spell at range whose one phase is a Dexterity save, for an unwilling target, against being enclosed. The range, duration and largest target size come from the record. The active barrier keeps attacks, spells, areas, auras, holds, shared damage and Reactions from getting between the enclosed creature and any other, limits how it moves, and ends with the spell, for another barrier, by Dispel Magic, or when the creature teleports out (ASSUMPTIONS A175).",
+      "taskRefs": [
+        "SPELLS-L4-RESILIENT-SPHERE-QNT",
+        "SPELLS-L4-RESILIENT-SPHERE"
+      ],
+      "title": "Spell invocation encloses a Large or smaller creature in a barrier that nothing passes in or out, inside which it can only roll the barrier with an action, until the spell ends or the creature teleports out",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-sunlight-emission",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -11579,13 +11613,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 300,
-        "numerator": 286,
+        "denominator": 301,
+        "numerator": 287,
         "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 300,
-        "numerator": 298,
+        "denominator": 301,
+        "numerator": 299,
         "percent": "99.3%"
       }
     },
@@ -16750,6 +16784,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.ENCLOSING_BARRIER",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell encloses a Large or smaller creature in a barrier: nothing gets from it to another creature or back, it can only roll the barrier up to half its Speed with an action, and the spell ends with Concentration, for another barrier or when the creature teleports out"
+          }
+        ],
+        "profileId": "spell.invocation-enclosing-barrier",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
         ]
       },
       {
@@ -33317,6 +33367,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The enclosing barrier model encloses a creature that fits and is willing or fails its save, lets nothing get between it and another creature, gives it half its Speed to roll and none to move, and ends the spell on a recast, for another barrier, with Concentration and by teleportation.",
+      "profileIds": [
+        "spell.invocation-enclosing-barrier"
+      ],
+      "taskId": "SPELLS-L4-RESILIENT-SPHERE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Resilient Sphere from its Surface record, cast it on willing and unwilling creatures and on the caster, and save and restore it. They cover attacks, spells, areas, auras, Opportunity Attacks, damage Reactions, Counterspell, grapples and Warding Bond across the barrier, the roll, standing up and Ready inside it, and its end with Concentration, after a minute, by a second sphere, by teleportation and by Dispel Magic.",
+      "profileIds": [
+        "spell.invocation-enclosing-barrier"
+      ],
+      "taskId": "SPELLS-L4-RESILIENT-SPHERE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The model lights 60 feet brightly and 60 more dimly, lets opaque cover block only sunlight from an object, dispels Darkness of level 3 or lower whichever spell came first, and ends only the Concentration that held it.",
       "profileIds": [
         "spell.invocation-sunlight-emission"
@@ -33409,12 +33475,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 256,
-        "installedUnitDenominator": 256,
+        "executableUnitDenominator": 257,
+        "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 250,
-        "profileSubsetSupportedUnits": 88,
+        "profileFactDenominator": 251,
+        "profileSubsetSupportedUnits": 89,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
@@ -62033,6 +62099,7 @@
           "packages/mcp/src/dispelled-charm-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
@@ -67122,14 +67189,11 @@
       "sourceRecordPath": "packages/surface/content/misty_step.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-self-teleport"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/resilient-sphere-played.test.ts"
+        ]
       },
       "unitId": "misty_step"
     },
@@ -69437,6 +69501,139 @@
         "testPaths": []
       },
       "unitId": "reincarnate"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime enclosing barrier owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active enclosure, what it stops and the action that rolls it. Whether the target is within range, and the path and place of a rolling sphere, remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime enclosing barrier owner",
+              "reason": "The point of origin would be inside the sphere, so the area could affect only its caster until the sphere ends. Battle does not offer the cast (ASSUMPTIONS A175)."
+            },
+            "mechanic": "An enclosed caster casting a spell whose lasting area stays in the sphere with it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table spatial owner",
+              "reason": "Battle doesn't track where objects are, so the table settles which ones the sphere holds or keeps out."
+            },
+            "mechanic": "Enclosing an object, and objects inside or outside the sphere"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table spatial owner",
+              "reason": "The sphere weighs nothing and battle holds no positions, so the table moves it and the creature in it."
+            },
+            "mechanic": "Other creatures picking up and moving the sphere"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Disintegrate Spell Effect owner",
+              "reason": "Disintegrate isn't an installed Unit yet. Its owner can end the sphere with the enclosing barrier's own end."
+            },
+            "mechanic": "Disintegrate destroying the sphere"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owner for Antimagic Field",
+              "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's barrier isn't among them yet, so the table settles it."
+            },
+            "mechanic": "Antimagic Field suppressing the sphere"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-enclosing-barrier"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Resilient Sphere admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting with Concentration for up to 1 minute from the authored SRD Resilient Sphere Unit on a Large or smaller creature within 30 feet, the caster included",
+          "an unwilling target makes a Dexterity Saving Throw against the caster's spell save DC and is enclosed on a failure; a willing one is enclosed without a save",
+          "no attack, spell, feature, area, aura, hold, shared damage or Reaction gets from an enclosed creature to another or back (ASSUMPTIONS A175)",
+          "an enclosed creature doesn't move by itself; it can take an action, also a readied one, to roll the sphere up to half its Speed, which provokes no Opportunity Attacks and isn't slowed by being Prone or by Difficult Terrain",
+          "a grapple, an attachment or an aura membership across the sphere ends when it appears",
+          "the spell ends when the enclosed creature teleports out or a second sphere takes its place",
+          "Dispel Magic can target the sphere itself, from outside or from inside, and nothing else through it"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-RESILIENT-SPHERE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-enclosing-barrier",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier-acts.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier-end.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Concentration spell at range whose one phase is a Dexterity save, for an unwilling target, against being enclosed. The range, duration and largest target size come from the record. The active barrier keeps attacks, spells, areas, auras, holds, shared damage and Reactions from getting between the enclosed creature and any other, limits how it moves, and ends with the spell, for another barrier, by Dispel Magic, or when the creature teleports out (ASSUMPTIONS A175).",
+          "taskRefs": [
+            "SPELLS-L4-RESILIENT-SPHERE-QNT",
+            "SPELLS-L4-RESILIENT-SPHERE"
+          ],
+          "title": "Spell invocation encloses a Large or smaller creature in a barrier that nothing passes in or out, inside which it can only roll the barrier with an action, until the spell ends or the creature teleports out",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/resilient_sphere.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/resilient-sphere-played.test.ts"
+        ]
+      },
+      "unitId": "resilient_sphere"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -72749,6 +72946,7 @@
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
+          "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]

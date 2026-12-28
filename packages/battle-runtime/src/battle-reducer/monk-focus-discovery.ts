@@ -4,7 +4,6 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { SIZES } from "@dnd/shared/types";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import type { DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -36,6 +35,7 @@ import {
 } from "./creature-state-execution.ts";
 import { attackTargetChoices, attackTargetHole } from "./hole-helpers.ts";
 import { representedMovementSpeedKinds } from "./movement-speed.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 
 export type MonkFocusResourceFact = {
   readonly actor: CharacterBattleCreatureState;
@@ -258,7 +258,7 @@ export function heightenedStepOfTheWindCarryHole(
       kind: "heightenedStepOfTheWindCarryEligible",
       carrierId: focus.actor.combatantId,
     },
-    choices: combatantIdsOnBattlefield(state).filter(
+    choices: combatantIdsReachableBy(state, focus.actor.combatantId).filter(
       (combatantId) =>
         combatantId !== focus.actor.combatantId &&
         creatureSizeAtMostLarge(state, combatantId),

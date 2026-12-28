@@ -209,6 +209,7 @@
         "locate_creature",
         "phantasmal_killer",
         "polymorph",
+        "resilient_sphere",
         "stone_shape",
         "stoneskin",
         "vitriolic_sphere",
@@ -701,6 +702,10 @@
         },
         {
           "spellId": "polymorph",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "resilient_sphere",
           "spellLevel": 4
         },
         {

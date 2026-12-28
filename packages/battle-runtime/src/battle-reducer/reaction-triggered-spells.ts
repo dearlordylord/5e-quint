@@ -118,6 +118,7 @@ export function triggeredReactionSpellChoices(
             return [];
           }
           const spellCastReactionHole = spellCastReactionFactsHole({
+            state,
             casterId: reactorId,
             invocation: executableInvocation,
             reactors: spellCastInterruptionReactionReactors,

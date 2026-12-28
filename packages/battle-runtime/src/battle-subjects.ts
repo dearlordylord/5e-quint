@@ -109,6 +109,7 @@ export const BATTLE_SUBJECT_ACTIONS = [
   "detachCreature",
   "extinguishFire",
   "endMistCloudForm",
+  "rollEnclosingBarrier",
 ] as const;
 export type BattleSubjectAction = (typeof BATTLE_SUBJECT_ACTIONS)[number];
 
@@ -523,6 +524,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "creatureSizeIncrease",
   "creatureSizeDecrease",
   "controlledVerticalSuspension",
+  "enclosingBarrier",
   "linkedDefenseResistanceDamageShare",
   "scalarBuff",
   "selfTransformationMode",
@@ -1189,6 +1191,11 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
     tag: Schema.Literal("action"),
     actorId: CombatantId,
     action: Schema.Literal("endMistCloudForm"),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("action"),
+    actorId: CombatantId,
+    action: Schema.Literal("rollEnclosingBarrier"),
   }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
@@ -2022,6 +2029,7 @@ function battleActionSubjectProcedureRefs(
       detachCreature: noProcedureExecutionReferences,
       extinguishFire: noProcedureExecutionReferences,
       endMistCloudForm: noProcedureExecutionReferences,
+      rollEnclosingBarrier: noProcedureExecutionReferences,
     }),
   );
 }
@@ -2322,6 +2330,7 @@ function battleActionSubjectBoundExecutionReferences(
       detachCreature: targetActiveEffectReference,
       extinguishFire: noBoundExecutionReferences,
       endMistCloudForm: noBoundExecutionReferences,
+      rollEnclosingBarrier: noBoundExecutionReferences,
     }),
   );
 }
@@ -2853,6 +2862,7 @@ function battleSubjectKey(subject: BattleSubject): string {
             { tag: "action", action: "search" },
             { tag: "action", action: "extinguishFire" },
             { tag: "action", action: "endMistCloudForm" },
+            { tag: "action", action: "rollEnclosingBarrier" },
             (action) =>
               JSON.stringify([action.tag, action.actorId, action.action]),
           ),

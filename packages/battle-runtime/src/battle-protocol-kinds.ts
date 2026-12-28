@@ -355,6 +355,7 @@ function actionSubjectKind(
       { action: "detachCreature" },
       { action: "extinguishFire" },
       { action: "endMistCloudForm" },
+      { action: "rollEnclosingBarrier" },
       () => "actionConditionIntervention" as const,
     ),
     Match.exhaustive,

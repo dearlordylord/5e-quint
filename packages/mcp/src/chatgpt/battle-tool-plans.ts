@@ -292,6 +292,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a combatant that a spell turned into a misty cloud takes a Magic action to end the spell on itself and return to its own form.",
   },
+  roll_enclosing_barrier: {
+    family: "battleActions",
+    description:
+      "Use when a combatant that a spell enclosed in a barrier takes an action to push against its walls and roll it, up to half the combatant's Speed.",
+  },
   detach_monster: {
     family: "battleActions",
     description:
