@@ -1,0 +1,28 @@
+# Train 77 API declaration artifact CODE review
+
+**ACCEPT — intended declaration delta.** Exact source `a77d696d73918523c36a616988d878d8b337cdce`, tree `af09dd366a3e0bb2a6b7a2c9edd2ca56f2af7ce2`. No introduced API-shape defect found in the candidate.
+
+I inspected the retained ordinary emit, complete declaration diff and all 20 changed/new declaration bodies by full before/after comparison, tracing every changed span to authored source. Unchanged spans of the large inferred schemas were compared exactly; long repeated generic lines were reduced by exact common-prefix/suffix comparison so their complete edits could be inspected without hiding another change. The three new helper/template/allocator declarations and the affected smaller admission/projection declarations were read in full. This review executed no compiler, API runner, tests or game and changed no product files.
+
+## Physical evidence and execution meaning
+
+I independently hashed all 485 BASE and 488 HEAD physical DTS files (973 files total), reconstructed their path/content ledgers and complete unified diff, and matched the recorded manifests and raw ordinary emit result. BASE is byte-for-byte the accepted train 76 confirmation's 485 physical declarations, not a historical summary or proxy. HEAD has 468 unchanged files, 17 changed files and three additions, with no removals: 11,179,676→11,193,311 bytes, a net increase of 13,635 bytes. These are emitted declaration inventory counts, not supported mechanics or gameplay counts. Neither tree contains declaration symlinks.
+
+The retained native compiler version is 7.0.2. The ordinary CLI reports emit/cache miss, matchesReview false, and child exit 1 after 81.393 seconds: it emitted complete declarations but disagreed with the unchanged reviewed ledger. Empty stderr and the completed report distinguish this from a missing/failed declaration emission. Wrapper 0 means collection completed; it does not convert child 1 into an API pass.
+
+The complete before/after guard objects are exactly equal: source/Git/index 11,452 entries each, 14 module roots, 52,238 module entries, six critical files, ten shared entries and two version entries. Each of the 20 declaration source counterparts matches both its frozen Git object and captured source hash. The battle-runtime and Surface package export maps remain unchanged against train 76.
+
+## Intended API changes
+
+- Summoning enters the existing typed procedure registry and canonical invocation/execution unions as `creatureSummoning`, with action/bonus-action cost, leveled access/resource, spell combining identity and typed summoning facts. Repeated inferred execution-schema and subject unions only add that member; existing procedures retain their complete members.
+- Placement adds a named fill/hole with combatant/position identities, positive form ordinal, nonnegative distance/range, nonempty typed creature forms, literal unoccupied space and table-spatial-fact requirement. Existing mist/end-mist, falling, Silence and Metamagic alternatives remain byte-identical outside these summoning insertions.
+- Character resources, battle context and Attunement-end facts carry optional precomputed summonable-creature templates/presentations. Templates retain an admission brand, initialization facts and admitted occurrences. Instantiation requires battle/combatant identities and an allocation scope; it does not offer an untyped bypass into battle state. Summoning origin records the summoner, source procedure, form, combining key and departure contract.
+- Vocabulary records casting level, attack bonus and proficiency, plus zero-HP/caster-death/recast departure rules. Surface adds only optional literal casterDies: disappears to the existing dismissal schema and its inferred repeats. It does not replace the distinct existing caster0Hp member.
+- Creature projection and template admission expose the intentionally shared source-free projection functions. BattleId replaces the equivalent inferred Parameters-based alias in admission signatures. Challenge Rating gains a discriminated no-CR case with positive proficiency, necessary for spell-created creatures; the ordinary ChallengeRating branch remains intact.
+- The third new DTS contains the shared execution allocator and the admitted attack, unarmed-strike, multiattack, bonus-action and spellcasting occurrences extracted from stat-block-execution. Their typed resource/procedure references and dispatch counts remain specific. The old file now imports those types and exposes the shared occurrence projection; its cohort/restoration function signatures remain intact. This is an authored extraction, not an accidental lost definition or invented compatibility shim. These internal modules do not add package export entry points.
+
+There is no unrelated generic widening to any/unknown, opaque schema bypass, deleted declaration file or stale prior-feature union. This accepts the emitted shape and its source provenance, not a second proof of runtime behavior.
+
+## Ledger boundary and limits
+
+The permissible follow-up ledger change is only the current measure (488 files/11,193,311 bytes), path ledger `ad9479804ded3524cf7761660c10adf669c67cff40b7026c5137fe74a10d9c29`, and content ledger `f54901ba999bab1dd0a673e7fe0b75d2728183f60c1965e09b8b49c7e920c58c`. The historical comparisonBaseline remains unchanged. I made no ledger edit and do not claim a strict post-adoption child 0, current-head CI or whole Find Steed readiness. Independent RULE review remains separate. Full artifact/source hashes, raw receipts and guard bindings are in `train77-api-code-binding.json`.

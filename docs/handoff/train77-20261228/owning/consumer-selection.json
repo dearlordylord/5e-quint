@@ -1,0 +1,24 @@
+{
+  "completeFiles": {
+    "battle": [
+      "src/unit-profile-admission-find-steed.test.ts",
+      "src/twinned-willing-target-spells.test.ts",
+      "src/spell-cast-hole-frontier-catalog.test.ts",
+      "src/fall-damage.test.ts",
+      "src/soundless-area.test.ts",
+      "src/gaseous-form-dispel-magic.test.ts"
+    ],
+    "character": [
+      "src/paladin-faithful-steed-sdk-handoff.test.ts",
+      "src/subclass-spells-sdk-handoff.test.ts"
+    ],
+    "surface": ["src/surface/unit-catalog.test.ts"],
+    "mcp": [
+      "src/find-steed-played.test.ts",
+      "src/act-after-its-source-ends.test.ts",
+      "src/gaseous-form-played.test.ts",
+      "src/created-fall-landing-play.test.ts"
+    ]
+  },
+  "reason": "All changed nonmodel runtime/character/surface/public fixtures plus current fall/mist/Silence/Metamagic seams; fixture types first. MBTnewmodels remain separatelyqualified canonicalCI, not skipped countedPASS."
+}

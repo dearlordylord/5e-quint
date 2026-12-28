@@ -1,0 +1,13 @@
+{
+  "head": "003539c3ed75bd5cb8917c143c996975b6e2874f",
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "newCaptureSHA256": "e4faa130bd0c972215deef75ddb5ed3f869f800bbd3bcefb5ba8a1bc137ed200",
+  "fullGuardSHA256": "f338b4225f15a3c27748c988c7120119673fee64f8a3252de1e0d1a2b9c5f105",
+  "collectorSHA256": "abb359bbb5dd29a10fdd8e3a3cb18db680dacd59d20ef4c436fb3d13bff31116",
+  "retentionHelperSHA256": "399f17b3d8802ef83a1d280cfa977335218c027a32903cc5fcdbf249cbe28ec3",
+  "futureWholeCollectorFixtureRootAccepted": true,
+  "onlyCollectorChanges": "R/E literal+Unitfirstproducer+39existingexplicitoutputallowlist",
+  "unknownPathsRemainFAIL": true,
+  "deadlineEpoch": 1798459704
+}

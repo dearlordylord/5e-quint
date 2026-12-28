@@ -1,0 +1,11 @@
+{
+  "sourceVerdict": "ACCEPT_WITH_NOTES",
+  "oldHead": "9b0c07968ba0911aedfe0329ad311c6e1f15533a",
+  "newHead": "b054a80269e119a849303ecf541d92b1a61706f0",
+  "all124OldNewHashesVerified": true,
+  "all77AuthoredCarryHashesVerified": true,
+  "reportSHA256": "9ec6e777caf4750eb4583a3c6e027102dffe2ce991c6f6a54b4dff9ee8cf58be",
+  "bindingSHA256": "fab41eec870b6af7bd643cc5afad9acb5052fbcb5bc659f92942852a052f2d2d",
+  "twoStaleA211References": "Both corrected toA215 in reviewed source77; Suggestion A211 retained",
+  "executionApproval": false
+}

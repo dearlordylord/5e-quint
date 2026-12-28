@@ -1,0 +1,44 @@
+{
+  "head": "003539c3ed75bd5cb8917c143c996975b6e2874f",
+  "tree": "789a6e3bc25fec16ef618b61c4c2eeb80ad768b3",
+  "controllerExit": 0,
+  "finalGuardExit": 0,
+  "allFullMapsEqual": true,
+  "workspaceTypes": {
+    "argv": ["pnpm", "run", "typecheck:turbo"],
+    "cwd": "[repository]",
+    "exit": 0,
+    "elapsedSeconds": 94.72297096252441,
+    "startedEpoch": 1798458188.3931782
+  },
+  "completeFiles": 13,
+  "passedAssertions": 342,
+  "groups": {
+    "battle": {
+      "completeFiles": 6,
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0
+    },
+    "character": {
+      "completeFiles": 2,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "surface": {
+      "completeFiles": 1,
+      "passed": 196,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mcp": {
+      "completeFiles": 4,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "complexityExit": 0,
+  "actualPlanAndRenderedCommandsVerified": true
+}

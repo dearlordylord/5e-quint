@@ -1,0 +1,16 @@
+{
+  "head": "1a79f62f88bec83f2ca6680862e3639a1698a9b8",
+  "tree": "0c66a18becbc2b31ada5ad8ef954a6c157dca0e1",
+  "parents": [
+    "1c68a3379882acd3293398e6d0fa64e29736c311",
+    "2857a37b0f551122e272e9727b675da1ca16d02d"
+  ],
+  "onlyDeltaOnReviewedSource77": [
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json"
+  ],
+  "ledgerBodyExactReviewed76": true,
+  "clean": true,
+  "normalHooks0": true,
+  "normalHooksSHA256": "ea1553560b0e9505415796be9f2775ae3d3b13b4ae8f800e0c65c6d8e652fa84",
+  "execution": "NONE; nearestplannedearlycodec/owning after76strictAPI"
+}

@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-battle-runtime",
+    "test",
+    "src/paladin-faithful-steed-sdk-handoff.test.ts",
+    "src/subclass-spells-sdk-handoff.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train77-owning-v1/character.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 12.148295164108276,
+  "startedEpoch": 1798458297.8637354
+}

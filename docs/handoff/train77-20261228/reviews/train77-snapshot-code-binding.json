@@ -1,0 +1,89 @@
+{
+  "verdict": "ACCEPT_ARTIFACTS",
+  "head": "003539c3ed75bd5cb8917c143c996975b6e2874f",
+  "files": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "oldSha256": "f960e99d812f89617f501fb4d065e2482fbfdcdad6b1e6f62d0a63f662cabc6a",
+      "candidateSha256": "a9a28d17676aaeb631b443836869047ae9358d1aa2dbf5d140cd4808a784221a",
+      "changedTool": ["provide_battle_input"],
+      "oldHeader": {
+        "toolCount": 157,
+        "totalBytes": 283465,
+        "definitionCount": 172,
+        "responseBytes": 283499
+      },
+      "newHeader": {
+        "toolCount": 157,
+        "totalBytes": 283493,
+        "definitionCount": 172,
+        "responseBytes": 283527
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "oldSha256": "bf5b158f7e73eb090183d50149d14dd87193ba356883fc18355c51f0abb5ebdf",
+      "candidateSha256": "41c82d8879626151b3107e8754561877b0f9ae1b661547179bb4f4bc13749a60",
+      "changedTool": ["fill_battle_hole"],
+      "oldHeader": {
+        "toolCount": 28,
+        "totalBytes": 109755,
+        "definitionCount": 38,
+        "responseBytes": 109789
+      },
+      "newHeader": {
+        "toolCount": 28,
+        "totalBytes": 110337,
+        "definitionCount": 38,
+        "responseBytes": 110371
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "oldSha256": "b8971803641f045fd72f3c5afb811fe5372356f5d619190dfc00d959ef2e4211",
+      "candidateSha256": "badd030a942b090ab2ae756771b1eff342b6c77a01f7124d720a62b423e8df56",
+      "changedTool": ["provide_battle_input"],
+      "oldHeader": {
+        "toolCount": 155,
+        "totalBytes": 281317,
+        "definitionCount": 172,
+        "responseBytes": 281351
+      },
+      "newHeader": {
+        "toolCount": 155,
+        "totalBytes": 281345,
+        "definitionCount": 172,
+        "responseBytes": 281379
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "oldSha256": "068e7f6e5caf56a1502a196c69dbbbdce01d7a3993ca959b5e75aa326ad56fc7",
+      "candidateSha256": "5f0fb542b6c98d9f43d3e96650fa651c0f57d637198227f9198aecdf586c44c2",
+      "changedTool": ["fill_battle_hole"],
+      "oldHeader": {
+        "toolCount": 26,
+        "totalBytes": 107337,
+        "definitionCount": 38,
+        "responseBytes": 107371
+      },
+      "newHeader": {
+        "toolCount": 26,
+        "totalBytes": 107919,
+        "definitionCount": 38,
+        "responseBytes": 107953
+      }
+    }
+  ],
+  "rawHashes": {
+    "binding.json": "6b7d21f2925f39b238f10a14a883e517e1f047527cfb34b615b0cab2d53fe408",
+    "before-actual.json": "e4faa130bd0c972215deef75ddb5ed3f869f800bbd3bcefb5ba8a1bc137ed200",
+    "after-actual.json": "b3c39a59294a8aff543c24da171184dfa1ce7f89ef8313a48a6205e13f2704fb",
+    "snapshot-candidate.vitest.json": "dca12b09ed5d12adb4d127261e447d89f53bd1120e3ccbf4feca1c91818531bd",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "stages/snapshot-candidate.json": "48ddb0d1d3f95942ed37290b8401fab9142bef377c520a246c555649024ac269"
+  },
+  "reportSha256": "1cfd5807c3ce4d7d55cf6900cc1bb74143ffb93db0678800086b5e92aef873aa",
+  "reviewExecutions": 0,
+  "strictSnapshotPassClaimed": false
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/unit-profile-admission-find-steed.test.ts",
+    "src/twinned-willing-target-spells.test.ts",
+    "src/spell-cast-hole-frontier-catalog.test.ts",
+    "src/fall-damage.test.ts",
+    "src/soundless-area.test.ts",
+    "src/gaseous-form-dispel-magic.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train77-owning-v1/battle.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 13.560599327087402,
+  "startedEpoch": 1798458283.6822486
+}

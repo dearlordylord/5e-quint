@@ -1,0 +1,682 @@
+{
+  "head": "b13c5e4ff6f9381493b453bd88a69d9842bc932d",
+  "tree": "84cb6ccf20db714c2caeddf70e211b58ef98e701",
+  "master": "6e8294d5fc0d81aa16e34c810cb17419b1faef8a",
+  "paths": [
+    {
+      "path": "ASSUMPTIONS.md",
+      "sha256": "1e489a19f8b279fe2ca25786b626e27c8104f782078e59685ca4bc1741a741f8",
+      "gitBlob": "0d50c49c89fd21a7d9d4eaca9f112a9be369dcd9"
+    },
+    {
+      "path": "cyclomatic-complexity-baseline.json",
+      "sha256": "da892ebe8008f10598bb0d62d6fc728f99499c821fba5085f2814e76bc994746",
+      "gitBlob": "abb8809f929f15c67c3ffc3e3a4f16ee2dfddfca"
+    },
+    {
+      "path": "distribution/CHANGELOG.md",
+      "sha256": "34d7a87d77aeb01969b8176fc08fc8587f41704fe4815e9726c37ac7d325b9c1",
+      "gitBlob": "b35c356ef1e84a274c0f8f8144a429dea238b535"
+    },
+    {
+      "path": "docs/assumptions/turns-conditions-and-life.md",
+      "sha256": "f6cf9e1f364a04be8ceba423291492487486d4751a103b6e4f1894c36c867ce4",
+      "gitBlob": "0867534ed9cb3b1e01341dffac717c59fc70618f"
+    },
+    {
+      "path": "packages/battle-runtime/battle-runtime-find-steed.mbt.qnt",
+      "sha256": "02164049930c13090b096a6cc4381f0df89f33dec04ae14cfd257559c6d24b5b",
+      "gitBlob": "1c0ec610401b553c6366f27414cfea6f65611e8e"
+    },
+    {
+      "path": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
+      "sha256": "28fedead14f58e5b6aa1792357e1abc88f2aa5e1ee6ef67bf877031cd759616d",
+      "gitBlob": "c28bcfb665ac97b3ff4dc51bf515d454e69f14d9"
+    },
+    {
+      "path": "packages/battle-runtime/package.json",
+      "sha256": "c8b67b933e69648b94fc78d8efc60bfad525207b34321e3bbaa11f9328afd933",
+      "gitBlob": "09b1c0cc37391500e04ac0baedbe9ec7b78bb588"
+    },
+    {
+      "path": "packages/battle-runtime/src/asked-table-facts.ts",
+      "sha256": "70393cb58967403ad68a5e8b4194866ac710ca7483b72877c89ce1cb5b2884e7",
+      "gitBlob": "2939e6a3628364f25719b136863926d4cd2b397a"
+    },
+    {
+      "path": "packages/battle-runtime/src/attunement-end.ts",
+      "sha256": "c11c48d9b4ef63aaf6886065c5115efac1042f89a424fecbc259d161da54c127",
+      "gitBlob": "ba50db79162bc22aa167ec204310b0996ea08695"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-action-cancellation.ts",
+      "sha256": "6c2e2dd486f3ed9be9fd2d715f0f038ea3de08c05f277d7d7f3020a8fa18910c",
+      "gitBlob": "bfc1142b2c61321237f39e6db6a7801750f5e449"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-execution-composition.ts",
+      "sha256": "e41219cad02ce6c8e84e52dfa733eb8b9593cc5a038f48cef05dad060b41db2a",
+      "gitBlob": "18c91167f647620bd342a007ea0da3578de3e774"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-mechanical-frontier.ts",
+      "sha256": "d2220bec82af64ab23ed824948967f343a6ba66bf9167127c8b134a85d227847",
+      "gitBlob": "43c56e986d64fffae9d0d3d48e6ebc209971732a"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-protocol-kinds.ts",
+      "sha256": "98beb584e110a191665ccf8315af7d6cd41e8727bf8d986e3228c7c6a6bcab80",
+      "gitBlob": "9a961775f6cd5b1102fbd1b8a7cdd017ad378c4c"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts",
+      "sha256": "57b9b2ffc4d62e3858dffeed5dd66a56fa4c244239244a364e2fbbda9b674688",
+      "gitBlob": "0706f1f67152da7043684111a542176fd9748c13"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts",
+      "sha256": "bfb54adb02b5d00b6a2237e94b91224c7f500f906380cc9ad6ba53f2b3170819",
+      "gitBlob": "8ae058038be9c347657568ee1a8063ac74c70bd9"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
+      "sha256": "5ad8a1048858454b57eacd3818b330c2b827c32d2d30371b07ac385a1f43bf04",
+      "gitBlob": "cd88fa946316134b6839c287063a8358bd1e90a3"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/codec-building-blocks.ts",
+      "sha256": "1a774907d462eed2763e874259be69c08eec96792d020d828848a457ee6b4e6b",
+      "gitBlob": "a8f61c1f17aa78e8892ed22d69fdfa3c6a01299d"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/creature-state-execution.ts",
+      "sha256": "dff0134eb4f156f01eba9abab09860ea41a279ac09c8332b02b8bbba6611743e",
+      "gitBlob": "fa972a8d5d271167c1106a37aeb3d4ea53067b05"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+      "sha256": "28dfb8a20531b87d2d213828f4ccd4a016c63306c49d5c5f0230ab4e38565e6e",
+      "gitBlob": "ab5e72768cd100fb7f1948b7b9818993d2544e9f"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-area-origin.ts",
+      "sha256": "eac22bae5c2684850b97f6ae9d192f7b65649bda5576962c25650f5a3d5d8a67",
+      "gitBlob": "71ae3b1c1799f8681fb3114c97cb30a34a083316"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-execution-facts.ts",
+      "sha256": "b6772e4c1e7c1f00d291753bcb7118ca14faabd7c99ea2f5b6dadd04eabf1ec2",
+      "gitBlob": "d0dfe3bcb8ee55c7f71a24f33154cf4df7baae98"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+      "sha256": "6c26e25797da203ce4ca023b9403a82e552714284e16c49b902adac28e5a5d12",
+      "gitBlob": "bae64dcda0d479f067484d24aee18cf507adc3ad"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+      "sha256": "fad03e0925002fe35fcadd6c501a7e5b27a08b9d71dc2495a9d79221b24aba83",
+      "gitBlob": "a1a8fbf5e935dbaaf51bccd837bd1c0be91a036e"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-discovery.ts",
+      "sha256": "e5f719daa5a9b7741d65d9c782d196e107dcb1afef91a95c1fcbd77c9de93da3",
+      "gitBlob": "d107a02565336d910e66b1bb9efccbbd790e9f59"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+      "sha256": "9c94aed1f28cdf9c82f84b3bc6a85a424c27c9f2c3317b84e33e7302b327dac9",
+      "gitBlob": "f0df6bbed284a4f56377774103d4aaa60039437d"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts",
+      "sha256": "771e0e11920fdebe832e50ce3fe177500370e7300927a288c2aaec42f6b3c163",
+      "gitBlob": "a621229a6250e9dfb972536904268155e5097c4e"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+      "sha256": "9630e187255e34051aef70dab2a58ed1e7bfd49bc36debbae0224499b811d681",
+      "gitBlob": "68d33dddd2f089b568225e5f31b43af123cdba18"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/stat-block-combatant-execution.ts",
+      "sha256": "705c286eecfc5c9618242c152f967d702c4eaad5a8ae2309cc2d4d7aba8f5929",
+      "gitBlob": "75303c47c654395a9d92df9fd05b010136e7d01d"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+      "sha256": "35bea9587888f94e734c8f748aa7ea14accd30bfa65ec7f18fb83e45e380aad4",
+      "gitBlob": "19dce899d877aebf1e3555173489c74be211f88b"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
+      "sha256": "452b47d9f0651c942671e0f1f87ce61767f6d7ed96df0aa4e33d1d21b22b8696",
+      "gitBlob": "3cb2e6fe8f0191bc52ed9d57f73dc4e58acf2f79"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts",
+      "sha256": "47fbf3c1bd07c355fca1e2226791007c064217f7473577eabe068c3124808f00",
+      "gitBlob": "c84d1e1bcbf5c24fef8fa3e39937c3866327e821"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
+      "sha256": "8369682ed6e9e09c110d72d2ca4f3700bc78156386bd802acc464e9248f30934",
+      "gitBlob": "9939910652c6972b32fc2eba009026e3d82962e1"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/weapon-attack-override-fill-input.ts",
+      "sha256": "77303bed32e0fec225ca9ffaf83ef18c15708c1eabcec7d36715935efdd867a5",
+      "gitBlob": "ce56d37967b2957aaf8af43241087e8edc654265"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-context.ts",
+      "sha256": "e64647901d17484c8403ff9a6a3e3da8420ad3a64b324264f8877ff423e3b860",
+      "gitBlob": "58a98a879f3245d3bb35ece63727b0024a23d202"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts",
+      "sha256": "cb0cd3f6f6ee58a47c60cee84da45577e3c21f4bdc856fdc12220aa5404e3d05",
+      "gitBlob": "3d3a83ef4a83fbc44335d7071fe1c86b54d33f8f"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.ts",
+      "sha256": "57d5c8e3fe0a0a471bb861afe93de3cae0831328fcb9719338d3f91005309dfd",
+      "gitBlob": "14422ab91a82d69d81aa71426392574c85ae60c9"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-subjects.ts",
+      "sha256": "94487c8dbe3338c0865a6a74dd7d7c51feecedb08604c30f822621424ebda496",
+      "gitBlob": "c1365049aee463621f148f2e3d27d9305379d3e4"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-trace-contract.ts",
+      "sha256": "c751e0285d299af1bf1d1b88d5383c96c25a6e8852a1b3a76ffa25396eaa02c5",
+      "gitBlob": "1bd2dec2b9be996c88a19551df79b8bd88e225c0"
+    },
+    {
+      "path": "packages/battle-runtime/src/character-battle-resource-execution.ts",
+      "sha256": "f63cb5a6caf4087eb673196a854b6df93bbcd00714ff71c01567c3d233214ee5",
+      "gitBlob": "6fdb6df3a7a94768592dbef38fde1f1342e63967"
+    },
+    {
+      "path": "packages/battle-runtime/src/character-summonable-creatures.ts",
+      "sha256": "bd6e778686528e4b44cd476a08248deecef5a94d9231bc24c70cb8aca83bffb3",
+      "gitBlob": "ee2e19a7dd559e4ec15d856b0555224b3c58207e"
+    },
+    {
+      "path": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts",
+      "sha256": "573e8a17b5c721a528c9fa5bccf00f3f4d2dfc840dd6165540af521dd2844583",
+      "gitBlob": "7d41b2bc4a4a11d0c206a15a019d90d5153b53d2"
+    },
+    {
+      "path": "packages/battle-runtime/src/find-steed.test-support.ts",
+      "sha256": "493ecb21e0ac9459e65c70594616a2b264386f589cff8173e883402ff2444a42",
+      "gitBlob": "0f1cb8b1e22a33fd2aa13ca41974646032d6345a"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts",
+      "sha256": "47922564f92f6d7141791e53c2c828d8f27f03f2c2b602e818d2a282705fbedb",
+      "gitBlob": "7132be01183a6aeda555fb482c507ec56914259c"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts",
+      "sha256": "53d7131a8a0b5b3b6cb3cc0f64175de7d9e024b11510d1539ede19211ac50996",
+      "gitBlob": "7cc9f91c554f94f3bf4f944dc229fe87b8e96add"
+    },
+    {
+      "path": "packages/battle-runtime/src/spell-procedure-execution-admission.ts",
+      "sha256": "1aeb6bdca1724182d27bba3e513c957686105a1b71e050849d932c45e2512b64",
+      "gitBlob": "90072174c2cadf582b16f99701b51cbbe9735197"
+    },
+    {
+      "path": "packages/battle-runtime/src/stat-block-authored-projection.ts",
+      "sha256": "5689d551fa5803c34dc1bf2f4a09f9decd734717a58c7f3a76a647abdb66d66f",
+      "gitBlob": "9379a9e5669c97e7ebb794ce4c598d9dc8c0c78a"
+    },
+    {
+      "path": "packages/battle-runtime/src/stat-block-combatant-admission.ts",
+      "sha256": "215a0a3db7e131d4423e2a34fdec47b5e0c8a72654541d119e0136918e29964a",
+      "gitBlob": "2bcba68d0ea15455a8a2a42d97d3229baff441cc"
+    },
+    {
+      "path": "packages/battle-runtime/src/stat-block-combatant-template.ts",
+      "sha256": "90855556106a3f3889eb13a3a1b2beeb22b9fa6e120d22e58e23301bb9c89dae",
+      "gitBlob": "a36dbe8501d34eee361a98eb647b32ffc6b5a721"
+    },
+    {
+      "path": "packages/battle-runtime/src/stat-block-execution-allocation.ts",
+      "sha256": "3d34a2732a018a009bf83b7ba39551c49548dd9e4ecc4c14059cc460679f36c5",
+      "gitBlob": "93b8c0489a1387168993025d090b60dd18fa6418"
+    },
+    {
+      "path": "packages/battle-runtime/src/stat-block-execution-state.ts",
+      "sha256": "372de05b790fbbb27fa5bb9e81996632a5af2023835ce77d7821a46ac9b982d2",
+      "gitBlob": "1a50761088ea20578c7a58f1a3d8dd5bf53ac67f"
+    },
+    {
+      "path": "packages/battle-runtime/src/stat-block-execution.ts",
+      "sha256": "88e9d74e7386c2440ba2235f6b53269dffb7c51844598c57931cbdd018f0b9ad",
+      "gitBlob": "2b4757e1bb9f838966ec4341dd7265b9e15690f1"
+    },
+    {
+      "path": "packages/battle-runtime/src/summonable-creature-mechanics.ts",
+      "sha256": "5bfc8b056ff53835d214a84d8d67b8938e5e104d798f71ceb2130edf58544512",
+      "gitBlob": "795278303cdfcd8178ff9aebf1a56c2bada9da20"
+    },
+    {
+      "path": "packages/battle-runtime/src/summonable-creature-projection.ts",
+      "sha256": "43e000706fa22ae2ab96e24b88e06a93fd84dd84885af58f61711f44f3e5a6fc",
+      "gitBlob": "d557b94a831a22f04889fee36e1137e000007bcf"
+    },
+    {
+      "path": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts",
+      "sha256": "7b118899b8902967e5f05d70b9a7abe168589b0588ce1334408f2d6b55f56172",
+      "gitBlob": "9037c4a4fbf05e90113baaac5c068144b428b5c4"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts",
+      "sha256": "50d7fa3f92978a22550bf7fcf730ff0cd5f7d69fc9bdea04f1d5d13d18b5baa1",
+      "gitBlob": "19e291c96cf20f3eafdc2540a02c41dc138c49a1"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts",
+      "sha256": "ae75f60eeeb1f5978f3865a2f5f62f0aff268f90a5eb76771de5bc6dd57d062d",
+      "gitBlob": "1c3f4873e1e1adf8d96cf2a7fa462812f6dc1245"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/paladin-faithful-steed-sdk-handoff.test.ts",
+      "sha256": "ec51ebe4beb1e5397ee853d564446334dce93b5a706b40842781f6f0a492ccd3",
+      "gitBlob": "0d1de63a5b0c79ce41779e9b10d9e340da2609d0"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/subclass-spells-sdk-handoff.test.ts",
+      "sha256": "f97054ea34d9f9dacc15c7fa2360353a9530adb935fb3fb05d7b4ba967b35c8a",
+      "gitBlob": "0e75c2c039db40bd9493160f2d58b1de7001ec52"
+    },
+    {
+      "path": "packages/mcp/scripts/dialogue-evaluation/geometry-host.mjs",
+      "sha256": "df95c45cf2a6a3e97a3d5d7fadccfdc4be28e977f3f840ca9e5d899a5432933c",
+      "gitBlob": "19ecda07ac78d2db13e6e970da12c569df6ae230"
+    },
+    {
+      "path": "packages/mcp/scripts/operation-accounting-decisions.ts",
+      "sha256": "a3e7ffef0193397dc1d3c9b125de8e464c79b63e51016119515c9e3d6b69a215",
+      "gitBlob": "b25481c47db1bdccf9a245dad1b40bfd13ab2b82"
+    },
+    {
+      "path": "packages/mcp/src/act-after-its-source-ends.test.ts",
+      "sha256": "1c6b289dbfb05f005e4ed4ef25d4a083b7b1183660fa3f4a5bc61b88b3d380e0",
+      "gitBlob": "39d364429198db08e3fa2338c77408509a9b78df"
+    },
+    {
+      "path": "packages/mcp/src/battle-table-fact-instructions.ts",
+      "sha256": "03ec01a0e0204e643fc094c96a0339fc409a4bbd7435d7bc2271ba4b1c67ba3b",
+      "gitBlob": "984df3817aa05b774309e05f2cfec003b17e3011"
+    },
+    {
+      "path": "packages/mcp/src/battle-tool-input.ts",
+      "sha256": "f70678a8c0cb3fdfc23b34d65b4a90c01c4f8aecae355c945f55fd4e39eaa1ba",
+      "gitBlob": "09e7fe85762990972c2ee076b0adbca7f4c75641"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/operation-tool-plan.ts",
+      "sha256": "237020108ba41d08ad0dfae772645acc24a1f30ed7a8addd6ae5da5fbaba5e7f",
+      "gitBlob": "e73487c7dfdaccde7eb2e8a3ba3138e50017288c"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/spell-operation-exposure.ts",
+      "sha256": "b92e0b2759952e37e5fe63b399ee5820655ecb124c4050e2143cc0856a65c289",
+      "gitBlob": "74b2665c5660c5f4f4885dfdd3dd7e19dd702715"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/table-fact-input-instructions.ts",
+      "sha256": "14870156b7845eeea84674005f4486fbac32f43d86cec0638051a226f9f79d71",
+      "gitBlob": "88f188d9448c54f6d78941b546a4c780e3b1d45b"
+    },
+    {
+      "path": "packages/mcp/src/damage-reaction-played.test-support.ts",
+      "sha256": "586a0d1439f4fb151df5dd9c2743c28d71428a3dfa2ed82343075ae574e73a71",
+      "gitBlob": "cab8d90fbf8a48feff8c0d24f2ad321202c9a19b"
+    },
+    {
+      "path": "packages/mcp/src/find-steed-played.test.ts",
+      "sha256": "c91ccaa885dfe53bda1f1a0abeecd9baa9b8467b5eecc4fb3df173741540a14d",
+      "gitBlob": "b3016fb83c45e4bb069a91e8232f90913f68bb1c"
+    },
+    {
+      "path": "packages/mcp/src/impossible-spell-battle.test-support.ts",
+      "sha256": "7ec2e364e16ec3ba0e532dccc2583844cd9975641a5480fddb23eed656591a31",
+      "gitBlob": "11f3524e755a958827c25f86eef07354a5613863"
+    },
+    {
+      "path": "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+      "sha256": "da559c36d4f12e396b406326dcb1d0fd7a1045782a7cc32ba44b45838038f23a",
+      "gitBlob": "c49c785d9dff0489007da80279cf5147f6a65cb7"
+    },
+    {
+      "path": "packages/mcp/src/spell-dialogue/movement.test-support.ts",
+      "sha256": "fde4034d950a6128be79ec04e8ebcac00087f46298e3e4d3245e1ec044c5d681",
+      "gitBlob": "b6f8ec66bebc43689326b41f6cb146bcba5222cd"
+    },
+    {
+      "path": "packages/mcp/src/spell-dialogue/round.test-support.ts",
+      "sha256": "504fdfc37e0795422d91a0e77d8ef2631188eda1fe8932741d378ae8ee226d97",
+      "gitBlob": "9f67da6cf60da286a0cb16d85717ccfe2066a3a2"
+    },
+    {
+      "path": "packages/mcp/src/spell-dialogue/table-handling.test-support.ts",
+      "sha256": "07ab98cab75d75812f4f5629db1683c437167e8d1529c024dd5e08726116f2e3",
+      "gitBlob": "47e00b2589423b125b8fc8f076d7cc6fa1d3d8c6"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "sha256": "a9a28d17676aaeb631b443836869047ae9358d1aa2dbf5d140cd4808a784221a",
+      "gitBlob": "399437d9dae5749f3403caa9d73d0c7f65998290"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "sha256": "41c82d8879626151b3107e8754561877b0f9ae1b661547179bb4f4bc13749a60",
+      "gitBlob": "6102c573d9fea659be5dbf79edcea2df2f12867e"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "sha256": "badd030a942b090ab2ae756771b1eff342b6c77a01f7124d720a62b423e8df56",
+      "gitBlob": "9d7a132b3696bf9d12452a016b99270018968e6e"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "sha256": "5f0fb542b6c98d9f43d3e96650fa651c0f57d637198227f9198aecdf586c44c2",
+      "gitBlob": "85b88d3628461b2ff7893fec62571d291b63817d"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-case.schema.json",
+      "sha256": "6103be88fff6b87dc7c36fb93c851df244af15b5ebbe2c55ba4e70afcb8e22fa",
+      "gitBlob": "6fd0918a8d62d62015b52bcf437a80d96d2d1e60"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+      "sha256": "99a6e4640ff0a665bdfa9aee04c5d97ba4337eaf29a36b1badefba6a50ff1871",
+      "gitBlob": "05f80bcbcbcd558df8e258d63f1571b42ce162b1"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-trace.schema.json",
+      "sha256": "0090bf13b2fe32f16f0532454f9d2b07014bf5cdc9649e2830aa8207a7b6d056",
+      "gitBlob": "2d90c373942e9ca430b9f97c22c56ed11e643de5"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "sha256": "5fe96796c849a575f268e72a31d6acec4fa2ef4f91e6307179ff487b6c46f969",
+      "gitBlob": "349339f98d016c022afcd55e0106d3c2ea77efd5"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+      "sha256": "5d41a024af711184bf0b6b14b9f3528c27b21f4c1dd04579e466749f552a8e29",
+      "gitBlob": "1161f823c38956c12f23eea316ceb335c176ab4c"
+    },
+    {
+      "path": "packages/surface/content/find_steed.dhall",
+      "sha256": "854be15dae5d28f46f4f513e61e2447251f67fde0f6b23ca4337a81c226a90cd",
+      "gitBlob": "851956d058027cc27f55b0c49f31125075d0bc88"
+    },
+    {
+      "path": "packages/surface/content/find_steed.json",
+      "sha256": "a380897afa429ef142858db8bc9db7228691ed70963ef2ddd9a642083e65a186",
+      "gitBlob": "fa92ff33ba8b1296c83cd3114ab617d42ccca81c"
+    },
+    {
+      "path": "packages/surface/portable-cases/srd-surface-cases.json",
+      "sha256": "0bc6778c3b64b811538bbae80e8b0465f87d9eb633fdcaa44bcd032c4f06209f",
+      "gitBlob": "9552cf43250028d7c6de2598ef5e4a8b245e61e7"
+    },
+    {
+      "path": "packages/surface/portable-cases/srd-surface-independent-expectations.json",
+      "sha256": "53fc94a9d4658894ea4f692e9279cf9847f49237611ab0be0dd764fcb0428e81",
+      "gitBlob": "7f4f4d575d272ab581a8de678ba2772aadec94da"
+    },
+    {
+      "path": "packages/surface/publication/srd-surface.json",
+      "sha256": "61f02ce598a99e289a6ed20e5adfb65980f7052ad2addfee7aef87a8d7319e85",
+      "gitBlob": "79c1160b9dcd7c5ad2ffed02ef65db6a305ec1d8"
+    },
+    {
+      "path": "packages/surface/publication/srd-surface.schema.json",
+      "sha256": "3a56a1cc7daabb72b5809fd61292c94ff577c7d4fa4e5f0a97116a7dced2449c",
+      "gitBlob": "44a69ebbf4ded5fd641dae5fb502ac4df6d440f0"
+    },
+    {
+      "path": "packages/surface/src/surface/schema-spell.ts",
+      "sha256": "ab866bb524575e1fd61328d7f92a30d9bb87359705dd68c34de3953e80dbf3be",
+      "gitBlob": "22aea9976d3ba36e3fb6e19b4268e76ce43f421b"
+    },
+    {
+      "path": "packages/surface/src/surface/unit-catalog.test.ts",
+      "sha256": "39dd7c513b6d34f9f774930cc53ac1c8d0205dad185af1cac0cd692425e2d1d6",
+      "gitBlob": "dc6cdfcdb0ac96d38bf338914b88051c12c33c4f"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/battle-hole-frontier.jsonl",
+      "sha256": "0b36e27db057e1add4047815c28de30885c73069b806d7c16e3eb7942ccb5c98",
+      "gitBlob": "1accd65666bf092b384412eb600ff1a659ed384a"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/generated-reports.sha256",
+      "sha256": "3d75f37ff68d27e5564e4b8d522914d4ba914c515b2665a8627010fd8842f4f6",
+      "gitBlob": "ce1c7aa285104c270d20e2424823a3d55fd63941"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/generator-readiness.jsonl",
+      "sha256": "3143a34eba0c6ddf39c00342d666b03302b05090ee258bef9c803597a73285e5",
+      "gitBlob": "2fd9b7df8d9473655157e9ee2c37fd09864e8b91"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/matrix.json",
+      "sha256": "ee87d1f05e09ee3c846bdab496efae11d7a8f18d3f35f4919a707a7258e28ceb",
+      "gitBlob": "1b91c7890e5febedcaf8b64b2dc9717d412055e3"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/obligations.jsonl",
+      "sha256": "16837f3f6eaaec615fa8f3c76099b6ac1bec9d3603b04f9373b605406396226c",
+      "gitBlob": "07a84146a5180050c824d0ad742ca80e2bdcf1d6"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/profile-obligations.jsonl",
+      "sha256": "1a11a86929c7f0bc81d65ac8a90bdb4e80f98412bfc290a2c6fd6e9993a63c42",
+      "gitBlob": "58d43b3c23b7e3201154b8b82c5817029d311acd"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+      "sha256": "34e4e4e9dbdf08df5b8c20c8342b298b83eeeb69332e42d459bbad67ced4a52d",
+      "gitBlob": "4495bf21aafaa4c99591858f6b00868623d2a40c"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+      "sha256": "bd970d8fcd23409dfde62a72997adf699b1b0051895c4a9d6d0cafcd6d9fe6db",
+      "gitBlob": "06e236e20c8e8ce10541f4c08c7755c6c2cc7389"
+    },
+    {
+      "path": "plans/sdk-raw-integration/generated-reports.sha256",
+      "sha256": "b0fe6c603bca4581545182fd17e09d239cd5a304171ee8972b42ff741cc9ce67",
+      "gitBlob": "a85215b9cdaf1756d7dfb6b7b0bd362774b97560"
+    },
+    {
+      "path": "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+      "sha256": "554dd0191d46beb9d0d9954885fda172029772f576067b8f7d65096084aa76c6",
+      "gitBlob": "5046cc4400e2ac420735975f493c9518a901ed4f"
+    },
+    {
+      "path": "plans/unit-profile-coverage/generated-reports.sha256",
+      "sha256": "b74fa28caead669ea9fa52132bcbe31841e93c6ec4b65be802b6d7263504c470",
+      "gitBlob": "482eb6492649c5775d6787fdeae5e231fd862c01"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-10-full-support.json",
+      "sha256": "7573ebca84a4b3706066bc9b641850c16008a21230442574f16eddf01b3a2169",
+      "gitBlob": "3e9bd6aaaae7790c86d914670ceceb585e492707"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-10-mining-audit.json",
+      "sha256": "4b227701c096d9ad4905535c508578347b8196897f7c4378a2406148a3985dfa",
+      "gitBlob": "f36baa259d66681bd4bb07a2758a71058584002e"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-11-mining-audit.json",
+      "sha256": "0afae787faeb620215cc1f7ffc4ebe5f99d142935c3bb03f5933303512fb0267",
+      "gitBlob": "cbedb35352bb7f7aea3b882682f61c79413b569f"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-12-mining-audit.json",
+      "sha256": "d763ea0f8ef9d7a17c0e6ef4f53d61b67c35a409e8868b084d926b1248060dda",
+      "gitBlob": "8c8af0f220c5119e4a850f025f7d7c3cc8257a3d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-13-mining-audit.json",
+      "sha256": "7b363aa44dc76aa65362530e8049afb4e4ada20c9dc9a59b8b82c393c5569b79",
+      "gitBlob": "b85c914d3bc9636d949fb87b4591711091c61410"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-14-mining-audit.json",
+      "sha256": "7dec1644cf30ac1d128366007848647d672e011fb2f7fe0fa6698363eccb1637",
+      "gitBlob": "ca7ddf8c4a3db0174c4ce231ff4e01ab390ff23d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-15-mining-audit.json",
+      "sha256": "abf758b5b13df0414f36b5447e2a449b9f15076d5063241bbe0f05766d04962a",
+      "gitBlob": "5b3218fbca4a5f6fde2cc221a9e47c103b68c6f5"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-16-mining-audit.json",
+      "sha256": "9827a7f33d77985f92fef6c809476aaeb4e3fd2ccd426142230508b33b3b7500",
+      "gitBlob": "ccb33a1ce51e2ea7477fec645fd3be7d90955c8e"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-17-mining-audit.json",
+      "sha256": "ab148e182297f77a23efcd39ebb6f6941f178c5f33b7889f9123eb79945c9403",
+      "gitBlob": "7ca33c8eb6d0ab408c79e73b14312eaf317a27e5"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-18-mining-audit.json",
+      "sha256": "af81de7020df5bec628d91ac5c2f1dfd42bd175c09d241a2256b24cc0dfd3930",
+      "gitBlob": "03833856d5d8cf0ebbfb24cf6947a8fffd22dcd1"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-19-mining-audit.json",
+      "sha256": "e4529aca469214bdd27c82cfa26f877edb7793df6b0a4394452b9a2c883d1191",
+      "gitBlob": "5a1375483301120efc4fdb77e3d70f26c3d5b9af"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-20-mining-audit.json",
+      "sha256": "30213055cfaa6f607c8443199a2bfa46b61bf15296ebe19ea03094c9b0c2024f",
+      "gitBlob": "d0c76f24cc6a69f3990168977dd58fc55044bdd3"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-3-full-support.json",
+      "sha256": "c792dc3b200a63c9998c91dcb81bb6d3bebe77352b957437fd9b1351751e4f7f",
+      "gitBlob": "7583c1588d023270b470e2d88f8e2c8e397e0ac2"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-4-full-support.json",
+      "sha256": "0fb013865761505009f238d2ed239dbfb0c36813a55188eab8554dc35046e439",
+      "gitBlob": "2d8d3977c3311053017ea52bae60b25de93b596d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-5-full-support.json",
+      "sha256": "c8263f97b758f58c7f6db323bab3291290f66b632f480d0d7b7e90f607795055",
+      "gitBlob": "a5205ee2a0b470fbe0cee5c56d57adf2db7f25fc"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-6-full-support.json",
+      "sha256": "08d6fe0809461f7fe469ff1efec63b03113c715460e135531f94deb73eef10e8",
+      "gitBlob": "70feec89add6c3db455e47519ad337c1d76dcad1"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-7-full-support.json",
+      "sha256": "a0fedfbf82e4a6902efa56678100076f52758afa3458861d3a38711a17bf811b",
+      "gitBlob": "5ac579b277d6b6f7937025193d5ddabd045bf4f5"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-7-mining-audit.json",
+      "sha256": "85651dba05d60d54d377e5f4b8a1714cce94b361d05b76bb7f0a4ba18e264939",
+      "gitBlob": "0f5a7fbebcac9d46afbde1569a948e582fa748b7"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-8-full-support.json",
+      "sha256": "a83e6feef8ee118f35ac8d75307b4bb4d5e2d6070b831874998486fa362880b5",
+      "gitBlob": "d9dcd90001fb64fd9de31c41bcb80870c4068221"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-8-mining-audit.json",
+      "sha256": "a4e79f7e30d24adf341820d79871f68e49a31653fd204d82d0b4a2b463008c9e",
+      "gitBlob": "0079a58a0d3c37ed67da59906a2d23e4e7ec1f91"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-9-full-support.json",
+      "sha256": "87c502677c33c846865359b023dae088ddcb33f5c5aab1e318526e50882220bd",
+      "gitBlob": "d6bfc23fdd075d9d6b883c2373992de409798281"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-9-mining-audit.json",
+      "sha256": "0e32e65f01e4e12283febee681ca0d9ab52037a28c31cb699d8c22b1339efd11",
+      "gitBlob": "1d79569d31f53867b64a60c08ae3abe189586986"
+    },
+    {
+      "path": "plans/unit-profile-coverage/plays-owed.json",
+      "sha256": "67216b7f1dd59dfd6156397dbbd5089a9030a2736b8c902a0bd37f15a24f216d",
+      "gitBlob": "806385f501959fdc99c06da7b2501dbcb79e8db8"
+    },
+    {
+      "path": "plans/unit-profile-coverage/plays/find-steed-played.json",
+      "sha256": "ba185be5610acc38de7ce4d219cf0d2c6ad921b33474a3cae602e54b11d1e991",
+      "gitBlob": "c9463326665f5d64101f803100b6ebe9f27e1e2f"
+    },
+    {
+      "path": "plans/unit-profile-coverage/profiles.jsonl",
+      "sha256": "b08a88d4f8c19073330455731058e1d8ddbcc884353a0dcd59213783306b8127",
+      "gitBlob": "abfa0308760c35b497d924c5a7060a56ba9114fe"
+    },
+    {
+      "path": "plans/unit-profile-coverage/srd-unit-inventory.json",
+      "sha256": "98941747ee1b411dae4c0c2b59cd60fbf9c89c7ea153c8562d9e24213af4bec2",
+      "gitBlob": "bb681cbac359a450d63bdbdd50593e07ba929081"
+    },
+    {
+      "path": "plans/unit-profile-coverage/task-claims.jsonl",
+      "sha256": "778580798b1866eb90a21a24a73186490402783eb6ec9689f6fd55b142378748",
+      "gitBlob": "e8b2d12d4d67b29603d952f963ba3910916954c9"
+    },
+    {
+      "path": "plans/unit-profile-coverage/ultra-golden-gate.json",
+      "sha256": "1f5676d77c19bd1bd627b3b0f36725dd4d1fcc06366ded96cdc01bfbf4b4a388",
+      "gitBlob": "301ac42016162fd1baa549ebb2db50cb3d9f36c5"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-claims.jsonl",
+      "sha256": "db3b2f556f16d63f721f98fe06a31df3ada21516a9cf8d8535c5a797cddd767d",
+      "gitBlob": "8578d710c712d2d10f967db1909ba88221771307"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-evidence.jsonl",
+      "sha256": "0b13bd717338edf40d299b9e5b7b7896ad179e6b484790399dc6e2a741ae8d10",
+      "gitBlob": "ef52fef462f1baca3697fb81c56434dc74b32acb"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-matrix.json",
+      "sha256": "f9ea8aa43cd538909ab963221688b822d5b917cbfd834da536071fc9c3d478a3",
+      "gitBlob": "9fe2ae0110dd9f5fe08ac4f714c40bedd872578f"
+    },
+    {
+      "path": "scripts/authored-id-collision-sites.jsonl",
+      "sha256": "734fa8e3307dae026698dad6d06ca54d45ee0153c53e72ccf7b4859f0627d09a",
+      "gitBlob": "d7e4daa02ed5ef636617b945833e00fc0f650345"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/player-turn-projection.ts",
+      "sha256": "05a8a51d211b10246363f7bed3bae0adb026d79ed3ecefc902112a9ecbfd6b4b",
+      "gitBlob": "5fac0cfdb5a125ffa0a8179b30ae175471edffa5"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/public-declaration-manifest.json",
+      "sha256": "2b6c724a63a93068e261564081d1583634f06e020dab6d6981c1316681e3306f",
+      "gitBlob": "be6a9df955621dca1fcfe860919e8be730bcbfdd"
+    }
+  ]
+}

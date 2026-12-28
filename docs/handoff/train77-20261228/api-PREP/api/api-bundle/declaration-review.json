@@ -1,0 +1,29 @@
+{
+  "mode": "emit",
+  "declarationsDirectory": "[evidence]/train77-api-candidate-v1/api/api-bundle/declarations",
+  "actual": {
+    "measure": {
+      "files": 488,
+      "bytes": 11193311
+    },
+    "pathLedgerSha256": "ad9479804ded3524cf7761660c10adf669c67cff40b7026c5137fe74a10d9c29",
+    "contentLedgerSha256": "f54901ba999bab1dd0a673e7fe0b75d2728183f60c1965e09b8b49c7e920c58c"
+  },
+  "cache": "miss",
+  "matchesReview": false,
+  "reviewed": {
+    "comparisonBaseline": {
+      "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+      "files": 530,
+      "bytes": 4667450,
+      "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+    },
+    "measure": {
+      "files": 485,
+      "bytes": 11179676
+    },
+    "pathLedgerSha256": "9f2c3a1ced6620e8ac4579464a646e9b322e9fcdebf805f99a40444d4f8ed8fe",
+    "contentLedgerSha256": "933477620297ad9afa8cd91e7de70044d37a7666b03de891a382529ba5ee780a"
+  },
+  "durationMilliseconds": 79345.24013800001
+}

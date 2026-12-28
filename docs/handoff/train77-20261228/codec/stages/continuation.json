@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "--filter", "@dnd/mcp", "generate:continuation-codec"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 10.37817645072937,
+  "startedEpoch": 1798457845.8639963
+}

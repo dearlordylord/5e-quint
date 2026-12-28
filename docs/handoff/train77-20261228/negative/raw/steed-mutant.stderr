@@ -1,0 +1,21 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/find-steed-played.test.ts > Find Steed played on the regular surface > brings a steed that fights, is replaced, drops, and comes back
+ FAIL  src/find-steed-played.test.ts > Find Steed played on the chatgpt surface > brings a steed that fights, is replaced, drops, and comes back
+Error: Not among Take the Attack action with Unarmed Strike.; Use Dash.; Use Disengage.; Use Dodge.; Use Help.; Use Help (Ability Check).; Use Unarmed Strike (Grapple).; Use Unarmed Strike (Shove).; Use Lay On Hands.; Use Divine Sense.; Use Bless. Level 1 Spell Slot.; Use Bless. Level 2 Spell Slot.; Use Command. Level 1 Spell Slot.; Use Command. Level 2 Spell Slot.; Use Cure Wounds. Level 1 Spell Slot.; Use Cure Wounds. Level 2 Spell Slot.; Use Protection from Evil and Good. Level 1 Spell Slot.; Use Protection from Evil and Good. Level 2 Spell Slot.; Use Shield of Faith. Level 1 Spell Slot.; Use Shield of Faith. Level 2 Spell Slot.; Use Aid.; Use Move.; Use Drop Prone.; Use Interact with an Object.; Use Ready.; Use End Turn.
+ ❯ Table.act src/damage-reaction-table.test-support.ts:288:13
+    286|     const act = acts.find(match);
+    287|     if (act === undefined) {
+    288|       throw new Error(
+       |             ^
+    289|         `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
+    290|       );
+ ❯ src/find-steed-played.test.ts:273:20
+ ❯ src/find-steed-played.test.ts:139:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:128:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:113:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+

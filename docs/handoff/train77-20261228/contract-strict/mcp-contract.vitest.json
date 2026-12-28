@@ -1,0 +1,278 @@
+{
+  "numTotalTestSuites": 6,
+  "numPassedTestSuites": 6,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 22,
+  "numPassedTests": 22,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 4,
+    "total": 4,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798459837149,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["hosted protocol host factory"],
+          "fullName": "hosted protocol host factory preserves exact regular wire advertisement and prepares once",
+          "status": "passed",
+          "title": "preserves exact regular wire advertisement and prepares once",
+          "duration": 831.7182119999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["hosted protocol host factory"],
+          "fullName": "hosted protocol host factory preserves exact chatgpt wire advertisement and prepares once",
+          "status": "passed",
+          "title": "preserves exact chatgpt wire advertisement and prepares once",
+          "duration": 1246.2919470000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["hosted protocol host factory"],
+          "fullName": "hosted protocol host factory isolates authenticated and anonymous access and survives another host closing",
+          "status": "passed",
+          "title": "isolates authenticated and anonymous access and survives another host closing",
+          "duration": 511.9565299999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["hosted protocol host factory"],
+          "fullName": "hosted protocol host factory keeps custom regular definitions fresh across caller mutation",
+          "status": "passed",
+          "title": "keeps custom regular definitions fresh across caller mutation",
+          "duration": 23.603425000001153,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798459856841,
+      "endTime": 1798459859454.6035,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/hosted-protocol-host-factory.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["public HTTP and stdio MCP transport boundaries"],
+          "fullName": "public HTTP and stdio MCP transport boundaries shares stateless tools while hosted sessions fail closed and local sessions remain ephemeral",
+          "status": "passed",
+          "title": "shares stateless tools while hosted sessions fail closed and local sessions remain ephemeral",
+          "duration": 12917.801555999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798459859626,
+      "endTime": 1798459872543.8015,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/http-stdio-parity.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface keeps Battle tools discoverable while rejecting execution without an active Battle",
+          "status": "passed",
+          "title": "keeps Battle tools discoverable while rejecting execution without an active Battle",
+          "duration": 42.07161599999927,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface requires explicit falling-creature target facts only on the initial report",
+          "status": "passed",
+          "title": "requires explicit falling-creature target facts only on the initial report",
+          "duration": 69.90688899999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface offers and resolves the current granted-flight disposition in MCP ('notAloft')",
+          "status": "passed",
+          "title": "offers and resolves the current granted-flight disposition in MCP ('notAloft')",
+          "duration": 37.86149899999873,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface offers and resolves the current granted-flight disposition in MCP ('canStopFall')",
+          "status": "passed",
+          "title": "offers and resolves the current granted-flight disposition in MCP ('canStopFall')",
+          "duration": 22.832485000000815,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface offers and resolves the current granted-flight disposition in MCP ('cannotStopFall')",
+          "status": "passed",
+          "title": "offers and resolves the current granted-flight disposition in MCP ('cannotStopFall')",
+          "duration": 18.205535999999483,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface finishes a granted-flight fall after the Monk takes Slow Fall",
+          "status": "passed",
+          "title": "finishes a granted-flight fall after the Monk takes Slow Fall",
+          "duration": 40.32744400000047,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface restricts Reaction modifiers to their single atomic reduction roll",
+          "status": "passed",
+          "title": "restricts Reaction modifiers to their single atomic reduction roll",
+          "duration": 28.9894209999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface runs the offered readied attack call and returns its fixed target's hole",
+          "status": "passed",
+          "title": "runs the offered readied attack call and returns its fixed target's hole",
+          "duration": 71.46552999999949,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface selects a readied movement Reaction, then settles its separately returned hole",
+          "status": "passed",
+          "title": "selects a readied movement Reaction, then settles its separately returned hole",
+          "duration": 91.24491800000033,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface limits readied action weapon changes to Grapple and Shove tool inputs",
+          "status": "passed",
+          "title": "limits readied action weapon changes to Grapple and Shove tool inputs",
+          "duration": 45.73210900000049,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface limits decline to its owned Reaction decision schema",
+          "status": "passed",
+          "title": "limits decline to its owned Reaction decision schema",
+          "duration": 7.869230000000243,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface advertises the complete planned tool contract with annotations",
+          "status": "passed",
+          "title": "advertises the complete planned tool contract with annotations",
+          "duration": 881.0000659999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface reviews the named surface with canonical routed and codec inputs",
+          "status": "passed",
+          "title": "reviews the named surface with canonical routed and codec inputs",
+          "duration": 5870.621928999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface fits the repository's ChatGPT app-version tool catalog budget",
+          "status": "passed",
+          "title": "fits the repository's ChatGPT app-version tool catalog budget",
+          "duration": 641.9290130000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface routes named tools through Play Session authorization and hides generic execution tools",
+          "status": "passed",
+          "title": "routes named tools through Play Session authorization and hides generic execution tools",
+          "duration": 657.4437570000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface selects a named operation before admitting facts to its pending transaction",
+          "status": "passed",
+          "title": "selects a named operation before admitting facts to its pending transaction",
+          "duration": 46.67436400000224,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ChatGPT tool surface"],
+          "fullName": "ChatGPT tool surface publishes opaque Act keys and rejects canonical subjects at the public boundary",
+          "status": "passed",
+          "title": "publishes opaque Act keys and rejects canonical subjects at the public boundary",
+          "duration": 45.7224819999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798459848205,
+      "endTime": 1798459856826.7224,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/chatgpt/tool-surface.test.ts"
+    }
+  ]
+}

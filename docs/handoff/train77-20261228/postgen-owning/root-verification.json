@@ -1,0 +1,26 @@
+{
+  "head": "a77d696d73918523c36a616988d878d8b337cdce",
+  "fullOracleFiles": 14,
+  "passedAssertions": 111,
+  "failed": 0,
+  "skipped": 0,
+  "fullMapsStable": true,
+  "actual": {
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/opaque-oracle",
+      "test",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=[evidence]/train77-postgen-owning-v1/opaque-tests.vitest.json"
+    ],
+    "cwd": "[repository]",
+    "exit": 0,
+    "elapsedSeconds": 202.09118103981018,
+    "startedEpoch": 1798461018.0131395
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 11,
+  "numPassedTests": 11,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798458298315,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "a Paladin 5 enters battle with Find Steed prepared, and battle offers it",
+          "status": "passed",
+          "title": "a Paladin 5 enters battle with Find Steed prepared, and battle offers it",
+          "duration": 242.6068670000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798458309648,
+      "endTime": 1798458309890.607,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/character-battle-runtime/src/paladin-faithful-steed-sdk-handoff.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "an Oath of Devotion Paladin 8 casts Shield of Faith from its Oath with a Spell Slot",
+          "status": "passed",
+          "title": "an Oath of Devotion Paladin 8 casts Shield of Faith from its Oath with a Spell Slot",
+          "duration": 240.1365509999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "an Oath of Devotion Paladin 8 keeps Divine Smite and Find Steed free, and its Oath spells take Spell Slots",
+          "status": "passed",
+          "title": "an Oath of Devotion Paladin 8 keeps Divine Smite and Find Steed free, and its Oath spells take Spell Slots",
+          "duration": 64.54368799999975,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a Life Domain Cleric 8 is offered its domain spells with Spell Slots",
+          "status": "passed",
+          "title": "a Life Domain Cleric 8 is offered its domain spells with Spell Slots",
+          "duration": 83.45944700000109,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a Life Domain spell the Cleric also chose is prepared and offered once",
+          "status": "passed",
+          "title": "a Life Domain spell the Cleric also chose is prepared and offered once",
+          "duration": 62.22180599999956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "an Oath of Devotion Paladin 9 is offered Beacon of Hope and Dispel Magic with level 3 Spell Slots",
+          "status": "passed",
+          "title": "an Oath of Devotion Paladin 9 is offered Beacon of Hope and Dispel Magic with level 3 Spell Slots",
+          "duration": 70.09523699999954,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a Life Domain Cleric 9 casts Mass Cure Wounds with a level 5 Spell Slot, and is told Greater Restoration has no battle procedure",
+          "status": "passed",
+          "title": "a Life Domain Cleric 9 casts Mass Cure Wounds with a level 5 Spell Slot, and is told Greater Restoration has no battle procedure",
+          "duration": 70.06875800000125,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a Life Domain Cleric 5 and Oath of Devotion Paladin 3 is offered each subclass list by that class's level",
+          "status": "passed",
+          "title": "a Life Domain Cleric 5 and Oath of Devotion Paladin 3 is offered each subclass list by that class's level",
+          "duration": 65.65954000000056,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a created 'subclass_warlock_fiend_patron' 8 is offered its always-prepared [ 'burning_hands', 'fireball' ]",
+          "status": "passed",
+          "title": "a created 'subclass_warlock_fiend_patron' 8 is offered its always-prepared [ 'burning_hands', 'fireball' ]",
+          "duration": 64.81284199999936,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a created 'subclass_sorcerer_draconic_sorcery' 8 is offered its always-prepared [ 'dragons_breath', 'fly' ]",
+          "status": "passed",
+          "title": "a created 'subclass_sorcerer_draconic_sorcery' 8 is offered its always-prepared [ 'dragons_breath', 'fly' ]",
+          "duration": 79.26383199999873,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a subclass spell battle rejects stays out of battle, and the Cleric still enters with its other domain spells",
+          "status": "passed",
+          "title": "a subclass spell battle rejects stays out of battle, and the Cleric still enters with its other domain spells",
+          "duration": 56.96844500000043,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798458306787,
+      "endTime": 1798458307644.9685,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/character-battle-runtime/src/subclass-spells-sdk-handoff.test.ts"
+    }
+  ]
+}

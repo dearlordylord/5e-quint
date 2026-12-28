@@ -1,0 +1,177 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 3,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 15,
+  "numPassedTests": 2,
+  "numFailedTests": 0,
+  "numPendingTests": 13,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798458703229,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface brings a steed that fights, is replaced, drops, and comes back",
+          "status": "passed",
+          "title": "brings a steed that fights, is replaced, drops, and comes back",
+          "duration": 6943.683046000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone for the rest of the spell that drops it",
+          "status": "skipped",
+          "title": "is gone for the rest of the spell that drops it",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone, and its turn over, when an Opportunity Attack drops it",
+          "status": "skipped",
+          "title": "is gone, and its turn over, when an Opportunity Attack drops it",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone in the middle of another creature's move, which goes on",
+          "status": "skipped",
+          "title": "is gone in the middle of another creature's move, which goes on",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface takes the steed away when its caster dies, and the battle ends",
+          "status": "skipped",
+          "title": "takes the steed away when its caster dies, and the battle ends",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface is gone for the rest of the spell that kills its caster",
+          "status": "skipped",
+          "title": "is gone for the rest of the spell that kills its caster",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the regular surface"],
+          "fullName": "Find Steed played on the regular surface refuses each wrong answer, and the battle goes on without the steed",
+          "status": "skipped",
+          "title": "refuses each wrong answer, and the battle goes on without the steed",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface brings a steed that fights, is replaced, drops, and comes back",
+          "status": "passed",
+          "title": "brings a steed that fights, is replaced, drops, and comes back",
+          "duration": 7725.9079280000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone for the rest of the spell that drops it",
+          "status": "skipped",
+          "title": "is gone for the rest of the spell that drops it",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone, and its turn over, when an Opportunity Attack drops it",
+          "status": "skipped",
+          "title": "is gone, and its turn over, when an Opportunity Attack drops it",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone in the middle of another creature's move, which goes on",
+          "status": "skipped",
+          "title": "is gone in the middle of another creature's move, which goes on",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface takes the steed away when its caster dies, and the battle ends",
+          "status": "skipped",
+          "title": "takes the steed away when its caster dies, and the battle ends",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface is gone for the rest of the spell that kills its caster",
+          "status": "skipped",
+          "title": "is gone for the rest of the spell that kills its caster",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Find Steed played on the chatgpt surface"],
+          "fullName": "Find Steed played on the chatgpt surface refuses each wrong answer, and the battle goes on without the steed",
+          "status": "skipped",
+          "title": "refuses each wrong answer, and the battle goes on without the steed",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "skipped",
+          "title": "what this file plays is on record",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798458714953,
+      "endTime": 1798458729622.908,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/find-steed-played.test.ts"
+    }
+  ]
+}

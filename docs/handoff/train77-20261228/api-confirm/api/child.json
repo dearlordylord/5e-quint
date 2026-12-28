@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+    "--out",
+    "[evidence]/train77-api-confirm-v1/api/api-bundle"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "TMPDIR": "[evidence]/train77-api-confirm-v1/api/tmp",
+  "elapsedSeconds": 80.4646635055542
+}

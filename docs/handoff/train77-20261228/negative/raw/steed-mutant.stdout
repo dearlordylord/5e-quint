@@ -1,0 +1,33 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/find-steed-played.test.ts '--testNamePattern=brings a steed that fights, is replaced, drops, and comes back' --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train77-negative-v1/steed-mutant.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ❯ src/find-steed-played.test.ts (15 tests | 2 failed | 13 skipped) 2670ms
+     × brings a steed that fights, is replaced, drops, and comes back 1375ms
+     ↓ is gone for the rest of the spell that drops it
+     ↓ is gone, and its turn over, when an Opportunity Attack drops it
+     ↓ is gone in the middle of another creature's move, which goes on
+     ↓ takes the steed away when its caster dies, and the battle ends
+     ↓ is gone for the rest of the spell that kills its caster
+     ↓ refuses each wrong answer, and the battle goes on without the steed
+     × brings a steed that fights, is replaced, drops, and comes back 1293ms
+     ↓ is gone for the rest of the spell that drops it
+     ↓ is gone, and its turn over, when an Opportunity Attack drops it
+     ↓ is gone in the middle of another creature's move, which goes on
+     ↓ takes the steed away when its caster dies, and the battle ends
+     ↓ is gone for the rest of the spell that kills its caster
+     ↓ refuses each wrong answer, and the battle goes on without the steed
+   ↓ what this file plays is on record
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 skipped (15)
+   Start at  11:51:27
+   Duration  14.61s (transform 7.55s, setup 0ms, import 11.84s, tests 2.67s, environment 0ms)
+
+JSON report written to [evidence]/train77-negative-v1/steed-mutant.vitest.json
+[repository]/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/find-steed-played.test.ts '--testNamePattern=brings a steed that fights, is replaced, drops, and comes back' --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train77-negative-v1/steed-mutant.vitest.json`
+Exit status 1

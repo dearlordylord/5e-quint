@@ -1,0 +1,16 @@
+
+> @dnd/character-battle-runtime@0.0.0 test [repository]/packages/character-battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/paladin-faithful-steed-sdk-handoff.test.ts src/subclass-spells-sdk-handoff.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train77-owning-v1/character.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/character-battle-runtime
+
+ ✓ src/subclass-spells-sdk-handoff.test.ts (10 tests) 859ms
+ ✓ src/paladin-faithful-steed-sdk-handoff.test.ts (1 test) 244ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  11:44:58
+   Duration  11.57s (transform 6.22s, setup 0ms, import 10.27s, tests 1.10s, environment 0ms)
+
+JSON report written to [evidence]/train77-owning-v1/character.vitest.json

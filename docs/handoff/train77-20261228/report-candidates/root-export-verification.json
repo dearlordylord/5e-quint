@@ -1,0 +1,43 @@
+{
+  "controller": 0,
+  "reports": 34,
+  "changed": [
+    "plans/rules-kernel-coverage/generated-reports.sha256",
+    "plans/rules-kernel-coverage/matrix.json",
+    "plans/sdk-raw-integration/generated-reports.sha256",
+    "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+    "plans/unit-profile-coverage/generated-reports.sha256",
+    "plans/unit-profile-coverage/level1-10-full-support.json",
+    "plans/unit-profile-coverage/level1-10-mining-audit.json",
+    "plans/unit-profile-coverage/level1-11-mining-audit.json",
+    "plans/unit-profile-coverage/level1-12-mining-audit.json",
+    "plans/unit-profile-coverage/level1-13-mining-audit.json",
+    "plans/unit-profile-coverage/level1-14-mining-audit.json",
+    "plans/unit-profile-coverage/level1-15-mining-audit.json",
+    "plans/unit-profile-coverage/level1-16-mining-audit.json",
+    "plans/unit-profile-coverage/level1-17-mining-audit.json",
+    "plans/unit-profile-coverage/level1-18-mining-audit.json",
+    "plans/unit-profile-coverage/level1-19-mining-audit.json",
+    "plans/unit-profile-coverage/level1-20-mining-audit.json",
+    "plans/unit-profile-coverage/level1-3-full-support.json",
+    "plans/unit-profile-coverage/level1-4-full-support.json",
+    "plans/unit-profile-coverage/level1-5-full-support.json",
+    "plans/unit-profile-coverage/level1-6-full-support.json",
+    "plans/unit-profile-coverage/level1-7-full-support.json",
+    "plans/unit-profile-coverage/level1-7-mining-audit.json",
+    "plans/unit-profile-coverage/level1-8-full-support.json",
+    "plans/unit-profile-coverage/level1-8-mining-audit.json",
+    "plans/unit-profile-coverage/level1-9-full-support.json",
+    "plans/unit-profile-coverage/level1-9-mining-audit.json",
+    "plans/unit-profile-coverage/srd-unit-inventory.json",
+    "plans/unit-profile-coverage/ultra-golden-gate.json",
+    "plans/unit-profile-coverage/unit-matrix.json"
+  ],
+  "children": {
+    "raw.child.json": 6.284972667694092,
+    "sdk.child.json": 1.3520019054412842,
+    "rules.child.json": 3.0675432682037354,
+    "unit.child.json": 103.51819586753845
+  },
+  "archiveSHA256": "8223e913d469a55c7ef371bb269cee27f9376f8d702ab01315f8e3fc18060146"
+}

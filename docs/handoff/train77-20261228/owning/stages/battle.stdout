@@ -1,0 +1,21 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/unit-profile-admission-find-steed.test.ts src/twinned-willing-target-spells.test.ts src/spell-cast-hole-frontier-catalog.test.ts src/fall-damage.test.ts src/soundless-area.test.ts src/gaseous-form-dispel-magic.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train77-owning-v1/battle.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/spell-cast-hole-frontier-catalog.test.ts (3 tests) 3387ms
+     ✓ catalogs exact first frontiers and canonical replay outcomes across runtime-attached level 0-5 Wizard SRD loadouts  3375ms
+ ✓ src/soundless-area.test.ts (26 tests) 530ms
+ ✓ src/unit-profile-admission-find-steed.test.ts (26 tests) 602ms
+ ✓ src/fall-damage.test.ts (14 tests) 270ms
+ ✓ src/twinned-willing-target-spells.test.ts (4 tests) 89ms
+ ✓ src/gaseous-form-dispel-magic.test.ts (5 tests) 155ms
+
+ Test Files  6 passed (6)
+      Tests  78 passed (78)
+   Start at  11:44:44
+   Duration  12.93s (transform 5.69s, setup 0ms, import 7.79s, tests 5.03s, environment 0ms)
+
+JSON report written to [evidence]/train77-owning-v1/battle.vitest.json

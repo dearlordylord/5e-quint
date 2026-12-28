@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/find-steed-played.test.ts",
+    "--testNamePattern=brings a steed that fights, is replaced, drops, and comes back",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train77-negative-v1/steed-mutant.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798458687.4604948,
+  "pid": 136543,
+  "pgid": 136543,
+  "exit": 1,
+  "elapsedSeconds": 15.278796434402466
+}

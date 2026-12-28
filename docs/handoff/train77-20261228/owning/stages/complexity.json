@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:complexity"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 7.155852794647217,
+  "startedEpoch": 1798458544.5357661
+}

@@ -1,0 +1,216 @@
+{
+  "verdict": "ACCEPT_FINITE_SNAPSHOT_RULE_ARTIFACT",
+  "head": "003539c3ed75bd5cb8917c143c996975b6e2874f",
+  "tree": "789a6e3bc25fec16ef618b61c4c2eeb80ad768b3",
+  "files": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "oldSha256": "f960e99d812f89617f501fb4d065e2482fbfdcdad6b1e6f62d0a63f662cabc6a",
+      "candidateSha256": "a9a28d17676aaeb631b443836869047ae9358d1aa2dbf5d140cd4808a784221a",
+      "oldHeader": {
+        "toolCount": 157,
+        "totalBytes": 283465,
+        "definitionCount": 172,
+        "responseBytes": 283499
+      },
+      "candidateHeader": {
+        "toolCount": 157,
+        "totalBytes": 283493,
+        "definitionCount": 172,
+        "responseBytes": 283527
+      },
+      "changedRows": ["provide_battle_input"],
+      "oldRow": {
+        "name": "provide_battle_input",
+        "totalBytes": 3271,
+        "inputBytes": 2707,
+        "outputBytes": 0,
+        "descriptionBytes": 271,
+        "definitionCount": 0,
+        "sha256": "39229584f95f24abb14f39538b0a9d44cc97e822ae838ea2fef105740d4115e2"
+      },
+      "newRow": {
+        "name": "provide_battle_input",
+        "totalBytes": 3299,
+        "inputBytes": 2735,
+        "outputBytes": 0,
+        "descriptionBytes": 271,
+        "definitionCount": 0,
+        "sha256": "62a84ff97cab940a2314e00d9c525b5876738160934c4ee97492959ccdc54d5d"
+      },
+      "unchangedRows": 156
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "oldSha256": "bf5b158f7e73eb090183d50149d14dd87193ba356883fc18355c51f0abb5ebdf",
+      "candidateSha256": "41c82d8879626151b3107e8754561877b0f9ae1b661547179bb4f4bc13749a60",
+      "oldHeader": {
+        "toolCount": 28,
+        "totalBytes": 109755,
+        "definitionCount": 38,
+        "responseBytes": 109789
+      },
+      "candidateHeader": {
+        "toolCount": 28,
+        "totalBytes": 110337,
+        "definitionCount": 38,
+        "responseBytes": 110371
+      },
+      "changedRows": ["fill_battle_hole"],
+      "oldRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 25713,
+        "inputBytes": 25334,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "db763ce327a869494b45d67c2d5df395e5e8a34a74eac967db82966ecd2f3390"
+      },
+      "newRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 26295,
+        "inputBytes": 25916,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "5ce786382a9acabe3792698619c7518cf0070ca315dab829bd4fa2d4f8b90c62"
+      },
+      "unchangedRows": 27
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "oldSha256": "b8971803641f045fd72f3c5afb811fe5372356f5d619190dfc00d959ef2e4211",
+      "candidateSha256": "badd030a942b090ab2ae756771b1eff342b6c77a01f7124d720a62b423e8df56",
+      "oldHeader": {
+        "toolCount": 155,
+        "totalBytes": 281317,
+        "definitionCount": 172,
+        "responseBytes": 281351
+      },
+      "candidateHeader": {
+        "toolCount": 155,
+        "totalBytes": 281345,
+        "definitionCount": 172,
+        "responseBytes": 281379
+      },
+      "changedRows": ["provide_battle_input"],
+      "oldRow": {
+        "name": "provide_battle_input",
+        "totalBytes": 3271,
+        "inputBytes": 2707,
+        "outputBytes": 0,
+        "descriptionBytes": 271,
+        "definitionCount": 0,
+        "sha256": "39229584f95f24abb14f39538b0a9d44cc97e822ae838ea2fef105740d4115e2"
+      },
+      "newRow": {
+        "name": "provide_battle_input",
+        "totalBytes": 3299,
+        "inputBytes": 2735,
+        "outputBytes": 0,
+        "descriptionBytes": 271,
+        "definitionCount": 0,
+        "sha256": "62a84ff97cab940a2314e00d9c525b5876738160934c4ee97492959ccdc54d5d"
+      },
+      "unchangedRows": 154
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "oldSha256": "068e7f6e5caf56a1502a196c69dbbbdce01d7a3993ca959b5e75aa326ad56fc7",
+      "candidateSha256": "5f0fb542b6c98d9f43d3e96650fa651c0f57d637198227f9198aecdf586c44c2",
+      "oldHeader": {
+        "toolCount": 26,
+        "totalBytes": 107337,
+        "definitionCount": 38,
+        "responseBytes": 107371
+      },
+      "candidateHeader": {
+        "toolCount": 26,
+        "totalBytes": 107919,
+        "definitionCount": 38,
+        "responseBytes": 107953
+      },
+      "changedRows": ["fill_battle_hole"],
+      "oldRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 25659,
+        "inputBytes": 25334,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "8f6788f9a738367dfd911a8bd18df044ab491e5e6866b6588b622765165e1054"
+      },
+      "newRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 26241,
+        "inputBytes": 25916,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "371f1b2891f4eaf2cecff0ae33450d88f96472593668a3aac82131af96376ebc"
+      },
+      "unchangedRows": 25
+    }
+  ],
+  "evidence": {
+    "[qualification]/train77-snapshot-candidate/export/stages/snapshot-candidate.json": {
+      "sha256": "48ddb0d1d3f95942ed37290b8401fab9142bef377c520a246c555649024ac269",
+      "bytes": 557
+    },
+    "[qualification]/train77-snapshot-candidate/export/stages/snapshot-candidate.stdout": {
+      "sha256": "825b93f06bf87f265694c012b47bfe4329f6cb4e606194b76511fa7ed3f9dcb7",
+      "bytes": 1580
+    },
+    "[qualification]/train77-snapshot-candidate/export/stages/snapshot-candidate.stderr": {
+      "sha256": "01d0e585747bfed578a8f4db9af8176b0aed5ca3a453b50588e996ff13198208",
+      "bytes": 2480
+    },
+    "[qualification]/train77-snapshot-candidate/export/snapshot-candidate.vitest.json": {
+      "sha256": "dca12b09ed5d12adb4d127261e447d89f53bd1120e3ccbf4feca1c91818531bd",
+      "bytes": 8241
+    },
+    "[qualification]/train77-snapshot-candidate/export/settlement.exit": {
+      "sha256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+      "bytes": 24
+    },
+    "[qualification]/train77-snapshot-candidate/export/before-actual.json": {
+      "sha256": "e4faa130bd0c972215deef75ddb5ed3f869f800bbd3bcefb5ba8a1bc137ed200",
+      "bytes": 21385843
+    },
+    "[qualification]/train77-snapshot-candidate/export/after-actual.json": {
+      "sha256": "b3c39a59294a8aff543c24da171184dfa1ce7f89ef8313a48a6205e13f2704fb",
+      "bytes": 21385843
+    },
+    "[qualification]/train77-snapshot-candidate/export/changed-paths.json": {
+      "sha256": "4d1b0dbbcd1f6e1bbb4378acc3300c2bb07431e8d8bdc4dc9d4721c301c62d1e",
+      "bytes": 270
+    },
+    "[qualification]/train77-snapshot-candidate/export/binding.json": {
+      "sha256": "6b7d21f2925f39b238f10a14a883e517e1f047527cfb34b615b0cab2d53fe408",
+      "bytes": 291
+    },
+    "[qualification]/train77-snapshot-candidate/controller.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "[qualification]/train77-snapshot-candidate/root-physical-verification.json": {
+      "sha256": "55defeb50cdc6f043f8c2611f9ffd648a666e392a9fe88528cccf3936e9b468c",
+      "bytes": 301
+    }
+  },
+  "vitest": {
+    "numTotalTests": 22,
+    "numPassedTests": 22,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "sourceRead": {
+    "packages/mcp/src/battle-table-fact-instructions.ts": "03ec01a0e0204e643fc094c96a0339fc409a4bbd7435d7bc2271ba4b1c67ba3b",
+    "packages/mcp/src/battle-tool-input.ts": "f70678a8c0cb3fdfc23b34d65b4a90c01c4f8aecae355c945f55fd4e39eaa1ba",
+    "packages/mcp/src/chatgpt/table-fact-input-instructions.ts": "14870156b7845eeea84674005f4486fbac32f43d86cec0638051a226f9f79d71",
+    "packages/mcp/src/chatgpt/battle-execution-schema.ts": "74b9530dab6f1acb0bcfcbae9b1d19e54f0973fb03f9641edf80b95020096b96",
+    "packages/mcp/src/chatgpt/battle-hole-tool.ts": "d3252b9786f8aeeaadcfd3043dbc60f3a28c22bdda64eb408d9fe1e47c3d0fa1",
+    "packages/mcp/src/chatgpt/operation-tool-plan.ts": "237020108ba41d08ad0dfae772645acc24a1f30ed7a8addd6ae5da5fbaba5e7f"
+  }
+}

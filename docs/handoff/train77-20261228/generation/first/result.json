@@ -1,0 +1,12 @@
+{
+  "changedPaths": [
+    "packages/opaque-oracle/publication/oracle-case.schema.json",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+    "scripts/authored-id-collision-sites.jsonl"
+  ],
+  "descriptorAndAPIAndPortablePinsNotApproved": true,
+  "retainedBodies": 34,
+  "status": "FIRST_PUBLIC14_PASS_CANDIDATE_REVIEW_REQUIRED"
+}

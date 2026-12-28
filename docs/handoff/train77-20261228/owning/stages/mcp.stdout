@@ -1,0 +1,72 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/find-steed-played.test.ts src/act-after-its-source-ends.test.ts src/gaseous-form-played.test.ts src/created-fall-landing-play.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train77-owning-v1/mcp.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/find-steed-played.test.ts (15 tests) 69036ms
+     ✓ brings a steed that fights, is replaced, drops, and comes back  6687ms
+     ✓ is gone for the rest of the spell that drops it  6700ms
+     ✓ is gone, and its turn over, when an Opportunity Attack drops it  4145ms
+     ✓ is gone in the middle of another creature's move, which goes on  5441ms
+     ✓ takes the steed away when its caster dies, and the battle ends  2145ms
+     ✓ is gone for the rest of the spell that kills its caster  4525ms
+     ✓ refuses each wrong answer, and the battle goes on without the steed  2324ms
+     ✓ brings a steed that fights, is replaced, drops, and comes back  7830ms
+     ✓ is gone for the rest of the spell that drops it  8320ms
+     ✓ is gone, and its turn over, when an Opportunity Attack drops it  4746ms
+     ✓ is gone in the middle of another creature's move, which goes on  5750ms
+     ✓ takes the steed away when its caster dies, and the battle ends  2564ms
+     ✓ is gone for the rest of the spell that kills its caster  5307ms
+     ✓ refuses each wrong answer, and the battle goes on without the steed  2546ms
+ ✓ src/act-after-its-source-ends.test.ts (24 tests) 109245ms
+     ✓ is 'a Wolf\'s Bite, from Wild Shape', though its creature 'drops'  6148ms
+     ✓ is 'an attack with Flame Blade', though its creature 'drops'  7027ms
+     ✓ is 'an attack with Flame Blade', though its creature 'only loses Concentration'  5530ms
+     ✓ is 'a later attack with Vampiric Touch', though its creature 'drops'  7238ms
+     ✓ is 'a later attack with Vampiric Touch', though its creature 'only loses Concentration'  6047ms
+     ✓ burns a creature that failed its save, though the Moonbeam has ended  5745ms
+     ✓ is the release of a Readied Acid Splash, though its Sorcerer 'drops'  9970ms
+     ✓ is the release of a Readied Acid Splash, though its Sorcerer 'only loses Concentration'  8319ms
+     ✓ takes Haste's action from a Sorcerer whom Hellish Rebuke drops  6168ms
+     ✓ finishes an attack with Haste's action, though its Wizard 'drops'  7212ms
+     ✓ finishes an attack with Haste's action, though its Wizard 'only loses Concentration'  5923ms
+     ✓ leaves no Vampiric Touch to a caster who dropped at its casting and woke  6918ms
+     ✓ is 'a Wolf\'s Bite, from Wild Shape', though its creature 'drops'  2165ms
+     ✓ is 'an attack with Flame Blade', though its creature 'drops'  1717ms
+     ✓ is 'an attack with Flame Blade', though its creature 'only loses Concentration'  1555ms
+     ✓ is 'a later attack with Vampiric Touch', though its creature 'drops'  2834ms
+     ✓ is 'a later attack with Vampiric Touch', though its creature 'only loses Concentration'  2767ms
+     ✓ burns a creature that failed its save, though the Moonbeam has ended  2010ms
+     ✓ is the release of a Readied Acid Splash, though its Sorcerer 'drops'  1736ms
+     ✓ is the release of a Readied Acid Splash, though its Sorcerer 'only loses Concentration'  1661ms
+     ✓ takes Haste's action from a Sorcerer whom Hellish Rebuke drops  2212ms
+     ✓ finishes an attack with Haste's action, though its Wizard 'drops'  3059ms
+     ✓ finishes an attack with Haste's action, though its Wizard 'only loses Concentration'  2829ms
+     ✓ leaves no Vampiric Touch to a caster who dropped at its casting and woke  2449ms
+ ✓ src/gaseous-form-played.test.ts (15 tests) 37476ms
+     ✓ turns a willing creature to mist, which flies, is hit and ends it  2426ms
+     ✓ turns two creatures to mist from a level 4 slot, and each ends its own  2467ms
+     ✓ returns a caster that loses Concentration to its own form  1770ms
+     ✓ goes on for the Ogre while the caster's Shield stops the other one's hit  1993ms
+     ✓ ends when Dispel Magic is cast on the misty creature  1597ms
+     ✓ refuses each wrong answer about one target, and can be called off  3096ms
+     ✓ refuses each wrong answer about several targets, and can be called off  2922ms
+     ✓ turns a willing creature to mist, which flies, is hit and ends it  3606ms
+     ✓ turns two creatures to mist from a level 4 slot, and each ends its own  3322ms
+     ✓ returns a caster that loses Concentration to its own form  2616ms
+     ✓ goes on for the Ogre while the caster's Shield stops the other one's hit  2838ms
+     ✓ ends when Dispel Magic is cast on the misty creature  2359ms
+     ✓ refuses each wrong answer about one target, and can be called off  3269ms
+     ✓ refuses each wrong answer about several targets, and can be called off  3191ms
+ ✓ src/created-fall-landing-play.test.ts (3 tests) 2382ms
+     ✓ takes the offered landing's damage and lands Prone  851ms
+     ✓ takes the offered landing's damage and lands Prone  1529ms
+
+ Test Files  4 passed (4)
+      Tests  57 passed (57)
+   Start at  11:45:14
+   Duration  229.71s (transform 7.41s, setup 0ms, import 11.47s, tests 218.14s, environment 0ms)
+
+JSON report written to [evidence]/train77-owning-v1/mcp.vitest.json

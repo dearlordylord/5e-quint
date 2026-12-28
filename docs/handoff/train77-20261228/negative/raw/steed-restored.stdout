@@ -1,0 +1,17 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/find-steed-played.test.ts '--testNamePattern=brings a steed that fights, is replaced, drops, and comes back' --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train77-negative-v1/steed-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/find-steed-played.test.ts (15 tests | 13 skipped) 14672ms
+     ✓ brings a steed that fights, is replaced, drops, and comes back  6944ms
+     ✓ brings a steed that fights, is replaced, drops, and comes back  7726ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 13 skipped (15)
+   Start at  11:51:43
+   Duration  26.39s (transform 7.69s, setup 0ms, import 11.61s, tests 14.67s, environment 0ms)
+
+JSON report written to [evidence]/train77-negative-v1/steed-restored.vitest.json

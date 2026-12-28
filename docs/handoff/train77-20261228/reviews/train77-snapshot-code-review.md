@@ -1,0 +1,11 @@
+# Train77 snapshots: finite CODE artifact review
+
+Verdict: **ACCEPT_ARTIFACTS** for the four exact candidate snapshots on `003539c3ed75bd5cb8917c143c996975b6e2874f`.
+
+Complete four-file diffs contain only aggregate byte headers and one existing tool row each. The regular fill_battle_hole row gains582 input/total bytes in both transports; description50/output0/definitionCount0 stay fixed. This is the new summonedCreaturePlacement instruction: choose an offered form, a free or replaced-creature ID, and explicitly report an unoccupied position and distance within range. It does not invent a creature ID or placement on behalf of the table. Existing forced-movement instructions are preserved through an equivalent array extraction; no older input guidance disappears.
+
+ChatGPT provide_battle_input gains28 input/total bytes per transport, reflecting the new summonedCreaturePlacement continuation-kind advertisement. Its description271/output0/definitionCount0 remain fixed; runtime hole-specific instructions select the same summoning guidance when the actual hole asks for it. This is the existing ordinary continuation boundary, not a generic execution tool or schema bypass. No new tool is advertised: hosted/local regular stay28/26 and ChatGPT157/155 tools; definition counts stay38/172. Every other tool row, name and schema/description hash is unchanged, preserving75fall/76mist/Silence and existing boundaries.
+
+Exact headers follow the single-row deltas: hosted/local regular total110337/107919 and response110371/107953; hosted/local ChatGPT total283493/281345 and response283527/281379. Counts measure advertised tool-context bytes and definitions, not supported spells or game cases. There is no baseline-budget waiver or threshold change in these candidate files.
+
+Actual supplied canonical three-file run used --update:22PASS,0FAIL/pending, child0/39.677685499191284s; settlement original0/finalguard0. Raw Vitest JSON, actual child, source/maps and exact old/new bodies are bound. Root separately reports unchanged other source/Git/modules; this review does not duplicate its complete physical audit. Strict22 remains pending after adoption; update mode is not represented as a strict snapshot pass. No test/compiler/generator/SDK/CI execution or product edits occurred here, and no full-source/API/readiness approval is inferred.

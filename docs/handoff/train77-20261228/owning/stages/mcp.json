@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/find-steed-played.test.ts",
+    "src/act-after-its-source-ends.test.ts",
+    "src/gaseous-form-played.test.ts",
+    "src/created-fall-landing-play.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train77-owning-v1/mcp.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 230.40391755104065,
+  "startedEpoch": 1798458313.5831828
+}

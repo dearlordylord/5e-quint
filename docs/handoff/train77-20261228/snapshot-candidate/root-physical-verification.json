@@ -1,0 +1,11 @@
+{
+  "head": "003539c3ed75bd5cb8917c143c996975b6e2874f",
+  "controllerExit": 0,
+  "finalGuard": 0,
+  "fullSourceModuleGitIndexCriticalSharedExcept4SnapshotsEqual": true,
+  "threeCompleteFiles": 3,
+  "passed": 22,
+  "failed": 0,
+  "candidateNotStrict": true,
+  "manualAdoptionPendingTwoReviews": true
+}

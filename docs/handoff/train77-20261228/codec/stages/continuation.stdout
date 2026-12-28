@@ -1,0 +1,5 @@
+
+> @dnd/mcp@ generate:continuation-codec [repository]/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13645,"refinements":65,"bytes":2343756}

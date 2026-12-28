@@ -1,0 +1,25 @@
+{
+  "verdict": "ACCEPT_ARTIFACT",
+  "head": "1a79f62f88bec83f2ca6680862e3639a1698a9b8",
+  "oldBodySha256": "62bf65e659049044819707088c16d1522af7a0d0002a68dad1a1707b85b75240",
+  "candidateSha256": "da559c36d4f12e396b406326dcb1d0fd7a1045782a7cc32ba44b45838038f23a",
+  "oldNodes": 13589,
+  "candidateNodes": 13645,
+  "refinementCount": 65,
+  "namedRefinementExpressionsEqual": true,
+  "oldRootPreservedUnderUnionAndOptionalFieldAdditions": true,
+  "rawHashes": {
+    "binding.json": "496e520ff6b3249d59069f5874daf6c8dc37d770663c5cb32171a53f27e033a3",
+    "before-actual.json": "b85cebccf294405f4e8eff08036c64a7f2c05dbb933365ae8a325ff608bc4b59",
+    "after-actual.json": "cc9017198790a8c469fa0b2c3effdaf5e3eda94970b2fb51febb45562140203c",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "changed-paths.json": "18dbe808b189c7b348a192c5794d1bf84fa901420f2c17bcb54929baa79fa688",
+    "stages/continuation.json": "f409028cd26e00caff6abdcbbce85f056e5f7b7a0735e1617289315549c78f36"
+  },
+  "reportSha256": "323da9d6a9da9d80ced2b5c9f870aaa2890526a299612ec36345d012ff1534e9",
+  "reviewExecutions": 0,
+  "limits": [
+    "descriptor only",
+    "no runtime/current typecheck or full regeneration approval"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "head": "003539c3ed75bd5cb8917c143c996975b6e2874f",
+  "controllerExit": 0,
+  "sourceOff": "2publiccasesfailed because no offered FindSteed",
+  "restored": "same2casespassed",
+  "filtered": 13,
+  "filteredMeaning": "12otherpubliccases plus1recorder; PREP predicted12 beforecountingrecorder",
+  "allFullMapsEqualAndExactSourceRestored": true,
+  "allCapturedChildGroupsEmpty": true,
+  "mutantChildExit": 1,
+  "restoreChildExit": 0
+}

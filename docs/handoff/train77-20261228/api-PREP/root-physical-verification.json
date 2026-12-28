@@ -1,0 +1,50 @@
+{
+  "ordinaryChildExit": 1,
+  "wrapper0CollectionOnly": true,
+  "physical488Verified": true,
+  "fullMapsStable": true,
+  "comparison": {
+    "base": {
+      "measure": {
+        "files": 485,
+        "bytes": 11179676
+      },
+      "pathLedgerSha256": "9f2c3a1ced6620e8ac4579464a646e9b322e9fcdebf805f99a40444d4f8ed8fe",
+      "contentLedgerSha256": "933477620297ad9afa8cd91e7de70044d37a7666b03de891a382529ba5ee780a"
+    },
+    "head": {
+      "measure": {
+        "files": 488,
+        "bytes": 11193311
+      },
+      "pathLedgerSha256": "ad9479804ded3524cf7761660c10adf669c67cff40b7026c5137fe74a10d9c29",
+      "contentLedgerSha256": "f54901ba999bab1dd0a673e7fe0b75d2728183f60c1965e09b8b49c7e920c58c"
+    },
+    "changed": [
+      "packages/battle-runtime/src/attunement-end.d.ts",
+      "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+      "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+      "packages/battle-runtime/src/battle-runtime-context.d.ts",
+      "packages/battle-runtime/src/battle-state-execution.d.ts",
+      "packages/battle-runtime/src/battle-subjects.d.ts",
+      "packages/battle-runtime/src/battle-trace-contract.d.ts",
+      "packages/battle-runtime/src/character-battle-resource-execution.d.ts",
+      "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.d.ts",
+      "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts",
+      "packages/battle-runtime/src/stat-block-authored-projection.d.ts",
+      "packages/battle-runtime/src/stat-block-combatant-admission.d.ts",
+      "packages/battle-runtime/src/stat-block-execution-state.d.ts",
+      "packages/battle-runtime/src/stat-block-execution.d.ts",
+      "packages/surface/src/surface/schema-spell.d.ts"
+    ],
+    "equalFiles": 468,
+    "added": [
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.d.ts",
+      "packages/battle-runtime/src/stat-block-combatant-template.d.ts",
+      "packages/battle-runtime/src/stat-block-execution-allocation.d.ts"
+    ],
+    "removed": []
+  }
+}

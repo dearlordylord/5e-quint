@@ -1,0 +1,119 @@
+{
+  "verdict": "ACCEPT finite RULE artifact",
+  "head": "1a79f62f88bec83f2ca6680862e3639a1698a9b8",
+  "tree": "0c66a18becbc2b31ada5ad8ef954a6c157dca0e1",
+  "previousSha256": "62bf65e659049044819707088c16d1522af7a0d0002a68dad1a1707b85b75240",
+  "candidateSha256": "da559c36d4f12e396b406326dcb1d0fd7a1045782a7cc32ba44b45838038f23a",
+  "files": {
+    "canonical-codec.ts": "da559c36d4f12e396b406326dcb1d0fd7a1045782a7cc32ba44b45838038f23a",
+    "stages/continuation.json": "f409028cd26e00caff6abdcbbce85f056e5f7b7a0735e1617289315549c78f36",
+    "stages/continuation.stdout": "5ef3fd5f5dacdf5d13dfd36fd9287ff004720c28140a35a8e7133cb1ab96e8dd",
+    "stages/continuation.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "before-actual.json": "b85cebccf294405f4e8eff08036c64a7f2c05dbb933365ae8a325ff608bc4b59",
+    "after-actual.json": "cc9017198790a8c469fa0b2c3effdaf5e3eda94970b2fb51febb45562140203c",
+    "changed-paths.json": "18dbe808b189c7b348a192c5794d1bf84fa901420f2c17bcb54929baa79fa688"
+  },
+  "physicalMaps": {
+    "sourceCount": 11452,
+    "moduleCount": 52238,
+    "allNonSourceMapsByteValuesEqual": true,
+    "onlySourceDescriptorChanged": true
+  },
+  "graph": {
+    "nodes": [13589, 13645],
+    "pairedContexts": 13590,
+    "unionAdditionEdges": 20,
+    "existingObjectFieldAdditions": [
+      [
+        9033,
+        9080,
+        "fields",
+        {
+          "removed": {},
+          "added": {
+            "summonableCreatures": {
+              "type": 13554,
+              "optional": true
+            }
+          }
+        }
+      ],
+      [
+        369,
+        369,
+        "fields",
+        {
+          "removed": {},
+          "added": {
+            "summoning": {
+              "type": 3071,
+              "optional": true
+            }
+          }
+        }
+      ],
+      [
+        6519,
+        6561,
+        "fields",
+        {
+          "removed": {},
+          "added": {
+            "summoning": {
+              "type": 3071,
+              "optional": true
+            }
+          }
+        }
+      ],
+      [
+        6501,
+        6548,
+        "fields",
+        {
+          "removed": {},
+          "added": {
+            "summonableCreatures": {
+              "type": 4869,
+              "optional": true
+            }
+          }
+        }
+      ],
+      [
+        3157,
+        3159,
+        "fields",
+        {
+          "removed": {},
+          "added": {
+            "summonableCreatures": {
+              "type": 4868,
+              "optional": true
+            }
+          }
+        }
+      ],
+      [
+        11031,
+        11079,
+        "fields",
+        {
+          "removed": {},
+          "added": {
+            "casterDies": {
+              "type": 11081,
+              "optional": true
+            }
+          }
+        }
+      ]
+    ],
+    "refinementImportsSame65": true,
+    "allReferencesInRange": true
+  },
+  "structuralSha256": "80bf8cb5fb998781c665f2a0066b8b5f1e0c1263ad7eb5d1ab499c65167bba2c",
+  "authorship": "No descriptor/production authorship by reviewer",
+  "execution": "Static comparison only"
+}

@@ -1,0 +1,15 @@
+
+> @dnd/surface@0.0.0 test [repository]/packages/surface
+> vitest run src/surface/unit-catalog.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train77-owning-v1/surface.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/surface
+
+ ✓ src/surface/unit-catalog.test.ts (196 tests) 83ms
+
+ Test Files  1 passed (1)
+      Tests  196 passed (196)
+   Start at  11:45:11
+   Duration  1.84s (transform 803ms, setup 0ms, import 1.66s, tests 83ms, environment 0ms)
+
+JSON report written to [evidence]/train77-owning-v1/surface.vitest.json

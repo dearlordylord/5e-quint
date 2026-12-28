@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "node",
+    "scripts/unit-profile-coverage-check.cjs",
+    "--write",
+    "--render-reports"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 103.51819586753845,
+  "processGroup": 142262,
+  "remainingLiveMembers": [],
+  "unexpectedMembersAfterParent": []
+}

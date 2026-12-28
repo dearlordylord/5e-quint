@@ -1,0 +1,103 @@
+[
+  {
+    "name": "early-lint",
+    "kind": "lint",
+    "slots": 2,
+    "argv": ["pnpm", "lint:oxlint"],
+    "underBroadArgv": ["node", "scripts/run-oxlint.mjs"]
+  },
+  {
+    "name": "workspace-types",
+    "kind": "tsc",
+    "slots": 2,
+    "argv": ["pnpm", "typecheck"],
+    "underBroadArgv": ["pnpm", "run", "typecheck:turbo"]
+  },
+  {
+    "name": "battle",
+    "kind": "vitest",
+    "slots": 6,
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/battle-runtime",
+      "test",
+      "src/unit-profile-admission-find-steed.test.ts",
+      "src/twinned-willing-target-spells.test.ts",
+      "src/spell-cast-hole-frontier-catalog.test.ts",
+      "src/fall-damage.test.ts",
+      "src/soundless-area.test.ts",
+      "src/gaseous-form-dispel-magic.test.ts",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=[evidence]/train77-owning-v1/battle.vitest.json"
+    ]
+  },
+  {
+    "name": "character",
+    "kind": "vitest",
+    "slots": 6,
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/character-battle-runtime",
+      "test",
+      "src/paladin-faithful-steed-sdk-handoff.test.ts",
+      "src/subclass-spells-sdk-handoff.test.ts",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=[evidence]/train77-owning-v1/character.vitest.json"
+    ]
+  },
+  {
+    "name": "surface",
+    "kind": "vitest",
+    "slots": 6,
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/surface",
+      "test",
+      "src/surface/unit-catalog.test.ts",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=[evidence]/train77-owning-v1/surface.vitest.json"
+    ]
+  },
+  {
+    "name": "mcp",
+    "kind": "vitest",
+    "slots": 6,
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/mcp",
+      "test",
+      "src/find-steed-played.test.ts",
+      "src/act-after-its-source-ends.test.ts",
+      "src/gaseous-form-played.test.ts",
+      "src/created-fall-landing-play.test.ts",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=[evidence]/train77-owning-v1/mcp.vitest.json"
+    ]
+  },
+  {
+    "name": "complexity",
+    "kind": "lint",
+    "slots": 2,
+    "argv": ["pnpm", "check:complexity"]
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "serverId": 183349372,
+  "head": "1a79f62f88bec83f2ca6680862e3639a1698a9b8",
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "newCaptureSHA256": "b85cebccf294405f4e8eff08036c64a7f2c05dbb933365ae8a325ff608bc4b59",
+  "fullGuardSHA256": "91770b32d47dc844d2418d769d4fcd8a11d1f08e15fd9bd446f6da4669f805ea",
+  "own14ModuleRoots": true,
+  "linkDelta": "exact count of new own mirror path entries per original device/inode; all original inode/content preserved",
+  "deadlineEpoch": 1798459704
+}
