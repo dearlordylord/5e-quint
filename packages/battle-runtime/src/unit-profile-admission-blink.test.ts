@@ -1272,6 +1272,16 @@ describe("Dispel Magic", () => {
     return { hole, resolve };
   }
 
+  /** The kinds of spell effect it can name, beside creatures and objects. */
+  function effectsOffered(state: BattleState) {
+    return dispelling(state).hole.choices.flatMap((choice) =>
+      choice.kind === "magicalEffect" &&
+      choice.effect.kind === "spellActiveEffect"
+        ? [choice.effect.activeEffectKind]
+        : [],
+    );
+  }
+
   const BLINKING_CREATURE = {
     kind: "combatant",
     combatantId: spellCasterId,
@@ -1361,19 +1371,42 @@ describe("Dispel Magic", () => {
         }),
       ).state,
     );
-    const effectsOffered = (state: BattleState) =>
-      dispelling(state).hole.choices.flatMap((choice) =>
-        choice.kind === "magicalEffect" &&
-        choice.effect.kind === "spellActiveEffect"
-          ? [choice.effect.activeEffectKind]
-          : [],
-      );
 
     expect(effectsOffered(endCastersTurn(hastened, STAYS))).toEqual([
       "turnEndEtherealPhase",
       "spellEndTargetState",
     ]);
     expect(effectsOffered(endCastersTurn(hastened, VANISHES))).toEqual([]);
+  });
+
+  test("can't reach a charm on a caster that is away", () => {
+    const session = battle({
+      targetSpellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [
+          spellRecord("charm_person"),
+          spellRecord("dispel_magic"),
+        ],
+        spellSlots: [
+          { spellLevel: 1, count: 1 },
+          { spellLevel: 3, count: 1 },
+        ],
+      }),
+    });
+    const blinking = endCastersTurn(castBlink(session), STAYS);
+    const charmed = untilCastersTurn(
+      castAtCaster(
+        battleRuntimeSessionWithState(session, blinking),
+        "charm_person",
+        1,
+      ),
+    );
+
+    expect(effectsOffered(endCastersTurn(charmed, STAYS))).toEqual([
+      "turnEndEtherealPhase",
+      "condition",
+    ]);
+    expect(effectsOffered(endCastersTurn(charmed, VANISHES))).toEqual([]);
   });
 
   test("can't reach a light on a caster that is away", () => {

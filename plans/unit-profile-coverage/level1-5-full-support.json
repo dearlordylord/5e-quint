@@ -406,27 +406,26 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "profile-subset-supported",
+      "claimTag": "unsupported-profile",
       "closureKinds": [
-        "outside-battle-runtime"
+        "follow-up-split"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+      "reason": "L3-FOLLOWUP-BLINK-PLANAR-PHASE-LIFECYCLE: Promote Blink's typed planar phase lifecycle as a Spell Effect using Surface phase-transition facts, caster-turn-end random-table branch, already-on-Ethereal spell-ending predicate, origin-space tracking, Ethereal-only interaction limits, start-of-next-turn and spell-end return placement, caller/table-supplied plane occupancy, visible-unoccupied return choices, and nearest-unoccupied fallback witnesses. Owner: future planar phase lifecycle Spell Effect owner plus table/spatial plane-position witness owner. Required output: Supported-profile or profile-subset-supported Blink claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the planar phase lifecycle without storing durable map or plane-position state and without dispatching on Blink id, name, or provenance.",
       "selectedIdentity": {
-        "owner": "battle-runtime deterministic Blink admission owner",
-        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
-        "status": "not-applicable"
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
       },
       "sourceRecordPath": "packages/surface/content/blink.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Blink",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -435,14 +434,14 @@
             "lineStart": 8160,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Blink",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -451,10 +450,10 @@
             "lineStart": 10754,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "blocked-follow-up-split",
       "strictTargetClosed": true,
       "unitId": "blink"
     },
@@ -1693,7 +1692,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL: Promote Dispel Magic beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, concentrated Haste occurrences, and the Antimagic Field aura no-effect exception by representing broader ongoing Spell Effect occurrences for additional creature-attached active effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities with stable occurrence identity, source spell level, target association, and cleanup semantics. Owner: battle-runtime Spell Effect occurrence model plus promoted Quint/runtime parity. Required output: Supported-profile or profile-subset-supported Dispel Magic claim update, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for ending broader generic ongoing Spell Effect occurrences while preserving explicit closures for additional spell-specific exceptions and table-owned target identity/range derivation.",
+      "reason": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL: Promote Dispel Magic beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, concentrated Haste occurrences, the charms of Charm Person, Charm Monster and Suggestion, and the Antimagic Field aura no-effect exception by representing broader ongoing Spell Effect occurrences for additional creature-attached active effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities with stable occurrence identity, source spell level, target association, and cleanup semantics. Owner: battle-runtime Spell Effect occurrence model plus promoted Quint/runtime parity. Required output: Supported-profile or profile-subset-supported Dispel Magic claim update, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for ending broader generic ongoing Spell Effect occurrences while preserving explicit closures for additional spell-specific exceptions and table-owned target identity/range derivation.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -5422,26 +5421,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "social-knowledge-effect"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
+      "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Suggestion admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/suggestion.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Suggestion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_suggestion",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -5450,14 +5450,14 @@
             "lineStart": 1242,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Suggestion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:sorcerer_spell_list_suggestion",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -5466,14 +5466,14 @@
             "lineStart": 8136,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Suggestion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:warlock_spell_list_suggestion",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -5482,14 +5482,14 @@
             "lineStart": 9418,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Suggestion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-2:spell-unit-pressure:wizard_spell_list_suggestion",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -5498,10 +5498,10 @@
             "lineStart": 10720,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-runtime-detached-table-adjudication",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "suggestion"
     },
@@ -6224,7 +6224,7 @@
       ]
     },
     {
-      "count": 56,
+      "count": 55,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -6276,7 +6276,6 @@
         "speak_with_plants",
         "spike_growth",
         "spirit_guardians",
-        "suggestion",
         "thaumaturgy",
         "tiny_hut",
         "tongues",
@@ -6292,7 +6291,6 @@
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
         "bestow_curse",
-        "blink",
         "call_lightning",
         "conjure_animals",
         "continual_flame",
@@ -6309,14 +6307,16 @@
         "rogue_fast_hands",
         "sleet_storm",
         "sorcerer_metamagic",
-        "stinking_cloud"
+        "stinking_cloud",
+        "suggestion"
       ]
     },
     {
-      "count": 7,
+      "count": 8,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
+        "blink",
         "dispel_magic",
         "gaseous_form",
         "glyph_of_warding",
@@ -6363,8 +6363,8 @@
       "numerator": 788,
       "percent": "99.6%",
       "rowsByStatus": {
-        "accepted": 541,
-        "accepted-no-battle-effect": 247,
+        "accepted": 543,
+        "accepted-no-battle-effect": 245,
         "owner-evidence-required": 3
       }
     },
@@ -17531,12 +17531,12 @@
       "unsupported-profile": 56
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 7,
+      "blocked-follow-up-split": 8,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 19,
-      "closed-runtime-detached-table-adjudication": 56,
+      "closed-runtime-detached-table-adjudication": 55,
       "supported-profile": 187
     },
     "nonSupportedFrontier": 91,

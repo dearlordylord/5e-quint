@@ -1969,7 +1969,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -3172,7 +3172,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -4076,7 +4076,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -4610,13 +4610,23 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 8160,
         "lineStart": 8160,
@@ -4635,22 +4645,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -4868,7 +4878,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -5864,7 +5874,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -6514,13 +6524,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10754,
         "lineStart": 10754,
@@ -6539,22 +6559,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -6711,7 +6731,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -8204,72 +8224,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["blink"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:blink",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"blink\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10754",
-        ".references/srd-5.2.1/classes.md:8160",
-        ".references/srd-5.2.1/spells.md:842"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "blink",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 8160,
-            "lineStart": 8160,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "blink",
-          "className": "Wizard",
-          "concept": "Wizard spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10754,
-            "lineStart": 10754,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Blink",
-        "Wizard spell list Blink"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["call_lightning"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid"],
@@ -9361,6 +9315,72 @@
       "sampleConcepts": [
         "Cleric spell list Animate Dead",
         "Wizard spell list Animate Dead"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["blink"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:blink",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"blink\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10754",
+        ".references/srd-5.2.1/classes.md:8160",
+        ".references/srd-5.2.1/spells.md:842"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "blink",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 8160,
+            "lineStart": 8160,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "blink",
+          "className": "Wizard",
+          "concept": "Wizard spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10754,
+            "lineStart": 10754,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Blink",
+        "Wizard spell list Blink"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -39220,23 +39240,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Suggestion",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "table-only-closure",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_suggestion",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "table-only-closure-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1242,
         "lineStart": 1242,
@@ -39255,22 +39265,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43905,23 +43915,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Suggestion",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "table-only-closure",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:sorcerer_spell_list_suggestion",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "table-only-closure-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8136,
         "lineStart": 8136,
@@ -43940,22 +43940,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -44464,23 +44464,13 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Suggestion",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "table-only-closure",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:warlock_spell_list_suggestion",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "table-only-closure-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 9418,
         "lineStart": 9418,
@@ -44499,22 +44489,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -46272,23 +46262,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Suggestion",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "table-only-closure",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:wizard_spell_list_suggestion",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "table-only-closure-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10720,
         "lineStart": 10720,
@@ -46307,22 +46287,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table suggestion adjudication owner",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "suggestion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -46530,7 +46510,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47733,7 +47713,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48637,7 +48617,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -49171,13 +49151,23 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 8160,
         "lineStart": 8160,
@@ -49196,22 +49186,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -49429,7 +49419,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50425,7 +50415,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51075,13 +51065,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Blink",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10754,
         "lineStart": 10754,
@@ -51100,22 +51100,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -51272,7 +51272,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and Blink. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -58435,16 +58435,16 @@
           "unitId": "spike_growth"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -58453,14 +58453,14 @@
                 "lineStart": 1242,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Sorcerer spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:sorcerer_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -58469,14 +58469,14 @@
                 "lineStart": 8136,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Warlock spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:warlock_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -58485,14 +58485,14 @@
                 "lineStart": 9418,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Wizard spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:wizard_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -58501,10 +58501,10 @@
                 "lineStart": 10720,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-runtime-detached-table-adjudication",
+          "status": "closed-outside-battle-runtime-boundary",
           "unitId": "suggestion"
         },
         {
@@ -58629,8 +58629,8 @@
         "numerator": 607,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 446,
-          "accepted-no-battle-effect": 161,
+          "accepted": 450,
+          "accepted-no-battle-effect": 157,
           "owner-evidence-required": 3
         }
       },
@@ -58648,16 +58648,16 @@
       "summary": {
         "candidateUnitIdsBeforeExclusions": 225,
         "groupsByClaimTag": {
-          "profile-subset-supported": 22,
+          "profile-subset-supported": 23,
           "supported-profile": 148,
-          "unsupported-profile": 37
+          "unsupported-profile": 36
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
           "closed-later-level-only": 2,
-          "closed-outside-battle-runtime-boundary": 8,
-          "closed-runtime-detached-table-adjudication": 43,
+          "closed-outside-battle-runtime-boundary": 9,
+          "closed-runtime-detached-table-adjudication": 42,
           "supported-profile": 148
         },
         "nonSupportedFrontier": 59,
@@ -61499,16 +61499,16 @@
           "unitId": "spike_growth"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity.",
+          "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61517,14 +61517,14 @@
                 "lineStart": 1242,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Sorcerer spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:sorcerer_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61533,14 +61533,14 @@
                 "lineStart": 8136,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Warlock spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:warlock_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61549,14 +61549,14 @@
                 "lineStart": 9418,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Wizard spell list Suggestion",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:wizard_spell_list_suggestion",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61565,10 +61565,10 @@
                 "lineStart": 10720,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-runtime-detached-table-adjudication",
+          "status": "closed-outside-battle-runtime-boundary",
           "unitId": "suggestion"
         },
         {
@@ -61694,8 +61694,8 @@
         "numerator": 632,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 459,
-          "accepted-no-battle-effect": 173,
+          "accepted": 463,
+          "accepted-no-battle-effect": 169,
           "owner-evidence-required": 3
         }
       },
@@ -61713,16 +61713,16 @@
       "summary": {
         "candidateUnitIdsBeforeExclusions": 238,
         "groupsByClaimTag": {
-          "profile-subset-supported": 22,
+          "profile-subset-supported": 23,
           "supported-profile": 161,
-          "unsupported-profile": 37
+          "unsupported-profile": 36
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
           "closed-later-level-only": 2,
-          "closed-outside-battle-runtime-boundary": 8,
-          "closed-runtime-detached-table-adjudication": 43,
+          "closed-outside-battle-runtime-boundary": 9,
+          "closed-runtime-detached-table-adjudication": 42,
           "supported-profile": 161
         },
         "nonSupportedFrontier": 59,
@@ -61777,8 +61777,8 @@
           "numerator": 607,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 446,
-            "accepted-no-battle-effect": 161,
+            "accepted": 450,
+            "accepted-no-battle-effect": 157,
             "owner-evidence-required": 3
           }
         },
@@ -61796,8 +61796,8 @@
           "numerator": 632,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 459,
-            "accepted-no-battle-effect": 173,
+            "accepted": 463,
+            "accepted-no-battle-effect": 169,
             "owner-evidence-required": 3
           }
         },
@@ -61817,9 +61817,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 70,
+      "character-battle-to-battle": 68,
       "character-sheet": 4,
-      "future-runtime-owner-before-sdk": 36,
+      "future-runtime-owner-before-sdk": 38,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61828,18 +61828,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 36,
-      "sdk-scenario-needed": 27,
+      "future-owner-before-sdk": 38,
+      "sdk-scenario-needed": 25,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
-      "battle-spell-sdk": 11,
+      "battle-spell-sdk": 10,
       "character-sheet-sdk": 3,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 15,
+      "future-owner-before-sdk": 16,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -61859,16 +61859,16 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 348,
+      "character-battle-to-battle": 350,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 43,
+      "future-runtime-owner-before-sdk": 45,
       "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 106,
-      "table-only-closure": 26
+      "table-only-closure": 22
     },
     "levelOneFiveRowsByOwnerBoundaryStatus": {
       "resolved": 667,
@@ -61892,10 +61892,10 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 43,
-      "sdk-scenario-needed": 426,
+      "future-owner-before-sdk": 45,
+      "sdk-scenario-needed": 428,
       "seed-scenario-present": 112,
-      "table-only-closure-needed": 26
+      "table-only-closure-needed": 22
     },
     "levelOneFourRows": 635,
     "scenarioGroups": 435,
@@ -61907,12 +61907,12 @@
       "character-creation-sdk": 28,
       "character-sheet-sdk": 8,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 20,
+      "future-owner-before-sdk": 21,
       "multi-owner-feature-sdk": 8,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
       "spell-effect-owner-review": 34,
-      "table-only-closure": 8
+      "table-only-closure": 7
     },
     "scenarioGroupsByTask": {
       "L15-SDK-RAW-03": 174,
@@ -77770,6 +77770,116 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
+      "candidateUnitIds": ["suggestion"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-05:battle-spell-sdk:suggestion",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-spell-sdk\",\"suggestion\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10720",
+        ".references/srd-5.2.1/classes.md:1242",
+        ".references/srd-5.2.1/classes.md:8136",
+        ".references/srd-5.2.1/classes.md:9418",
+        ".references/srd-5.2.1/spells.md:5247"
+      ],
+      "rowCount": 4,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "suggestion",
+          "className": "Bard",
+          "concept": "Bard spell list Suggestion",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_suggestion",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1242,
+            "lineStart": 1242,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5247,
+            "lineStart": 5247,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "suggestion",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Suggestion",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:sorcerer_spell_list_suggestion",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8136,
+            "lineStart": 8136,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5247,
+            "lineStart": 5247,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "suggestion",
+          "className": "Warlock",
+          "concept": "Warlock spell list Suggestion",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:warlock_spell_list_suggestion",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 9418,
+            "lineStart": 9418,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5247,
+            "lineStart": 5247,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "suggestion",
+          "className": "Wizard",
+          "concept": "Wizard spell list Suggestion",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:wizard_spell_list_suggestion",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10720,
+            "lineStart": 10720,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5247,
+            "lineStart": 5247,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Suggestion",
+        "Sorcerer spell list Suggestion",
+        "Warlock spell list Suggestion",
+        "Wizard spell list Suggestion"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-05"
+    },
+    {
       "candidateUnitIds": ["warding_bond"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric", "Paladin"],
@@ -80238,116 +80348,6 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
-      "candidateUnitIds": ["suggestion"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-05:table-only-closure:suggestion",
-      "lane": "table-only-closure",
-      "levelBands": ["spell-level-2"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["table-only-closure"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"table-only-closure\",\"suggestion\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10720",
-        ".references/srd-5.2.1/classes.md:1242",
-        ".references/srd-5.2.1/classes.md:8136",
-        ".references/srd-5.2.1/classes.md:9418",
-        ".references/srd-5.2.1/spells.md:5247"
-      ],
-      "rowCount": 4,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "suggestion",
-          "className": "Bard",
-          "concept": "Bard spell list Suggestion",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "table-only-closure",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_suggestion",
-          "sdkInventoryDisposition": "table-only-closure-needed",
-          "source": {
-            "lineEnd": 1242,
-            "lineStart": 1242,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5247,
-            "lineStart": 5247,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "suggestion",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Suggestion",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "table-only-closure",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:sorcerer_spell_list_suggestion",
-          "sdkInventoryDisposition": "table-only-closure-needed",
-          "source": {
-            "lineEnd": 8136,
-            "lineStart": 8136,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5247,
-            "lineStart": 5247,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "suggestion",
-          "className": "Warlock",
-          "concept": "Warlock spell list Suggestion",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "table-only-closure",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:warlock_spell_list_suggestion",
-          "sdkInventoryDisposition": "table-only-closure-needed",
-          "source": {
-            "lineEnd": 9418,
-            "lineStart": 9418,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5247,
-            "lineStart": 5247,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "suggestion",
-          "className": "Wizard",
-          "concept": "Wizard spell list Suggestion",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "table-only-closure",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:wizard_spell_list_suggestion",
-          "sdkInventoryDisposition": "table-only-closure-needed",
-          "source": {
-            "lineEnd": 10720,
-            "lineStart": 10720,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5247,
-            "lineStart": 5247,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Suggestion",
-        "Sorcerer spell list Suggestion",
-        "Warlock spell list Suggestion",
-        "Wizard spell list Suggestion"
-      ],
-      "sdkInventoryDispositions": ["table-only-closure-needed"],
-      "taskId": "L15-SDK-RAW-05"
-    },
-    {
       "candidateUnitIds": ["zone_of_truth"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Cleric", "Paladin"],
@@ -81450,72 +81450,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["blink"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:blink",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"blink\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10754",
-        ".references/srd-5.2.1/classes.md:8160",
-        ".references/srd-5.2.1/spells.md:842"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "blink",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 8160,
-            "lineStart": 8160,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "blink",
-          "className": "Wizard",
-          "concept": "Wizard spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10754,
-            "lineStart": 10754,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Blink",
-        "Wizard spell list Blink"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["call_lightning"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid"],
@@ -82607,6 +82541,72 @@
       "sampleConcepts": [
         "Cleric spell list Animate Dead",
         "Wizard spell list Animate Dead"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["blink"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:blink",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"blink\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10754",
+        ".references/srd-5.2.1/classes.md:8160",
+        ".references/srd-5.2.1/spells.md:842"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "blink",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 8160,
+            "lineStart": 8160,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "blink",
+          "className": "Wizard",
+          "concept": "Wizard spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10754,
+            "lineStart": 10754,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Blink",
+        "Wizard spell list Blink"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"

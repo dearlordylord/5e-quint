@@ -1037,6 +1037,9 @@ function runtimeCommandPresentationText(
   ) {
     return areaReportPresentationText(state, context, subject);
   }
+  if (subject.command === "completeSuggestedActivity") {
+    return suggestedActivityPresentationText(state, context, subject);
+  }
   return subject.command === "fixedCostMovementReplacement"
     ? fixedCostMovementReplacementPresentationText(state, subject)
     : runtimeSpellCommandPresentationText(state, context, subject);
@@ -1179,6 +1182,31 @@ function runtimeSpellCommandPresentationText(
     }),
   );
   return { label, summary: `Use ${label}.` };
+}
+
+/**
+ * The text of the report that a creature did what a spell suggested to it. It
+ * names the creature and the caster, since two casters can each have a creature
+ * under the same spell.
+ */
+function suggestedActivityPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: Extract<
+    RuntimeCommandSubject,
+    { readonly command: "completeSuggestedActivity" }
+  >,
+): { readonly label: string; readonly summary: string } | undefined {
+  const effect = spellActiveEffectInBattle(state, subject.effectRef);
+  if (effect === undefined) return undefined;
+  const spell =
+    spellPresentationSourceForRuntimeCommand(state, context, subject)
+      ?.invocation.spell.name ?? "a Spell";
+  const creature = subject.targetId;
+  return {
+    label: `${creature} Completes the Activity of ${spell}`,
+    summary: `Report that ${creature} has done what ${effect.sourceCombatantId} suggested to it with ${spell}. The spell ends.`,
+  };
 }
 
 function areaReportMoment(subject: PersistentAreaReportSubject) {
@@ -1480,6 +1508,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   endBurningForEnvironment: "Fire Goes Out",
   endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
+  completeSuggestedActivity: "Suggested Activity Completed",
   fixedCostMovementReplacement: "Jump",
   grantedAreaSaveDamageAction: "Use Granted Area Effect",
   replaceSelfTransformationMode: "Replace Self Transformation Mode",
