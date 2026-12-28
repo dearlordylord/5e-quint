@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 252,
-      "numerator": 247,
+      "denominator": 253,
+      "numerator": 248,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 252,
-      "numerator": 241,
-      "percent": "95.6%"
+      "denominator": 253,
+      "numerator": 242,
+      "percent": "95.7%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 298,
-      "numerator": 284,
+      "denominator": 299,
+      "numerator": 285,
       "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 298,
-      "numerator": 296,
+      "denominator": 299,
+      "numerator": 297,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 252,
-      "numerator": 247,
+      "denominator": 253,
+      "numerator": 248,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 252,
-      "numerator": 247,
+      "denominator": 253,
+      "numerator": 248,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11543,13 +11543,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 298,
-        "numerator": 284,
+        "denominator": 299,
+        "numerator": 285,
         "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 298,
-        "numerator": 296,
+        "denominator": 299,
+        "numerator": 297,
         "percent": "99.3%"
       }
     },
@@ -33339,14 +33339,14 @@
         "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 248,
-        "profileSubsetSupportedUnits": 86,
+        "profileFactDenominator": 249,
+        "profileSubsetSupportedUnits": 87,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 68
+        "unsupportedOrOtherUnits": 67
       },
       {
         "executableUnitDenominator": 157,
@@ -71605,7 +71605,7 @@
           "those creatures can't possess the same targets or give them the Charmed or Frightened condition",
           "a Charisma saving throw against the caster's spell save DC to enter the Cylinder, or to leave it when reversed, by teleportation or interplanar travel",
           "1 hour, and 1 hour more for each slot level above 3, without Concentration once cast",
-          "Dispel Magic ends the ward and Antimagic Field suppresses it",
+          "Dispel Magic ends the ward, and Antimagic Field suppresses it only where its aura reaches",
           "each casting is its own ward"
         ],
         "tag": "profile-subset-supported"
