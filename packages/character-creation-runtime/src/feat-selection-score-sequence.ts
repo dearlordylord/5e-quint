@@ -1,6 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 import type { CharacterProgression } from "./character-progression-types.ts";
-// RAW: SRD 5.2.1 feats.md General Feat prerequisites; classes.md:4822-4824.
+// RAW: SRD 5.2.1 feats.md General and Epic Boon Feat prerequisites; classes.md:4822-4824.
 import { Result } from "effect";
 import { abilityScore } from "@dnd/shared/types";
 import type { AbilityScoreAssignment } from "./types.ts";
@@ -20,6 +20,23 @@ export const FEAT_SELECTION_SCORE_ISSUE_KINDS = [
 export type FeatSelectionScoreIssue = {
   readonly kind: (typeof FEAT_SELECTION_SCORE_ISSUE_KINDS)[number];
 };
+
+/** The character level that every Epic Boon feat has as its prerequisite. */
+export const EPIC_BOON_CHARACTER_LEVEL = 19;
+
+function featPrerequisitesMet(
+  { facts, acquisitionProgression }: FeatScoreSelection,
+  scores: AbilityScoreAssignment,
+): boolean {
+  const characterLevel = computeTotalLevel(acquisitionProgression);
+  if (facts.category === "epic_boon")
+    return characterLevel >= EPIC_BOON_CHARACTER_LEVEL;
+  return (
+    facts.mechanics.family !== "grappler" ||
+    (characterLevel >= 4 && (scores.str >= 13 || scores.dex >= 13))
+  );
+}
+
 /** Choices arrive in acquisition order; qualification precedes the selected feat's own increase. */
 export function resolveFeatSelectionScoreSequence(
   baseScores: AbilityScoreAssignment,
@@ -27,11 +44,7 @@ export function resolveFeatSelectionScoreSequence(
 ): Result.Result<AbilityScoreAssignment, FeatSelectionScoreIssue> {
   let scores = baseScores;
   for (const selection of selections) {
-    if (
-      selection.facts.mechanics.family === "grappler" &&
-      (computeTotalLevel(selection.acquisitionProgression) < 4 ||
-        (scores.str < 13 && scores.dex < 13))
-    )
+    if (!featPrerequisitesMet(selection, scores))
       return Result.fail({ kind: "prerequisiteNotMet" });
     for (const delta of selection.scoreIncreases) {
       if (scores[delta.ability] + delta.increase > delta.maxScore)
