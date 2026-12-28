@@ -388,7 +388,7 @@ Give Runtime an explicit way to distinguish refusal from completion. A separate 
 
 #### Alternative considered — typed commands for reads and changes
 
-Neon initially favored representing operations as data so that an interpreter could inspect every change. The prototype routed three reads and five changes through a typed handler map. Here are three entries and the corresponding attack steps from that implementation. Each pair gives the command's input and return type.
+Neon initially favored representing operations as data so that an interpreter could inspect every change. After the comparison below, Neon recommended ordinary calls for trusted rules, with only questions going through the interpreter. The prototype routed three reads and five changes through a typed handler map. Here are three entries and the corresponding attack steps from that implementation. Each pair gives the command's input and return type.
 
 ```ts
 type Commands = {
@@ -406,7 +406,7 @@ const after = yield * ac();
 
 Here `ac` delegates to `perform("armor", target)`. The driver looks up a single-use ticket for this run, executes the matching handler and returns a number. Reading AC still takes no input from the table. The appeal is that one observer can see a command's typed input and result without changing the rule that issued it. A consumed ticket prevents a second dispatch of that ticket. It cannot prevent a caller that still holds the operation from issuing another one.
 
-**What decided the comparison?** The [independent check](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765) compared the ordered changes after every answer in 504 complete histories per design. Both passed all 6,628 observations and 22,288 rejection and recovery checks per design. The observer needed the five changes. None of its checks needed the three reads. After that comparison Neon recommended ordinary calls for trusted rules, with only questions going through the interpreter. Ordinary operations could report those changes directly, at the cost of keeping every write inside an observed operation.
+**What decided the comparison?** The [independent check](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765) compared the ordered changes after every answer in 504 complete histories per design. The observer needed the five changes. None of its checks needed the three reads. Ordinary operations could report those changes directly, at the cost of keeping every write inside an observed operation.
 
 **When to reconsider.** Try typed commands for a specific operation if several independent handlers need to inspect or transform it before it runs. Require an example where handling it in the shared domain procedure would force unrelated callers to change. The experiment tested observation. It did not compare competing ways to transform an operation.
 
