@@ -1,0 +1,103 @@
+Baseline revision
+2b0e317c5503b5f53083f917fbfb813408480b3e
+v22.22.2
+10.29.3
+NODE_OPTIONS=--max-old-space-size=4096
+Stack limit (KiB): 8192
+3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e  packages/opaque-oracle/corpus/oracle-evaluation-corpus.json
+55b1b42f188bb032a5139125d74ec747d2b18f1a5bd1679c1e750dbe2d113bb1  packages/opaque-oracle/publication/oracle-case.schema.json
+0b40bdedfe7bba59e2f0882d547dfd156073106d69930bb38d39a5ace8bf9549  packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json
+0f2cd17e9638a873f5923b95921cb7ed4348482594e6cf4513b23bb96e052ddf  packages/opaque-oracle/publication/oracle-trace.schema.json
+
+Unmodified baseline write:corpus
+[broad-workspace-check] waiting: pnpm at 2026-12-28T21:43:55Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-28T21:43:55Z after 225ms
+
+> @dnd/opaque-oracle@0.0.0 write:corpus /tmp/dnd-1349-regen-baseline/packages/opaque-oracle
+> tsx scripts/oracle-evaluation-cli.ts write
+
+[13:44:38.442] ERROR (#5): RangeError: Maximum call stack size exceeded
+    at validate88 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:228)
+    at validate83 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1310628)
+    at validate81 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:811)
+    at validate80 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:56832)
+    at validate77 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:6352)
+    at validate65 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:41039)
+    at validate64 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1109525)
+    at validate61 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1362771)
+    at validate54 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:183167)
+    at validate53 (eval at compileSchema (/tmp/dnd-1349-regen-baseline/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1130)
+/tmp/dnd-1349-regen-baseline/packages/opaque-oracle:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/opaque-oracle@0.0.0 write:corpus: `tsx scripts/oracle-evaluation-cli.ts write`
+Exit status 1
+
+Instrumented no-write generate:corpus (stderr followed by stdout)
+[broad-workspace-check] waiting: pnpm at 2026-12-28T22:51:44Z holder: 2026-12-28T22:51:16Z pid=1961318 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this worktree
+[broad-workspace-check] acquired: pnpm at 2026-12-28T22:52:02Z after 18104ms
+generated corpus bytes=2207113 equalsCommitted=true sha256=3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e
+assessment=admitted schemaIssues=0 validators=case,trace,evaluationBatch
+calling evaluationBatch /batch
+evaluationBatch returned issues=0
+calling case /batch/cases/0
+calling case /batch/cases/1
+calling case /batch/cases/2
+calling case /batch/cases/3
+calling case /batch/cases/4
+calling case /batch/cases/5
+calling case /batch/cases/6
+calling case /batch/cases/7
+calling case /batch/cases/8
+calling case /batch/cases/9
+calling case /batch/cases/10
+calling case /batch/cases/11
+case validation returned issues=0
+calling trace /traces/0 priorIssues=0
+calling trace /traces/1 priorIssues=0
+calling trace /traces/2 priorIssues=0
+calling trace /traces/3 priorIssues=0
+calling trace /traces/4 priorIssues=0
+calling trace /traces/5 priorIssues=0
+
+> @dnd/opaque-oracle@0.0.0 generate:corpus /tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle
+> tsx scripts/oracle-evaluation-cli.ts generate
+
+[14:52:44.521] ERROR (#5): RangeError: Maximum call stack size exceeded
+    at validate88 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:228)
+    at validate83 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1310628)
+    at validate81 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:811)
+    at validate80 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:56832)
+    at validate77 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:6352)
+    at validate65 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:41039)
+    at validate64 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1109525)
+    at validate61 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1362771)
+    at validate54 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:183167)
+    at validate53 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1130)
+/tmp/dnd-1349-corpus-diagnosis/packages/opaque-oracle:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/opaque-oracle@0.0.0 generate:corpus: `tsx scripts/oracle-evaluation-cli.ts generate`
+Exit status 1
+
+Standalone publication validator (generated source line omitted)
+[broad-workspace-check] waiting: bash at 2026-12-28T22:50:22Z holder: 2026-12-28T22:49:18Z pid=1936601 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-28T22:50:22Z after 126ms
+{"path":"/traces/0","corpusSha256":"3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e","traceSha256":"18005c475a3605b13465d18c1c5270b92d2f4118fc9ba79aa0f1a7e65125eff3"}
+{"accepted":true,"errors":null}
+Control exit 0
+{"path":"/traces/5","corpusSha256":"3ef476973e6c670308d9c6b32f83323bc9fd131fefffdce64f64575f8819886e","traceSha256":"eb577ac80d2227306361ccdc7b52941761202390d2f1187c6f0bda4d77b134bf"}
+<anonymous_script>:3
+                                                                                                                                                                                                                                   ^
+
+RangeError: Maximum call stack size exceeded
+    at validate88 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:228)
+    at validate83 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1310628)
+    at validate81 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:811)
+    at validate80 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:56832)
+    at validate77 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:6352)
+    at validate65 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:41039)
+    at validate64 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1109525)
+    at validate61 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1362771)
+    at validate54 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:183167)
+    at validate53 (eval at compileSchema (/tmp/dnd-1349-corpus-diagnosis/node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/compile/index.js:89:30), <anonymous>:3:1130)
+
+Node.js v22.22.2
+Probe exit 1

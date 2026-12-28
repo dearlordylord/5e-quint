@@ -1,0 +1,27 @@
+diff --git a/packages/opaque-oracle/scripts/oracle-evaluation-cli.ts b/packages/opaque-oracle/scripts/oracle-evaluation-cli.ts
+index 8d0a9e668f..00c8c12715 100644
+--- a/packages/opaque-oracle/scripts/oracle-evaluation-cli.ts
++++ b/packages/opaque-oracle/scripts/oracle-evaluation-cli.ts
+@@ -0,0 +1,2 @@
++import { createHash } from "node:crypto";
++import { readFileSync } from "node:fs";
+@@ -327,0 +330,3 @@ function generateEffect(
++    process.stderr.write(
++      `generated corpus bytes=${bytes.length} equalsCommitted=${bytes.equals(readFileSync(DEFAULT_CORPUS_PATH))} sha256=${createHash("sha256").update(bytes).digest("hex")}\n`,
++    );
+@@ -577,0 +583,3 @@ function validateCorpusText(
++    process.stderr.write(
++      `assessment=${assessment.tag} schemaIssues=${schemas.issues.length} validators=${[...schemas.validators.keys()].join(",")}\n`,
++    );
+@@ -877,0 +886 @@ function validatePublishedValues(
++  process.stderr.write("calling evaluationBatch /batch\n");
+@@ -886,0 +896 @@ function validatePublishedValues(
++  process.stderr.write(`evaluationBatch returned issues=${issues.length}\n`);
+@@ -890,0 +901 @@ function validatePublishedValues(
++      process.stderr.write(`calling case /batch/cases/${index}\n`);
+@@ -901,0 +913 @@ function validatePublishedValues(
++  process.stderr.write(`case validation returned issues=${issues.length}\n`);
+@@ -904,0 +917 @@ function validatePublishedValues(
++      process.stderr.write(`calling trace /traces/${index} priorIssues=${issues.length}\n`);
+@@ -914,0 +928 @@ function validatePublishedValues(
++  process.stderr.write(`trace validation returned issues=${issues.length}\n`);
