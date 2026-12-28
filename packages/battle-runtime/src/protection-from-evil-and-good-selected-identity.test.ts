@@ -4,7 +4,10 @@
 // UNIT-IDENTITY-REPLAY: L1H-PROTECTION-EVIL-GOOD protection_from_evil_and_good doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage doPreventProtectionFromEvilAndGoodScopedCharmAndPossession doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage
 import type { BattleState } from "./index.ts";
 import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+import {
+  expendedSlotsForSpellLevel,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
@@ -32,7 +35,6 @@ import {
   protectionFromEvilAndGoodSpellAct,
   spellTargetChoiceFill,
   requireHole,
-  expendedSlotsForSpellLevel,
 } from "./creature-type-protection-and-charm-selected-identity.test-support.ts";
 
 const selectedUnitIdentityReplays = [

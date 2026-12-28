@@ -2528,6 +2528,12 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -5294,6 +5300,12 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["battle.spell-access-source-scoped-casting"],
@@ -10493,6 +10505,41 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell puts an illusion on a creature that fails its save, which only that creature perceives: it can see through it with a Study action, which ends the spell, and once on each of the caster's turns a dangerous phantasm damages it from near by"
+    },
+    {
+      "id": "BATTLE.SPELL.SOUNDLESS_AREA",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-soundless-area.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-soundless-area"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Silence"],
+      "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
     }
   ],
   "battleHoleFrontier": [
@@ -12394,7 +12441,7 @@
       "followUpTaskIds": [],
       "holeKind": "fallDamageLanding",
       "id": "BattleFallDamageLandingHole",
-      "reason": "The table reports landing and supplies the raw fall damage when mitigation still requires a roll.",
+      "reason": "The table reports the landing of a fall that no spell slows and supplies the damage it rolled.",
       "subject": "battle-hole-family"
     },
     {
@@ -12403,7 +12450,7 @@
       "fillKind": "fallDamageLanding",
       "followUpTaskIds": [],
       "id": "fallDamageLanding",
-      "reason": "The fill carries the landing report or the table's raw damage roll. The reducer computes damage mitigation and Prone.",
+      "reason": "The fill carries the table's raw damage roll. The reducer lowers it by Slow Fall, applies it to the creature that fell and computes Prone.",
       "subject": "battle-fill-kind"
     },
     {
@@ -12682,7 +12729,7 @@
       ],
       "followUpTaskIds": [],
       "id": "runtimeTableDecision",
-      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or applies the landing mitigation for that creature.",
+      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or resolves the landing of that creature.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeTableDecision"
     },
@@ -14709,6 +14756,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.PHANTASM"],
       "profileId": "spell.invocation-phantasm"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
+      "profileId": "spell.invocation-soundless-area"
     }
   ],
   "qntOwnerRoles": [
@@ -20195,6 +20246,18 @@
       "obligationIds": ["BATTLE.SPELL.PHANTASM"],
       "ownerPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Pure rules for which creatures an area silences, the Thunder damage they take, their Deafened condition, the casts they can't make, a casting, a report of who is inside, and how the area ends.",
+      "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for creatures inside and outside, Thunder and other damage, every cast with and without a Verbal component and Subtle Spell, a suppressed area, a report about one of two areas, two areas around the same creature, one area for each caster, and the last round.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22692,6 +22755,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slow-stat-block-multiattack-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -31998,6 +32071,34 @@
         "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "membership",
+        "exists",
+        "map",
+        "filter",
+        "pure-def",
+        "constant-val",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SOUNDLESS_AREA",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -32351,6 +32452,7 @@
     "spell.invocation-sleep-target-admission",
     "spell.invocation-sleet-storm-area-hazard",
     "spell.invocation-slow-active-penalties",
+    "spell.invocation-soundless-area",
     "spell.invocation-spatial-manifestation-save-damage",
     "spell.invocation-spell-created-held-object",
     "spell.invocation-spell-hosted-weapon-attack",

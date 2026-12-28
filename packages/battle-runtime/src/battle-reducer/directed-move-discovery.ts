@@ -243,6 +243,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   reportEmanationAuraMembers: false,
   reportLightExposure: false,
   reportCreatureTypeWardedAreaOccupants: false,
+  reportSoundlessAreaOccupants: false,
   releaseReadiedAction: false,
   releaseReadiedAttack: false,
   castTriggeredReactionSpell: false,

@@ -32,6 +32,9 @@ type SpellCastReactionResolutionContext = {
   };
   readonly actorId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation;
+  readonly metamagicApplications?:
+    | readonly CharacterBattleMetamagicOptionFact[]
+    | undefined;
   readonly fillSet: {
     readonly reactionSpellTargetFacts: readonly BattleSpellCastReactionFact[];
   };
@@ -41,9 +44,6 @@ export function maybeOpenSpellCastReactionWindow(
   resolution: SpellCastReactionResolutionContext,
   targetIds: readonly CombatantId[],
   castingResource: BattleSpellCastingTimeResource,
-  metamagicApplications:
-    | readonly CharacterBattleMetamagicOptionFact[]
-    | undefined,
 ): BattleResolutionResult | null {
   const initialStatBlockCast =
     resolution.invocation.access?.tag === "statBlockCantrip" ||
@@ -62,7 +62,7 @@ export function maybeOpenSpellCastReactionWindow(
       targetIds,
       reactionSpellTargetFacts: resolution.fillSet.reactionSpellTargetFacts,
       castingResource: effectiveCastingResource,
-      ...spellCastMetamagicApplicationsInput(metamagicApplications ?? []),
+      ...spellCastMetamagicApplicationsInput(resolution.metamagicApplications),
       continuation: spellReplayContinuation(resolution.input),
     }),
     resolution.input,

@@ -161,6 +161,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.reportCreatureTypeWardedAreaOccupants": tool(
     "report_aura_members",
   ),
+  "runtimeCommand.reportSoundlessAreaOccupants": tool("report_aura_members"),
   "runtimeCommand.reportEmanationAuraMembers": tool("report_aura_members"),
   "runtimeCommand.reportLightExposure": tool("report_light_exposure"),
   "runtimeCommand.retaliationAttack": tool("attack"),

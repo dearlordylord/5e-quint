@@ -108,6 +108,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   reportLightExposure: "neither",
   reportCreatureTypeWardedAreaOccupants: "neither",
   creatureTypeWardedAreaCrossingSave: "neither",
+  reportSoundlessAreaOccupants: "neither",
   releaseReadiedAction: "neither",
   releaseReadiedAttack: "neither",
   castTriggeredReactionSpell: "neither",

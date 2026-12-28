@@ -204,7 +204,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   resolve_fall_damage_landing: {
     family: "events",
     description:
-      "Use when the table confirms the falling creature has landed. The result gives the damage after mitigation and whether the creature lands Prone.",
+      "Use when the table confirms the falling creature has landed. The creature takes the damage of the fall, and the result gives the damage it took and whether it lands Prone.",
   },
   resolve_granted_flight_end: {
     family: "events",
@@ -249,7 +249,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   report_aura_members: {
     family: "events",
     description:
-      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation. Also use when the creatures inside a stationary area that wards against creature types change: report every creature inside it, whatever its type, its caster included.",
+      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation. Also use when the creatures inside a stationary area that wards against creature types change: report every creature inside it, whatever its type, its caster included. For a soundless area, such as Silence's, report every creature entirely inside it.",
   },
   report_light_exposure: {
     family: "events",

@@ -948,7 +948,7 @@ const TRAIT_LIGHT_NAMES = {
   brightLight: "Bright Light",
 } as const satisfies Record<BattleTraitLight, string>;
 
-/** Which creature or aura the table reports on, and what it last reported. */
+/** Which creature, aura or area the table reports on, and what it last reported. */
 function tableReportSummary(
   state: BattleState,
   context: BattleRuntimeContext,
@@ -966,9 +966,16 @@ function tableReportSummary(
       originId,
       auraRef,
     );
-    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${memberIds.length === 0 ? "none" : memberIds.join(", ")}.`;
+    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${reportedCreatures(memberIds)}.`;
+  }
+  if (subject.command === "reportSoundlessAreaOccupants") {
+    return `Report which creatures are entirely inside the soundless area of ${subject.effectOwnerId}. Last report: ${reportedCreatures(subject.insideIds)}.`;
   }
   return undefined;
+}
+
+function reportedCreatures(ids: readonly CombatantId[]): string {
+  return ids.length === 0 ? "none" : ids.join(", ");
 }
 
 /** The spell or feature an aura comes from; a Stat Block's aura is unnamed. */
@@ -1624,6 +1631,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   reportLightExposure: "Report Light Exposure",
   reportCreatureTypeWardedAreaOccupants: "Report Creatures in Warded Area",
   creatureTypeWardedAreaCrossingSave: "Crossing Saving Throw",
+  reportSoundlessAreaOccupants: "Report Creatures in the Soundless Area",
   releaseReadiedAction: "Release Readied Action",
   releaseReadiedAttack: "Release Readied Attack",
   castTriggeredReactionSpell: "Cast Reaction Spell",

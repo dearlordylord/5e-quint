@@ -121,6 +121,10 @@ export const SPELL_CAST_REACTION_INSTRUCTION =
 export const GRANTED_FLIGHT_END_INSTRUCTION =
   "For a grantedFlightEndDisposition hole, value is {kind: notAloft} if the creature was on the ground, {kind: canStopFall, reason: hovering or otherMeans} if the table confirms that it can stop the fall, or {kind: cannotStopFall, reactionSpellTargetFacts}. Each entry of the hole's fallingCreatureReactionRequests names a creature that could take a Reaction to the fall, such as Feather Fall: for each one that falls itself or sees the falling creature within rangeFeet, reactionSpellTargetFacts has one {kind, reactorId, sourceProcedureRef, witness}, where witness is {kind: reactorFalls} for the one that falls and otherwise {kind: visibleCreatureFalls, fallingCreatureId, distanceFeet}. Without the fact that Reaction isn't offered. Send [] when there is none.";
 
+/** SRD 5.2.1 "Falling [Hazard]" and "Slow Fall". */
+export const FALL_DAMAGE_LANDING_INSTRUCTION =
+  "For a fallDamageLanding hole, value is {kind: rawFallDamage, amount}: 1d6 for every 10 feet fallen, at most 20d6, as the table rolled it, or 0 for a shorter fall. The battle takes it off the creature's Hit Points. It applies Slow Fall, the Resistance spell, Resistance, Vulnerability, Immunity and Temporary Hit Points itself, so leave them out. It doesn't apply anything else that lowers the damage of a fall, so do that first: for example half, rounded down, after a successful check to hit water head or feet first. If the creature shares a Warding Bond and fell more than 60 feet away from the other, take the act that ends the bond first, or the two share the damage.";
+
 /** SRD 5.2.1 "Heat Metal". */
 export const OBJECT_CONTACT_INSTRUCTION =
   "When a hole has objectContact, value.targetIds lists every creature in physical contact with objectId, or none. Each fact copies sourceCombatantId, sourceProcedureRef and objectId from objectContact. Send one spellObjectPhysicalContact with targetId for each creature. requestsHoldingOrWearing: for each of them that holds or wears the object, add one spellObjectHoldingOrWearing with targetId and relation (holding or wearing); without it that creature only takes the damage and makes no save to keep hold of the object. If requiresObjectWithinRange is true, add one spellObjectWithinSpellRange with rangeFeet.";
@@ -204,7 +208,7 @@ export const SUNLIGHT_AND_DARKNESS_INSTRUCTIONS = [
   SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
 ] as const;
 
-/** What fill_battle_hole says about a walk, and about a flight that ends. */
+/** What fill_battle_hole says about a walk, a flight that ends, and a fall. */
 export const WALK_INSTRUCTIONS: readonly string[] = [
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
@@ -213,4 +217,5 @@ export const WALK_INSTRUCTIONS: readonly string[] = [
   ...Object.values(MOVEMENT_FACT_INSTRUCTIONS),
   COMPELLED_ROUTE_INSTRUCTION,
   GRANTED_FLIGHT_END_INSTRUCTION,
+  FALL_DAMAGE_LANDING_INSTRUCTION,
 ];

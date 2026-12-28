@@ -889,12 +889,7 @@ function admitMagicalDarknessPointOrigin(
 function resolveMagicalDarknessPointOrigin(
   input: MagicalDarknessPointOriginResolveInput,
 ): BattleResolutionResult {
-  return resolveMagicalDarknessPointOriginSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveMagicalDarknessPointOriginSpellAct(input);
 }
 
 const MagicalDarknessPointOriginInvocationSchema =

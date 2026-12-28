@@ -34,7 +34,6 @@ import {
 } from "./battle-reducer/dispatcher.ts";
 import {
   openCreatureFallsInterruptWindow as openCreatureFallsInterruptWindowStateOnly,
-  resolveFallDamageLanding as resolveFallDamageLandingStateOnly,
   resolveFallingCreatureMitigationLanding as resolveFallingCreatureMitigationLandingStateOnly,
   resolveFlySpeedGrantEndFallCleanup as resolveFlySpeedGrantEndFallCleanupStateOnly,
 } from "./battle-reducer/environmental-fall-procedures.ts";
@@ -52,6 +51,7 @@ import {
 import type { BattleInterruptTrigger } from "./battle-interrupt-triggers.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import { discoverBattleActCandidatesWithExecutionRegistry } from "./battle-reducer/battle-discovery.ts";
+import { actsPossibleInSoundlessAreas } from "./battle-reducer/soundless-area-cast-discovery.ts";
 import { metamagicPairActCandidates } from "./battle-reducer/metamagic-pair-discovery.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import {
@@ -356,18 +356,6 @@ export function resolveFallingCreatureMitigationLanding(
   );
 }
 
-export function resolveFallDamageLanding(
-  input: Parameters<typeof resolveFallDamageLandingStateOnly>[0],
-): ReturnType<typeof resolveFallDamageLandingStateOnly> {
-  const result = resolveFallDamageLandingStateOnly(input);
-  return result.tag === "invalid"
-    ? resultWithExecutionSnapshot(result)
-    : resultWithExecutionSnapshot({
-        ...result,
-        state: stateAfterCompletedProcedure(result.state),
-      });
-}
-
 export function resolveFlySpeedGrantEndFallCleanup(
   input: Parameters<typeof resolveFlySpeedGrantEndFallCleanupStateOnly>[0],
 ): ReturnType<typeof resolveFlySpeedGrantEndFallCleanupStateOnly> {
@@ -432,14 +420,16 @@ export function discoverBattleActCandidates(
     executionRegistry,
     battleObserverSenses,
   );
-  return [
-    ...candidates,
-    ...metamagicPairActCandidates({
-      state,
-      candidates,
-      initialHoles: (subject) => initialHolesForSubject(state, subject),
-    }),
-  ];
+  const initialHoles = (subject: BattleSubject) =>
+    initialHolesForSubject(state, subject);
+  return actsPossibleInSoundlessAreas({
+    state,
+    candidates: [
+      ...candidates,
+      ...metamagicPairActCandidates({ state, candidates, initialHoles }),
+    ],
+    initialHoles,
+  });
 }
 
 // The holes resolution asks for first, or null when it doesn't admit the

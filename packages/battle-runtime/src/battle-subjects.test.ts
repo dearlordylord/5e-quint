@@ -232,6 +232,11 @@ describe("BattleSubject identity", () => {
         insideIds: [actorId],
       },
       creatureTypeWardedAreaCrossingSave: { effectRef },
+      reportSoundlessAreaOccupants: {
+        effectOwnerId: targetId,
+        effectRef,
+        insideIds: [actorId],
+      },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {
         reactorId: targetId,

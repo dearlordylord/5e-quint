@@ -1,6 +1,7 @@
 import {
   battleResolutionHolesForTest,
   battleProcedureExecutionRefForTest,
+  expendedSlotsForSpellLevel,
   resolveBattleSubject,
   battleSubjectUsesOnlyStatBlockDamageComponentNotationForTest,
   startBattleSessionRight,
@@ -1231,24 +1232,6 @@ export function animalFriendshipEffectPresentOnBeastTarget(
           effect.sourceCombatantId === casterId &&
           givesCondition(effect, "charmed"),
       ) ?? false
-  );
-}
-
-export function expendedSlotsForSpellLevel(
-  state: BattleState,
-  combatantId: CombatantId,
-  spellLevel: number,
-): number {
-  const combatant = state.combatants.get(combatantId);
-  if (combatant?.origin.kind !== "character") {
-    throw new Error(
-      "Expected Creature Type Protection and Charm caster character origin.",
-    );
-  }
-  return (
-    combatant.origin.spellcasting?.spellSlots.find(
-      (slot) => slot.spellLevel === spellLevel,
-    )?.expended ?? 0
   );
 }
 

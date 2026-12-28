@@ -168,6 +168,7 @@ const CANCELLABLE_COMMANDS = {
   reportLightExposure: false,
   reportCreatureTypeWardedAreaOccupants: false,
   creatureTypeWardedAreaCrossingSave: false,
+  reportSoundlessAreaOccupants: false,
   creatureFalls: false,
   creatureTypeProtectionConditionAttempt: false,
   creatureTypeProtectionPossessionAttempt: false,

@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import type {
   HitPointMaximumDecrease,
   SpellFailedSavePostDamageRider,
@@ -893,6 +894,7 @@ type StagedSaveConditionSpellActInput = {
     { readonly procedure: "stagedSaveCondition" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 };
 
 function stagedSaveConditionFillIssue(
@@ -933,6 +935,7 @@ function resolveFilledStagedSaveConditionSpellAct(
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") {
     return resourced;
@@ -1167,6 +1170,7 @@ export function resolveAbilityD20TestRollModeSaveGateSpellAct(input: {
     { readonly procedure: "abilityD20TestRollModeSaveGate" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const targetHole = spellTargetListHole(
     input.input.state,
@@ -1254,11 +1258,9 @@ export function resolveAbilityD20TestRollModeSaveGateSpellAct(input: {
   if (saveFailedReactionWindow !== null) {
     return saveFailedReactionWindow;
   }
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: input.input.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
     startConcentration: true,
   });
   if (resourced.tag === "invalid") {

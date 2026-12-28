@@ -14,6 +14,7 @@ import type { BattleCompanionSnapshot } from "../companion-state.ts";
 import { battleCompanionEntries } from "../spawned-companion-state.ts";
 import { CombatantId, battleReplayStackDepth } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { soundlessAreas } from "./soundless-area.ts";
 import {
   creaturesSeenInsideWard,
   creatureTypeWardedAreas,
@@ -128,6 +129,12 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       direction: ward.direction,
       insideIds: creaturesSeenInsideWard(state, ward),
     })),
+    soundlessAreas: soundlessAreas(state).map((area) => ({
+      sourceCombatantId: area.sourceCombatantId,
+      effectRef: area.effectRef,
+      areaId: area.areaId,
+      insideIds: area.insideIds,
+    })),
   };
   return { snapshot };
 }
@@ -227,22 +234,6 @@ export function interruptDecisionFrontier(
         choices: frame.choices,
         stackDepth: battleReplayStackDepth(state.interruptStack.length),
       };
-}
-
-export function isTableFallResolutionFrame(
-  frame: BattleInterruptFrame | null,
-): frame is Extract<
-  BattleInterruptFrame,
-  {
-    readonly kind:
-      | "grantedFlightEndFallCleanup"
-      | "fallDamageLandingMitigation";
-  }
-> {
-  return (
-    frame?.kind === "grantedFlightEndFallCleanup" ||
-    frame?.kind === "fallDamageLandingMitigation"
-  );
 }
 
 export function currentInterruptFrame(

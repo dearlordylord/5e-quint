@@ -6,10 +6,10 @@ module battleRuntimeAfterDamageSaveReaction {
     triggerMatches: bool,
     procedureAvailable: bool,
     reactionAvailable: bool,
-    spellSlotAvailable: bool,
+    paymentAvailable: bool,
   ): bool =
-    triggerMatches and procedureAvailable and reactionAvailable and spellSlotAvailable
+    triggerMatches and procedureAvailable and reactionAvailable and paymentAvailable
 
-  pure def afterDamageSaveReactionDamageDice(slotLevel: int, baseDamageDice: int): int =
-    if (slotLevel < 1) 0 else baseDamageDice + (slotLevel - 1)
+  pure def afterDamageSaveReactionDamageDice(castLevel: int, baseDamageDice: int): int =
+    if (castLevel < 1) 0 else baseDamageDice + (castLevel - 1)
 }

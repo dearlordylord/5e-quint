@@ -78,7 +78,6 @@ export function combatantIdsOnBattlefield(
   return combatantsOnBattlefield(state).map(({ combatantId }) => combatantId);
 }
 
-/** Why the table's report is refused: what an invalid result needs to say so. */
 export type ReportedCreaturesIssue = {
   readonly reason: Extract<
     BattleInvalidReasonCode,
@@ -87,26 +86,44 @@ export type ReportedCreaturesIssue = {
   readonly message: string;
 };
 
-/**
- * Why a table's report can't name these creatures, or undefined if it can: it
- * names creatures on the battlefield, each once.
- */
-export function reportedCreaturesIssue(
-  state: CombatantsBattle,
-  ids: readonly CombatantId[],
-  messages: Readonly<Record<"repeated" | "notInBattle" | "away", string>>,
+/** Why the table can't report these creatures, or undefined. */
+export function creaturesOnBattlefieldIssue(
+  { combatants }: CombatantsBattle,
+  creatureIds: readonly CombatantId[],
+  reported: string,
 ): ReportedCreaturesIssue | undefined {
-  if (new Set(ids).size !== ids.length) {
-    return { reason: "unsupportedActOption", message: messages.repeated };
+  if (!creatureIds.every((id) => combatants.has(id))) {
+    return {
+      reason: "missingCombatant",
+      message: `${reported} must be in the battle.`,
+    };
   }
-  if (!ids.every((id) => state.combatants.has(id))) {
-    return { reason: "missingCombatant", message: messages.notInBattle };
-  }
-  return ids.some((id) =>
-    combatantIsAwayFromBattlefield(state.combatants.get(id)),
+  return creatureIds.some((id) =>
+    combatantIsAwayFromBattlefield(combatants.get(id)),
   )
-    ? { reason: "unsupportedActOption", message: messages.away }
+    ? {
+        reason: "unsupportedActOption",
+        message: `${reported} must be on the battlefield.`,
+      }
     : undefined;
+}
+
+/** Why these can't be the creatures inside the area, or undefined. */
+export function creaturesInsideAreaIssue(
+  state: CombatantsBattle,
+  insideIds: readonly CombatantId[],
+  area: string,
+): ReportedCreaturesIssue | undefined {
+  return new Set(insideIds).size !== insideIds.length
+    ? {
+        reason: "unsupportedActOption",
+        message: `Report each creature inside ${area} once.`,
+      }
+    : creaturesOnBattlefieldIssue(
+        state,
+        insideIds,
+        `The creatures inside ${area}`,
+      );
 }
 
 /**
@@ -139,6 +156,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   reportEmanationAuraMembers: true,
   reportLightExposure: true,
   reportCreatureTypeWardedAreaOccupants: true,
+  reportSoundlessAreaOccupants: true,
   endPersistentAreaSaveDamageForEnvironment: true,
   endBurningForEnvironment: true,
   endPersistentAreaSaveConditionEscapeForDeparture: true,

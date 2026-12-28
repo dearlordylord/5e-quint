@@ -348,7 +348,6 @@ function resolveCreatureTypeWardedArea(
         areaChoice,
         input.invocation,
       ),
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
 }
 

@@ -19,7 +19,7 @@
 // which aura while in them").
 import { Match } from "effect";
 import {
-  reportedCreaturesIssue,
+  creaturesOnBattlefieldIssue,
   type ReportedCreaturesIssue,
 } from "./away-from-battlefield.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
@@ -87,11 +87,7 @@ function memberIdsIssue(
   }
   return (
     unaffectedMemberIssue(aura, memberIds) ??
-    reportedCreaturesIssue(input.state, memberIds, {
-      repeated,
-      notInBattle: "An aura's members must be creatures in the battle.",
-      away: "An aura's members must be on the battlefield.",
-    })
+    creaturesOnBattlefieldIssue(input.state, memberIds, "An aura's members")
   );
 }
 

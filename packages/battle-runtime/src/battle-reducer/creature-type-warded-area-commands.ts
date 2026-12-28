@@ -23,7 +23,7 @@ import type {
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import {
-  reportedCreaturesIssue,
+  creaturesInsideAreaIssue,
   type ReportedCreaturesIssue,
 } from "./away-from-battlefield.ts";
 import {
@@ -61,11 +61,7 @@ export function wardedAreaInsideIdsIssue(
   state: BattleState,
   insideIds: readonly CombatantId[],
 ): ReportedCreaturesIssue | undefined {
-  return reportedCreaturesIssue(state, insideIds, {
-    repeated: "Report each creature inside a warded area once.",
-    notInBattle: "The creatures inside a warded area must be in the battle.",
-    away: "The creatures inside a warded area must be on the battlefield.",
-  });
+  return creaturesInsideAreaIssue(state, insideIds, "a warded area");
 }
 
 /**

@@ -1231,6 +1231,18 @@ export type BattleActiveEffect = (
       >;
     })
   | (BattleSpellEffectBase & {
+      // An area where no sound can be (Silence), held by its caster.
+      readonly kind: "soundlessArea";
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
+      readonly areaId: BattleAreaId;
+      /** The creatures the table last reported entirely inside the area. */
+      readonly insideIds: readonly CombatantId[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
       // An aura its caster's spell gives the members of its Emanation (Aura
       // of Life); the grants are the spell's execution facts.
       readonly kind: "spellEmanationAura";
@@ -1686,6 +1698,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",
   "creatureTypeWardedArea",
+  "soundlessArea",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
   "unhinderedMovement",

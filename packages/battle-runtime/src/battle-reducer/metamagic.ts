@@ -40,6 +40,10 @@ import type {
   SpellProcedureExecution,
 } from "../character-execution.ts";
 import { combatantHasLevelOnePlusSpellCastThisTurn } from "./spell-turn-resources.ts";
+import {
+  isAttackHitDamageSpellInvocation,
+  isTriggeredReactionSpellInvocation,
+} from "./spell-interrupt-procedure-kinds.ts";
 import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
 import {
   spellExecutionClassForProcedure,
@@ -637,6 +641,12 @@ export function spellInvocationHasMagicActionCastingTime(
     return invocation.castingTime.kind === "action";
   }
   if (invocation.spellRuleFacts?.longCastingTime !== undefined) return false;
+  if (
+    isTriggeredReactionSpellInvocation(invocation) ||
+    isAttackHitDamageSpellInvocation(invocation)
+  ) {
+    return false;
+  }
   return (
     !("actionCost" in invocation) || invocation.actionCost === "magicAction"
   );

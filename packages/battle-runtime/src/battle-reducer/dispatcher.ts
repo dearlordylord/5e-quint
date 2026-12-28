@@ -60,6 +60,7 @@ import {
   resolveCreatureTypeWardedAreaOccupantsReport,
   isCreatureTypeWardedAreaCrossingSaveSubject,
 } from "./creature-type-warded-area-commands.ts";
+import { resolveSoundlessAreaOccupantsReport } from "./soundless-area-report.ts";
 import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
 import { resolveLightExposureReport } from "./light-exposure-report.ts";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
@@ -861,6 +862,7 @@ const TABLE_REPORT_COMMANDS = [
   "reportEmanationAuraMembers",
   "reportLightExposure",
   "reportCreatureTypeWardedAreaOccupants",
+  "reportSoundlessAreaOccupants",
 ] as const;
 
 type TableReportSubject = Extract<
@@ -897,6 +899,8 @@ function resolveTableReport(
           ...input,
           subject: report,
         }),
+      reportSoundlessAreaOccupants: (report) =>
+        resolveSoundlessAreaOccupantsReport({ ...input, subject: report }),
     }),
   );
 }
@@ -1067,7 +1071,7 @@ function resolveFallInterruptCheckpoint(
   input: AdmittedBattleResolutionInput,
   frame: Extract<
     NonNullable<ReturnType<typeof currentInterruptFrame>>,
-    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLanding" }
   >,
 ): BattleResolutionResult {
   if (frame.objectOutcomes === undefined) {
@@ -1087,7 +1091,7 @@ function resolveFallInterruptCheckpointWork(
   { state, subject, fills }: AdmittedBattleResolutionInput,
   frame: Extract<
     NonNullable<ReturnType<typeof currentInterruptFrame>>,
-    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLanding" }
   >,
 ): BattleResolutionResult {
   if (frame.kind === "grantedFlightEndFallCleanup") {
@@ -1109,10 +1113,20 @@ function resolveFallInterruptCheckpointWork(
   ) {
     return resolveFallDamageLandingSubject({ state, subject, fills, frame });
   }
+  if (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "linkedDefenseResistanceDamageShareSeparation"
+  ) {
+    return resolveLinkedDefenseResistanceDamageShareSeparationCommand({
+      state,
+      subject,
+      fills,
+    });
+  }
   return invalidResult(
     state,
     "staleSubject",
-    "Fall damage landing mitigation must be resolved before other battle subjects.",
+    "The creature that fell must land before anything else happens.",
   );
 }
 

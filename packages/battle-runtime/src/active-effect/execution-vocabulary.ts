@@ -131,6 +131,7 @@ type BattleOngoingSpellActiveEffectKind =
   | BattleSuppressionActiveEffectKind
   | "spellEndTargetState"
   | "condition"
+  | "soundlessArea"
   | (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
 
 type BattleSpellIlluminationEmitterRef = {

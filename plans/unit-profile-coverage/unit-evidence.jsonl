@@ -770,3 +770,4 @@
 {"unitId":"species_goliath_giant_ancestry","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-GIANT-ANCESTRY-DAMAGE-TAKEN","ownerPath":"packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"}}
 {"unitId":"daylight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-DAYLIGHT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L2-PHANTASMAL-FORCE"},"unitId":"phantasmal_force"}
+{"unitId":"silence","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L2-SILENCE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-silence.test.ts"}}
