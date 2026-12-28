@@ -49,7 +49,7 @@ const AbilitySchema = Schema.Literals(ABILITIES);
 const SurfaceSkillSchema = Schema.Literals(SURFACE_SKILLS);
 const UnitIdArraySchema = Schema.Array(UnitId);
 
-const ArmorClassBaseChoiceSchema = Schema.Union([
+export const ArmorClassBaseChoiceSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("default_unarmored") }),
   Schema.Struct({ kind: Schema.Literal("class_feature"), unitId: UnitId }),
 ]);
