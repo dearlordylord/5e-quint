@@ -2342,12 +2342,24 @@ export type BattleControlledVerticalSuspensionMovementFact = {
   readonly effectRef: BattleEffectExecutionRef;
   readonly sourceCombatantId: CombatantId;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly fixedObjectOrSurfaceWithinReach: true;
-  readonly altitudeChange?: {
-    readonly direction: BattleVerticalSuspensionAltitudeDirection;
-    readonly distanceFeet: MovementFeet;
-  };
-};
+} & (
+  | {
+      readonly movementMode?: never;
+      readonly fixedObjectOrSurfaceWithinReach: true;
+      readonly altitudeChange?: {
+        readonly direction: BattleVerticalSuspensionAltitudeDirection;
+        readonly distanceFeet: MovementFeet;
+      };
+    }
+  | {
+      readonly movementMode: "selfAltitude";
+      readonly fixedObjectOrSurfaceWithinReach?: never;
+      readonly altitudeChange: {
+        readonly direction: BattleVerticalSuspensionAltitudeDirection;
+        readonly distanceFeet: MovementFeet;
+      };
+    }
+);
 export type BattleJumpLandingFact =
   | {
       readonly kind: "legalLanding";
@@ -5732,6 +5744,8 @@ export type WeaponChangeAfterAttackState =
   (typeof WEAPON_CHANGE_AFTER_ATTACK_STATES)[number];
 
 export type BattleTurnResources = ActionEconomyState & {
+  /** Absolute magical self-altitude travel this turn, across replacement casts. */
+  readonly selfAltitudeMovementSpentFeet?: MovementFeet;
   readonly actionResources: readonly RuntimeActionResource[];
   readonly currentHasBonusAction: boolean;
   readonly compelledHalt: BattleCompelledHaltTurnSuppression | null;
@@ -10588,13 +10602,17 @@ export type BattleMovementFactRequest = MovementValueRequest<
       readonly areas: ReadonlyNonEmptyArray<BattleDirectionalPersistentAreaMovementFact>;
     }
   | {
-      /** The mover hangs in the air and moves only along a surface in its reach. */
+      /** Surface climbing, or the caster's offered own-turn vertical movement. */
       readonly kind: "controlledVerticalSuspensionMovement";
       readonly required: true;
       readonly effectRef: BattleEffectExecutionRef;
       readonly sourceCombatantId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly maxAltitudeChangeFeet: MovementFeet;
+      readonly selfAltitude?: {
+        readonly remainingFeet: MovementFeet;
+        readonly altitudeFeet: MovementFeet;
+      };
     }
   | {
       readonly kind: "fixedCostMovementReplacement";
@@ -12594,6 +12612,7 @@ export type BattleTurnSnapshot = {
   /** Whether a weapon change is left from the last Attack action attack. */
   readonly weaponChangeAfterAttack: WeaponChangeAfterAttackState;
   readonly brutalStrikeChosenThisTurn: boolean;
+  readonly selfAltitudeMovementSpentFeet?: MovementFeet;
   readonly attackDamageRidersUsedThisTurn: readonly AttackDamageRiderUsage[];
   readonly markedDamageSecondaryTargetUses?: ReadonlyNonEmptyArray<BattleProcedureExecutionRef>;
   readonly stunningStrikesUsedThisTurn: readonly StunningStrikeUsage[];

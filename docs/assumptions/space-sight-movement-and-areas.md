@@ -100,6 +100,12 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `rules-glossary.md`, "Opportunity Attacks" lets a creature react when one "that you can see leaves your reach", with "one melee attack with a weapon or an Unarmed Strike". `equipment.md`, "Reach" adds 5 feet "when determining your reach for Opportunity Attacks with it", so each attack has its own reach. The rules don't say which attack the creature uses, so it chooses, nor whether a monster's natural attack, such as a Bite, is a weapon; the model takes it as one.
 
+## A203: Levitate's self-movement counts all vertical travel against 20 feet per turn
+
+**Assumption:** A caster moving itself vertically with Levitate can travel a total of 20 feet up and down on its turn. Add the absolute distances of all those segments, rather than the net change in altitude. Moving 15 feet up and 5 feet down uses the whole allowance; moving 15 feet up and then 10 feet down exceeds it.
+
+**Rules basis / gap:** `spells.md`, "Levitate", says: "You can change the target's altitude by up to 20 feet in either direction on your turn." It does not specify how to combine multiple segments in opposite directions. Igor ruled on 2026-12-26: «но если вдоуг стол захотел вверх и вниз - это 25 и это он не может».
+
 ## A204: A push asks whether a third creature's grapple is still in range, and Open Hand Technique's Push counts from 5 feet
 
 **Assumption:** When the Push mastery property or Repelling Blast pushes a creature that a creature other than the pusher grapples, or that grapples a creature other than the pusher, the question where the pushed creature ends also lists each of those grapples with its range in feet. The table answers for each whether the two are still within the grapple's range; a grapple out of range ends. A blocked push moves nobody and keeps every grapple. Open Hand Technique's Push ends a grapple between the Monk and the target when the 5 feet between them before the push, added to the push, exceed the grapple's range.

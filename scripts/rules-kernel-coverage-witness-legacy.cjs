@@ -30,7 +30,6 @@ const LEGACY_DISCONNECTED_QNT_WITNESSES = [
   "BATTLE.SPELL.FIND_FAMILIAR_COMPANION_LIFECYCLE packages/battle-runtime/src/find-familiar-companion-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-find-familiar-companion-lifecycle.mbt.qnt",
   "BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE packages/battle-runtime/src/gust-of-wind-line-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
   "BATTLE.SPELL.HEAT_METAL_OBJECT_CONTACT_LIFECYCLE packages/battle-runtime/src/heat-metal-object-contact.mbt.test.ts packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
-  "BATTLE.SPELL.LEVITATED_CREATURE_LIFECYCLE packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
   "BATTLE.SPELL.MAGICAL_DARKNESS_POINT_ORIGIN_LIFECYCLE packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
   "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
   "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_DAMAGE_PENALTY packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
