@@ -270,6 +270,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   creatureTypeProtectionPossessionAttempt: false,
   endPersistentAreaTraitForEnvironment: false,
   linkedDefenseResistanceDamageShareSeparation: false,
+  completeSuggestedActivity: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
   replaceSelfTransformationMode: false,

@@ -125,7 +125,10 @@ type BattleSpellIlluminationEmitterRef = {
 };
 
 type BattleOngoingSpellActiveEffectRef<
-  Kind extends BattleSuppressionActiveEffectKind | "spellEndTargetState",
+  Kind extends
+    | BattleSuppressionActiveEffectKind
+    | "spellEndTargetState"
+    | "condition",
 > = {
   readonly kind: "spellActiveEffect";
   readonly activeEffectKind: Kind;
@@ -139,7 +142,7 @@ export type BattleMagicSuppressionOngoingSpellEffectRef =
 export type BattleOngoingSpellOccurrenceRef =
   | BattleSpellIlluminationEmitterRef
   | BattleOngoingSpellActiveEffectRef<
-      BattleSuppressionActiveEffectKind | "spellEndTargetState"
+      BattleSuppressionActiveEffectKind | "spellEndTargetState" | "condition"
     >;
 
 export type BattleOngoingSpellEffectRef =

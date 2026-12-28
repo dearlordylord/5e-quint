@@ -757,6 +757,7 @@ export function spellProcedureExecution(
         saveRollModeRule: value.saveRollModeRule,
         targetCreatureTypes: value.targetCreatureTypes,
         targeting: value.targeting,
+        ...optionalProperty("addressee", value.addressee),
         ...projectCastingFacts(value),
       }),
       saveGatedCurse: (value) => ({

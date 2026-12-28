@@ -1203,6 +1203,12 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     sourceProcedureRef: BattleProcedureExecutionRef,
   }),
   Schema.Struct({
+    kind: Schema.Literal("spellTargetHearsAndUnderstandsCaster"),
+    casterId: CombatantId,
+    targetId: CombatantId,
+    sourceProcedureRef: BattleProcedureExecutionRef,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("spellTargetSpiritDecision"),
     casterId: CombatantId,
     targetId: CombatantId,
@@ -1909,6 +1915,7 @@ const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
   activeEffectKind: Schema.Literals([
     ...BattleMagicSuppressionActiveEffectKinds,
     "spellEndTargetState",
+    "condition",
   ]),
 });
 const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([
@@ -4308,6 +4315,13 @@ const BattleHolePayloadMembers = [
       }),
     ),
     requiresKnownWillingTargets: Schema.optionalKey(Schema.Literal(true)),
+    targetHearingFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("spellTargetHearsAndUnderstandsCaster"),
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
     requiresCasterAmongTargets: Schema.optionalKey(Schema.Literal(true)),
     targetSpatialFactRequest: Schema.optionalKey(
       Schema.Struct({
@@ -6770,6 +6784,12 @@ const battleFillUnionSchema = () =>
           }),
           Schema.Struct({
             kind: Schema.Literal("spellTargetKnownWilling"),
+            casterId: CombatantId,
+            targetId: CombatantId,
+            sourceProcedureRef: BattleProcedureExecutionRef,
+          }),
+          Schema.Struct({
+            kind: Schema.Literal("spellTargetHearsAndUnderstandsCaster"),
             casterId: CombatantId,
             targetId: CombatantId,
             sourceProcedureRef: BattleProcedureExecutionRef,
@@ -10518,16 +10538,18 @@ function serializedBattleHoleExecutionReferences(
       ],
       damageTypeChoice: (value) => [source(value.sourceProcedureRef)],
       spellTargetAllocation: (value) => [source(value.sourceProcedureRef)],
-      spellTargetList: ({ sourceProcedureRef, targetSpatialFactRequest }) => [
+      spellTargetList: ({
+        sourceProcedureRef,
+        targetSpatialFactRequest,
+        targetHearingFactRequest,
+      }) => [
         source(sourceProcedureRef),
-        ...(targetSpatialFactRequest === undefined
-          ? []
-          : [
-              source(
-                targetSpatialFactRequest.sourceProcedureRef,
-                targetSpatialFactRequest.casterId,
-              ),
-            ]),
+        ...[targetSpatialFactRequest, targetHearingFactRequest].flatMap(
+          (request) =>
+            request === undefined
+              ? []
+              : [source(request.sourceProcedureRef, request.casterId)],
+        ),
       ],
       attackRoll: (value) =>
         Match.value(value).pipe(
@@ -10946,6 +10968,7 @@ function serializedRuntimeCommandReferencePolicy(
       changeWeaponGrip: actorOwned,
       exchangeSpellSlotForFeatureUse: actorOwned,
       linkedDefenseResistanceDamageShareSeparation: actorOwned,
+      completeSuggestedActivity: actorOwned,
       endPersistentAreaSaveConditionEscapeForAreaRemoval: actorOwned,
       endPersistentAreaSaveConditionEscapeForDeparture: actorOwned,
       persistentAreaSaveConditionEscapeSave: actorOwned,
@@ -11312,7 +11335,8 @@ function serializedSpellcastingAbilityCheckTargetMatchesOccurrence(
             Match.value(target).pipe(
               Match.discriminatorsExhaustive("kind")({
                 combatant: ({ combatantId }) =>
-                  activeEffectKind === "spellEndTargetState" &&
+                  (activeEffectKind === "spellEndTargetState" ||
+                    activeEffectKind === "condition") &&
                   owner.combatantId === combatantId,
                 object: ({ objectId }) =>
                   activeEffectKind === "spellObjectContactDamage" &&
@@ -11817,6 +11841,7 @@ function selectedOccurrenceSubjectRequiresNoOccurrenceHole(
         ),
         Match.when("persistentAreaSaveDamageExit", () => true),
         Match.when("linkedDefenseResistanceDamageShareSeparation", () => true),
+        Match.when("completeSuggestedActivity", () => true),
         Match.when("detachFromCreature", () => true),
         Match.when("endAttachment", () => true),
         Match.orElse(() => false),

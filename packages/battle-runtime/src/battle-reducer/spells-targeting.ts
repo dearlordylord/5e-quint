@@ -82,7 +82,10 @@ import {
   type BattleTablePositionId,
   type CombatantId,
 } from "../identity.ts";
-import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
+import {
+  spellSpeaksToItsTarget,
+  spellTargetHasNonSpatialPrerequisites,
+} from "./spell-target-prerequisites.ts";
 import {
   singleTargetSpellRangeFeet,
   spellAttackSequencePartName,
@@ -803,6 +806,14 @@ export function spellTargetListHole(
     ...(spellInvocationRequiresKnownWillingTarget(invocation)
       ? { requiresKnownWillingTargets: true as const }
       : {}),
+    ...(spellSpeaksToItsTarget(invocation)
+      ? {
+          targetHearingFactRequest: targetHearingFactRequest(
+            actorId,
+            invocation,
+          ),
+        }
+      : {}),
     ...(targetListTargetingRequiresCaster(invocation.targeting)
       ? { requiresCasterAmongTargets: true as const }
       : {}),
@@ -819,6 +830,16 @@ export function spellTargetListHole(
     choices,
   };
 }
+
+/** The spell speaks to its target, which must hear and understand the caster. */
+const targetHearingFactRequest = (
+  casterId: CombatantId,
+  { sourceProcedureRef }: BattleExecutableSpellInvocation,
+): BattleChosenTargetFactRequest<"spellTargetHearsAndUnderstandsCaster"> => ({
+  kind: "spellTargetHearsAndUnderstandsCaster",
+  casterId,
+  sourceProcedureRef,
+});
 
 function spellTargetListFactRequest(
   actorId: CombatantId,
@@ -854,7 +875,8 @@ const spellTargetMustBeSeen = (
 ): boolean =>
   ("visibility" in invocation && invocation.visibility === "caster_can_see") ||
   invocation.procedure === "compositeTargetBuffWithAftermath" ||
-  spellSavesOnlyUnwillingTargets(invocation);
+  spellSavesOnlyUnwillingTargets(invocation) ||
+  spellSpeaksToItsTarget(invocation);
 
 function ordinarySpellTargetSpatialFactRequest(
   actorId: CombatantId,
@@ -1777,6 +1799,18 @@ function validateSpellTargetListEntry(
     !spellTargetIsKnownWilling(actorId, targetId, invocation, facts)
   ) {
     return "Spell targets must be willing: the answer needs a spellTargetKnownWilling fact for each one except the caster.";
+  }
+  if (
+    spellSpeaksToItsTarget(invocation) &&
+    !facts.some(
+      (fact) =>
+        factAnswersRequest(
+          fact,
+          targetHearingFactRequest(actorId, invocation),
+        ) && fact.targetId === targetId,
+    )
+  ) {
+    return "The spell's target must hear and understand the caster.";
   }
   return null;
 }
