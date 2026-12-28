@@ -23,6 +23,7 @@ import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-poin
 import { mistCloudFormProfile } from "./mist-cloud-form.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
 import { saveGatedCurseProfile } from "./save-gated-curse.ts";
+import { saveGatedPhantasmProfile } from "./save-gated-phantasm.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -514,6 +515,14 @@ type SaveGatedCurseRegistration = RegisteredProfileDeclaration<
 const saveGatedCurseRegistration: SaveGatedCurseRegistration =
   registeredSpellProcedureDeclaration<typeof saveGatedCurseProfile>(
     saveGatedCurseProfile,
+  );
+
+type SaveGatedPhantasmRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedPhantasmProfile
+>;
+const saveGatedPhantasmRegistration: SaveGatedPhantasmRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedPhantasmProfile>(
+    saveGatedPhantasmProfile,
   );
 
 type SavingThrowAdvantageAndMaximizedHealingRegistration =
@@ -1051,6 +1060,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   unhinderedMovement: unhinderedMovementRegistration,
   mistCloudForm: mistCloudFormRegistration,
   saveGatedCurse: saveGatedCurseRegistration,
+  saveGatedPhantasm: saveGatedPhantasmRegistration,
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,

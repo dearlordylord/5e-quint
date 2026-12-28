@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 292,
-    "covered": 275,
+    "total": 293,
+    "covered": 276,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 244,
+      "battle": 245,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 275,
+      "covered": 276,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 258,
+    "total": 260,
     "bySubject": {
-      "battle-hole-family": 133,
+      "battle-hole-family": 135,
       "battle-fill-kind": 78,
       "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 191,
+      "semantic-frontier": 192,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 67,
+      "table-owned-fact": 68,
       "unsupported-dead-branch": 0
     }
   },
@@ -10456,6 +10456,40 @@
         "UBIQUITOUS_LANGUAGE.md#Vision and Light"
       ],
       "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
+    },
+    {
+      "id": "BATTLE.SPELL.PHANTASM",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/phantasm.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-phantasm"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+        "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Phantasmal Force",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell puts an illusion on a creature that fails its save, which only that creature perceives: it can see through it with a Study action, which ends the spell, and once on each of the caster's turns a dangerous phantasm damages it from near by"
     }
   ],
   "battleHoleFrontier": [
@@ -11501,12 +11535,13 @@
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
         "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
-        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT"
+        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
+        "BATTLE.SPELL.PHANTASM"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, seeing through a phantasm, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -13209,6 +13244,31 @@
     },
     {
       "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.PHANTASM"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattlePhantasmReachFactsHole",
+      "reason": "The table says whether a phantasm is a dangerous creature or a hazard and how far its target is from it. The battle never decides what an illusion looks like or where it stands.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.PHANTASM"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattlePhantasmDamageRollHole",
+      "reason": "The damage a phantasm deals on its caster's turn is a caller roll. Shared HP damage and damage disposition own its application; the phantasm owner covers which creature takes it and when.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
       "holeKind": "frightenedSourceSight",
@@ -14633,6 +14693,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
       "profileId": "spell.invocation-sunlight-emission"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "profileId": "spell.invocation-phantasm"
     }
   ],
   "qntOwnerRoles": [
@@ -20107,6 +20171,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models what a casting leaves on its target, which of a creature's phantasms it perceives, the Study check that ends one, and when a phantasm can deal damage.",
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the save, a Study check at and below the save DC, the 5-foot reach of a dangerous phantasm, one damage roll on each of the caster's turns, the most recent of one spell's castings, and suppressed magic.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of two casters and their target: castings, saves, a phantasm's damage from near and too far away, and Study checks, checked against the phantasm model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [
@@ -22444,6 +22526,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-object-hit-point-damage-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
       "role": "semantic-core"
     },
     {
@@ -31881,6 +31973,31 @@
         "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "fold",
+        "if-expression",
+        "import",
+        "int",
+        "list",
+        "pure-def",
+        "record",
+        "record-update"
+      ],
+      "obligationId": "BATTLE.SPELL.PHANTASM",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -32216,6 +32333,7 @@
     "spell.invocation-object-light",
     "spell.invocation-ongoing-spell-ending",
     "spell.invocation-persistent-armor-effect",
+    "spell.invocation-phantasm",
     "spell.invocation-ray-of-enfeeblement-d20-lifecycle",
     "spell.invocation-ray-of-enfeeblement-damage-penalty",
     "spell.invocation-restraining-area-save-damage",

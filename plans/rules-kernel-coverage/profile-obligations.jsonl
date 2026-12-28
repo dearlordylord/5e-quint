@@ -293,3 +293,4 @@
 {"profileId":"unit-feature.giant-ancestry-after-hit","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.giant-ancestry-damage-taken","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"spell.invocation-sunlight-emission","obligationIds":["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"]}
+{"profileId":"spell.invocation-phantasm","obligationIds":["BATTLE.SPELL.PHANTASM"]}

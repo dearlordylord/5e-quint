@@ -16,6 +16,7 @@ import {
   type BattleState,
 } from "./index.ts";
 import {
+  assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   battleAreaId,
   battleId,
   battleProcedureExecutionRefForTest,
@@ -666,7 +667,8 @@ test("public Sacred Flame damage triggers the same ward", () => {
   expect(damageProtections(result.state, cleric)).toEqual([]);
 });
 
-test("a fourth-level Dispel Magic ends the ward on its target", () => {
+/** The ward's target chosen for a Dispel Magic from a slot of this level. */
+function dispelledWardTarget(slotLevel: number) {
   const state = startBattleRight({
     battleId: battleId("ward-dispel"),
     combatants: [
@@ -683,7 +685,7 @@ test("a fourth-level Dispel Magic ends the ward on its target", () => {
         spellcasting: wizardSpellcasting({
           cantrips: [],
           preparedSpells: [spellRecord("dispel_magic")],
-          spellSlots: [{ spellLevel: 4, count: 1 }],
+          spellSlots: [{ spellLevel: slotLevel, count: 1 }],
         }),
       }),
     ],
@@ -702,28 +704,44 @@ test("a fourth-level Dispel Magic ends the ward on its target", () => {
     "ongoingSpellTargetChoice",
   );
   const target = { kind: "combatant", combatantId: cleric } as const;
-  const result = requireResolved(
-    resolveBattleSubject({
-      state: active,
-      subject,
-      fills: [
-        {
-          kind: "ongoingSpellTargetChoice",
-          holeId: hole.holeId,
-          value: target,
-          spatialFacts: [
-            {
-              kind: "ongoingSpellTargetWithinRange",
-              casterId: foe,
-              sourceProcedureRef: hole.procedureRef,
-              target,
-              rangeFeet: movementFeet(120),
-            },
-          ],
-        },
-      ],
-    }),
-  );
+  return resolveBattleSubject({
+    state: active,
+    subject,
+    fills: [
+      {
+        kind: "ongoingSpellTargetChoice",
+        holeId: hole.holeId,
+        value: target,
+        spatialFacts: [
+          {
+            kind: "ongoingSpellTargetWithinRange",
+            casterId: foe,
+            sourceProcedureRef: hole.procedureRef,
+            target,
+            rangeFeet: movementFeet(120),
+          },
+        ],
+      },
+    ],
+  });
+}
+
+test("a fourth-level Dispel Magic ends the ward on its target", () => {
+  const result = requireResolved(dispelledWardTarget(4));
   expect(damageProtections(result.state, cleric)).toEqual([]);
   expect(requireCombatant(result.state, cleric).hp).toBe(3);
+});
+
+test("a third-level Dispel Magic asks for a check against the ward on its target", () => {
+  const asked = dispelledWardTarget(3);
+  if (asked.tag !== "needsHoles" || asked.frontier.kind !== "holes")
+    throw new Error("Expected the spellcasting ability check.");
+  expect(requireHole(asked, "spellcastingAbilityCheck")).toMatchObject({
+    dc: 14,
+  });
+  assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+    snapshot: asked.snapshot,
+    subject: asked.frontier.replaySubject,
+    holes: asked.frontier.holes,
+  });
 });
