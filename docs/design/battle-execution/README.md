@@ -4,11 +4,13 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** What does a procedure need to remember across a Reaction? The [Grease case](migration.md#which-cast-owns-the-slot) showed that the Wizard who owes a slot can be someone other than the attacker. Now suppose a response ends one effect and starts an identical one. When the original call returns, can it finish its work without changing the replacement?
+**Unit authorship stays declarative.** [Content authors write Units in Dhall](procedures.md#who-authors-content). When Surface can express the rule and Core can run it, adding a Unit should require only that data. If a mechanic is missing, prefer extending the shared vocabulary and its interpretation. Code specific to an individual SRD Unit is a last resort.
 
-**Next comparison.** Take the [proposed distinctions between a source, a use and a lasting effect](procedures.md#which-effect-did-the-call-mean) to an independent survey of SRD 5.2.1 rules. Look for two cases that would appear identical to the procedure yet require different outcomes. We are waiting for that taxonomy. It would be premature to settle the types, how Core finds applicable rules or whether the examples cover the SRD.
+**Where we stopped.** Which parts of a hit survive a Reaction? If damage kills the target, skip a pending Topple. If damage ends Holy Aura, the attacker can still owe a save. Asking only which effects are active now loses that obligation. The [SRD survey](procedures.md#what-did-the-srd-survey-add) gives more cases where similar states require different outcomes.
 
-**Leading candidate for Core.** Try [queries, transitions and procedures](procedures.md#what-can-a-procedure-read-or-change). Keep the roll, read the hit again after Shield and apply each change to the current world. This is a sketch of how to write rules. It leaves the API and the representation of changes open.
+**Next comparison.** [Trace two attacks from their Dhall definitions](procedures.md#which-choices-belong-to-this-hit). Start with Brutal Strike, Topple and a Reaction. Then try Sneak Attack with Cunning Strike. Can the same Core procedure preserve each choice, ask at the right time and deal damage once? Identify any missing Surface relationship before proposing a new interface.
+
+**Leading candidate for Core.** Try [queries, transitions and procedures](procedures.md#what-can-a-procedure-read-or-change). Keep the roll, read the hit again after Shield and apply each change to the current world. This sketch shows how Core interprets the rules a Unit describes. It leaves the API and the representation of changes open.
 
 **The switch to a new execution engine remains on hold.** Choose how to write Core procedures first. [Migration](migration.md#current-frontier) tests individual changes inside the existing transaction. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
 
@@ -23,7 +25,7 @@ These constraints guide the design session. [ADR 0009](../../adr/0009-battle-con
 - [The procedure that needs an external fact asks for it](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log). The table chooses how creatures move and reports relevant events. Early answers stay invisible until requested and accepted.
 - Each attempt works with a [private immutable world](#which-world-should-a-heal-use). Nested calls see earlier changes, including obligations of outstanding casts. Battle Runtime owns accepted answers, their order and committed costs.
 - A [legal decision to decline or cancel](#what-happens-when-the-player-says-no) is a game fact and can have consequences. A [technical refusal](#is-a-countered-spell-a-rejected-input) ends the attempt without publishing changes. Reserve exceptions for a broken invariant (panic).
-- We can rewrite mechanics when changing execution technology. Judge the resulting play and responsibilities. Restrict the authoring language when a restriction buys a specific guarantee.
+- We can rewrite mechanics when changing execution technology. Judge the resulting play and responsibilities. Restrict how developers write Core procedures when a restriction buys a specific guarantee.
 
 Keep one owner through completion. [Correct HP can hide a turn that cannot end](#can-the-wizard-end-the-turn). Finish [responses to each hit](#what-can-change-before-the-orb-leaps) before asking for the next target. Reject premature answers, preserve [legal ways to pay](#who-can-still-cast-shield) and never ask for the same decision twice because [reporting it failed](#when-can-the-table-see-an-event).
 
@@ -87,7 +89,9 @@ Use the [draft criteria in #1661](https://github.com/dearlordylord/5e-quint/issu
 
 A change to one or two shared procedures can be reasonable if the new rule needs it. Explain why. The number of places to update must stay bounded as more Units use the same interaction. A single function with a new case for every Unit still fails this test. The prototype exercised Orb. It didn't establish coverage across all attack paths.
 
-**Can a less capable agent write the next rule correctly?** Give a fresh agent the rule text and the immediate contracts without the design discussion or a reference solution. Independently establish what the table should see. Keep the first attempt. Record which extra rules the agent needed to read, where behavior first diverged, and what it took to correct. Check both an eligible and an ineligible caller. For production changes, include independent MBT and actual play through both MCP surfaces.
+**Can a less capable agent write the next rule correctly?** Separate the [content and development tasks](procedures.md#who-authors-content). For a supported mechanic, check whether the agent can add another Unit in Dhall without writing a handler. For a new mechanic, check what the developer had to add to Surface and Core and whether the next Unit can reuse it.
+
+Give a fresh agent the rule text and the immediate contracts without the design discussion or a reference solution. Independently establish what the table should see. Keep the first attempt. Record which extra rules the agent needed to read, where behavior first diverged, and what it took to correct. Check both an eligible and an ineligible caller. For production changes, include independent MBT and actual play through both MCP surfaces.
 
 Review readability separately. Can a human trace what triggered the decision, which costs survived it and what the table can do next? Prefer the design that prevents mistakes and leaves the rule easy to follow. Count a restriction on authority in its favor only if we can name the mistake it prevents. The [Uncanny Dodge trial](#what-did-adding-uncanny-dodge-cost) is evidence about local edits. The [Shield trial](#what-does-counterspell-interrupt) shows why a short procedure and passing ordinary attacks alone give too little evidence. A Ranger with Multiattack Defense exposed a mistake in when a hit became final.
 

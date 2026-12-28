@@ -30,10 +30,16 @@ because it tried to start a command the creature had already obeyed.
 
 ## How calls would work
 
-Surface describes each Unit's rules. Core owns shared procedures such as
-making an attack and applying damage. Core decides when to offer a Reaction
-and what it costs. Runtime records the cost when the creature pays it.
-The interpreter handles a Reaction like any other call.
+[Content authors describe each Unit in Dhall](../design/battle-execution/procedures.md#who-authors-content).
+A Unit that uses supported mechanics should need no TypeScript of its own.
+For a new mechanic, prefer extending Surface and its shared interpretation.
+Code specific to a single SRD Unit remains a last resort.
+
+Core owns shared procedures such as making an attack and applying damage.
+For example, [Shield](../../packages/surface/content/shield.dhall) declares
+its Reaction trigger. Core checks the trigger and determines when to offer
+the Reaction. Runtime records the cost when the creature pays it.
+The execution mechanism handles a Reaction like any other call.
 
 Let the vocabulary grow with the rules. A developer can add a local query
 or combine existing operations without registering each new expression
