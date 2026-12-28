@@ -235,7 +235,7 @@ describe.each(SURFACES)("Blink played on the %s surface", (surface) => {
       await startsBattle(table, [ogre(OGRE, 25), ogre(SECOND_OGRE, 7)]);
       await endsTurn(table);
       await table.act(castsSpell("Blink"), []);
-      for (const _ of ROLLS.slice(1)) {
+      for (let turn = 1; turn < ROLLS.length; turn += 1) {
         await endsTurn(table, onD6(1));
         await endsTurn(table);
         await endsTurn(table);
