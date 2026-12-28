@@ -1,5 +1,28 @@
 # Admission-owned caller experiment
 
+## Maintained Concentration and reverse admission
+
+Branch `research/1349-held-touch-and-reverse` builds on `3c57a3dca6`. The original caller witness now runs both Concentration outcomes. The maintained branch restores before the same eight answers, rejects stale Ray and malformed Touch replies, restores their returned retry and finishes the first attack at Wizard 17/Fighter 24 HP. It preserves original Concentration, one Action, one third-level slot and the Ray caster's one Reaction.
+
+After three actual End Turns, this branch discovers `repeatSiphon` despite having spent the only eligible slot. It answers target, attack and 3d6 through the existing public transaction. Another 1, 2 and 3 finishes at Wizard 20/Fighter 18 HP, spends the new turn's Action, keeps the slot expended once and preserves the same Concentration object. Another repeat is no longer offered, and End Turn settles. This tests the native repeat after the candidate's initial cast, not a migrated repeat procedure. The failed branch still offers no repeat. Independent expectations came first from SRD spells.md:5753–5755 and rules-glossary.md:451–459.
+
+The reverse-direction admission gate is **negative**. Native Touch reaches its real attack-hit window. The test takes the offered `releaseReadiedSpell` interrupt decision with the pending Touch session/token and sends it to the candidate's only invocation entry. `openBattleRuntimeInvocation` immediately refuses with `foreignTransaction`: it only accepts a null token and an ordinary subject. The same genuine decision through `settleBattleRuntimeTransaction` opens the native Ray target question. Parent state remains unchanged by the candidate refusal.
+
+This gate submits neither a child ordinary subject at an interrupt frontier nor a fabricated child result. Its resolution argument is the existing parent frontier; the candidate refuses before consuming it. It proves this entry cannot admit the legitimate nested selection. Candidate Ray never executes, so reverse return and recovery remain unverified. Routing to the candidate after native release has begun would switch implementation mid-call and was not attempted.
+
+```sh
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t 'maintained true|reverse admission'
+```
+
+The full run deliberately exits 1: six laboratory cases pass, one reverse-admission gate fails. Independent execution of the second command gave one pass, one failure and five skipped, exit 1. Review confirmed the input is the legitimate offered decision and the native control reaches Ray's target question. No production implementation changed.
+
+Final battle-runtime typecheck passes, including both save outcomes and the reverse gate. Existing native controls and ordinary ordering MBT remain the preceding `3c57a3dca6` evidence; no new mixed-call model or MCP claim is made by these test-only changes.
+
+Next route the candidate at the legitimate interrupt selection under Runtime's existing parent owner, before native child admission. Do not remove the guard, create a second root owner or substitute standalone child completion for native parent resumption. Preserve the live route and cutover requirements.
+
+## Historical typed-return comparison at 3c57a3dca6
+
 ## Typed child return before completion projection
 
 Branch `research/1349-typed-child-return` builds on `ba03a5d710`. The native continuation explicitly requests `completion: { kind: "returnToInvocation" }`. When the child closes, `resumeInterruptedProcedure` produces that typed completion and the parent's existing unfinished phase. Projection validates the matching phase and runs shared completion cleanup without replacing it with subject selection. Runtime requires the marker, matching subject/phase, empty stack and exact registered owner/session/token, then returns `returnedToInvocation` and retires the owner. No test interception, exception or completed-phase reconstruction participates.
