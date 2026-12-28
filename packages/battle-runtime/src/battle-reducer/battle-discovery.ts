@@ -11,6 +11,8 @@ import {
   combatantIdsOnBattlefield,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { heldPotionActs } from "./held-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -353,7 +355,9 @@ function discoverBattleActCandidatesInternal(
     includeReady,
     battleObserverSenses,
   ).filter(
-    ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
+    ({ subject }) =>
+      awayFromBattlefieldSubjectIssue(state, subject) === null &&
+      mistCloudFormSubjectIssue(state, subject) === null,
   );
   return actsWithOwedDestructionRolls(state, acts);
 }
@@ -1026,6 +1030,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...studyPhantasmActs(state, actorId));
   acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
+  acts.push(...endMistCloudFormActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
       effect.end.escape.kind === "abilityCheck" &&
@@ -2641,6 +2646,25 @@ function extinguishFireActs(
     ? [
         {
           subject: { tag: "action", actorId, action: "extinguishFire" },
+          initialHoles: [],
+        },
+      ]
+    : [];
+}
+
+/** The misty actor's Magic action to end the spell on itself. */
+function endMistCloudFormActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  return creatureIsMistCloud(actor) &&
+    combatantCanTakeActions(state, actor) &&
+    !actorHasStatBlockMultiattackActionResource(state, actorId) &&
+    canSpendAction(state.currentTurnResources, "magic")
+    ? [
+        {
+          subject: { tag: "action", actorId, action: "endMistCloudForm" },
           initialHoles: [],
         },
       ]

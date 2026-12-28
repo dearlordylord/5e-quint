@@ -319,25 +319,21 @@ export const declines: Answer = (hole) =>
     ? { value: "decline" }
     : undefined;
 
-export const keepsConcentration: Answer = (hole) =>
-  hole.kind === "concentrationSavingThrow"
-    ? {
-        value: {
-          succeeded: true,
-          d20TestRoll: { tag: "single", naturalD20: 15 },
-        },
-      }
-    : undefined;
+/** The Concentration save, with two equal dice where it has Advantage. */
+const concentrationSave =
+  (succeeded: boolean, face: number): Answer =>
+  (hole) =>
+    hole.kind === "concentrationSavingThrow"
+      ? {
+          value: {
+            succeeded,
+            d20TestRoll: rolled(hole, face, face).d20TestRoll,
+          },
+        }
+      : undefined;
 
-export const losesConcentration: Answer = (hole) =>
-  hole.kind === "concentrationSavingThrow"
-    ? {
-        value: {
-          succeeded: false,
-          d20TestRoll: { tag: "single", naturalD20: 2 },
-        },
-      }
-    : undefined;
+export const keepsConcentration = concentrationSave(true, 15);
+export const losesConcentration = concentrationSave(false, 2);
 
 /** The creature that fell lands, and the fall deals it this much. */
 export const landsFor =

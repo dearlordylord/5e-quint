@@ -39,6 +39,8 @@ import {
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { damageTakenReactionRequestsField } from "./battle-reducer/damage-taken-reaction-requests.ts";
+import { withMistCloudForm } from "./gaseous-form.test-support.ts";
 import { battleRetaliationReactionAttackSupportForUnit } from "./unit-feature-support.ts";
 
 describe("battle runtime: Barbarian Retaliation", () => {
@@ -229,6 +231,27 @@ describe("battle runtime: Barbarian Retaliation", () => {
         includeRetaliationWitness: true,
       }),
     ).toMatchObject({ tag: "needsHoles" });
+  });
+
+  // .references/srd-5.2.1/spells.md, "Gaseous Form": "the target can't attack".
+  test("doesn't ask about or offer Retaliation to a creature in the form of a misty cloud", () => {
+    const solid = barbarianRetaliationBattle();
+    const misty = withMistCloudForm(solid, fighterId);
+    const requests = (state: BattleState) =>
+      damageTakenReactionRequestsField(state, {
+        damageSourceId: goblinId,
+        damagedIds: [fighterId],
+        distanceIsAsked: false,
+      }).damageTakenReactionRequests;
+
+    expect(requests(solid)).toHaveLength(1);
+    expect(requests(misty)).toBeUndefined();
+    expect(
+      resolveGoblinScimitarDamage({
+        state: misty,
+        includeRetaliationWitness: true,
+      }),
+    ).toMatchObject({ tag: "resolved" });
   });
 
   test("reads the damage-taken trigger's range from the record", () => {

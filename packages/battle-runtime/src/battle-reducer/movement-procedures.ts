@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import {
   frightenedSourceApproachIssue,
   type FrightenedRouteLimit,
@@ -1861,7 +1862,11 @@ function validateCreatureSpaceTraversalMovementFact(
     if (occupantIssue !== null) return occupantIssue;
     seenOccupants.add(occupiedSpace.occupantId);
   }
-  return creatureSpaceTraversalDestinationIssue(fact);
+  // "The target can enter and occupy the space of another creature" (Gaseous
+  // Form).
+  return creatureIsMistCloud(mover)
+    ? null
+    : creatureSpaceTraversalDestinationIssue(fact);
 }
 
 function creatureSpaceTraversalOccupantIssue(

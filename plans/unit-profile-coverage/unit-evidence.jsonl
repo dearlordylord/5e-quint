@@ -733,6 +733,7 @@
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"},"unitId":"druid_wild_resurgence"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-revivify.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-REVIVIFY"},"unitId":"revivify"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-FREEDOM-OF-MOVEMENT"},"unitId":"freedom_of_movement"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-gaseous-form.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-GASEOUS-FORM"},"unitId":"gaseous_form"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-CHARM-MONSTER"},"unitId":"charm_monster"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-PHANTASMAL-KILLER"},"unitId":"phantasmal_killer"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-fear.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-FEAR"},"unitId":"fear"}
