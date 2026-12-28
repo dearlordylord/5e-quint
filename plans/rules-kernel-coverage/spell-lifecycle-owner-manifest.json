@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "07890adb32c8da1d302eec60b335a7e7081f85a405f55b7d51a227b60d4b1b40"
+        "sha256": "da83e8c07aafe023f3c1929c171c45832812cb58903cf06eb852444e06c1bb35"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "0923d5927f0fe23a00eef93c9f786ca4c3f9ba499c0faef7e3c6dc3f2d687266"
+        "sha256": "b544653fad4042238dfc9fddcb8c88667d4e3f9f9b0816d274455b1fddd05884"
       }
     ]
   },
@@ -766,6 +766,7 @@
     "packages/battle-runtime/battle-runtime-armor-spell-resolution.qnt",
     "packages/battle-runtime/battle-runtime-cloudkill-area-hazard.qnt",
     "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath-tests.qnt",
+    "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
     "packages/battle-runtime/battle-runtime-glyph-durable-occurrence.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
@@ -802,6 +803,7 @@
     "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
     "packages/battle-runtime/src/dragons-breath-granted-action.mbt.test.ts",
     "packages/battle-runtime/src/dragons-breath-initial-effect.mbt.test.ts",
+    "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts",
     "packages/battle-runtime/src/find-familiar-companion-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/find-familiar-lifecycle.test.ts",
     "packages/battle-runtime/src/flaming-sphere-hazard-ram.mbt.test.ts",
@@ -911,6 +913,7 @@
     "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dragons-breath-granted-action.mbt.qnt",
     "packages/battle-runtime/battle-runtime-dragons-breath-initial-effect.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
     "packages/battle-runtime/battle-runtime-find-familiar-companion-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
     "packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
@@ -942,11 +945,11 @@
     "counts": {
       "semanticCore": 159,
       "bridge": 4,
-      "mbtFixture": 1,
+      "mbtFixture": 2,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 176
+      "totalResolvedOwnerPaths": 177
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1117,6 +1120,7 @@
         "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt"
       ],
       "mbtFixture": [
+        "packages/battle-runtime/battle-runtime-enclosing-barrier.mbt.qnt",
         "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt"
       ],
       "proofOnly": [
@@ -1182,8 +1186,8 @@
   "pathCounts": {
     "obligationCount": 79,
     "sourceOrPure": 324,
-    "parityOrFixture": 137,
-    "qntFixtureSpec": 36,
+    "parityOrFixture": 139,
+    "qntFixtureSpec": 37,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
