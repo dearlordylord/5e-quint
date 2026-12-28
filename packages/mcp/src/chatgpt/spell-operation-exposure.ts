@@ -266,6 +266,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "stagedSaveCondition",
   ),
+  sunlightEmission: refineOperations("spellOperations", "sunlightEmission"),
   targetingSaveInterdiction: refineOperations(
     "spellOperations",
     "targetingSaveInterdiction",
@@ -373,6 +374,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   spellEmanationAura: tool("cast_spell"),
   spellHostedWeaponAttack: tool("cast_spell"),
   stagedSaveCondition: tool("cast_spell"),
+  sunlightEmission: tool("cast_spell"),
   targetingSaveInterdiction: tool("cast_spell"),
   temporaryAbilityCheckRollMode: tool("cast_spell"),
   triggeredArmorDefense: tool("cast_spell"),

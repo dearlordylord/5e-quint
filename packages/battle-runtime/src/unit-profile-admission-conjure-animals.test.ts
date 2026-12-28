@@ -133,7 +133,10 @@ function resolved(result: BattleResolutionResult): BattleState {
 
 function visibleSpace(
   casterSightFacts: ObserverSightSpatialFacts = POINT_IN_PLAIN_VIEW,
-): AreaFillValue {
+): Extract<
+  AreaFillValue,
+  { readonly kind: "unoccupiedSpaceOriginEmanationArea" }
+> {
   return {
     kind: "unoccupiedSpaceOriginEmanationArea",
     areaId: packAreaId,
