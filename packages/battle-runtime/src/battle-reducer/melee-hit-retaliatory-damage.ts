@@ -18,10 +18,8 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  isTableFallResolutionFrame,
-  snapshotBattle,
-} from "./battle-snapshot.ts";
+import { snapshotBattle } from "./battle-snapshot.ts";
+import { isTableFallResolutionFrame } from "./falling-creature.ts";
 import { fillsAnswerDistinctHoles } from "./damage-lifecycle-answers.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import type { MeleeHitOnCreature } from "./melee-hit-on-creature.ts";
@@ -34,6 +32,7 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { participantIsDead } from "./turn-order-advance.ts";
+import { withoutCurrentFrame } from "./without-current-frame.ts";
 
 /**
  * The state after a melee attack roll's hit, with the damage the target's
@@ -345,8 +344,4 @@ function resolveRolledRetaliatoryDamage(
     reactionSpellTargetFacts: frame.reactionSpellTargetFacts,
     unexpectedFillMessage: UNEXPECTED_FILL,
   });
-}
-
-function withoutCurrentFrame(state: BattleState): BattleState {
-  return { ...state, interruptStack: state.interruptStack.slice(0, -1) };
 }

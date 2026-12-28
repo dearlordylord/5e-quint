@@ -36,6 +36,27 @@
   Sphere's place stay with the table (ASSUMPTIONS A210).
 - Fixed: a spell cast with Subtle Spell always costs its Sorcery Point. For many
   spells, such as Blur or True Strike, it cost none.
+- Fixed: a creature that fell took no damage. The battle only reported the damage
+  after Slow Fall. The landing now takes it off the creature's Hit Points as
+  Bludgeoning damage: Temporary Hit Points, Resistance, Immunity, the saving
+  throw to keep Concentration, dropping to 0 Hit Points and Death Saving Throw
+  failures all apply. A creature that takes damage lands Prone, unless it is
+  immune to that condition. The landing refuses more than 120, the most that
+  20d6 deals. While it is owed, the table can still end a Warding Bond that the
+  fall stretched too far, and a creature that leaves the battle doesn't cancel
+  the falls of the others.
+- Breaking: every reported fall asks for its landing. After `creatureFalls`, or a
+  granted flight that ends with `cannotStopFall`, the only act is
+  `resolveFallDamageLanding`, with the hole `fallDamageLanding` for the damage the
+  table rolled. It used to be asked only after Slow Fall. A fall that Feather
+  Fall slows still asks nothing when it lands. The interrupt frame
+  `fallDamageLandingMitigation` is now `fallDamageLanding`, a `creatureFalls`
+  checkpoint has `fallDamageReductionAmount` in place of `landingMitigations`, and
+  the function `resolveFallDamageLanding` and the type
+  `BattleFallDamageLandingResult` are gone: answer the act.
+  `fallLanding.effectiveFallDamage` is what the creature took, after Resistance
+  too, and is already off its Hit Points: a host that took it off itself has to
+  stop.
 - Breaking: `characterSheetResources` lists each recovery that works once until a Long
   Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
   resource with its `count` and `expended`, which MCP's character output shows

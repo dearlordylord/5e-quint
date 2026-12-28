@@ -2,31 +2,28 @@ import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L14G-03A-MONK-SLOW-FALL-RUNTIME monk_slow_fall
 // UNIT-IDENTITY-REPLAY: L14G-03A-MONK-SLOW-FALL-RUNTIME monk_slow_fall doSlowFallReduceDamage doSlowFallPreventDamage
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.reaction-roll-or-damage-reduction
 import { classLevel } from "@dnd/shared/types";
-import {
-  type BattleState,
-  type CombatantId,
-  openCreatureFallsInterruptWindow,
-  resolveFallDamageLanding,
+import type {
+  BattleRuntimeSession,
+  BattleState,
+  CombatantId,
 } from "./index.ts";
 import {
+  answersFall,
+  fallingInSight,
+  landed,
+} from "./fall-damage.test-support.ts";
+import {
   characterBattleFeatureInitForTest,
-  battleFrontierInterruptDecisionForState,
   battleId,
   characterSeed,
   combatantId,
-  damageAmount,
-  findHole,
   hasCondition,
-  interruptDecisionFill,
-  reactionModifierChoice,
   reactionModifierUnitRefWithProfile,
-  resolveBattleInterrupt,
-  startBattleRight,
+  startBattleSessionRight,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
@@ -47,7 +44,7 @@ defineSelectedIdentityReplayWitness({
   describeLabel: "Slow Fall selected identity replay",
   taskId: "L14G-03A-MONK-SLOW-FALL-RUNTIME",
   initialProjection: projectBattleState(
-    battleWithSlowFallMonk({ level: 4 }),
+    battleWithSlowFallMonk({ level: 4 }).state,
     0,
     "init",
   ),
@@ -101,23 +98,13 @@ function resolveSlowFallScenario(input: {
   readonly rawFallDamage: number;
   readonly lastResult: SlowFallLastResult;
 }): SlowFallProjection {
-  const reactionState = resolveSlowFallReaction(
-    battleWithSlowFallMonk({ level: input.level }),
-  );
-  const landing = resolveFallDamageLanding({
-    state: reactionState,
-    targetId: monkId,
-    fallDamage: {
-      kind: "rawFallDamage",
-      amount: damageAmount(input.rawFallDamage),
-    },
-  });
-  if (landing.tag !== "landed") {
-    throw new Error("Expected Slow Fall landing resolution.");
-  }
+  const session = battleWithSlowFallMonk({ level: input.level });
+  const slowed = answersFall(fallingInSight(session, monkId), "slows");
+  const state = landed(slowed, input.rawFallDamage);
+  const before = requireCombatant(session.state, monkId);
   return projectBattleState(
-    landing.state,
-    Number(landing.effectiveFallDamage),
+    state,
+    Number(before.hp) - Number(requireCombatant(state, monkId).hp),
     input.lastResult,
   );
 }
@@ -141,9 +128,9 @@ function projectBattleState(
 
 function battleWithSlowFallMonk(input: {
   readonly level: number;
-}): BattleState {
+}): BattleRuntimeSession {
   const unit = unitLibrary.requireUnit(slowFallUnitId);
-  return startBattleRight({
+  return startBattleSessionRight({
     battleId: battleId(`slow-fall-selected-identity-${input.level}`),
     combatants: [
       characterSeed({
@@ -166,45 +153,6 @@ function battleWithSlowFallMonk(input: {
       }),
     ],
   });
-}
-
-function resolveSlowFallReaction(state: BattleState): BattleState {
-  const awaitingReaction = openCreatureFallsInterruptWindow({
-    state,
-    fallingCreatureId: monkId,
-    reactionSpellTargetFacts: [],
-  });
-  if (awaitingReaction.tag !== "needsHoles") {
-    throw new Error("Expected Slow Fall falling-trigger Reaction window.");
-  }
-  const choice = reactionModifierChoice(
-    battleFrontierInterruptDecisionForState(awaitingReaction.state)!.choices,
-    slowFallUnitId,
-    "fallDamageReduction",
-  );
-  const resolved = resolveBattleInterrupt({
-    state: awaitingReaction.state,
-    fill: interruptDecisionFill(
-      findHole(
-        battleResolutionHolesForTest(awaitingReaction),
-        "interruptDecision",
-      ),
-      {
-        kind: "resolve",
-        responderId: monkId,
-        choice: {
-          kind: "reactionRollOrDamageReduction",
-          procedureRef: choice.modifier.procedureRef,
-          modifierKind: "fallDamageReduction",
-          fills: [],
-        },
-      },
-    ),
-  });
-  if (resolved.tag !== "resolved") {
-    throw new Error("Expected Slow Fall Reaction to resolve.");
-  }
-  return resolved.state;
 }
 
 function requireCombatant(state: BattleState, id: CombatantId) {

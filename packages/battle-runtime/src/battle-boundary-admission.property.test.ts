@@ -1761,7 +1761,7 @@ describe("battle boundary admission owners", () => {
       trigger: "creatureFalls" as const,
       fallingCreatureId: fighterId,
       reactionSpellTargetFacts: [],
-      landingMitigations: [],
+      fallDamageReductionAmount: damageAmount(0),
     } as never;
     const fallModifier = {
       kind: "fallDamageReduction" as const,

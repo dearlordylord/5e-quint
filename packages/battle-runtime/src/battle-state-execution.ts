@@ -1770,7 +1770,8 @@ export type BattleInterruptCheckpoint =
       readonly trigger: "creatureFalls";
       readonly fallingCreatureId: CombatantId;
       readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
-      readonly landingMitigations: readonly BattleFallDamageLandingMitigationFrame[];
+      /** What Reactions such as Slow Fall take off the damage of the fall. */
+      readonly fallDamageReductionAmount: DamageAmount;
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "opportunityAttack";
@@ -1814,8 +1815,12 @@ export type BattleFlySpeedGrantEndFallCleanupFrame = {
   readonly targetId: CombatantId;
   readonly endedGrant: EndedFlySpeedGrantSource;
 };
-export type BattleFallDamageLandingMitigationFrame = {
-  readonly kind: "fallDamageLandingMitigation";
+/**
+ * A reported fall that waits for its landing: the table then says what damage
+ * the fall deals, and the creature takes it.
+ */
+export type BattleFallDamageLandingFrame = {
+  readonly kind: "fallDamageLanding";
   readonly targetId: CombatantId;
   readonly reductionAmount: DamageAmount;
 };
@@ -1848,7 +1853,7 @@ export type BattleInterruptFrame =
     }
   | ((
       | BattleFlySpeedGrantEndFallCleanupFrame
-      | BattleFallDamageLandingMitigationFrame
+      | BattleFallDamageLandingFrame
       | BattleMeleeHitRetaliatoryDamageFrame
       | BattleReplayContinuationFrame
       | BattleAttackDamageContinuationConcentrationFrame
@@ -12104,30 +12109,13 @@ export type BattleRawFallDamage = {
   readonly kind: "rawFallDamage";
   readonly amount: DamageAmount;
 };
-export type BattleFallDamageLandingOutcome = Pick<
-  Extract<BattleFallDamageLandingResult, { readonly tag: "landed" }>,
-  "targetId" | "effectiveFallDamage" | "fallingPronePrevented"
->;
-export type BattleFallDamageLandingResult =
-  | {
-      readonly tag: "landed";
-      readonly state: BattleState;
-      readonly snapshot: BattleSnapshot;
-      readonly targetId: CombatantId;
-      readonly incomingFallDamage: DamageAmount;
-      readonly effectiveFallDamage: DamageAmount;
-      readonly fallDamagePrevented: boolean;
-      readonly fallingPronePrevented: boolean;
-      readonly fallDamageReductionAmount: DamageAmount;
-      readonly fallingCreatureMitigated: boolean;
-    }
-  | {
-      readonly tag: "invalid";
-      readonly state: BattleState;
-      readonly snapshot: BattleSnapshot;
-      readonly reason: "missingCombatant";
-      readonly message: string;
-    };
+/** What the creature that landed took from the fall. */
+export type BattleFallDamageLandingOutcome = {
+  readonly targetId: CombatantId;
+  /** After Slow Fall, Resistance and the like; 0 if it avoided all of it. */
+  readonly effectiveFallDamage: DamageAmount;
+  readonly fallingPronePrevented: boolean;
+};
 
 /**
  * Durable committed mechanical checkpoint for a Battle Runtime state.

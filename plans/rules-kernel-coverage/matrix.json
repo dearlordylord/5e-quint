@@ -12401,7 +12401,7 @@
       "followUpTaskIds": [],
       "holeKind": "fallDamageLanding",
       "id": "BattleFallDamageLandingHole",
-      "reason": "The table reports landing and supplies the raw fall damage when mitigation still requires a roll.",
+      "reason": "The table reports the landing of a fall that no spell slows and supplies the damage it rolled.",
       "subject": "battle-hole-family"
     },
     {
@@ -12410,7 +12410,7 @@
       "fillKind": "fallDamageLanding",
       "followUpTaskIds": [],
       "id": "fallDamageLanding",
-      "reason": "The fill carries the landing report or the table's raw damage roll. The reducer computes damage mitigation and Prone.",
+      "reason": "The fill carries the table's raw damage roll. The reducer lowers it by Slow Fall, applies it to the creature that fell and computes Prone.",
       "subject": "battle-fill-kind"
     },
     {
@@ -12689,7 +12689,7 @@
       ],
       "followUpTaskIds": [],
       "id": "runtimeTableDecision",
-      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or applies the landing mitigation for that creature.",
+      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or resolves the landing of that creature.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeTableDecision"
     },
