@@ -42,7 +42,6 @@ import type {
   SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
 import type { CombatantId } from "../../identity.ts";
-import { optionalProperty } from "../../optional-property.ts";
 import { timeSpanAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
 import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
 import { casterSeesPoint } from "../caster-sight.ts";

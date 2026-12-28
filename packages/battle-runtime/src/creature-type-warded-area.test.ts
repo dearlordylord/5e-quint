@@ -26,7 +26,6 @@ import {
   withWard,
 } from "./creature-type-warded-area.test-support.ts";
 import {
-  battleAreaId,
   combatantId,
   type BattleProcedureExecutionRef,
   type CombatantId,
