@@ -93,16 +93,6 @@ type SelectedRay = Extract<
 >;
 const RAY_IMPLEMENTATION_ID = "lab1349/ray/v1";
 
-function rayResolver(subject: SelectedRay): BattleProcedureRoute["resolve"] {
-  return ({ input, interruptRouteOptions }) => {
-    expect(input.subject).toEqual(subject);
-    return resolveCandidateReadiedSpell(
-      { ...input, subject },
-      interruptRouteOptions,
-    );
-  };
-}
-
 function unwrap<A>(value: Result.Result<A, string>): A {
   if (Result.isFailure(value)) throw Error(value.failure);
   return value.success;
@@ -152,6 +142,7 @@ function createBattle(route: Route, cast: TouchCastRoute) {
   let forward: ForwardGame | null = null;
   let touchSubject: BattleSubject | null = null;
   const dependencies = new Map<string, BattleProcedureRoute["resolve"]>();
+  const rayInvocations: (readonly BattleFill[])[] = [];
 
   function observe() {
     const view = forward?.view();
@@ -219,13 +210,21 @@ function createBattle(route: Route, cast: TouchCastRoute) {
       }
       return;
     }
-    const input = {
-      session,
-      transaction,
-      operation: runtimeOperation(ask().frontier, fill),
-    };
+    const operation = runtimeOperation(ask().frontier, fill);
+    const input = { session, transaction, operation };
+    rayInvocations.length = 0;
     if (route === "candidate Ray" && release !== undefined) {
-      const resolve = rayResolver(release);
+      const resolve: BattleProcedureRoute["resolve"] = ({
+        input,
+        interruptRouteOptions,
+      }) => {
+        expect(input.subject).toEqual(release);
+        rayInvocations.push(input.fills);
+        return resolveCandidateReadiedSpell(
+          { ...input, subject: release },
+          interruptRouteOptions,
+        );
+      };
       dependencies.set(RAY_IMPLEMENTATION_ID, resolve);
       consume(
         settleBattleRuntimeTransactionWithProcedure({
@@ -237,8 +236,22 @@ function createBattle(route: Route, cast: TouchCastRoute) {
           },
         }),
       );
-    } else {
-      consume(settleBattleRuntimeTransaction(input));
+      expect(rayInvocations, "selected Ray resolver at release").not.toEqual(
+        [],
+      );
+      return;
+    }
+    consume(settleBattleRuntimeTransaction(input));
+    if (
+      route === "candidate Ray" &&
+      operation.kind === "ordinarySubject" &&
+      operation.subject.tag === "runtimeCommand" &&
+      operation.subject.command === "releaseReadiedSpell"
+    ) {
+      expect(
+        rayInvocations,
+        "selected Ray resolver received the new answer",
+      ).toContainEqual(expect.arrayContaining([fill]));
     }
   }
 
