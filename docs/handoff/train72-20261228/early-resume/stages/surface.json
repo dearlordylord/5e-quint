@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/surface",
+    "test",
+    "src/surface/schema-spell-readers.test.ts",
+    "src/surface/unit-catalog.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train72-early-resume-v1/surface.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 4.551473140716553,
+  "startedEpoch": 1798427755.7042563
+}

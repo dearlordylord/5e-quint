@@ -1,0 +1,23 @@
+# Train72 Surface publication and portable metadata — independent RULE review
+
+**ACCEPT TWO PUBLICATION ARTIFACTS; ACCEPT EXACT TWO METADATA PIN CHANGES.** Source `3403cb1191629f3587f5e6d3fac212348dc453e9`. Read CONTRIBUTING. No engine/compiler/producer/remote/public-play checks were run by this reviewer. This is not full14, API or portable production-verdict approval.
+
+## Publication
+
+Read both changed artifacts structurally against frozen HEAD and authored records/SRD. `srd-surface.json` retains597 Unit identities without additions/removals; only Daylight changes. All596 other Units, including Suggestion, are structurally identical; top-level kind and all stat blocks are identical. Daylight equals the authored record: level3 Evocation, Action, range60, V/S, one timed hour without Concentration; point-or-object origin requiring not_worn_or_carried, bright60 plus dim60 with sunlight:true, and a passive darkness-ending effect with maxSpellLevel3. Its provenance and complete rules excerpt match the local SRD Daylight entry. The shared area origin carries the object's Emanation alternative; the accepted runtime selects point/object attachment. Cover and actual overlap remain the accepted runtime/table responsibility.
+
+Read the entire changed schema by reference-aware structural comparison. Its1607→1608 definitions add the point_or_object_within_range origin; the other semantic additions are optional literal-true sunlight on bright/dim illumination and the new end_overlapping_spell_created_darkness discriminant alongside existing light dispelling. Required fields, spell-level limits and positive-distance schemas remain intact. Removing exactly these three intended additions produces identical root structure and complete multisets of reference-resolved definition fingerprints (16 expansion rounds), accounting for numbered-definition relocation and repeated inline origins. No unrelated schema change or loss of Suggestion representation was found. This is artifact inspection, not executed schema validation.
+
+Existing actual receipt: `pnpm generate:surface-publication`, cwd `[repository]`, exit0,13.325157642364502s. Stdout names aggregate/publication/Mushroom producers. Controller0 and after-map are present. Verified every saved export artifact hash in root-actual-verification, including stage logs, before/after maps and candidates. Root records all other full maps equal. These are saved operator observations, not a reviewer rerun.
+
+## Independent portable metadata
+
+Read input-delta, manual-pin-measurement, all47 reviewed input cases and candidate independent expectations, plus generator construction/fingerprint/independentOutcomeForCase. The generator copies a separately authored expected verdict only after matching the exact input fingerprint; productionOutcome is a different field and cannot supply independent approval.
+
+Independently compared all47 original cases/expectations from71 and all47 candidate inputs/verdicts. All original and candidate input fingerprints match their respective expected pins. All47 names, order, expected tags and complete issue arrays are preserved, as is the dependency contract and its fingerprint. Only valid published aggregate changes input, replacing Daylight with the measured publication record; the malformed text, shape/refinement, duplicate identity, accumulated dependency errors, Pact recovery and28 canonical dependency-role cases stay unchanged. The valid aggregate remains accepted because the reviewed Daylight representation conforms to the reviewed schema; unrelated failure cases keep their existing rules and verdicts. No expected result is recomputed from production.
+
+Approve only schemaSha256 `4bcf488b8e735374d6c9896d610e851ab95b3c7cee62eadd46877fa6784333d4` → `caab2c6796dbf7f5dabcf503cb3104f1d11fc21770cb74dfd8e6df62b820f280`, and valid-aggregate inputSha256 `ef6cd9a418ddb10b5c31778ac748bd21352909e1f280a1f0a8574363aa0c28fc` → `f6bc601653167410bf18c3fc03701ab80f3927c9a6abe4cdc295c541efa010ae`. These are compact JSON fingerprints, distinct from file-byte hashes. Exact candidate file SHA256 is `2c33e68b225387b9cea0aa85ee835982502642a83ee4bbb0c4cb028c0793343a`. No product write or dispatch is authorized/performed by this report; root controls applying the reviewed metadata.
+
+## Limits
+
+Only these publication bytes and exact metadata pin changes are accepted. No full14 pair, newly executed47-case verdict, API ledger, current combined play, CI or whole Daylight readiness is claimed. Glyph storage remains unsupported runtime scope, not an SRD ban. Suggestion's published record and independent verdicts remain unchanged.

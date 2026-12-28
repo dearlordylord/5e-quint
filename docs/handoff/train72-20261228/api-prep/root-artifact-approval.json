@@ -1,0 +1,15 @@
+{
+  "head": "17a65b3efeb0d69737ef966ccdea583b28aaf1f4",
+  "CODE": "ACCEPT",
+  "RULE": "ACCEPT",
+  "fullReviewsRead": true,
+  "allBindingsRehashed": true,
+  "manualFields": [
+    "measure.files",
+    "measure.bytes",
+    "pathLedgerSha256",
+    "contentLedgerSha256"
+  ],
+  "comparisonBaselineUnchanged": true,
+  "adoptedSHA256": "51b1c6d770e612f1d7754dd2e0e4110869cf180b6fdb01f6c73321c6a36634ca"
+}

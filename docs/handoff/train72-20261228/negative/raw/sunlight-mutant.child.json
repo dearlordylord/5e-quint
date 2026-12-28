@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/daylight-and-darkness.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train72-negative-v1/sunlight-mutant.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798427914.5665402,
+  "pid": 253682,
+  "pgid": 253682,
+  "exit": 1,
+  "elapsedSeconds": 66.28389000892639
+}

@@ -1,0 +1,20 @@
+{
+  "status": "REVIEWED_FIRST_CHILD14_PASS_WITH_EXACT_SDK_REPORT_RECONCILIATION",
+  "sourceHead": "dd53ba9076d5764e9e4eca45d69a6a9c051bd9d6",
+  "originalControllerExit": 1,
+  "sdkRenderControllerExit": 0,
+  "approvedSDKPinSHA256": "c36bc9ed633dff7b58d6e06cdf018cdc68823fe6c4b6e1c2d3ae679f9637fb2a",
+  "approvedSDKBodySHA256": "573a34d5417c0da9b52b6d8e432f07e8bdb382257b4745ccdf6fb06451477ebf",
+  "approvedChangedPaths": [
+    "packages/opaque-oracle/publication/oracle-case.schema.json",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+    "plans/sdk-raw-integration/generated-reports.sha256",
+    "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+    "scripts/authored-id-collision-sites.jsonl"
+  ],
+  "CODEreportSHA256": "9dd832f1d9713eb9557bac357342994dbae4558a9c5b073a23cc20e7c3461f00",
+  "RULEreportSHA256": "69e5394de8624f1e02d13d5a177fd2f32482561809d606c6fb0b55b9601b623f",
+  "noSyntheticOriginal78OrResult": true
+}

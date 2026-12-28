@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/surface",
+    "test",
+    "src/surface/unit-catalog.test.ts",
+    "src/surface/portable-surface.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train72-postgen-owning-v1/surface-publication-portable.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 43.06009912490845,
+  "startedEpoch": 1798431083.0718894
+}

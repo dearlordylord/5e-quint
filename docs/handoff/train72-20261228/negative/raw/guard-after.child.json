@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "python3",
+    "[evidence]/train72-negative-v1/new-server-full-guard.py",
+    "after"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798428086.2573028,
+  "pid": 263218,
+  "pgid": 263218,
+  "exit": 0,
+  "elapsedSeconds": 8.077721118927002
+}

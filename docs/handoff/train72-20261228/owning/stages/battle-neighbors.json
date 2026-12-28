@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/unit-profile-admission-daylight.test.ts",
+    "src/unit-profile-admission-darkness.test.ts",
+    "src/unit-profile-admission-glyph-of-warding.test.ts",
+    "src/unit-profile-admission-conjure-animals.test.ts",
+    "src/battle-reducer/spells-profiles-admission-result.test.ts",
+    "src/effect-execution-ref.property.test.ts",
+    "src/unit-profile-admission-suggestion.test.ts",
+    "src/unit-profile-admission-dispel-magic.test.ts",
+    "src/dispel-magic-selected-identity.test.ts",
+    "src/battle-reducer/spells-damage-fills.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train72-owning-v1/battle-neighbors.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 22.2302827835083,
+  "startedEpoch": 1798427015.8663743
+}

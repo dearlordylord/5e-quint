@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "generate:surface-publication"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 13.325157642364502,
+  "startedEpoch": 1798428365.6227603
+}

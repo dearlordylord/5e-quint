@@ -1,0 +1,289 @@
+{
+  "head": "248836cbd7a01ffbd5aa5c8d59da8782c5131e00",
+  "tree": "14b341e550fbb5464fa954def9d15045ccfcdb61",
+  "allOtherRecordedMapsEqual": true,
+  "rows": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "sha256": "8405b306b6758116f96e014b9f7325c1a73eabc214b9fcb208973ce70348601f",
+      "beforeHeader": {
+        "toolCount": 154,
+        "totalBytes": 277036,
+        "definitionCount": 168,
+        "responseBytes": 277070
+      },
+      "afterHeader": {
+        "toolCount": 154,
+        "totalBytes": 277111,
+        "definitionCount": 168,
+        "responseBytes": 277145
+      },
+      "changedRows": {
+        "disperse_spell_area": {
+          "old": {
+            "name": "disperse_spell_area",
+            "totalBytes": 1282,
+            "inputBytes": 651,
+            "outputBytes": 0,
+            "descriptionBytes": 350,
+            "definitionCount": 0,
+            "sha256": "4d3f5c4d0aea13019dddd67deeae0732c8617784fa9bf6358ec03998342576c9"
+          },
+          "new": {
+            "name": "disperse_spell_area",
+            "totalBytes": 1357,
+            "inputBytes": 651,
+            "outputBytes": 0,
+            "descriptionBytes": 425,
+            "definitionCount": 0,
+            "sha256": "ecb519e54dafc87cf50cb8dcaaed1e7e3f1e9ac57a59f2887259f3ad54ff9054"
+          }
+        }
+      },
+      "added": [],
+      "removed": [],
+      "parents": {
+        "71": {
+          "header": {
+            "toolCount": 154,
+            "totalBytes": 277036,
+            "definitionCount": 168,
+            "responseBytes": 277070
+          },
+          "added": [],
+          "removed": [],
+          "changedRows": ["disperse_spell_area"]
+        },
+        "Daylight": {
+          "header": {
+            "toolCount": 153,
+            "totalBytes": 273453,
+            "definitionCount": 166,
+            "responseBytes": 273487
+          },
+          "added": ["report_suggested_activity_done"],
+          "removed": [],
+          "changedRows": [
+            "add_combatant",
+            "advance_class_level",
+            "start_battle"
+          ]
+        }
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "sha256": "86b882b988d3423e5d7162b7924cf33ab3413e5a974f2632e4c0c3195f5914a4",
+      "beforeHeader": {
+        "toolCount": 28,
+        "totalBytes": 107933,
+        "definitionCount": 38,
+        "responseBytes": 107967
+      },
+      "afterHeader": {
+        "toolCount": 28,
+        "totalBytes": 108621,
+        "definitionCount": 38,
+        "responseBytes": 108655
+      },
+      "changedRows": {
+        "fill_battle_hole": {
+          "old": {
+            "name": "fill_battle_hole",
+            "totalBytes": 24000,
+            "inputBytes": 23621,
+            "outputBytes": 0,
+            "descriptionBytes": 50,
+            "definitionCount": 0,
+            "sha256": "7fb919fc6f6a418355113457ec5e6c02e7dbf0ba5999aaa7f6ae7582490ee18f"
+          },
+          "new": {
+            "name": "fill_battle_hole",
+            "totalBytes": 24688,
+            "inputBytes": 24309,
+            "outputBytes": 0,
+            "descriptionBytes": 50,
+            "definitionCount": 0,
+            "sha256": "b555de6b0e25ef5703ca69e1032469f96b95ee2ff8e4dc2bd5a1d093cabf46ac"
+          }
+        }
+      },
+      "added": [],
+      "removed": [],
+      "parents": {
+        "71": {
+          "header": {
+            "toolCount": 28,
+            "totalBytes": 107933,
+            "definitionCount": 38,
+            "responseBytes": 107967
+          },
+          "added": [],
+          "removed": [],
+          "changedRows": ["fill_battle_hole"]
+        },
+        "Daylight": {
+          "header": {
+            "toolCount": 28,
+            "totalBytes": 105685,
+            "definitionCount": 36,
+            "responseBytes": 105719
+          },
+          "added": [],
+          "removed": [],
+          "changedRows": [
+            "apply_character_session_operation",
+            "battle_lifecycle",
+            "fill_battle_hole",
+            "start_battle"
+          ]
+        }
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "sha256": "841e7dfdb0aa57498efb21b4dffb09e1694936ef2a144a84d9f6448cec016692",
+      "beforeHeader": {
+        "toolCount": 152,
+        "totalBytes": 274888,
+        "definitionCount": 168,
+        "responseBytes": 274922
+      },
+      "afterHeader": {
+        "toolCount": 152,
+        "totalBytes": 274963,
+        "definitionCount": 168,
+        "responseBytes": 274997
+      },
+      "changedRows": {
+        "disperse_spell_area": {
+          "old": {
+            "name": "disperse_spell_area",
+            "totalBytes": 1282,
+            "inputBytes": 651,
+            "outputBytes": 0,
+            "descriptionBytes": 350,
+            "definitionCount": 0,
+            "sha256": "4d3f5c4d0aea13019dddd67deeae0732c8617784fa9bf6358ec03998342576c9"
+          },
+          "new": {
+            "name": "disperse_spell_area",
+            "totalBytes": 1357,
+            "inputBytes": 651,
+            "outputBytes": 0,
+            "descriptionBytes": 425,
+            "definitionCount": 0,
+            "sha256": "ecb519e54dafc87cf50cb8dcaaed1e7e3f1e9ac57a59f2887259f3ad54ff9054"
+          }
+        }
+      },
+      "added": [],
+      "removed": [],
+      "parents": {
+        "71": {
+          "header": {
+            "toolCount": 152,
+            "totalBytes": 274888,
+            "definitionCount": 168,
+            "responseBytes": 274922
+          },
+          "added": [],
+          "removed": [],
+          "changedRows": ["disperse_spell_area"]
+        },
+        "Daylight": {
+          "header": {
+            "toolCount": 151,
+            "totalBytes": 271305,
+            "definitionCount": 166,
+            "responseBytes": 271339
+          },
+          "added": ["report_suggested_activity_done"],
+          "removed": [],
+          "changedRows": [
+            "add_combatant",
+            "advance_class_level",
+            "start_battle"
+          ]
+        }
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "sha256": "35b1306d302e220b0af9497e2056c7dac1206cf3d9428c22b164b5d720f9d982",
+      "beforeHeader": {
+        "toolCount": 26,
+        "totalBytes": 105515,
+        "definitionCount": 38,
+        "responseBytes": 105549
+      },
+      "afterHeader": {
+        "toolCount": 26,
+        "totalBytes": 106203,
+        "definitionCount": 38,
+        "responseBytes": 106237
+      },
+      "changedRows": {
+        "fill_battle_hole": {
+          "old": {
+            "name": "fill_battle_hole",
+            "totalBytes": 23946,
+            "inputBytes": 23621,
+            "outputBytes": 0,
+            "descriptionBytes": 50,
+            "definitionCount": 0,
+            "sha256": "8d71cefd8438f1823b421c0daf174a81e8d5c157494dc2d7c038845340eb67e7"
+          },
+          "new": {
+            "name": "fill_battle_hole",
+            "totalBytes": 24634,
+            "inputBytes": 24309,
+            "outputBytes": 0,
+            "descriptionBytes": 50,
+            "definitionCount": 0,
+            "sha256": "447a53c1dfb74d3f0a002168cfdd4f598fedcacfdfdb09f2bfe85fcc0d05d34e"
+          }
+        }
+      },
+      "added": [],
+      "removed": [],
+      "parents": {
+        "71": {
+          "header": {
+            "toolCount": 26,
+            "totalBytes": 105515,
+            "definitionCount": 38,
+            "responseBytes": 105549
+          },
+          "added": [],
+          "removed": [],
+          "changedRows": ["fill_battle_hole"]
+        },
+        "Daylight": {
+          "header": {
+            "toolCount": 26,
+            "totalBytes": 103267,
+            "definitionCount": 36,
+            "responseBytes": 103301
+          },
+          "added": [],
+          "removed": [],
+          "changedRows": [
+            "apply_character_session_operation",
+            "battle_lifecycle",
+            "fill_battle_hole",
+            "start_battle"
+          ]
+        }
+      }
+    }
+  ],
+  "limits": "Metrics snapshots retain hashes not raw serialized tools; no independent recomputation of tool-body SHA from unavailable wire body. Byte totals reconstructed from row metrics, not new tool execution.",
+  "evidenceHashes": {
+    "root-measurements.json": "88b86d977bd4342e63d9e8a6dfb568e2d44686f8b7211e8a4c626a1ba34a9d0c",
+    "export/before-actual.json": "05f8a40ba4e5553c4032eb7ac2723060004da8bae4717d0691cccad22c4579db",
+    "export/after-actual.json": "10712a5b7e3332b5e9b150be39bc1c45a192081e8b60fe38943d0d0b63b2a44a",
+    "export/stages/snapshot-candidate.json": "09e03c16dc877f27c0752399dfba45472ba3e2eada8f709370a391ccc7d2ca03",
+    "export/snapshot-candidate.vitest.json": "33ea8cef2f0ab7f3f033faa4abc25625e4444a232634f75efe69dc4d0ce22c98"
+  }
+}

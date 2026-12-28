@@ -1,0 +1,15 @@
+{
+  "head": "17a65b3efeb0d69737ef966ccdea583b28aaf1f4",
+  "secondPublicChild": 0,
+  "secondController": 0,
+  "second14Steps": true,
+  "sourceBodyCopiesRehashed": 22744,
+  "all11372LocalBodiesEqual": true,
+  "reports34Stable": true,
+  "originalFirstController": 1,
+  "firstPublic14Child": 0,
+  "sdkRenderRecovery": 0,
+  "originalFirstFailurePreserved": true,
+  "noSyntheticOriginalSuccess": true,
+  "archiveSHA256": "6ac11b07bbb0c935a575d2434b0f48ec44f84a11ac8aacf9fc6ae3acd0312da9"
+}

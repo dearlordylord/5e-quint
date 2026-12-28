@@ -1,0 +1,17 @@
+{
+  "review": "ROOT_SELF_CHECK_EXISTING_CODEC_GUARD_PARAMETER_DELTA_ONLY",
+  "head": "3403cb1191629f3587f5e6d3fac212348dc453e9",
+  "allowOnlyCanonicalFivePublicationWriterPaths": true,
+  "requiredSRDpublicationAndSchema": true,
+  "sourcePinsAPIReportsGitIndexPhysicalDependenciesUnchanged": true,
+  "normalOwnerBroadTsc2Timeout900Unchanged": true,
+  "pythonSyntaxAndBashN": 0,
+  "notIndependentArtifactApproval": true,
+  "hashes": {
+    "new-server-full-guard.py": "73c11cf6d89d17401dc11a3fbc64c42c3b9ed5f49f5f9dbeb595f16c577e2681",
+    "guard.py": "c2f748bdae61a4c7d23fc41242e3c6cc5969988c3a98e6d90eea264482605372",
+    "stage.py": "e966a3d08bb7167340eb249b51e9e18c6749ca97cef64a52400235c19e2d9810",
+    "run.sh": "1e04decacd48f8243bffd73faca6d61998e931ba7e0e4af1668eda38aa50632f",
+    "PLAN.md": "cced1454afbbc32d5e05f787b6cea19e11ba0018591a70d57e21d0838f163ca2"
+  }
+}

@@ -1,0 +1,31 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/unit-profile-admission-daylight.test.ts src/unit-profile-admission-darkness.test.ts src/unit-profile-admission-glyph-of-warding.test.ts src/unit-profile-admission-conjure-animals.test.ts src/battle-reducer/spells-profiles-admission-result.test.ts src/effect-execution-ref.property.test.ts src/unit-profile-admission-suggestion.test.ts src/unit-profile-admission-dispel-magic.test.ts src/dispel-magic-selected-identity.test.ts src/battle-reducer/spells-damage-fills.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train72-owning-v1/battle-neighbors.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/unit-profile-admission-glyph-of-warding.test.ts (107 tests) 1721ms
+ ✓ src/unit-profile-admission-dispel-magic.test.ts (40 tests) 731ms
+ ✓ src/effect-execution-ref.property.test.ts (8 tests) 2530ms
+     ✓ preserves order and facts while matching sequential allocation  607ms
+     ✓ scopes identical batches to two owners independently of source  585ms
+     ✓ mutations preserve a ref while replacements allocate fresh refs  510ms
+     ✓ exact selection rejects stale refs after replacement and removal  447ms
+     ✓ snapshot codecs reject bounded occurrence-census mutations  332ms
+ ✓ src/unit-profile-admission-conjure-animals.test.ts (59 tests) 598ms
+ ✓ src/unit-profile-admission-darkness.test.ts (22 tests) 195ms
+ ✓ src/unit-profile-admission-daylight.test.ts (41 tests) 2372ms
+     ✓ ends after its hour  962ms
+     ✓ not once the sunlight has ended or Antimagic holds it back  891ms
+ ✓ src/unit-profile-admission-suggestion.test.ts (15 tests) 400ms
+ ✓ src/dispel-magic-selected-identity.test.ts (1 test) 36ms
+ ✓ src/battle-reducer/spells-profiles-admission-result.test.ts (22 tests) 59ms
+ ✓ src/battle-reducer/spells-damage-fills.test.ts (7 tests) 40ms
+
+ Test Files  10 passed (10)
+      Tests  322 passed (322)
+   Start at  03:03:36
+   Duration  21.33s (transform 9.11s, setup 0ms, import 12.48s, tests 8.68s, environment 0ms)
+
+JSON report written to [evidence]/train72-owning-v1/battle-neighbors.vitest.json

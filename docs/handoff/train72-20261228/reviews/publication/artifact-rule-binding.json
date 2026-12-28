@@ -1,0 +1,64 @@
+{
+  "verdict": "ACCEPT_TWO_PUBLICATION_ARTIFACTS_AND_EXACT_TWO_METADATA_PINS",
+  "sourceHead": "3403cb1191629f3587f5e6d3fac212348dc453e9",
+  "outputs": [
+    {
+      "path": "packages/surface/publication/srd-surface.json",
+      "beforeSHA256": "b656076813912d813ac1375c318cc20d2809446075b4eb032d7ab79de2d47a35",
+      "afterSHA256": "7ac13d339163f347c3895d8509be676591ede33f115e003fcc0adc0208c0a5e6"
+    },
+    {
+      "path": "packages/surface/publication/srd-surface.schema.json",
+      "beforeSHA256": "2718e5443463c51d02b7a89bafbad4c0707a6c565ec7dac4a4f82c11cea407cf",
+      "afterSHA256": "1271b568e7f1611e5aae0aa48a71aabf27a7471c810427b1b3e5746fc850f290"
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "packages/surface/content/daylight.dhall",
+      "sha256": "07f7767f68ff65d83450dd91f03498001a17012f91a39fe1e95b1b706eb0ec23"
+    },
+    {
+      "path": "packages/surface/content/daylight.json",
+      "sha256": "b57076febdd88d9147a7a2163d567de114f84edfb8abb770c56f39c1aa2e2b99"
+    },
+    {
+      "path": "packages/surface/content/suggestion.json",
+      "sha256": "eac8bc9a8cf987028a2a05de0711e50d8abe17fc934174878d02cb51ca76cdd2"
+    },
+    {
+      "path": "packages/surface/src/surface/schema-spell.ts",
+      "sha256": "151ced6a024ff12a2cf99663ffd0a1b024977e6a27d70abd7c1ee6aacc3fcb3c"
+    },
+    {
+      "path": ".references/srd-5.2.1/spells.md",
+      "sha256": "90152a88952cc0bbfa5c8be88695fb6af00972e8884204f2147a8feb2e33dcc6"
+    },
+    {
+      "path": "scripts/generate-surface-portable-cases.ts",
+      "sha256": "af95f7691ff57c8943e17c17dfb8b6b85f2ee4626ca129be403991b018eb64f5"
+    }
+  ],
+  "actualReceiptBindings": {
+    "binding.json": "1926030f7ef53723562488eb4ff06464e278c9b26ec88c0f65d2ebb6e81e6d01",
+    "controller.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "after-actual.json": "9ecfeb76066036d99a031cf299150de597120b665b05ea14f74ac00ff0e23403",
+    "before-actual.json": "2e6e3af223635d3e49fa462265fa39ca67f6bb719c5b1c393366dc984081be78",
+    "changed-paths.json": "beb130329f25f149796016576b0017c9a4e190bd9a47e8a8e05e25385a2efeff",
+    "stages/surface-publication.json": "e022e1e500390209cb5dd6f93da018af178855f83de63aaa31e9b1de122ba3ca",
+    "stages/surface-publication.stdout": "8a78d01c68257e6d7685bc9957cae9e1326ec6da445c57654e6cf72d3b6c54f6",
+    "stages/surface-publication.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "portableCandidateBindings": {
+    "input-delta.json": "0fd261f93e9ee1e2f4556fcb12f58b585cc4ca06f4b4031ba09a34c9f18a98a1",
+    "manual-pin-measurement.json": "93c0eb351bd46c2cf6589d924a435817705f95b9741a38f2b5a7feb5530b9e0c",
+    "reviewed-inputs-PREP.json": "45e4ffea8d3f9df084808cdbaadf7320eb225a757096476c910f8f0f0cc96809",
+    "srd-surface-independent-expectations.candidate.json": "2c33e68b225387b9cea0aa85ee835982502642a83ee4bbb0c4cb028c0793343a"
+  },
+  "rootVerificationSha256": "f91051c79d30290352528474712772399d2b0452c579b68c19b63bb32403eeee",
+  "reportSha256": "67c4b6bf3cd05ecc14728bd7344086632b6cbab2a90a11f9f1929d624b962e2b",
+  "reviewerExecutedEngineChecks": [],
+  "full14Approval": false,
+  "independentVerdictsChanged": false,
+  "apiApproval": false
+}

@@ -1,0 +1,72 @@
+{
+  "oldSHA256": "85c21b9199a91eba48c9f75da03eb6891ed7b0cf3b09edd6a7fdddc36be9d865",
+  "newSHA256": "c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1",
+  "prefixBeforeDescriptorEqual": true,
+  "graphStats": [
+    {
+      "nodes": 13397,
+      "reachable": 13397,
+      "kindCounts": {
+        "object": 6660,
+        "map": 13,
+        "string": 17,
+        "array": 223,
+        "union": 1003,
+        "literal": 3518,
+        "number": 22,
+        "schema": 53,
+        "tuple": 499,
+        "refined": 12,
+        "undefined": 1,
+        "never": 1370,
+        "bigint": 1,
+        "set": 1,
+        "none": 2,
+        "some": 2
+      }
+    },
+    {
+      "nodes": 13435,
+      "reachable": 13435,
+      "kindCounts": {
+        "object": 6686,
+        "map": 13,
+        "string": 17,
+        "array": 224,
+        "union": 1005,
+        "literal": 3524,
+        "number": 22,
+        "schema": 53,
+        "tuple": 501,
+        "refined": 12,
+        "undefined": 1,
+        "never": 1371,
+        "bigint": 1,
+        "set": 1,
+        "none": 2,
+        "some": 2
+      }
+    }
+  ],
+  "allReferencesValid": true,
+  "refinements": 65,
+  "structuralComparisonDepth": 40,
+  "oldUnmatchedNodeCount": 372,
+  "newUnmatchedNodeCount": 410,
+  "newLiterals": [
+    "\"end_overlapping_spell_created_darkness\"",
+    "\"pointOrObjectOriginSphere\"",
+    "\"point_or_object_within_range\"",
+    "\"spellCreatedDarknessOverlapsArea\"",
+    "\"sunlightArea\"",
+    "\"sunlightEmission\""
+  ],
+  "removedLiterals": [],
+  "retainedMarkers": {
+    "completeSuggestedActivity": true,
+    "spellTargetHearsAndUnderstandsCaster": true,
+    "suggestedActivityCompleted": true,
+    "condition": true,
+    "targetHearingFactRequest": true
+  }
+}

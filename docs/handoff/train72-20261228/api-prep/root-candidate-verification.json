@@ -1,0 +1,50 @@
+{
+  "head": "17a65b3efeb0d69737ef966ccdea583b28aaf1f4",
+  "controller": 0,
+  "ordinaryChild": 1,
+  "cache": "miss",
+  "candidateNotApproved": true,
+  "all482PhysicalBodiesRehashed": true,
+  "allMapsEqual": true,
+  "comparison": {
+    "base": {
+      "measure": {
+        "files": 480,
+        "bytes": 11069185
+      },
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "5d7fd35fed5b812471e24c75cf05a1b7c5cb9ec854c24524a51e7a170d415797"
+    },
+    "head": {
+      "measure": {
+        "files": 482,
+        "bytes": 11112560
+      },
+      "pathLedgerSha256": "c83851795852b847c74c7a3d3a9f64cd5c6fea1cb0fbc47c6f0e86bb5d6a0953",
+      "contentLedgerSha256": "a9dd852122a447ba7196022b7862543f71723f2a559a40fa6d4eaccd0fb04a08"
+    },
+    "changed": [
+      "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+      "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-area-cast-discovery.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spells-active-effects.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts",
+      "packages/battle-runtime/src/battle-state-execution.d.ts",
+      "packages/battle-runtime/src/battle-subjects.d.ts",
+      "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.d.ts",
+      "packages/battle-runtime/src/procedure-execution/spell-invocation-vocabulary.d.ts",
+      "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts",
+      "packages/surface/src/surface/schema-spell.d.ts"
+    ],
+    "equalFiles": 465,
+    "added": [
+      "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.d.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.d.ts"
+    ],
+    "removed": []
+  }
+}

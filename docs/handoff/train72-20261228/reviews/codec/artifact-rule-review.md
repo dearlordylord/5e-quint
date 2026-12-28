@@ -1,0 +1,11 @@
+# Train72 continuation descriptor — RULE artifact review
+
+**ACCEPT ARTIFACT ONLY**: canonical descriptor SHA-256 `c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1`, against the provisional CURRENT71 descriptor in source `f40ea1453bef1e290ee9a9bf49eaf90a43c4b4a4`.
+
+Read the graph as data and compared it with the merged source contracts and previous descriptor. The generated file's imports, refinements, parser invocation and non-graph code are byte-equivalent after replacing the JSON graph. The graph grows from13,397 to13,435 nodes; these are descriptor nodes, not tests or game actions.
+
+Suggestion is retained: the two hearing/understanding request/fact object shapes, completion command and completed-activity marker, and three caster-or-ally damage escape shapes have equal six-level resolved structure after ignoring node-number relocation. Hearing requests still require their actual caster/source reference; the descriptor does not supply hearing answers or complete an activity automatically. The retained charm/escape contract remains independent from sunlight effects.
+
+Daylight additions agree with source: `pointOrObjectOriginSphere`, sunlight invocation, area light attachment, optional literal-true sunlight flag, `sunlightArea` with a required point/object origin, literal-false wornOrCarried for the object branch, and a required array of actual Darkness effect references. Optional question choice lists retain nonempty tuple structure; Darkness choices contain required effectRef+areaId and light choices contain required effectRef+attachment. Required effect/area/object identities use the existing refinements. No default origin, overlap, identifier, geometry or executable answer is added. The generated graph describes admitted continuation data; it does not adjudicate an overlap or provide runtime effects.
+
+The root receipt reports child/controller/finalguard0, only this descriptor changed, and all other guarded records equal. Those are existing operator observations, not rerun by this reviewer. This acceptance covers this single graph artifact and its source consistency. It does not approve the other provisional derived files, a full14-stage regeneration, API, combined gameplay or CI.

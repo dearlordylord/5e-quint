@@ -1,0 +1,28 @@
+--- packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts
++++ packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts
+@@ -58,11 +58,7 @@
+   effect: SpellCreatedDarknessEffect,
+   maxSpellLevel: BattleSpellEffectLevel,
+ ): boolean {
+-  const cast = retainedCast(state, effect);
+-  return (
+-    cast?.procedure === "magicalDarknessPointOrigin" &&
+-    spellInvocationEffectiveSpellLevel(cast) <= maxSpellLevel
+-  );
++  return false;
+ }
+ 
+ /** The standing Darkness that sunlight dispelling up to this level can reach. */
+@@ -102,11 +98,7 @@
+   light: BattleTrackedOngoingSpellLightEmitter,
+   cast: ObscuringCast,
+ ): boolean {
+-  const maxSpellLevel = sunlightDispelledDarknessMaxSpellLevel(state, light);
+-  return (
+-    maxSpellLevel !== undefined &&
+-    spellInvocationEffectiveSpellLevel(cast) <= maxSpellLevel
+-  );
++  return false;
+ }
+ 
+ /** Whether the Darkness being cast and a light it overlaps dispel one or both. */

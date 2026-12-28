@@ -1,0 +1,48 @@
+{
+  "head": "3403cb1191629f3587f5e6d3fac212348dc453e9",
+  "tree": "bd2f7f61d4c31a6c41b27d4162bca3af508b761a",
+  "controllerExit": 0,
+  "finalGuardExit": 0,
+  "allPhysicalMapsEqual": true,
+  "sourceFiles": 11372,
+  "modules": 52238,
+  "rows": [
+    {
+      "stage": "mcp-contract",
+      "files": 3,
+      "passed": 22,
+      "elapsedSeconds": 48.2979302406311
+    },
+    {
+      "stage": "surface",
+      "files": 2,
+      "passed": 211,
+      "elapsedSeconds": 4.551473140716553
+    },
+    {
+      "stage": "complexity",
+      "exit": 0,
+      "elapsedSeconds": 10.562068700790405
+    }
+  ],
+  "reusedInputsNotRerun": {
+    "previousQualifiedHead": "248836cbd7a01ffbd5aa5c8d59da8782c5131e00",
+    "head": "3403cb1191629f3587f5e6d3fac212348dc453e9",
+    "onlyChangedBodies": [
+      "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "packages/mcp/test-support/tool-context/localProcess-regular.snap"
+    ],
+    "reusedActualStages": [
+      "root-lint0",
+      "workspace-types0",
+      "battle-neighbors322PASS",
+      "mcp-play90PASS"
+    ],
+    "actualInputReason": "Only4 measured snapshot bodies changed; no runtime/typecheck/played source or dependencies changed",
+    "resumedOnly": ["failed-mcp-contract", "unrun-surface", "unrun-complexity"],
+    "notNewExecutionClaim": true
+  },
+  "strictContractPass": true
+}

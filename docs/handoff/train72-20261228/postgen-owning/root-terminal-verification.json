@@ -1,0 +1,16 @@
+{
+  "head": "17a65b3efeb0d69737ef966ccdea583b28aaf1f4",
+  "controller": 0,
+  "finalGuard": 0,
+  "sourceFiles": 11372,
+  "physicalRecords": 52238,
+  "allMapsEqual": true,
+  "actualArgvEqualsManifest": true,
+  "surfaceTests": {
+    "numTotalTests": 314,
+    "numPassedTests": 314,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "workspaceTypesSeconds": 137.73914456367493
+}

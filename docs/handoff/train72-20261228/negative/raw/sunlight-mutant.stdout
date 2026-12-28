@@ -1,0 +1,38 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/daylight-and-darkness.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train72-negative-v1/sunlight-mutant.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ❯ src/daylight-and-darkness.test.ts (19 tests | 16 failed) 47358ms
+     ✓ sheds sunlight from a point, and leaves its hour to the table  2483ms
+     × asks which standing Darkness it reaches, and dispels it 1550ms
+     × is listed when Darkness is cast, and dispels one that appears in it 1330ms
+     × dispels Darkness that the lit object is carried into later 1504ms
+     × tells the Darkness of two casters apart when the sunlight reaches one 2779ms
+     × goes on shining while others attack, cast Shield and take their turns 2852ms
+     × refuses each wrong answer, and the cast can then be cancelled 2665ms
+     × refuses each wrong answer about the light Darkness reaches 2960ms
+     ✓ sheds sunlight from a point, and leaves its hour to the table  2407ms
+     × asks which standing Darkness it reaches, and dispels it 2018ms
+     × is listed when Darkness is cast, and dispels one that appears in it 1924ms
+     × dispels Darkness that the lit object is carried into later 2134ms
+     × tells the Darkness of two casters apart when the sunlight reaches one 4758ms
+     × goes on shining while others attack, cast Shield and take their turns 3577ms
+     × refuses each wrong answer, and the cast can then be cancelled 3056ms
+     × refuses each wrong answer about the light Darkness reaches 3498ms
+     × sheds its light and dispels the Darkness if the save succeeds 2632ms
+     ✓ does neither if the save fails  3220ms
+   × what this file plays is on record 6ms
+
+  Snapshots  1 failed
+ Test Files  1 failed (1)
+      Tests  16 failed | 3 passed (19)
+   Start at  03:18:35
+   Duration  65.40s (transform 11.67s, setup 0ms, import 17.90s, tests 47.36s, environment 0ms)
+
+JSON report written to [evidence]/train72-negative-v1/sunlight-mutant.vitest.json
+[repository]/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/daylight-and-darkness.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train72-negative-v1/sunlight-mutant.vitest.json`
+Exit status 1

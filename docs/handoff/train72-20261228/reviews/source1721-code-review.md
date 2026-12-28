@@ -1,0 +1,29 @@
+# PR1721 — CODE ACCEPT (source only)
+
+Exact head9add0332cc4d988d6174016efe30cd1f1674ed51, triple-dot base8d9a4a1f0699683180502cabfd43627b4623b70c. Все119 head bodies bound в source1721-code-review-binding.json; полный patch и структурные JSON/JSONL deltas сохранены рядом. Я не автор product paths. CONTRIBUTING/архитектурная граница прочитаны. Подтверждённого блокирующего CODE-дефекта для заявленного subset не найдено. Это не verdict о готовности или новой композиции с71.
+
+## Исполнение и допуск
+
+Прочитаны sunlight-emission profile, sunlight-and-darkness, overlap choices, cast/reaction/resource dispatch, cleanup/discovery/presentation, codecs и новые union consumers. Допуск требует level3 Action, range60, timed1hour без modifiers/Concentration, point-or-object sphere60, passive sunlight60+60 и passive endDarkness max3. Redundant-signature обнаруживает испорченную форму вместо тихого fallback. Effect atoms/area origin остаются Surface фактами, общей процедурой владеет runtime; identity dispatch по Daylight отсутствует. Упрощённые названия Darkness/Light в collision allowlist относятся к процедурам и полям, не к выбору authored record.
+
+Sunlight хранится как tracked spellLightEmitter с source level/duration, area или object attachment, общими Dispel/Antimagic semantics. Object origin требует wornOrCarried:false в codec; point/object origin nonempty проверяется runtime. Opaque cover влияет на object projection, не на point attachment. Расстояние/blocked lines/overlap сообщает стол; renderer не делает вид, будто вычисляет карту. Отсутствие60-foot range в area question и regular-only Counterspell в PR явно названы пределами.
+
+Взаимодействия обеих последовательностей cast проверены по коду: sunlight cast удаляет только named qualified Darkness≤3; Darkness сначала удаляет eligible слабый свет, затем проверяет сохранившийся sunlight и либо устанавливает area, либо завершается с расходом action/slot. Level4 Darkness не принимается как dispelled overlap. Suppressed sunlight не даёт позднего dispersal. Cleanup различает concentration от full-duration glyph effect: первый заканчивает Concentration, второй удаляет только effectRef и сохраняет чужую/current другую Concentration. Refactor object-light occurrence allocator сохраняет прежний prefix/ordinal алгоритм. Поздняя команда не вычисляет overlap: это отчёт стола; summary теперь сообщает sunlight и areaId.
+
+## Тесты и модели
+
+Полностью прочитаны новые runtime1069 строк, MCP531, focused MBT driver/model и pure core/examples; изменённые соседние Glyph/Darkness/Conjure/StarryWisp/property/Surface/MCP support tests рассмотрены вместе с новым union. Runtime покрывает actual boundaries60/61/120/121, hour599/600, object cover, independent castings, slot3/4, level2/3 vs4 Darkness, monster source, unknown/repeated refs, cast ordering, glyph cleanup и Antimagic. MCP создаёт персонажей tools, копирует effectRefs из текущего offered hole и проверяет обе surfaces до end_battle; malformed origin/overlap ответы сохраняют continuation, затем cancellation возвращает исходное состояние. Counterspell success/failure только regular честно отделены. Unique labels test различает две Darkness по areaId.
+
+Модель/driver ограничены двумя caster, одним sunlight,16steps и ограниченными slots каждого уровня; glyph и слабый свет оставлены runtime tests. Подготовленные late-round battles — runtime-level MBT fixture, не public-play доказательство. Ни один из этих tests мной не запущен; авторские mutation/run claims не превращены в actual current PASS.
+
+## Все derived пути
+
+Большие generated artifacts рассмотрены через source-to-derived изменения и полный машинный structural diff, а не заявленное построчное чтение тысяч повторённых schema/projection строк. source1721-semantic-deltas.json содержит48 JSON/JSONL файлов. Daylight Dhall/JSON/publication согласованы по новой attachment, sunlight:true и maxSpellLevel3. Schema добавляет только соответствующие literals/unions/fields; complete enum inventory не потерял старых literals. Opaque schemas получают sunlightArea; continuation graph разобран как JSON13387→13425 nodes. Это статическое чтение структуры, не replay генераторов или доказательство всех graph reference edges.
+
+Дешёвые recomputations сохранены source1721-static-derivation.json: SHA256 canonical parsed publication schema0a7c4213907bdd923ffd0f93ce13ed99b10add723c82eb1362d6c7bc00064548 совпадает с pin;47 portable verdicts/dependencyContract не меняются. Все3 найденных path+sha provenance pins совпали с exact head. Profile/claim projections отражают один sunlight profile, существующий Darkness overlap owner и оба plays; SDK reorder после promotion Daylight не означает удаления соседних spell units. Collision fingerprints следуют изменению unions/функций; baseline complexity82→80 ужесточён после вынесения tracer helpers, порог не повышен. API manifest изменён как авторский веточный результат, не независимо измеренный нами API. Ignored report-body reproducibility и actual compiler/API emission не проверялись.
+
+## Destination71
+
+Чистого claim композиции нет. Пересечения: continuation descriptor/opaque/publication schemas, spell dispatch/registry/unions, asked facts/MCP instructions, snapshots и Dispel общего light emitter. Сохранять Suggestion/charm71 additions; не заменять их веточными generated bodies/ledger1721. Ранние whole-file consumers: daylight-and-darkness, suggestion-played, dispelled-charm-played, cancelled-battle-action, character-battle-spell-support-output; runtime Daylight/Darkness/Glyph/Dispel selected identity, spatial-light and StarryWisp consumers; Surface unit-catalog/schema readers/portable owners; MCP4contract snapshots. Owning package types/API/public14+bothsurfaceplays должны относиться к будущему actual составу, не к этому review.
+
+Product edits, compiler/tests/generators/remote/CI/GitHub операции отсутствуют. 1719 RULE blocker1724 остаётся отдельным и этим ACCEPT не отменён.

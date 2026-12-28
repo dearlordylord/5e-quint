@@ -1,0 +1,33 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/daylight-and-darkness.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train72-negative-v1/sunlight-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/daylight-and-darkness.test.ts (19 tests) 58949ms
+     ✓ sheds sunlight from a point, and leaves its hour to the table  2472ms
+     ✓ asks which standing Darkness it reaches, and dispels it  1892ms
+     ✓ is listed when Darkness is cast, and dispels one that appears in it  1766ms
+     ✓ dispels Darkness that the lit object is carried into later  2025ms
+     ✓ tells the Darkness of two casters apart when the sunlight reaches one  3562ms
+     ✓ goes on shining while others attack, cast Shield and take their turns  2935ms
+     ✓ refuses each wrong answer, and the cast can then be cancelled  4423ms
+     ✓ refuses each wrong answer about the light Darkness reaches  4873ms
+     ✓ sheds sunlight from a point, and leaves its hour to the table  2847ms
+     ✓ asks which standing Darkness it reaches, and dispels it  2496ms
+     ✓ is listed when Darkness is cast, and dispels one that appears in it  2300ms
+     ✓ dispels Darkness that the lit object is carried into later  2589ms
+     ✓ tells the Darkness of two casters apart when the sunlight reaches one  4804ms
+     ✓ goes on shining while others attack, cast Shield and take their turns  3919ms
+     ✓ refuses each wrong answer, and the cast can then be cancelled  4665ms
+     ✓ refuses each wrong answer about the light Darkness reaches  5377ms
+     ✓ sheds its light and dispels the Darkness if the save succeeds  2906ms
+     ✓ does neither if the save fails  3091ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  03:19:55
+   Duration  76.87s (transform 11.60s, setup 0ms, import 17.79s, tests 58.95s, environment 0ms)
+
+JSON report written to [evidence]/train72-negative-v1/sunlight-restored.vitest.json

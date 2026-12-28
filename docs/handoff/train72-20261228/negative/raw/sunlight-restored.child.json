@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/daylight-and-darkness.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train72-negative-v1/sunlight-restored.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798427994.7016606,
+  "pid": 258137,
+  "pgid": 258137,
+  "exit": 0,
+  "elapsedSeconds": 77.80310797691345
+}

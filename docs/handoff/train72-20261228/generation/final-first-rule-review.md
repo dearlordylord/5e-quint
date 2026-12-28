@@ -1,0 +1,25 @@
+# Train72 FIRST outputs, SDK report and SECOND reconciliation — RULE review
+
+**ACCEPT SEVEN FIRST ARTIFACTS + EXACT SDK DIGEST; ACCEPT BOUNDED SECOND RECONCILIATION CONTRACT.** Frozen source `dd53ba9076d5764e9e4eca45d69a6a9c051bd9d6`, tree `414652ee206b909c1400b646a57bbb2551c87678`. No producer, engine, compiler or remote checks were run by this reviewer.
+
+## Original outcome stays unchanged
+
+The saved public child ran `pnpm regenerate`, exit0, all14 steps,354.78225898742676s. **Original controller exit remains1**, because it detected a protected SDK digest change. This is not an original78 candidate verdict or successful full controller. Root records22,744 physical body copies checked across11,372 before/after source files, unchanged other physical/Git/index/dependency/shared maps, and precisely seven changed outputs. The SDK report was rendered separately under saved controller0; all34 reconciled report actual/expected hashes match. Those are existing operator observations, not fresh reviewer runs. SECOND has not run.
+
+## Seven artifacts
+
+Read all three opaque schemas structurally against frozen71-derived bodies. Case and evaluation-batch schemas each add only the sunlightArea fill alternative: actual point/area or object identity, literal-false wornOrCarried and required Darkness-overlap reference array. Trace additionally exposes the pointOrObjectOriginSphere question and optional nonempty Darkness/light choice arrays with actual effectRef/areaId/attachment. Existing variants, including Suggestion hearing facts, remain. No default answer, executable identity, automatic overlap or unasked geometry is created.
+
+The lifecycle manifest adds the sunlight obligation, four source/pure paths, two runtime/MBT witness paths and one QNT fixture path; no prior path is removed. Counts79→80 obligations,320→324 source/pure,139→141 witnesses,37→38 fixture specs describe inventory selection. Semantic-core owner count159→160, total177→178; proof-only counts do not silently become semantic authority. Generator and both provenance input hashes match exact frozen source bodies. These are owner metadata, not proof execution.
+
+SDK inventory retains59 level4 frontier Units,138 level5 completion rows,773 level1–5 source rows,95 level5 groups and435 total groups. Three Daylight class-list rows (Cleric/Druid/Sorcerer) move from future-owner-before-sdk to sdk-scenario-needed and character-battle-to-battle. One existing Daylight scenario group changes category to battle-spell-sdk. This is scope routing, not three completed SDK scenarios: scenario-needed remains explicit. Existing seeded scenario rows and cumulative earlier bands stay unchanged. Named Suggestion rows/objects remain unchanged. Glyph storage and automatic geometry limits persist; unsupported Glyph means current runtime scope, not SRD prohibition.
+
+Read recovered full499-line SDK body and its complete delta: the same three row/category shifts and corresponding counts explain all changes. No played/verified execution is newly asserted. Its actual SHA256 is `573a34d5417c0da9b52b6d8e432f07e8bdb382257b4745ccdf6fb06451477ebf` and matches the exact SDK digest line. **Approve manual adoption only of the exact manifest file hash in the binding.** No other report pin exception is approved.
+
+Collision certificate1922→1976 rows tracks new generic darkness/light identifiers and moved helper fingerprints, not authored-spell-id execution. Reviewed added identifiers against accepted source helpers and identity-boundary exemptions. Removed sites correspond to old helper/diagnostic and generated schema discriminant accounting; no additional game rule or removed capability follows from certificate row counts. This is generated source-location evidence, not fresh execution.
+
+## SECOND-only recovery contract
+
+Read the reconciliation contract, complete branch and its actual inclusion in stage.PREP. Accept the narrowly bounded reuse design: a NEW namespace pins original raw evidence, explicitly requires original controller1 and real child0/all14/stdout completion, original before/after physical and Git/index equality, and exactly one protected delta—the independently reviewed SDK digest. SDK recovery controller/settlement0 and all34 body hashes are mandatory; only the SDK body's actual hash may differ from original retained body and must now equal its already generated expected digest. Current clean normal-commit source/body map must equal actual FIRST-after; ancestry and exact Git binding are checked. SECOND still runs the complete public command and requires all source/report bytes stable; it does not manufacture FIRST result/78 or bypass other protected paths.
+
+This is a SOURCE-PREP contract acceptance, not GO, completed normal commit, filled binding or executed SECOND. Root must pin actual original raw receipts, SDK recovery, both independent review bindings and the final baseline before dispatch, as specified. Current acceptance does not approve full pair stability, API, current play, CI or whole Daylight/Suggestion readiness.

@@ -1,0 +1,25 @@
+
+> @dnd/surface@0.0.0 test [repository]/packages/surface
+> vitest run src/surface/unit-catalog.test.ts src/surface/portable-surface.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train72-postgen-owning-v1/surface-publication-portable.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/surface
+
+ ✓ src/surface/unit-catalog.test.ts (196 tests) 131ms
+ ✓ src/surface/portable-surface.test.ts (118 tests) 32905ms
+     ✓ rejects distinct Stat Block ids with the same normalized name  1554ms
+     ✓ reports one identity issue when an exact Stat Block record repeats  515ms
+     ✓ the explicit dependency contract cross-checks the production schema walker  553ms
+     ✓ the complete published catalog satisfies the same dependency contract  550ms
+     ✓ 'valid published aggregate' — production boundary  328ms
+     ✓ 'valid published aggregate' — independent Draft 2020-12 boundary  27096ms
+     ✓ 'all canonical dependency fields are c…' — independent Draft 2020-12 boundary  457ms
+     ✓ 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary  330ms
+     ✓ 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary  405ms
+
+ Test Files  2 passed (2)
+      Tests  314 passed (314)
+   Start at  04:11:23
+   Duration  42.13s (transform 1.23s, setup 0ms, import 8.79s, tests 33.04s, environment 0ms)
+
+JSON report written to [evidence]/train72-postgen-owning-v1/surface-publication-portable.vitest.json

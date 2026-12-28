@@ -1,0 +1,21 @@
+{
+  "head": "3403cb1191629f3587f5e6d3fac212348dc453e9",
+  "sourceFilesVerified": 11372,
+  "allFullMapsEqual": true,
+  "controller": 0,
+  "seed": "0x7272",
+  "tracesPerCase": 32,
+  "artifactHashes": {
+    "after-actual.json": "2e6e3af223635d3e49fa462265fa39ca67f6bb719c5b1c393366dc984081be78",
+    "before-actual.json": "2e6e3af223635d3e49fa462265fa39ca67f6bb719c5b1c393366dc984081be78",
+    "binding.json": "5b477b08d31cba8e1ae1cfe10d69ae1e626d135e25f19fc0b3095e6f8fdf2509",
+    "capture-actual.json": "2e6e3af223635d3e49fa462265fa39ca67f6bb719c5b1c393366dc984081be78",
+    "controller.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "controller.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "new-server-full-guard.py": "d768e1b0d306a5a72ba7fcd2157d2c0ad6034c3f6035ed145ca96d09529ab919",
+    "public.stderr": "15e391c309c9a4c91e1f9454b8e959e3109e78c442c2f39e6f27173883d1da0d",
+    "public.stdout": "941f03f97d58c3939fb1d8bb554a2cad2d3821aa5547d7367ab241cd7e3ff839",
+    "run.sh": "e289e0f99f4f69bbdb1d660ff530dccd0273ea975df86086744e929b0aa52195",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4"
+  }
+}

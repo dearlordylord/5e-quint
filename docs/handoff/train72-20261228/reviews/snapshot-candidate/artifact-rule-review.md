@@ -1,0 +1,11 @@
+# Train72 tool-context snapshots — RULE artifact review
+
+**ACCEPT FOUR SNAPSHOT CANDIDATES ONLY** against source `248836cbd7a01ffbd5aa5c8d59da8782c5131e00`.
+
+Compared every row of all four actual candidates with the frozen source snapshots, and verified candidate/input hashes against root measurements. Names, order, tool counts and definition counts are unchanged. Each regular snapshot changes only `fill_battle_hole` plus the aggregate totals: input and total bytes rise688, description/output/definition counts remain unchanged. Each ChatGPT snapshot changes only `disperse_spell_area` plus totals: description and total bytes rise75, input/output/definition counts remain unchanged. Every other tool row, including its hash, is identical.
+
+Read the source instruction/schema-description changes. Regular input adds sunlight origin/actual Darkness-overlap guidance and the converse spell-created light overlap guidance. It still directs the table to copy actual effect references, reports only actual overlap, treats only bright sunlight as the dispelling area, and requires an unworn/uncarried object at casting. Existing object instructions are grouped without changing their text. ChatGPT's environmental tool description adds examples of strong wind/fog and Daylight sunlight/Darkness; it still records an offered event rather than fabricating one. These source changes account for the specific snapshot rows and measured byte increases. The new row hashes are opaque tool-advertisement digests, not evidence of new mechanics by themselves.
+
+Suggestion's hearing/understanding instruction and conditional target-list registration remain in the combined source; these candidate changes do not remove or replace them. No unrelated advertised tool or context row is lost. This is consistent with the prior accepted authored composition and continuation graph review.
+
+Existing original owning evidence records18 contract passes and4 snapshot mismatches. The candidate run reports22 update-mode passes and equal other guarded maps. **Update-mode is measurement, not strict snapshot qualification.** This review accepts the four candidate bytes as truthful snapshots of the intended advertisement change; it does not convert that run into strict PASS, approve full tool capability, combined gameplay, API, generation or CI. No checks were rerun by this reviewer.

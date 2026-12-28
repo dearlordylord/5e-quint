@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/daylight-and-darkness.test.ts",
+    "src/suggestion-played.test.ts",
+    "src/dispelled-charm-played.test.ts",
+    "src/character-battle-spell-support-output.test.ts",
+    "src/cancelled-battle-action.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train72-owning-v1/mcp-play.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 165.26729679107666,
+  "startedEpoch": 1798427038.8282204
+}

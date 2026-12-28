@@ -1,0 +1,17 @@
+{
+  "sourceHead": "f40ea1453bef1e290ee9a9bf49eaf90a43c4b4a4",
+  "sourceTree": "6ea9b8ad4045c9a1fe2dc7be684ef3db8d0e1d70",
+  "onlyChangedPath": "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+  "allOtherRecordedMapsEqual": true,
+  "hashes": {
+    "export/before-actual.json": "53b6979ecb8493fe370ffead2f111904e8fa3f2e1841bd450aeba2daca9cfc37",
+    "export/after-actual.json": "c1d0ae2bf37387bea66556882403a8ec9dbeacc8d526e9e6fbcb987254c08578",
+    "export/canonical-codec.ts": "c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1",
+    "export/stages/continuation.json": "d89489552abdd2006e7763713256a81d1d7565ce3101b8f1c87d6e0a36119483",
+    "root-verification.json": "a5a7f9aca3ec093ad524509bb973c4564ecc3c196bd301f0344642b6cd7f57bb",
+    "artifact-structural-review.json": "2c73fb64b7d62f169b471eb2d6e2b98a6f7840f0fbbbad8caaec42f561470122",
+    "artifact-unmatched-nodes.json": "35867410e83df48d368286d0d4bf7983d9c046a7e1b28665df5119e904a6171c"
+  },
+  "verdict": "BOUNDED_GENERATED_ARTIFACT_CODE_ACCEPT",
+  "limits": "Static graph/source review; no compiler or generator replay; not full14/API approval"
+}

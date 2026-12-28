@@ -1,0 +1,211 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 19,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface sheds sunlight from a point, and leaves its hour to the table",
+          "status": "passed",
+          "title": "sheds sunlight from a point, and leaves its hour to the table",
+          "duration": 2471.7870540000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface asks which standing Darkness it reaches, and dispels it",
+          "status": "passed",
+          "title": "asks which standing Darkness it reaches, and dispels it",
+          "duration": 1892.385656999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface is listed when Darkness is cast, and dispels one that appears in it",
+          "status": "passed",
+          "title": "is listed when Darkness is cast, and dispels one that appears in it",
+          "duration": 1765.5482589999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface dispels Darkness that the lit object is carried into later",
+          "status": "passed",
+          "title": "dispels Darkness that the lit object is carried into later",
+          "duration": 2024.722844,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface tells the Darkness of two casters apart when the sunlight reaches one",
+          "status": "passed",
+          "title": "tells the Darkness of two casters apart when the sunlight reaches one",
+          "duration": 3561.788607999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface goes on shining while others attack, cast Shield and take their turns",
+          "status": "passed",
+          "title": "goes on shining while others attack, cast Shield and take their turns",
+          "duration": 2934.870955000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface refuses each wrong answer, and the cast can then be cancelled",
+          "status": "passed",
+          "title": "refuses each wrong answer, and the cast can then be cancelled",
+          "duration": 4423.256633999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the regular surface"],
+          "fullName": "Daylight on the regular surface refuses each wrong answer about the light Darkness reaches",
+          "status": "passed",
+          "title": "refuses each wrong answer about the light Darkness reaches",
+          "duration": 4872.789025999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface sheds sunlight from a point, and leaves its hour to the table",
+          "status": "passed",
+          "title": "sheds sunlight from a point, and leaves its hour to the table",
+          "duration": 2847.3251979999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface asks which standing Darkness it reaches, and dispels it",
+          "status": "passed",
+          "title": "asks which standing Darkness it reaches, and dispels it",
+          "duration": 2496.2295530000047,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface is listed when Darkness is cast, and dispels one that appears in it",
+          "status": "passed",
+          "title": "is listed when Darkness is cast, and dispels one that appears in it",
+          "duration": 2300.1692209999965,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface dispels Darkness that the lit object is carried into later",
+          "status": "passed",
+          "title": "dispels Darkness that the lit object is carried into later",
+          "duration": 2588.992155000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface tells the Darkness of two casters apart when the sunlight reaches one",
+          "status": "passed",
+          "title": "tells the Darkness of two casters apart when the sunlight reaches one",
+          "duration": 4804.4945579999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface goes on shining while others attack, cast Shield and take their turns",
+          "status": "passed",
+          "title": "goes on shining while others attack, cast Shield and take their turns",
+          "duration": 3919.241540999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface refuses each wrong answer, and the cast can then be cancelled",
+          "status": "passed",
+          "title": "refuses each wrong answer, and the cast can then be cancelled",
+          "duration": 4664.630278999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Daylight on the chatgpt surface"],
+          "fullName": "Daylight on the chatgpt surface refuses each wrong answer about the light Darkness reaches",
+          "status": "passed",
+          "title": "refuses each wrong answer about the light Darkness reaches",
+          "duration": 5376.546798999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Daylight that a Sorcerer answers with Counterspell"
+          ],
+          "fullName": "Daylight that a Sorcerer answers with Counterspell sheds its light and dispels the Darkness if the save succeeds",
+          "status": "passed",
+          "title": "sheds its light and dispels the Darkness if the save succeeds",
+          "duration": 2906.0879859999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Daylight that a Sorcerer answers with Counterspell"
+          ],
+          "fullName": "Daylight that a Sorcerer answers with Counterspell does neither if the save fails",
+          "status": "passed",
+          "title": "does neither if the save fails",
+          "duration": 3091.2117309999885,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 2.4741400000057183,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798428013377,
+      "endTime": 1798428072322.474,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/daylight-and-darkness.test.ts"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

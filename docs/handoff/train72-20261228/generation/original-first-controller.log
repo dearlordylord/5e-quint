@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "[evidence]/train72-generation-v1/stage.py", line 110, in <module>
+    protected=load(P/'protected-authored-paths.json');assert all(after['source'].get(n)==before['source'].get(n) and n in before['source'] for n in protected),'STOP generator changed protected authored source/docs/independent pins/API ledger'
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: STOP generator changed protected authored source/docs/independent pins/API ledger

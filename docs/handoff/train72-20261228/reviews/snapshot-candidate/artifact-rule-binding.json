@@ -1,0 +1,128 @@
+{
+  "verdict": "ACCEPT_FOUR_SNAPSHOT_CANDIDATES_ONLY",
+  "sourceHead": "248836cbd7a01ffbd5aa5c8d59da8782c5131e00",
+  "snapshots": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "beforeSHA256": "5d895f0d6f8e3e9b092179448e1d7a4bb77dece7baeb860046ba754d5d8e4e1e",
+      "afterSHA256": "8405b306b6758116f96e014b9f7325c1a73eabc214b9fcb208973ce70348601f",
+      "changedTool": "disperse_spell_area",
+      "byteDelta": 75,
+      "oldToolRow": {
+        "name": "disperse_spell_area",
+        "totalBytes": 1282,
+        "inputBytes": 651,
+        "outputBytes": 0,
+        "descriptionBytes": 350,
+        "definitionCount": 0,
+        "sha256": "4d3f5c4d0aea13019dddd67deeae0732c8617784fa9bf6358ec03998342576c9"
+      },
+      "newToolRow": {
+        "name": "disperse_spell_area",
+        "totalBytes": 1357,
+        "inputBytes": 651,
+        "outputBytes": 0,
+        "descriptionBytes": 425,
+        "definitionCount": 0,
+        "sha256": "ecb519e54dafc87cf50cb8dcaaed1e7e3f1e9ac57a59f2887259f3ad54ff9054"
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "beforeSHA256": "5343564e80c6d91f5647e38a75093deb8051097a7979b12fdb9069655ed60b44",
+      "afterSHA256": "86b882b988d3423e5d7162b7924cf33ab3413e5a974f2632e4c0c3195f5914a4",
+      "changedTool": "fill_battle_hole",
+      "byteDelta": 688,
+      "oldToolRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 24000,
+        "inputBytes": 23621,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "7fb919fc6f6a418355113457ec5e6c02e7dbf0ba5999aaa7f6ae7582490ee18f"
+      },
+      "newToolRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 24688,
+        "inputBytes": 24309,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "b555de6b0e25ef5703ca69e1032469f96b95ee2ff8e4dc2bd5a1d093cabf46ac"
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "beforeSHA256": "f77d91c26943d71cc194f450207af0e87564b677549a6944bfc3b4632968594c",
+      "afterSHA256": "841e7dfdb0aa57498efb21b4dffb09e1694936ef2a144a84d9f6448cec016692",
+      "changedTool": "disperse_spell_area",
+      "byteDelta": 75,
+      "oldToolRow": {
+        "name": "disperse_spell_area",
+        "totalBytes": 1282,
+        "inputBytes": 651,
+        "outputBytes": 0,
+        "descriptionBytes": 350,
+        "definitionCount": 0,
+        "sha256": "4d3f5c4d0aea13019dddd67deeae0732c8617784fa9bf6358ec03998342576c9"
+      },
+      "newToolRow": {
+        "name": "disperse_spell_area",
+        "totalBytes": 1357,
+        "inputBytes": 651,
+        "outputBytes": 0,
+        "descriptionBytes": 425,
+        "definitionCount": 0,
+        "sha256": "ecb519e54dafc87cf50cb8dcaaed1e7e3f1e9ac57a59f2887259f3ad54ff9054"
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "beforeSHA256": "8fe9e9dcf267bbac6907b34c25e6c99add8e9dc5a74a1b92b0d5925155eb1382",
+      "afterSHA256": "35b1306d302e220b0af9497e2056c7dac1206cf3d9428c22b164b5d720f9d982",
+      "changedTool": "fill_battle_hole",
+      "byteDelta": 688,
+      "oldToolRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 23946,
+        "inputBytes": 23621,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "8d71cefd8438f1823b421c0daf174a81e8d5c157494dc2d7c038845340eb67e7"
+      },
+      "newToolRow": {
+        "name": "fill_battle_hole",
+        "totalBytes": 24634,
+        "inputBytes": 24309,
+        "outputBytes": 0,
+        "descriptionBytes": 50,
+        "definitionCount": 0,
+        "sha256": "447a53c1dfb74d3f0a002168cfdd4f598fedcacfdfdb09f2bfe85fcc0d05d34e"
+      }
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "packages/mcp/src/battle-table-fact-instructions.ts",
+      "sha256": "33f41ac917c370045e446c109ef3940ae4be771c19034c0bfba0ff3771725416"
+    },
+    {
+      "path": "packages/mcp/src/battle-tool-input.ts",
+      "sha256": "e045a280452099da90e56a9b503fcd8e3ee9b00aaa291d305c1815a0bcf22602"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+      "sha256": "588381a8f5b21e7bdd8a73a95d4816e1a2079c88f07fffa2af025c32a31857a4"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/table-fact-input-instructions.ts",
+      "sha256": "245eeb676b11896b093a6b9b053db1577a535dff9e293454fa4bbc312e7dfb79"
+    }
+  ],
+  "measurementSha256": "88b86d977bd4342e63d9e8a6dfb568e2d44686f8b7211e8a4c626a1ba34a9d0c",
+  "reportSha256": "a7e986ca73d54c804792971e008b74fe43a11ae3330e58a5df85fe47bfa4c5a1",
+  "strictQualification": false,
+  "executedChecks": []
+}

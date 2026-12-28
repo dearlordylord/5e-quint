@@ -1,0 +1,42 @@
+{
+  "verdict": "ACCEPT_ARTIFACT_ONLY",
+  "sourceHead": "f40ea1453bef1e290ee9a9bf49eaf90a43c4b4a4",
+  "inputDescriptor": {
+    "path": "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+    "sha256": "85c21b9199a91eba48c9f75da03eb6891ed7b0cf3b09edd6a7fdddc36be9d865"
+  },
+  "outputDescriptor": {
+    "path": "export/canonical-codec.ts",
+    "sha256": "c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1"
+  },
+  "sourceContracts": [
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.ts",
+      "sha256": "afb47ed8b99b682d8c045b5cd59faeffe2120b68bc32e7982536aa441ac13fdd"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts",
+      "sha256": "c1fe373d794e6f03ec10050d1eb4ca1aaf3a48204c4d604c990a75d4f55271e1"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts",
+      "sha256": "930f7de23b65323ea3f47199ee04df7db9adda5040004c546463ac5af8f71ecb"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
+      "sha256": "ebb8ab3ce56b7c02f0a1f9736f1475dd8c6a35c6f5f4a1218e62cb437ba77fd4"
+    },
+    {
+      "path": "packages/mcp/src/continuation-type-descriptor.ts",
+      "sha256": "9a022af85aa8c2c5c14c35c8d1e5641fe680f636df9c48926070d4548d6bff65"
+    }
+  ],
+  "rootVerificationSha256": "a5a7f9aca3ec093ad524509bb973c4564ecc3c196bd301f0344642b6cd7f57bb",
+  "reportSha256": "dd9b6d9b02a9a1d0fd21f0cfa3a97995f4774e6866195b301db5a3fe64c1c733",
+  "executedEngineChecks": [],
+  "nodeCounts": {
+    "before": 13397,
+    "after": 13435
+  },
+  "fullGenerationApproval": false
+}

@@ -1,0 +1,206 @@
+[
+  {
+    "path": "plans/raw-coverage/REPORT.md",
+    "changedFrom71": null,
+    "oldBytes": null,
+    "newBytes": 466603
+  },
+  {
+    "path": "plans/rules-kernel-coverage/REPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 1354611,
+    "newBytes": 1357830
+  },
+  {
+    "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
+    "changedFrom71": false,
+    "oldBytes": 22262,
+    "newBytes": 22262
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 114386,
+    "newBytes": 114072
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_10_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 412230,
+    "newBytes": 412566
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_11_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 449534,
+    "newBytes": 449870
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_12_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 458263,
+    "newBytes": 458599
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_13_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 494737,
+    "newBytes": 495073
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_14_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 502471,
+    "newBytes": 502807
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_15_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 530151,
+    "newBytes": 530487
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_16_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 538822,
+    "newBytes": 539158
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_17_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 568974,
+    "newBytes": 569310
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_18_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 577295,
+    "newBytes": 577631
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_19_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 589084,
+    "newBytes": 589420
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_20_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 597763,
+    "newBytes": 598099
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md",
+    "changedFrom71": false,
+    "oldBytes": 28207,
+    "newBytes": 28207
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_2_QNT_MBT_JOIN.md",
+    "changedFrom71": false,
+    "oldBytes": 174515,
+    "newBytes": 174515
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md",
+    "changedFrom71": false,
+    "oldBytes": 3997,
+    "newBytes": 3997
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
+    "changedFrom71": false,
+    "oldBytes": 46817,
+    "newBytes": 46817
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md",
+    "changedFrom71": false,
+    "oldBytes": 47727,
+    "newBytes": 47727
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_5_FULL_SUPPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 71875,
+    "newBytes": 71561
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_6_FULL_SUPPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 74048,
+    "newBytes": 73734
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 90220,
+    "newBytes": 89906
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 315266,
+    "newBytes": 315490
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 90682,
+    "newBytes": 90368
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_8_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 331293,
+    "newBytes": 331517
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 113022,
+    "newBytes": 112708
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md",
+    "changedFrom71": true,
+    "oldBytes": 401301,
+    "newBytes": 401637
+  },
+  {
+    "path": "plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md",
+    "changedFrom71": false,
+    "oldBytes": 21665,
+    "newBytes": 21665
+  },
+  {
+    "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
+    "changedFrom71": false,
+    "oldBytes": 336769,
+    "newBytes": 336769
+  },
+  {
+    "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+    "changedFrom71": true,
+    "oldBytes": 308363,
+    "newBytes": 308503
+  },
+  {
+    "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
+    "changedFrom71": false,
+    "oldBytes": 13488,
+    "newBytes": 13488
+  },
+  {
+    "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+    "changedFrom71": true,
+    "oldBytes": 778479,
+    "newBytes": 780275
+  },
+  {
+    "path": "plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md",
+    "changedFrom71": null,
+    "oldBytes": null,
+    "newBytes": 123260
+  }
+]

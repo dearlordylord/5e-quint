@@ -1,0 +1,17 @@
+{
+  "cases": 47,
+  "allOriginalAndCandidateFingerprintsVerified": true,
+  "allExpectedAndContractUnchanged": true,
+  "changedInputPins": ["valid published aggregate"],
+  "schemaSha256": "caab2c6796dbf7f5dabcf503cb3104f1d11fc21770cb74dfd8e6df62b820f280",
+  "unitCount": 597,
+  "statBlockCount": 330,
+  "changedUnits": [[323, "daylight"]],
+  "daylightEqualsAuthored": true,
+  "candidateHashes": {
+    "input-delta.json": "0fd261f93e9ee1e2f4556fcb12f58b585cc4ca06f4b4031ba09a34c9f18a98a1",
+    "manual-pin-measurement.json": "93c0eb351bd46c2cf6589d924a435817705f95b9741a38f2b5a7feb5530b9e0c",
+    "reviewed-inputs-PREP.json": "45e4ffea8d3f9df084808cdbaadf7320eb225a757096476c910f8f0f0cc96809",
+    "srd-surface-independent-expectations.candidate.json": "2c33e68b225387b9cea0aa85ee835982502642a83ee4bbb0c4cb028c0793343a"
+  }
+}
