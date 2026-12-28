@@ -266,6 +266,7 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   releaseReadiedMovement: null,
   reportReadyTrigger: null,
   reportEmanationAuraMembers: null,
+  reportSoundlessAreaOccupants: null,
   reportLightExposure: null,
   releaseReadiedAttack: "attack",
   castTriggeredReactionSpell: "castSpell",
