@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/mcp/src/continuation-validation.test.ts"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 3.643871545791626,
+  "startedEpoch": 1798434400.6605113
+}

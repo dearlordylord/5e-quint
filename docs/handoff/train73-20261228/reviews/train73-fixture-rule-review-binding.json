@@ -1,0 +1,32 @@
+{
+  "verdict": "ACCEPT_EXACT_FIXTURE_DELTA",
+  "head": "c4808110f15e8c4b70b2e0cbc62b56c88828000d",
+  "tree": "9dc742ea1d56b7bd92493e5176807a5fc5f20ec9",
+  "path": "packages/mcp/src/continuation-validation.test.ts",
+  "headFileSha256": "14059497fec2b24d61545b4a68e4fb4e10f781379c884090f1d5ebc286291398",
+  "candidateFileSha256": "530c6c4190b0a9716a46874360bb6d8951c99f048f91474dc7d11ff96a98e4d5",
+  "onlyDirtyPath": "packages/mcp/src/continuation-validation.test.ts",
+  "exactThreeReplacements": true,
+  "descriptorSha256": "efec154a3db657bd8a66b06fad8d5e6e0ba0f08f5d313edebc296b9c4cf1a1e3",
+  "generatorStateWordsContract": {
+    "kind": "tuple",
+    "elements": [252, 252, 252, 252],
+    "flags": [1, 1, 1, 1]
+  },
+  "allFourElementDescriptors": [
+    {
+      "kind": "string"
+    },
+    {
+      "kind": "string"
+    },
+    {
+      "kind": "string"
+    },
+    {
+      "kind": "string"
+    }
+  ],
+  "reportSha256": "8a96ce8935ef017cbc5db0382a4cf1968f8fe5d50c7fb2d2227a36e87780d1a9",
+  "executions": []
+}

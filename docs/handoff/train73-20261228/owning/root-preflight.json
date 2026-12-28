@@ -1,0 +1,8 @@
+{
+  "head": "c4808110f15e8c4b70b2e0cbc62b56c88828000d",
+  "sourceBodies": 11384,
+  "allLocalBodiesEqual": true,
+  "physicalMapsEqualPreviousActual": true,
+  "onlyDelta": ["packages/mcp/src/play-session-continuation-descriptor.gen.ts"],
+  "rootGO": true
+}

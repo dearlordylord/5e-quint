@@ -1,0 +1,22 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/continuation-validation.test.ts > the shape of a saved game > checks the same canonical object again after it changes
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/continuation-validation.test.ts:220:65
+    218|       dice: { kind: "GeneratorState", words: [0, 0, 0, 1] },
+    219|     };
+    220|     expect(Result.isSuccess(parseCanonicalContinuation(saved))).toBe(t…
+       |                                                                 ^
+    221|     saved.battle.tag = "missing";
+    222|     expect(parseCanonicalContinuation(saved)).toEqual(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

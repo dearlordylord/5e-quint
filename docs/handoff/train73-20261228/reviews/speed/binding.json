@@ -1,0 +1,88 @@
+{
+  "base": "dfdcad7ed0528061a4aab13b4926415cc3804a0d",
+  "worktree": "[integrator]/fix/enabler-continuation-metadata",
+  "files": {
+    "packages/mcp/src/continuation-validation.ts": {
+      "baseGitBlob": "4c5dba2585490656bbe241063e83f4c70a201d61",
+      "sha256": "c1b71c8099bb0b07365a21bf61089f8c209c321357ffd894af7dd632ac7ead86"
+    },
+    "packages/mcp/src/continuation-validation.test.ts": {
+      "baseGitBlob": "b5f3a4aa7247709babe6e9d2d35bfadac811d478",
+      "sha256": "14059497fec2b24d61545b4a68e4fb4e10f781379c884090f1d5ebc286291398"
+    }
+  },
+  "patchSha256": "9ec2ac8e5f07e366ef20140b0d7fbb0ad8ab49c6dd4d8bb5ec09e01afafab8e6",
+  "checks": {
+    "node24Syntax": "PASS both files; no imports executed",
+    "prettier": "formatted both files",
+    "diffCheck": "PASS",
+    "vitest": "NOTRUN root queue only",
+    "owningTypes": "NOTRUN",
+    "complexity": "NOTRUN",
+    "performance": "NOTMEASURED"
+  },
+  "reviews": {
+    "code-review.md": {
+      "verdict": "ACCEPT SOURCE ONLY",
+      "sha256": "d94a7d895ff2106d4d2f0f049822c2b97b44befc38f29664e13d52ca7e74c2d8"
+    },
+    "contract-review.md": {
+      "verdict": "ACCEPT SOURCE ONLY",
+      "sha256": "95c0c81ee689e1c9a6b64f881ab587f7fb8b69214c3cc6e75ff587c2b2097cbb"
+    }
+  },
+  "productClaim": "SOURCE ONLY; not ready, not speedup proof",
+  "designAcceptedDeviation": "None; two independent reviews accept the saved metadata-only/fresh-state design at exact bytes. Root adoption/qualification pending.",
+  "checkpoint": {
+    "head": "43c268106ddcd4dfb7450e5d44d43122d7f1f3f3",
+    "tree": "a999b81ff9897d4cb3357b99837656017b450b7c",
+    "normalHooks": "PASS QNT inventory, lint-staged Prettier2, gitleaks",
+    "reviewedBytesPreserved": true,
+    "clean": true,
+    "push": "SUCCESS; independent git ls-remote head equals checkpoint"
+  },
+  "next": "Root assigned next normal73 after final72: complete continuation-validation.test.ts, owning MCP types and complexity before generation. No standalone lane or benchmark.",
+  "actualQualification73": {
+    "initial": {
+      "reportedByRoot": "validator38 total:37PASS/1FAIL; initial raw fixture used numeric dice.words but actual serialized words require strings",
+      "productionDefect": "NOT ESTABLISHED",
+      "correctionOwner": "Integrator already authoring test-only correction and two narrow reviews; no parallel edit here",
+      "history": "Original exact-source reviews were source-only, not runtime PASS. Original failure retained."
+    },
+    "correctedHead": "62c7a96bb6d97628624b202cbb137a9cdfb36988",
+    "productionSha256Unchanged": "c1b71c8099bb0b07365a21bf61089f8c209c321357ffd894af7dd632ac7ead86",
+    "correctedTestSha256": "530c6c4190b0a9716a46874360bb6d8951c99f048f91474dc7d11ff96a98e4d5",
+    "independentlyReadExistingReceipts": {
+      "validator": {
+        "path": "[evidence]/train73-owning-resume-v1/continuation-validator.vitest.json",
+        "total": 38,
+        "passed": 38,
+        "failed": 0,
+        "pending": 0,
+        "stageExit": 0
+      },
+      "workspaceTypes": {
+        "path": "[evidence]/train73-owning-resume-v1/stages/workspace-types.json",
+        "argv": ["pnpm", "run", "typecheck:turbo"],
+        "exit": 0,
+        "seconds": 90.60074377059937,
+        "mcpCodecVisible": true
+      },
+      "complexity": {
+        "path": "O/train73-owning/export/stages/complexity.json",
+        "head": "c4808110f15e8c4b70b2e0cbc62b56c88828000d",
+        "exit": 0,
+        "carry": "Root intentionally reused unchanged production complexity after fixture-only correction"
+      }
+    },
+    "fullOwningTerminalAndFinalGuards": {
+      "receipt": "O/train73-owning-resume/root-terminal-verification.json",
+      "independentlyRead": true,
+      "controllerExit": 1,
+      "finalGuard": 0,
+      "allSourceGitIndexModulesCriticalSharedExact": true,
+      "soleRemainingFailure": "Four MCP contract snapshots, outside validator unit; require root measured artifact review"
+    },
+    "speed": "NOTMEASURED; validator correctness execution only"
+  }
+}

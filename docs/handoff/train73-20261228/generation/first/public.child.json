@@ -1,0 +1,6 @@
+{
+  "argv": ["pnpm", "regenerate"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 241.55208373069763
+}

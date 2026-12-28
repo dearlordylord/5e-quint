@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/continuation-validation.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train73-owning-resume-v1/continuation-validator.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 8.028252124786377,
+  "startedEpoch": 1798434404.9206681
+}

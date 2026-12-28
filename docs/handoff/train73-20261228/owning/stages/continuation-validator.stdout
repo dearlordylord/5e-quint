@@ -1,0 +1,56 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/continuation-validation.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-owning-v1/continuation-validator.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ❯ src/continuation-validation.test.ts (38 tests | 1 failed) 12ms
+     × checks the same canonical object again after it changes 6ms
+     ✓ does not retain an accepted object or a refinement result between calls 0ms
+     ✓ reads changed custom object fields on the next call 0ms
+     ✓ reads changed custom template text and union tags on the next call 1ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+       ✓ takes what fits 0ms
+       ✓ says where a value differs 0ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 37 passed (38)
+   Start at  05:02:58
+   Duration  7.40s (transform 5.41s, setup 0ms, import 7.29s, tests 12ms, environment 0ms)
+
+JSON report written to [evidence]/train73-owning-v1/continuation-validator.vitest.json
+[repository]/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/continuation-validation.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-owning-v1/continuation-validator.vitest.json`
+Exit status 1

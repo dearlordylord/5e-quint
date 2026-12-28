@@ -1,0 +1,8 @@
+{
+  "head": "62c7a96bb6d97628624b202cbb137a9cdfb36988",
+  "onlyDelta": ["packages/mcp/src/continuation-validation.test.ts"],
+  "allBodiesAndPhysicalMapsVerified": true,
+  "rootGO": true,
+  "resumingFailedValidatorAndUnrunStages": true,
+  "complexityCarriedUnchangedExecutableInputs": true
+}

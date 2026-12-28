@@ -1,0 +1,14 @@
+{
+  "head": "c4808110f15e8c4b70b2e0cbc62b56c88828000d",
+  "controllerExit": 1,
+  "finalGuard": 0,
+  "sourceAndPhysicalMapsUnchanged": true,
+  "complexityExit": 0,
+  "validator": {
+    "total": 38,
+    "passed": 37,
+    "failed": 1,
+    "failure": "invalid initial dice fixture numeric words; canonical descriptor requires strings"
+  },
+  "subsequentStages": "NOT RUN"
+}

@@ -1,0 +1,71 @@
+{
+  "oldSHA256": "c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1",
+  "newSHA256": "efec154a3db657bd8a66b06fad8d5e6e0ba0f08f5d313edebc296b9c4cf1a1e3",
+  "prefixBeforeDescriptorEqual": false,
+  "graphStats": [
+    {
+      "nodes": 13435,
+      "reachable": 13435,
+      "kindCounts": {
+        "object": 6686,
+        "map": 13,
+        "string": 17,
+        "array": 224,
+        "union": 1005,
+        "literal": 3524,
+        "number": 22,
+        "schema": 53,
+        "tuple": 501,
+        "refined": 12,
+        "undefined": 1,
+        "never": 1371,
+        "bigint": 1,
+        "set": 1,
+        "none": 2,
+        "some": 2
+      }
+    },
+    {
+      "nodes": 13488,
+      "reachable": 13488,
+      "kindCounts": {
+        "object": 6715,
+        "map": 13,
+        "string": 17,
+        "array": 224,
+        "union": 1005,
+        "literal": 3529,
+        "number": 22,
+        "schema": 53,
+        "tuple": 501,
+        "refined": 12,
+        "undefined": 1,
+        "never": 1390,
+        "bigint": 1,
+        "set": 1,
+        "none": 2,
+        "some": 2
+      }
+    }
+  ],
+  "allReferencesValid": true,
+  "refinements": 65,
+  "structuralComparisonDepth": 40,
+  "oldUnmatchedNodeCount": 1351,
+  "newUnmatchedNodeCount": 1380,
+  "newLiterals": [
+    "\"dealPhantasmDamage\"",
+    "\"phantasm\"",
+    "\"phantasmReach\"",
+    "\"saveGatedPhantasm\"",
+    "\"studyPhantasm\""
+  ],
+  "removedLiterals": [],
+  "retainedMarkers": {
+    "completeSuggestedActivity": true,
+    "spellTargetHearsAndUnderstandsCaster": true,
+    "suggestedActivityCompleted": true,
+    "condition": true,
+    "targetHearingFactRequest": true
+  }
+}

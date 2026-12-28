@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/opaque-oracle",
+    "test",
+    "src/oracle-publication.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train73-postgen-owning-v1/oracle-publication.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 19.844404935836792,
+  "startedEpoch": 1798437602.2902956
+}

@@ -1,0 +1,17 @@
+{
+  "controllerExit": 0,
+  "finalGuard": 0,
+  "workspaceTypes": {
+    "argv": ["pnpm", "run", "typecheck:turbo"],
+    "cwd": "[repository]",
+    "exit": 0,
+    "elapsedSeconds": 91.44790363311768,
+    "startedEpoch": 1798437510.23851
+  },
+  "OraclePublication": {
+    "files": 1,
+    "passed": 4,
+    "failed": 0
+  },
+  "allSourceGitIndexModuleInodeSharedMapsExact": true
+}

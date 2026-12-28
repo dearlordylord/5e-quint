@@ -1,0 +1,93 @@
+{
+  "measurementOnly": true,
+  "notStrictQualification": true,
+  "head": "b20071c0920e46d72895b94a495e584db8e90b6b",
+  "updateModePassed": 22,
+  "onlyChangedPaths": [
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/hosted-regular.snap",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/localProcess-regular.snap"
+  ],
+  "allOtherSourceAndPhysicalMapsExact": true,
+  "measurements": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "before": {
+        "toolCount": 154,
+        "totalBytes": 277111,
+        "definitionCount": 168,
+        "responseBytes": 277145
+      },
+      "actual": {
+        "toolCount": 156,
+        "totalBytes": 280869,
+        "definitionCount": 170,
+        "responseBytes": 280903
+      },
+      "added": ["deal_phantasm_damage", "study_phantasm"],
+      "removed": [],
+      "changed": [],
+      "sha256": "1db56704214231da3bbe1fd73d37f36b66e18248e04890823648fbc161010b34"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "before": {
+        "toolCount": 28,
+        "totalBytes": 108621,
+        "definitionCount": 38,
+        "responseBytes": 108655
+      },
+      "actual": {
+        "toolCount": 28,
+        "totalBytes": 108973,
+        "definitionCount": 38,
+        "responseBytes": 109007
+      },
+      "added": [],
+      "removed": [],
+      "changed": ["fill_battle_hole"],
+      "sha256": "6bbd7e6c947d2bf220a68064b10730bc4f826d4b23c4fbc65cf3d823e52cd360"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "before": {
+        "toolCount": 152,
+        "totalBytes": 274963,
+        "definitionCount": 168,
+        "responseBytes": 274997
+      },
+      "actual": {
+        "toolCount": 154,
+        "totalBytes": 278721,
+        "definitionCount": 170,
+        "responseBytes": 278755
+      },
+      "added": ["deal_phantasm_damage", "study_phantasm"],
+      "removed": [],
+      "changed": [],
+      "sha256": "36d05f5ed9e126a94f15cec477cb6bcfbe71b04a85cc08ae8a82e7d5bcc6d248"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "before": {
+        "toolCount": 26,
+        "totalBytes": 106203,
+        "definitionCount": 38,
+        "responseBytes": 106237
+      },
+      "actual": {
+        "toolCount": 26,
+        "totalBytes": 106555,
+        "definitionCount": 38,
+        "responseBytes": 106589
+      },
+      "added": [],
+      "removed": [],
+      "changed": ["fill_battle_hole"],
+      "sha256": "0b20f19c1990ee6c6d21b904a4f0fbcde4c4ec7b542b25e2c40d0da4aee4549b"
+    }
+  ],
+  "aggregateBytes": "sum tool bodies + n commas/brackets +11 object wrapper; response envelope +34",
+  "preliminaryRootMeasurementAssertion": "raw total != sum individual tool bytes; corrected includes original wire catalog overhead, no product/helper execution repeated"
+}

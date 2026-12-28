@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "[evidence]/train73-generation-v1/stage.py", line 95, in <module>
+    assert before['gitblobs']==binding['gitblobs']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

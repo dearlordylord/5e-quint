@@ -1,0 +1,15 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/dispel-magic-selected-identity.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-negative-v1/ordinary-dispel-control-control-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/dispel-magic-selected-identity.test.ts (1 test) 93ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:13:41
+   Duration  7.14s (transform 4.99s, setup 0ms, import 6.95s, tests 93ms, environment 0ms)
+
+JSON report written to [evidence]/train73-negative-v1/ordinary-dispel-control-control-restored.vitest.json

@@ -1,0 +1,9 @@
+{
+  "head": "a7004a5649c72788c784d7b652a22eb9b183161e",
+  "serverId": 183308160,
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "fullGuardSHA256": "709c46d3ed0757bc026e879a10fe8c75f1a60374d4ac426078b702211ffe773e",
+  "newCaptureSHA256": "21a1d8419dd1d4ea7077e3cb088a25d2d1b19df053741c0845b39811f65312ef",
+  "reuseActualAfterStrictLint": true
+}

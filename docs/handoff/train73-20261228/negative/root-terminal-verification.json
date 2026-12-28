@@ -1,0 +1,17 @@
+{
+  "head": "62c7a96bb6d97628624b202cbb137a9cdfb36988",
+  "baseline": 15,
+  "mutant": {
+    "failed": 15,
+    "missingOfferedCast": 14,
+    "playRecorder": 1,
+    "laterRuleConsequencesNotReachedUnderMutation": true
+  },
+  "restored": 15,
+  "ordinaryDispelControlMutantAndRestored": {
+    "passedEach": 1
+  },
+  "allSourcePhysicalMapsRestored": true,
+  "controllerExit": 0,
+  "fullMessagesChecked": true
+}

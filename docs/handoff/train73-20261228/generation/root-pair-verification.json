@@ -1,0 +1,30 @@
+{
+  "status": "SECOND_PUBLIC14_PASS_BYTE_STABLE",
+  "head": "54b93dc2c0bafafc38621c30798398ee50c15c58",
+  "tree": "1e98926934b4faa3d30a4032ecd89a3516e5b1f0",
+  "sourceBodiesRehashed": 22768,
+  "reports": 34,
+  "unchanged": {
+    "index": true,
+    "gitblobs": true,
+    "head": true,
+    "tree": true,
+    "status": true,
+    "modulemap": true,
+    "inodes": true,
+    "critical": true,
+    "shared": true,
+    "reports": true,
+    "bodymap": true
+  },
+  "child": {
+    "argv": ["pnpm", "regenerate"],
+    "cwd": "[repository]",
+    "exit": 0,
+    "elapsedSeconds": 236.83276844024658
+  },
+  "controllerExit": 0,
+  "firstChildExit": 0,
+  "firstControllerExit": 78,
+  "secondPredispatchOriginalPreserved": true
+}

@@ -1,0 +1,8 @@
+{
+  "all11384SourceBodiesMatchActual": true,
+  "onlyReviewedAPILedgerDelta": [
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json"
+  ],
+  "allModulesInodeCriticalSharedExact": true,
+  "twoArtifactReviewsVerified": true
+}

@@ -1,0 +1,37 @@
+{
+  "verdict": "ACCEPT_ARTIFACT",
+  "sourceHead": "a7004a5649c72788c784d7b652a22eb9b183161e",
+  "candidateSha256": "efec154a3db657bd8a66b06fad8d5e6e0ba0f08f5d313edebc296b9c4cf1a1e3",
+  "oldSha256": "c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1",
+  "nodeCounts": [13435, 13488],
+  "refinementIdentitiesUnchanged": true,
+  "predicateImplementationsByIdentityEqual": true,
+  "rootOldGraphContainedWithoutDepthCutoff": true,
+  "newLiterals": [
+    "\"dealPhantasmDamage\"",
+    "\"phantasm\"",
+    "\"phantasmReach\"",
+    "\"saveGatedPhantasm\"",
+    "\"studyPhantasm\""
+  ],
+  "removedLiterals": [],
+  "artifacts": {
+    "[integrator]/fix/source73-phantasm/packages/mcp/src/play-session-continuation-descriptor.gen.ts": "c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1",
+    "[qualification]/train73-codec/export/canonical-codec.ts": "efec154a3db657bd8a66b06fad8d5e6e0ba0f08f5d313edebc296b9c4cf1a1e3",
+    "[qualification]/train73-codec/root-verification.json": "8a022651eee40752dcb9f82e1df1cd4f8054b3db8c2fef0b5693c9c45656dac2",
+    "[qualification]/train73-codec/export/stages/continuation.json": "29a42f425eeba54a6e6d70c1aedcadf27d7f62eeca9546f729f191c72e2c6f43",
+    "[qualification]/train73-codec/export/stages/continuation.stdout": "127673b9d7a698fc9fd012149fd8db74aafb30b0ecf9ce938b43d3481175765e",
+    "[qualification]/train73-codec/export/stages/continuation.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "[qualification]/train73-codec/export/controller.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "[qualification]/train73-codec/export/settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "[qualification]/train73-codec/export/before-actual.json": "21a1d8419dd1d4ea7077e3cb088a25d2d1b19df053741c0845b39811f65312ef",
+    "[qualification]/train73-codec/export/after-actual.json": "142ab84cc5acef4aa188ee985d127178b5f1590ce6249a49458c1a4ed7c950f2",
+    "[integrator]/fix/source73-phantasm/packages/mcp/src/continuation-validation.ts": "c1b71c8099bb0b07365a21bf61089f8c209c321357ffd894af7dd632ac7ead86",
+    "[integrator]/fix/source73-phantasm/packages/mcp/src/continuation-type-descriptor.ts": "9a022af85aa8c2c5c14c35c8d1e5641fe680f636df9c48926070d4548d6bff65",
+    "[integrator]/fix/source73-phantasm/packages/battle-runtime/src/active-effect/types.ts": "b38cfa37defb621477569d8b2a1fcd3788bbb9cebf38c13c75d9561ab06c5b24",
+    "[integrator]/fix/source73-phantasm/packages/battle-runtime/src/battle-state-execution.ts": "fecb23cadd82b8f3fad82d609cf5af1e9cc1408fa120bd8c031bce0d59dafeb4"
+  },
+  "reportSha256": "15dbdf76a0a31ec43fd7c96a905e3f2759d3924a8278807082fee3528c38f656",
+  "notRun": ["generator", "compiler", "tests", "API", "gameplay"],
+  "productWrites": false
+}

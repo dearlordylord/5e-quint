@@ -1,0 +1,13 @@
+# Train73 measured tool-snapshot RULE/contract review
+
+**ACCEPT the four exact candidate snapshot bodies** listed in the binding, measured at `b20071c0920e46d72895b94a495e584db8e90b6b`. This accepts deliberate contract goldens, not an update-mode qualification or whole Phantasmal Force readiness.
+
+Read complete BASE and candidate row inventories for hosted/localProcess regular and ChatGPT. Independently reconstructed every aggregate: toolCount is the number of distinct tool rows; definitionCount sums per-tool definitions; catalog totalBytes is the sum of serialized tool-body bytes plus N−1 commas and the12-byte {"tools":[]} wrapper; responseBytes adds the existing34-byte response envelope. No comparison uses the incorrect raw sum without catalog overhead.
+
+ChatGPT adds exactly `deal_phantasm_damage` and `study_phantasm`; no existing row changes or disappears. Their rows respectively measure1413/2343 bytes and0/2 definitions. Together they add3756 body bytes plus2 catalog commas, yielding3758 aggregate bytes and2 definitions. Hosted ChatGPT becomes156 tools/170definitions/280869 catalog bytes; localProcess becomes154/170/278721. Both keep the existing SuggestedActivity completion tool and every prior Suggestion/charm/Daylight row byte-for-byte in its metric/hash representation.
+
+Regular inventories keep28 hosted and26 localProcess tools and38definitions. Only fill_battle_hole changes: inputBytes24309→24661 and totalBytes+352; descriptionBytes50, outputBytes0 and definitionCount0 remain. The shared source adds PHANTASM_REACH_INSTRUCTION to that fill schema: copy the asked caster/target/procedure request, answer dangerous/distanceFeet, distinguish0 inside area, and cancel a refused harmless/distant attempt. This is the accepted PF exact-question/table-fact contract, not a generic grant to submit unasked facts. No other regular row changes or disappears. Hosted regular catalog bytes108973/response109007; localProcess106555/106589.
+
+The named source registrations/exposure and Study-versus-no-action-damage descriptions match the accepted authored PF contract. Prior contracts remain in all shared rows and instructions. No budget, minimum coverage expectation, behavioral assertion, limit or floor is removed or waived by these four data updates.
+
+Existing strict evidence remains18PASS/4snapshotFAIL. Existing --update evidence is22PASS only as candidate measurement, with root-measurements recording all other source/physical maps exact. This review does not rewrite the original failure as a pass or substitute update mode for the next strict check. It does not approve API, other generated ledgers/pins, runtime behavior or current-master readiness. No product write or check was run in this review.

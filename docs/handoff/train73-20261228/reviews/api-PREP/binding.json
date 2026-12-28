@@ -1,0 +1,11 @@
+{
+  "head": "54b93dc2c0bafafc38621c30798398ee50c15c58",
+  "tree": "1e98926934b4faa3d30a4032ecd89a3516e5b1f0",
+  "serverId": 183308160,
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "finalCanonicalPairReviewed": true,
+  "fullGuardSHA256": "1f09f3c6a38855f852a62ccb22c796cd82818a99f01231563cd8d63ae8321290",
+  "newCaptureSHA256": "c5a117c22652474df0fd4172797ab88fcd3425e46cfb6f4b88a5e818b81cb13a",
+  "baseline": "482 actual native7.0.2 strict72 physical bodies, rehashed; candidate count not assumed"
+}

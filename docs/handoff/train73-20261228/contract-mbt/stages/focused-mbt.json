@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "mbt",
+    "packages/battle-runtime/src/phantasm.mbt.test.ts",
+    "packages/battle-runtime/src/sunlight-emission.mbt.test.ts",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 76.91816782951355,
+  "startedEpoch": 1798435532.8028698
+}

@@ -1,0 +1,122 @@
+
+> @ regenerate [repository]
+> . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run regenerate:body
+
+
+> @ regenerate:body [repository]
+> scripts/assert-resource-lock.sh broad && node scripts/regenerate.mjs
+
+[regenerate] Surface Dhall JSON peers
+
+> @ generate:surface-content-json [repository]
+> pnpm exec tsx scripts/generate-surface-content-json.ts
+
+Surface content JSON regenerated: 1005 canonical Dhall peers.
+[regenerate] Surface aggregates and publications
+
+> @ generate:surface-publication [repository]
+> pnpm generate:surface-unit-aggregate && pnpm generate:surface-stat-block-aggregate && pnpm exec tsx scripts/generate-surface-publication.ts && pnpm --filter @dnd/surface generate:mushroom-publication
+
+
+> @ generate:surface-unit-aggregate [repository]
+> pnpm exec tsx scripts/generate-srd-unit-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-unit-aggregate.ts.
+
+> @ generate:surface-stat-block-aggregate [repository]
+> pnpm exec tsx scripts/generate-srd-stat-block-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-stat-block-aggregate.ts.
+
+> @dnd/surface@0.0.0 generate:mushroom-publication [repository]/packages/surface
+> tsx src/mushroom-publication.ts --write
+
+[regenerate] Surface portable cases
+
+> @ generate:surface-portable-cases [repository]
+> pnpm exec tsx scripts/generate-surface-portable-cases.ts
+
+Wrote [repository]/packages/surface/portable-cases/srd-surface-cases.json
+[regenerate] MCP continuation descriptor
+
+> @dnd/mcp@ generate:continuation-codec [repository]/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13488,"refinements":65,"bytes":2309053}
+[regenerate] Opaque Oracle schemas
+
+> @ generate:opaque-oracle-schemas [repository]
+> pnpm --filter @dnd/opaque-oracle generate:schemas
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas [repository]/packages/opaque-oracle
+> tsx scripts/generate-schemas.ts
+
+[regenerate] Opaque Oracle corpus
+
+> @ write:opaque-oracle-corpus [repository]
+> pnpm --filter @dnd/opaque-oracle write:corpus
+
+
+> @dnd/opaque-oracle@0.0.0 write:corpus [repository]/packages/opaque-oracle
+> tsx scripts/oracle-evaluation-cli.ts write
+
+Opaque Oracle corpus written: corpus/oracle-evaluation-corpus.json
+[regenerate] Stat-block procedure pressure
+
+> @ generate:stat-block-procedure-pressure [repository]
+> pnpm exec tsx scripts/stat-block-procedure-pressure.ts --write
+
+Wrote plans/stat-block-procedure-pressure/inventory.json and plans/stat-block-procedure-pressure/REPORT.sha256.
+[regenerate] Stat-block execution reconciliation
+
+> @ generate:stat-block-execution-reconciliation [repository]
+> node scripts/stat-block-execution-reconciliation.cjs --write
+
+Stat Block execution reconciliation current: 2728 rows across 34 families.
+[regenerate] RAW coverage reports
+RAW coverage tracer OK: 23966/23966 spans classified, 22730/22730 non-fluff spans closed.
+[regenerate] Rules-kernel coverage reports
+
+> @ rules-kernel-coverage:check [repository]
+> node scripts/rules-kernel-coverage-check.cjs --self-test && node scripts/rules-kernel-coverage-check.cjs --write
+
+Rules kernel coverage self-test OK.
+Rules kernel coverage OK: 292 obligations.
+[regenerate] Unit-profile coverage reports
+
+> @ unit-profile-coverage:check [repository]
+> node scripts/unit-profile-coverage-check.cjs --self-test && node scripts/unit-profile-coverage-check.cjs --write
+
+Unit profile coverage self-test OK.
+Unit profile coverage OK: 598 Units, 369 profiles.
+[regenerate] SDK/RAW integration inventory
+
+> @ sdk-raw-integration-inventory:check [repository]
+> node scripts/sdk-raw-integration-inventory.cjs --write
+
+[regenerate] Spell lifecycle owner manifest
+
+> @ spell-lifecycle-owner-manifest:write [repository]
+> node scripts/spell-lifecycle-owner-manifest.cjs --write
+
+Wrote plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json.
+[regenerate] Authored-id site certificate
+
+> @ check:authored-id-dispatch [repository]
+> node scripts/check-authored-id-dispatch-boundary.cjs --write
+
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8100
+decoded Surface spell records: 290
+exact execution collision exemptions exercised: 1016
+reviewed execution collision sites exercised: 1980 sites / 2148 occurrences
+checked source files: 1369
+excluded files: 1815
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2
+[regenerate] All generators completed. Review the generated diff.

@@ -1,0 +1,100 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/daylight-and-darkness.test.ts src/suggestion-played.test.ts src/dispelled-charm-played.test.ts src/character-battle-spell-support-output.test.ts src/cancelled-battle-action.test.ts src/phantasmal-force-played.test.ts src/chatgpt/battle-area-input-guidance.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-owning-resume-v1/mcp-play.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/cancelled-battle-action.test.ts (46 tests) 18359ms
+     ✓ 'Chromatic Orb, Fire, and the only tar…': the act is cancelled, and the turn and the battle end  1003ms
+     ✓ 'Sorcerous Burst, Fire, and the only t…': the act is cancelled, and the turn and the battle end  354ms
+     ✓ the end of a Warding Bond is cancelled when the two are within 60 feet  503ms
+     ✓ Levitate's Altitude Control is cancelled when the target is out of range  487ms
+     ✓ Scorching Ray is cancelled until its first attack roll, and not after it or its damage  537ms
+     ✓ a weapon attack is cancelled until its attack roll, and not after it  302ms
+     ✓ an attack on a creature under Sanctuary can't be cancelled to avoid the save  384ms
+     ✓ a ram of Flaming Sphere can't be cancelled once its target's save is asked  328ms
+     ✓ Dispel Magic can't be cancelled once its question tells the spell's level  816ms
+     ✓ an act can't be cancelled once Shield is offered, and after it is declined  356ms
+     ✓ 'Chromatic Orb, Fire, and the only tar…': the act is cancelled, and the turn and the battle end  1052ms
+     ✓ 'Sorcerous Burst, Fire, and the only t…': the act is cancelled, and the turn and the battle end  443ms
+     ✓ 'Blindness/Deafness, Blinded, and the …': the act is cancelled, and the turn and the battle end  374ms
+     ✓ 'Spiritual Weapon, a place for the for…': the act is cancelled, and the turn and the battle end  346ms
+     ✓ the end of a Warding Bond is cancelled when the two are within 60 feet  575ms
+     ✓ Levitate's Altitude Control is cancelled when the target is out of range  738ms
+     ✓ Scorching Ray is cancelled until its first attack roll, and not after it or its damage  689ms
+     ✓ a weapon attack is cancelled until its attack roll, and not after it  385ms
+     ✓ an attack on a creature under Sanctuary can't be cancelled to avoid the save  549ms
+     ✓ an attack can't be cancelled once its roll is asked with Disadvantage  346ms
+     ✓ a ram of Flaming Sphere can't be cancelled once its target's save is asked  426ms
+     ✓ Dispel Magic can't be cancelled once its question tells the spell's level  1012ms
+     ✓ an act can't be cancelled once Shield is offered, and after it is declined  425ms
+     ✓ is possible while Counterspell wasn't offered  401ms
+     ✓ is refused once Counterspell is offered, and after it is declined  436ms
+     ✓ is refused while Counterspell is cast, and after it failed  557ms
+   ✓ the flight that Command compels can't be cancelled on the chatgpt surface  397ms
+ ✓ src/chatgpt/battle-area-input-guidance.test.ts (18 tests) 956ms
+ ✓ src/daylight-and-darkness.test.ts (19 tests) 38096ms
+     ✓ sheds sunlight from a point, and leaves its hour to the table  1327ms
+     ✓ asks which standing Darkness it reaches, and dispels it  1326ms
+     ✓ is listed when Darkness is cast, and dispels one that appears in it  1146ms
+     ✓ dispels Darkness that the lit object is carried into later  1264ms
+     ✓ tells the Darkness of two casters apart when the sunlight reaches one  2240ms
+     ✓ goes on shining while others attack, cast Shield and take their turns  1896ms
+     ✓ refuses each wrong answer, and the cast can then be cancelled  2891ms
+     ✓ refuses each wrong answer about the light Darkness reaches  3286ms
+     ✓ sheds sunlight from a point, and leaves its hour to the table  1614ms
+     ✓ asks which standing Darkness it reaches, and dispels it  1578ms
+     ✓ is listed when Darkness is cast, and dispels one that appears in it  1487ms
+     ✓ dispels Darkness that the lit object is carried into later  1664ms
+     ✓ tells the Darkness of two casters apart when the sunlight reaches one  3160ms
+     ✓ goes on shining while others attack, cast Shield and take their turns  2451ms
+     ✓ refuses each wrong answer, and the cast can then be cancelled  3387ms
+     ✓ refuses each wrong answer about the light Darkness reaches  3631ms
+     ✓ sheds its light and dispels the Darkness if the save succeeds  1879ms
+     ✓ does neither if the save fails  1866ms
+ ✓ src/suggestion-played.test.ts (17 tests) 25730ms
+     ✓ charms the Ogre until the table reports its activity done  1321ms
+     ✓ refuses each wrong answer and lets the cast be withdrawn  2325ms
+     ✓ keeps the Ogre charmed while the caster turns a blow with Shield  1297ms
+     ✓ does nothing to an Ogre that saves  624ms
+     ✓ ends when an ally of the caster damages the Ogre, not when anyone else does  2256ms
+     ✓ ends when the caster damages the Ogre  1263ms
+     ✓ ends when Dispel Magic is cast on 'the Ogre'  1092ms
+     ✓ ends when Dispel Magic is cast on 'the spell on it'  1079ms
+     ✓ charms the Ogre until the table reports its activity done  1640ms
+     ✓ refuses each wrong answer and lets the cast be withdrawn  2740ms
+     ✓ keeps the Ogre charmed while the caster turns a blow with Shield  1601ms
+     ✓ does nothing to an Ogre that saves  819ms
+     ✓ ends when an ally of the caster damages the Ogre, not when anyone else does  3030ms
+     ✓ ends when the caster damages the Ogre  1685ms
+     ✓ ends when Dispel Magic is cast on 'the Ogre'  1488ms
+     ✓ ends when Dispel Magic is cast on 'the spell on it'  1469ms
+ ✓ src/phantasmal-force-played.test.ts (15 tests) 27645ms
+     ✓ hurts the target on each of the caster's turns until it sees through it  2496ms
+     ✓ leaves nothing on a target that succeeds on the save  718ms
+     ✓ ends when the target's attack breaks the caster's Concentration  1490ms
+     ✓ ends when Dispel Magic is cast on 'the phantasm'  1019ms
+     ✓ ends when Dispel Magic is cast on 'the creature that perceives it'  1010ms
+     ✓ lets the target answer the damage with Hellish Rebuke  2661ms
+     ✓ refuses each wrong answer, and what they were about can be called off  2589ms
+     ✓ hurts the target on each of the caster's turns until it sees through it  3679ms
+     ✓ leaves nothing on a target that succeeds on the save  905ms
+     ✓ ends when the target's attack breaks the caster's Concentration  1860ms
+     ✓ ends when Dispel Magic is cast on 'the phantasm'  1395ms
+     ✓ ends when Dispel Magic is cast on 'the creature that perceives it'  1416ms
+     ✓ lets the target answer the damage with Hellish Rebuke  2988ms
+     ✓ refuses each wrong answer, and what they were about can be called off  3417ms
+ ✓ src/character-battle-spell-support-output.test.ts (3 tests) 133ms
+ ✓ src/dispelled-charm-played.test.ts (5 tests) 12790ms
+     ✓ ends Charm Person on the Fighter it is cast on and not on the other  2294ms
+     ✓ ends Charm Monster on the Ogre only with a check of 14  3240ms
+     ✓ ends Charm Person on the Fighter it is cast on and not on the other  2891ms
+     ✓ ends Charm Monster on the Ogre only with a check of 14  4364ms
+
+ Test Files  7 passed (7)
+      Tests  123 passed (123)
+   Start at  05:08:43
+   Duration  133.98s (transform 6.47s, setup 0ms, import 10.17s, tests 123.71s, environment 0ms)
+
+JSON report written to [evidence]/train73-owning-resume-v1/mcp-play.vitest.json

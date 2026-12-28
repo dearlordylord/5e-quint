@@ -1,0 +1,15 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/continuation-validation.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-owning-resume-v1/continuation-validator.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/continuation-validation.test.ts (38 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Start at  05:06:45
+   Duration  7.44s (transform 5.44s, setup 0ms, import 7.34s, tests 9ms, environment 0ms)
+
+JSON report written to [evidence]/train73-owning-resume-v1/continuation-validator.vitest.json

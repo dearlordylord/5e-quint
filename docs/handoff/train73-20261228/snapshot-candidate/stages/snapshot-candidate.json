@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/chatgpt/tool-surface.test.ts",
+    "src/http-stdio-parity.test.ts",
+    "src/hosted-protocol-host-factory.test.ts",
+    "--update",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train73-snapshot-candidate-v1/snapshot-candidate.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 30.504985570907593,
+  "startedEpoch": 1798434956.49685
+}

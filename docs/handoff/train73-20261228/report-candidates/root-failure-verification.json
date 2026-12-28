@@ -1,0 +1,9 @@
+{
+  "head": "b20071c0920e46d72895b94a495e584db8e90b6b",
+  "allSourcePhysicalMapsRestored": true,
+  "controllerExit": 1,
+  "finalGuard": 0,
+  "failedProducer": "Rules kernel before Unit/SDK/GEN14",
+  "cause": "8explicitprovisional authored PF registry inputs not carried yet; preserving original failure",
+  "public14Ran": false
+}

@@ -1,0 +1,25 @@
+{
+  "status": "STRICT_ORDINARY_API_PASS",
+  "head": "84d7d7940fcc9fb3b760eb2e4f78063fa7c81e85",
+  "ordinaryChild": {
+    "argv": [
+      "pnpm",
+      "exec",
+      "tsx",
+      "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+      "--out",
+      "[evidence]/train73-api-confirm-v1/api/api-bundle"
+    ],
+    "cwd": "[repository]",
+    "exit": 0,
+    "TMPDIR": "[evidence]/train73-api-confirm-v1/api/tmp",
+    "elapsedSeconds": 73.52695608139038
+  },
+  "controllerExit": 0,
+  "native": "7.0.2",
+  "cache": "miss",
+  "approvedPhysicalBodiesEqual": true,
+  "physicalFilesRehashed": 483,
+  "emptyDiff": true,
+  "allSourceGitIndexModuleInodeSharedExact": true
+}

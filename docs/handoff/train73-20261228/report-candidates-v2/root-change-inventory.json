@@ -1,0 +1,212 @@
+[
+  {
+    "path": "plans/rules-kernel-coverage/generated-reports.sha256",
+    "beforeSHA256": "eccf3586e6bcdabc908e6323e9f2df38d50c69fcc35e3da83c939ce0546060bf",
+    "candidateSHA256": "4859230ad9318559bcda3b8d0a978c8b3bf10d25d159da7d560cfa57d47fc127",
+    "beforeBytes": 104,
+    "candidateBytes": 104
+  },
+  {
+    "path": "plans/rules-kernel-coverage/matrix.json",
+    "beforeSHA256": "ddcf2691f549d427da4eed1b7ad6cae8931f8af97c5c94103dd6c2aa3a2149c9",
+    "candidateSHA256": "5cbcfbc5543c411b26170b5515eb9479c26d4e998a8de3e4c8cc98084ee9d6d4",
+    "beforeBytes": 1567755,
+    "candidateBytes": 1572721
+  },
+  {
+    "path": "plans/sdk-raw-integration/generated-reports.sha256",
+    "beforeSHA256": "c36bc9ed633dff7b58d6e06cdf018cdc68823fe6c4b6e1c2d3ae679f9637fb2a",
+    "candidateSHA256": "283812666d7f43e96dce533dd245a0e73431defcb6bb7cd192beff5c345f3d38",
+    "beforeBytes": 122,
+    "candidateBytes": 122
+  },
+  {
+    "path": "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+    "beforeSHA256": "bae3a2371159ac8f37d0aae73164a2e4208d42e6137265c0310c8c877e242f0d",
+    "candidateSHA256": "7abebe8b8889cf58bcea87145d775b29b7c13490e5530a33eda7b491c55c33f0",
+    "beforeBytes": 3722947,
+    "candidateBytes": 3719785
+  },
+  {
+    "path": "plans/unit-profile-coverage/generated-reports.sha256",
+    "beforeSHA256": "596fd5600ac2a9b6f371f1fee1a73341d14923ec4afcff8a895f27fbd06d93f1",
+    "candidateSHA256": "498002b2aec513d59903755e76d0096e690719df804c0d127dc67154689628f3",
+    "beforeBytes": 3716,
+    "candidateBytes": 3716
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-10-full-support.json",
+    "beforeSHA256": "93ad9d673ae98befc5fbb2626afcc0358830afb7594f169a312b5265de576c1a",
+    "candidateSHA256": "ee407cde11de665a1a3e1423bce50e833d90c015f0f39654391e6ccbcdb30691",
+    "beforeBytes": 1062144,
+    "candidateBytes": 1062117
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-10-mining-audit.json",
+    "beforeSHA256": "eb7ce50af3f7aec3d8716c018a7109aa27657c0218b32817efd4cc22d4e64639",
+    "candidateSHA256": "b11fe9fc343b1340b6a85dcf1a5595209d9bcc8d23a0050708542b1a3ad7ec0d",
+    "beforeBytes": 2347590,
+    "candidateBytes": 2346855
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-11-mining-audit.json",
+    "beforeSHA256": "b071851d8de7e3d64c05ab91d08dffa6c0354e0629ee2e72eced04bf3d5de7c4",
+    "candidateSHA256": "db517c28aacf3e7d55197fe8e1f6a21405385d07131f637810ae36a7e6597e02",
+    "beforeBytes": 2548260,
+    "candidateBytes": 2547525
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-12-mining-audit.json",
+    "beforeSHA256": "beb80d6f6dba362f76f9ca7413c534d0493f9b3ed81b6e8b8ef319eea9e5d802",
+    "candidateSHA256": "ceef3bec88b27aff4ebce2c6fcc771342d03274dd40911d3588ff9a81f78afb8",
+    "beforeBytes": 2593498,
+    "candidateBytes": 2592763
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-13-mining-audit.json",
+    "beforeSHA256": "ab4ee7ab1173e0e1dc5b6effcb55aab43f68e6054f5c28a25e5bc50a4714f03b",
+    "candidateSHA256": "b272a264b7e3feef102fcfb189f6213c12e0228c048fac51981a01278f3579e4",
+    "beforeBytes": 2792841,
+    "candidateBytes": 2792106
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-14-mining-audit.json",
+    "beforeSHA256": "979ce538a222949728f1bef10619c26e3c145fef94ab86cc239c1f0127bf9952",
+    "candidateSHA256": "6a859c580e2065bc768a13eb3de3d7a3863a794953d93f80e6010302d781c1be",
+    "beforeBytes": 2834305,
+    "candidateBytes": 2833570
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-15-mining-audit.json",
+    "beforeSHA256": "2e867423a93154523bb08b72e3eabde889b378b40ef4bf8f0292ab20e0515134",
+    "candidateSHA256": "f412bb66c33987515926bb3e520e8380dc0d1ca0937e71e971bd3a790e3eb141",
+    "beforeBytes": 2985108,
+    "candidateBytes": 2984373
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-16-mining-audit.json",
+    "beforeSHA256": "1fecd18e868ab6eb9eb59e66abb8726bdd360f638d6a424ae04edde00e2f74e0",
+    "candidateSHA256": "1fa70db2c6d6d41aa6151a26736e8c6d5ad11fe6648eb8d9fd1b7206499bd926",
+    "beforeBytes": 3029870,
+    "candidateBytes": 3029135
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-17-mining-audit.json",
+    "beforeSHA256": "fa8fc649c83e23079988d563070197cd2e9d5058b71c663de1664caf37ae8b0a",
+    "candidateSHA256": "20945e2abd45d98a496c0d60c3b78e7b9eff9475454be16b695cc6404fefea02",
+    "beforeBytes": 3192809,
+    "candidateBytes": 3192074
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-18-mining-audit.json",
+    "beforeSHA256": "363ba399df04ceb07c3e67c8e0f27d26b554d5deabec89f703a79c5acd7b76d1",
+    "candidateSHA256": "b83ef3ab4c126154c52af0b6a073edc78c9a10f4f44c13d30ab03b81ba2ec607",
+    "beforeBytes": 3237173,
+    "candidateBytes": 3236438
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-19-mining-audit.json",
+    "beforeSHA256": "becf48d7d7872911929fd64413b6b438e348926d37ab716abf70c8d502773984",
+    "candidateSHA256": "91df5b6a1be92ddfd5757a720c73f9714ce207a4af2e41fa4e5c1f1aafa0ff99",
+    "beforeBytes": 3297136,
+    "candidateBytes": 3296401
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-20-mining-audit.json",
+    "beforeSHA256": "14dc18b30705974b1244059088f84fb521f09eb4c91cb9a057a4b9d00f0514e7",
+    "candidateSHA256": "a03e858134c58b4b831577b9791087e642837fcd4b7c9024fffb44a4a8620bd8",
+    "beforeBytes": 3343549,
+    "candidateBytes": 3342814
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-3-full-support.json",
+    "beforeSHA256": "73292e994c989bbb695f35eead8306e0bc71cd184b54a5e06c272ef01724e703",
+    "candidateSHA256": "dd67b01dbf0e45ac3d0543802f34cbab621a3151ccd83c36339f22f5cfb184e6",
+    "beforeBytes": 563113,
+    "candidateBytes": 563086
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-4-full-support.json",
+    "beforeSHA256": "8b594e0454c84cc915076ebfdbaa314b29a58360d79be6f9151f2543e713ed28",
+    "candidateSHA256": "dd6ecae5a2f05e5c77025385a1e3db921729ea5492626aedf9ee0090aa459b31",
+    "beforeBytes": 596967,
+    "candidateBytes": 596940
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-5-full-support.json",
+    "beforeSHA256": "72e3b24d01f9b59d39044e9ac06722b936f76fb76df0efdd2a0df313e922c379",
+    "candidateSHA256": "a17f5ccc451f32ae05170f13501df87d6dbc81804ce5c522859e57bead277f51",
+    "beforeBytes": 745835,
+    "candidateBytes": 745808
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-6-full-support.json",
+    "beforeSHA256": "2ecf108e15f55139c78b477580df25cee82c1173cf9e3de714d706a197b685f1",
+    "candidateSHA256": "e53b6457ad9e2a9b1c260ccf6ba8f80accdcad78a9f3d43718b8ccc9c7275cad",
+    "beforeBytes": 772269,
+    "candidateBytes": 772242
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-7-full-support.json",
+    "beforeSHA256": "5bb3f489600dfe734a833e0aff1b245af9cd58508d9f17fcc011e2bc786ff93a",
+    "candidateSHA256": "aa1b305011434b63fac59d809363841080b7f5369d57a569865ce44fd8b97add",
+    "beforeBytes": 905647,
+    "candidateBytes": 905620
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-7-mining-audit.json",
+    "beforeSHA256": "01ae7a857159c7333c34ed498919fd6f71993542890c80c8ddf719e2a7a3c210",
+    "candidateSHA256": "638d97dc9c0d8e5f80e90ed99561b95881d2d4385fb894aa695b6aea73f50fad",
+    "beforeBytes": 1837167,
+    "candidateBytes": 1836432
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-8-full-support.json",
+    "beforeSHA256": "082dc129cbf405b88066aced7345435cc90e8ce16b561304b994cf6770954d5c",
+    "candidateSHA256": "b8d9b2b6efb3a1fe77b6a5af093e37f66f50e7466b31550bf996bc96cb1bb759",
+    "beforeBytes": 919770,
+    "candidateBytes": 919743
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-8-mining-audit.json",
+    "beforeSHA256": "4f076e5997e3c2d7b9a7d04800ceff2416390089d1db7ede83ab4a1da3e87520",
+    "candidateSHA256": "beab43dbb1b5a288e35da4ba45ed057c5bb66f4e61058317935e6e426ccd5b31",
+    "beforeBytes": 1891961,
+    "candidateBytes": 1891226
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-9-full-support.json",
+    "beforeSHA256": "b5af13147d6ef55898003f6657c0f9e5f8a264af3ee09b7d68a8a9d8218bdc86",
+    "candidateSHA256": "3a748e2ea37020425e711eb6cd446a3e839b82c1148d520c10ea5570371d201f",
+    "beforeBytes": 1041849,
+    "candidateBytes": 1041822
+  },
+  {
+    "path": "plans/unit-profile-coverage/level1-9-mining-audit.json",
+    "beforeSHA256": "48c0c384b060cc328c42a9741ac54f256ff27d41ef71e264c3aa641fb935f994",
+    "candidateSHA256": "e1f8189e99acae7b85d2564847d78c5d553903827f459ee96010d6ce74ece22a",
+    "beforeBytes": 2287172,
+    "candidateBytes": 2286437
+  },
+  {
+    "path": "plans/unit-profile-coverage/srd-unit-inventory.json",
+    "beforeSHA256": "8c6669631c140cc7a16988074d3b2dd7c31206b7f365772140c77f128478459f",
+    "candidateSHA256": "4fadc64a74dae184eaae5243993a5f4cb980692409936cebd30cff702341d4a1",
+    "beforeBytes": 3461210,
+    "candidateBytes": 3460295
+  },
+  {
+    "path": "plans/unit-profile-coverage/ultra-golden-gate.json",
+    "beforeSHA256": "26ec1c7b9ece1244171f794dbeeea737472f6a596c1586011ac4b0f6d329e820",
+    "candidateSHA256": "63adea7b3cdf56aabd67fb6da5372c678bc7a7f7633a16b08a51efe7b204e2c3",
+    "beforeBytes": 184917,
+    "candidateBytes": 184917
+  },
+  {
+    "path": "plans/unit-profile-coverage/unit-matrix.json",
+    "beforeSHA256": "50937e18630c75f03799be53379ccc01fcae6602697d9fdb0bdd1221c14a1f3f",
+    "candidateSHA256": "456072f9065df0ac8b96a55fa5d3b4d24b9077f14844ab265f006881e73b095b",
+    "beforeBytes": 4214217,
+    "candidateBytes": 4222229
+  }
+]

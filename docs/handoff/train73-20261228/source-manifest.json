@@ -1,0 +1,728 @@
+{
+  "head": "84d7d7940fcc9fb3b760eb2e4f78063fa7c81e85",
+  "tree": "01068f66380c93ecd80f3020ecebd364ed02e534",
+  "base": "f0b60162f34bb9c4e73f2e358e2ea1a69a19849b",
+  "changedPaths": 120,
+  "paths": [
+    {
+      "path": "ASSUMPTIONS.md",
+      "headSHA256": "130e95edb45a76de38a06d8d71fb6e115292dfe37cb75c401538b278bcac6784",
+      "baseSHA256": "5d34d9933e840d660ed7c0b1e672e2634dac94623827fe748c0fb34b0a9fada1",
+      "headBlob": "d92dbf4f91c936875ce0232ee9617f18204465ac"
+    },
+    {
+      "path": "cyclomatic-complexity-baseline.json",
+      "headSHA256": "cdc7909c543d24ef5c19131b36e8080908e6568c00bfdf79d5a16993eb73eb0d",
+      "baseSHA256": "e9c042249e683c04c8be6f8979b898461c74183b0a03bb6520b347dc8fa1bc2e",
+      "headBlob": "e424410b7820b3754518b2b5aca445257d8d1533"
+    },
+    {
+      "path": "distribution/CHANGELOG.md",
+      "headSHA256": "1b19921afdae2a2e9c5499ee480d2e8a2a9a2cc8789e884cd96b29e6d270c40e",
+      "baseSHA256": "39f050371d1aa5ebc5aebb8cc5344efb9a0b5a0599cc0f380d1f3e5142d84154",
+      "headBlob": "d4c6874008ba63484dcf1fba50598b0d1f16f729"
+    },
+    {
+      "path": "docs/assumptions/spells-items-weapons-and-classes.md",
+      "headSHA256": "869e83570c962b7ba2789558e7a63f00d09f8507df3a10cee41202577e47c346",
+      "baseSHA256": "7c8b4140a6df2f86a04f6bc5e14982f0b7a889fe2977a7cb8b57702a10b9768d",
+      "headBlob": "fcb044fb17a5ce25d65f467c2ca02ead6aed05b6"
+    },
+    {
+      "path": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+      "headSHA256": "90f6f23bf998bb1f67e8fdd5d5781154838316abd28016baf6515abdc0479184",
+      "baseSHA256": null,
+      "headBlob": "d8fab6cc8456a60508c211e5d666680a56fd7d3d"
+    },
+    {
+      "path": "packages/battle-runtime/package.json",
+      "headSHA256": "5fcbb173fa4203677036d905a65db62c8f0d08f551543ee91b55b5810fc20957",
+      "baseSHA256": "3048c294e766e6205b0e94ab8b22592efb522b38acdff70a542775add7bebdeb",
+      "headBlob": "357cbf3ae29b9aa4154b2eb060bac6e24bf1285f"
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/codecs.ts",
+      "headSHA256": "ebdfe0acdf9d5624ffd1431e3317319950def85959ae9001f7e1b5a56979e28b",
+      "baseSHA256": "65aacefed3feec7f0c15f74b132d7bb623e0762b9f1345ae502a97b4b1072953",
+      "headBlob": "86a596f697cca0609105365e81ada140579a5ad6"
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/effect-words.ts",
+      "headSHA256": "6d9f5694a67d137f21bf30c309e78c67b712b4fe830b6608729757a18e696b09",
+      "baseSHA256": "258ee17c9dcbb383f5287b5f5f8494666ac7064cd3b0ab7f135e05421029adac",
+      "headBlob": "6c408b1ea0b6c04054ef0232dbc6bc2558a45f4b"
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/execution-vocabulary.ts",
+      "headSHA256": "ee529a0ca354eefe490a24fe151c5aaec5f7ebe063c3936e6dbef41b0eca2890",
+      "baseSHA256": "7f31a2c4492083b0b9693f9fae437492bd683fd2ded4c8c42abcace0232eba9f",
+      "headBlob": "fc93ce9be2dc5a2ed2446eb58316963de3d63e3e"
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/types.ts",
+      "headSHA256": "b38cfa37defb621477569d8b2a1fcd3788bbb9cebf38c13c75d9561ab06c5b24",
+      "baseSHA256": "44846d5ebef88849d05578666cdbd23114a1dcf01f2e5dffff5f192e33ad1b91",
+      "headBlob": "b44b313454718de0e91d02cd4e9528faa682d222"
+    },
+    {
+      "path": "packages/battle-runtime/src/asked-table-facts.ts",
+      "headSHA256": "496ae57386143e2cca282e85542dcc148eb59cc97d37d77f5fc12469163ac6ae",
+      "baseSHA256": "9f5ab3fef8e336ab873f02bf97d95959e6966f3ca26d71751daa787f9caaf22b",
+      "headBlob": "c2ce9db869fa25db901bc9c2fcc60b275e5da0af"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-act-composition.ts",
+      "headSHA256": "4729bc7e7eb5f42a716bef5ce847c124bb1ba69dcc33fef8d9371f37cb5fee82",
+      "baseSHA256": "dc524c7f05ca7d129faa4081bb5730c3a988ba4ac48dd93561ed31b57415a41a",
+      "headBlob": "e83558e3c8d2e93c227576735fb81bab4bc6580a"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-action-cancellation.ts",
+      "headSHA256": "3a4be2e6b38b7c69805fc4532168c97d8b23e47c10af6b0c9edfaee6b9fce9f0",
+      "baseSHA256": "68ff0d58b4356b45ffed51f7e750a3e7890ae6f0d6294bcf9fbd7950ed51380a",
+      "headBlob": "295f269ab4d129c02334a16d4ec780f5f5e1bce9"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-protocol-kinds.ts",
+      "headSHA256": "db42d8f93d702919ef28c38d2638b1d10c457aa935b51a7ccc37fc696ddc44e5",
+      "baseSHA256": "e59bfead1bc7d782a61e9cbd53b7c3eaa9ce521a063c50e0e0d788f74aea3860",
+      "headBlob": "c043fa996f3badac5eb2259ebfca41098abb56f1"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/action-eligibility.ts",
+      "headSHA256": "4c8fe9933f877dd8ba9bb35eab3befe033a8aadd9d99a612172eb6aecf79736f",
+      "baseSHA256": "7dab7c3f518317e24c658a57175fe374bf9fbb4e4e290897369dd3cc5614657a",
+      "headBlob": "7693155fe412dd49d8629a96a0eee88440235fed"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts",
+      "headSHA256": "5c90e875dd79ba882a0eecb98f11a62730d6393022ea6075ae83daa1bf1e4090",
+      "baseSHA256": "9e610bb272df77c43c7399d7e086ebb2170ba5848a4989dd4e523a0193fa2076",
+      "headBlob": "db2a4826a7f0a99c880d159e9db9800d6843387a"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
+      "headSHA256": "398c541018ed26686e7def7e2ed0fdcd04486f00a15ca77c19fcd21ca486b8b1",
+      "baseSHA256": "ebb8ab3ce56b7c02f0a1f9736f1475dd8c6a35c6f5f4a1218e62cb437ba77fd4",
+      "headBlob": "9c65e75c32f8e96df9d18d8a6122628f3475b9a8"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
+      "headSHA256": "67a91a30a34a2e3dd2ce5a44196eab993a3d823080849a5d22cc9355fa2cdb7c",
+      "baseSHA256": "1da028ffadf39312e1ea510ce9033df7a7a2f0964a3102895993aae223c68873",
+      "headBlob": "6465d7b0a3993b153088b9b4ebcdbe4e8fbeac5e"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/compelled-behavior-halt.ts",
+      "headSHA256": "43a6b1892fdb9bd0ce9b9a24158b09da45004dc87ce1aae9c1371c2e3d29ae7c",
+      "baseSHA256": "1c4598e93e849393c5f41578dcb39e8b21de498fb08e75e479833ea0d52655d8",
+      "headBlob": "c5cbbbfafce25c1f78d1a49555e1f08f5c404bbc"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/creature-state-execution.ts",
+      "headSHA256": "42080e1c46e1b125ab4d1cb03c1a7a59485f7debf8a96d183b55d19416f895da",
+      "baseSHA256": "66462fd44c787b554df41e24691827d8cba462650b3991952005f268b3eecbed",
+      "headBlob": "b31719912b81ed76c7a80a2d3bc20cd58cb913f7"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
+      "headSHA256": "ebfd4f7559b10eb87a173b9d400811aa0ee9d07e5d478f7ba5c1ddfc9eff0acb",
+      "baseSHA256": "c79e043a70db520af2eb955ccec35b3cdd926a978feefd2820e1d76a74aaa54b",
+      "headBlob": "3481c6e515dbd907ad87d5643e952820bbeff342"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+      "headSHA256": "a521128f3ca4ff8049e21aff2434a33393054245052201b3dc16cd1f2721727f",
+      "baseSHA256": "232b14be51ad074033c0dee43545ca6090ef786e2b50b635c006fb4c0e85dd79",
+      "headBlob": "f2003c1e839d7bf9ca49a93a10733822ab4ad74a"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+      "headSHA256": "7d3c96bf09cb5ebcb9afbe7cf69d3bfa23261ed4de58eb60a217bd5034afbf28",
+      "baseSHA256": "9e7ce60d01180a41030acb138b2f9c35acee330d515d56a4f243af6769f74078",
+      "headBlob": "142b10386447c2f213243b5582a35fab4970cef5"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/later-spell-damage-application.ts",
+      "headSHA256": "ab649f147e76bd9e6ccd82eb2ae8fae48e48ccca6a406b03db76842193ff807b",
+      "baseSHA256": null,
+      "headBlob": "d5f9987840111d759c8264c5af1d1ce03e761553"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/magic-suppression-ongoing-effect.ts",
+      "headSHA256": "867d250f335e11290b2422a7abce6b2a2af89579662a2992833c39044265b12d",
+      "baseSHA256": "eb4c5281115e3446716365583dc94d71065b447a0b55d48ec000d64b4649fcc8",
+      "headBlob": "97a9635bcc1df481cb6f7a465c7ff15b1d447a1a"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts",
+      "headSHA256": "cb89e1cb0444c8f568f7a3a09d4106185e1cf0e209e3594529241775836099b3",
+      "baseSHA256": "3672f38ea43a546f989e785c067caf790a9916db1cf83714843127862cbb0944",
+      "headBlob": "066c8296dc0fe71c896539f98f5eeecd7604dd89"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/metamagic-support.ts",
+      "headSHA256": "67de633c587d4df426243340aa05b44dd383a2ccfcaf9ed1d6966ce742682d88",
+      "baseSHA256": "35c64d948063bbc9231c1a823853bbb53a55b37e6d11fa838bcb8db814b439fb",
+      "headBlob": "1d6cddcd7f92903282cfa86fd61e6c3f325e55b0"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+      "headSHA256": "72e4ef82df3cd3812b9c3f74fb15043567118a02ee9156ef0475cc9dbf5268a9",
+      "baseSHA256": null,
+      "headBlob": "595c3c3d449eaa58e077337b521a32c3685ffa77"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts",
+      "headSHA256": "82b895a719adddb4d8e439d695b7502c98c02e7ac5e95502a4d396d273cbae0e",
+      "baseSHA256": "7dd5cba27c279691cd8a6839bd271140750b7aaff1bf63bc406b660c1c184601",
+      "headBlob": "ed37f18a00f12120b12c5ce3cbfbb6a080b57e14"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/selected-effect-hole-key.ts",
+      "headSHA256": "e046dade996e6fa966556c7d8c9e1c51c9c4419acda8952ecc97e332848ec44d",
+      "baseSHA256": "c3fd4ef92446e462fad59dd95feb0acee32cf64e710ba251d2a6acc3fa173093",
+      "headBlob": "247d0b5f29927ac93808420f6e1cfb6669859258"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-execution-facts.ts",
+      "headSHA256": "fea1c77c660dba5acbd51e609b4a041486f939659635dd2d9ed2550e7f52b90e",
+      "baseSHA256": "e9c8b12b1d22d4ee26443b3144887676b7918f399085f68bdd368cb0ca5a33d8",
+      "headBlob": "38abacb868062bbe519b194207cecef47b2a705c"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts",
+      "headSHA256": "63413f98d5a155cbe3b55bf105464c7637ba5eef899bdd6f740eab962d18a9f7",
+      "baseSHA256": "95d22e256b26462db421747b72f09951afc220bafbe035bfbd8ba3ac4401fd28",
+      "headBlob": "52e3548ada91407a4ccde6a6b3bdedda5c000567"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+      "headSHA256": "fbf47f218f147aab16690913b14483c4dd7c6791983017315f14e5840837effb",
+      "baseSHA256": "26e4983d68805509ee2dddf7faf9a980c8e55df80fab40a24fd6d4c4bed52175",
+      "headBlob": "6111aac109b2ce47839d40ed5f8520be9228700f"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm-admission.test.ts",
+      "headSHA256": "afaf237c86e42f3ccb6047ba3efa2b2fc58d169455aea7cd33dba804b58604e1",
+      "baseSHA256": null,
+      "headBlob": "aeada92b3f8d6dac2f8320c1aaa8ca51ade47de7"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
+      "headSHA256": "a96dc1ad451c69139fde4fc3c0674df5d433d7400f667ac5e21c2fc29973952a",
+      "baseSHA256": null,
+      "headBlob": "b13a8a5f06894403e33220598cb406dd1a58598a"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
+      "headSHA256": "1476d2cf6a453642c7d1cfcbe4104ad52ec86d36b11ae2c974e79f920afd02c4",
+      "baseSHA256": "5973f24e8abb69a4eb1ab532a0efca71a95e6a4651964ac4c87ab464825c9215",
+      "headBlob": "07f5cd18ad850c77fe26cbf6de7857b6a01ed8b2"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-discovery.ts",
+      "headSHA256": "a78d60bf8b00d16aac9fb5e0a5844c7bc7356bcb8ef82689ac4e3fca9088e379",
+      "baseSHA256": "c4256d41d7a6e90f948a56bbe177c0e14fc4890b6d6597ef7fc099dea731743b",
+      "headBlob": "7c50e6997218da42601e3228210797d74f041f34"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+      "headSHA256": "d3a0eecb1dcbf29c4def7f1ed6f72e5405370db1e1213cbdcef78bfafbc3f4f3",
+      "baseSHA256": "3ec3fe1469704f6635a1ad1d69f65d0a78c10131e44edeac4f1a399ca6529ede",
+      "headBlob": "b24bc29f479f537e559a2dcbd97eacaf839c04d0"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
+      "headSHA256": "b319b0fba3e2a03bd58131c87d0b6ea349a9f8760f88187ca9b5448ea579dd69",
+      "baseSHA256": "ca006da71a5f15b98d763675a0c1fde82fcf74eb0fe86ae0e89ad8903b7918e5",
+      "headBlob": "bfe70664d9641c00396b9721ae448e3391b99164"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/study-phantasm.ts",
+      "headSHA256": "838fa933d7d18a4bef8c8e84196f4834397ac440663f7a7aa9d4be92aad9e475",
+      "baseSHA256": null,
+      "headBlob": "0cf65c5f39550c8220ea564ec06efc909e74afa7"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.ts",
+      "headSHA256": "fecb23cadd82b8f3fad82d609cf5af1e9cc1408fa120bd8c031bce0d59dafeb4",
+      "baseSHA256": "afb47ed8b99b682d8c045b5cd59faeffe2120b68bc32e7982536aa441ac13fdd",
+      "headBlob": "aa1d2c087f72ef90285d9384530fe861ba708fdb"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-subjects.test.ts",
+      "headSHA256": "723b915f84f22f49ad3f29e0ceda53f2bc7ab4018a8beac33f47f3346e5dd83a",
+      "baseSHA256": "8c55b83ee3cb448ec3fe98334bb66e266e187f124df8ca2db7faab33fcac60d8",
+      "headBlob": "1457d41d4de5a67ff02f87e8b2f52604d02ea600"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-subjects.ts",
+      "headSHA256": "7755230d31897305da11a5c61a8fc22ac0e1c650fdf280ae87768c2255d34d7d",
+      "baseSHA256": "a2b2a7effacbb918ce86a638852db134528082a18deeb15e4cfc054bf1af28ab",
+      "headBlob": "3d60e89f5bdc305470be66b6e454625dde63791c"
+    },
+    {
+      "path": "packages/battle-runtime/src/phantasm.mbt.test.ts",
+      "headSHA256": "af28e03e9aefee1c128f65fd10452c72f5c58972bd9c989cf0bb788c4720e88c",
+      "baseSHA256": null,
+      "headBlob": "44bc0365f0a42c83b7514382294cc5e222b46ab4"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts",
+      "headSHA256": "4dc4cb6fed725146d4c7e0cc23135ca1059f89c8e38534108acb301d9d9e676c",
+      "baseSHA256": "930f7de23b65323ea3f47199ee04df7db9adda5040004c546463ac5af8f71ecb",
+      "headBlob": "7e2bd06ef12ad730e23e2d3b3fa340c3dcfb67a8"
+    },
+    {
+      "path": "packages/battle-runtime/src/spell-cast-hole-frontier-catalog.test.ts",
+      "headSHA256": "4db19c620052805506d12541e251984f7c0075f4bc5217d296c6af1baa69accf",
+      "baseSHA256": "78be8963d92789f7907adf72c7c53ae3f0069e215fea805b8e40a95368d73dd1",
+      "headBlob": "bdede24c83fbd05662064a9025aa4d98633807e3"
+    },
+    {
+      "path": "packages/battle-runtime/src/spell-procedure-execution-admission.ts",
+      "headSHA256": "7dc36fd19f09d7d36cac53b2dc072349fbea88c8937f9cdb9fd95eea8c725241",
+      "baseSHA256": "e256166c1b45fa5fb0d4c6f32ce21072c0d02d638b5dad128dffd256d70f065c",
+      "headBlob": "7a98cdd59e73ac641cf4ee3dd400121d1dd9cb01"
+    },
+    {
+      "path": "packages/battle-runtime/src/spell-save-condition-procedures.test.ts",
+      "headSHA256": "6888c914463ab35a6ca951426eda06c796d5d3d74b20f7a22bb1036a1a961649",
+      "baseSHA256": "6f605432eedc25272d6fa959bbef881f1673dcfefcd07fb3bb0b28d129366196",
+      "headBlob": "67bd049d2c631698d54e2e64a20bdbc7b5770ea5"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
+      "headSHA256": "652085dfce95864cd9868345c402999eb8c8a32c89e2169f35a6f8e380b15836",
+      "baseSHA256": "469d644f2ca71620ea5cc944b22c561695cbc3d9e1f850f2b2f9c3bfa8633f38",
+      "headBlob": "59cc2f9ba2ef1ea4f681bcfeff1d36af9952cba5"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
+      "headSHA256": "9dfb597f13c24152127bee708d08f174425bccfad4d9de6845e860c04d50d1be",
+      "baseSHA256": null,
+      "headBlob": "8fd518d0ac3daaaaddd6226788d88769c1472ce6"
+    },
+    {
+      "path": "packages/mcp/scripts/operation-accounting-decisions.ts",
+      "headSHA256": "8d77b925756054d2ae3685ffd871b6042d79d9eb0cdad61e2b92941c0cdc5b7c",
+      "baseSHA256": "0c9a0105a1cd89ceedbcb34a5258e86f843f600aeebe18129e372e06b06ff618",
+      "headBlob": "4515a090131e592663bba1aff406ff5300e01e18"
+    },
+    {
+      "path": "packages/mcp/src/battle-table-fact-instructions.ts",
+      "headSHA256": "fdd7e021dfaa4b67ecd2500f28030c497e5337889b5b231371b20150464a75c0",
+      "baseSHA256": "33f41ac917c370045e446c109ef3940ae4be771c19034c0bfba0ff3771725416",
+      "headBlob": "f010a18f8174ff535f8db9815b9667a3fbe2e47a"
+    },
+    {
+      "path": "packages/mcp/src/battle-tool-input.ts",
+      "headSHA256": "35e8e83351f3bc75f8fc5216a79b4d5c35f15edc14fae3bcb049758ab232ba71",
+      "baseSHA256": "e045a280452099da90e56a9b503fcd8e3ee9b00aaa291d305c1815a0bcf22602",
+      "headBlob": "7813272a9e93d2e3fb5e952eb21ac7f2462137b7"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-area-input-guidance.test.ts",
+      "headSHA256": "b390b748acfe98ffc8edd2fe47f99783973cb36f25c02f9e328018c8ce2b05d3",
+      "baseSHA256": "f2ddad38aead82d6218f400b9078b347ca8c54ee1de6a4e3be2532612e77a47a",
+      "headBlob": "f7e91342ce2975e7268431385935020e22cb6b11"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-subject-exposure.ts",
+      "headSHA256": "e5a9120f73c524820a97c6e5019d2808d13810dba901c46fb57726a96a317c59",
+      "baseSHA256": "2c026250498f8ee0e2fc390e1fff31c43e7a8a4eb8510d069794d8ead460ff9a",
+      "headBlob": "e35cfdbdf101f35ec65d2ed8966db3ea2e8d3131"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+      "headSHA256": "b82519d16a11d2faaece03b00f1cbe573efb63aa292e593e583f7ca0232c4766",
+      "baseSHA256": "588381a8f5b21e7bdd8a73a95d4816e1a2079c88f07fffa2af025c32a31857a4",
+      "headBlob": "6cddb291bccae14ef60e4d796decb428492b3683"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/battle-tool-registration.ts",
+      "headSHA256": "8ecf1c1a14e503532905d79e2b29a57d76be2dcdecf0a3f3918e89cd47cd6db8",
+      "baseSHA256": "229f96f609942a19413d2f72f7f6fd4fcf404af190e2b093b2526894be0112ed",
+      "headBlob": "f7dc0d855f3f4a23bb2e5aa4f205cd446df87467"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/operation-tool-plan.ts",
+      "headSHA256": "f4ffb15c10a81d43c236cd762a5526e9d4aa10cb626eddecc16e87b8978f80aa",
+      "baseSHA256": "a4a10a94464f81d0a1a21381d6668d9bddc65f76f7281ce7d2b9b5f65c04268d",
+      "headBlob": "4c8170d9818616a2ec462f5d60ce60b6c2e7017c"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/spatial-fact-input-schema.ts",
+      "headSHA256": "73a56963d391a83368fb8b7b4590986d90295f83c3172391489ec4c66acb9f4e",
+      "baseSHA256": "04e311cff0599bc4b7ce1b4b59971475067a7f99d922aa64b55f149b08a87043",
+      "headBlob": "691824d653a16b70e0462fdb534546bbcbaab6ab"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/spell-operation-exposure.ts",
+      "headSHA256": "15171bd565b693aff83b042f08aa4783d58f6f2b9a3d7b07a2b6c7e9a29e6ac7",
+      "baseSHA256": "3ec5ec7dedbe7f0e42153dd4f38f0b2cc7b8082947c883dd2e17ccf8f9644e24",
+      "headBlob": "f64477fcd0ec179e276a9f58302e1de3b8344c64"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/table-fact-input-instructions.ts",
+      "headSHA256": "4c03b9be81b7cadbf6811806e3dca8c59d9f4226471fad8a4dec80d010cabd26",
+      "baseSHA256": "245eeb676b11896b093a6b9b053db1577a535dff9e293454fa4bbc312e7dfb79",
+      "headBlob": "6023a0b0c84d033668980f54f514228c7b950770"
+    },
+    {
+      "path": "packages/mcp/src/continuation-validation.test.ts",
+      "headSHA256": "530c6c4190b0a9716a46874360bb6d8951c99f048f91474dc7d11ff96a98e4d5",
+      "baseSHA256": "e24f5e487c150021422298f0cb3b9b286c1c8998acb639278103f900ab5d2d8a",
+      "headBlob": "7a85382996d4a1b65d5b81647acdeaedb8532d02"
+    },
+    {
+      "path": "packages/mcp/src/continuation-validation.ts",
+      "headSHA256": "c1b71c8099bb0b07365a21bf61089f8c209c321357ffd894af7dd632ac7ead86",
+      "baseSHA256": "f9c61a5b6e7f693938639b8b4d079e2b30e846d755faf79a6ca095888d56e04a",
+      "headBlob": "38a89cabe2a577d6cb172b6c4e2bf9851fdc08c8"
+    },
+    {
+      "path": "packages/mcp/src/impossible-spell-battle.test-support.ts",
+      "headSHA256": "a2181c26a15b1e8ae220745700474211595f825174cee6003b7427071a445466",
+      "baseSHA256": "c57526f49803ed70142b0ba2391f8aa84ef0ec0df8097ae33ffa66042d770b25",
+      "headBlob": "367837fe51b8e8cb45786bcd82599bbfd2339d3c"
+    },
+    {
+      "path": "packages/mcp/src/phantasmal-force-played.test.ts",
+      "headSHA256": "fb7592df5212709824d280e4a7217daac7ef3b0d53b7a24a2c15b84edf8d8296",
+      "baseSHA256": null,
+      "headBlob": "cecd44a123a2cc2d8c52f20dd3c00665a2c02214"
+    },
+    {
+      "path": "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+      "headSHA256": "efec154a3db657bd8a66b06fad8d5e6e0ba0f08f5d313edebc296b9c4cf1a1e3",
+      "baseSHA256": "c9a36596755226cb1f3bbb2cb2e7e63601776e222a4bd5f8b13d95d989aa6cf1",
+      "headBlob": "5acb8a035e9bb11fae712a0d3cfa19a26b364e25"
+    },
+    {
+      "path": "packages/mcp/src/spell-dialogue/spatial-reports.test-support.ts",
+      "headSHA256": "67b7095e97e98f40e38be54ffa58ad6ce9604f81b143e09812fb617cae2aa944",
+      "baseSHA256": "45a1fd114f3e42adc3cbe0eea1b50616b4c1e9461fb4f242a432e53a11698ba9",
+      "headBlob": "809b9aad8d5ce23c7ca09f264ebca4c4f37ec272"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "headSHA256": "1db56704214231da3bbe1fd73d37f36b66e18248e04890823648fbc161010b34",
+      "baseSHA256": "8405b306b6758116f96e014b9f7325c1a73eabc214b9fcb208973ce70348601f",
+      "headBlob": "be6805d1877a1c83f6c8579a3b48c72cc9070f8c"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "headSHA256": "6bbd7e6c947d2bf220a68064b10730bc4f826d4b23c4fbc65cf3d823e52cd360",
+      "baseSHA256": "86b882b988d3423e5d7162b7924cf33ab3413e5a974f2632e4c0c3195f5914a4",
+      "headBlob": "13d9876221fbf0b3453f9fcd33e0aa38e3c0b80c"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "headSHA256": "36d05f5ed9e126a94f15cec477cb6bcfbe71b04a85cc08ae8a82e7d5bcc6d248",
+      "baseSHA256": "841e7dfdb0aa57498efb21b4dffb09e1694936ef2a144a84d9f6448cec016692",
+      "headBlob": "c93ba6881554e006a1771e7070dedfc67169e610"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "headSHA256": "0b20f19c1990ee6c6d21b904a4f0fbcde4c4ec7b542b25e2c40d0da4aee4549b",
+      "baseSHA256": "35b1306d302e220b0af9497e2056c7dac1206cf3d9428c22b164b5d720f9d982",
+      "headBlob": "ee2831e4e747164c9514521551e655b386e1c290"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-case.schema.json",
+      "headSHA256": "225882795336a0ee059b4c5746f928d5052ca742e0d3ae646277269f673f861e",
+      "baseSHA256": "6f493229335893bd1b1046c5e420746cd615e2562c882f9b3e3b04ab7fa6e183",
+      "headBlob": "7a443fac7985f2d5695b6cf2ca7408436a9c19b0"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+      "headSHA256": "52f9726477e526e562ec7d05e62a52baa00c135db2b932ca7c2b71cfdaf24a84",
+      "baseSHA256": "08ce3aae182ef669841142427e6f2dc709c7840d36fb5b0013056ef5cdec9c57",
+      "headBlob": "ffcc41d200612f5e2da022c1ec89252e45719159"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-trace.schema.json",
+      "headSHA256": "9516336b769ee3039715e947c3b5931d245ef8f6ee13e16619a4e890a28a3025",
+      "baseSHA256": "4c4844ca0e4f4c1fa4c6847a83a811dc622114c2d956cec8a25459946a02735e",
+      "headBlob": "8d435081c8069076dfc17966c0114ed313b4040c"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
+      "headSHA256": "fcc3f6efaf16b34b0cde8b4069461b76cb195c8efc9db6b66e66257bd8eb2a03",
+      "baseSHA256": null,
+      "headBlob": "21d8eb38122950d591eaecfa60807ab1ecfb5d5e"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+      "headSHA256": "8d240592bc042a1bd372c8b05fb591a39af512d74a4d86397f56b4a3d24c5352",
+      "baseSHA256": null,
+      "headBlob": "1d5abf759d4709d46f2f67a26ee02a12dc796dac"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/battle-hole-frontier.jsonl",
+      "headSHA256": "670f04df6a0d9f50495dda95f3047b691b7990262a8f932b7804456d7ac30bbd",
+      "baseSHA256": "7e47b21c154853f44516ca6226280e151b4fb07e1d79f61af98dc5feface1749",
+      "headBlob": "770aebcd4140945a86dfa038b06f83131f2c9294"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/generated-reports.sha256",
+      "headSHA256": "4859230ad9318559bcda3b8d0a978c8b3bf10d25d159da7d560cfa57d47fc127",
+      "baseSHA256": "eccf3586e6bcdabc908e6323e9f2df38d50c69fcc35e3da83c939ce0546060bf",
+      "headBlob": "d59c1a1ba565c42380035e011d088780827c05be"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/generator-readiness.jsonl",
+      "headSHA256": "66f3ed46b961ef14a44aa7903800a4d39afb385e9877403890fa610e72c96a4a",
+      "baseSHA256": "35ed15eabcfba571c480068fb39edeac75a40dcd879747bf65086b055f324582",
+      "headBlob": "621611e4fb83c585292b14cdd1b02baa019b6911"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/matrix.json",
+      "headSHA256": "5cbcfbc5543c411b26170b5515eb9479c26d4e998a8de3e4c8cc98084ee9d6d4",
+      "baseSHA256": "ddcf2691f549d427da4eed1b7ad6cae8931f8af97c5c94103dd6c2aa3a2149c9",
+      "headBlob": "4fffd4fe4ecba74fbce166041ffb63cd2897c935"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/obligations.jsonl",
+      "headSHA256": "d59557195448ba75d8319bc12a6e6077a49e70867f4bfbaf38aa15c7e76ff3af",
+      "baseSHA256": "d3918ab82d669ec59471f0d050ef02bd960bde0f7e8c68b00d4767e509ff1075",
+      "headBlob": "c311f9d1f96163808641ff8976929a833aedd61c"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/profile-obligations.jsonl",
+      "headSHA256": "aac42065b3ecdcc2844d6ad0a18a0f77ed14e87537083930cc08df1707efa1b5",
+      "baseSHA256": "d7c8b1208944c96c70aa33236049e11eb2a595a743631238eda4b73aca3e9e7d",
+      "headBlob": "630fa20ac8c9c5519c93d36ca6428a04db81e589"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+      "headSHA256": "fbea35006737144eee7050245989e3e7c6460e24c0a569532e1ef57ccc883391",
+      "baseSHA256": "eb57ec6a9837d7d64d2fe79c96c81e8d0afed8819cbf5fbfcb165d8317b62c37",
+      "headBlob": "0275077b027a6b0982ef49be7d69039928521aa3"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+      "headSHA256": "6bb63a51c839c0e8e3379640230e5e36b66e4a00a76dd9660566b07b40e4cad7",
+      "baseSHA256": "1d14934684d7b0d27fdf2193c849a53c76e079f41d22ccf5ce62261cf557918d",
+      "headBlob": "942de3f5ec2cf1d29ff70e3a0afc489954cdd065"
+    },
+    {
+      "path": "plans/sdk-raw-integration/generated-reports.sha256",
+      "headSHA256": "283812666d7f43e96dce533dd245a0e73431defcb6bb7cd192beff5c345f3d38",
+      "baseSHA256": "c36bc9ed633dff7b58d6e06cdf018cdc68823fe6c4b6e1c2d3ae679f9637fb2a",
+      "headBlob": "410cbae4941779bd8b02ff7581612f09546e2db1"
+    },
+    {
+      "path": "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+      "headSHA256": "7abebe8b8889cf58bcea87145d775b29b7c13490e5530a33eda7b491c55c33f0",
+      "baseSHA256": "bae3a2371159ac8f37d0aae73164a2e4208d42e6137265c0310c8c877e242f0d",
+      "headBlob": "3e69d057e934a16c74ad7586ad614067650d85b1"
+    },
+    {
+      "path": "plans/unit-profile-coverage/generated-reports.sha256",
+      "headSHA256": "498002b2aec513d59903755e76d0096e690719df804c0d127dc67154689628f3",
+      "baseSHA256": "596fd5600ac2a9b6f371f1fee1a73341d14923ec4afcff8a895f27fbd06d93f1",
+      "headBlob": "9ecdf4682240b7254ee11ed6e798540e1a6388f4"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-10-full-support.json",
+      "headSHA256": "ee407cde11de665a1a3e1423bce50e833d90c015f0f39654391e6ccbcdb30691",
+      "baseSHA256": "93ad9d673ae98befc5fbb2626afcc0358830afb7594f169a312b5265de576c1a",
+      "headBlob": "3ca23a907359c19b09cd574e58718a834a7aecbf"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-10-mining-audit.json",
+      "headSHA256": "b11fe9fc343b1340b6a85dcf1a5595209d9bcc8d23a0050708542b1a3ad7ec0d",
+      "baseSHA256": "eb7ce50af3f7aec3d8716c018a7109aa27657c0218b32817efd4cc22d4e64639",
+      "headBlob": "466d60cb29212b1cbb7b8cc7bd9db2fc171e955f"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-11-mining-audit.json",
+      "headSHA256": "db517c28aacf3e7d55197fe8e1f6a21405385d07131f637810ae36a7e6597e02",
+      "baseSHA256": "b071851d8de7e3d64c05ab91d08dffa6c0354e0629ee2e72eced04bf3d5de7c4",
+      "headBlob": "871a82ef718823e73453fcf0e9b9f58669cd01eb"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-12-mining-audit.json",
+      "headSHA256": "ceef3bec88b27aff4ebce2c6fcc771342d03274dd40911d3588ff9a81f78afb8",
+      "baseSHA256": "beb80d6f6dba362f76f9ca7413c534d0493f9b3ed81b6e8b8ef319eea9e5d802",
+      "headBlob": "ad416dfb015374f2fd9608fd66ee28b12fb0af1e"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-13-mining-audit.json",
+      "headSHA256": "b272a264b7e3feef102fcfb189f6213c12e0228c048fac51981a01278f3579e4",
+      "baseSHA256": "ab4ee7ab1173e0e1dc5b6effcb55aab43f68e6054f5c28a25e5bc50a4714f03b",
+      "headBlob": "20fdd3e4b21914fa5c61364d3ce7fdb664fcebb2"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-14-mining-audit.json",
+      "headSHA256": "6a859c580e2065bc768a13eb3de3d7a3863a794953d93f80e6010302d781c1be",
+      "baseSHA256": "979ce538a222949728f1bef10619c26e3c145fef94ab86cc239c1f0127bf9952",
+      "headBlob": "f935c18b2837b47d97ff26b899e9680e8023118b"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-15-mining-audit.json",
+      "headSHA256": "f412bb66c33987515926bb3e520e8380dc0d1ca0937e71e971bd3a790e3eb141",
+      "baseSHA256": "2e867423a93154523bb08b72e3eabde889b378b40ef4bf8f0292ab20e0515134",
+      "headBlob": "174f5d333824287a0f0aed1f92c31100769527ce"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-16-mining-audit.json",
+      "headSHA256": "1fa70db2c6d6d41aa6151a26736e8c6d5ad11fe6648eb8d9fd1b7206499bd926",
+      "baseSHA256": "1fecd18e868ab6eb9eb59e66abb8726bdd360f638d6a424ae04edde00e2f74e0",
+      "headBlob": "dd3a851b6199ad32efd47b3ab6e1d8dd9aa832af"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-17-mining-audit.json",
+      "headSHA256": "20945e2abd45d98a496c0d60c3b78e7b9eff9475454be16b695cc6404fefea02",
+      "baseSHA256": "fa8fc649c83e23079988d563070197cd2e9d5058b71c663de1664caf37ae8b0a",
+      "headBlob": "3a40320d7aedb2cbcd1bea2c3fd7f1bdd3116fef"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-18-mining-audit.json",
+      "headSHA256": "b83ef3ab4c126154c52af0b6a073edc78c9a10f4f44c13d30ab03b81ba2ec607",
+      "baseSHA256": "363ba399df04ceb07c3e67c8e0f27d26b554d5deabec89f703a79c5acd7b76d1",
+      "headBlob": "fcf16337b1a74e2dbd37ff469a82f4224f5b592c"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-19-mining-audit.json",
+      "headSHA256": "91df5b6a1be92ddfd5757a720c73f9714ce207a4af2e41fa4e5c1f1aafa0ff99",
+      "baseSHA256": "becf48d7d7872911929fd64413b6b438e348926d37ab716abf70c8d502773984",
+      "headBlob": "5894143ba9a63fe6f1c42d6d5477b32837082602"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-20-mining-audit.json",
+      "headSHA256": "a03e858134c58b4b831577b9791087e642837fcd4b7c9024fffb44a4a8620bd8",
+      "baseSHA256": "14dc18b30705974b1244059088f84fb521f09eb4c91cb9a057a4b9d00f0514e7",
+      "headBlob": "bd360e89cb0d78c9e6df2e0ae020c07902e6b3ce"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-3-full-support.json",
+      "headSHA256": "dd67b01dbf0e45ac3d0543802f34cbab621a3151ccd83c36339f22f5cfb184e6",
+      "baseSHA256": "73292e994c989bbb695f35eead8306e0bc71cd184b54a5e06c272ef01724e703",
+      "headBlob": "8594c6b8daada07171d5c2e9d961488159020461"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-4-full-support.json",
+      "headSHA256": "dd6ecae5a2f05e5c77025385a1e3db921729ea5492626aedf9ee0090aa459b31",
+      "baseSHA256": "8b594e0454c84cc915076ebfdbaa314b29a58360d79be6f9151f2543e713ed28",
+      "headBlob": "a04a2e4ec5d623255c2bf40ff743b49078eec3b0"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-5-full-support.json",
+      "headSHA256": "a17f5ccc451f32ae05170f13501df87d6dbc81804ce5c522859e57bead277f51",
+      "baseSHA256": "72e3b24d01f9b59d39044e9ac06722b936f76fb76df0efdd2a0df313e922c379",
+      "headBlob": "a018fecd746e9a7e8890293335df3514276231e2"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-6-full-support.json",
+      "headSHA256": "e53b6457ad9e2a9b1c260ccf6ba8f80accdcad78a9f3d43718b8ccc9c7275cad",
+      "baseSHA256": "2ecf108e15f55139c78b477580df25cee82c1173cf9e3de714d706a197b685f1",
+      "headBlob": "3ca8eaeda9c6f19d33859143edfb259a622e1d22"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-7-full-support.json",
+      "headSHA256": "aa1b305011434b63fac59d809363841080b7f5369d57a569865ce44fd8b97add",
+      "baseSHA256": "5bb3f489600dfe734a833e0aff1b245af9cd58508d9f17fcc011e2bc786ff93a",
+      "headBlob": "a815bd832733a815aacde14844064b1d4dc201bb"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-7-mining-audit.json",
+      "headSHA256": "638d97dc9c0d8e5f80e90ed99561b95881d2d4385fb894aa695b6aea73f50fad",
+      "baseSHA256": "01ae7a857159c7333c34ed498919fd6f71993542890c80c8ddf719e2a7a3c210",
+      "headBlob": "5981f6d74c209f964fc826aedba41ffc6d06fc3e"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-8-full-support.json",
+      "headSHA256": "b8d9b2b6efb3a1fe77b6a5af093e37f66f50e7466b31550bf996bc96cb1bb759",
+      "baseSHA256": "082dc129cbf405b88066aced7345435cc90e8ce16b561304b994cf6770954d5c",
+      "headBlob": "405cb692fa63a176a1b3631f56239992fa949941"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-8-mining-audit.json",
+      "headSHA256": "beab43dbb1b5a288e35da4ba45ed057c5bb66f4e61058317935e6e426ccd5b31",
+      "baseSHA256": "4f076e5997e3c2d7b9a7d04800ceff2416390089d1db7ede83ab4a1da3e87520",
+      "headBlob": "69b7faf724ab8f37f8960c5a64fc2bf4ce4be50e"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-9-full-support.json",
+      "headSHA256": "3a748e2ea37020425e711eb6cd446a3e839b82c1148d520c10ea5570371d201f",
+      "baseSHA256": "b5af13147d6ef55898003f6657c0f9e5f8a264af3ee09b7d68a8a9d8218bdc86",
+      "headBlob": "f5b288b0eceab7c42430458c096752b375e11151"
+    },
+    {
+      "path": "plans/unit-profile-coverage/level1-9-mining-audit.json",
+      "headSHA256": "e1f8189e99acae7b85d2564847d78c5d553903827f459ee96010d6ce74ece22a",
+      "baseSHA256": "48c0c384b060cc328c42a9741ac54f256ff27d41ef71e264c3aa641fb935f994",
+      "headBlob": "044662d83073f2a4d1a4110f1f6e1a5e012ed349"
+    },
+    {
+      "path": "plans/unit-profile-coverage/plays/phantasmal-force-played.json",
+      "headSHA256": "724d57ddaaa7330772af777e0cf52f51be9f0582e4ea2cbf475fbf378bef9db1",
+      "baseSHA256": null,
+      "headBlob": "b51b7d80d1efca6b46bd2e57d3905a1fd4929c11"
+    },
+    {
+      "path": "plans/unit-profile-coverage/profiles.jsonl",
+      "headSHA256": "59d0e24a3694fbf249e9d03ebc9f3dd152230e1b1024a91260601ef363d4acd9",
+      "baseSHA256": "aea47e5606efe86ee68519ef21e1c87698839d0066e7cbec483801ba93a45eb0",
+      "headBlob": "6f6167f976d9ebcf595c1670ca4231cc8873a742"
+    },
+    {
+      "path": "plans/unit-profile-coverage/srd-unit-inventory.json",
+      "headSHA256": "4fadc64a74dae184eaae5243993a5f4cb980692409936cebd30cff702341d4a1",
+      "baseSHA256": "8c6669631c140cc7a16988074d3b2dd7c31206b7f365772140c77f128478459f",
+      "headBlob": "a23342112d571992754c585a1118cceea3acc2d2"
+    },
+    {
+      "path": "plans/unit-profile-coverage/task-claims.jsonl",
+      "headSHA256": "248ef8f44d4ecc2fc0812f9dd9ae2b7a8b8eb25c03a0ab71d4f9afd8565ebbc6",
+      "baseSHA256": "d1c56fbcbfc71bd1bd072ac9a361a785a11ed38630beb071387f71f15dfa4927",
+      "headBlob": "49dcad079a4cf1a3d15dfb95343a212ba6f03b9d"
+    },
+    {
+      "path": "plans/unit-profile-coverage/ultra-golden-gate.json",
+      "headSHA256": "63adea7b3cdf56aabd67fb6da5372c678bc7a7f7633a16b08a51efe7b204e2c3",
+      "baseSHA256": "26ec1c7b9ece1244171f794dbeeea737472f6a596c1586011ac4b0f6d329e820",
+      "headBlob": "cbd5abfb16f37dafc8f03718494da3dbd38f8d20"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-claims.jsonl",
+      "headSHA256": "407aee8dc83fea4c4b6abd95f6105a7eab9da857317a485b38bd4a694cae5ad9",
+      "baseSHA256": "b7f995c6e7075e7472ae88cab1204407eb23cb30d95dca6d8ee625c90efead6c",
+      "headBlob": "d17ba61b2006085b66dd2164af7b9e0e295c2fdb"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-evidence.jsonl",
+      "headSHA256": "f9c6673b5606b1dbdec07d7bfca91c65daf181b22a15dca4a2a3a19aa95872ef",
+      "baseSHA256": "c85ccf9998a630fc1e57c19241c947ef4a4c04302260e500667e2f7fdd6beb9f",
+      "headBlob": "a1f45d6ee986fd89d9dc875274a2f048f60eda11"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-matrix.json",
+      "headSHA256": "456072f9065df0ac8b96a55fa5d3b4d24b9077f14844ab265f006881e73b095b",
+      "baseSHA256": "50937e18630c75f03799be53379ccc01fcae6602697d9fdb0bdd1221c14a1f3f",
+      "headBlob": "92b8f54ef5c2abbaacc021ea7834a788ae455a1d"
+    },
+    {
+      "path": "scripts/authored-id-collision-sites.jsonl",
+      "headSHA256": "f3c8e1c01a219f6be2b420cae71004a175b87f937b2d948a29da761288c40ab6",
+      "baseSHA256": "f345e9d9bf305b4face6ce7e240b3d086bd3c6c0df1f2c9ac578f2f892b706c1",
+      "headBlob": "3f1f05402570c6852bd21818a24b91399106fde3"
+    },
+    {
+      "path": "scripts/battle-subject-kind-folds.cjs",
+      "headSHA256": "0f9d430d0b07c1efbc17e122e97ab7bb01ed0ab47fbc241aef9511c1ebce0754",
+      "baseSHA256": "0506d5dabfef99127f3d8cf435ac9986b838bca61eb3c537e7918c0a6efe5901",
+      "headBlob": "baca49c82829bc87d50c23bbce0e2216afbf9a0d"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/public-declaration-manifest.json",
+      "headSHA256": "78ca71656236e9a8d1c8dc8f9417d29503cecddd25a5b50da3b96ae5fcb50f43",
+      "baseSHA256": "51b1c6d770e612f1d7754dd2e0e4110869cf180b6fdb01f6c73321c6a36634ca",
+      "headBlob": "e96a3fc53209ab3c5c82a1f62e7bf60fd85f4c13"
+    }
+  ]
+}

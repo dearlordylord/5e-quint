@@ -1,0 +1,93 @@
+{
+  "verdict": "ACCEPT_EXACT_AUTHORED_REGISTRY_CARRY",
+  "head": "b20071c0920e46d72895b94a495e584db8e90b6b",
+  "source": "71de43a543c906f62c9c82bca3877413e1109566",
+  "sourceBase": "8d9a4a1f0699683180502cabfd43627b4623b70c",
+  "paths": [
+    {
+      "path": "plans/rules-kernel-coverage/generator-readiness.jsonl",
+      "oldSha256": "35ed15eabcfba571c480068fb39edeac75a40dcd879747bf65086b055f324582",
+      "candidateSha256": "66f3ed46b961ef14a44aa7903800a4d39afb385e9877403890fa610e72c96a4a",
+      "incomingSha256": "8f014144985c703346d9f9d7ad3a87245e31d89643083c04d253757a58d0ea16",
+      "addedRows": 1,
+      "removedRows": 0,
+      "unrelatedCurrentRowsRetained": true
+    },
+    {
+      "path": "plans/rules-kernel-coverage/obligations.jsonl",
+      "oldSha256": "d3918ab82d669ec59471f0d050ef02bd960bde0f7e8c68b00d4767e509ff1075",
+      "candidateSha256": "d59557195448ba75d8319bc12a6e6077a49e70867f4bfbaf38aa15c7e76ff3af",
+      "incomingSha256": "798e43e3d45abf188b1619d230ed5f0670c689b155ac685802d44507f33eeae9",
+      "addedRows": 1,
+      "removedRows": 0,
+      "unrelatedCurrentRowsRetained": true
+    },
+    {
+      "path": "plans/rules-kernel-coverage/profile-obligations.jsonl",
+      "oldSha256": "d7c8b1208944c96c70aa33236049e11eb2a595a743631238eda4b73aca3e9e7d",
+      "candidateSha256": "aac42065b3ecdcc2844d6ad0a18a0f77ed14e87537083930cc08df1707efa1b5",
+      "incomingSha256": "3e13ff4ab280390a463b981c2505be79e8964e7c0c70c7fe608766af7f6504e4",
+      "addedRows": 1,
+      "removedRows": 0,
+      "unrelatedCurrentRowsRetained": true
+    },
+    {
+      "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+      "oldSha256": "eb57ec6a9837d7d64d2fe79c96c81e8d0afed8819cbf5fbfcb165d8317b62c37",
+      "candidateSha256": "fbea35006737144eee7050245989e3e7c6460e24c0a569532e1ef57ccc883391",
+      "incomingSha256": "95a19a5ba17a7193c6e4a469eb141cfc522174fc841b1f1f841781d161656b9f",
+      "addedRows": 3,
+      "removedRows": 0,
+      "unrelatedCurrentRowsRetained": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/profiles.jsonl",
+      "oldSha256": "aea47e5606efe86ee68519ef21e1c87698839d0066e7cbec483801ba93a45eb0",
+      "candidateSha256": "59d0e24a3694fbf249e9d03ebc9f3dd152230e1b1024a91260601ef363d4acd9",
+      "incomingSha256": "5b1668828b5a84051a79a852b9561db337e09fde68b40dc10747e075811b32f6",
+      "addedRows": 2,
+      "removedRows": 1,
+      "unrelatedCurrentRowsRetained": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/task-claims.jsonl",
+      "oldSha256": "d1c56fbcbfc71bd1bd072ac9a361a785a11ed38630beb071387f71f15dfa4927",
+      "candidateSha256": "248ef8f44d4ecc2fc0812f9dd9ae2b7a8b8eb25c03a0ab71d4f9afd8565ebbc6",
+      "incomingSha256": "88c9198da2ac84e1a421a4d3a02c16779c92d170074883e5342ff764de260738",
+      "addedRows": 2,
+      "removedRows": 0,
+      "unrelatedCurrentRowsRetained": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-claims.jsonl",
+      "oldSha256": "b7f995c6e7075e7472ae88cab1204407eb23cb30d95dca6d8ee625c90efead6c",
+      "candidateSha256": "407aee8dc83fea4c4b6abd95f6105a7eab9da857317a485b38bd4a694cae5ad9",
+      "incomingSha256": "13ee3953ac242099ffcfd148c52e2dedd28e134e3e9a46ba6d0b00577e6b161d",
+      "addedRows": 2,
+      "removedRows": 2,
+      "unrelatedCurrentRowsRetained": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-evidence.jsonl",
+      "oldSha256": "c85ccf9998a630fc1e57c19241c947ef4a4c04302260e500667e2f7fdd6beb9f",
+      "candidateSha256": "f9c6673b5606b1dbdec07d7bfca91c65daf181b22a15dca4a2a3a19aa95872ef",
+      "incomingSha256": "0a9bf1f950cc33a52a6c3da4c29283b818c82f0b5ef047868029ea93617a3449",
+      "addedRows": 1,
+      "removedRows": 0,
+      "unrelatedCurrentRowsRetained": true
+    }
+  ],
+  "nonDispelAddedRowsSourceExact": true,
+  "sharedDispelObjectsExactAfterRemovingOnlyPFAdditions": true,
+  "manifestSha256": "c9d8e74260c1810113d5fe5aeb9ef3d77c61fd54b774ae2ca6274cf6248e51ac",
+  "patchSha256": "45e377c4330b29062777761512522798bce23565ec8efc35425871e623ed4b6e",
+  "fullSourceReviewSha256": "9e78a330f0a2af1a99c9e824b3d28330516d233eca4c7da291b3a669ced6c8c5",
+  "reportSha256": "661a64b317fe44e284d8df5bf7a3e7292bd019b1914cec583a9fce30d5a8ad3f",
+  "pending": [
+    "MBT",
+    "native proof",
+    "canonical producers/report pins",
+    "exact-head CI"
+  ],
+  "executions": []
+}

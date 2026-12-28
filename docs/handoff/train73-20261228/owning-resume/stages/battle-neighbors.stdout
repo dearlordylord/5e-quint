@@ -1,0 +1,36 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/unit-profile-admission-daylight.test.ts src/unit-profile-admission-darkness.test.ts src/unit-profile-admission-glyph-of-warding.test.ts src/unit-profile-admission-conjure-animals.test.ts src/battle-reducer/spells-profiles-admission-result.test.ts src/effect-execution-ref.property.test.ts src/unit-profile-admission-suggestion.test.ts src/unit-profile-admission-dispel-magic.test.ts src/dispel-magic-selected-identity.test.ts src/battle-reducer/spells-damage-fills.test.ts src/battle-reducer/spell-procedure-profiles/save-gated-phantasm-admission.test.ts src/battle-subjects.test.ts src/spell-cast-hole-frontier-catalog.test.ts src/spell-save-condition-procedures.test.ts src/unit-profile-admission-death-ward.test.ts src/unit-profile-admission-phantasmal-force.test.ts src/unit-profile-admission-fire-shield.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-owning-resume-v1/battle-neighbors.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/unit-profile-admission-glyph-of-warding.test.ts (107 tests) 1030ms
+ ✓ src/unit-profile-admission-dispel-magic.test.ts (40 tests) 414ms
+ ✓ src/unit-profile-admission-fire-shield.test.ts (55 tests) 1017ms
+ ✓ src/effect-execution-ref.property.test.ts (8 tests) 1417ms
+     ✓ preserves order and facts while matching sequential allocation  323ms
+     ✓ scopes identical batches to two owners independently of source  313ms
+ ✓ src/unit-profile-admission-conjure-animals.test.ts (59 tests) 393ms
+ ✓ src/unit-profile-admission-darkness.test.ts (22 tests) 135ms
+ ✓ src/unit-profile-admission-daylight.test.ts (41 tests) 1385ms
+     ✓ ends after its hour  546ms
+     ✓ not once the sunlight has ended or Antimagic holds it back  480ms
+ ✓ src/unit-profile-admission-phantasmal-force.test.ts (34 tests) 327ms
+ ✓ src/spell-cast-hole-frontier-catalog.test.ts (3 tests) 2972ms
+     ✓ catalogs exact first frontiers and canonical replay outcomes across runtime-attached level 0-5 Wizard SRD loadouts  2971ms
+ ✓ src/battle-subjects.test.ts (11 tests) 186ms
+ ✓ src/unit-profile-admission-death-ward.test.ts (18 tests) 144ms
+ ✓ src/unit-profile-admission-suggestion.test.ts (15 tests) 230ms
+ ✓ src/dispel-magic-selected-identity.test.ts (1 test) 26ms
+ ✓ src/battle-reducer/spells-profiles-admission-result.test.ts (22 tests) 46ms
+ ✓ src/battle-reducer/spells-damage-fills.test.ts (7 tests) 27ms
+ ✓ src/spell-save-condition-procedures.test.ts (27 tests) 90ms
+ ✓ src/battle-reducer/spell-procedure-profiles/save-gated-phantasm-admission.test.ts (12 tests) 3ms
+
+ Test Files  17 passed (17)
+      Tests  482 passed (482)
+   Start at  05:08:25
+   Duration  17.53s (transform 5.52s, setup 0ms, import 7.56s, tests 9.84s, environment 0ms)
+
+JSON report written to [evidence]/train73-owning-resume-v1/battle-neighbors.vitest.json

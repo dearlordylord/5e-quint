@@ -1,0 +1,87 @@
+{
+  "head": "0f9a7c3819c5478d2a503e16f22fced029a49e7e",
+  "controllerExit": 0,
+  "finalGuard": 0,
+  "allSourceGitIndexModulesCriticalSharedRestored": true,
+  "candidateOnlyNoPinApproval": true,
+  "changedPaths": [
+    "plans/rules-kernel-coverage/generated-reports.sha256",
+    "plans/rules-kernel-coverage/matrix.json",
+    "plans/sdk-raw-integration/generated-reports.sha256",
+    "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+    "plans/unit-profile-coverage/generated-reports.sha256",
+    "plans/unit-profile-coverage/level1-10-full-support.json",
+    "plans/unit-profile-coverage/level1-10-mining-audit.json",
+    "plans/unit-profile-coverage/level1-11-mining-audit.json",
+    "plans/unit-profile-coverage/level1-12-mining-audit.json",
+    "plans/unit-profile-coverage/level1-13-mining-audit.json",
+    "plans/unit-profile-coverage/level1-14-mining-audit.json",
+    "plans/unit-profile-coverage/level1-15-mining-audit.json",
+    "plans/unit-profile-coverage/level1-16-mining-audit.json",
+    "plans/unit-profile-coverage/level1-17-mining-audit.json",
+    "plans/unit-profile-coverage/level1-18-mining-audit.json",
+    "plans/unit-profile-coverage/level1-19-mining-audit.json",
+    "plans/unit-profile-coverage/level1-20-mining-audit.json",
+    "plans/unit-profile-coverage/level1-3-full-support.json",
+    "plans/unit-profile-coverage/level1-4-full-support.json",
+    "plans/unit-profile-coverage/level1-5-full-support.json",
+    "plans/unit-profile-coverage/level1-6-full-support.json",
+    "plans/unit-profile-coverage/level1-7-full-support.json",
+    "plans/unit-profile-coverage/level1-7-mining-audit.json",
+    "plans/unit-profile-coverage/level1-8-full-support.json",
+    "plans/unit-profile-coverage/level1-8-mining-audit.json",
+    "plans/unit-profile-coverage/level1-9-full-support.json",
+    "plans/unit-profile-coverage/level1-9-mining-audit.json",
+    "plans/unit-profile-coverage/srd-unit-inventory.json",
+    "plans/unit-profile-coverage/ultra-golden-gate.json",
+    "plans/unit-profile-coverage/unit-matrix.json"
+  ],
+  "retainedReportBodies": 34,
+  "canonicalProducerOrder": ["RAW", "Rules", "Unit", "SDK"],
+  "children": {
+    "raw": {
+      "argv": [
+        "node",
+        "scripts/raw-coverage-check.cjs",
+        "--write",
+        "--render-reports"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 5.88385796546936
+    },
+    "rules": {
+      "argv": [
+        "node",
+        "scripts/rules-kernel-coverage-check.cjs",
+        "--write",
+        "--render-reports"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 2.743584156036377
+    },
+    "unit": {
+      "argv": [
+        "node",
+        "scripts/unit-profile-coverage-check.cjs",
+        "--write",
+        "--render-reports"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 94.15515398979187
+    },
+    "sdk": {
+      "argv": [
+        "node",
+        "scripts/sdk-raw-integration-inventory.cjs",
+        "--write",
+        "--render-reports"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 1.2485671043395996
+    }
+  }
+}

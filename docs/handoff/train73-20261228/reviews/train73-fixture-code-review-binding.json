@@ -1,0 +1,14 @@
+{
+  "verdict": "ACCEPT_FIXTURE_DELTA",
+  "head": "c4808110f15e8c4b70b2e0cbc62b56c88828000d",
+  "tree": "9dc742ea1d56b7bd92493e5176807a5fc5f20ec9",
+  "dirtyPath": "packages/mcp/src/continuation-validation.test.ts",
+  "testSha256": "530c6c4190b0a9716a46874360bb6d8951c99f048f91474dc7d11ff96a98e4d5",
+  "headTestSha256": "14059497fec2b24d61545b4a68e4fb4e10f781379c884090f1d5ebc286291398",
+  "diffSha256": "2ad0162dbce4a468a9ea004f9bc69c4ef0404c2d6078083e044d6a8a423f040a",
+  "descriptorSha256": "efec154a3db657bd8a66b06fad8d5e6e0ba0f08f5d313edebc296b9c4cf1a1e3",
+  "prng040TypesSha256": "dddc06df079a35b78b91778da70c2649a8d9d9695fb667b85c4f46d474d85b7b",
+  "reportSha256": "10d3cca49cec864e67bedbfef91e00eabbf1d3a4237ade9de6a365d4d3fb7cda",
+  "productWrites": false,
+  "checksRun": []
+}

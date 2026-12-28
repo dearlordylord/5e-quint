@@ -1,0 +1,18 @@
+
+> @ check:authored-id-dispatch [repository]
+> node scripts/check-authored-id-dispatch-boundary.cjs --write
+
+authored-identity collision site certificate written
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8100
+decoded Surface spell records: 290
+exact execution collision exemptions exercised: 1016
+reviewed execution collision sites exercised: 1980 sites / 2148 occurrences
+checked source files: 1369
+excluded files: 1815
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2

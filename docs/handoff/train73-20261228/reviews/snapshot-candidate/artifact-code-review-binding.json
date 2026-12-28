@@ -1,0 +1,111 @@
+{
+  "verdict": "ACCEPT_ARTIFACT",
+  "sourceHead": "b20071c0920e46d72895b94a495e584db8e90b6b",
+  "measurements": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "before": {
+        "toolCount": 154,
+        "totalBytes": 277111,
+        "definitionCount": 168,
+        "responseBytes": 277145
+      },
+      "after": {
+        "toolCount": 156,
+        "totalBytes": 280869,
+        "definitionCount": 170,
+        "responseBytes": 280903
+      },
+      "beforeSha256": "8405b306b6758116f96e014b9f7325c1a73eabc214b9fcb208973ce70348601f",
+      "afterSha256": "1db56704214231da3bbe1fd73d37f36b66e18248e04890823648fbc161010b34",
+      "added": ["deal_phantasm_damage", "study_phantasm"],
+      "removed": [],
+      "changed": []
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "before": {
+        "toolCount": 28,
+        "totalBytes": 108621,
+        "definitionCount": 38,
+        "responseBytes": 108655
+      },
+      "after": {
+        "toolCount": 28,
+        "totalBytes": 108973,
+        "definitionCount": 38,
+        "responseBytes": 109007
+      },
+      "beforeSha256": "86b882b988d3423e5d7162b7924cf33ab3413e5a974f2632e4c0c3195f5914a4",
+      "afterSha256": "6bbd7e6c947d2bf220a68064b10730bc4f826d4b23c4fbc65cf3d823e52cd360",
+      "added": [],
+      "removed": [],
+      "changed": ["fill_battle_hole"]
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "before": {
+        "toolCount": 152,
+        "totalBytes": 274963,
+        "definitionCount": 168,
+        "responseBytes": 274997
+      },
+      "after": {
+        "toolCount": 154,
+        "totalBytes": 278721,
+        "definitionCount": 170,
+        "responseBytes": 278755
+      },
+      "beforeSha256": "841e7dfdb0aa57498efb21b4dffb09e1694936ef2a144a84d9f6448cec016692",
+      "afterSha256": "36d05f5ed9e126a94f15cec477cb6bcfbe71b04a85cc08ae8a82e7d5bcc6d248",
+      "added": ["deal_phantasm_damage", "study_phantasm"],
+      "removed": [],
+      "changed": []
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "before": {
+        "toolCount": 26,
+        "totalBytes": 106203,
+        "definitionCount": 38,
+        "responseBytes": 106237
+      },
+      "after": {
+        "toolCount": 26,
+        "totalBytes": 106555,
+        "definitionCount": 38,
+        "responseBytes": 106589
+      },
+      "beforeSha256": "35b1306d302e220b0af9497e2056c7dac1206cf3d9428c22b164b5d720f9d982",
+      "afterSha256": "0b20f19c1990ee6c6d21b904a4f0fbcde4c4ec7b542b25e2c40d0da4aee4549b",
+      "added": [],
+      "removed": [],
+      "changed": ["fill_battle_hole"]
+    }
+  ],
+  "retainedArtifactsSha256": {
+    "[qualification]/train73-snapshot-candidate/root-measurements.json": "70b6349d72fd326dcbd22748d90ec6d5b481679d949d476b544e17d837dedb78",
+    "[qualification]/train73-snapshot-candidate/export/stages/snapshot-candidate.json": "b731255af7745970f7a10473e218a45d1490b31740781f4acbc4ca7d5715d0b9",
+    "[qualification]/train73-snapshot-candidate/export/stages/snapshot-candidate.stdout": "e9c52f597c83362123fcc6513a73a0624d158a50ad09f22fc0f485261a73522b",
+    "[qualification]/train73-snapshot-candidate/export/stages/snapshot-candidate.stderr": "87f626b68e9064c2c77e82459570b817e42a65a5a795c165c33a8ad1c0d9b3ed",
+    "[qualification]/train73-snapshot-candidate/export/snapshot-candidate.vitest.json": "5eec27c62d5bec1e1c3135315361b92882b92605ecbc4e3351f455c83486ff0a",
+    "[qualification]/train73-snapshot-candidate/export/settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "[qualification]/train73-snapshot-candidate/export/before-actual.json": "3d8830b81ee8f94a0da1acd06297aa69e2fac69006edafd9d229dce0c63139a1",
+    "[qualification]/train73-snapshot-candidate/export/after-actual.json": "408ac77114819649bfe4ea1627a897216af60b0b5136175a0e74987e596f1718",
+    "[qualification]/train73-owning-resume/export/mcp-contract.vitest.json": "8df7f35c67f3d6d762319c3e6fe37c339a7e02dd9dd15fcab982369c34e5ca70"
+  },
+  "readSourceSha256": {
+    "packages/mcp/test-support/tool-context.ts": "6b1248c3a8e81590324189bef0890cfabc65d4b1faceeb199c64696daa5f1603",
+    "packages/mcp/scripts/tool-context-metrics.ts": "60f13374f7f881d04df4fd59d76288b91ec6412b1852c2ba003120a00de32b73",
+    "packages/mcp/src/chatgpt/battle-tool-plans.ts": "b82519d16a11d2faaece03b00f1cbe573efb63aa292e593e583f7ca0232c4766",
+    "packages/mcp/src/chatgpt/battle-tool-registration.ts": "8ecf1c1a14e503532905d79e2b29a57d76be2dcdecf0a3f3918e89cd47cd6db8",
+    "packages/mcp/src/chatgpt/battle-subject-exposure.ts": "e5a9120f73c524820a97c6e5019d2808d13810dba901c46fb57726a96a317c59",
+    "packages/mcp/src/battle-table-fact-instructions.ts": "fdd7e021dfaa4b67ecd2500f28030c497e5337889b5b231371b20150464a75c0",
+    "packages/mcp/src/battle-tool-input.ts": "35e8e83351f3bc75f8fc5216a79b4d5c35f15edc14fae3bcb049758ab232ba71",
+    "packages/mcp/src/chatgpt/tool-surface.test.ts": "50aabb87549781e315579b8f18a20c5a29f196634e36393914feea7d07e393e2"
+  },
+  "reportSha256": "4b81fd07459c033eb0b6dec4952be59a111a3d7e3d7bf1c538cdf61671ca3d7b",
+  "checksRun": [],
+  "measurementNotStrictQualification": true,
+  "productWrites": false
+}

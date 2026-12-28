@@ -1,0 +1,20 @@
+{
+  "head": "0f9a7c3819c5478d2a503e16f22fced029a49e7e",
+  "only12ReviewedMetadataAndSnapshotDeltas": [
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/hosted-regular.snap",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+    "plans/rules-kernel-coverage/generator-readiness.jsonl",
+    "plans/rules-kernel-coverage/obligations.jsonl",
+    "plans/rules-kernel-coverage/profile-obligations.jsonl",
+    "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+    "plans/unit-profile-coverage/profiles.jsonl",
+    "plans/unit-profile-coverage/task-claims.jsonl",
+    "plans/unit-profile-coverage/unit-claims.jsonl",
+    "plans/unit-profile-coverage/unit-evidence.jsonl"
+  ],
+  "allLocalBodiesAndActualPhysicalMapsVerified": true,
+  "plannedTypesExecutionUnchangedAlreadyPassed": true,
+  "rootGO": true
+}

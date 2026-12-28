@@ -1,0 +1,167 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 15,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Phantasmal Force played on the regular surface"],
+          "fullName": "Phantasmal Force played on the regular surface hurts the target on each of the caster's turns until it sees through it",
+          "status": "passed",
+          "title": "hurts the target on each of the caster's turns until it sees through it",
+          "duration": 3536.0745719999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the regular surface"],
+          "fullName": "Phantasmal Force played on the regular surface leaves nothing on a target that succeeds on the save",
+          "status": "passed",
+          "title": "leaves nothing on a target that succeeds on the save",
+          "duration": 792.4301049999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the regular surface"],
+          "fullName": "Phantasmal Force played on the regular surface ends when the target's attack breaks the caster's Concentration",
+          "status": "passed",
+          "title": "ends when the target's attack breaks the caster's Concentration",
+          "duration": 1583.259054,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the regular surface"],
+          "fullName": "Phantasmal Force played on the regular surface ends when Dispel Magic is cast on 'the phantasm'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the phantasm'",
+          "duration": 1185.0566369999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the regular surface"],
+          "fullName": "Phantasmal Force played on the regular surface ends when Dispel Magic is cast on 'the creature that perceives it'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the creature that perceives it'",
+          "duration": 1072.8620919999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the regular surface"],
+          "fullName": "Phantasmal Force played on the regular surface lets the target answer the damage with Hellish Rebuke",
+          "status": "passed",
+          "title": "lets the target answer the damage with Hellish Rebuke",
+          "duration": 2559.96962,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the regular surface"],
+          "fullName": "Phantasmal Force played on the regular surface refuses each wrong answer, and what they were about can be called off",
+          "status": "passed",
+          "title": "refuses each wrong answer, and what they were about can be called off",
+          "duration": 2616.551692000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the chatgpt surface"],
+          "fullName": "Phantasmal Force played on the chatgpt surface hurts the target on each of the caster's turns until it sees through it",
+          "status": "passed",
+          "title": "hurts the target on each of the caster's turns until it sees through it",
+          "duration": 4558.476955000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the chatgpt surface"],
+          "fullName": "Phantasmal Force played on the chatgpt surface leaves nothing on a target that succeeds on the save",
+          "status": "passed",
+          "title": "leaves nothing on a target that succeeds on the save",
+          "duration": 1080.2312730000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the chatgpt surface"],
+          "fullName": "Phantasmal Force played on the chatgpt surface ends when the target's attack breaks the caster's Concentration",
+          "status": "passed",
+          "title": "ends when the target's attack breaks the caster's Concentration",
+          "duration": 1947.1947629999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the chatgpt surface"],
+          "fullName": "Phantasmal Force played on the chatgpt surface ends when Dispel Magic is cast on 'the phantasm'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the phantasm'",
+          "duration": 1464.849961,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the chatgpt surface"],
+          "fullName": "Phantasmal Force played on the chatgpt surface ends when Dispel Magic is cast on 'the creature that perceives it'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the creature that perceives it'",
+          "duration": 1462.3045669999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the chatgpt surface"],
+          "fullName": "Phantasmal Force played on the chatgpt surface lets the target answer the damage with Hellish Rebuke",
+          "status": "passed",
+          "title": "lets the target answer the damage with Hellish Rebuke",
+          "duration": 2889.0704289999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Phantasmal Force played on the chatgpt surface"],
+          "fullName": "Phantasmal Force played on the chatgpt surface refuses each wrong answer, and what they were about can be called off",
+          "status": "passed",
+          "title": "refuses each wrong answer, and what they were about can be called off",
+          "duration": 3448.9125760000024,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 2.1624660000015865,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798434790847,
+      "endTime": 1798434821047.1624,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/phantasmal-force-played.test.ts"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

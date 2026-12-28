@@ -1,0 +1,20 @@
+{
+  "verdict": "ACCEPT_SOURCE_ONLY",
+  "head": "a7004a5649c72788c784d7b652a22eb9b183161e",
+  "tree": "d02cd82761e5a3a7696e12c282712407cc0c11c7",
+  "parent": "7630ee4211633729a5802ec6593048cafab492ec",
+  "changedPaths": ["packages/mcp/src/battle-tool-input.ts"],
+  "oldSha256": "b92d7e8032c655d6fc2fc27c97dbbf793b276243110ba6a34cf1a03c75de9695",
+  "newSha256": "35e8e83351f3bc75f8fc5216a79b4d5c35f15edc14fae3bcb049758ab232ba71",
+  "fullBodyExactReplacement": true,
+  "otherBlobsUnchanged": true,
+  "physicalLinesBefore": 444,
+  "physicalLinesAfter": 442,
+  "artifactSha256": {
+    "train73-linecount-fix.patch": "5a4299c61e7d37579b2467e69ab16c0aeeae4682274997b3c14f2bcf3d38bd80",
+    "train73-source-rule-carry.md": "3b87c97afb09dae6d37074f93bc9f129dfef8a1d0d7e04454ff4bcaffa2cd418",
+    "source1722-rule-review.md": "9e78a330f0a2af1a99c9e824b3d28330516d233eca4c7da291b3a669ced6c8c5"
+  },
+  "executions": [],
+  "reportSha256": "8c319c248a9907da0bd668aaa700b14f73c60f802b0e067a27a91de0b9bb477b"
+}

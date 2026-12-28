@@ -1,0 +1,33 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/phantasmal-force-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-negative-v1/phantasm-mutant.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ❯ src/phantasmal-force-played.test.ts (15 tests | 15 failed) 6330ms
+     × hurts the target on each of the caster's turns until it sees through it 1048ms
+     × leaves nothing on a target that succeeds on the save 321ms
+     × ends when the target's attack breaks the caster's Concentration 323ms
+     × ends when Dispel Magic is cast on 'the phantasm' 321ms
+     × ends when Dispel Magic is cast on 'the creature that perceives it' 294ms
+     × lets the target answer the damage with Hellish Rebuke 485ms
+     × refuses each wrong answer, and what they were about can be called off 317ms
+     × hurts the target on each of the caster's turns until it sees through it 1019ms
+     × leaves nothing on a target that succeeds on the save 342ms
+     × ends when the target's attack breaks the caster's Concentration 341ms
+     × ends when Dispel Magic is cast on 'the phantasm' 341ms
+     × ends when Dispel Magic is cast on 'the creature that perceives it' 336ms
+     × lets the target answer the damage with Hellish Rebuke 503ms
+     × refuses each wrong answer, and what they were about can be called off 335ms
+   × what this file plays is on record 2ms
+
+ Test Files  1 failed (1)
+      Tests  15 failed (15)
+   Start at  05:12:35
+   Duration  16.64s (transform 6.48s, setup 0ms, import 10.21s, tests 6.33s, environment 0ms)
+
+JSON report written to [evidence]/train73-negative-v1/phantasm-mutant.vitest.json
+[repository]/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/phantasmal-force-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-negative-v1/phantasm-mutant.vitest.json`
+Exit status 1

@@ -1,0 +1,9 @@
+{
+  "head": "0f9a7c3819c5478d2a503e16f22fced029a49e7e",
+  "serverId": 183308160,
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "fullGuardSHA256": "94067f856ed8e15f2f5a9d0bc1d920a4d52b94eaf2206949b926bb9be58bbf5b",
+  "newCaptureSHA256": "bf67847c472d7afd2626d84418a0a994c4b7a5325376ef4307cbc11543fbdc29",
+  "baselineReuse": "actual post-master-join/12reviewed-source-data commit; strictcontracts/MBT before=after=capture exact verified; no install/sync since"
+}

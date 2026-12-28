@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:authored-id-dispatch", "--write"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 20.952394008636475,
+  "startedEpoch": 1798435874.5531156
+}

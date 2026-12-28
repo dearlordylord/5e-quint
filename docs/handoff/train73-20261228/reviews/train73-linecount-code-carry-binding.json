@@ -1,0 +1,18 @@
+{
+  "verdict": "ACCEPT_SEMANTIC_NOOP_CARRY",
+  "base": "7630ee4211633729a5802ec6593048cafab492ec",
+  "head": "a7004a5649c72788c784d7b652a22eb9b183161e",
+  "tree": "d02cd82761e5a3a7696e12c282712407cc0c11c7",
+  "parents": ["7630ee4211633729a5802ec6593048cafab492ec"],
+  "changedPaths": ["packages/mcp/src/battle-tool-input.ts"],
+  "allOtherTrackedBlobsUnchanged": true,
+  "fileSha256": "35e8e83351f3bc75f8fc5216a79b4d5c35f15edc14fae3bcb049758ab232ba71",
+  "beforeFileSha256": "b92d7e8032c655d6fc2fc27c97dbbf793b276243110ba6a34cf1a03c75de9695",
+  "diffSha256": "5a4299c61e7d37579b2467e69ab16c0aeeae4682274997b3c14f2bcf3d38bd80",
+  "patchSha256": "5a4299c61e7d37579b2467e69ab16c0aeeae4682274997b3c14f2bcf3d38bd80",
+  "originalLintStdoutSha256": "ba1545836f89259435dadb0547fe2f89ad1aa62aa6ac6b518b74d36e29614b07",
+  "priorReviewSha256": "c7131c39ab7cbaf7646b487693c0e3a191d2a8491eb9d70acda1824fbaca04a7",
+  "reportSha256": "cc9cadf1ce889c4222739f4e19d7d85ffb91a07e31fcbcab88703f0a70b758ac",
+  "notRun": ["tests", "lint", "compiler", "generation", "remote"],
+  "originalLintFailurePreserved": true
+}

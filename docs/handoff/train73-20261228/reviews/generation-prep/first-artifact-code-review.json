@@ -1,0 +1,56 @@
+{
+  "verdict": "ACCEPT_ARTIFACTS",
+  "sourceHead": "cf18070f1a8d76ba6adcfe88a2c3a94b2a6bc478",
+  "sourceTree": "a001c1f2f2871343c2dd0b2dbe60de62ea12884e",
+  "artifacts": [
+    {
+      "path": "packages/opaque-oracle/publication/oracle-case.schema.json",
+      "beforeSha256": "6f493229335893bd1b1046c5e420746cd615e2562c882f9b3e3b04ab7fa6e183",
+      "candidateSha256": "225882795336a0ee059b4c5746f928d5052ca742e0d3ae646277269f673f861e",
+      "previousSchemaRestoredAfterOnlyPFBranchRemovalAndEquivalentLiteralUnionNormalization": true,
+      "definitionCount": 12
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+      "beforeSha256": "08ce3aae182ef669841142427e6f2dc709c7840d36fb5b0013056ef5cdec9c57",
+      "candidateSha256": "52f9726477e526e562ec7d05e62a52baa00c135db2b932ca7c2b71cfdaf24a84",
+      "previousSchemaRestoredAfterOnlyPFBranchRemovalAndEquivalentLiteralUnionNormalization": true,
+      "definitionCount": 13
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-trace.schema.json",
+      "beforeSha256": "4c4844ca0e4f4c1fa4c6847a83a811dc622114c2d956cec8a25459946a02735e",
+      "candidateSha256": "9516336b769ee3039715e947c3b5931d245ef8f6ee13e16619a4e890a28a3025",
+      "previousSchemaRestoredAfterOnlyPFBranchRemovalAndEquivalentLiteralUnionNormalization": true,
+      "definitionCount": 23
+    },
+    {
+      "path": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+      "beforeSha256": "1d14934684d7b0d27fdf2193c849a53c76e079f41d22ccf5ce62261cf557918d",
+      "candidateSha256": "6bb63a51c839c0e8e3379640230e5e36b66e4a00a76dd9660566b07b40e4cad7",
+      "provenanceActualSourceHashesMatch": true
+    }
+  ],
+  "rawSha256": {
+    "first-export/first/result.json": "f348ee34d47b33af47bce95d647516f4548dca9e8d28fd607e752f38997d9e1f",
+    "first-export/first/steps.json": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "first-export/first/public.child.json": "620c16c01817f60c796f0df390ed63ad034b5edbe6d3363f9437c6b30832327c",
+    "first-export/first/actual-child.json": "9c57642c2c42a36f6ba56f7152b69fd24495cd1436003222290f943036fbfc46",
+    "first-export/first/dispatch.json": "5672db45d38bf301e736d67a779f84c4dd2424e3e6adc230d494af63089a6fc9",
+    "first-export/first/public.stdout.log": "1267be75f53741fab917b020a543da3562cd32deb9699444147e1d265e866b4e",
+    "first-export/first/public.stderr.log": "975b84350e62d1045fd752060d5eb57e07c550106988579fb0fb05d89744a425",
+    "first-export/first/wrapper.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first-export/first/changed-paths.json": "2873a042d6beed032df02f4deb9ed302a7e14dc42af22ec711024ae5f644a63b",
+    "first-export/first/report-verdict.json": "17d523d8f96da250279304830532f95d2384dcccf8fe79c99cb3ba9bcea7060b",
+    "first-export/first/before-head.json": "6665c58c7a424c5cf1f7e8ee90d981de2be6b80cc4190f693f4258d2464e5537",
+    "first-export/first/after-head.json": "6665c58c7a424c5cf1f7e8ee90d981de2be6b80cc4190f693f4258d2464e5537",
+    "first-export/first/before-tree.json": "f8be003a21162dcd289e48b64a7735c6e3ddcb6adef2924e43ad0c751bfe191a",
+    "first-export/first/after-tree.json": "f8be003a21162dcd289e48b64a7735c6e3ddcb6adef2924e43ad0c751bfe191a"
+  },
+  "reportSha256": "d11fb6c066014041e34099dc4716160c4816b54b9555f9a776eb6ce60019c783",
+  "checksRun": [],
+  "productWrites": false,
+  "firstChildExit": 0,
+  "controllerExitPreserved": 78,
+  "readiness": "NOT_CLAIMED"
+}

@@ -1,0 +1,10 @@
+{
+  "head": "0f9a7c3819c5478d2a503e16f22fced029a49e7e",
+  "serverId": 183308160,
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "fullGuardSHA256": "599e37a34271b6fb4ece0f5ac9761936ed7654fa51608cac55274b4a5f55df9a",
+  "newCaptureSHA256": "bf67847c472d7afd2626d84418a0a994c4b7a5325376ef4307cbc11543fbdc29",
+  "candidateOnlyRequiresIndependentManualReview": true,
+  "baselineReuse": "strictcontracts+MBT/reportpipeline sourcephysicalmaps unchanged, exact actual0f9 capture"
+}

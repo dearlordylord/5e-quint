@@ -1,0 +1,24 @@
+{
+  "sourceBodiesRehashed": 22768,
+  "changedPaths": [
+    "packages/opaque-oracle/publication/oracle-case.schema.json",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json"
+  ],
+  "unchangedComparisons": {
+    "index": true,
+    "gitblobs": true,
+    "head": true,
+    "tree": true,
+    "modulemap": true,
+    "inodes": true,
+    "critical": true,
+    "shared": true,
+    "reports": true
+  },
+  "statusMatchesExactlyFourChanges": true,
+  "publicChildExit": 0,
+  "controllerExit": 78,
+  "meaning": "first canonical candidate collection; artifact review required"
+}

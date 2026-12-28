@@ -1,0 +1,29 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/phantasmal-force-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train73-negative-v1/phantasm-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/phantasmal-force-played.test.ts (15 tests) 30202ms
+     ✓ hurts the target on each of the caster's turns until it sees through it  3536ms
+     ✓ leaves nothing on a target that succeeds on the save  792ms
+     ✓ ends when the target's attack breaks the caster's Concentration  1583ms
+     ✓ ends when Dispel Magic is cast on 'the phantasm'  1185ms
+     ✓ ends when Dispel Magic is cast on 'the creature that perceives it'  1073ms
+     ✓ lets the target answer the damage with Hellish Rebuke  2560ms
+     ✓ refuses each wrong answer, and what they were about can be called off  2617ms
+     ✓ hurts the target on each of the caster's turns until it sees through it  4558ms
+     ✓ leaves nothing on a target that succeeds on the save  1080ms
+     ✓ ends when the target's attack breaks the caster's Concentration  1947ms
+     ✓ ends when Dispel Magic is cast on 'the phantasm'  1465ms
+     ✓ ends when Dispel Magic is cast on 'the creature that perceives it'  1462ms
+     ✓ lets the target answer the damage with Hellish Rebuke  2889ms
+     ✓ refuses each wrong answer, and what they were about can be called off  3449ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  05:13:00
+   Duration  40.44s (transform 6.42s, setup 0ms, import 10.14s, tests 30.20s, environment 0ms)
+
+JSON report written to [evidence]/train73-negative-v1/phantasm-restored.vitest.json

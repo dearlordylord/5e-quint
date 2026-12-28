@@ -1,0 +1,15 @@
+{
+  "acceptedArtifacts": [
+    "packages/opaque-oracle/publication/oracle-case.schema.json",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json"
+  ],
+  "reports": {
+    "first-artifact-code-review.md": "d11fb6c066014041e34099dc4716160c4816b54b9555f9a776eb6ce60019c783",
+    "first-artifact-code-review.json": "2ec61cac91c1b831cfbec3fb17e542d0335e40b4fa70dd4f4507783d28f36866",
+    "first-artifact-rule-review.md": "54401459a12e78d823a5bd7be9bd395cb4c26136d8b0f13454a8f1ce17aa5a60",
+    "first-artifact-rule-review.json": "fbbb7ea018e4f9adb2a949d3b2b328759b28f63afd996b7129e0bf865b6ac345"
+  },
+  "allFourOldNewAndRawReceiptHashesVerified": true
+}

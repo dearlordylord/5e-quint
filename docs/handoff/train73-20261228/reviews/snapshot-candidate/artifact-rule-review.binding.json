@@ -1,0 +1,112 @@
+{
+  "verdict": "ACCEPT_EXACT_FOUR_SNAPSHOT_ARTIFACTS",
+  "source": "b20071c0920e46d72895b94a495e584db8e90b6b",
+  "tree": "2051854e1603d21bfd06af36ac9293f5737f601e",
+  "snapshots": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "oldSha256": "8405b306b6758116f96e014b9f7325c1a73eabc214b9fcb208973ce70348601f",
+      "candidateSha256": "1db56704214231da3bbe1fd73d37f36b66e18248e04890823648fbc161010b34",
+      "old": {
+        "toolCount": 154,
+        "totalBytes": 277111,
+        "definitionCount": 168,
+        "responseBytes": 277145
+      },
+      "candidate": {
+        "toolCount": 156,
+        "totalBytes": 280869,
+        "definitionCount": 170,
+        "responseBytes": 280903
+      },
+      "added": ["deal_phantasm_damage", "study_phantasm"],
+      "removed": [],
+      "changed": [],
+      "allUnchangedRowsByteFieldsEqual": true
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "oldSha256": "86b882b988d3423e5d7162b7924cf33ab3413e5a974f2632e4c0c3195f5914a4",
+      "candidateSha256": "6bbd7e6c947d2bf220a68064b10730bc4f826d4b23c4fbc65cf3d823e52cd360",
+      "old": {
+        "toolCount": 28,
+        "totalBytes": 108621,
+        "definitionCount": 38,
+        "responseBytes": 108655
+      },
+      "candidate": {
+        "toolCount": 28,
+        "totalBytes": 108973,
+        "definitionCount": 38,
+        "responseBytes": 109007
+      },
+      "added": [],
+      "removed": [],
+      "changed": ["fill_battle_hole"],
+      "allUnchangedRowsByteFieldsEqual": true
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "oldSha256": "841e7dfdb0aa57498efb21b4dffb09e1694936ef2a144a84d9f6448cec016692",
+      "candidateSha256": "36d05f5ed9e126a94f15cec477cb6bcfbe71b04a85cc08ae8a82e7d5bcc6d248",
+      "old": {
+        "toolCount": 152,
+        "totalBytes": 274963,
+        "definitionCount": 168,
+        "responseBytes": 274997
+      },
+      "candidate": {
+        "toolCount": 154,
+        "totalBytes": 278721,
+        "definitionCount": 170,
+        "responseBytes": 278755
+      },
+      "added": ["deal_phantasm_damage", "study_phantasm"],
+      "removed": [],
+      "changed": [],
+      "allUnchangedRowsByteFieldsEqual": true
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "oldSha256": "35b1306d302e220b0af9497e2056c7dac1206cf3d9428c22b164b5d720f9d982",
+      "candidateSha256": "0b20f19c1990ee6c6d21b904a4f0fbcde4c4ec7b542b25e2c40d0da4aee4549b",
+      "old": {
+        "toolCount": 26,
+        "totalBytes": 106203,
+        "definitionCount": 38,
+        "responseBytes": 106237
+      },
+      "candidate": {
+        "toolCount": 26,
+        "totalBytes": 106555,
+        "definitionCount": 38,
+        "responseBytes": 106589
+      },
+      "added": [],
+      "removed": [],
+      "changed": ["fill_battle_hole"],
+      "allUnchangedRowsByteFieldsEqual": true
+    }
+  ],
+  "strictActual": {
+    "passed": 18,
+    "failed": 4,
+    "sha256": "8df7f35c67f3d6d762319c3e6fe37c339a7e02dd9dd15fcab982369c34e5ca70"
+  },
+  "measurementActual": {
+    "passed": 22,
+    "failed": 0,
+    "notStrictQualification": true
+  },
+  "receiptSha256": {
+    "root-measurements.json": "70b6349d72fd326dcbd22748d90ec6d5b481679d949d476b544e17d837dedb78",
+    "binding.json": "efc749034c33d6a1dce8a925d129ed7d881a5c60689766d5af6292cd3c6bcd42",
+    "export/binding.json": "efc749034c33d6a1dce8a925d129ed7d881a5c60689766d5af6292cd3c6bcd42",
+    "export/snapshot-candidate.vitest.json": "5eec27c62d5bec1e1c3135315361b92882b92605ecbc4e3351f455c83486ff0a",
+    "export/before-actual.json": "3d8830b81ee8f94a0da1acd06297aa69e2fac69006edafd9d229dce0c63139a1",
+    "export/after-actual.json": "408ac77114819649bfe4ea1627a897216af60b0b5136175a0e74987e596f1718",
+    "export/settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4"
+  },
+  "reportSha256": "09019f7448e0a5e451613dfd9625570f241167f99c02ef75290af3bbabcaa77b",
+  "newExecutions": []
+}

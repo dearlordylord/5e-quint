@@ -1,0 +1,29 @@
+{
+  "head": "54b93dc2c0bafafc38621c30798398ee50c15c58",
+  "ordinaryChildExit": 1,
+  "controllerExit": 0,
+  "meaning": "completed fresh API candidate; not approved",
+  "cache": "miss",
+  "native": "7.0.2",
+  "physicalBASEfilesRehashed": 482,
+  "physicalHEADfilesRehashed": 483,
+  "equalFiles": 471,
+  "changed": [
+    "packages/battle-runtime/src/active-effect/codecs.d.ts",
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts",
+    "packages/battle-runtime/src/active-effect/types.d.ts",
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+    "packages/battle-runtime/src/battle-reducer/hole-helpers.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-damage-fills.d.ts",
+    "packages/battle-runtime/src/battle-state-execution.d.ts",
+    "packages/battle-runtime/src/battle-subjects.d.ts",
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts"
+  ],
+  "added": [
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.d.ts"
+  ],
+  "removed": [],
+  "allSourceGitIndexModulesInodeSharedExact": true
+}

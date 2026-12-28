@@ -1,0 +1,137 @@
+{
+  "head": "62c7a96bb6d97628624b202cbb137a9cdfb36988",
+  "controllerExit": 1,
+  "finalGuard": 0,
+  "sourceGitIndexModulesCriticalSharedExact": true,
+  "stages": {
+    "fixture-lint": {
+      "argv": [
+        "node",
+        "scripts/run-oxlint.mjs",
+        "packages/mcp/src/continuation-validation.test.ts"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 3.643871545791626,
+      "startedEpoch": 1798434400.6605113
+    },
+    "continuation-validator": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "test",
+        "src/continuation-validation.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train73-owning-resume-v1/continuation-validator.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 8.028252124786377,
+      "startedEpoch": 1798434404.9206681
+    },
+    "workspace-types": {
+      "argv": ["pnpm", "run", "typecheck:turbo"],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 90.60074377059937,
+      "startedEpoch": 1798434413.5364373
+    },
+    "battle-neighbors": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "test",
+        "src/unit-profile-admission-daylight.test.ts",
+        "src/unit-profile-admission-darkness.test.ts",
+        "src/unit-profile-admission-glyph-of-warding.test.ts",
+        "src/unit-profile-admission-conjure-animals.test.ts",
+        "src/battle-reducer/spells-profiles-admission-result.test.ts",
+        "src/effect-execution-ref.property.test.ts",
+        "src/unit-profile-admission-suggestion.test.ts",
+        "src/unit-profile-admission-dispel-magic.test.ts",
+        "src/dispel-magic-selected-identity.test.ts",
+        "src/battle-reducer/spells-damage-fills.test.ts",
+        "src/battle-reducer/spell-procedure-profiles/save-gated-phantasm-admission.test.ts",
+        "src/battle-subjects.test.ts",
+        "src/spell-cast-hole-frontier-catalog.test.ts",
+        "src/spell-save-condition-procedures.test.ts",
+        "src/unit-profile-admission-death-ward.test.ts",
+        "src/unit-profile-admission-phantasmal-force.test.ts",
+        "src/unit-profile-admission-fire-shield.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train73-owning-resume-v1/battle-neighbors.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 18.1582293510437,
+      "startedEpoch": 1798434504.6944835
+    },
+    "mcp-play": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "test",
+        "src/daylight-and-darkness.test.ts",
+        "src/suggestion-played.test.ts",
+        "src/dispelled-charm-played.test.ts",
+        "src/character-battle-spell-support-output.test.ts",
+        "src/cancelled-battle-action.test.ts",
+        "src/phantasmal-force-played.test.ts",
+        "src/chatgpt/battle-area-input-guidance.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train73-owning-resume-v1/mcp-play.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 0,
+      "elapsedSeconds": 134.65911722183228,
+      "startedEpoch": 1798434523.4255857
+    },
+    "mcp-contract": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "test",
+        "src/chatgpt/tool-surface.test.ts",
+        "src/http-stdio-parity.test.ts",
+        "src/hosted-protocol-host-factory.test.ts",
+        "--testTimeout=300000",
+        "--maxWorkers=1",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=[evidence]/train73-owning-resume-v1/mcp-contract.vitest.json"
+      ],
+      "cwd": "[repository]",
+      "exit": 1,
+      "elapsedSeconds": 32.63359093666077,
+      "startedEpoch": 1798434658.6773264
+    }
+  },
+  "tests": {
+    "validator": 38,
+    "battle17files": 482,
+    "MCP7files": 123,
+    "contracts3files": {
+      "passed": 18,
+      "failed": 4,
+      "snapshots": 4
+    }
+  },
+  "contractsRequireMeasuredArtifactReview": true
+}

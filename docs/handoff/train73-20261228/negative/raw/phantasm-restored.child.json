@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/phantasmal-force-played.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train73-negative-v1/phantasm-restored.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798434780.1633873,
+  "pid": 30675,
+  "pgid": 30675,
+  "exit": 0,
+  "elapsedSeconds": 41.125344038009644
+}

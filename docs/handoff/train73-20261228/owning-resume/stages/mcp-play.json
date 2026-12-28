@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/daylight-and-darkness.test.ts",
+    "src/suggestion-played.test.ts",
+    "src/dispelled-charm-played.test.ts",
+    "src/character-battle-spell-support-output.test.ts",
+    "src/cancelled-battle-action.test.ts",
+    "src/phantasmal-force-played.test.ts",
+    "src/chatgpt/battle-area-input-guidance.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train73-owning-resume-v1/mcp-play.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 134.65911722183228,
+  "startedEpoch": 1798434523.4255857
+}

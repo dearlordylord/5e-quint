@@ -1,0 +1,6 @@
+{
+  "stage": "SECOND predispatch",
+  "publicGeneratorExecuted": false,
+  "error": "root Git binding omitted type:blob on every row; modes/oids/source unchanged",
+  "fix": "restore exact existing snapshot shape; no weaker assertion"
+}
