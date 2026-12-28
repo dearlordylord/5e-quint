@@ -16,11 +16,14 @@ import {
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { battleTable } from "./battle-table.test-support.ts";
-import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
+import { fallen, lands } from "./fall-damage.test-support.ts";
+import {
+  battleMovementBudgetForActor,
+  halfCurrentSpeedMovementBudget,
+} from "./battle-reducer/movement-speed.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   characterAttackSubjectForTest,
-  damageRollFillWithGroups,
   savingThrowOutcomeFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -39,35 +42,51 @@ import {
 import {
   discoverBattleActs,
   snapshotBattle,
+  type BattleFill,
+  type BattleHole,
   type CombatantId,
 } from "./index.ts";
 import {
   besideSteed,
+  broughtAlong,
+  dimensionDoorUnitId,
   commanded,
   commandedToHalt,
   creature,
+  enclosed,
+  givenOrder,
   isProne,
   isRiding,
   mountActed,
   mountActionAct,
   mountedAnswer,
+  movementReadied,
   offered,
-  onCommandedSteed,
+  readiedMovementOf,
+  readiedMovementReleased,
+  onSteedBesideCaster,
   onSteed,
   riderId,
+  thunderwaved,
+  tryReadiedMovement,
+  turnedToMist,
   withCondition,
   withCreature,
 } from "./mounted-combat.test-support.ts";
 import {
+  gustOfWindUnitId,
   levitateUnitId,
+  mistyStepUnitId,
   spellTargetId,
-  thunderwaveUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
+  bonusSpellAct,
+  directionalPersistentAreaSavingThrowOutcomeFill,
+  executeCompelledFleeMovementFill,
   knownWillingSpellTargetFill,
-  selfOriginCubePushArea,
   spellAct,
   spellTargetFill,
+  teleportDestinationFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
@@ -75,6 +94,10 @@ const remaining = ({ session }: BattlePlay, id: CombatantId) =>
   Number(battleMovementBudgetForActor(session.state, id).remainingFeet);
 const turnOf = ({ session }: BattlePlay) =>
   snapshotBattle(session.state).currentActorId;
+const mountTakesAction = ({ session }: BattlePlay) =>
+  discoverBattleActs(session).some(
+    ({ subject }) => subject.tag === "action" && subject.actorId === steedId,
+  );
 const commandsOf = ({ session }: BattlePlay) =>
   new Set(
     discoverBattleActs(session).map(({ subject }) =>
@@ -292,7 +315,7 @@ describe("a controlled mount", () => {
   // turn, the target doesn't move and takes no action or Bonus Action".
   test("follows a spell's command and not its rider", () => {
     const foesTurn = commanded(
-      commanded(onCommandedSteed(), "endTurn"),
+      commanded(onSteedBesideCaster(), "endTurn"),
       "endTurn",
     );
     const halted = commanded(commandedToHalt(foesTurn, steedId), "endTurn");
@@ -395,45 +418,89 @@ describe("falling off", () => {
     expect(isRiding(answered(asked, mountedAnswer(asked, hole)))).toBe(true);
   });
 
-  const thunderwaved = (pushed: readonly CombatantId[]) => {
-    const targetsTurn = commanded(
+  // "When the creature lands, it has the Prone condition unless it avoids taking
+  // any damage from the fall" (Falling).
+  test("a steed that falls and lands Prone asks for the save", () => {
+    const landed = lands(fallen(onSteed().session, steedId), 7);
+    expect(isProne(landed, steedId)).toBe(true);
+    expect([...commandsOf(landed)]).toEqual(["saveToStayMounted"]);
+  });
+
+  // "appropriate anatomy"; "the target's only method of movement is a Fly Speed
+  // of 10 feet" (Gaseous Form).
+  test.each([riderId, steedId])(
+    "a steed can't carry its rider once either is a misty cloud",
+    (id) => {
+      const cast = turnedToMist(besideFoe(), id);
+      expect(isRiding(cast)).toBe(false);
+      expect(isProne(cast, riderId)).toBe(false);
+      const ridersTurn = commanded(cast, "endTurn");
+      expect(turnOf(ridersTurn)).toBe(riderId);
+      expect(commandAct(ridersTurn, "mountCreature")).toBeUndefined();
+    },
+  );
+
+  // "Nothing ... can pass through the barrier, in or out" (Resilient Sphere).
+  test.each([riderId, steedId])(
+    "a barrier around the rider or its steed parts them without a save",
+    (id) => {
+      const cast = enclosed(besideFoe(), id);
+      expect(isRiding(cast)).toBe(false);
+      expect(isProne(cast, riderId)).toBe(false);
+      expect(commandAct(cast, "saveToStayMounted")).toBeUndefined();
+      const ridersTurn = commanded(cast, "endTurn");
+      expect(turnOf(ridersTurn)).toBe(riderId);
+      expect(commandAct(ridersTurn, "mountCreature")).toBeUndefined();
+      const over = commanded(commanded(cast, "endConcentration"), "endTurn");
+      expect(isRiding(commanded(over, "mountCreature"))).toBe(true);
+    },
+  );
+
+  // "During your move, you can ... dismount. Doing so costs an amount of movement
+  // equal to half your Speed (round down)."
+  describe("a rider that moves by itself outside its own move", () => {
+    const readied = () =>
       commanded(
-        onSteed({
-          targetPreparedSpells: [spellRecord(thunderwaveUnitId)],
-        }),
+        commanded(
+          movementReadied(commanded(besideFoe(), "endTurn")),
+          "endTurn",
+        ),
         "endTurn",
-      ),
-      "endTurn",
-    );
-    return playedThrough(
-      targetsTurn,
-      spellAct({ session: targetsTurn.session, spellId: thunderwaveUnitId }),
-      (hole) => {
-        if (hole.kind === "savingThrowOutcome") {
-          const outcomes = [riderId, steedId].map((targetId) => ({
-            targetId,
-            succeeded: !pushed.includes(targetId),
-            withoutRoll: true as const,
-          }));
-          return {
-            kind: hole.kind,
-            holeId: hole.holeId,
-            value: {
-              area: {
-                ...selfOriginCubePushArea([riderId, steedId], pushed),
-                originAnchorId: spellTargetId,
-              },
-              outcomes,
-            },
-          };
-        }
-        return damageRollFillWithGroups(hole, [[1, 1]]);
-      },
-    );
-  };
+      );
+    const budgetOf = (play: BattlePlay) =>
+      readiedMovementOf(play)?.movement.movementBudgetFeet;
+
+    test("pays for getting off with its Readied movement", () => {
+      const foesTurn = readied();
+      expect(isRiding(foesTurn)).toBe(true);
+      expect(budgetOf(foesTurn)).toBe(15);
+      expect(tryReadiedMovement(foesTurn, 20).tag).toBe("invalid");
+      const moved = readiedMovementReleased(foesTurn, 15);
+      expect(isRiding(moved)).toBe(false);
+      expect(commandAct(moved, "saveToStayMounted")).toBeUndefined();
+    });
+
+    test("can't while it is Prone", () => {
+      expect(
+        readiedMovementOf(withCondition(readied(), riderId, "prone")),
+      ).toBeNull();
+    });
+
+    test("has none left when a feature gives it half its Speed", () => {
+      const play = besideFoe();
+      const feet = ({ session }: BattlePlay) =>
+        halfCurrentSpeedMovementBudget(session.state, riderId)
+          .movementBudgetFeet;
+      expect(feet(play)).toBe(0);
+      expect(feet(thunderwaved(play, [riderId]))).toBe(15);
+    });
+  });
+
+  const besideFoe = () =>
+    commanded(commanded(onSteedBesideCaster(), "endTurn"), "endTurn");
 
   test("a push moves the steed from under its rider unless it saves", () => {
-    const pushed = thunderwaved([steedId]);
+    const pushed = thunderwaved(besideFoe(), [steedId]);
     expect(turnOf(pushed)).toBe(spellTargetId);
     expect([...commandsOf(pushed)]).toEqual(["saveToStayMounted"]);
     expect(isRiding(commanded(pushed, "saveToStayMounted"))).toBe(true);
@@ -442,20 +509,161 @@ describe("falling off", () => {
     );
   });
 
-  test.each([[[riderId]], [[riderId, steedId]]])(
-    "a push that moves the rider takes it off without a save",
-    (moved) => {
-      const pushed = thunderwaved(moved);
-      expect(isRiding(pushed)).toBe(false);
-      expect(isProne(pushed, riderId)).toBe(false);
-      expect(commandAct(pushed, "saveToStayMounted")).toBeUndefined();
+  test("a push that moves only the rider takes it off without a save", () => {
+    const pushed = thunderwaved(besideFoe(), [riderId]);
+    expect(isRiding(pushed)).toBe(false);
+    expect(isProne(pushed, riderId)).toBe(false);
+    expect(commandAct(pushed, "saveToStayMounted")).toBeUndefined();
+  });
+
+  // "If an effect is about to move your mount against its will while you're on
+  // it".
+  test("a push that moves both asks for the save", () => {
+    const pushed = thunderwaved(besideFoe(), [riderId, steedId]);
+    expect([...commandsOf(pushed)]).toEqual(["saveToStayMounted"]);
+    expect(isRiding(commanded(pushed, "saveToStayMounted"))).toBe(true);
+  });
+
+  test("a push that everybody resists changes nothing", () => {
+    const resisted = thunderwaved(besideFoe(), []);
+    expect(isRiding(resisted)).toBe(true);
+    expect(commandAct(resisted, "saveToStayMounted")).toBeUndefined();
+  });
+
+  test("a rider that teleports is off its steed", () => {
+    const play = nextRound(
+      onSteed({
+        preparedSpells: [findSteedUnitId, mistyStepUnitId].map((unitId) =>
+          spellRecord(unitId),
+        ),
+      }),
+    );
+    const away = playedThrough(
+      play,
+      bonusSpellAct({ session: play.session, spellId: mistyStepUnitId }),
+      (hole) =>
+        teleportDestinationFill({
+          hole: requireHole([hole], "teleportDestination"),
+        }),
+    );
+    expect(isRiding(away)).toBe(false);
+    expect(commandAct(away, "saveToStayMounted")).toBeUndefined();
+  });
+
+  // "You can also teleport one willing creature ... to a space within 5 feet of
+  // your destination space" (Dimension Door).
+  test.each([riderId, steedId])(
+    "a teleport that takes the rider or its steed along parts them",
+    (id) => {
+      const gone = broughtAlong(besideFoe(), id);
+      expect(isRiding(gone)).toBe(false);
+      expect(isProne(gone, riderId)).toBe(false);
+      expect(commandAct(gone, "saveToStayMounted")).toBeUndefined();
     },
   );
 
-  test("a push that everybody resists changes nothing", () => {
-    const resisted = thunderwaved([]);
-    expect(isRiding(resisted)).toBe(true);
-    expect(commandAct(resisted, "saveToStayMounted")).toBeUndefined();
+  test("a rider that brings its own steed arrives beside it, not on it", () => {
+    const ridersTurn = nextRound(
+      onSteed({
+        preparedSpells: [findSteedUnitId, dimensionDoorUnitId].map((unitId) =>
+          spellRecord(unitId),
+        ),
+      }),
+    );
+    expect(isRiding(ridersTurn)).toBe(true);
+    const gone = broughtAlong(ridersTurn, steedId);
+    expect(turnOf(gone)).toBe(riderId);
+    expect(isRiding(gone)).toBe(false);
+    expect(commandAct(gone, "saveToStayMounted")).toBeUndefined();
+  });
+
+  test("a rider that a spell makes move by itself is off its steed", () => {
+    const ridersTurn = commanded(
+      givenOrder(besideFoe(), riderId, "flee"),
+      "endTurn",
+    );
+    const fled = playedThrough(
+      ridersTurn,
+      offered(ridersTurn, "executeCompelledFlee"),
+      (hole) =>
+        executeCompelledFleeMovementFill(requireHole([hole], "movement"), {
+          distanceFeet: 30,
+          provokedOpportunityAttacks: [],
+        }),
+    );
+    expect(isRiding(fled)).toBe(false);
+    expect(isProne(fled, riderId)).toBe(false);
+    expect(turnOf(fled)).toBe(steedId);
+    // It wasn't directed, so it has its own turn.
+    expect(mountTakesAction(fled)).toBe(true);
+  });
+
+  // "Gust of Wind": "Each creature in the Line must succeed on a Strength saving
+  // throw or be pushed 15 feet away from you ... A creature that ends its turn in
+  // the Line must make the same save."
+  describe("in the Line of Gust of Wind", () => {
+    const gustOutcome = (
+      hole: BattleHole,
+      ids: readonly CombatantId[],
+      pushed: readonly CombatantId[],
+    ): BattleFill => {
+      const fill = directionalPersistentAreaSavingThrowOutcomeFill(
+        requireHole([hole], "savingThrowOutcome"),
+        ids.map((targetId) => ({
+          targetId,
+          succeeded: !pushed.includes(targetId),
+          withoutRoll: true as const,
+        })),
+      );
+      const { value } = fill;
+      if (
+        !("area" in value) ||
+        value.area?.kind !== "directionalPersistentAreaArea"
+      )
+        throw new Error("Expected the Line of the spell.");
+      return {
+        ...fill,
+        value: {
+          ...value,
+          area: { ...value.area, originAnchorId: spellTargetId },
+        },
+      };
+    };
+    const inGust = (pushed: readonly CombatantId[]) => {
+      const foesTurn = commanded(
+        commanded(
+          onSteed({
+            targetSpellcasting: wizardSpellcasting({
+              preparedSpells: [spellRecord(gustOfWindUnitId)],
+              spellSlots: [{ spellLevel: 2, count: 1 }],
+            }),
+          }),
+          "endTurn",
+        ),
+        "endTurn",
+      );
+      return playedThrough(
+        foesTurn,
+        spellAct({ session: foesTurn.session, spellId: gustOfWindUnitId }),
+        (hole) => gustOutcome(hole, [riderId, steedId], pushed),
+      );
+    };
+
+    test("the cast that pushes the steed asks for the save", () => {
+      expect([...commandsOf(inGust([steedId]))]).toEqual(["saveToStayMounted"]);
+    });
+
+    test("a rider pushed off as its turn ends leaves the steed its own turn", () => {
+      const ridersTurn = commanded(inGust([]), "endTurn");
+      const pushed = playedThrough(
+        ridersTurn,
+        offered(ridersTurn, "directionalPersistentAreaSave"),
+        (hole) => gustOutcome(hole, [riderId], [riderId]),
+      );
+      expect(isRiding(pushed)).toBe(false);
+      expect(turnOf(pushed)).toBe(steedId);
+      expect(mountTakesAction(pushed)).toBe(true);
+    });
   });
 
   // "Levitate": "One creature or loose object of your choice ... rises

@@ -10,8 +10,8 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
 export type HealingLink = {
   readonly summoner: BattleCreatureState;
@@ -20,17 +20,20 @@ export type HealingLink = {
   readonly rangeFeet: MovementFeet;
 };
 
-/** The creature that shares what spells restore to this one, if there is any. */
+/**
+ * The creature that shares what spells restore to this one, if there is any.
+ * Nothing passes a barrier around either of the two (ASSUMPTIONS.md A175).
+ */
 export function healingLinkOf(
   battle: Pick<BattleState, "combatants">,
   summonerId: CombatantId,
 ): HealingLink | undefined {
-  const onBattlefield = combatantsOnBattlefield(battle);
-  const summoner = onBattlefield.find(
+  const reachable = combatantsReachableBy(battle, summonerId);
+  const summoner = reachable.find(
     ({ combatantId }) => combatantId === summonerId,
   );
   if (summoner === undefined) return undefined;
-  for (const creature of onBattlefield) {
+  for (const creature of reachable) {
     const { origin, summoning } = creature;
     const rangeFeet =
       origin.kind === "statBlock"

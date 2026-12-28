@@ -45,6 +45,7 @@ import type { BattleMovementSpeedKind } from "../active-effect/execution-vocabul
 import type { CombatantId } from "../identity.ts";
 import { emanationAuraMovementCostMultiplier } from "./emanation-aura-membership.ts";
 import { grappleTargetExemptFromDragCost } from "./movement-speed.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import { unhinderedMovementEffect } from "../active-effect/unhindered-movement.ts";
 import {
   areaDifficultTerrainAreas,
@@ -64,6 +65,22 @@ export type BattleMovementPathCost = {
 export type BattleMovementPathCostResult =
   | ({ readonly tag: "ok" } & BattleMovementPathCost)
   | { readonly tag: "invalid"; readonly message: string };
+
+/**
+ * The cost of a path that something else carries the mover along: its distance,
+ * whatever the ground and the mover's posture.
+ */
+export function carriedMovementPathCost(
+  path: BattleMovementPath,
+): BattleMovementPathCostResult {
+  return path.every(segmentDistanceIsValid)
+    ? {
+        tag: "ok",
+        distanceFeet: sumFeet(path, (segment) => segment.distanceFeet),
+        extraCostFeet: movementFeet(0),
+      }
+    : { tag: "invalid", message: SEGMENT_DISTANCE_MESSAGE };
+}
 
 /** The cost of a priced path when every foot is spent at its own price. */
 export function battleMovementPathCostFeet(
@@ -88,12 +105,17 @@ export function plainStepMovementActivity(
 export const PRONE_MOVEMENT_PATH_MESSAGE =
   "A Prone mover can only crawl, so every movement path segment must be crawling.";
 
+export const MIST_CLOUD_MOVEMENT_PATH_MESSAGE =
+  "A misty cloud can only fly, so it can't climb, swim or crawl along any movement path segment.";
+
 /**
  * Validates a move's path and the area facts it cites, and prices it.
  *
  * Each segment must be a positive whole number of feet. A Prone creature's
  * only movement option is to crawl (Rules Glossary "Prone"), so its segments
- * must all be crawling. A segment inside a cited spell area's Difficult
+ * must all be crawling. A misty cloud's only method of movement is its Fly
+ * Speed (spells.md "Gaseous Form"), so none of its segments may climb, swim or
+ * crawl. A segment inside a cited spell area's Difficult
  * Terrain needs the `areaDifficultTerrain` fact, and that fact needs at least
  * one such segment. The same holds for moving closer through a directional
  * persistent area and its `directionalPersistentAreaMovement` fact. A dragged
@@ -287,22 +309,29 @@ function movementPathActivity(
   );
 }
 
+const SEGMENT_DISTANCE_MESSAGE =
+  "Movement path segment distance must be a positive integer.";
+
+function segmentDistanceIsValid({
+  distanceFeet,
+}: BattleMovementPathSegment): boolean {
+  return Number.isInteger(distanceFeet) && Number(distanceFeet) > 0;
+}
+
 function movementPathSegmentIssue(
   state: CombatantConditionsBattle,
   mover: BattleCreatureState,
   segment: BattleMovementPathSegment,
 ): string | null {
-  if (
-    !Number.isInteger(segment.distanceFeet) ||
-    Number(segment.distanceFeet) <= 0
-  ) {
-    return "Movement path segment distance must be a positive integer.";
-  }
+  if (!segmentDistanceIsValid(segment)) return SEGMENT_DISTANCE_MESSAGE;
   if (
     plainStepMovementActivity(state, mover) === "crawling" &&
     segment.activity !== "crawling"
   ) {
     return PRONE_MOVEMENT_PATH_MESSAGE;
+  }
+  if (creatureIsMistCloud(mover) && segment.activity !== "ordinary") {
+    return MIST_CLOUD_MOVEMENT_PATH_MESSAGE;
   }
   return null;
 }

@@ -1,6 +1,10 @@
 # Architecture
 
-[CONTEXT-MAP.md](CONTEXT-MAP.md) routes domain and package authorities.
+Start here for project-wide decisions. Read the sections below before
+proposing a design, including when resuming a design discussion.
+Use the [context map](CONTEXT-MAP.md) to find the relevant vocabulary,
+rulings and package contracts. Check the [decision records](docs/adr/README.md)
+for the status of a proposal before treating it as current behavior.
 
 ## Reading And Formalizing Rules
 
@@ -47,6 +51,29 @@ unshipped import diagnostics.
 public/private authoring policy.
 
 ## Authored Content
+
+Content authors describe Units in Dhall. Surface expresses the rules a Unit
+or Stat Block supplies. Core owns shared procedures such as making an attack.
+To place a rule, ask what would still apply if you removed the Unit.
+
+- **Use a supported mechanic.** Adding a Unit should require only its data.
+  For example, [Shield](packages/surface/content/shield.dhall) specifies its
+  Reaction triggers and effects. Core checks whether the attack still hits
+  after the Reaction. Another example is the [Greater healing potion](packages/surface/content/magic_item_potion_of_healing_greater.dhall),
+  which supplies parameters to a [shared Dhall function](packages/surface/content/_potion_of_healing.dhall).
+- **Extend Surface.** If a rule needs a new relationship, describe what the
+  data means and where it is valid. A choice that requires an attack hit
+  must not apply to falling damage. Check that the author can publish the
+  whole sequence, including when an earlier choice takes effect.
+- **Implement the mechanic in Core.** Give the construct an interpretation
+  that other Units can use. Test it with another Unit and an ineligible
+  caller. Check what the next author would have to change.
+
+Code specific to a single SRD Unit is a last resort. Identify the missing
+behavior and explain why a shared construct would be a poor fit. Users
+should be able to supply their own licensed material without the source
+code naming those Units. The [publication boundary](packages/surface/README.md#authoring-evidence-boundary)
+and the identity checks still apply.
 
 [Surface types](packages/surface/src/surface/types.ts) own authored Unit and
 Stat Block records. The [identity boundary check](scripts/check-authored-id-dispatch-boundary.cjs)

@@ -43,7 +43,6 @@ import {
 } from "../stat-block-execution-state.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { arrivalSpaceIssue } from "./arrival-space-issue.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import {
   combatantCanTakeActions,
@@ -52,9 +51,11 @@ import {
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 import { fillsAnswerDistinctHoles } from "./damage-lifecycle-answers.ts";
+import { battleWithoutEnclosingBarrier } from "./enclosing-barrier-end.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 import { featureTargetEvidenceIssue } from "./feature-target-evidence.ts";
 import { healingDiceTotal } from "./healing-dice.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { magicSuppressionTransitInvalidReason } from "./magic-suppression-transit-blocking.ts";
 import { mountTurnHasLeft } from "./mount-turn-limits.ts";
 import {
@@ -281,8 +282,9 @@ function refused(state: BattleState, message: string): BattleResolutionResult {
   return invalidResult(state, "invalidFill", message);
 }
 
-function livingCreatureIds(state: BattleState): readonly CombatantId[] {
-  return combatantsOnBattlefield(state)
+/** The living creatures that no barrier keeps from the one that acts. */
+function livingCreatureIds({ state, taker }: Taking): readonly CombatantId[] {
+  return combatantsReachableBy(state, taker.creature.combatantId)
     .filter((creature) => !zeroHpLifecycleIsTerminal(creature))
     .map(({ combatantId }) => combatantId);
 }
@@ -301,7 +303,7 @@ function healingTargetHole(taking: Taking<EffectOf<"healing">>): Omit<
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
     label: `One creature within ${rangeFeet} feet to regain Hit Points`,
-    choices: livingCreatureIds(taking.state),
+    choices: livingCreatureIds(taking),
     requiresTableSpatialFact: true,
     targetSpatialFactRequest: {
       kind: "unitFeatureTargetWithinRange",
@@ -397,7 +399,7 @@ function savingThrowHole(
 ): VisibleTargetSavingThrowHole | undefined {
   const { state, effect, battleObserverSenses } = taking;
   const actorId = taking.taker.creature.combatantId;
-  const targetIds = livingCreatureIds(state).filter(
+  const targetIds = livingCreatureIds(taking).filter(
     (targetId) =>
       targetId !== actorId &&
       creatureChoiceSight({
@@ -601,7 +603,9 @@ function resolveRelocation(
   });
   if (transitIssue !== null) return refused(state, transitIssue);
   return {
-    ...resolvedResult(paidBattle(input)),
+    ...resolvedResult(
+      battleWithoutEnclosingBarrier(paidBattle(input), hole.actorId),
+    ),
     teleports: [relocationOutcome(state, fill.value)],
   };
 }

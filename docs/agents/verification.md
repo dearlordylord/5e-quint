@@ -5,6 +5,34 @@ Use the owning pnpm scripts for the changed boundary. `pnpm typecheck:affected
 separate scripts and resource locks. A changed rules obligation needs its owning
 semantic witness, not only an import or coverage receipt.
 
+Before choosing focused checks, run `pnpm --silent plan:verification --base REVISION`,
+where REVISION is the base before the proposed changes, including on a clean
+integration branch. This reads the same package dependency graph as the affected
+typecheck. The JSON names changed files, owning packages and downstream consumers,
+then lists early `lints`, public typechecks and full-package test commands. Run
+the planned type-aware lint and types before tests and expensive generation or
+API qualification. Package types do not cover the lint policy: a value used only
+as a type can typecheck and still fail `dnd/type-only-unused`. A passing test does
+not establish that its fixture typechecks. Each command records the owning package
+directory. Execute checks through the normal resource locks and isolated runner.
+A lint row’s `argv` uses the public entrypoint, which acquires its own broad lock.
+When a runner already owns that lock, select `underBroadArgv` instead; never wrap
+the public lint entrypoint in a second broad lock. The lint still applies the
+repository’s type-aware and semantic policy, even when file paths are selected.
+Changes to shared lint rules, including their JSON policy inputs, select full root
+lint rather than limiting lint to the changed policy file.
+Early checks with old generated inputs are diagnostic. After regeneration,
+qualify the inputs that changed; an unchanged test file alone cannot carry the
+earlier result.
+
+An input outside the current package inventory selects the whole workspace;
+`unownedPaths` explains why. Packages without a test script are named with
+`hasTests: false`. The plan executes no checks and is not a passing receipt.
+It does not select other root-script checks, proof/model lanes, MCP play or semantic
+mutation witnesses, and package dependencies cannot reveal every data consumer.
+Review those boundaries explicitly rather than treating the plan as complete
+qualification or replacing full-package tests with a few matching filenames.
+
 `pnpm typecheck` checks the Node packages as one program, defined by
 [tsconfig.workspace.json](../../tsconfig.workspace.json), so shared sources are
 checked once. A package outside that file is checked alone. Each package's own
@@ -12,6 +40,25 @@ checked once. A package outside that file is checked alone. Each package's own
 rejects unused locals and the scripts of battle-runtime,
 character-battle-runtime, mcp and opaque-oracle do not, so a focused check can
 pass where `pnpm typecheck` fails.
+
+To avoid checking shared Node sources again for each affected package, select
+`pnpm --silent plan:verification --base REVISION --typechecks workspace`.
+The default is `--typechecks packages`. Both keep the same affected `packages`
+and per-package `typechecks` inventory. Run `typecheckExecution.commands` for the
+selected strategy, rather than also running the inventory. With no affected
+packages that command list is empty. Planning never executes a check.
+
+Workspace execution names `pnpm typecheck` from the repository root (`cwd: "."`).
+Under an existing broad lock use its `underBroadArgv`,
+`pnpm run typecheck:turbo`, to avoid taking a second lock. The planner rejects a
+missing or changed public route instead of inventing a command. This selection
+checks the whole workspace, including unrelated packages: Node packages share a
+program, while browser and prototype packages outside its include list run their
+own checks. The existing runner validates package compiler options, include
+shapes and typecheck scripts, and runs the MCP continuation-codec check. Its
+stricter unused-local checks remain enabled. This changes execution coverage,
+not the affected inventory, lint selection or test selection. It does not change
+`pnpm typecheck:affected` execution.
 
 Type checking uses TypeScript 7.1. The alias `@typescript/native-7.0` keeps 7.0
 for declaration emit, the npm distribution build and MCP operation accounting,

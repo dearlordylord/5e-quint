@@ -15,7 +15,8 @@ import {
 } from "./battle-runtime-protocol.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { mistCloudFormForbidsSpellAct } from "./mist-cloud-form.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,
@@ -23,6 +24,7 @@ import {
 import { spellInvocationCastLevel } from "./spells-effective-level.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
 import { spellComponents } from "./spell-cast-interrupt-frame.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 
 type SpellCastInterruptionInvocation = Extract<
   BattleExecutableSpellInvocation,
@@ -55,7 +57,10 @@ export function spellCastInterruptionReactionCapableReactors(
       }
       const invocations = supportedSpellActs(state, combatant).flatMap(
         (candidate): readonly SpellCastInterruptionInvocation[] => {
-          if (candidate.procedure !== "spellCastInterruptionReaction")
+          if (
+            candidate.procedure !== "spellCastInterruptionReaction" ||
+            mistCloudFormForbidsSpellAct(combatant, candidate)
+          )
             return [];
           const execution = candidate;
           return spellHasAvailableSpend(state, combatant, execution) &&
@@ -74,6 +79,7 @@ export function spellCastInterruptionReactionCapableReactors(
 }
 
 type SpellCastReactionQuestion = {
+  readonly state: BattleState;
   readonly casterId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation;
   readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
@@ -85,6 +91,7 @@ type SpellCastReactionQuestion = {
  * for each creature that could take one, and null when nobody could.
  */
 export function spellCastReactionFactsHole({
+  state,
   casterId,
   invocation,
   metamagicApplications,
@@ -92,7 +99,7 @@ export function spellCastReactionFactsHole({
 }: SpellCastReactionQuestion): BattleSpellCastReactionFactsHole | null {
   const components = spellComponents(invocation, metamagicApplications);
   const [first, ...others] = reactors.flatMap(({ combatantId, invocations }) =>
-    combatantId === casterId
+    combatantId === casterId || barrierSeparates(state, combatantId, casterId)
       ? []
       : invocations
           .filter(({ triggerComponents }) =>

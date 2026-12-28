@@ -22,7 +22,6 @@ import type {
 } from "../battle-state-execution.ts";
 import { spellSaveProtectedCreatures } from "../character-execution-queries.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   magicalEffectTargetsInterdictionMessage,
   SPELL_MAGICAL_EFFECT_SOURCE,
@@ -32,6 +31,7 @@ import type {
   ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import {
   creatureChoiceSight,
   creatureChoiceSightIssue,
@@ -75,7 +75,7 @@ export function creaturesTheSpellCanAffect(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return combatantIdsOnBattlefield(state).filter(
+  return combatantIdsReachableBy(state, actorId).filter(
     (targetId) =>
       targetId !== actorId &&
       magicalEffectTargetsInterdictionMessage({

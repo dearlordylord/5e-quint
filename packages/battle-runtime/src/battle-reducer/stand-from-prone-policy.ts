@@ -5,8 +5,9 @@ import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { BattleState } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import {
-  battleMovementBudgetForActor,
   effectiveWalkSpeed,
+  halfSpeedRoundedDown,
+  movementLeftToStandUp,
 } from "./movement-speed.ts";
 
 export function standFromProneCostFeet(
@@ -29,8 +30,7 @@ export function standFromProneCostFeet(
   ) {
     return null;
   }
-  const speed = effectiveWalkSpeed(state, actor);
-  const cost = Math.floor(Number(speed) / 2);
-  const remaining = battleMovementBudgetForActor(state, actorId).remainingFeet;
+  const cost = Number(halfSpeedRoundedDown(effectiveWalkSpeed(state, actor)));
+  const remaining = movementLeftToStandUp(state, actor);
   return cost <= 0 || Number(remaining) < cost ? null : cost;
 }

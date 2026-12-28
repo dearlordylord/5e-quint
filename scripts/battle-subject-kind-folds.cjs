@@ -89,6 +89,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "reportReadyTrigger":
     case "reportEmanationAuraMembers":
     case "reportLightExposure":
+    case "reportCreatureTypeWardedAreaOccupants":
+    case "reportSoundlessAreaOccupants":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
     case "resolveMeleeHitRetaliatoryDamage":
@@ -104,6 +106,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "persistentAreaSaveDamageSave":
     case "directionalPersistentAreaSave":
     case "movableZoneSave":
+    case "creatureTypeWardedAreaCrossingSave":
     case "persistentAreaSaveDamageExit":
     case "saveToStayMounted":
       return "runtimeSavingThrow";
@@ -114,6 +117,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endAttachment":
     case "endPersistentAreaSaveDamageForEnvironment":
     case "linkedDefenseResistanceDamageShareSeparation":
+    case "completeSuggestedActivity":
     case "endConcentration":
     case "endOngoingFeature":
       return "runtimeEffectCleanup";
@@ -121,6 +125,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "designateDirectedMove":
     case "movableZoneReposition":
     case "movableZoneRam":
+    case "dealPhantasmDamage":
       return "runtimeEffectControl";
     case "releaseSpellCreatedHeldObject":
       return "runtimeHeldObjectRelease";
@@ -188,8 +193,11 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
         case "shakeAwakeFromStagedCondition":
         case "shakeAwakeFromAreaControl":
         case "stanchWound":
+        case "studyPhantasm":
         case "detachCreature":
         case "extinguishFire":
+        case "endMistCloudForm":
+        case "rollEnclosingBarrier":
           return "actionConditionIntervention";
         default:
           return unknownSubjectKind(tag, discriminatorValue);

@@ -18,6 +18,9 @@
 //   Bonus Action, not both"; "Stinking Cloud": "the creature can't take an action
 //   or a Bonus Action"; classes.md, "Abjure Foes": "a target can do only one of
 //   the following on its turns: move, take an action, or take a Bonus Action."
+// - .references/srd-5.2.1/spells.md, "Resilient Sphere": "Nothing—not physical
+//   objects, energy, or other spell effects—can pass through the barrier, in or
+//   out".
 //
 // Scope: one creature and what is left of the turn it takes, on its own place in
 // the Initiative order or on its rider's turn. That a controlled mount can take
@@ -84,10 +87,24 @@ module statBlockBonusActionEffects {
     spent: afterSpending(taker.spent, BonusActionPart),
   }
 
-  pure def canHeal(distanceFeet: int): bool = distanceFeet <= HEALING_REACH_FEET
+  // Whether a spell's barrier around either creature keeps the two apart. It has
+  // nobody to keep a creature from but others.
+  pure def barrierSeparates(isItself: bool, eitherEnclosed: bool): bool =
+    eitherEnclosed and not(isItself)
 
-  pure def canGlareAt(distanceFeet: int, isItself: bool, seesTarget: bool): bool =
-    and { not(isItself), seesTarget, distanceFeet <= GLARE_RANGE_FEET }
+  pure def canHeal(distanceFeet: int, isItself: bool, eitherEnclosed: bool): bool = and {
+    distanceFeet <= HEALING_REACH_FEET,
+    not(barrierSeparates(isItself, eitherEnclosed)),
+  }
+
+  pure def canGlareAt(
+    distanceFeet: int, isItself: bool, seesTarget: bool, eitherEnclosed: bool
+  ): bool = and {
+    not(isItself),
+    seesTarget,
+    distanceFeet <= GLARE_RANGE_FEET,
+    not(barrierSeparates(isItself, eitherEnclosed)),
+  }
 
   // Another space: it need not see the one it goes to.
   pure def canTeleportTo(distanceFeet: int, unoccupied: bool): bool =

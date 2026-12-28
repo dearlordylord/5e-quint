@@ -36,6 +36,7 @@ function examplesOf(
   return Match.value(ast).pipe(
     Match.tags({
       Literal: ({ literal }) => [literal],
+      Null: () => [null],
       Boolean: () => [true, false],
       Number: () => [(leaves += 1)],
       String: () => [`text ${(leaves += 1)}`],

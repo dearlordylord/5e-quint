@@ -18,6 +18,7 @@ import {
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { savingThrowOutcomeFill } from "./battle-runtime.test-support.ts";
+import { creatureIsEnclosed } from "./battle-reducer/enclosing-barrier.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   booleanField,
@@ -45,6 +46,7 @@ import {
 import {
   commanded,
   creature,
+  enclosed,
   isRiding,
   mountActed,
   offered,
@@ -85,6 +87,7 @@ const driverSchema = {
   },
   doFeyStep: { feet: mbtPickSchemas.int },
   doFoeCures: { first: mbtPickSchemas.int, second: mbtPickSchemas.int },
+  doFoeEnclosesSteed: {},
   doCasterIsWounded: { hp: mbtPickSchemas.int },
   doShare: { feet: mbtPickSchemas.int },
   doEndTurn: {},
@@ -187,6 +190,9 @@ const createSteedDriver = () =>
       doFoeCures: ({ first, second }) => {
         play = curedRider(play, spellTargetId, [first, second]);
       },
+      doFoeEnclosesSteed: () => {
+        play = enclosed(play, steedId);
+      },
       doCasterIsWounded: ({ hp }) => {
         play = withHitPoints(play, riderId, hp);
       },
@@ -206,6 +212,7 @@ function projection(play: BattlePlay) {
   return {
     turn: TURNS[currentActorId(play.session.state)],
     ridden: isRiding(play),
+    enclosed: creatureIsEnclosed(creature(play, steedId)),
     casterHp: hp(riderId),
     steedHp: hp(steedId),
     foeHp: hp(spellTargetId),
@@ -246,6 +253,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
   return {
     turn: quintVariantTag(state["qTurn"]),
     ridden: booleanField(pair, "ridden"),
+    enclosed: booleanField(pair, "barrierBetween"),
     casterHp: Number(quintRecordField(pair, "summoner")["hp"]),
     steedHp: Number(quintRecordField(pair, "creature")["hp"]),
     foeHp: Number(quintRecordField(state, "qFoe")["hp"]),

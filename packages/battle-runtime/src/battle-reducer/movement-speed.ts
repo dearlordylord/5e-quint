@@ -14,7 +14,16 @@
 
 import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import { attachmentsLetAttackTarget, attachmentsOf } from "./attachments.ts";
-import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import {
+  barrierSeparates,
+  creatureIsEnclosed,
+  isEnclosingBarrierEffect,
+} from "./enclosing-barrier.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { unarmedStrikeWithRaisedStrength } from "./character-attack-ability-scores.ts";
 import {
   difficultyClass,
@@ -95,10 +104,50 @@ export {
 } from "./attack-spatial.ts";
 import {
   effectiveMovementSpeed,
+  effectiveWalkSpeed,
   representedMovementSpeedKinds,
 } from "./movement-speed-facts.ts";
 import { rolledTurnBehaviorForbidsMovement } from "./rolled-turn-behavior.ts";
 
+/** Half a Speed, by the Rules Glossary's "Round Down". */
+export function halfSpeedRoundedDown(speed: MovementFeet): MovementFeet {
+  return movementFeet(Math.floor(Number(speed) / 2));
+}
+
+/**
+ * What it costs a creature to mount or dismount: "an amount of movement equal to
+ * half your Speed (round down)". Null when it can do neither, because it is
+ * Prone, whose only movement options are to crawl and to stand (Rules Glossary,
+ * "Prone"), or has no Speed to pay with (ASSUMPTIONS A213).
+ */
+export function mountOrDismountCostFeet(
+  state: BattleState,
+  creature: BattleCreatureState,
+): MovementFeet | null {
+  const costFeet = halfSpeedRoundedDown(effectiveWalkSpeed(state, creature));
+  return Number(costFeet) === 0 ||
+    hasCondition(combatantConditions(state, creature), "prone")
+    ? null
+    : costFeet;
+}
+
+/**
+ * How far a rider can still move by itself outside its own move, such as with a
+ * Readied movement: it has to dismount first, out of that movement.
+ */
+export function movementAfterDismounting(
+  state: BattleState,
+  creature: BattleCreatureState,
+  budgetFeet: MovementFeet,
+): MovementFeet {
+  if (creature.riding === undefined) return budgetFeet;
+  const costFeet = mountOrDismountCostFeet(state, creature);
+  return costFeet === null
+    ? movementFeet(0)
+    : movementFeet(Math.max(0, Number(budgetFeet) - Number(costFeet)));
+}
+
+/** Half a creature's Speed, given to it outside its own move. */
 export function halfCurrentSpeedMovementBudget(
   state: BattleState,
   actorId: CombatantId,
@@ -110,14 +159,16 @@ export function halfCurrentSpeedMovementBudget(
   }[];
 } {
   const actor = state.combatants.get(actorId);
-  if (actor === undefined) {
+  if (actor === undefined || creatureIsEnclosed(actor)) {
     return { movementBudgetFeet: movementFeet(0), speedKinds: [] };
   }
   const speedKinds = representedMovementSpeedKinds(state, actor).map(
     (kind) => ({
       kind,
-      movementBudgetFeet: movementFeet(
-        Math.floor(Number(effectiveMovementSpeed(state, actor, kind)) / 2),
+      movementBudgetFeet: movementAfterDismounting(
+        state,
+        actor,
+        halfSpeedRoundedDown(effectiveMovementSpeed(state, actor, kind)),
       ),
     }),
   );
@@ -176,10 +227,13 @@ export function battleMovementBudget(
     };
   }
   const speedFeet = effectiveMovementSpeed(state, combatant, speedKind);
-  // An attached monster moves only once it has detached (ASSUMPTIONS A154).
-  const isAttached = attachmentsOf(state, combatant.combatantId).length > 0;
+  // An attached monster moves only once it has detached (ASSUMPTIONS A154), and
+  // a creature in a barrier of its own size has no room to move (A175).
+  const isHeldInPlace =
+    attachmentsOf(state, combatant.combatantId).length > 0 ||
+    creatureIsEnclosed(combatant);
   const remainingFeetAtSpeed = (speed: MovementFeet) =>
-    isAttached
+    isHeldInPlace
       ? movementFeet(0)
       : remainingMovementFeet(combatant, speed, movementBonusFeet);
   const speedKinds = representedMovementSpeedKinds(state, combatant).map(
@@ -205,12 +259,42 @@ export function battleMovementBudgetForActor(
   actorId: CombatantId,
   speedKind: BattleMovementSpeedKind = "walk",
 ): ReturnType<typeof battleMovementBudget> {
-  const actor = state.combatants.get(actorId);
-  const bonus =
-    actorId === currentActorId(state)
-      ? state.currentTurnResources.dashMovementBonusFeet
-      : (actor?.turnAsMount?.dashMovementBonusFeet ?? movementFeet(0));
-  return battleMovementBudget(state, actor, bonus, speedKind);
+  return battleMovementBudget(
+    state,
+    state.combatants.get(actorId),
+    dashMovementBonusFor(state, actorId),
+    speedKind,
+  );
+}
+
+function dashMovementBonusFor(
+  state: BattleState,
+  actorId: CombatantId,
+): MovementFeet {
+  return actorId === currentActorId(state)
+    ? state.currentTurnResources.dashMovementBonusFeet
+    : (state.combatants.get(actorId)?.turnAsMount?.dashMovementBonusFeet ??
+        movementFeet(0));
+}
+
+/**
+ * The movement the creature has left to get up with. A barrier around it leaves
+ * no room to move, but room to stand (ASSUMPTIONS A175).
+ */
+export function movementLeftToStandUp(
+  state: BattleState,
+  creature: BattleCreatureState,
+): MovementFeet {
+  return battleMovementBudget(
+    state,
+    {
+      ...creature,
+      activeEffects: creature.activeEffects.filter(
+        (effect) => !isEnclosingBarrierEffect(effect),
+      ),
+    },
+    dashMovementBonusFor(state, creature.combatantId),
+  ).remainingFeet;
 }
 
 export function movementHoleHasRemainingBudget(
@@ -306,6 +390,7 @@ export function opportunityAttackThreatsForMovement(
         state,
         state.combatants.get(threat.reactorId),
       ) ||
+      barrierSeparates(state, threat.reactorId, movement.moverId) ||
       opportunityAttackOptionForReactor(
         state,
         threat.reactorId,
@@ -508,6 +593,7 @@ export function opportunityAttackExecutionCandidates(
 ): readonly BattleOpportunityAttackExecutionCandidate[] {
   if (
     reactorId === moverId ||
+    barrierSeparates(state, reactorId, moverId) ||
     !movementMayProvokeOpportunityAttacks(state, moverId, speedKind) ||
     !combatantCanTakeOpportunityAttackReaction(
       state,

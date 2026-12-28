@@ -14,10 +14,7 @@ import {
   isConditionActiveEffectEndingBy,
   isConditionActiveEffect,
 } from "../active-effect/condition-ledger.ts";
-import {
-  combatantIsAwayFromBattlefield,
-  combatantsOnBattlefield,
-} from "./away-from-battlefield.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import {
   characterFeatureConditionImmunities,
   combatantConditions,
@@ -65,9 +62,11 @@ import type {
   BattleState,
   CreatureTypeProtectionPreventedCondition,
 } from "../battle-state-execution.ts";
+import { creatureTypeWardedAreaProtectsTarget } from "./creature-type-warded-area.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 type ProtectionRelevantCondition = CreatureTypeProtectionPreventedCondition;
 type ProtectionRelevantEffect =
   | ConditionActiveEffectEndingBy<"repeatSave">
@@ -275,7 +274,7 @@ export function conditionApplicationPreventedByCreatureTypeProtection(
   );
   return (
     sourceCreatureType !== null &&
-    target.activeEffects.some(
+    (target.activeEffects.some(
       (effect) =>
         effect.kind === "creatureTypeProtection" &&
         creatureTypeProtectionPreventsNewApplication(
@@ -283,7 +282,13 @@ export function conditionApplicationPreventedByCreatureTypeProtection(
           sourceCreatureType,
           { kind: "condition", condition },
         ),
-    )
+    ) ||
+      ((condition === "charmed" || condition === "frightened") &&
+        creatureTypeWardedAreaProtectsTarget(
+          state,
+          sourceCombatantId,
+          target.combatantId,
+        )))
   );
 }
 
@@ -408,7 +413,8 @@ export function resolveBattlePossessionAttempt({
     possessionApplicationPreventedByCreatureTypeProtection(
       sourceCreatureType,
       target,
-    )
+    ) ||
+    creatureTypeWardedAreaProtectsTarget(state, sourceCombatantId, targetId)
   ) {
     return {
       tag: "prevented",
@@ -729,7 +735,7 @@ export function conditionShakeTargetChoices(
   actorId: CombatantId,
   shakerReach: ConditionEffectShakerReach,
 ): readonly CombatantId[] {
-  return combatantsOnBattlefield(state)
+  return combatantsReachableBy(state, actorId)
     .filter(
       (combatant) =>
         combatant.combatantId !== actorId &&

@@ -23,7 +23,7 @@ import {
   resolveMovementEffectsAfterMovement,
 } from "./movement-procedures.ts";
 import {
-  readiedMovementBudgetForActor,
+  releasedMovementBudgetForActor,
   readiedMovementHole,
 } from "./movement-holes.ts";
 import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
@@ -466,7 +466,7 @@ export function resolveReleaseReadiedMovementCommand(
     fill,
     {
       kind: "budgetedMovement",
-      movementBudgetFeet: readiedMovementBudgetForActor(
+      movementBudgetFeet: releasedMovementBudgetForActor(
         input.state,
         readiedMovementActorId,
         fill.value.speedKind,

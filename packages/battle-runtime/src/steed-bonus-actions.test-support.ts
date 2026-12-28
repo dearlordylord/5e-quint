@@ -33,6 +33,7 @@ import {
 import {
   commanded,
   creature,
+  enclosed,
   riderId,
   withCreature,
 } from "./mounted-combat.test-support.ts";
@@ -40,6 +41,7 @@ import {
   slowUnitId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import { resilientSphereUnitId } from "./resilient-sphere.test-support.ts";
 import { linkedCreaturesDistance } from "./linked-creatures-distance.test-support.ts";
 import {
   spellAct,
@@ -68,13 +70,16 @@ export const riding = (
   slotLevel = 2,
 ): BattlePlay => commanded(beside(form, input, slotLevel), "mountCreature");
 
-/** The foe can cast Cure Wounds four times, and Slow once. */
+/** The foe can cast Cure Wounds four times, Slow and Resilient Sphere once. */
 export const SPELLCASTING_FOE: SteedBattle = {
   targetSpellcasting: wizardSpellcasting({
-    preparedSpells: [spellRecord(cureWoundsId), spellRecord(slowUnitId)],
+    preparedSpells: [cureWoundsId, slowUnitId, resilientSphereUnitId].map(
+      (unitId) => spellRecord(unitId),
+    ),
     spellSlots: [
       { spellLevel: 1, count: 4 },
       { spellLevel: 3, count: 1 },
+      { spellLevel: 4, count: 1 },
     ],
   }),
 };
@@ -181,6 +186,16 @@ export function sharedAt(hole: BattleHole, distanceFeet: number): BattleFill {
       linkedCreaturesDistance(hole.linkedEffectSeparation, distanceFeet),
     ],
   };
+}
+
+/** The caster's turn, with its steed in the Resilient Sphere of the foe. */
+export function besideEnclosedSteed(
+  form: SteedForm,
+  input: SteedBattle = {},
+): BattlePlay {
+  const ended = (play: BattlePlay) => commanded(play, "endTurn");
+  const start = beside(form, { ...input, ...SPELLCASTING_FOE });
+  return ended(enclosed(ended(ended(start)), steedId));
 }
 
 /** The steed under a foe's effect that limits its turns. */

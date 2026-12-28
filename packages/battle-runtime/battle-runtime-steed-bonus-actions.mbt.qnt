@@ -10,8 +10,9 @@ module battleRuntimeSteedBonusActionsMbt {
   // Steed: "Life Bond", "Fell Glare", "Fey Step" and "Healing Touch".
   //
   // A caster beside its steed of one of the three kinds, or on it, in a fight
-  // with a foe that cures or wounds the caster. The turns go round: caster,
-  // steed, foe. An effect may limit the steed's turns. The cores say what each
+  // with a foe that cures or wounds the caster, or once encloses the steed in a
+  // Resilient Sphere, which also parts it from its rider. The turns go round:
+  // caster, steed, foe. An effect may limit the steed's turns. The cores say what each
   // step does; this model only draws the steps.
 
   type SteedKind = Celestial | Fey | Fiend
@@ -29,6 +30,7 @@ module battleRuntimeSteedBonusActionsMbt {
     qCasterFear: Fear,
     qFoeFear: Fear,
     qFoeSlots: int,
+    qSphereCast: bool,
     qFoeActed: bool,
     qOffers: Offers,
   }
@@ -48,18 +50,31 @@ module battleRuntimeSteedBonusActionsMbt {
 
   // The question about a share that is owed comes before any other act. `move` is
   // about a move that the steed hasn't begun.
-  pure def offersOf(pair: SharingPair, steed: Taker, turn: Turn): Offers = {
+  pure def offersOf(state: SteedWitnessState): Offers = {
+    val pair = state.qPair
+    val steed = state.qSteed
+    val turn = state.qTurn
     val acts = steedsTurnIsOn(pair, turn) and not(shareIsOwed(pair))
     {
-      bonusAction: acts and canTakeBonusActionEffect(steed),
+      bonusAction: and {
+        acts,
+        canTakeBonusActionEffect(steed),
+        // A glare needs a creature that it can reach.
+        state.qKind != Fiend or canGlareAt(5, false, true, pair.barrierBetween),
+      },
       dodge: acts and turnHasLeft(steed.limit, steed.spent, ActionPart),
-      move: acts and not(steed.spent.moved) and turnHasLeft(steed.limit, steed.spent, MovePart),
+      move: and {
+        acts,
+        not(pair.barrierBetween),
+        not(steed.spent.moved),
+        turnHasLeft(steed.limit, steed.spent, MovePart),
+      },
       share: shareIsOwed(pair),
     }
   }
 
   action goesOn(state: SteedWitnessState): bool =
-    qState' = { ...state, qOffers: offersOf(state.qPair, state.qSteed, state.qTurn) }
+    qState' = { ...state, qOffers: offersOf(state) }
 
   action init = {
     nondet kind = Set(Celestial, Fey, Fiend).oneOf()
@@ -75,6 +90,7 @@ module battleRuntimeSteedBonusActionsMbt {
         summoner: { hp: WOUNDED_CASTER_HP, maximum: 100 },
         creature: { hp: WOUNDED_STEED_HP, maximum: 25 },
         ridden: false,
+        barrierBetween: false,
         owed: 0,
       },
       qFoe: { hp: 40, maximum: 100 },
@@ -83,6 +99,7 @@ module battleRuntimeSteedBonusActionsMbt {
       qCasterFear: NotAfraid,
       qFoeFear: NotAfraid,
       qFoeSlots: 4,
+      qSphereCast: false,
       qFoeActed: false,
       qOffers: { bonusAction: false, dodge: false, move: false, share: false },
     })
@@ -90,10 +107,11 @@ module battleRuntimeSteedBonusActionsMbt {
 
   def nothingIsOwed: bool = not(shareIsOwed(qState.qPair))
 
-  // Nothing here takes the caster off its steed again.
+  // Only the sphere takes the caster off its steed again.
   action doMount = all {
     qState.qTurn == CastersTurn,
     not(qState.qPair.ridden),
+    not(qState.qPair.barrierBetween),
     goesOn({
       ...qState,
       qPair: { ...qState.qPair, ridden: true },
@@ -133,7 +151,10 @@ module battleRuntimeSteedBonusActionsMbt {
     nondet target = Set(Caster, Steed, Foe).oneOf()
     nondet first = Set(1, 8).oneOf()
     nondet second = Set(1, 5).oneOf()
-    goesOn(healed(afterTheBonusAction, target, first + second + SPELL_LEVEL)),
+    all {
+      canHeal(5, target == Steed, qState.qPair.barrierBetween),
+      goesOn(healed(afterTheBonusAction, target, first + second + SPELL_LEVEL)),
+    },
   }
 
   action doFellGlare = all {
@@ -151,12 +172,19 @@ module battleRuntimeSteedBonusActionsMbt {
     }),
   }
 
-  // The ride goes on, and the teleport uses no movement.
+  // The ride goes on, and the teleport uses no movement. It takes the steed out
+  // of a sphere, which then holds nobody.
   action doFeyStep = all {
     qState.qOffers.bonusAction,
     qState.qKind == Fey,
     nondet feet = Set(5, 60).oneOf()
-    all { canTeleportTo(feet, true), goesOn(afterTheBonusAction) },
+    all {
+      canTeleportTo(feet, true),
+      goesOn({
+        ...afterTheBonusAction,
+        qPair: { ...qState.qPair, barrierBetween: false },
+      }),
+    },
   }
 
   action doFoeCures = all {
@@ -170,6 +198,24 @@ module battleRuntimeSteedBonusActionsMbt {
       ...qState,
       qPair: afterSummonerHealed(qState.qPair, LeveledSpell, first + second + CURE_MODIFIER),
       qFoeSlots: qState.qFoeSlots - 1,
+      qFoeActed: true,
+    }),
+  }
+
+  // The foe's Slow and its sphere both need its Concentration, so the first ends.
+  action doFoeEnclosesSteed = all {
+    qState.qTurn == FoesTurn,
+    not(qState.qFoeActed),
+    not(qState.qSphereCast),
+    nothingIsOwed,
+    goesOn({
+      ...qState,
+      qPair: { ...qState.qPair, ridden: false, barrierBetween: true },
+      qSteed: {
+        ...qState.qSteed,
+        limit: if (qState.qSteed.limit == ActionOrBonusAction) Unlimited else qState.qSteed.limit,
+      },
+      qSphereCast: true,
       qFoeActed: true,
     }),
   }
@@ -225,6 +271,7 @@ module battleRuntimeSteedBonusActionsMbt {
     doFellGlare,
     doFeyStep,
     doFoeCures,
+    doFoeEnclosesSteed,
     doCasterIsWounded,
     doShare,
     doEndTurn,

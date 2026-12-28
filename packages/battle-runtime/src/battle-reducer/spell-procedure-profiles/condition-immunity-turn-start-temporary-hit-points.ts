@@ -1,3 +1,4 @@
+import { optionalProperty } from "../../optional-property.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.ts";
@@ -233,6 +234,7 @@ const CONDITION_IMMUNITY_TEMPORARY_HIT_POINTS_FAILED_FACTS = [
   "stateFilter",
   "visibility",
   "creatureSizeFilter",
+  "maxCreatureSize",
   "relativePosition",
   "objectFilter",
   "creatureDisposition",
@@ -430,6 +432,7 @@ function conditionImmunityTemporaryHitPointsAttachmentFailedFact(
       "stateFilter",
       "visibility",
       "creatureSizeFilter",
+      "maxCreatureSize",
       "relativePosition",
       "objectFilter",
       "creatureDisposition",
@@ -1650,6 +1653,7 @@ function resolveConditionImmunityAndTurnStartTemporaryHitPoints(
     resolution: input,
     targetIds: targetSelection.targetIds,
     castingResource: { kind: "magicAction" },
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     applyEffect: (state) =>
       applyConditionImmunityAndTurnStartTemporaryHitPointsEffects(
         state,

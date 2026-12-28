@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 601,
-      "numerator": 510,
+      "denominator": 602,
+      "numerator": 511,
       "percent": "84.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 689,
-      "numerator": 597,
-      "percent": "86.6%"
+      "denominator": 690,
+      "numerator": 598,
+      "percent": "86.7%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 598
+      "value": 599
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 319,
@@ -143,28 +143,28 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 598,
-      "numerator": 598,
+      "denominator": 599,
+      "numerator": 599,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 249,
-      "numerator": 244,
-      "percent": "98%"
+      "denominator": 257,
+      "numerator": 252,
+      "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 249,
-      "numerator": 238,
-      "percent": "95.6%"
+      "denominator": 257,
+      "numerator": 246,
+      "percent": "95.7%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 295,
-      "numerator": 281,
-      "percent": "95.3%"
+      "denominator": 303,
+      "numerator": 289,
+      "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 295,
-      "numerator": 293,
+      "denominator": 303,
+      "numerator": 301,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,14 +173,14 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 249,
-      "numerator": 244,
-      "percent": "98%"
+      "denominator": 257,
+      "numerator": 252,
+      "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 249,
-      "numerator": 244,
-      "percent": "98%"
+      "denominator": 257,
+      "numerator": 252,
+      "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
       "denominator": 275,
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 511,
+      "denominator": 512,
       "numerator": 319,
-      "percent": "62.4%"
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -2369,7 +2369,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "sourceBoundary": "The runtime consumes a typed table-supplied point-origin magical Darkness area identity and typed caller-supplied spell-created light overlap facts keyed by tracked source effect id. Runtime owns Magic Action and level-2-or-higher Spell Slot spend, 15-foot Sphere radius, caster-owned Concentration up to 10 minutes, active zone projection, ordinary-sight and Darkvision Heavily Obscured consequence, nonmagical-light denial as a witness consequence, overlap-triggered dispel of tracked spell-light emitters whose source spell level is 2 or lower without authored spell identity dispatch, and cleanup. Object-origin Emanation, opaque-cover blocking, automatic area membership, line-of-sight drawing, and map illumination remain outside this profile.",
       "taskRefs": [
@@ -2791,7 +2792,7 @@
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
         "packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts"
       ],
-      "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and slot-level continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
+      "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot or free cast, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and payment continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
       "taskRefs": [
         "SRDINV69A",
         "SRDINV69B"
@@ -2809,6 +2810,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
         }
       ]
     },
@@ -4982,13 +4987,14 @@
       "profileKind": "spell-invocation",
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
-        "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt"
+        "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts"
       ],
-      "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward occurrence. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
+      "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, tracked Phantasmal Force phantasm occurrences with stable effectRef identity and source spell level, tracked Gaseous Form mist cloud form occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward or Gaseous Form occurrence, and to the charm that Charm Person, Charm Monster or Suggestion laid on the target, which ends without ending it on the casting's other targets; a Gaseous Form ends on that creature alone too. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
       "taskRefs": [
         "L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING",
         "L12G-FOLLOWUP-GENERIC-ONGOING-SPELL-EFFECT-DISPEL",
@@ -5012,6 +5018,14 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/dispelled-charm-played.test.ts"
         }
       ]
     },
@@ -5289,11 +5303,13 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/metamagic.ts",
-        "packages/battle-runtime/src/battle-reducer/metamagic-support.ts"
+        "packages/battle-runtime/src/battle-reducer/metamagic-support.ts",
+        "packages/battle-runtime/src/battle-reducer/effective-spell-components.ts"
       ],
-      "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, Silence, and future procedure-specific component consumers outside this profile subset.",
+      "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, lets the cast it suppresses the Verbal component of be made inside a soundless area, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, and future procedure-specific component consumers outside this profile subset.",
       "taskRefs": [
-        "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE"
+        "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE",
+        "SPELLS-L2-SILENCE"
       ],
       "title": "Unit feature applies Subtle Spell cast-local component suppression projection",
       "verificationOwners": [
@@ -5308,6 +5324,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
         }
       ]
     },
@@ -5750,6 +5770,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
         }
       ]
     },
@@ -8610,6 +8634,7 @@
       ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-advancement.ts",
+        "packages/character-creation-runtime/src/discovery.ts",
         "packages/character-creation-runtime/src/finalization.ts"
       ],
       "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -8628,11 +8653,19 @@
         },
         {
           "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+        },
+        {
+          "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
         },
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
         }
       ]
     },
@@ -10241,6 +10274,41 @@
       ]
     },
     {
+      "id": "spell.invocation-mist-cloud-form",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
+        "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-end.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration touch spell on willing creatures whose one passive operation transforms them into the mist-cloud form with its three ways back. The Fly Speed, Resistances, Immunity and saving throw Advantages come from the record. The active form limits what the creature is offered and may do, makes the Fly Speed its Speed, and ends at 0 Hit Points, by the target's Magic action, by Dispel Magic, by an effect that returns it to its true form, or with the spell (ASSUMPTIONS A174).",
+      "taskRefs": [
+        "SPELLS-L3-GASEOUS-FORM-QNT",
+        "SPELLS-L3-GASEOUS-FORM"
+      ],
+      "title": "Spell invocation turns willing creatures into misty clouds that only fly, resist weapon damage, and can't attack, cast spells or handle objects, until the spell or the target's own Magic action ends the form",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gaseous-form.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-end-turn-save-or-damage-again",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -10386,6 +10454,33 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-suggested-activity",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/suggested-activity.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated condition spell by shape: one creature the caster sees and that hears and understands it, Concentration up to 8 hours, a failed save that gives Charmed, and two early ends, by damage from the caster or an ally and by the completed activity. Whether the target hears and understands the caster, whose ally a damage source is, and when the activity is completed are table facts. What is suggested, whether it is achievable and harmless, and how the target pursues it stay with the table.",
+      "taskRefs": [
+        "SPELLS-L2-SUGGESTION-QNT",
+        "SPELLS-L2-SUGGESTION"
+      ],
+      "title": "Spell invocation's failed save gives one creature that hears and understands the caster the Charmed condition for the caster's Concentration, until the caster's side damages it or it completes the suggested activity",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts"
         }
       ]
     },
@@ -11357,7 +11452,7 @@
         "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A211), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
       "taskRefs": [
         "SPELLS-L2-FIND-STEED-QNT",
         "SPELLS-L2-FIND-STEED"
@@ -11381,18 +11476,217 @@
           "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-enclosing-barrier",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-acts.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-end.ts",
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Concentration spell at range whose one phase is a Dexterity save, for an unwilling target, against being enclosed. The range, duration and largest target size come from the record. The active barrier keeps attacks, spells, areas, auras, holds, shared damage and Reactions from getting between the enclosed creature and any other, limits how it moves, and ends with the spell, for another barrier, by Dispel Magic, or when the creature teleports out (ASSUMPTIONS A175).",
+      "taskRefs": [
+        "SPELLS-L4-RESILIENT-SPHERE-QNT",
+        "SPELLS-L4-RESILIENT-SPHERE"
+      ],
+      "title": "Spell invocation encloses a Large or smaller creature in a barrier that nothing passes in or out, inside which it can only roll the barrier with an action, until the spell ends or the creature teleports out",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-sunlight-emission",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+        "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Action spell with a 60-foot range and a 1-hour duration whose 60-foot Sphere comes from a point or from an object nobody wears or carries, sheds sunlight as Bright Light with 60 feet of Dim Light beyond it, and ends overlapping spell-created Darkness of level 3 or lower. The runtime owns the cast, the stored light with its duration, and the end of that Darkness with its Concentration. The table gives distances, opaque cover, where the object goes, and which Darkness the sunlight reaches (ASSUMPTIONS A168).",
+      "taskRefs": [
+        "SPELLS-L3-DAYLIGHT-QNT",
+        "SPELLS-L3-DAYLIGHT"
+      ],
+      "title": "Spell invocation sheds sunlight from a point or an object and dispels weaker spell-created Darkness in it",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-phantasm",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose save, on a failure, creates a phantasmal illusion that only the target perceives, with one skill check on a Study action that ends it and fixed damage near it on the caster's turns. The range, duration, save ability, check, damage and its reach come from the record. The runtime owns the cast, the active effect, the Study action, the damage and its limit of once on each of the caster's turns. The table says what the phantasm looks like, whether it is dangerous and how far its target is from it (ASSUMPTIONS A207).",
+      "taskRefs": [
+        "SPELLS-L2-PHANTASMAL-FORCE-QNT",
+        "SPELLS-L2-PHANTASMAL-FORCE"
+      ],
+      "title": "Spell invocation puts an illusion on a creature that fails its save, which only that creature perceives; it can see through it with a Study action, and a dangerous phantasm damages it on the caster's turns",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-soundless-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-1-or-higher action spell that keeps a Sphere of silence at a point within a fixed range while its caster concentrates. The runtime owns the casting, the stored area with its Concentration, the Immunity to Thunder damage, the Deafened condition, and which casts are offered and accepted inside. The table says which creatures are entirely inside, at the casting and whenever one crosses the edge (ASSUMPTIONS A210).",
+      "taskRefs": [
+        "SPELLS-L2-SILENCE-QNT",
+        "SPELLS-L2-SILENCE"
+      ],
+      "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-accompanied-teleportation",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
+        "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, instantaneous spell to a point whose one phase does nothing but teleport its caster and a willing companion. The battle checks the distances, whom the caster can bring, a grapple that prevents teleporting and an Antimagic Field at either end, and applies a blocked arrival's damage. The table places the travellers, and answers whether the companion is willing and whether the arrival is blocked (ASSUMPTIONS A172).",
+      "taskRefs": [
+        "SPELLS-L4-DIMENSION-DOOR-QNT",
+        "SPELLS-L4-DIMENSION-DOOR"
+      ],
+      "title": "Spell invocation teleports its caster and one willing creature to a space that needn't be seen",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/dimension-door-played.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-creature-type-warded-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-warded-area.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 spell with a casting time of a minute or more, a 10-foot range, a timed duration that grows with the slot, and a Cylinder that wards against the creature types chosen from its list, in either direction, with a save against the caster's spell save DC to cross it by magic. The runtime owns the casting over ten turns, the stored ward with its duration, the Disadvantage on attack rolls, the Charmed, Frightened and possession prevention, and the crossing save. The table gives the caster's view of the point, says who is inside, and holds back a creature that would walk across (ASSUMPTIONS A167).",
+      "taskRefs": [
+        "SPELLS-L3-MAGIC-CIRCLE-QNT",
+        "SPELLS-L3-MAGIC-CIRCLE"
+      ],
+      "title": "Spell invocation creates a warded Cylinder that keeps creatures of the chosen types out, or keeps them in, and protects targets from them",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 295,
-        "numerator": 281,
-        "percent": "95.3%"
+        "denominator": 303,
+        "numerator": 289,
+        "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 295,
-        "numerator": 293,
+        "denominator": 303,
+        "numerator": 301,
         "percent": "99.3%"
       }
     },
@@ -13877,14 +14171,15 @@
             "obligationId": "BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, and Spiritual Weapon occurrences, including higher-level ability-check gating"
+            "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, Spiritual Weapon, and charm occurrences, including higher-level ability-check gating"
           }
         ],
         "profileId": "spell.invocation-ongoing-spell-ending",
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
-          "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt"
+          "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt",
+          "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
         ]
       },
       {
@@ -14971,7 +15266,7 @@
             "obligationId": "BATTLE.STAT_BLOCK.SPELLCASTING_LONG_CASTING_TIME",
             "runtime": "battle",
             "status": "covered",
-            "title": "Stat Block source long casting time"
+            "title": "Long casting time of a Stat Block's or a character's spell"
           },
           {
             "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED",
@@ -15968,6 +16263,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.SPELL.MIST_CLOUD_FORM",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell turns willing creatures into misty clouds: a Fly Speed of 10 feet is their only movement, they can't attack, cast spells or handle objects, and the form ends on a target at 0 Hit Points, by its own Magic action, by Dispel Magic or with the caster's Concentration"
+          }
+        ],
+        "profileId": "spell.invocation-mist-cloud-form",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
             "runtime": "battle",
             "status": "covered",
@@ -16042,6 +16353,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SUGGESTED_ACTIVITY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's failed save charms one creature that hears and understands the caster, while the caster concentrates, until the caster or an ally damages the creature or it completes the activity suggested to it"
+          }
+        ],
+        "profileId": "spell.invocation-suggested-activity",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
         ]
       },
       {
@@ -16536,6 +16863,102 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.ENCLOSING_BARRIER",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell encloses a Large or smaller creature in a barrier: nothing gets from it to another creature or back, it can only roll the barrier up to half its Speed with an action, and the spell ends with Concentration, for another barrier or when the creature teleports out"
+          }
+        ],
+        "profileId": "spell.invocation-enclosing-barrier",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
+          }
+        ],
+        "profileId": "spell.invocation-sunlight-emission",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.PHANTASM",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell puts an illusion on a creature that fails its save, which only that creature perceives: it can see through it with a Study action, which ends the spell, and once on each of the caster's turns a dangerous phantasm damages it from near by"
+          }
+        ],
+        "profileId": "spell.invocation-phantasm",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SOUNDLESS_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
+          }
+        ],
+        "profileId": "spell.invocation-soundless-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell teleports its caster and one willing creature beside it, or, when either would arrive in a blocked space, damages both with one roll, in the order its caster chooses, and leaves them where they were"
+          }
+        ],
+        "profileId": "spell.invocation-accompanied-teleportation",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's Cylinder keeps creatures of the chosen types out, or keeps them in, and gives them Disadvantage on attack rolls against the targets it protects, which they can't possess, charm or frighten; crossing it by magic takes a saving throw"
+          }
+        ],
+        "profileId": "spell.invocation-creature-type-warded-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
         ]
       }
     ],
@@ -32206,6 +32629,22 @@
       "taskId": "SPELLS-L4-FREEDOM-OF-MOVEMENT"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The mist cloud form model gives a misty creature 10 feet of flight that only changes for a time alter, stops attacks, spells, objects and other movement, limits targets by willingness and Spell Slot level, and ends the form on one target or, with the last one, the spell.",
+      "profileIds": [
+        "spell.invocation-mist-cloud-form"
+      ],
+      "taskId": "SPELLS-L3-GASEOUS-FORM-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Gaseous Form from its Surface record, cast it on up to three willing creatures and from the Djinni's stat block, and save and restore it. They cover its flight, defences and limits on actions and Reactions, and its end by the target's Magic action, at 0 Hit Points, by Dispel Magic, with Concentration, after an hour, on a recast and by a return to true form, with the falls these lead to.",
+      "profileIds": [
+        "spell.invocation-mist-cloud-form"
+      ],
+      "taskId": "SPELLS-L3-GASEOUS-FORM"
+    },
+    {
       "claimKind": "runtime-evidence",
       "note": "Battle tests admit Charm Monster from its Surface record through the save-gated condition procedure, offer creatures of any type with one more target for a level 5 slot, give a hostile target Advantage on the save, charm a Dragon for an hour without Concentration, and end the charm when the caster's ally damages it.",
       "profileIds": [
@@ -32276,6 +32715,22 @@
         "spell.invocation-domination"
       ],
       "taskId": "SPELLS-L4-DOMINATE-BEAST"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model lets the caster address a creature it sees that isn't Deafened and hears and understands it, charms the target on a failed save, and ends the spell and the Concentration on a success, an immunity, damage above 0 from the caster or an ally, the completed activity, or the end of its time.",
+      "profileIds": [
+        "spell.invocation-suggested-activity"
+      ],
+      "taskId": "SPELLS-L2-SUGGESTION-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Suggestion from its Surface record, offer one creature that isn't Deafened at levels 2 and 5, refuse a target not reported to hear and understand the caster, charm it for up to 8 hours of Concentration, and end the charm and the Concentration on a success, an immunity to Charmed, damage from the caster's ally but not from anybody else, the completed activity reported on any creature's turn, and the end of the Concentration.",
+      "profileIds": [
+        "spell.invocation-suggested-activity"
+      ],
+      "taskId": "SPELLS-L2-SUGGESTION"
     },
     {
       "claimKind": "qnt-proof",
@@ -32774,12 +33229,44 @@
       "taskId": "GH569-MONK-EMPOWERED-STRIKES-QNT"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The teleport model bounds the caster's distance and the companion's at both ends, needs the companion willing, fails both travellers when either space is blocked, and then damages both with one roll and leaves them in place. The caster chooses who is damaged first, which decides whether its Warding Bond still halves the companion's damage when its own drops it.",
+      "profileIds": [
+        "spell.invocation-accompanied-teleportation"
+      ],
+      "taskId": "SPELLS-L4-DIMENSION-DOOR-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Dimension Door from its Surface record; teleport the caster alone and with a companion for an action and a Spell Slot; refuse distances past the limits, a dead companion, one held by a grapple that prevents teleporting and an arrival in an Antimagic Field; and damage both travellers with one roll on a blocked arrival, in the order the caster chooses, with each one's Concentration save, a Hit Point replacement at 0, the caster's lowered damage roll, Bestow Curse, Warding Bond, Counterspell and a Reaction to the damage.",
+      "profileIds": [
+        "spell.invocation-accompanied-teleportation"
+      ],
+      "taskId": "SPELLS-L4-DIMENSION-DOOR"
+    },
+    {
       "claimKind": "runtime-evidence",
       "note": "Battle tests put a Druid 2 / Monk 6 in Wolf form, offer its Unarmed Strike as Bludgeoning and Force only with Empowered Strikes, name each strike with its damage type, deal Bludgeoning damage doubled by a Skeleton's Vulnerability and Force damage without it, and reject a forged damage type and a strike without the damage type it has to choose.",
       "profileIds": [
         "unit-feature.unarmed-strike-damage-type-choice"
       ],
       "taskId": "GH1214-WILD-SHAPE-EMPOWERED-STRIKES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model stops only creatures of the chosen types, one way for each direction, protects the targets inside or, reversed, the targets outside from the creatures it holds, lets forced movement through, asks for the save only where the ward bars the way, and adds an hour for each slot level.",
+      "profileIds": [
+        "spell.invocation-creature-type-warded-area"
+      ],
+      "taskId": "SPELLS-L3-MAGIC-CIRCLE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Magic Circle from its Surface record, cast it over ten turns with the Spell Slot spent at the end, lose it to broken Concentration and to a skipped turn, and refuse points, types, names and creatures that don't fit. They check attacks, Charmed, Frightened and possession in both directions, reports of who is inside, the crossing save with both outcomes, the end after an hour, Dispel Magic and Antimagic Field, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-creature-type-warded-area"
+      ],
+      "taskId": "SPELLS-L3-MAGIC-CIRCLE"
     },
     {
       "claimKind": "runtime-evidence",
@@ -33020,6 +33507,71 @@
         "spell.invocation-creature-summoning"
       ],
       "taskId": "SPELLS-L2-FIND-STEED"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The enclosing barrier model encloses a creature that fits and is willing or fails its save, lets nothing get between it and another creature, gives it half its Speed to roll and none to move, and ends the spell on a recast, for another barrier, with Concentration and by teleportation.",
+      "profileIds": [
+        "spell.invocation-enclosing-barrier"
+      ],
+      "taskId": "SPELLS-L4-RESILIENT-SPHERE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Resilient Sphere from its Surface record, cast it on willing and unwilling creatures and on the caster, and save and restore it. They cover attacks, spells, areas, auras, Opportunity Attacks, damage Reactions, Counterspell, grapples and Warding Bond across the barrier, the roll, standing up and Ready inside it, and its end with Concentration, after a minute, by a second sphere, by teleportation and by Dispel Magic.",
+      "profileIds": [
+        "spell.invocation-enclosing-barrier"
+      ],
+      "taskId": "SPELLS-L4-RESILIENT-SPHERE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model lights 60 feet brightly and 60 more dimly, lets opaque cover block only sunlight from an object, dispels Darkness of level 3 or lower whichever spell came first, and ends only the Concentration that held it.",
+      "profileIds": [
+        "spell.invocation-sunlight-emission"
+      ],
+      "taskId": "SPELLS-L3-DAYLIGHT-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Daylight from its Surface record, cast it at a point and on an object, read its light at each edge and under cover, run out its hour, and end it with Dispel Magic. They dispel Darkness of levels 2 and 3 when Daylight is cast over it, when it is cast into Daylight, when a glyph releases it and when the two overlap later, keep level-4 Darkness, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-sunlight-emission"
+      ],
+      "taskId": "SPELLS-L3-DAYLIGHT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The phantasm model puts an illusion on a target that fails its save, ends it on a Study check that meets the save DC, lets a dangerous one within 5 feet deal damage once on each of its caster's turns, applies the most recent of one spell's castings, and shows none in suppressed magic.",
+      "profileIds": [
+        "spell.invocation-phantasm"
+      ],
+      "taskId": "SPELLS-L2-PHANTASMAL-FORCE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Phantasmal Force from its Surface record, cast it at and beyond 60 feet, with Quickened, Heightened and Careful Spell, and through Reactions to the casting and the failed save. They cover the Study action and its check, the damage with its reach, limit and Reactions, two castings on one creature, Antimagic Field, and the end with Concentration and after a minute.",
+      "profileIds": [
+        "spell.invocation-phantasm"
+      ],
+      "taskId": "SPELLS-L2-PHANTASMAL-FORCE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model silences only the creatures inside an area whose magic isn't suppressed: no Thunder damage, Deafened, and no cast that takes a Verbal component, which Subtle Spell takes away. A report changes one area only, and the area stands for 100 rounds of Concentration.",
+      "profileIds": [
+        "spell.invocation-soundless-area"
+      ],
+      "taskId": "SPELLS-L2-SILENCE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Silence from its Surface record, cast it, and refuse areas and creatures that don't fit and records of another shape. They check Thunder damage, Deafened, refused and unoffered casts with a Verbal component by the Magic action, a Bonus Action, a Reaction and a longer casting, the casts that Subtle Spell still allows, readied and ongoing spells, reports of who is inside, the end of Concentration, Dispel Magic and Antimagic Field.",
+      "profileIds": [
+        "spell.invocation-soundless-area",
+        "unit-feature.metamagic-cast-component-suppression"
+      ],
+      "taskId": "SPELLS-L2-SILENCE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -33066,18 +33618,18 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 256,
-        "installedUnitDenominator": 256,
+        "executableUnitDenominator": 257,
+        "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 245,
-        "profileSubsetSupportedUnits": 83,
+        "profileFactDenominator": 253,
+        "profileSubsetSupportedUnits": 91,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 71
+        "unsupportedOrOtherUnits": 64
       },
       {
         "executableUnitDenominator": 157,
@@ -35076,6 +35628,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -35094,11 +35647,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -35410,6 +35971,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -35428,11 +35990,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -35527,6 +36097,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -35545,11 +36116,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -37632,6 +38211,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -37650,11 +38230,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -37829,6 +38417,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -37847,11 +38436,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -38986,6 +39583,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -39004,11 +39602,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -39583,6 +40189,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -41342,6 +41952,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -41360,11 +41971,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -42319,6 +42938,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -42337,11 +42957,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -43049,6 +43677,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -43067,11 +43696,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -45160,11 +45797,13 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/metamagic.ts",
-            "packages/battle-runtime/src/battle-reducer/metamagic-support.ts"
+            "packages/battle-runtime/src/battle-reducer/metamagic-support.ts",
+            "packages/battle-runtime/src/battle-reducer/effective-spell-components.ts"
           ],
-          "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, Silence, and future procedure-specific component consumers outside this profile subset.",
+          "sourceBoundary": "The runtime consumes selected Subtle Spell Metamagic effectKind and Sorcery Point cost facts from the character's known Metamagic options, the existing Font of Magic Sorcery Point point-pool, and canonical Surface spell component requirements. It derives a cast-local component projection for action-time spell casts, suppresses Verbal and Somatic components, suppresses only focus-replaceable Material components, preserves consumed or priced Material component requirements, rejects non-action-time spell casts and spells with no component requirements before resource spending, lets the cast it suppresses the Verbal component of be made inside a soundless area, and leaves stealth, audibility, visibility, Counterspell, hidden-caster, free-hand, and future procedure-specific component consumers outside this profile subset.",
           "taskRefs": [
-            "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE"
+            "L3MMETA-17-SUBTLE-CAST-COMPONENT-SLICE",
+            "SPELLS-L2-SILENCE"
           ],
           "title": "Unit feature applies Subtle Spell cast-local component suppression projection",
           "verificationOwners": [
@@ -45179,6 +45818,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
             }
           ]
         },
@@ -45590,6 +46233,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -45608,11 +46252,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -46699,6 +47351,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -46717,11 +47370,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -47281,6 +47942,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -47299,11 +47961,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -48409,6 +49079,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -48494,6 +49168,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -48579,6 +49257,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -50027,6 +50709,7 @@
           ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts",
+            "packages/character-creation-runtime/src/discovery.ts",
             "packages/character-creation-runtime/src/finalization.ts"
           ],
           "sourceBoundary": "Canonical class feature grants supply occurrence levels. Selection retains each selected feat and its origin; feat mechanics own execution. Ability Score Improvements and feat prerequisites consume occurrence-ordered character facts.",
@@ -50045,11 +50728,19 @@
             },
             {
               "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+            },
+            {
+              "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
             },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -52477,6 +53168,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -53783,6 +54478,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55104,6 +55803,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55220,6 +55923,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         }
@@ -55503,19 +56210,101 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
-          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime accompanied teleport owner plus table/spatial destination owner",
+          "reason": "The runtime owns spell admission, resource spend, the distance limits and the blocked arrival's damage. The destinations, whether they are blocked, the distances and the companion's will remain caller-supplied table facts."
         },
-        "reason": "Dimension Door is an SRD level-4 Spell Definition whose local SRD text teleports the caster to a specified destination within 500 feet, may bring one willing adjacent creature, places that creature near the destination, and fails with Force damage if arrival spaces are occupied or filled. No promoted profile is claimed until a table-spatial teleport owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future readied teleport spell owner",
+              "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them."
+            },
+            "mechanic": "casting the spell as a Readied spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table/spatial distance owner",
+              "reason": "The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172)."
+            },
+            "mechanic": "ending a grapple that the teleport takes out of its range"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-accompanied-teleportation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Dimension Door admission owner",
+          "reason": "Dimension Door support is a spell-slot teleport with table-supplied spatial facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Dimension Door Unit",
+          "the caster's teleport to a caller-supplied destination within 500 feet, seen, visualized or described",
+          "one willing creature within 5 feet of the caster brought to a space within 5 feet of the destination",
+          "a blocked arrival fails the teleportation and deals one roll of 4d6 Force damage to the caster and its companion, in the order the caster chooses (ASSUMPTIONS A172)",
+          "no Movement spent, no Opportunity Attacks provoked, and worn and carried equipment travels with each of them"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-DIMENSION-DOOR"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-accompanied-teleportation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
+            "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, instantaneous spell to a point whose one phase does nothing but teleport its caster and a willing companion. The battle checks the distances, whom the caster can bring, a grapple that prevents teleporting and an Antimagic Field at either end, and applies a blocked arrival's damage. The table places the travellers, and answers whether the companion is willing and whether the arrival is blocked (ASSUMPTIONS A172).",
+          "taskRefs": [
+            "SPELLS-L4-DIMENSION-DOOR-QNT",
+            "SPELLS-L4-DIMENSION-DOOR"
+          ],
+          "title": "Spell invocation teleports its caster and one willing creature to a space that needn't be seen",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/dimension-door-played.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/dimension_door.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/dimension-door-played.test.ts",
+          "packages/mcp/src/resilient-sphere-played.test.ts"
+        ]
+      },
       "unitId": "dimension_door"
     },
     {
@@ -57833,13 +58622,14 @@
           "profileKind": "spell-invocation",
           "qntOwners": [
             "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
-            "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt"
+            "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward occurrence. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
+          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, tracked Phantasmal Force phantasm occurrences with stable effectRef identity and source spell level, tracked Gaseous Form mist cloud form occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward or Gaseous Form occurrence, and to the charm that Charm Person, Charm Monster or Suggestion laid on the target, which ends without ending it on the casting's other targets; a Gaseous Form ends on that creature alone too. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
           "taskRefs": [
             "L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING",
             "L12G-FOLLOWUP-GENERIC-ONGOING-SPELL-EFFECT-DISPEL",
@@ -57863,6 +58653,14 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/dispelled-charm-played.test.ts"
             }
           ]
         }
@@ -60741,7 +61539,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
       },
       "unitId": "counterspell"
     },
@@ -61065,7 +61865,8 @@
           "nonmagical light denial exposed as a magical-Darkness area witness consequence without deleting existing light emitters",
           "caller-supplied spell-created Bright Light or Dim Light overlap facts identify tracked ongoing spell-light occurrences by generic source effect id",
           "overlapping tracked spell-light emitters whose source spell level is 2 or lower are dispelled without dispatching on authored spell identity",
-          "Concentration and duration cleanup remove the active magical Darkness zone"
+          "Concentration and duration cleanup remove the active magical Darkness zone",
+          "Darkness of level 3 or lower cast into the sunlight of a spell that dispels it, or reached by that sunlight later, ends at once"
         ],
         "tag": "profile-subset-supported"
       },
@@ -61095,7 +61896,8 @@
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
           ],
           "sourceBoundary": "The runtime consumes a typed table-supplied point-origin magical Darkness area identity and typed caller-supplied spell-created light overlap facts keyed by tracked source effect id. Runtime owns Magic Action and level-2-or-higher Spell Slot spend, 15-foot Sphere radius, caster-owned Concentration up to 10 minutes, active zone projection, ordinary-sight and Darkvision Heavily Obscured consequence, nonmagical-light denial as a witness consequence, overlap-triggered dispel of tracked spell-light emitters whose source spell level is 2 or lower without authored spell identity dispatch, and cleanup. Object-origin Emanation, opaque-cover blocking, automatic area membership, line-of-sight drawing, and map illumination remain outside this profile.",
           "taskRefs": [
@@ -61119,14 +61921,11 @@
       "sourceRecordPath": "packages/surface/content/darkness.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-magical-darkness-point-origin"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
       },
       "unitId": "darkness"
     },
@@ -61161,19 +61960,103 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime sunlight emission owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored light with its duration and source level, and the end of the Darkness it dispels with that spell's Concentration. Positions, distances, opaque cover, who carries the object and which areas overlap remain table-reported facts."
         },
-        "reason": "Daylight is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 60-foot range, V/S components, timed 1-hour duration, point-origin 60-foot Sphere sunlight, and Bright Light plus Dim Light facts, with RAW prose for the alternative object-origin Emanation and overlap dispel against Darkness created by a spell of level 3 or lower. No promoted battle-runtime profile is claimed because full support needs a sunlight Spell Effect owner that admits both point-origin and object-origin modes, carries the occurrence duration, consumes table-supplied object worn/carried, opaque-cover, area, and overlap witnesses, projects Bright Light and Dim Light illumination consequences, and ends qualifying magical Darkness spell effects by generic source-level and effect facts rather than authored-identity dispatch.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner for areas without Concentration",
+              "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports."
+            },
+            "mechanic": "automatic derivation of the sunlight's area and of its overlap with Darkness"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-sunlight-emission"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Daylight admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Daylight Unit for 1 hour, without Concentration",
+          "sunlight from a point the table chooses within 60 feet, or from an object that isn't worn or carried as the spell is cast",
+          "Bright Light within 60 feet of that point or object and Dim Light for 60 feet beyond it, marked as sunlight",
+          "opaque cover on the object blocks its sunlight",
+          "spell-created Darkness of level 3 or lower that the table reports in the sunlight is dispelled when Daylight is cast, when the Darkness is cast into it, or when they come to overlap later",
+          "Dispel Magic ends the sunlight and Antimagic Field suppresses it",
+          "each casting sheds its own light"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-DAYLIGHT"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-sunlight-emission",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+            "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Action spell with a 60-foot range and a 1-hour duration whose 60-foot Sphere comes from a point or from an object nobody wears or carries, sheds sunlight as Bright Light with 60 feet of Dim Light beyond it, and ends overlapping spell-created Darkness of level 3 or lower. The runtime owns the cast, the stored light with its duration, and the end of that Darkness with its Concentration. The table gives distances, opaque cover, where the object goes, and which Darkness the sunlight reaches (ASSUMPTIONS A168).",
+          "taskRefs": [
+            "SPELLS-L3-DAYLIGHT-QNT",
+            "SPELLS-L3-DAYLIGHT"
+          ],
+          "title": "Spell invocation sheds sunlight from a point or an object and dispels weaker spell-created Darkness in it",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/daylight.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts"
+        ]
+      },
       "unitId": "daylight"
     },
     {
@@ -61314,7 +62197,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "broader ongoing Spell Effect occurrence model",
-              "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model."
+              "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model."
             },
             "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
             "mechanic": "ongoing spell effects outside the tracked dispellable families, including additional creature-attached, area, and object effects and spell-specific dispel exceptions or immunities such as force barriers"
@@ -61331,7 +62214,7 @@
         "followUpTasks": [
           {
             "id": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
-            "mechanic": "Promote Dispel Magic beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, concentrated Haste occurrences, and the Antimagic Field aura no-effect exception by representing broader ongoing Spell Effect occurrences for additional creature-attached active effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities with stable occurrence identity, source spell level, target association, and cleanup semantics.",
+            "mechanic": "Promote Dispel Magic beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, concentrated Haste occurrences, the charms of Charm Person, Charm Monster and Suggestion, and the Antimagic Field aura no-effect exception by representing broader ongoing Spell Effect occurrences for additional creature-attached active effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities with stable occurrence identity, source spell level, target association, and cleanup semantics.",
             "owner": "battle-runtime Spell Effect occurrence model plus promoted Quint/runtime parity",
             "requiredOutput": "Supported-profile or profile-subset-supported Dispel Magic claim update, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for ending broader generic ongoing Spell Effect occurrences while preserving explicit closures for additional spell-specific exceptions and table-owned target identity/range derivation.",
             "title": "Broader Ongoing Spell Effect Dispel Runtime"
@@ -61358,8 +62241,10 @@
           "creature or exact magical-effect targeting ends an eligible concentrated Haste occurrence, applying the same automatic and checked source-level rules and promoting Haste's lethargy through the canonical Concentration teardown",
           "creature or exact magical-effect targeting can end a tracked Death Ward damage-to-zero protection occurrence under the same source-level slot and spellcasting ability check rules",
           "ending the final tracked Concentration active-effect occurrence clears the source caster's Concentration through the shared spell-effect cleanup owner",
+          "creature or exact magical-effect targeting ends the charm that Charm Person, Charm Monster or Suggestion laid on the target under the same source-level slot and spellcasting ability check rules, and leaves the casting's other targets Charmed",
           "object-attached Continual Flame cleanup is handled through generic tracked spell-light emitter facts, not a Continual Flame-specific remover registry",
-          "magical-effect targeting leaves an active Antimagic Field aura active through a typed no-effect exception matched by stable area identity and source combatant identity"
+          "magical-effect targeting leaves an active Antimagic Field aura active through a typed no-effect exception matched by stable area identity and source combatant identity",
+          "creature or exact magical-effect targeting can end a tracked Phantasmal Force phantasm under the same source-level slot and spellcasting ability check rules, which ends the caster's Concentration"
         ],
         "tag": "profile-subset-supported"
       },
@@ -61384,13 +62269,14 @@
           "profileKind": "spell-invocation",
           "qntOwners": [
             "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
-            "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt"
+            "packages/battle-runtime/battle-runtime-spiritual-weapon.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward occurrence. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
+          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, tracked Phantasmal Force phantasm occurrences with stable effectRef identity and source spell level, tracked Gaseous Form mist cloud form occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward or Gaseous Form occurrence, and to the charm that Charm Person, Charm Monster or Suggestion laid on the target, which ends without ending it on the casting's other targets; a Gaseous Form ends on that creature alone too. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
           "taskRefs": [
             "L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING",
             "L12G-FOLLOWUP-GENERIC-ONGOING-SPELL-EFFECT-DISPEL",
@@ -61414,6 +62300,14 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/dispelled-charm-played.test.ts"
             }
           ]
         }
@@ -61421,14 +62315,17 @@
       "sourceRecordPath": "packages/surface/content/dispel_magic.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-ongoing-spell-ending"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/dispelled-charm-played.test.ts",
+          "packages/mcp/src/gaseous-form-played.test.ts",
+          "packages/mcp/src/magic-circle-play.test.ts",
+          "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/resilient-sphere-played.test.ts",
+          "packages/mcp/src/silence-play.test.ts",
+          "packages/mcp/src/suggestion-played.test.ts"
+        ]
       },
       "unitId": "dispel_magic"
     },
@@ -63012,7 +63909,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+          "packages/mcp/src/released-spell-rebuke-play.test.ts",
+          "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
       "unitId": "fire_bolt"
@@ -63634,7 +64532,7 @@
           "Magic Action level-2-or-higher Spell Slot casting from the authored SRD Find Steed Unit, and the free casting of Faithful Steed",
           "the caster's choice of a Celestial, Fey or Fiend steed in a caller-supplied unoccupied space within 30 feet",
           "the Otherworldly Steed's Armor Class, Hit Points, Speeds and Slam for the level of the slot and the caster's spell attack modifier",
-          "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A211)",
+          "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A215)",
           "another casting replaces the steed",
           "the steed disappears when it drops to 0 Hit Points or its caster dies",
           "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)",
@@ -63671,7 +64569,7 @@
             "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A211), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
           "taskRefs": [
             "SPELLS-L2-FIND-STEED-QNT",
             "SPELLS-L2-FIND-STEED"
@@ -66501,14 +67399,11 @@
       "sourceRecordPath": "packages/surface/content/misty_step.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-self-teleport"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/resilient-sphere-played.test.ts"
+        ]
       },
       "unitId": "misty_step"
     },
@@ -67308,19 +68203,91 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime phantasm owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active phantasm, the Study action and the damage. What the phantasm looks like, where it is, whether it is dangerous and how far the target is from it remain table-reported facts."
         },
-        "reason": "Phantasmal Force is authored and installed as an SRD level-2 Surface Spell Definition with Action Spell Slot casting, 60-foot range, V/S/M bit-of-fleece components, Concentration up to 1 minute, a one-creature target, an initial Intelligence Saving Throw, target-specific visual/sound/temperature phantasm facts, and Study/Investigation disbelief. No promoted profile is claimed because recurring Psychic damage and dangerous phantasm/hazard adjudication remain outside the current promoted runtime owners.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table presentation owner",
+              "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it."
+            },
+            "mechanic": "How the target rationalizes the phantasm and what it does because of it"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-phantasm"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Phantasmal Force admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-2-or-higher Spell Slot casting with Concentration for up to 1 minute from the authored SRD Phantasmal Force Unit on one creature within 60 feet that the caster can see",
+          "the target makes an Intelligence Saving Throw against the caster's spell save DC and perceives a phantasm on a failure",
+          "the target can take the Study action to examine the phantasm with an Intelligence (Investigation) check against the spell save DC, and a success ends the spell",
+          "once on each of the caster's turns the phantasm can deal 2d8 Psychic damage to the target, when the table says it is a dangerous creature or a hazard and the target is in its area or within 5 feet of it (ASSUMPTIONS A207)",
+          "only the most recent casting applies to a creature with two of these phantasms",
+          "a target in an Antimagic Field perceives no phantasm",
+          "Dispel Magic can target the phantasm, or the creature that perceives it, and ends the spell"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L2-PHANTASMAL-FORCE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-phantasm",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
+            "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+            "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose save, on a failure, creates a phantasmal illusion that only the target perceives, with one skill check on a Study action that ends it and fixed damage near it on the caster's turns. The range, duration, save ability, check, damage and its reach come from the record. The runtime owns the cast, the active effect, the Study action, the damage and its limit of once on each of the caster's turns. The table says what the phantasm looks like, whether it is dangerous and how far its target is from it (ASSUMPTIONS A207).",
+          "taskRefs": [
+            "SPELLS-L2-PHANTASMAL-FORCE-QNT",
+            "SPELLS-L2-PHANTASMAL-FORCE"
+          ],
+          "title": "Spell invocation puts an illusion on a creature that fails its save, which only that creature perceives; it can see through it with a Study action, and a dangerous phantasm damages it on the caster's turns",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/phantasmal_force.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/phantasmal-force-played.test.ts"
+        ]
+      },
       "unitId": "phantasmal_force"
     },
     {
@@ -68744,6 +69711,140 @@
         "testPaths": []
       },
       "unitId": "reincarnate"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime enclosing barrier owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active enclosure, what it stops and the action that rolls it. Whether the target is within range, and the path and place of a rolling sphere, remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime enclosing barrier owner",
+              "reason": "The point of origin would be inside the sphere, so the area could affect only its caster until the sphere ends. Battle does not offer the cast (ASSUMPTIONS A175)."
+            },
+            "mechanic": "An enclosed caster casting a spell whose lasting area stays in the sphere with it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table spatial owner",
+              "reason": "Battle doesn't track where objects are, so the table settles which ones the sphere holds or keeps out."
+            },
+            "mechanic": "Enclosing an object, and objects inside or outside the sphere"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table spatial owner",
+              "reason": "The sphere weighs nothing and battle holds no positions, so the table moves it and the creature in it."
+            },
+            "mechanic": "Other creatures picking up and moving the sphere"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Disintegrate Spell Effect owner",
+              "reason": "Disintegrate isn't an installed Unit yet. Its owner can end the sphere with the enclosing barrier's own end."
+            },
+            "mechanic": "Disintegrate destroying the sphere"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owner for Antimagic Field",
+              "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's barrier isn't among them yet, so the table settles it."
+            },
+            "mechanic": "Antimagic Field suppressing the sphere"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-enclosing-barrier"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Resilient Sphere admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting with Concentration for up to 1 minute from the authored SRD Resilient Sphere Unit on a Large or smaller creature within 30 feet, the caster included",
+          "an unwilling target makes a Dexterity Saving Throw against the caster's spell save DC and is enclosed on a failure; a willing one is enclosed without a save",
+          "no attack, spell, feature, area, aura, hold, shared damage or Reaction gets from an enclosed creature to another or back (ASSUMPTIONS A175)",
+          "an enclosed creature doesn't move by itself; it can take an action, also a readied one, to roll the sphere up to half its Speed, which provokes no Opportunity Attacks and isn't slowed by being Prone or by Difficult Terrain",
+          "a grapple, an attachment or an aura membership across the sphere ends when it appears",
+          "the spell ends when the enclosed creature teleports out or a second sphere takes its place",
+          "Dispel Magic can target the sphere itself, from outside or from inside, and nothing else through it"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-RESILIENT-SPHERE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-enclosing-barrier",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier-acts.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier-end.ts",
+            "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Concentration spell at range whose one phase is a Dexterity save, for an unwilling target, against being enclosed. The range, duration and largest target size come from the record. The active barrier keeps attacks, spells, areas, auras, holds, shared damage and Reactions from getting between the enclosed creature and any other, limits how it moves, and ends with the spell, for another barrier, by Dispel Magic, or when the creature teleports out (ASSUMPTIONS A175).",
+          "taskRefs": [
+            "SPELLS-L4-RESILIENT-SPHERE-QNT",
+            "SPELLS-L4-RESILIENT-SPHERE"
+          ],
+          "title": "Spell invocation encloses a Large or smaller creature in a barrier that nothing passes in or out, inside which it can only roll the barrier with an action, until the spell ends or the creature teleports out",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/enclosing-barrier.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/resilient_sphere.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-circle-play.test.ts",
+          "packages/mcp/src/resilient-sphere-played.test.ts"
+        ]
+      },
+      "unitId": "resilient_sphere"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -71031,27 +72132,124 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
-          "owner": "future warded-area Spell Effect owner plus table/spatial crossing and protected-target witness owner",
-          "reason": "Magic Circle supplies typed Surface facts for the warded Cylinder, affected creature type choice, direction branch, crossing gates, protected-target Attack Roll Disadvantage, and source-scoped possession/condition prevention. Promoted battle runtime still needs a warded-area effect owner that consumes table-supplied placement, area membership, protected-target location, willing nonmagical entry attempts, nonmagical exit attempts, teleportation or interplanar-travel crossing witnesses, and source-scoped possession/Charmed/Frightened prevention without duplicating battle map state or branching on authored spell id or name."
+          "owner": "battle-runtime creature-type warded area owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored ward with its types, direction and duration, what it prevents, and the crossing save. The Cylinder's place, who is inside it, and stopping a creature that would willingly cross it by nonmagical means remain with the table."
         },
-        "followUpTasks": [
+        "deferredMechanics": [
           {
-            "id": "L3-FOLLOWUP-MAGIC-CIRCLE-WARDED-AREA",
-            "mechanic": "Promote Magic Circle's warded Cylinder as a Spell Effect carrying chosen creature-type set, normal or reversed direction branch, willing nonmagical entry or exit prevention, Charisma Saving Throw gates for teleportation and interplanar-travel crossing, protected-target Attack Roll Disadvantage, and source-scoped possession plus Charmed/Frightened prevention, consuming table-supplied ground-point placement, Cylinder membership, protected-target location, crossing-attempt, and magical-travel witnesses.",
-            "owner": "future warded-area Spell Effect owner plus table/spatial crossing and protected-target witness owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Magic Circle claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the warded-area Spell Effect without duplicating battle map state or dispatching on Magic Circle id, name, or provenance.",
-            "title": "Magic Circle Warded Area"
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner for areas without Concentration",
+              "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Magic Circle has none once cast. The glyph isn't offered Magic Circle to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's reports of the creatures inside, and the table starts the crossing save when a creature teleports across."
+            },
+            "mechanic": "automatic derivation of who is inside the Cylinder and of attempts to cross it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character inventory/equipment spell-component legality owner",
+              "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic actions and the Spell Slot."
+            },
+            "mechanic": "having salt and powdered silver worth 100+ GP and consuming them on cast"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future owner of lasting spells without Concentration",
+              "reason": "No spell without Concentration can be dismissed in battle yet, and each such effect is kept on a combatant. Dispel Magic ends the ward earlier. When its caster leaves the battle, or the battle ends, the tools list the ward with the time left for the table to track."
+            },
+            "mechanic": "dismissing the ward before its duration ends, and a ward that outlasts its caster's removal from the battle"
           }
         ],
-        "reason": "Magic Circle is authored and installed as an SRD Surface Spell Definition with 1-minute Spell Slot casting, 10-foot point range, V/S/M consumed 100+ GP salt and powdered silver component, a 1-hour timed duration with +1 hour per slot above 3, a 10-foot-radius 20-foot-tall warded Cylinder centered on a visible ground point within spell range, cast-time one-or-more selection from Celestial, Elemental, Fey, Fiend, and Undead creature types, normal and reversed ward direction branches, willing nonmagical entry prevention and nonmagical exit prevention for affected creatures, Charisma Saving Throw gates for teleportation or interplanar-travel crossing, Attack Roll Disadvantage against protected targets, and source-scoped possession plus Charmed/Frightened prevention. No promoted battle-runtime profile is claimed because full support needs a warded-area Spell Effect and table/spatial owner for ground-point placement, Cylinder membership, inside/outside protected-target witnesses, willing entry attempts, exit attempts, magical-travel witnesses, and per-source condition/possession prevention without dispatching on Magic Circle authored identity.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-creature-type-warded-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Magic Circle admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "casting over ten turns' Magic actions with Concentration, from the authored SRD Magic Circle Unit, spending a level-3-or-higher Spell Slot when the casting is complete",
+          "a 10-foot-radius, 20-foot-tall Cylinder on a point within 10 feet that the caster must see",
+          "one or more creature types chosen from Celestial, Elemental, Fey, Fiend and Undead, and the direction of the ward, at casting",
+          "Disadvantage on the attack rolls of each creature of the chosen types against targets inside the Cylinder or, reversed, of such a creature inside it against targets outside",
+          "those creatures can't possess the same targets or give them the Charmed or Frightened condition",
+          "a Charisma saving throw against the caster's spell save DC to enter the Cylinder, or to leave it when reversed, by teleportation or interplanar travel",
+          "1 hour, and 1 hour more for each slot level above 3, without Concentration once cast",
+          "Dispel Magic ends the ward, and Antimagic Field suppresses it only where its aura reaches",
+          "each casting is its own ward"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-MAGIC-CIRCLE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-type-warded-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-warded-area.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-type-warded-area.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 spell with a casting time of a minute or more, a 10-foot range, a timed duration that grows with the slot, and a Cylinder that wards against the creature types chosen from its list, in either direction, with a save against the caster's spell save DC to cross it by magic. The runtime owns the casting over ten turns, the stored ward with its duration, the Disadvantage on attack rolls, the Charmed, Frightened and possession prevention, and the crossing save. The table gives the caster's view of the point, says who is inside, and holds back a creature that would walk across (ASSUMPTIONS A167).",
+          "taskRefs": [
+            "SPELLS-L3-MAGIC-CIRCLE-QNT",
+            "SPELLS-L3-MAGIC-CIRCLE"
+          ],
+          "title": "Spell invocation creates a warded Cylinder that keeps creatures of the chosen types out, or keeps them in, and protects targets from them",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/magic_circle.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-circle-play.test.ts"
+        ]
+      },
       "unitId": "magic_circle"
     },
     {
@@ -72045,15 +73243,22 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
+          "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
+          "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
+          "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
-          "packages/mcp/src/steed-bonus-actions-played.test.ts"
+          "packages/mcp/src/resilient-sphere-played.test.ts",
+          "packages/mcp/src/silence-play.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts",
+          "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
       "unitId": "shield"
@@ -72341,19 +73546,117 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime soundless area owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored area with its Concentration, and what it does to the creatures inside. The Sphere's place, who is entirely inside it, and the sound it stops remain with the table."
         },
-        "reason": "Silence is authored and installed as an SRD Surface Spell Definition with Action casting that spends a level-2 Spell Slot, Ritual casting that takes 10 extra minutes and expends no Spell Slot, point-origin 20-foot-radius Sphere area identity, caster-owned Concentration up to 10 minutes, no sound creation or passage through the Sphere, Thunder damage Immunity for creatures and objects entirely inside it, Deafened for creatures entirely inside it, and Verbal-component spellcasting impossibility there. Task 5 claims no promoted battle-runtime profile because automatic sound propagation, area membership, entirely-inside adjudication, and Verbal-component availability are runtime-detached table-spatial/audio facts outside promoted battle Unit profiles.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future ritual casting owner",
+              "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle."
+            },
+            "mechanic": "casting Silence as a Ritual"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner",
+              "reason": "The glyph isn't offered Silence to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside."
+            },
+            "mechanic": "Immunity to Thunder damage for objects, sound itself, and automatic derivation of who is entirely inside the Sphere"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-soundless-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Silence admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting with Concentration for up to 10 minutes, from the authored SRD Silence Unit, spending a level-2-or-higher Spell Slot",
+          "a 20-foot-radius Sphere on a point within 120 feet, with the creatures the table says are entirely inside it",
+          "Immunity to Thunder damage and the Deafened condition for those creatures",
+          "none of those creatures can cast a spell with a Verbal component, as a Magic action, Bonus Action or Reaction or over a longer casting time",
+          "a Magic action casting with Subtle Spell, a spell without a Verbal component, a readied spell's release and later uses of a running spell still work inside",
+          "the table's report of who is inside, on any creature's turn",
+          "the area ends with its caster's Concentration or Dispel Magic, and a creature in an Antimagic Field's aura is free of it while others stay in it"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L2-SILENCE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-soundless-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+            "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-1-or-higher action spell that keeps a Sphere of silence at a point within a fixed range while its caster concentrates. The runtime owns the casting, the stored area with its Concentration, the Immunity to Thunder damage, the Deafened condition, and which casts are offered and accepted inside. The table says which creatures are entirely inside, at the casting and whenever one crosses the edge (ASSUMPTIONS A210).",
+          "taskRefs": [
+            "SPELLS-L2-SILENCE-QNT",
+            "SPELLS-L2-SILENCE"
+          ],
+          "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/silence.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/silence-play.test.ts"
+        ]
+      },
       "unitId": "silence"
     },
     {
@@ -72899,14 +74202,11 @@
       "sourceRecordPath": "packages/surface/content/fly.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.scalar-buff"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-fall-landing-play.test.ts"
+        ]
       },
       "unitId": "fly"
     },
@@ -72919,28 +74219,113 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
-          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
-          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity."
+          "owner": "battle-runtime mist cloud form owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active form and everything it changes. Whether the target is within touch, which spaces its path crosses, and whether it is aloft when the form ends remain table-reported facts."
         },
-        "followUpTasks": [
+        "deferredMechanics": [
           {
-            "id": "L3-FOLLOWUP-GASEOUS-FORM-MIST-CLOUD-RUNTIME",
-            "mechanic": "Promote Gaseous Form's typed mist-cloud form as a spell effect with active form state, movement replacement in effective movement and Dash budgets, passive Resistance/Immunity/Saving Throw Advantage projections, attack/spellcasting/object/speech activity restrictions with Magic-action self-ending preserved, zero-Hit-Point and spell-end cleanup, and caller/table-spatial witnesses for creature-space occupancy, narrow-opening passage, and liquid-surface treatment.",
-            "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Gaseous Form claim, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the typed mist-cloud form effect without dispatching on spell id, name, or provenance.",
-            "title": "Gaseous Form Mist-Cloud Runtime"
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table spatial owner",
+              "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go."
+            },
+            "mechanic": "Passing through narrow openings, and treating liquids as solid surfaces"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table narration",
+              "reason": "No battle procedure depends on speech apart from casting spells, which the form stops."
+            },
+            "mechanic": "The target can't talk"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owner for Antimagic Field",
+              "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it."
+            },
+            "mechanic": "Antimagic Field suppressing the spell"
           }
         ],
-        "futureProfileOwner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
-        "reason": "Gaseous Form is authored and installed as an SRD Surface Spell Definition with Action Spell Slot casting, Touch range, V/S/M gauze components, Concentration up to 1 hour, willing touched creature targeting with one additional target per slot level above 3, and a typed spell-effect mist-cloud form for the target plus its worn and carried objects. The form facts include replacement movement as the target's only movement method: 10-foot Fly Speed with hover; table/spatial ownership for occupying another creature's space, passing through narrow openings, and treating liquids as solid surfaces; Bludgeoning, Piercing, and Slashing Resistance; Prone Immunity; Strength, Dexterity, and Constitution Saving Throw Advantage; no talking; no object manipulation, object dropping, use, or interaction; no attacks; no spellcasting; zero-Hit-Point ending; Magic-action self-ending; and normal spell-end cleanup. No promoted battle-runtime profile is claimed because these form facts require a future mist-cloud form Spell Effect owner and table/spatial witnesses rather than generic spell-id dispatch.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-mist-cloud-form"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Gaseous Form admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting with Concentration for up to 1 hour from the authored SRD Gaseous Form Unit on a willing creature within touch, and on one more creature for each slot level above 3; a creature that an effect keeps from shape-shifting is refused",
+          "a Fly Speed of 10 feet with hover is the target's only movement, and Speed changes for a time alter it (ASSUMPTIONS A174)",
+          "the target can move through and stop in other creatures' spaces",
+          "Resistance to Bludgeoning, Piercing and Slashing damage, Immunity to Prone, and Advantage on Strength, Dexterity and Constitution saving throws",
+          "the target can't attack, cast spells, or draw, pick up, drop or use objects, on its turn or with a Reaction",
+          "the form ends on a target that drops to 0 Hit Points, takes a Magic action to end it or is freed by Dispel Magic, and when an effect returns it to its true form; the spell ends with its last target",
+          "the table is asked about a fall when the form ends"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gaseous-form.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-GASEOUS-FORM"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-mist-cloud-form",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
+            "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-end.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration touch spell on willing creatures whose one passive operation transforms them into the mist-cloud form with its three ways back. The Fly Speed, Resistances, Immunity and saving throw Advantages come from the record. The active form limits what the creature is offered and may do, makes the Fly Speed its Speed, and ends at 0 Hit Points, by the target's Magic action, by Dispel Magic, by an effect that returns it to its true form, or with the spell (ASSUMPTIONS A174).",
+          "taskRefs": [
+            "SPELLS-L3-GASEOUS-FORM-QNT",
+            "SPELLS-L3-GASEOUS-FORM"
+          ],
+          "title": "Spell invocation turns willing creatures into misty clouds that only fly, resist weapon damage, and can't attack, cast spells or handle objects, until the spell or the target's own Magic action ends the form",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gaseous-form.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/gaseous_form.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/gaseous-form-played.test.ts"
+        ]
+      },
       "unitId": "gaseous_form"
     },
     {
@@ -73725,18 +75110,87 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity."
+          "owner": "table and controller of the persuaded creature",
+          "reason": "The runtime owns cast admission, the save, the Charmed condition, its duration and its ends. What is suggested, whether it is achievable and harmless, and how the target pursues it are the table's."
         },
-        "reason": "Suggestion is authored and installed as an SRD Surface Spell Definition with Action casting that spends a level-2 Spell Slot, 30-foot range, V/M honey component, caster-owned Concentration up to 8 hours, one creature target, Wisdom Saving Throw against the caster's Spell Save DC, failed-save Charmed condition for the spell duration, and early ending when the caster or allies deal damage to the target. Task 6 claims no promoted battle-runtime profile because hearing and understanding, the player-authored suggested activity, achievable and obvious-damage judgment, target pursuit, and activity-completion ending are runtime-detached table/social adjudication facts outside promoted battle Unit profiles.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table suggestion adjudication owner",
+              "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions."
+            },
+            "mechanic": "the words of the suggestion, whether they sound achievable and involve no obvious damage, and the target's pursuit of the activity"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-suggested-activity"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Suggestion admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-2-or-higher Spell Slot casting from the authored SRD Suggestion Unit on one creature within 30 feet that the caster can see and that the table reports as hearing and understanding the caster; a Deafened creature isn't a legal target",
+          "Wisdom save against the cast",
+          "a failed save gives the target the Charmed condition while the caster concentrates, up to 8 hours with any slot",
+          "damage to the target from the caster or, when the table reports it, an ally of the caster ends the spell and the caster's Concentration",
+          "the table's report that the target completed the suggested activity ends the spell and the caster's Concentration"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L2-SUGGESTION"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-suggested-activity",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+            "packages/battle-runtime/src/battle-reducer/suggested-activity.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated condition spell by shape: one creature the caster sees and that hears and understands it, Concentration up to 8 hours, a failed save that gives Charmed, and two early ends, by damage from the caster or an ally and by the completed activity. Whether the target hears and understands the caster, whose ally a damage source is, and when the activity is completed are table facts. What is suggested, whether it is achievable and harmless, and how the target pursues it stay with the table.",
+          "taskRefs": [
+            "SPELLS-L2-SUGGESTION-QNT",
+            "SPELLS-L2-SUGGESTION"
+          ],
+          "title": "Spell invocation's failed save gives one creature that hears and understands the caster the Charmed condition for the caster's Concentration, until the caster's side damages it or it completes the suggested activity",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/suggestion.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/suggestion-played.test.ts"
+        ]
+      },
       "unitId": "suggestion"
     },
     {
@@ -73979,14 +75433,11 @@
       "sourceRecordPath": "packages/surface/content/thunderwave.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/silence-play.test.ts"
+        ]
       },
       "unitId": "thunderwave"
     },
@@ -74269,14 +75720,11 @@
       "sourceRecordPath": "packages/surface/content/charm_monster.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.creature-type-protection-and-charm"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/dispelled-charm-played.test.ts"
+        ]
       },
       "unitId": "charm_monster"
     },
@@ -74384,14 +75832,11 @@
       "sourceRecordPath": "packages/surface/content/charm_person.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.creature-type-protection-and-charm"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/dispelled-charm-played.test.ts"
+        ]
       },
       "unitId": "charm_person"
     },
@@ -74647,7 +76092,7 @@
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
             "packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts"
           ],
-          "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and slot-level continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
+          "sourceBoundary": "The runtime consumes caller-supplied after-damage facts establishing that the damaged reactor took damage from a visible creature within 60 feet, requires Hellish Rebuke spell access, an available Reaction, and an available Spell Slot or free cast, then opens an after-damage Reaction frame carrying the damager, damaged reactor, and payment continuation facts. The continuation resolves through the shared save-gated damage invocation profile.",
           "taskRefs": [
             "SRDINV69A",
             "SRDINV69B"
@@ -74665,6 +76110,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts"
             }
           ]
         },
@@ -74732,8 +76181,11 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
+          "packages/mcp/src/dimension-door-played.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
+          "packages/mcp/src/free-rebuke-created-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
+          "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]
       },
@@ -75003,14 +76455,11 @@
       "sourceRecordPath": "packages/surface/content/warding_bond.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-warding-bond-linked-effect"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/dimension-door-played.test.ts"
+        ]
       },
       "unitId": "warding_bond"
     },

@@ -20,7 +20,7 @@ function spatialFactRequest(hole: BattleHole) {
         ? hole.sphereTargetsFactRequest
         : onlyFactRequest(hole);
   return onlyFact === undefined
-    ? { request: chosenTargetFactRequest(hole), count: { minItems: 1 } }
+    ? { request: factRequestBesideOthers(hole), count: { minItems: 1 } }
     : { request: onlyFact, count: { minItems: 1, maxItems: 1 } };
 }
 
@@ -44,6 +44,13 @@ function reachFactRequest(hole: BattleHole) {
   if ("attachedMonsterReachRequest" in hole)
     return hole.attachedMonsterReachRequest;
   return "mountReachRequest" in hole ? hole.mountReachRequest : undefined;
+}
+
+/** The fact a hole asks for that others can come with in one answer. */
+function factRequestBesideOthers(hole: BattleHole) {
+  return "phantasmReachRequest" in hole
+    ? hole.phantasmReachRequest
+    : chosenTargetFactRequest(hole);
 }
 
 /** The fact a hole asks for about the target that its answer chooses. */

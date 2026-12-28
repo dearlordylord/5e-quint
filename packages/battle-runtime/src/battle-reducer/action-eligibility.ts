@@ -423,21 +423,15 @@ function actionSubjectEligibilityFacts(
       () => ({ tag: "escapeGrappleAction" }) as const,
     ),
     Match.when("escapeSpellRestraint", () => standard("utilize")),
-    Match.when(
+    Match.when("studyPhantasm", () => standard("study")),
+    Match.whenOr(
       "shakeAwakeFromStagedCondition",
-      () => ({ tag: "actorEligibilityOnly" }) as const,
-    ),
-    Match.when(
       "shakeAwakeFromAreaControl",
-      () => ({ tag: "actorEligibilityOnly" }) as const,
-    ),
-    Match.when("stanchWound", () => ({ tag: "actorEligibilityOnly" }) as const),
-    Match.when(
+      "stanchWound",
       "detachCreature",
-      () => ({ tag: "actorEligibilityOnly" }) as const,
-    ),
-    Match.when(
       "extinguishFire",
+      "endMistCloudForm",
+      "rollEnclosingBarrier",
       () => ({ tag: "actorEligibilityOnly" }) as const,
     ),
     Match.exhaustive,

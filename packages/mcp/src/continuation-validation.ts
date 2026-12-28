@@ -21,13 +21,14 @@ const SAVED_GAME: SavedShape = {
   refinements: continuationRefinements,
   root: continuationRoot,
 };
+const SAVED_GAME_METADATA = prepareShapeMetadata(SAVED_GAME.descriptors);
 
 export function parseCanonicalContinuation(
   value: unknown,
 ): Result.Result<PlaySessionContinuation, string> {
   let mismatch: string | undefined;
   const matches = (saved: unknown): saved is PlaySessionContinuation => {
-    mismatch = mismatchPath(SAVED_GAME, saved);
+    mismatch = mismatchInShape(SAVED_GAME, saved, SAVED_GAME_METADATA);
     return mismatch === undefined;
   };
   return matches(value)
@@ -37,8 +38,16 @@ export function parseCanonicalContinuation(
 
 /** Where a value differs from its shape, or nothing if it doesn't. */
 export function mismatchPath(
+  shape: SavedShape,
+  saved: unknown,
+): string | undefined {
+  return mismatchInShape(shape, saved, prepareShapeMetadata(shape.descriptors));
+}
+
+function mismatchInShape(
   { descriptors, refinements, root }: SavedShape,
   saved: unknown,
+  metadata: ReturnType<typeof prepareShapeMetadata>,
 ): string | undefined {
   let failurePath = "continuation";
   let depth = 0;
@@ -86,41 +95,6 @@ export function mismatchPath(
     path.pop();
     return result;
   }
-  function pattern(index: number): string {
-    const descriptor: ContinuationTypeDescriptor | undefined =
-      descriptors[index];
-    if (descriptor === undefined) return "(?!)";
-    return Match.value(descriptor).pipe(
-      Match.when({ kind: "literal" }, ({ value }) => escape(String(value))),
-      Match.when({ kind: "string" }, () => "[\\s\\S]*"),
-      Match.when(
-        { kind: "number" },
-        () => "[-+]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?",
-      ),
-      Match.when({ kind: "bigint" }, () => "-?[0-9]+"),
-      Match.when(
-        { kind: "union" },
-        ({ types }) => `(?:${types.map(pattern).join("|")})`,
-      ),
-      Match.when({ kind: "refined" }, ({ type }) =>
-        type.kind === "number" ? "[-+]?[0-9]+" : "[\\s\\S]*",
-      ),
-      Match.orElse(() => "(?!)"),
-    );
-  }
-  /** The literals that tell an object of this type from the others of a union. */
-  function discriminatorsOf(
-    index: number,
-  ): readonly (readonly [key: string, literal: unknown])[] {
-    const descriptor: ContinuationTypeDescriptor | undefined =
-      descriptors[index];
-    if (descriptor?.kind !== "object") return [];
-    return ["kind", "tag"].flatMap((key) => {
-      const field = descriptor.fields[key];
-      const literal = field === undefined ? undefined : descriptors[field.type];
-      return literal?.kind === "literal" ? [[key, literal.value] as const] : [];
-    });
-  }
   function missing(key: string): false {
     if (explaining && path.length + 1 >= depth) {
       depth = path.length + 1;
@@ -159,11 +133,8 @@ export function mismatchPath(
           return (value) =>
             matchesType(value) && refinements[refinement]?.(value) === true;
         },
-        union: ({ types }) => {
-          const members = types.map((index) => ({
-            index,
-            discriminators: discriminatorsOf(index),
-          }));
+        union: (descriptor) => {
+          const members = metadata.unionMembers(descriptor);
           return (value) => {
             const record = isRecord(value) ? value : undefined;
             return members.some(
@@ -195,8 +166,9 @@ export function mismatchPath(
                 at(key, mapKey, "mapKey") && at(index, entry, "item"),
             ),
         tuple: tupleMatcher,
-        object: ({ fields }) => {
-          const entries = Object.entries(fields);
+        object: (descriptor) => {
+          const { fields } = descriptor;
+          const entries = metadata.objectEntries(descriptor);
           return (value) => {
             if (!isRecord(value)) return false;
             const extra = Object.keys(value).find(
@@ -210,23 +182,18 @@ export function mismatchPath(
             );
           };
         },
-        template: ({ texts, types }) => {
-          const whole = new RegExp(
-            `^${texts.map((text, index) => escape(text) + (types[index] === undefined ? "" : pattern(types[index]))).join("")}$`,
-            "u",
-          );
+        template: (descriptor) => {
+          const whole = metadata.templatePattern(descriptor);
           return (value) => typeof value === "string" && whole.test(value);
         },
       }),
     );
   }
-  function tupleMatcher({
-    elements,
-    flags,
-  }: Extract<ContinuationTypeDescriptor, { kind: "tuple" }>): Matcher {
-    const required = flags.filter((flag) => (flag & 1) !== 0).length;
-    const rest = flags.findIndex((flag) => (flag & 12) !== 0);
-    const suffixLength = rest === -1 ? 0 : elements.length - rest - 1;
+  function tupleMatcher(
+    descriptor: Extract<ContinuationTypeDescriptor, { kind: "tuple" }>,
+  ): Matcher {
+    const { elements } = descriptor;
+    const { required, rest, suffixLength } = metadata.tupleBounds(descriptor);
     return (value) => {
       if (!Array.isArray(value)) return false;
       if (
@@ -250,6 +217,97 @@ export function mismatchPath(
   explaining = true;
   check(root, saved);
   return failurePath;
+}
+
+/** Value-independent preparation; no saved values or validation results live here. */
+function prepareShapeMetadata(
+  descriptors: readonly ContinuationTypeDescriptor[],
+) {
+  function pattern(index: number): string {
+    const descriptor: ContinuationTypeDescriptor | undefined =
+      descriptors[index];
+    if (descriptor === undefined) return "(?!)";
+    return Match.value(descriptor).pipe(
+      Match.when({ kind: "literal" }, ({ value }) => escape(String(value))),
+      Match.when({ kind: "string" }, () => "[\\s\\S]*"),
+      Match.when(
+        { kind: "number" },
+        () => "[-+]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?",
+      ),
+      Match.when({ kind: "bigint" }, () => "-?[0-9]+"),
+      Match.when(
+        { kind: "union" },
+        ({ types }) => `(?:${types.map(pattern).join("|")})`,
+      ),
+      Match.when({ kind: "refined" }, ({ type }) =>
+        type.kind === "number" ? "[-+]?[0-9]+" : "[\\s\\S]*",
+      ),
+      Match.orElse(() => "(?!)"),
+    );
+  }
+  /** The literals that tell an object of this type from the others of a union. */
+  function discriminatorsOf(
+    index: number,
+  ): readonly (readonly [key: string, literal: unknown])[] {
+    const descriptor: ContinuationTypeDescriptor | undefined =
+      descriptors[index];
+    if (descriptor?.kind !== "object") return [];
+    return ["kind", "tag"].flatMap((key) => {
+      const field = descriptor.fields[key];
+      const literal = field === undefined ? undefined : descriptors[field.type];
+      return literal?.kind === "literal" ? [[key, literal.value] as const] : [];
+    });
+  }
+  return {
+    objectEntries: prepareOnce(
+      ({ fields }: Extract<ContinuationTypeDescriptor, { kind: "object" }>) =>
+        Object.entries(fields),
+    ),
+    unionMembers: prepareOnce(
+      ({ types }: Extract<ContinuationTypeDescriptor, { kind: "union" }>) =>
+        types.map((index) => ({
+          index,
+          discriminators: discriminatorsOf(index),
+        })),
+    ),
+    tupleBounds: prepareOnce(
+      ({
+        elements,
+        flags,
+      }: Extract<ContinuationTypeDescriptor, { kind: "tuple" }>) => {
+        const required = flags.filter((flag) => (flag & 1) !== 0).length;
+        const rest = flags.findIndex((flag) => (flag & 12) !== 0);
+        return {
+          required,
+          rest,
+          suffixLength: rest === -1 ? 0 : elements.length - rest - 1,
+        };
+      },
+    ),
+    templatePattern: prepareOnce(
+      ({
+        texts,
+        types,
+      }: Extract<ContinuationTypeDescriptor, { kind: "template" }>) =>
+        new RegExp(
+          `^${texts.map((text, index) => escape(text) + (types[index] === undefined ? "" : pattern(types[index]))).join("")}$`,
+          "u",
+        ),
+    ),
+  };
+}
+
+function prepareOnce<Descriptor extends ContinuationTypeDescriptor, Metadata>(
+  prepare: (descriptor: Descriptor) => Metadata,
+): (descriptor: Descriptor) => Metadata {
+  const prepared = new WeakMap<Descriptor, Metadata>();
+  return (descriptor) => {
+    const previous = prepared.get(descriptor);
+    if (previous !== undefined) return previous;
+    const metadata = prepare(descriptor);
+    prepared.set(descriptor, metadata);
+    return metadata;
+  };
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

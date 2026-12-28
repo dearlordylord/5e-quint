@@ -366,29 +366,23 @@ function intrinsicActPresentation(
       subject.command === "releaseReadiedSpell"
         ? subject.readiedSpellCasterId
         : subject.reactorId;
-    const source = spellPresentationSourceForProcedure(
+    const spell = procedureSpellPresentation(
       state,
       context,
       spellOwnerId,
       subject.procedureRef,
     );
-    if (source === undefined) return undefined;
-    if (source.invocation.procedure === "spawnedCompanionLifecycle") {
-      return undefined;
-    }
+    if (spell === undefined) return undefined;
+    const { name, presentation } = spell;
     const release = subject.command === "releaseReadiedSpell";
     return {
-      label: `${release ? "Release " : "Cast "}${source.invocation.spell.name}`,
-      summary: `${release ? "Release" : "Cast"} ${source.invocation.spell.name} with ${release ? "a Reaction" : "the available interrupt"}.`,
-      presentation: {
-        kind: "spell",
-        procedureRef: subject.procedureRef,
-        invocation: supportedSpellInvocationRef(
-          source.invocation,
-          state.combatants.get(spellOwnerId),
-        ),
-      },
+      label: `${release ? "Release " : "Cast "}${name}`,
+      summary: `${release ? "Release" : "Cast"} ${name} with ${release ? "a Reaction" : "the available interrupt"}.`,
+      presentation,
     };
+  }
+  if (isLongCastingSubject(subject)) {
+    return longCastingPresentation(state, context, subject);
   }
   const presentation = intrinsicSubjectPresentation(state, context, subject);
   if (presentation === undefined) return undefined;
@@ -503,9 +497,10 @@ function withWeaponChangeSummary(
   text: Pick<AvailableBattleAct, "label" | "summary" | "presentation">,
 ): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> {
   if (
-    subject.tag !== "action" ||
     !("weaponChange" in subject) ||
-    subject.weaponChange === undefined
+    subject.weaponChange === undefined ||
+    (subject.tag === "runtimeCommand" &&
+      subject.command !== "changeWeaponAfterAttack")
   )
     return text;
   const change = subject.weaponChange;
@@ -520,12 +515,106 @@ function withWeaponChangeSummary(
       ...text,
       presentation: { kind: "presentationIssue", issue: name.failure },
     };
+  const phrase = weaponChangePhrase(
+    state,
+    subject.actorId,
+    change,
+    name.success,
+  );
+  if (subject.tag === "runtimeCommand")
+    return {
+      ...text,
+      label: phrase,
+      summary: `${phrase} after the attack.`,
+    };
   const before =
     subject.action === "attack" ? "the attack" : "the Unarmed Strike";
   return {
     ...text,
-    summary: `${text.summary} ${weaponChangeSentence(state, subject.actorId, change, name.success, before)}`,
+    summary: `${text.summary} ${phrase} before ${before}.`,
   };
+}
+
+/** A turn of a casting that takes longer than one, which names its spell. */
+function longCastingPresentation(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: LongCastingSubject,
+): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> | undefined {
+  const spell = procedureSpellPresentation(
+    state,
+    context,
+    subject.actorId,
+    subject.procedureRef,
+  );
+  if (spell === undefined) return undefined;
+  const { name, presentation } = spell;
+  const { invocation } = presentation;
+  // The spell can be begun at the level of each slot, which nothing else tells.
+  const level =
+    invocation.tag === "spellSlot" ? ` at level ${invocation.slotLevel}` : "";
+  const progress =
+    subject.command === "startSpellCasting" ? "Start" : "Continue";
+  return {
+    label: `${progress} Casting ${name}`,
+    summary: `${progress} casting ${name}${level} with this turn's Magic action.`,
+    presentation,
+  };
+}
+
+/** The spell a procedure of this creature casts, by name and as a host reads it. */
+function procedureSpellPresentation(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  ownerId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+):
+  | {
+      readonly name: string;
+      readonly presentation: Extract<
+        BattleActPresentation,
+        { readonly kind: "spell" }
+      >;
+    }
+  | undefined {
+  const source = spellPresentationSourceForProcedure(
+    state,
+    context,
+    ownerId,
+    procedureRef,
+  );
+  if (
+    source === undefined ||
+    source.invocation.procedure === "spawnedCompanionLifecycle"
+  ) {
+    return undefined;
+  }
+  return {
+    name: source.invocation.spell.name,
+    presentation: {
+      kind: "spell",
+      procedureRef,
+      invocation: supportedSpellInvocationRef(
+        source.invocation,
+        state.combatants.get(ownerId),
+      ),
+    },
+  };
+}
+
+type LongCastingSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "startSpellCasting" | "continueSpellCasting" }
+>;
+
+function isLongCastingSubject(
+  subject: IntrinsicBattleSubject,
+): subject is LongCastingSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "startSpellCasting" ||
+      subject.command === "continueSpellCasting")
+  );
 }
 
 function changedWeaponPresentationName(
@@ -548,18 +637,17 @@ function changedWeaponPresentationName(
     : attackActionOptionPresentationName(state, context, actorId, weapon);
 }
 
-function weaponChangeSentence(
+function weaponChangePhrase(
   state: BattleState,
   actorId: CombatantId,
   change: AttackWeaponChange,
   name: string,
-  before: string,
 ): string {
   if (change.kind !== "equip")
-    return `${change.kind === "stow" ? "Stow" : "Drop"} ${heldWeaponChangeName(state, actorId, change.objectId, name)} before ${before}.`;
+    return `${change.kind === "stow" ? "Stow" : "Drop"} ${heldWeaponChangeName(state, actorId, change.objectId, name)}`;
   const hand = change.slot === "offWeapon" ? "off" : "main";
   const source = equipWeaponSourcePhrase(state, actorId, change.objectId, name);
-  return `${source} in the ${hand} hand before ${before}.`;
+  return `${source} in the ${hand} hand`;
 }
 
 function heldWeaponChangeName(
@@ -860,7 +948,7 @@ const TRAIT_LIGHT_NAMES = {
   brightLight: "Bright Light",
 } as const satisfies Record<BattleTraitLight, string>;
 
-/** Which creature or aura the table reports on, and what it last reported. */
+/** Which creature, aura or area the table reports on, and what it last reported. */
 function tableReportSummary(
   state: BattleState,
   context: BattleRuntimeContext,
@@ -878,9 +966,16 @@ function tableReportSummary(
       originId,
       auraRef,
     );
-    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${memberIds.length === 0 ? "none" : memberIds.join(", ")}.`;
+    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${reportedCreatures(memberIds)}.`;
+  }
+  if (subject.command === "reportSoundlessAreaOccupants") {
+    return `Report which creatures are entirely inside the soundless area of ${subject.effectOwnerId}. Last report: ${reportedCreatures(subject.insideIds)}.`;
   }
   return undefined;
+}
+
+function reportedCreatures(ids: readonly CombatantId[]): string {
+  return ids.length === 0 ? "none" : ids.join(", ");
 }
 
 /** The spell or feature an aura comes from; a Stat Block's aura is unnamed. */
@@ -1024,6 +1119,15 @@ function runtimeCommandPresentationText(
     subject.command === "persistentAreaSaveConditionEscapeSave"
   ) {
     return areaReportPresentationText(state, context, subject);
+  }
+  if (
+    subject.command === "reportCreatureTypeWardedAreaOccupants" ||
+    subject.command === "creatureTypeWardedAreaCrossingSave"
+  ) {
+    return wardedAreaPresentationText(state, context, subject);
+  }
+  if (subject.command === "completeSuggestedActivity") {
+    return suggestedActivityPresentationText(state, context, subject);
   }
   return subject.command === "fixedCostMovementReplacement"
     ? fixedCostMovementReplacementPresentationText(state, subject)
@@ -1186,7 +1290,51 @@ function runtimeSpellCommandPresentationText(
       suffixOperation: ({ operation }) => `${spellName}: ${operation}`,
     }),
   );
-  return { label, summary: `Use ${label}.` };
+  return {
+    label,
+    summary:
+      presentation.kind === "disperse"
+        ? dispersalSummary(state, spellName, runtimeCommandAreaId(subject))
+        : `Use ${label}.`,
+  };
+}
+
+/** The id the table gave the area tells two castings of one spell apart. */
+function dispersalSummary(
+  state: BattleState,
+  spellName: string,
+  areaId: BattleAreaId | undefined,
+): string {
+  const area = `the area of ${spellName} (${areaId})`;
+  return activeSpellEffectForAreaId(state, areaId)?.kind ===
+    "magicalDarknessPointOrigin"
+    ? `Report that a spell's sunlight now reaches ${area}, which dispels it.`
+    : `Report that ${area} was dispersed.`;
+}
+
+/**
+ * The text of the report that a creature did what a spell suggested to it. It
+ * names the creature and the caster, since two casters can each have a creature
+ * under the same spell.
+ */
+function suggestedActivityPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: Extract<
+    RuntimeCommandSubject,
+    { readonly command: "completeSuggestedActivity" }
+  >,
+): { readonly label: string; readonly summary: string } | undefined {
+  const effect = spellActiveEffectInBattle(state, subject.effectRef);
+  if (effect === undefined) return undefined;
+  const spell =
+    spellPresentationSourceForRuntimeCommand(state, context, subject)
+      ?.invocation.spell.name ?? "a Spell";
+  const creature = subject.targetId;
+  return {
+    label: `${creature} Completes the Activity of ${spell}`,
+    summary: `Report that ${creature} has done what ${effect.sourceCombatantId} suggested to it with ${spell}. The spell ends.`,
+  };
 }
 
 function areaReportMoment(subject: PersistentAreaReportSubject) {
@@ -1256,6 +1404,45 @@ function areaReportPresentationText(
     })),
     Match.exhaustive,
   );
+}
+
+/** The text of a ward's two acts, which names the ward and who crosses it. */
+function wardedAreaPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: Extract<
+    RuntimeCommandSubject,
+    {
+      readonly command:
+        | "reportCreatureTypeWardedAreaOccupants"
+        | "creatureTypeWardedAreaCrossingSave";
+    }
+  >,
+): { readonly label: string; readonly summary: string } | undefined {
+  const ward = activeSpellEffectForRuntimeCommand(state, subject);
+  const spell = spellPresentationSourceForRuntimeCommand(
+    state,
+    context,
+    subject,
+  )?.invocation.spell.name;
+  if (ward?.kind !== "creatureTypeWardedArea" || spell === undefined) {
+    return undefined;
+  }
+  // The id the table gave the area tells two castings of one spell apart.
+  const casting = `${spell} (${ward.areaId})`;
+  if (subject.command === "creatureTypeWardedAreaCrossingSave") {
+    return {
+      label: `${subject.actorId} Crosses ${spell} by Magic`,
+      summary: `Resolve the saving throw ${subject.actorId} makes before it teleports or travels between planes across the edge of ${casting}.`,
+    };
+  }
+  const { insideIds } = subject;
+  // The table moves the creatures, so it has to know whom the ward stops.
+  const barred = `Creatures of type ${ward.creatureTypes.join(", ")} can't willingly walk ${ward.direction === "keepsOut" ? "in" : "out"}, but can be pushed.`;
+  return {
+    label: `Report Creatures in ${spell}`,
+    summary: `Report every creature inside ${casting}, whatever its type. ${barred} Last report: ${insideIds.length === 0 ? "none" : insideIds.join(", ")}.`,
+  };
 }
 
 function spellPresentationSourceForRuntimeCommand(
@@ -1428,8 +1615,11 @@ const INTRINSIC_ACTION_LABELS = {
   shakeAwakeFromStagedCondition: "Shake Awake",
   shakeAwakeFromAreaControl: "Shake Awake",
   stanchWound: "Stanch Wound",
+  studyPhantasm: "See Through Phantasm",
   detachCreature: "Detach Monster",
   extinguishFire: "Extinguish Fire",
+  endMistCloudForm: "End Misty Form",
+  rollEnclosingBarrier: "Roll Enclosing Barrier",
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "action" }>["action"],
   string
@@ -1469,6 +1659,9 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   reportReadyTrigger: "Report Ready Trigger",
   reportEmanationAuraMembers: "Report Aura Members",
   reportLightExposure: "Report Light Exposure",
+  reportCreatureTypeWardedAreaOccupants: "Report Creatures in Warded Area",
+  creatureTypeWardedAreaCrossingSave: "Crossing Saving Throw",
+  reportSoundlessAreaOccupants: "Report Creatures in the Soundless Area",
   releaseReadiedAction: "Release Readied Action",
   releaseReadiedAttack: "Release Readied Attack",
   castTriggeredReactionSpell: "Cast Reaction Spell",
@@ -1494,8 +1687,10 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   creatureTypeProtectionPossessionAttempt: "Protected Possession Attempt",
   endPersistentAreaTraitForEnvironment: "Disperse Area",
   endBurningForEnvironment: "Fire Goes Out",
+  dealPhantasmDamage: "Phantasm Deals Damage",
   endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
+  completeSuggestedActivity: "Suggested Activity Completed",
   fixedCostMovementReplacement: "Jump",
   grantedAreaSaveDamageAction: "Use Granted Area Effect",
   replaceSelfTransformationMode: "Replace Self Transformation Mode",

@@ -9,7 +9,6 @@ import {
 } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   applyCondition,
-  hasCondition,
   removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -36,7 +35,6 @@ import {
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
-import { combatantConditions } from "./combatant-conditions.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import {
   combatantCanTakeActions,
@@ -54,12 +52,13 @@ import {
   type BattleDirectedRide,
   type BattleRide,
 } from "./mounted-combat.ts";
+import { dashIncreaseFeet } from "./mobility-actions.ts";
 import { mountTurnHasLeft } from "./mount-turn-limits.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   battleMovementBudgetForActor,
   combatantCanMoveInState,
-  effectiveWalkSpeed,
+  mountOrDismountCostFeet,
 } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
@@ -76,7 +75,6 @@ const MOUNTED_COMBAT_COMMANDS = [
   "dismount",
   "directMount",
   "standMountFromProne",
-  "saveToStayMounted",
 ] as const;
 
 export type MountedCombatSubject = Extract<
@@ -110,37 +108,28 @@ export function resolveMountedCombat(
       directMount: (subject) => resolveDirectMount({ ...input, subject }),
       standMountFromProne: (subject) =>
         resolveStandMountFromProne({ ...input, subject }),
-      saveToStayMounted: (subject) =>
-        resolveSaveToStayMounted({ ...input, subject }),
     }),
   );
 }
 
-type SubjectOf<Command extends MountedCombatSubject["command"]> = Extract<
-  MountedCombatSubject,
-  { readonly command: Command }
->;
+type SubjectOf<
+  Command extends MountedCombatSubject["command"] | "saveToStayMounted",
+> = Extract<BattleSubject, { readonly command: Command }>;
 
-/**
- * What it costs the creature to mount or dismount, or null when it can't: "an
- * amount of movement equal to half your Speed (round down)". A Prone creature's
- * only movement options are to crawl and to stand (Rules Glossary, "Prone").
- */
+/** What the creature pays to mount or dismount in its move, or null when it can't. */
 function seatChangeCostFeet(
   state: BattleState,
   rider: BattleCreatureState,
 ): number | null {
-  const speedFeet = Number(effectiveWalkSpeed(state, rider));
-  const costFeet = Math.floor(speedFeet / 2);
+  const costFeet = mountOrDismountCostFeet(state, rider);
   const { remainingFeet } = battleMovementBudgetForActor(
     state,
     rider.combatantId,
   );
-  return speedFeet > 0 &&
-    costFeet <= Number(remainingFeet) &&
-    canSpendMovement(state.currentTurnResources) &&
-    !hasCondition(combatantConditions(state, rider), "prone")
-    ? costFeet
+  return costFeet !== null &&
+    Number(costFeet) <= Number(remainingFeet) &&
+    canSpendMovement(state.currentTurnResources)
+    ? Number(costFeet)
     : null;
 }
 
@@ -313,7 +302,8 @@ function mountAfterAction(
     Match.when("dash", () =>
       withTurn({
         ...acted,
-        dashMovementBonusFeet: effectiveWalkSpeed(state, mount),
+        // The steed walks and flies at the same Speed.
+        dashMovementBonusFeet: dashIncreaseFeet(state, mount, "walk"),
       }),
     ),
     Match.when("disengage", () => withTurn({ ...acted, disengaged: true })),
@@ -389,7 +379,7 @@ export function fallSaveActs(
 }
 
 /** "you must succeed on a DC 10 Dexterity saving throw or fall off". */
-function resolveSaveToStayMounted({
+export function resolveSaveToStayMounted({
   state,
   subject,
   fills,

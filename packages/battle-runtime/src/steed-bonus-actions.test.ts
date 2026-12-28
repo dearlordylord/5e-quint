@@ -5,6 +5,7 @@
 // Rest)".
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+import { creatureIsEnclosed } from "./battle-reducer/enclosing-barrier.ts";
 import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
 import {
   askedHole,
@@ -43,16 +44,20 @@ import {
   magicSuppressionEmanationMembershipForTest,
 } from "./antimagic-field.test-support.ts";
 import {
+  besideSteedAndCaster,
   commanded,
+  creature,
   isRiding,
   mountActed,
   mountActionAct,
   riderId,
+  turnedToMist,
   withCondition,
   withCreature,
 } from "./mounted-combat.test-support.ts";
 import {
   beside,
+  besideEnclosedSteed,
   bonusActionAct,
   bonusActionAnswer,
   bonusActionBegun,
@@ -117,6 +122,31 @@ describe("a steed's Bonus Action", () => {
     expect(taken.session.state.currentTurnResources.currentHasBonusAction).toBe(
       true,
     );
+  });
+
+  // spells.md, "Resilient Sphere": "Nothing ... can pass through the barrier, in
+  // or out". Teleporting takes the steed out, which leaves nobody inside.
+  test("reaches nobody else from a barrier, unless it teleports out", () => {
+    const enclosedSteedsTurn = (form: SteedForm) =>
+      ended(besideEnclosedSteed(form));
+    const celestial = enclosedSteedsTurn("celestial");
+    expect(
+      askedHole(bonusActionBegun(celestial), "targetChoice"),
+    ).toMatchObject({ choices: [steedId] });
+    expect(bonusActionAct(enclosedSteedsTurn("fiend"))).toBeUndefined();
+
+    const fey = enclosedSteedsTurn("fey");
+    expect(creatureIsEnclosed(creature(fey, steedId))).toBe(true);
+    const out = bonusActionTaken(fey);
+    expect(creatureIsEnclosed(creature(out, steedId))).toBe(false);
+    expect(creature(out, spellTargetId).concentration).toBeNull();
+  });
+
+  // spells.md, "Gaseous Form" forbids attacks and spells, and names no others.
+  test("isn't lost to a steed in the form of a misty cloud", () => {
+    const foesTurn = ended(ended(besideSteedAndCaster()));
+    const misty = ended(ended(turnedToMist(foesTurn, steedId)));
+    expect(bonusActionAct(misty)?.subject).toMatchObject({ actorId: steedId });
   });
 
   test("isn't there for an Incapacitated steed", () => {

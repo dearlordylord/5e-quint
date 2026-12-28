@@ -7,6 +7,7 @@ module sharedSpellHealingExamples {
     summoner: { hp: 50, maximum: 100 },
     creature: { hp: 5, maximum: 25 },
     ridden: false,
+    barrierBetween: false,
     owed: 0,
   }
 
@@ -26,6 +27,15 @@ module sharedSpellHealingExamples {
     val healed = afterSummonerHealed(APART, NoSpell, 10)
     all {
       assert(healed.summoner.hp == 60),
+      assert(not(shareIsOwed(healed))),
+    }
+  }
+
+  run test_nothing_is_shared_through_a_barrier = {
+    val healed = afterSummonerHealed({ ...APART, barrierBetween: true }, LeveledSpell, 10)
+    all {
+      assert(healed.summoner.hp == 60),
+      assert(healed.creature.hp == 5),
       assert(not(shareIsOwed(healed))),
     }
   }

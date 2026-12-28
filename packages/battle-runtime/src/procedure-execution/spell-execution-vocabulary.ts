@@ -23,6 +23,7 @@ import type {
   BattleActiveEffect,
   BattleSpellActiveEffectTemplate,
   MarkedDamageRiderFindingAdvantage,
+  MistCloudFormEffect,
   SpellConditionEscape,
   SpellDemiplaneTransport,
   SpellTurnStartDamage,
@@ -85,6 +86,8 @@ export type BattleLightEmission =
       readonly kind: "brightAndDim";
       readonly brightRadiusFeet: MovementFeet;
       readonly dimAdditionalFeet: MovementFeet;
+      /** The Bright Light is sunlight; the Dim Light beyond it isn't. */
+      readonly sunlight?: true;
     };
 
 export type BattleLightEmitterOpaqueCoverInteraction =
@@ -365,6 +368,12 @@ export type SaveGatedConditionSpellEffect =
   | SpellFailedSaveDropAndDashAwayEffect;
 
 /**
+ * A spell that speaks to its target: "one creature you can see within range
+ * that can hear and understand you" (SRD 5.2.1 "Suggestion").
+ */
+export type SpellAddresseeRequirement = "casterSeesAndIsUnderstoodBy";
+
+/**
  * What a spell's own text says about its saving throw for some targets:
  * Advantage for a hostile target (Charm Person), Disadvantage for a creature
  * type (Shatter's Constructs), or an automatic failure for a creature type
@@ -395,6 +404,24 @@ export type SpellRevival = {
   readonly exhaustionReduction: PositiveInteger;
 };
 
+/** The one willing creature a teleport can bring with its caster. */
+export type SpellTeleportationCompanion = {
+  readonly withinFeet: MovementFeet;
+  /** How far from the caster's destination the creature can arrive. */
+  readonly arrivesWithinFeet: MovementFeet;
+};
+
+/** A teleport that can bring a creature, and fails if its arrival is blocked. */
+export type SpellAccompaniedTeleportation = {
+  readonly maxDistanceFeet: MovementFeet;
+  readonly companion: SpellTeleportationCompanion;
+  /** What each traveller takes when the arrival is blocked. */
+  readonly blockedArrivalDamage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
 /** What each target of a spell that frees its movement gets. */
 export type UnhinderedMovementEffectTemplates = {
   readonly unhinderedMovement: BattleSpellActiveEffectTemplate<UnhinderedMovementEffect>;
@@ -409,6 +436,43 @@ export type UnhinderedMovementEffectTemplates = {
       readonly speedKind: "swim";
       readonly expiresAt: UnhinderedMovementEffect["expiresAt"];
     }
+  >;
+};
+
+type WhileMistCloudForm = Pick<MistCloudFormEffect, "expiresAt">;
+
+/** What each target of a spell that turns it into a misty cloud gets. */
+export type MistCloudFormEffectTemplates = {
+  readonly form: BattleSpellActiveEffectTemplate<
+    Omit<MistCloudFormEffect, "sourceSpellLevel">
+  >;
+  readonly flySpeed: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "specialSpeedGrant"; readonly speedKind: "fly" }
+    > &
+      WhileMistCloudForm & {
+        readonly speed: { readonly kind: "fixed" };
+        readonly hover: true;
+      }
+  >;
+  readonly damageResistances: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "damageResistance" }> &
+        WhileMistCloudForm
+    >
+  >;
+  readonly conditionImmunities: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "conditionImmunity" }> &
+        WhileMistCloudForm
+    >
+  >;
+  readonly savingThrowAdvantages: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "savingThrowRollMode" }> &
+        WhileMistCloudForm
+    >
   >;
 };
 

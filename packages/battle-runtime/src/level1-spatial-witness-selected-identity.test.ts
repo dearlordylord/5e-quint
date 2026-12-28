@@ -3797,7 +3797,7 @@ function featherFallTriggerFacts(
   state: BattleState,
 ): readonly BattleFallingCreatureMitigationTriggerFact[] {
   const { fallingCreatureReactionRequests: requests } =
-    fallingCreatureReactionRequestsField(state);
+    fallingCreatureReactionRequestsField(state, featherFallFallingAllyId);
   if (requests === undefined) {
     throw new Error("Expected a question about Reactions to a fall.");
   }

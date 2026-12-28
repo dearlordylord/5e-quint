@@ -98,13 +98,16 @@ describe("admitted long-casting command rejection boundaries", () => {
   });
   it("rejects an invocation whose child procedure is no longer admitted", () => {
     const { input } = fixture();
+    const { invocationRef } = input.subject;
+    if (invocationRef === undefined)
+      throw new Error("Expected a Stat Block invocation.");
     expectAtomicRejection(
       {
         ...input,
         subject: {
           ...input.subject,
           procedureRef: statBlockSpellInvocationProcedureRef(
-            input.subject.invocationRef,
+            invocationRef,
             "damageReduction",
           ),
         },

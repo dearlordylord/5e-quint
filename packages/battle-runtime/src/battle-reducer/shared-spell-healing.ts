@@ -23,9 +23,10 @@ import type { CombatantId } from "../identity.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { applyHpHealing } from "./damage-apply.ts";
-import { rideOf, subjectIsInProgress } from "./mounted-combat.ts";
+import { rideOf } from "./mounted-combat.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
+import { subjectIsInProgress } from "./subject-in-progress.ts";
 import { healingLinkOf, type HealingLink } from "./summoner-healing-link.ts";
 
 /** The shares that wait for the table to say how far apart the two are. */

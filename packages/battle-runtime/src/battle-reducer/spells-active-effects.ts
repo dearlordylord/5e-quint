@@ -1,9 +1,14 @@
+import { fallIsSlowedBySpell } from "./falling-creature.ts";
 import {
   emanationAuraMembersEntry,
   emanationAuraMembersWithout,
 } from "./emanation-aura.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
-import type { BattleActiveEffectSource } from "../active-effect/source.ts";
+import {
+  activeEffectSourceMatches,
+  type BattleActiveEffectSource,
+} from "../active-effect/source.ts";
+import { barrierSeparates, combatantIsEnclosed } from "./enclosing-barrier.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleSightObscurement } from "./observer-sight.ts";
@@ -48,6 +53,7 @@ export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.t
 import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { givesCondition } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { stateWithSoundlessAreasVacatedBy } from "./soundless-area.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
@@ -81,7 +87,6 @@ import {
 import {
   activeEffectProcedureMatches,
   activeEffectHasSourceCombatant,
-  activeEffectSourceMatches,
   activeEffectSourceRefsMatch as sourceRefsMatch,
 } from "./active-effect-replacement.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
@@ -376,9 +381,7 @@ export function saveGatedAttackRollAdvantageInvocationIsVisibilityGrantingArea(
 export function activeFallingCreatureMitigationDescentRateCapFeetPerRound(
   combatant: BattleCreatureState,
 ): typeof FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND | null {
-  return combatant.activeEffects.some(
-    (effect) => effect.kind === "fallingCreatureMitigationReaction",
-  )
+  return fallIsSlowedBySpell(combatant)
     ? FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND
     : null;
 }
@@ -1031,6 +1034,11 @@ function lightEmitterAttachmentMatchesTarget(
         lightAttachment.lightId === target.lightId &&
         lightAttachment.positionId === target.positionId &&
         lightAttachment.form === target.form,
+    ),
+    Match.when(
+      { kind: "area" },
+      (areaAttachment) =>
+        target.kind === "area" && areaAttachment.areaId === target.areaId,
     ),
     Match.exhaustive,
   );
@@ -2023,7 +2031,7 @@ export function applyFailedSaveSpellConditionEffects(
   const targetConcentrationReconciled = targetIds.reduce(
     (nextState, targetId) =>
       breakConcentrationIfCombatantIsIncapacitated(nextState, targetId),
-    stateWithoutTiesOffBattlefield(nextState),
+    stateWithoutTiesCut(nextState),
   );
   return clearSourceConcentrationIfConditionSpellHasNoEffects(
     targetConcentrationReconciled,
@@ -2034,20 +2042,27 @@ export function applyFailedSaveSpellConditionEffects(
 }
 
 /**
- * A creature that leaves the battlefield leaves its grapples and the Emanations
- * it is in, and its own Emanations lose the members they had there.
+ * A creature that leaves the battlefield, or that a barrier encloses, leaves
+ * its grapples, the Emanations and the soundless areas it is in, and its own
+ * Emanations lose the members they had there.
  */
-function stateWithoutTiesOffBattlefield(state: BattleState): BattleState {
+export function stateWithoutTiesCut(state: BattleState): BattleState {
   const isAway = (id: CombatantId) =>
     combatantIsAwayFromBattlefield(state.combatants.get(id));
   return normalizeBattleGrapples({
-    ...state,
+    ...stateWithSoundlessAreasVacatedBy(
+      state,
+      (id) => isAway(id) || combatantIsEnclosed(state, id),
+    ),
     emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
       isAway(entry.originId)
         ? []
         : emanationAuraMembersEntry(
             entry,
-            entry.memberIds.filter((id) => !isAway(id)),
+            entry.memberIds.filter(
+              (id) =>
+                !isAway(id) && !barrierSeparates(state, entry.originId, id),
+            ),
           ),
     ),
   });
@@ -2146,12 +2161,14 @@ function clearSourceConcentrationIfConditionSpellHasNoEffects(
   };
 }
 
-// A creature's own save ends the condition, or a transport took nobody.
+// A creature's own save ends the condition, a transport took nobody, or the
+// charm that damage from the caster's side ends holds nobody.
 function spellConditionEndsWithItsLastTarget(
   appliedEffect: SpellSelectedFailedSaveConditionEffect,
 ): boolean {
   return appliedEffect.repeatSave === null
-    ? appliedEffect.transport !== undefined
+    ? appliedEffect.transport !== undefined ||
+        appliedEffect.escape?.kind === "targetDamagedByCasterOrAlly"
     : !isCountedSpellConditionRepeatSave(appliedEffect.repeatSave);
 }
 
@@ -2473,10 +2490,7 @@ export function applyMagicalDarknessPointOriginCastEffect(input: {
     { readonly procedure: "magicalDarknessPointOrigin" }
   >;
 }): BattleState {
-  if (!input.state.combatants.has(input.actorId)) {
-    return input.state;
-  }
-  const stateWithActiveEffect = battleStateAfterReplacingCasterActiveEffect({
+  return battleStateAfterReplacingCasterActiveEffect({
     state: input.state,
     actorId: input.actorId,
     activeEffect: {
@@ -2491,13 +2505,24 @@ export function applyMagicalDarknessPointOriginCastEffect(input: {
       },
     },
   });
+}
+
+/** The light spells whose light the new magical Darkness dispels are gone. */
+export function stateAfterMagicalDarknessDispelsLight(input: {
+  readonly state: BattleState;
+  readonly areaChoice: BattleMagicalDarknessAreaChoice;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "magicalDarknessPointOrigin" }
+  >;
+}): BattleState {
   const dispelledLightEffectRefs = new Set(
     input.areaChoice.spellCreatedLightOverlaps.map(
       (overlap) => overlap.effectRef,
     ),
   );
   return {
-    ...stateWithActiveEffect,
+    ...input.state,
     lightEmitters: input.state.lightEmitters.filter(
       (emitter) =>
         !(

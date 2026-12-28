@@ -24,7 +24,7 @@ describe("Ranger 9 and 10: direct creation matches advancing from 8", () => {
       },
       failure: {
         code: "invalidClassLevelChoices",
-        message: expect.stringContaining("legal distinct selections"),
+        message: expect.stringContaining("ranger_expertise"),
       },
       creationFailure: { tag: "illegalFill", code: "invalidChoice" },
     });

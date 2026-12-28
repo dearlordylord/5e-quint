@@ -11364,6 +11364,16 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
       "Battle runtime MBT does not model summoned creature holes.",
     );
   }
+  if (hole.kind === "simultaneousDamageOrder") {
+    throw new Error(
+      "Battle runtime MBT does not model the order of simultaneous damages.",
+    );
+  }
+  if (hole.kind === "accompaniedTeleportation") {
+    throw new Error(
+      "Battle runtime MBT does not model accompanied teleport holes.",
+    );
+  }
   if (hole.kind === "spatialMeleeSpellAttackProxyPosition") {
     throw new Error(
       "Battle runtime aggregate MBT does not model Spiritual Weapon force-position holes.",

@@ -1,6 +1,7 @@
 // What a question that brings damage asks the table for the damage-taken
 // Reactions of the creatures it can damage (Retaliation, Hellish Rebuke). The
 // engine has no positions, so without these facts no such Reaction is offered.
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type {
   BattleDamageTakenReactionRequest,
   BattleExecutableSpellInvocation,
@@ -15,12 +16,13 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import type { DamageTakenReactionCandidate } from "./damage-taken-reaction-trigger-match.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,
 } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 
 /**
  * The damage-taken trigger of a binding that grants a Retaliation-style
@@ -37,7 +39,10 @@ export function retaliationReactionAttackTrigger({
     : null;
 }
 
-/** The damage-taken Reactions the creature could take now. */
+/**
+ * The damage-taken Reactions the creature could take now. Each is an attack or
+ * a spell, so a misty cloud has none.
+ */
 function damageTakenReactions(
   state: BattleState,
   reactorId: CombatantId,
@@ -45,7 +50,8 @@ function damageTakenReactions(
   const reactor = state.combatants.get(reactorId);
   if (
     !isCharacterBattleCreatureState(reactor) ||
-    !combatantCanTakeReactions(state, reactor)
+    !combatantCanTakeReactions(state, reactor) ||
+    creatureIsMistCloud(reactor)
   ) {
     return [];
   }
@@ -106,7 +112,11 @@ export function damageTakenReactionRequestsField(
     "damageTakenReactionRequests",
     damages.flatMap(({ damageSourceId, damagedIds, distanceIsAsked }) =>
       damagedIds
-        .filter((damagedId) => damagedId !== damageSourceId)
+        .filter(
+          (damagedId) =>
+            damagedId !== damageSourceId &&
+            !barrierSeparates(state, damagedId, damageSourceId),
+        )
         .flatMap((damagedId) => damageTakenReactions(state, damagedId))
         .filter(
           ({ trigger }) => trigger.requiresVisibleSource || !distanceIsAsked,

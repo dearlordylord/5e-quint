@@ -19,11 +19,18 @@
 //   and acts independently".
 // - .references/srd-5.2.1/spells.md, "Command": a creature that fails its save
 //   must "follow the command on its next turn".
+// - .references/srd-5.2.1/spells.md, "Gaseous Form": the target "shape-shifts
+//   ... into a misty cloud", and "the target's only method of movement is a Fly
+//   Speed of 10 feet".
+// - .references/srd-5.2.1/spells.md, "Resilient Sphere": a sphere "encloses a
+//   Large or smaller creature", and "Nothing ... can pass through the barrier,
+//   in or out".
 //
 // Scope: one rider and one mount that shares its Initiative count and has its
 // own place directly after it. How a mount that has moved or acted on its
 // rider's turn has had its turn, and what is settled by a save, are readings
-// (ASSUMPTIONS.md A213). Whether the mount is willing, has the anatomy and is
+// (ASSUMPTIONS.md A213), and so is that a misty cloud neither carries a rider
+// nor rides, and that a barrier around one of the two parts them. Whether the mount is willing, has the anatomy otherwise and is
 // within 5 feet, and where a rider lands, are the table's facts.
 
 module mountedCombat {
@@ -44,6 +51,9 @@ module mountedCombat {
     movementLeftFeet: int,
     prone: bool,
     incapacitated: bool,
+    mistyCloud: bool,
+    // A spell's barrier encloses it, and nobody else.
+    enclosed: bool,
   }
 
   type Mount = {
@@ -55,6 +65,9 @@ module mountedCombat {
     disengaged: bool,
     // A spell decides what it does on its next turn.
     compelled: bool,
+    mistyCloud: bool,
+    // A spell's barrier encloses it, and nobody else.
+    enclosed: bool,
     ridersTurn: RidersTurnUse,
   }
 
@@ -72,11 +85,11 @@ module mountedCombat {
       | Mounted(_) => true
     }
 
-  // Half the Speed, which a Speed of 0 has nothing to pay with.
+  // Half the Speed. A Speed too low for any has nothing to pay with.
   pure def halfSpeedCostFeet(speedFeet: int): int = speedFeet / 2
 
   pure def canPayHalfSpeed(speedFeet: int, movementLeftFeet: int): bool = and {
-    speedFeet > 0,
+    halfSpeedCostFeet(speedFeet) > 0,
     movementLeftFeet >= halfSpeedCostFeet(speedFeet),
   }
 
@@ -86,9 +99,17 @@ module mountedCombat {
     canPayHalfSpeed(rider.speedFeet, rider.movementLeftFeet),
   }
 
+  pure def mountCanCarryRider(pair: Pair): bool = and {
+    pair.mount.size > pair.rider.size,
+    not(pair.mount.mistyCloud),
+    not(pair.rider.mistyCloud),
+    not(pair.mount.enclosed),
+    not(pair.rider.enclosed),
+  }
+
   pure def canMount(pair: Pair, distanceFeet: int): bool = and {
     not(isMounted(pair)),
-    pair.mount.size > pair.rider.size,
+    mountCanCarryRider(pair),
     distanceFeet <= MOUNTING_REACH_FEET,
     riderCanChangeSeat(pair.rider),
   }
@@ -301,8 +322,53 @@ module mountedCombat {
     },
   }
 
+  // An effect that moves the rider too still moves the mount "while you're on
+  // it".
+  pure def afterRiderAndMountMoved(pair: Pair): Pair =
+    afterMountMovedAgainstItsWill(pair)
+
   // What moves the rider alone takes it off its mount.
   pure def afterRiderMovedAlone(pair: Pair): Pair = { ...pair, seat: OnFoot }
+
+  // So does a spell that a willing mount goes along with, to a space of its own.
+  pure def afterMountGoesAlong(pair: Pair): Pair = { ...pair, seat: OnFoot }
+
+  // How far a rider can move by itself outside its own move, such as with a
+  // Readied movement, once it has paid for getting off.
+  pure def movementAfterDismounting(pair: Pair, budgetFeet: int): int = {
+    val speedFeet = pair.rider.speedFeet
+    if (not(isMounted(pair))) budgetFeet
+    else if (pair.rider.prone or not(canPayHalfSpeed(speedFeet, budgetFeet))) 0
+    else budgetFeet - halfSpeedCostFeet(speedFeet)
+  }
+
+  // A barrier leaves no room to move.
+  pure def readiedMovementFeet(pair: Pair): int =
+    if (pair.rider.enclosed) 0
+    else movementAfterDismounting(pair, pair.rider.speedFeet)
+
+  // A ride ends without a save once the mount can't carry its rider any more.
+  pure def afterRideChecked(pair: Pair): Pair =
+    if (mountCanCarryRider(pair)) pair else { ...pair, seat: OnFoot }
+
+  pure def afterRiderBecomesMistyCloud(pair: Pair): Pair =
+    afterRideChecked({ ...pair, rider: { ...pair.rider, mistyCloud: true } })
+
+  pure def afterMountBecomesMistyCloud(pair: Pair): Pair =
+    afterRideChecked({ ...pair, mount: { ...pair.mount, mistyCloud: true } })
+
+  pure def afterRiderEnclosed(pair: Pair): Pair =
+    afterRideChecked({ ...pair, rider: { ...pair.rider, enclosed: true } })
+
+  pure def afterMountEnclosed(pair: Pair): Pair =
+    afterRideChecked({ ...pair, mount: { ...pair.mount, enclosed: true } })
+
+  // The spell that had enclosed one of them is over. Nobody mounts by that.
+  pure def afterBarrierEnds(pair: Pair): Pair = {
+    ...pair,
+    rider: { ...pair.rider, enclosed: false },
+    mount: { ...pair.mount, enclosed: false },
+  }
 
   pure def fallOffSaveIsDue(pair: Pair): bool =
     match pair.seat {

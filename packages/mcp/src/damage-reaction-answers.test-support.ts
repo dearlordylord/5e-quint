@@ -154,54 +154,10 @@ export const castsAtWilling = (targetId: string): Answer =>
       : [];
   });
 
-const DECLINED_REROLLS: Json = {
-  d20TestRerolls: [
-    { kind: "decline", effectKind: "failed_saving_throw_reaction_reroll" },
-  ],
-};
-
-/**
- * The target fails the save, with Advantage where the question lists it. A
- * Bard who could have the save rolled again (Countercharm) declines.
- */
-export const failsSave =
-  (targetId: string, area?: Json): Answer =>
-  (hole) =>
-    hole.kind === "savingThrowOutcome"
-      ? {
-          value: {
-            ...(area === undefined ? {} : { area }),
-            outcomes: [
-              {
-                targetId,
-                succeeded: false,
-                d20TestRoll: hasAdvantage(hole, targetId)
-                  ? {
-                      tag: "multiple",
-                      first: 2,
-                      second: 2,
-                      rollMode: "advantage",
-                    }
-                  : { tag: "single", naturalD20: 2 },
-                ...(Array.isArray(hole.failedSavingThrowReactionRerolls)
-                  ? DECLINED_REROLLS
-                  : {}),
-              },
-            ],
-          },
-        }
-      : undefined;
-
-const hasAdvantage = (hole: Json, targetId: string): boolean =>
-  Schema.decodeUnknownSync(
-    Schema.Struct({
-      targetRollModes: Schema.Array(
-        Schema.Struct({ targetId: Schema.String, rollMode: Schema.String }),
-      ),
-    }),
-  )(hole).targetRollModes.some(
-    (mode) => mode.targetId === targetId && mode.rollMode === "advantage",
-  );
+export {
+  failsSave,
+  succeedsOnSave,
+} from "./damage-saving-throw-answers.test-support.ts";
 
 export const hits: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 25, 15) } : undefined;
@@ -319,25 +275,29 @@ export const declines: Answer = (hole) =>
     ? { value: "decline" }
     : undefined;
 
-export const keepsConcentration: Answer = (hole) =>
-  hole.kind === "concentrationSavingThrow"
-    ? {
-        value: {
-          succeeded: true,
-          d20TestRoll: { tag: "single", naturalD20: 15 },
-        },
-      }
-    : undefined;
+/** The Concentration save, with two equal dice where it has Advantage. */
+const concentrationSave =
+  (succeeded: boolean, face: number): Answer =>
+  (hole) =>
+    hole.kind === "concentrationSavingThrow"
+      ? {
+          value: {
+            succeeded,
+            d20TestRoll: rolled(hole, face, face).d20TestRoll,
+          },
+        }
+      : undefined;
 
-export const losesConcentration: Answer = (hole) =>
-  hole.kind === "concentrationSavingThrow"
-    ? {
-        value: {
-          succeeded: false,
-          d20TestRoll: { tag: "single", naturalD20: 2 },
-        },
-      }
-    : undefined;
+export const keepsConcentration = concentrationSave(true, 15);
+export const losesConcentration = concentrationSave(false, 2);
+
+/** The creature that fell lands, and the fall deals it this much. */
+export const landsFor =
+  (amount: number): Answer =>
+  (hole) =>
+    hole.kind === "fallDamageLanding"
+      ? { value: { kind: "rawFallDamage", amount } }
+      : undefined;
 
 const LeapHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
@@ -423,6 +383,21 @@ export const sendsDartsAt =
     };
   };
 
+/** Teleports to an unoccupied space as far away as the spell allows. */
+export const teleportsFarOff: Answer = (hole) =>
+  hole.kind === "teleportDestination"
+    ? {
+        value: {
+          kind: "unoccupiedVisibleDestination",
+          actorId: hole.actorId,
+          sourceProcedureRef: hole.sourceProcedureRef,
+          destinationId: "across-the-room",
+          distanceFeet: hole.maxDistanceFeet,
+          magicSuppressionTransit: [],
+        },
+      }
+    : undefined;
+
 /** A trait that could leave the creature 1 Hit Point isn't used. */
 export const dealsOrdinaryDamage: Answer = (hole) =>
   hole.kind === "attackDamageDisposition"
@@ -436,25 +411,28 @@ export const noting = (questions: Json[]): Answer =>
     return undefined;
   });
 
-/** Thunderwave catches the Barbarian and pushes it 10 feet away. */
-export const THUNDERWAVE_AREA = {
+/** Thunderwave catches these creatures and pushes each 10 feet away. */
+export const thunderwaveArea = (
+  originAnchorId: string,
+  targetIds: readonly string[],
+) => ({
   kind: "selfOriginCubePushArea",
-  originAnchorId: CASTER,
-  affectedTargetIds: [BARBARIAN],
-  creaturePushes: [
-    {
-      targetId: BARBARIAN,
-      disposition: {
-        kind: "pushed",
-        distanceFeet: 10,
-        destinationId: "ten-feet-away",
-        provokesOpportunityAttacks: false,
-      },
+  originAnchorId,
+  affectedTargetIds: targetIds,
+  creaturePushes: targetIds.map((targetId) => ({
+    targetId,
+    disposition: {
+      kind: "pushed",
+      distanceFeet: 10,
+      destinationId: "ten-feet-away",
+      provokesOpportunityAttacks: false,
     },
-  ],
+  })),
   unsecuredObjectPushes: [],
   audibleBoom: { sound: "thunderous boom", audibleRadiusFeet: 300 },
-};
+});
+
+export const THUNDERWAVE_AREA = thunderwaveArea(CASTER, [BARBARIAN]);
 
 export const FIREBALL_AREA = {
   kind: "pointOriginSphereSaveDamageArea",

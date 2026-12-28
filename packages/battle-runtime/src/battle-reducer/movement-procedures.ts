@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import {
   frightenedSourceApproachIssue,
   type FrightenedRouteLimit,
@@ -132,6 +133,7 @@ import {
   battleMovementPathDraggedCreatureIds,
   battleMovementPathDragsGrappledCreature,
   battleMovementPathIsCrawled,
+  carriedMovementPathCost,
   plainStepMovementActivity,
   priceBattleMovementPath,
   type BattleMovementPathCost,
@@ -649,6 +651,10 @@ type BattleMovementParseMode =
       readonly frightenedLimit?: FrightenedRouteLimit;
     }
   | {
+      readonly kind: "rollOfBarrier";
+      readonly movementBudgetFeet: MovementFeet;
+    }
+  | {
       readonly kind: "fixedCostMovementReplacement";
       readonly effect: FixedCostMovementReplacementEffect;
     }
@@ -675,7 +681,7 @@ export function parseBattleMovement(
   | { readonly tag: "ok"; readonly movement: BattleResolvedMovement }
   | { readonly tag: "invalid"; readonly message: string } {
   const movementBudgetFeet =
-    mode.kind === "budgetedMovement" || mode.kind === "brutalStrikeForcefulBlow"
+    "movementBudgetFeet" in mode
       ? mode.movementBudgetFeet
       : battleMovementBudgetForActor(state, moverId, fill.value.speedKind)
           .remainingFeet;
@@ -696,7 +702,10 @@ export function parseBattleMovement(
     return { tag: "invalid", message: "Current combatant cannot move." };
   }
   /* v8 ignore stop -- @preserve */
-  const pathCost = priceBattleMovementPath(state, mover, fill.value);
+  const pathCost =
+    mode.kind === "rollOfBarrier"
+      ? carriedMovementPathCost(fill.value.path)
+      : priceBattleMovementPath(state, mover, fill.value);
   if (pathCost.tag === "invalid") {
     return { tag: "invalid", message: pathCost.message };
   }
@@ -868,7 +877,7 @@ export function parseBattleMovement(
 function movementSpendsTurnMovement(mode: BattleMovementParseMode): boolean {
   return mode.kind === "budgetedMovement"
     ? mode.spendsTurnMovement
-    : mode.kind !== "brutalStrikeForcefulBlow";
+    : mode.kind !== "brutalStrikeForcefulBlow" && mode.kind !== "rollOfBarrier";
 }
 
 /** Why the table's route is one the mover can't take, or carry another on. */
@@ -1894,7 +1903,11 @@ function validateCreatureSpaceTraversalMovementFact(
     if (occupantIssue !== null) return occupantIssue;
     seenOccupants.add(occupiedSpace.occupantId);
   }
-  return creatureSpaceTraversalDestinationIssue(fact);
+  // "The target can enter and occupy the space of another creature" (Gaseous
+  // Form).
+  return creatureIsMistCloud(mover)
+    ? null
+    : creatureSpaceTraversalDestinationIssue(fact);
 }
 
 function creatureSpaceTraversalOccupantIssue(

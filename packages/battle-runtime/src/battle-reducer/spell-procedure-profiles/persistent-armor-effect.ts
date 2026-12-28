@@ -48,7 +48,7 @@ import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts"
 
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import {
   spellTargetHole,
   spellTargetIsLegal,
@@ -1081,11 +1081,9 @@ function resolvePersistentArmorEffect(
     input.fillSet.targetId,
     input.invocation,
   );
-  return spendSpellCastResources({
+  return spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: originalState,
     startConcentration: false,
   });
 }

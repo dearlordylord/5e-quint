@@ -43,6 +43,7 @@ const CASTING_BOUND_ACTIVE_EFFECT_KINDS = [
   "afterHitDamageAndIllumination",
   "areaMovementDistanceDamage",
   "controlledVerticalSuspension",
+  "creatureTypeWardedArea",
   "directionalPersistentArea",
   "fixedCostMovementReplacement",
   "grantedAreaSaveDamageAction",

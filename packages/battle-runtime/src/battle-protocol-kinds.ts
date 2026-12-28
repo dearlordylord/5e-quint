@@ -217,6 +217,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "summonedCreaturePlacement" as const,
       ),
       byBattleFillKind(
+        "accompaniedTeleportation",
+        () => "accompaniedTeleportation" as const,
+      ),
+      byBattleFillKind(
         "temporaryAbilityCheckRollModeActiveEffectCount",
         () => "temporaryAbilityCheckRollModeActiveEffectCount" as const,
       ),
@@ -255,6 +259,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       byBattleFillKind(
         "triggeredUseDecision",
         () => "triggeredUseDecision" as const,
+      ),
+      byBattleFillKind(
+        "simultaneousDamageOrder",
+        () => "simultaneousDamageOrder" as const,
       ),
       byBattleFillKind(
         "simultaneousEffectOrder",
@@ -347,17 +355,17 @@ function actionSubjectKind(
     byAction("shove", () => "actionContest" as const),
     byAction("escapeGrapple", () => "actionContest" as const),
     byAction("escapeSpellRestraint", () => "actionContest" as const),
-    byAction(
-      "shakeAwakeFromStagedCondition",
+    Match.whenOr(
+      { action: "shakeAwakeFromStagedCondition" },
+      { action: "shakeAwakeFromAreaControl" },
+      { action: "stanchWound" },
+      { action: "studyPhantasm" },
+      { action: "detachCreature" },
+      { action: "extinguishFire" },
+      { action: "endMistCloudForm" },
+      { action: "rollEnclosingBarrier" },
       () => "actionConditionIntervention" as const,
     ),
-    byAction(
-      "shakeAwakeFromAreaControl",
-      () => "actionConditionIntervention" as const,
-    ),
-    byAction("stanchWound", () => "actionConditionIntervention" as const),
-    byAction("detachCreature", () => "actionConditionIntervention" as const),
-    byAction("extinguishFire", () => "actionConditionIntervention" as const),
     Match.exhaustive,
   );
 }
@@ -498,6 +506,10 @@ function runtimeCommandSubjectKind(
       byCommand("startTurn", () => "runtimeTurnBoundary" as const),
       byCommand("movableZoneSave", () => "runtimeSavingThrow" as const),
       byCommand(
+        "creatureTypeWardedAreaCrossingSave",
+        () => "runtimeSavingThrow" as const,
+      ),
+      byCommand(
         "persistentAreaSaveDamageExit",
         () => "runtimeSavingThrow" as const,
       ),
@@ -536,9 +548,14 @@ function runtimeCommandSubjectKind(
         () => "runtimeEffectCleanup" as const,
       ),
       byCommand(
+        "completeSuggestedActivity",
+        () => "runtimeEffectCleanup" as const,
+      ),
+      byCommand(
         "fixedCostMovementReplacement",
         () => "runtimeMovement" as const,
       ),
+      byCommand("dealPhantasmDamage", () => "runtimeEffectControl" as const),
       byCommand(
         "grantedAreaSaveDamageAction",
         () => "runtimeAreaEffect" as const,
@@ -576,6 +593,14 @@ function runtimeCommandSubjectKind(
         () => "runtimeTableDecision" as const,
       ),
       byCommand("reportLightExposure", () => "runtimeTableDecision" as const),
+      byCommand(
+        "reportCreatureTypeWardedAreaOccupants",
+        () => "runtimeTableDecision" as const,
+      ),
+      byCommand(
+        "reportSoundlessAreaOccupants",
+        () => "runtimeTableDecision" as const,
+      ),
       byCommand("releaseReadiedAction", () => "runtimeReaction" as const),
       byCommand("releaseReadiedAttack", () => "runtimeReaction" as const),
       byCommand(

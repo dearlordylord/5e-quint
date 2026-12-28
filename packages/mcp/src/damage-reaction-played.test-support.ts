@@ -13,6 +13,12 @@ export const ActSchema = Schema.Struct({
   subject: Schema.optionalKey(JsonSchema),
   initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
   readyCalls: Schema.optionalKey(Schema.Array(ReadyCallSchema)),
+  // What the ChatGPT surface gives for a report, in place of its calls.
+  arguments: Schema.optionalKey(JsonSchema),
+  routing: Schema.optionalKey(
+    Schema.Struct({ tools: Schema.optionalKey(Schema.Array(Schema.String)) }),
+  ),
+  requiredArguments: Schema.optionalKey(Schema.Array(Schema.String)),
 });
 export const PlayedSchema = Schema.Struct({
   operation: Schema.Struct({

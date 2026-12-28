@@ -9,6 +9,7 @@
 import { movementFeet } from "@dnd/shared/types";
 
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type {
   BattleActiveEffect,
   BattleCreatureState,
@@ -32,6 +33,8 @@ import {
   currentActorId,
 } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
+import { subjectIsInProgress } from "./subject-in-progress.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 /** A rider, the mount it is on, and what its falls have settled. */
@@ -72,7 +75,12 @@ export function rideOnMount(
   return battleRides(state).find(({ mount }) => mount.combatantId === mountId);
 }
 
-/** SRD 5.2.1 "Mounted Combat": "at least one size larger than a rider". */
+/**
+ * SRD 5.2.1 "Mounted Combat": "at least one size larger than a rider and that
+ * has an appropriate anatomy". A misty cloud has none, and doesn't ride either:
+ * its "only method of movement" is its own Fly Speed (Gaseous Form). A barrier
+ * around one of the two keeps the other out (Resilient Sphere).
+ */
 function creatureCanCarryRider(
   state: BattleState,
   mount: BattleCreatureState,
@@ -81,6 +89,9 @@ function creatureCanCarryRider(
   return (
     !combatantIsOffBattlefield(state, mount) &&
     !combatantIsAwayFromBattlefield(rider) &&
+    !creatureIsMistCloud(mount) &&
+    !creatureIsMistCloud(rider) &&
+    !barrierSeparates(state, rider.combatantId, mount.combatantId) &&
     !creatureSizeIsAtMost(
       combatantEffectiveSize(state, mount),
       combatantEffectiveSize(state, rider),
@@ -220,6 +231,19 @@ export function battleWithRiderOnFoot(
 }
 
 /**
+ * The battle once the creature, a rider or a mount, has gone to a space of its
+ * own (Dimension Door brings another creature "to a space within 5 feet of your
+ * destination space"). It went willingly, so nobody saves.
+ */
+export function battleWithRidePartedAt(
+  state: BattleState,
+  creatureId: CombatantId,
+): BattleState {
+  const riderId = rideOnMount(state, creatureId)?.rider.combatantId;
+  return battleWithRiderOnFoot(state, riderId ?? creatureId);
+}
+
+/**
  * The battle as a creature's turn starts. It begins the turn of the mount it
  * controls with its own. A mount that has had its turn that way, or could
  * have, has none left at its own place, and what it did lasts until its next.
@@ -306,7 +330,8 @@ export function battleAfterOwnMovement(
 
 /**
  * The battle once something moved these creatures against their will. A rider
- * moved itself is off its mount. One whose mount was moved owes a save.
+ * whose mount was moved owes a save, also when it was moved with its mount. One
+ * that was moved alone is off its mount.
  */
 export function battleAfterCreaturesWereMoved(
   state: BattleState,
@@ -315,13 +340,13 @@ export function battleAfterCreaturesWereMoved(
   if (movedIds.length === 0) return state;
   return battleRides(state).reduce(
     (battle, { rider, riding }) =>
-      movedIds.includes(rider.combatantId)
-        ? battleWithRiderOnFoot(battle, rider.combatantId)
-        : movedIds.includes(riding.mountId)
-          ? battleWithCreature(battle, {
-              ...rider,
-              riding: { ...riding, mountMoved: true },
-            })
+      movedIds.includes(riding.mountId)
+        ? battleWithCreature(battle, {
+            ...rider,
+            riding: { ...riding, mountMoved: true },
+          })
+        : movedIds.includes(rider.combatantId)
+          ? battleWithRiderOnFoot(battle, rider.combatantId)
           : battle,
     state,
   );
@@ -384,14 +409,6 @@ export function ridesOwingFallSave(state: BattleState): readonly BattleRide[] {
           (isProne(state, rider) && !riding.riderProneSettled) ||
           (isProne(state, mount) && !riding.mountProneSettled),
       );
-}
-
-/** A subject that has begun, or a Reaction to it, goes on before any save. */
-export function subjectIsInProgress(state: BattleState): boolean {
-  return (
-    state.interruptStack.length > 0 ||
-    state.subjectResolutionPhase.kind === "subjectContinuation"
-  );
 }
 
 /** The battle once the save has settled what has happened to the ride. */

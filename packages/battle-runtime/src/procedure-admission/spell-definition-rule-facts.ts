@@ -1,9 +1,13 @@
-import type {
-  Attachment,
-  SpellMechanics,
-  TargetSelection,
+import {
+  topLevelSpellCastingTime,
+  type Attachment,
+  type SpellMechanics,
+  type TargetSelection,
 } from "@dnd/surface/surface/types";
-import type { SpellDefinitionRuleFacts } from "../procedure-execution/spell-rule-facts.ts";
+import {
+  isLongCastingTime,
+  type SpellDefinitionRuleFacts,
+} from "../procedure-execution/spell-rule-facts.ts";
 
 /**
  * Project immutable Spell Definition mechanics at the admission boundary.
@@ -14,11 +18,15 @@ import type { SpellDefinitionRuleFacts } from "../procedure-execution/spell-rule
 export function projectSpellDefinitionRuleFacts(
   mechanics: SpellMechanics,
 ): SpellDefinitionRuleFacts {
+  const castingTime = topLevelSpellCastingTime(mechanics);
   return {
     level: mechanics.level,
     school: mechanics.school,
     range: mechanics.range,
     duration: mechanics.duration,
+    ...(castingTime !== null && isLongCastingTime(castingTime)
+      ? { longCastingTime: castingTime }
+      : {}),
     components: {
       verbal: mechanics.components.v,
       somatic: mechanics.components.s,

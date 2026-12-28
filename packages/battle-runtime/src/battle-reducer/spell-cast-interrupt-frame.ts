@@ -17,7 +17,7 @@ import {
   type SubtleSpellSuppressedComponentFact,
 } from "./metamagic-support.ts";
 import { spellInvocationCastLevel } from "./spells-effective-level.ts";
-import { statBlockLongCastingTime } from "./long-casting-readiness.ts";
+import { invocationLongCastingTime } from "./long-casting-readiness.ts";
 import { Option } from "effect";
 
 type SpellCastInterruptFrameInput = {
@@ -38,7 +38,7 @@ type SpellCastInterruptFrameInput = {
 );
 
 export function spellCastMetamagicApplicationsInput(
-  applications: readonly CharacterBattleMetamagicOptionFact[],
+  applications: readonly CharacterBattleMetamagicOptionFact[] = [],
 ):
   | { readonly metamagicApplications?: never }
   | {
@@ -75,7 +75,7 @@ export function spellCastInterruptFrame(
               resourcePoolRef: resource.resourcePoolRef,
             }
           : resource.tag === "statBlockLimited" &&
-              Option.isNone(statBlockLongCastingTime(input.invocation))
+              Option.isNone(invocationLongCastingTime(input.invocation))
             ? {
                 kind: "statBlockLimited",
                 resourcePoolRef: resource.resourcePoolRef,

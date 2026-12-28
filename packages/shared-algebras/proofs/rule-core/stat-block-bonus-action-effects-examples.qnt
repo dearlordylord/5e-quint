@@ -50,17 +50,24 @@ module statBlockBonusActionEffectsExamples {
 
   run test_ranges =
     all {
-      assert(canHeal(0)),
-      assert(canHeal(5)),
-      assert(not(canHeal(6))),
-      assert(canGlareAt(60, false, true)),
-      assert(not(canGlareAt(61, false, true))),
-      assert(not(canGlareAt(5, false, false))),
-      assert(not(canGlareAt(0, true, true))),
+      assert(canHeal(0, true, false)),
+      assert(canHeal(5, false, false)),
+      assert(not(canHeal(6, false, false))),
+      assert(canGlareAt(60, false, true, false)),
+      assert(not(canGlareAt(61, false, true, false))),
+      assert(not(canGlareAt(5, false, false, false))),
+      assert(not(canGlareAt(0, true, true, false))),
       assert(canTeleportTo(60, true)),
       assert(not(canTeleportTo(61, true))),
       assert(not(canTeleportTo(0, true))),
       assert(not(canTeleportTo(30, false))),
+    }
+
+  run test_nothing_but_the_creature_itself_is_reached_from_a_barrier =
+    all {
+      assert(canHeal(0, true, true)),
+      assert(not(canHeal(5, false, true))),
+      assert(not(canGlareAt(5, false, true, true))),
     }
 
   run test_fear_lasts_until_the_end_of_the_summoners_next_turn = {

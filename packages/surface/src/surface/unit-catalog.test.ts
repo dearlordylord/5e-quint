@@ -416,7 +416,7 @@ describe("SRD Unit catalog boundary", () => {
 
   // SRD 5.2.1's lists of level 4 and 5 spells for each class. They leave out
   // the spells with no Surface record yet: Faithful Hound, Giant Insect,
-  // Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret Chest.
+  // Hallucinatory Terrain, Private Sanctum and Secret Chest.
   // A list goes up to the highest Spell Slot of its class's progression, so
   // the Ranger's stops at level 4.
   test.each([
@@ -567,6 +567,7 @@ describe("SRD Unit catalog boundary", () => {
         "locate_creature",
         "phantasmal_killer",
         "polymorph",
+        "resilient_sphere",
         "stone_shape",
         "stoneskin",
         "vitriolic_sphere",
@@ -1173,7 +1174,10 @@ describe("SRD Unit catalog boundary", () => {
         duration: {
           kind: "concentration",
           upTo: { unit: "hour", amount: 8 },
-          earlyEnd: [{ kind: "target_damaged_by_caster_or_ally" }],
+          earlyEnd: [
+            { kind: "target_damaged_by_caster_or_ally" },
+            { kind: "target_completes_suggested_activity" },
+          ],
         },
         phases: [
           {
@@ -1186,6 +1190,8 @@ describe("SRD Unit catalog boundary", () => {
                 selection: {
                   mode: "one",
                   targetKinds: ["creature"],
+                  visibility: "caster_can_see",
+                  comprehension: "hears_and_understands_caster",
                 },
               },
             },
@@ -3531,6 +3537,53 @@ describe("SRD Unit catalog boundary", () => {
         },
       ]);
     }
+  });
+
+  test("decodes Daylight as sunlight from a point or an object", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+    expect(result.catalog.requireUnit("daylight")).toMatchObject({
+      kind: "spell",
+      mechanics: {
+        family: "ongoing_effect",
+        level: 3,
+        castingTime: { kind: "action" },
+        range: { kind: "point", feet: 60 },
+        duration: { kind: "timed", value: { unit: "hour", amount: 1 } },
+        components: { v: true, s: true, m: false },
+        attachment: {
+          kind: "hole",
+          value: {
+            kind: "area",
+            shape: { kind: "sphere", radiusFeet: 60 },
+            origin: {
+              kind: "point_or_object_within_range",
+              objectTargetRelation: "not_worn_or_carried",
+            },
+          },
+        },
+        operations: [
+          {
+            trigger: { kind: "passive" },
+            effect: {
+              kind: "emit_bright_and_dim_illumination",
+              brightRadiusFeet: 60,
+              dimAdditionalFeet: 60,
+              sunlight: true,
+            },
+          },
+          {
+            trigger: { kind: "passive" },
+            effect: {
+              kind: "end_overlapping_spell_created_darkness",
+              maxSpellLevel: 3,
+            },
+          },
+        ],
+      },
+    });
   });
 
   test("decodes Moonbeam with lossless Dim Light source fact, shared per-turn save limiter, and conditional shape-shift rider", () => {

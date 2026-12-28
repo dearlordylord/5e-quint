@@ -14,7 +14,6 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import type { BattleSubject } from "../battle-subjects.ts";
@@ -38,6 +37,7 @@ import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
 /**
  * The spell procedures whose damage routes settle the grant. A cast through
@@ -289,7 +289,7 @@ function recipientHole(
     sourceProcedureRef: grant.procedureRef,
     grantedTemporaryHitPoints: grant.temporaryHitPoints,
     recipientRangeFeet: movementFeet(grant.recipientRangeFeet),
-    otherCreatureChoices: combatantsOnBattlefield(cast.state)
+    otherCreatureChoices: combatantsReachableBy(cast.state, cast.casterId)
       .filter(
         (combatant) =>
           combatant.combatantId !== cast.casterId &&

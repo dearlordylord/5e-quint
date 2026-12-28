@@ -6,7 +6,7 @@ module mountedCombatExamples {
   // A Medium rider with Speed 30 and a Large mount with Speed 60, on foot at
   // the start of the rider's turn.
   pure val ON_FOOT: Pair = {
-    rider: { size: 3, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false },
+    rider: { size: 3, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false },
     mount: {
       size: 4,
       speedFeet: 60,
@@ -15,6 +15,8 @@ module mountedCombatExamples {
       dodging: true,
       disengaged: false,
       compelled: false,
+      mistyCloud: false,
+      enclosed: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,
@@ -38,6 +40,54 @@ module mountedCombatExamples {
       // Half of 25 feet, rounded down.
       assert(halfSpeedCostFeet(25) == 12),
       assert(RIDING.rider.movementLeftFeet == 15),
+    }
+
+  run test_a_misty_cloud_neither_carries_a_rider_nor_rides = {
+    val mistyMount = afterMountBecomesMistyCloud(RIDING)
+    val mistyRider = afterRiderBecomesMistyCloud(RIDING)
+    all {
+      assert(not(isMounted(mistyMount))),
+      assert(not(isMounted(mistyRider))),
+      // The ride ends without a saving throw, and nobody falls.
+      assert(not(fallOffSaveIsDue(mistyMount))),
+      assert(not(mistyRider.rider.prone)),
+      assert(not(canMount(ON_FOOT.withMount({ ...ON_FOOT.mount, mistyCloud: true }), 5))),
+      assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, mistyCloud: true }), 5))),
+    }
+  }
+
+  run test_a_barrier_around_either_parts_rider_and_mount = {
+    val enclosedMount = afterMountEnclosed(RIDING)
+    val enclosedRider = afterRiderEnclosed(RIDING)
+    all {
+      assert(not(isMounted(enclosedMount))),
+      assert(not(isMounted(enclosedRider))),
+      assert(not(fallOffSaveIsDue(enclosedMount))),
+      assert(not(enclosedRider.rider.prone)),
+      assert(not(canMount(ON_FOOT.withMount({ ...ON_FOOT.mount, enclosed: true }), 5))),
+      assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, enclosed: true }), 5))),
+      assert(not(isMounted(afterBarrierEnds(enclosedMount)))),
+      assert(canMount({ ...afterBarrierEnds(enclosedMount), rider: ON_FOOT.rider }, 5)),
+    }
+  }
+
+  run test_a_mount_that_a_spell_takes_along_leaves_its_rider =
+    all {
+      assert(not(isMounted(afterMountGoesAlong(RIDING)))),
+      assert(not(fallOffSaveIsDue(afterMountGoesAlong(RIDING)))),
+    }
+
+  run test_a_rider_pays_to_get_off_when_it_moves_outside_its_move =
+    all {
+      assert(readiedMovementFeet(ON_FOOT) == 30),
+      assert(readiedMovementFeet(RIDING) == 15),
+      // A feature that lets it move half its Speed.
+      assert(movementAfterDismounting(RIDING, 15) == 0),
+      // Nothing to pay with, so it can't get off.
+      assert(movementAfterDismounting(
+        { ...RIDING, rider: { ...RIDING.rider, speedFeet: 0 } }, 15) == 0),
+      assert(readiedMovementFeet(afterRiderKnockedProne(RIDING)) == 0),
+      assert(readiedMovementFeet(afterRiderEnclosed(RIDING)) == 0),
     }
 
   run test_a_mount_moves_and_acts_on_the_turn_it_is_mounted =
@@ -136,6 +186,7 @@ module mountedCombatExamples {
       assert(fallOffSaveIsDue(afterMountKnockedProne(RIDING))),
       assert(fallOffSaveIsDue(afterMountMovedAgainstItsWill(RIDING))),
       assert(not(fallOffSaveIsDue(afterMountMovedAgainstItsWill(ON_FOOT)))),
+      assert(fallOffSaveIsDue(afterRiderAndMountMoved(RIDING))),
       assert(not(fallOffSaveIsDue(afterRiderDropsProne(RIDING)))),
       assert(not(fallOffSaveIsDue(afterMountDropsProne(RIDING)))),
       assert(not(isMounted(afterRiderMovedAlone(RIDING)))),

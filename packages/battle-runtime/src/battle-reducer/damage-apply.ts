@@ -43,6 +43,7 @@ import type {
 import {
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
+  isConditionEndedByCastersSide,
 } from "../active-effect/condition-ledger.ts";
 import type {
   StatBlockAttackLimit,
@@ -181,6 +182,7 @@ import {
   grantedFlightEndFallCleanupFramesForExpiredEffects,
   isEndedFlySpeedGrantEffectSource,
 } from "./granted-flight-end-fall-cleanup.ts";
+import { battleWithoutMistCloudForms } from "./mist-cloud-form-end.ts";
 import {
   checkSaveGatedConditionWithRepeatDamageRepeatSaveFills,
   saveGatedConditionWithRepeatEffects,
@@ -192,6 +194,7 @@ import {
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
   battleAfterDamageEndsDependentConditions,
+  combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources,
   removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffectFromTarget,
 } from "./spell-condition-effects-helpers.ts";
@@ -738,8 +741,8 @@ function battleWithReducedCreature(input: {
 }
 
 /**
- * What a creature's drop to 0 Hit Points does to others, from damage or a Hit
- * Point loss. `shareDamage` deals the damage that others take with it.
+ * What a creature's drop to 0 Hit Points does besides to its own Hit Points,
+ * from damage or a Hit Point loss. `shareDamage` deals the damage that others take with it.
  */
 function battleAfterZeroHitPointConsequences(input: {
   readonly state: BattleState;
@@ -747,12 +750,16 @@ function battleAfterZeroHitPointConsequences(input: {
   readonly nextHp: Hp;
   readonly shareDamage: (state: BattleState) => BattleState;
 }): BattleState {
+  const { combatantId, hp } = input.target;
   return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
     input.shareDamage(
       applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
-        state: input.state,
-        targetId: input.target.combatantId,
-        priorHp: input.target.hp,
+        state:
+          hp > 0 && input.nextHp === 0
+            ? battleWithoutMistCloudForms(input.state, combatantId)
+            : input.state,
+        targetId: combatantId,
+        priorHp: hp,
         nextHp: input.nextHp,
       }),
     ),
@@ -1055,16 +1062,16 @@ export function damageLifecycleConcentrationSavingThrowFillCheck(input: {
     }
   | { readonly tag: "invalid"; readonly message: string } {
   const holes = damageLifecycleConcentrationSavingThrowHoles(input);
-  const missingHoles = holes.filter(
-    (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
-  );
-  if (isReadonlyArrayNonEmpty(missingHoles)) {
-    return { tag: "needsHoles", holes: missingHoles };
-  }
   const everyFillHasMatchingHole = input.fills.every((fill) =>
     holes.some((candidate) => candidate.holeId === fill.holeId),
   );
   if (everyFillHasMatchingHole) {
+    const missingHoles = holes.filter(
+      (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
+    );
+    if (isReadonlyArrayNonEmpty(missingHoles)) {
+      return { tag: "needsHoles", holes: missingHoles };
+    }
     return { tag: "ok", holes };
   }
   return {
@@ -1314,7 +1321,8 @@ function linkedDefenseResistanceDamageShareCaster(
   if (
     caster === undefined ||
     caster.combatantId === target.combatantId ||
-    Number(caster.hp) === 0
+    Number(caster.hp) === 0 ||
+    barrierSeparates(state, target.combatantId, casterId)
   ) {
     return null;
   }
@@ -1697,18 +1705,21 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   if (target === undefined) {
     return state;
   }
+  const endedByCastersSide = target.activeEffects.filter(
+    (effect): effect is ConditionActiveEffect =>
+      isConditionEndedByCastersSide(effect) &&
+      (damageSourceId === effect.sourceCombatantId ||
+        relationshipDecisions.some(
+          (decision) =>
+            decision.kind === "targetDamagedByCasterOrAlly" &&
+            decision.targetId === targetId &&
+            decision.effectSourceId === effect.sourceCombatantId &&
+            decision.sourceIsAlly,
+        )),
+  );
   const expiring = target.activeEffects.filter(
     (effect): effect is ConditionActiveEffect =>
-      (isConditionActiveEffectEndingBy(effect, "escape") &&
-        effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
-        (damageSourceId === effect.sourceCombatantId ||
-          relationshipDecisions.some(
-            (decision) =>
-              decision.kind === "targetDamagedByCasterOrAlly" &&
-              decision.targetId === targetId &&
-              decision.effectSourceId === effect.sourceCombatantId &&
-              decision.sourceIsAlly,
-          ))) ||
+      endedByCastersSide.some((ended) => ended === effect) ||
       isConditionActiveEffectEndingBy(effect, "anyDamage") ||
       isConditionActiveEffectEndingBy(
         effect,
@@ -1724,7 +1735,11 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   const nextCombatant: BattleCreatureState = { ...target, activeEffects };
   return {
     ...state,
-    combatants: new Map(state.combatants).set(targetId, nextCombatant),
+    combatants:
+      combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources(
+        new Map(state.combatants).set(targetId, nextCombatant),
+        endedByCastersSide,
+      ),
   };
 }
 
@@ -2005,6 +2020,7 @@ function applyDamageToZeroHitPointCreature(
 }
 
 import type { HpDamageProjection } from "./battle-runtime-protocol.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 import {
   stateAfterFrostsChill,
   stateWithGiantAncestryDamageUsesSpent,

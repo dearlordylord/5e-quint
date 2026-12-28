@@ -401,6 +401,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.rollEnclosingBarrier": account(
+      "operation",
+      "action.rollEnclosingBarrier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts",
+        "resolveRollEnclosingBarrier",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.extinguishFire": account(
       "operation",
       "action.extinguishFire",
@@ -410,12 +419,30 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.endMistCloudForm": account(
+      "operation",
+      "action.endMistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "resolveEndMistCloudForm",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
       at(
         "packages/battle-runtime/src/battle-reducer/stanch-wound.ts",
         "resolveStanchWound",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "action.studyPhantasm": account(
+      "operation",
+      "action.studyPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts",
+        "resolveStudyPhantasm",
       ),
       REASONS.admittedSubject,
     ),
@@ -820,6 +847,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.completeSuggestedActivity": account(
+      "operation",
+      "runtimeCommand.completeSuggestedActivity",
+      at(
+        "packages/battle-runtime/src/battle-reducer/suggested-activity.ts",
+        "resolveCompleteSuggestedActivity",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.dealPhantasmDamage": account(
+      "operation",
+      "runtimeCommand.dealPhantasmDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+        "resolveDealPhantasmDamage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endAttachment": account(
       "operation",
       "runtimeCommand.endAttachment",
@@ -1018,6 +1063,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.creatureTypeWardedAreaCrossingSave": account(
+      "operation",
+      "runtimeCommand.creatureTypeWardedAreaCrossingSave",
+      at(
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts",
+        "resolveCreatureTypeWardedAreaCrossingSave",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.movableZoneSave": account(
       "operation",
       "runtimeCommand.movableZoneSave",
@@ -1177,6 +1231,24 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/active-spell-control-procedures.ts",
         "resolveReplaceSelfTransformationModeCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportCreatureTypeWardedAreaOccupants": account(
+      "operation",
+      "runtimeCommand.reportCreatureTypeWardedAreaOccupants",
+      at(
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts",
+        "resolveCreatureTypeWardedAreaOccupantsReport",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportSoundlessAreaOccupants": account(
+      "operation",
+      "runtimeCommand.reportSoundlessAreaOccupants",
+      at(
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "resolveSoundlessAreaOccupantsReport",
       ),
       REASONS.admittedSubject,
     ),
@@ -1553,6 +1625,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
     ),
+    "action.rollEnclosingBarrier": account(
+      "operation",
+      "action.rollEnclosingBarrier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
     "action.extinguishFire": account(
       "operation",
       "action.extinguishFire",
@@ -1562,9 +1643,27 @@ export const OPERATION_ACCOUNTING = {
       ),
       "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
     ),
+    "action.endMistCloudForm": account(
+      "operation",
+      "action.endMistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.studyPhantasm": account(
+      "operation",
+      "action.studyPhantasm",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",
@@ -2142,6 +2241,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    simultaneousDamageOrder: account(
+      "continuation",
+      "simultaneousDamageOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     endTurnOccurrenceOrder: account(
       "continuation",
       "endTurnOccurrenceOrder",
@@ -2217,6 +2325,15 @@ export const OPERATION_ACCOUNTING = {
     summonedCreaturePlacement: account(
       "continuation",
       "summonedCreaturePlacement",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    accompaniedTeleportation: account(
+      "continuation",
+      "accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -2892,6 +3009,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    saveGatedPhantasm: account(
+      "dispatch",
+      "saveGatedPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     compositeTargetBuffWithAftermath: account(
       "dispatch",
       "compositeTargetBuffWithAftermath",
@@ -2928,6 +3054,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    mistCloudForm: account(
+      "dispatch",
+      "mistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     spellDamageZeroHitPointProtection: account(
       "dispatch",
       "spellDamageZeroHitPointProtection",
@@ -2949,6 +3084,15 @@ export const OPERATION_ACCOUNTING = {
     controlledVerticalSuspension: account(
       "dispatch",
       "controlledVerticalSuspension",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    enclosingBarrier: account(
+      "dispatch",
+      "enclosingBarrier",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3120,6 +3264,33 @@ export const OPERATION_ACCOUNTING = {
     magicalDarknessPointOrigin: account(
       "dispatch",
       "magicalDarknessPointOrigin",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    creatureTypeWardedArea: account(
+      "dispatch",
+      "creatureTypeWardedArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    sunlightEmission: account(
+      "dispatch",
+      "sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    soundlessArea: account(
+      "dispatch",
+      "soundlessArea",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3372,6 +3543,15 @@ export const OPERATION_ACCOUNTING = {
     creatureSummoning: account(
       "dispatch",
       "creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    accompaniedTeleportation: account(
+      "dispatch",
+      "accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3650,6 +3830,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    saveGatedPhantasm: account(
+      "operation",
+      "cast:saveGatedPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     compositeTargetBuffWithAftermath: account(
       "operation",
       "cast:compositeTargetBuffWithAftermath",
@@ -3686,6 +3875,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    mistCloudForm: account(
+      "operation",
+      "cast:mistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     spellDamageZeroHitPointProtection: account(
       "operation",
       "cast:spellDamageZeroHitPointProtection",
@@ -3707,6 +3905,15 @@ export const OPERATION_ACCOUNTING = {
     controlledVerticalSuspension: account(
       "operation",
       "cast:controlledVerticalSuspension",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    enclosingBarrier: account(
+      "operation",
+      "cast:enclosingBarrier",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3878,6 +4085,33 @@ export const OPERATION_ACCOUNTING = {
     magicalDarknessPointOrigin: account(
       "operation",
       "cast:magicalDarknessPointOrigin",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    creatureTypeWardedArea: account(
+      "operation",
+      "cast:creatureTypeWardedArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    sunlightEmission: account(
+      "operation",
+      "cast:sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    soundlessArea: account(
+      "operation",
+      "cast:soundlessArea",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -4157,6 +4391,15 @@ export const OPERATION_ACCOUNTING = {
     creatureSummoning: account(
       "operation",
       "cast:creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    accompaniedTeleportation: account(
+      "operation",
+      "cast:accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

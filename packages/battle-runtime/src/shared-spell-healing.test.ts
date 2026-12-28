@@ -28,6 +28,7 @@ import {
 } from "./mounted-combat.test-support.ts";
 import {
   beside,
+  besideEnclosedSteed,
   cureWoundsId,
   curedRider,
   SPELLCASTING_FOE,
@@ -48,6 +49,15 @@ const foesTurn = (
   { rider = 50, steed = 5 } = {},
 ): BattlePlay =>
   wounded(ended(ended(battle("celestial", SPELLCASTING_FOE))), rider, steed);
+
+/** The caster can cast Cure Wounds once itself. */
+const CURING_CASTER: Parameters<typeof beside>[1] = {
+  preparedSpells: [spellRecord(findSteedUnitId), spellRecord(cureWoundsId)],
+  spellSlots: [
+    { spellLevel: 1, count: 1 },
+    { spellLevel: 2, count: 1 },
+  ],
+};
 
 describe("Life Bond", () => {
   test("restores as many Hit Points to the steed within 5 feet", () => {
@@ -116,13 +126,7 @@ describe("Life Bond", () => {
   });
 
   test("works for the caster's own spell", () => {
-    const start = beside("celestial", {
-      preparedSpells: [spellRecord(findSteedUnitId), spellRecord(cureWoundsId)],
-      spellSlots: [
-        { spellLevel: 1, count: 1 },
-        { spellLevel: 2, count: 1 },
-      ],
-    });
+    const start = beside("celestial", CURING_CASTER);
     const castersNext = wounded(
       ended(ended(ended(commanded(start, "mountCreature")))),
       50,
@@ -130,6 +134,20 @@ describe("Life Bond", () => {
     );
     const cured = curedRider(castersNext, riderId, [3, 4]);
     expect(hpOf(cured, steedId) - 5).toBe(hpOf(cured, riderId) - 50);
+  });
+
+  // spells.md, "Resilient Sphere": "Nothing ... can pass through the barrier, in
+  // or out".
+  test("shares nothing through a barrier around the steed", () => {
+    const start = wounded(
+      besideEnclosedSteed("celestial", CURING_CASTER),
+      50,
+      5,
+    );
+    const cured = curedRider(start, riderId, [3, 4]);
+    expect(hpOf(cured, riderId)).toBeGreaterThan(50);
+    expect(hpOf(cured, steedId)).toBe(5);
+    expect(commandAct(cured, "shareRegainedHitPoints")).toBeUndefined();
   });
 
   test("refuses each wrong answer, and then takes the right one", () => {

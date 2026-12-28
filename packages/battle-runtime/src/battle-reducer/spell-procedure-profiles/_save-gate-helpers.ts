@@ -80,6 +80,7 @@ import type {
   SaveGatedConditionSpellTargeting,
   SaveGatedDamageSpellTargeting,
 } from "../../procedure-execution/spell-invocation-vocabulary.ts";
+import type { SpellAddresseeRequirement } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import {
   spellConsumedMaterialEvidencePaths,
   spellDurationChildCoordinates,
@@ -199,6 +200,7 @@ export type SaveGatedConditionMechanicsFacts = {
   readonly targetCreatureTypes: SaveGateConditionSpell["targetCreatureTypes"];
   readonly effect: SaveGatedConditionEffectFacts;
   readonly saveRollModeRule: SaveGateConditionSpell["saveRollModeRule"];
+  readonly addressee?: SpellAddresseeRequirement;
 };
 
 /** Apply contextual spell-slot scaling to immutable targeting facts. */
@@ -1188,6 +1190,15 @@ const BEAST_DOMINATION_DURATION_TIERS = [
   { atSlot: 6, amount: 60 },
   { atSlot: 7, amount: 480 },
 ] as const;
+// spells.md "Suggestion": "Level 2 Enchantment", "Range: 30 feet" and
+// "Duration: Concentration, up to 8 hours".
+const SUGGESTED_ACTIVITY_SPELL_LEVEL = 2;
+const SUGGESTED_ACTIVITY_RANGE_FEET = 30;
+const SUGGESTED_ACTIVITY_DURATION_HOURS = 8;
+const SUGGESTED_ACTIVITY_EARLY_END_TRIGGERS = [
+  "target_damaged_by_caster_or_ally",
+  "target_completes_suggested_activity",
+] as const;
 const AREA_RESTRAINT_RANGE_FEET = 90;
 const AREA_CONDITION_IMMUNITY_BASE_SPELL_LEVEL = 2;
 const AREA_CONDITION_IMMUNITY_RANGE_FEET = 60;
@@ -1559,6 +1570,7 @@ export function saveGatedConditionInvocationsFromFacts(
       effect,
       saveRollModeRule: input.facts.saveRollModeRule,
       rangeFeet,
+      ...optionalProperty("addressee", input.facts.addressee),
     },
   ];
 }
@@ -1666,6 +1678,7 @@ const SAVE_GATED_CONDITION_VARIANTS = [
   "dashAway",
   "demiplaneTransport",
   "directedMovement",
+  "suggestedActivity",
 ] as const;
 type SaveGatedConditionVariant = (typeof SAVE_GATED_CONDITION_VARIANTS)[number];
 
@@ -1774,7 +1787,7 @@ function saveGateCombineNarrowedParses<First, Second, Value, Failure>(
 
 type SaveGatedConditionAttachmentFacts = Pick<
   SaveGatedConditionMechanicsFacts,
-  "targeting" | "targetCreatureTypes"
+  "targeting" | "targetCreatureTypes" | "addressee"
 >;
 
 type SaveGatedConditionAttachmentParse = SaveGateNarrowedParse<
@@ -1976,6 +1989,20 @@ function saveGatedConditionEffectFacts(
       }),
     ),
     Match.when(
+      "suggestedActivity",
+      (): SaveGatedConditionEffectFacts => ({
+        kind: "fixed" as const,
+        condition: "charmed" as const,
+        expiration: "spellDuration" as const,
+        escape: {
+          kind: "targetDamagedByCasterOrAlly" as const,
+          alsoEndsWhen: "suggestedActivityCompleted" as const,
+        },
+        turnStartDamage: null,
+        repeatSave: null,
+      }),
+    ),
+    Match.when(
       "dashAway",
       (): SaveGatedConditionEffectFacts => ({
         kind: "dropHeldAndDashAway" as const,
@@ -2049,6 +2076,9 @@ function saveGatedConditionAttachmentParse(
     ),
     Match.when({ kind: "anyNumberOfTargets" }, () =>
       saveGatedConditionAnyNumberOfTargetsAttachmentParse(phase),
+    ),
+    Match.when({ kind: "addressedTarget" }, () =>
+      saveGatedConditionAddressedTargetAttachmentParse(phase),
     ),
     Match.exhaustive,
   );
@@ -2132,7 +2162,11 @@ function saveGatedConditionTargetListAttachmentParse(
   }
   const selection = attachment.value.selection;
   const count = countOf(selection);
-  if (count === null || !isCreatureOnlyTargetSelection(selection)) {
+  if (
+    count === null ||
+    !isCreatureOnlyTargetSelection(selection) ||
+    "comprehension" in selection
+  ) {
     return invalidSaveGatedConditionAttachment();
   }
   const targetCreatureTypes = saveGatedConditionTargetCreatureTypes(
@@ -2168,6 +2202,34 @@ function saveGatedConditionAnyNumberOfTargetsAttachmentParse(
         value: {
           targeting: { kind: "anyNumberOfTargets" },
           targetCreatureTypes: null,
+        },
+      }
+    : invalidSaveGatedConditionAttachment();
+}
+
+/** One creature of any type that the caster sees and that hears and understands it. */
+function saveGatedConditionAddressedTargetAttachmentParse(
+  phase: SaveGatePhase,
+): SaveGatedConditionAttachmentParse {
+  const attachment = phase.attachment;
+  if (attachment.kind !== "hole" || attachment.value.kind !== "target") {
+    return invalidSaveGatedConditionAttachment();
+  }
+  const selection = attachment.value.selection;
+  return allAdmissionFactsHold(
+    selection.mode === "one",
+    isCreatureOnlyTargetSelection(selection),
+    targetSelectionTypeFilter(selection) === undefined,
+    "visibility" in selection && selection.visibility === "caster_can_see",
+    "comprehension" in selection &&
+      selection.comprehension === "hears_and_understands_caster",
+  )
+    ? {
+        tag: "supported",
+        value: {
+          targeting: { kind: "targetList", count: "one" },
+          targetCreatureTypes: null,
+          addressee: "casterSeesAndIsUnderstoodBy",
         },
       }
     : invalidSaveGatedConditionAttachment();
@@ -2268,11 +2330,29 @@ function saveGatedConditionVariantFromCondition(
   const targetVariant = saveGatedConditionTargetVariant(phase, failedCondition);
   if (targetVariant !== null) return targetVariant;
   if (failedCondition === "charmed" && isSingleTargetPhase(phase)) {
-    return "domination";
+    return singleTargetCharmVariant(spell.mechanics.duration);
   }
   return spell.mechanics.duration.kind === "concentration"
     ? "paralysis"
     : "charm";
+}
+
+function singleTargetCharmVariant(
+  duration: SaveGateDuration,
+): "suggestedActivity" | "domination" {
+  return saveGateEarlyEndTriggers(duration).includes(
+    "target_completes_suggested_activity",
+  )
+    ? "suggestedActivity"
+    : "domination";
+}
+
+function saveGateEarlyEndTriggers(duration: SaveGateDuration) {
+  return spellDurationChildCoordinates(duration).flatMap((child) =>
+    child.branch === "ending" && child.ending.kind === "earlyEnd"
+      ? [child.ending.trigger.kind]
+      : [],
+  );
 }
 
 /** The levels of the charms that run: Charm Person, Charm Monster and their kin. */
@@ -2283,9 +2363,9 @@ const RUNNING_CHARM_SPELL_LEVELS: readonly number[] = [
 ];
 
 /**
- * Dominate Beast is the one charm on a single chosen creature that runs. A
- * charm on another creature type, at a level no charm that runs has, is another
- * spell, such as Dominate Person, Geas or Suggestion, not a malformed one.
+ * Dominate Beast is the one domination that runs. A charm on a single chosen
+ * creature of another type, at a level no charm that runs has, is another
+ * spell, such as Dominate Person or Geas, not a malformed one.
  */
 function isAnotherSingleTargetCharm(
   spell: ActivationSpellMechanicsSource,
@@ -2375,7 +2455,11 @@ type SaveGatedConditionVariantFacts = {
   readonly rangeFeet: number;
   readonly ability: Ability;
   readonly duration:
-    | { readonly kind: "concentration"; readonly amount: 1 }
+    | {
+        readonly kind: "concentration";
+        readonly unit: "hour" | "minute";
+        readonly amount: number;
+      }
     | {
         readonly kind: "timed";
         readonly unit: "hour" | "minute" | "round";
@@ -2386,7 +2470,8 @@ type SaveGatedConditionVariantFacts = {
     | { readonly kind: "selfCone"; readonly lengthFeet: MovementFeet }
     | { readonly kind: "oneTarget"; readonly creatureType: CreatureType }
     | { readonly kind: "pointCube" }
-    | { readonly kind: "anyNumberOfTargets" };
+    | { readonly kind: "anyNumberOfTargets" }
+    | { readonly kind: "addressedTarget" };
   readonly repeatCount: 0 | 1;
 };
 
@@ -2429,7 +2514,7 @@ function saveGatedConditionVariantFacts(
         level: DASH_AWAY_BASE_SPELL_LEVEL,
         rangeFeet: 0,
         ability: "wis",
-        duration: { kind: "concentration", amount: 1 },
+        duration: { kind: "concentration", unit: "minute", amount: 1 },
         target: { kind: "selfCone", lengthFeet: DASH_AWAY_CONE_LENGTH_FEET },
         repeatCount: 1,
       }),
@@ -2440,7 +2525,7 @@ function saveGatedConditionVariantFacts(
         level: 1,
         rangeFeet: AREA_RESTRAINT_RANGE_FEET,
         ability: "str",
-        duration: { kind: "concentration", amount: 1 },
+        duration: { kind: "concentration", unit: "minute", amount: 1 },
         target: { kind: "pointCube" },
         repeatCount: 0,
       }),
@@ -2455,7 +2540,7 @@ function saveGatedConditionVariantFacts(
           ? HUMANOID_PARALYSIS_RANGE_FEET
           : CREATURE_PARALYSIS_RANGE_FEET,
         ability: "wis",
-        duration: { kind: "concentration", amount: 1 },
+        duration: { kind: "concentration", unit: "minute", amount: 1 },
         target: {
           kind: "target",
           creatureType: humanoidTarget ? "humanoid" : null,
@@ -2465,12 +2550,27 @@ function saveGatedConditionVariantFacts(
     ),
     Match.when("charm", () => charmVariantFacts(targetTypeFilter?.[0])),
     Match.when(
+      "suggestedActivity",
+      (): SaveGatedConditionVariantFacts => ({
+        level: SUGGESTED_ACTIVITY_SPELL_LEVEL,
+        rangeFeet: SUGGESTED_ACTIVITY_RANGE_FEET,
+        ability: "wis",
+        duration: {
+          kind: "concentration",
+          unit: "hour",
+          amount: SUGGESTED_ACTIVITY_DURATION_HOURS,
+        },
+        target: { kind: "addressedTarget" },
+        repeatCount: 0,
+      }),
+    ),
+    Match.when(
       "demiplaneTransport",
       (): SaveGatedConditionVariantFacts => ({
         level: DEMIPLANE_TRANSPORT_BASE_SPELL_LEVEL,
         rangeFeet: DEMIPLANE_TRANSPORT_RANGE_FEET,
         ability: "cha",
-        duration: { kind: "concentration", amount: 1 },
+        duration: { kind: "concentration", unit: "minute", amount: 1 },
         target: { kind: "target", creatureType: null },
         repeatCount: 0,
       }),
@@ -2481,7 +2581,7 @@ function saveGatedConditionVariantFacts(
         level: BEAST_DOMINATION_SPELL_LEVEL,
         rangeFeet: BEAST_DOMINATION_RANGE_FEET,
         ability: "wis",
-        duration: { kind: "concentration", amount: 1 },
+        duration: { kind: "concentration", unit: "minute", amount: 1 },
         target: { kind: "oneTarget", creatureType: "beast" },
         repeatCount: 1,
       }),
@@ -2492,7 +2592,7 @@ function saveGatedConditionVariantFacts(
         level: DIRECTED_MOVEMENT_BASE_SPELL_LEVEL,
         rangeFeet: DIRECTED_MOVEMENT_RANGE_FEET,
         ability: "wis",
-        duration: { kind: "concentration", amount: 1 },
+        duration: { kind: "concentration", unit: "minute", amount: 1 },
         target: { kind: "anyNumberOfTargets" },
         repeatCount: 1,
       }),
@@ -2537,7 +2637,7 @@ function saveGatedConditionDurationMatches(
   if (expected.duration.kind === "concentration") {
     return (
       duration.kind === "concentration" &&
-      duration.upTo.unit === "minute" &&
+      duration.upTo.unit === expected.duration.unit &&
       duration.upTo.amount === expected.duration.amount
     );
   }
@@ -2576,18 +2676,23 @@ function saveGatedConditionSupportedDurationEndingOrdinals(
   variant: SaveGatedConditionVariant,
   duration: SaveGateDuration,
 ): readonly PositiveInteger[] {
-  if (variant !== "charm" || duration.kind !== "timed") {
-    return [];
+  const triggers = saveGateEarlyEndTriggers(duration);
+  const supported = saveGatedConditionSupportedEarlyEnds(variant, duration);
+  return triggers.length === supported.length &&
+    sameStringSet(triggers, supported)
+    ? supported.map((_trigger, index) => PositiveInteger(index + 1))
+    : [];
+}
+
+function saveGatedConditionSupportedEarlyEnds(
+  variant: SaveGatedConditionVariant,
+  duration: SaveGateDuration,
+): readonly string[] {
+  if (variant === "suggestedActivity") {
+    return SUGGESTED_ACTIVITY_EARLY_END_TRIGGERS;
   }
-  const earlyEndChildren = spellDurationChildCoordinates(duration).filter(
-    (child) => child.branch === "ending" && child.ending.kind === "earlyEnd",
-  );
-  return earlyEndChildren.length === 1 &&
-    earlyEndChildren[0]?.branch === "ending" &&
-    earlyEndChildren[0].ending.kind === "earlyEnd" &&
-    earlyEndChildren[0].ending.trigger.kind ===
-      "target_damaged_by_caster_or_ally"
-    ? [PositiveInteger(1)]
+  return variant === "charm" && duration.kind === "timed"
+    ? ["target_damaged_by_caster_or_ally"]
     : [];
 }
 
@@ -2821,7 +2926,7 @@ function saveGatedConditionMatchesVariant(
     Match.when("restrained", () => "restrained" as const),
     Match.when("paralysis", () => "paralyzed" as const),
     Match.when("charm", () => "charmed" as const),
-    Match.when("domination", () => "charmed" as const),
+    Match.whenOr("domination", "suggestedActivity", () => "charmed" as const),
     Match.exhaustive,
   );
   return condition === expectedCondition;
@@ -2888,6 +2993,7 @@ function saveGatedConditionRepeatCadence(
       "blinded",
       "restrained",
       "demiplaneTransport",
+      "suggestedActivity",
       () => null,
     ),
     Match.exhaustive,
@@ -6118,7 +6224,13 @@ export function areaSaveGateSpellRangeFeet(
   range: BattleSpellAdmissionSource["mechanics"]["range"],
   targeting: Exclude<
     SpellTargeting,
-    { readonly kind: "singleCombatant" | "singleCreatureOrObject" }
+    {
+      readonly kind:
+        | "singleCombatant"
+        | "singleCreatureOrObject"
+        | "creatureTypeWardedCylinder"
+        | "pointOrObjectOriginSphere";
+    }
   >,
 ): MovementFeet | null {
   return Match.value(targeting).pipe(

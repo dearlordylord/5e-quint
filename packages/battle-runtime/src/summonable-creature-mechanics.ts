@@ -297,7 +297,6 @@ function relocationEffect({
 }: CreatureNamedSupport): StatBlockBonusActionEffect | null {
   return effect.kind === "teleport" &&
     effect.destination === "unoccupied_space" &&
-    effect.transports === "rider" &&
     target === "self"
     ? {
         kind: "relocationWithRider",

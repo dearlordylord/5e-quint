@@ -6182,6 +6182,10 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "resilient_sphere",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "stone_shape",
                     "spellLevel": 4
                   },
@@ -6411,6 +6415,7 @@
                   "locate_creature",
                   "phantasmal_killer",
                   "polymorph",
+                  "resilient_sphere",
                   "stone_shape",
                   "stoneskin",
                   "vitriolic_sphere",
@@ -17315,7 +17320,19 @@
                     {
                       "kind": "teleport",
                       "maxFeet": 500,
-                      "destination": "unoccupied_visible_space"
+                      "destination": "seen_visualized_or_described_space",
+                      "companion": {
+                        "disposition": "willing",
+                        "withinFeet": 5,
+                        "arrivesWithinFeet": 5
+                      },
+                      "blockedArrivalDamage": {
+                        "expr": {
+                          "dice": 4,
+                          "dieSize": 6
+                        },
+                        "damageType": "force"
+                      }
                     }
                   ]
                 }
@@ -23128,7 +23145,7 @@
               "family": "ongoing_effect",
               "attachment": {
                 "kind": "hole",
-                "holeId": "daylight_point",
+                "holeId": "daylight_origin",
                 "value": {
                   "kind": "area",
                   "shape": {
@@ -23136,10 +23153,11 @@
                     "radiusFeet": 60
                   },
                   "origin": {
-                    "kind": "point_within_range"
+                    "kind": "point_or_object_within_range",
+                    "objectTargetRelation": "not_worn_or_carried"
                   }
                 },
-                "label": "spell origin point"
+                "label": "spell origin point or object"
               },
               "operations": [
                 {
@@ -23149,7 +23167,17 @@
                   "effect": {
                     "kind": "emit_bright_and_dim_illumination",
                     "brightRadiusFeet": 60,
-                    "dimAdditionalFeet": 60
+                    "dimAdditionalFeet": 60,
+                    "sunlight": true
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "end_overlapping_spell_created_darkness",
+                    "maxSpellLevel": 3
                   }
                 }
               ]
@@ -30589,6 +30617,86 @@
             "rulesExcerpt": "#### Reincarnate\n\n_Level 5 Necromancy (Druid)_\n\n**Casting Time:** 1 hour\n**Range:** Touch\n**Components:** V, S, M (rare oils worth 1,000+ GP, which the spell consumes)\n**Duration:** Instantaneous\n\nYou touch a dead Humanoid or a piece of one. If the creature has been dead no longer than 10 days, the spell forms a new body for it and calls the soul to enter that body. Roll 1d10 and consult the table below to determine the body's species, or the GM chooses another playable species.\n\n<table>\n  <thead>\n    <tr>\n      <th>1d10</th>\n      <th>Species</th>\n      <th>1d10</th>\n      <th>Species</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Roll again.</td>\n      <td>6</td>\n      <td>Goliath</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>Dragonborn</td>\n      <td>7</td>\n      <td>Halfling</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>Dwarf</td>\n      <td>8</td>\n      <td>Human</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>Elf</td>\n      <td>9</td>\n      <td>Orc</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>Gnome</td>\n      <td>10</td>\n      <td>Tiefling</td>\n    </tr>\n  </tbody>\n</table>\n\nThe reincarnated creature makes any choices that a species' description offers, and the creature recalls its former life. It retains the capabilities it had in its original form, except it loses the traits of its previous species and gains the traits of its new one."
           },
           {
+            "id": "resilient_sphere",
+            "name": "Resilient Sphere",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "abjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a glass sphere"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "resilient_sphere_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one",
+                        "targetKinds": [
+                          "creature",
+                          "object"
+                        ],
+                        "objectFilter": {
+                          "maxSize": "large"
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    },
+                    "label": "Large or smaller creature or object"
+                  },
+                  "ability": "dex",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "enclose_target",
+                    "passage": "nothing_in_or_out",
+                    "damageAcrossBarrier": "none",
+                    "barrierDamage": "immune_to_all_damage",
+                    "breathing": "can_breathe_inside",
+                    "weight": "weightless",
+                    "rolledByEnclosedCreature": {
+                      "cost": "action",
+                      "maxDistance": "half_speed"
+                    },
+                    "movableBy": "other_creatures",
+                    "destroyedBySpellId": "disintegrate"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "saveAppliesIf": "unwilling_creature_target"
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Resilient Sphere"
+            },
+            "rulesExcerpt": "#### Resilient Sphere\n\n_Level 4 Abjuration (Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a glass sphere)\n**Duration:** Concentration, up to 1 minute\n\nA shimmering sphere encloses a Large or smaller creature or object within range. An unwilling creature must succeed on a Dexterity saving throw or be enclosed for the duration.\n\nNothing—not physical objects, energy, or other spell effects—can pass through the barrier, in or out, though a creature in the sphere can breathe there. The sphere is immune to all damage, and a creature or object inside can't be damaged by attacks or effects originating from outside, nor can a creature inside the sphere damage anything outside it.\n\nThe sphere is weightless and just large enough to contain the creature or object inside. An enclosed creature can take an action to push against the sphere's walls and thus roll the sphere at up to half the creature's Speed. Similarly, the globe can be picked up and moved by other creatures.\n\nA _Disintegrate_ spell targeting the globe destroys it without harming anything inside."
+          },
+          {
             "id": "resistance",
             "name": "Resistance",
             "kind": "spell",
@@ -35840,6 +35948,9 @@
                 "earlyEnd": [
                   {
                     "kind": "target_damaged_by_caster_or_ally"
+                  },
+                  {
+                    "kind": "target_completes_suggested_activity"
                   }
                 ]
               },
@@ -35859,7 +35970,9 @@
                         "mode": "one",
                         "targetKinds": [
                           "creature"
-                        ]
+                        ],
+                        "visibility": "caster_can_see",
+                        "comprehension": "hears_and_understands_caster"
                       }
                     },
                     "label": "target"
@@ -126230,6 +126343,10 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "resilient_sphere",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "stone_shape",
                     "spellLevel": 4
                   },
@@ -126459,6 +126576,7 @@
                   "locate_creature",
                   "phantasmal_killer",
                   "polymorph",
+                  "resilient_sphere",
                   "stone_shape",
                   "stoneskin",
                   "vitriolic_sphere",

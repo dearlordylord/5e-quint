@@ -28,6 +28,10 @@ import type {
   BattleProcedureExecutionRef,
   CombatantId,
 } from "../../identity.ts";
+import type {
+  SpellAccessFreeCastInvocationResource,
+  SpellSlotInvocationResource,
+} from "../../procedure-execution/spell-invocation-vocabulary.ts";
 import type { ChainedSpellFillSet } from "../spells-resolve-chained.ts";
 import type { AttackHitDamageSpellProcedure } from "../spell-interrupt-procedure-kinds.ts";
 import type { SpellFillSet } from "../spells-resolve-fill-set.ts";
@@ -343,13 +347,16 @@ export type StoredGlyphSpellProcedureResolution = {
   readonly replay: GlyphStoredSpellReleaseReplayInput;
 };
 
-type TriggeredReactionSaveGatedDamageExecution = Extract<
+/** A character's save-gated damage spell cast as a Reaction. */
+export type TriggeredReactionSaveGatedDamageExecution = Extract<
   BattleSpellProcedureExecution,
   { readonly procedure: "saveGatedDamage" }
 > & {
   readonly access: { readonly tag: "prepared" };
   readonly castingTime: { readonly kind: "reaction" };
-  readonly resource: { readonly tag: "spellSlot" };
+  readonly resource:
+    | SpellSlotInvocationResource
+    | SpellAccessFreeCastInvocationResource;
 };
 
 export type TriggeredReactionSaveGatedDamageResolution = {

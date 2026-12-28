@@ -1,7 +1,7 @@
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import { battleStateBeforeHitStands } from "./attack-roll-defense.ts";
 import { interruptedActEvidence } from "./act-source.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import {
   settleDeferredMarkedSecondaryDamage,
@@ -117,6 +117,10 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleAttackExecution } from "./attack-resolvers.ts";
+import {
+  barrierSeparates,
+  combatantIdsReachableBy,
+} from "./enclosing-barrier.ts";
 
 export function openBattleInterruptWindow(input: {
   readonly state: BattleState;
@@ -1249,7 +1253,7 @@ export function readiedAttackReactionChoices(
     return [];
   }
   const procedureRef = readied.response.selection.procedureRef;
-  return combatantIdsOnBattlefield(state).flatMap((targetId) =>
+  return combatantIdsReachableBy(state, reactorId).flatMap((targetId) =>
     readiedAttackReleaseChoices(state, { reactorId, targetId, procedureRef }),
   );
 }
@@ -1298,7 +1302,20 @@ function readiedAttackReleaseChoice(
   };
 }
 
+/** The choices the creature that would take each one is able to. */
 export function interruptChoices(
+  state: BattleState,
+  frame: BattleInterruptCheckpointInput,
+  battleObserverSenses: BattleObserverSenses | undefined,
+): readonly BattleInterruptProcedureChoice[] {
+  return interruptChoicesByTrigger(state, frame, battleObserverSenses).filter(
+    (choice) =>
+      choice.kind !== "nestedProcedure" ||
+      mistCloudFormSubjectIssue(state, choice.subject) === null,
+  );
+}
+
+function interruptChoicesByTrigger(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
   battleObserverSenses: BattleObserverSenses | undefined,
@@ -1349,7 +1366,10 @@ export function opportunityAttackReactionChoices(
   return threats.flatMap((threat) => {
     const reactorId = threat.reactorId;
     const reactor = state.combatants.get(reactorId);
-    if (!combatantCanTakeOpportunityAttackReaction(state, reactor)) {
+    if (
+      !combatantCanTakeOpportunityAttackReaction(state, reactor) ||
+      barrierSeparates(state, reactorId, moverId)
+    ) {
       return [];
     }
     const selection = opportunityAttackSelectionForReactor(
@@ -1390,6 +1410,7 @@ export function retaliationReactionAttackChoices(
   if (
     reactor?.origin.kind !== "character" ||
     !combatantCanTakeReactions(state, reactor) ||
+    barrierSeparates(state, reactorId, frame.damageSourceId) ||
     !reactor.origin.execution.procedureBindings.some((binding) =>
       retaliationBindingTriggered(binding, reactorId, frame),
     )

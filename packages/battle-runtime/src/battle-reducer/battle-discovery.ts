@@ -16,9 +16,10 @@ import {
 import { combatantIsInLight, combatantTraitLights } from "./light-exposure.ts";
 import {
   awayFromBattlefieldSubjectIssue,
-  combatantIdsOnBattlefield,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { heldPotionActs } from "./held-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -152,6 +153,7 @@ import {
   hideSkillCheck,
   saveGatedAreaControlShakeAwakeTargetHole,
   stanchWoundSkillCheck,
+  studyPhantasmSkillCheck,
   searchTargetHole,
   hitPointBudgetConditionShakeAwakeTargetHole,
 } from "./hole-helpers.ts";
@@ -169,7 +171,7 @@ import { discoverSupportedSpellInvocations } from "./spells-discovery.ts";
 import type { SpellProcedureExecutionRegistry } from "./spell-procedure-profiles/execution-registry.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   statBlockBonusActionOptionBindings,
   statBlockMultiattackBindings,
@@ -238,6 +240,7 @@ import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
 import {
   fixedCostMovementReplacementHole,
   movementHole,
+  rollEnclosingBarrierMovementHole,
   withCarriedCreature,
 } from "./movement-holes.ts";
 import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
@@ -256,12 +259,17 @@ import {
   isLinkedDefenseResistanceDamageShareEffect,
   linkedDefenseResistanceDamageShareSeparationFactsHole,
 } from "./linked-defense-damage-share.ts";
+import { completeSuggestedActivityActs } from "./suggested-activity.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
 import {
-  strongWindEndsPersistentArea,
-  type StrongWindEndedPersistentAreaEffect,
-} from "./spell-effect-cleanup-procedures.ts";
+  creaturesSeenInsideWard,
+  creatureTypeWardedAreas,
+} from "./creature-type-warded-area.ts";
+import { creatureTypeWardedAreaCrossingSaveHoles } from "./creature-type-warded-area-commands.ts";
+import { environmentEndsPersistentArea } from "./spell-effect-cleanup-procedures.ts";
+import type { EnvironmentEndedPersistentAreaEffect } from "./sunlight-and-darkness.ts";
+import { soundlessAreas } from "./soundless-area.ts";
 import { discoverLegendaryActionActs } from "./unit-feature-discovery.ts";
 import {
   activeSelfTransformationModeEffect,
@@ -288,8 +296,15 @@ import {
   fireCanGoOutOn,
 } from "./extinguish-fire-policy.ts";
 import { stanchableWounds } from "./wounds.ts";
+import {
+  perceivedPhantasms,
+  phantasmReachFactsHole,
+  phantasmsThatCanDamage,
+} from "./phantasm.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
+import { enclosingBarrierSubjectIssue } from "./enclosing-barrier-acts.ts";
 
 type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
   BattleActiveEffect,
@@ -359,7 +374,9 @@ function discoverBattleActCandidatesInternal(
   ).filter(
     ({ subject }) =>
       awayFromBattlefieldSubjectIssue(state, subject) === null &&
-      mountedCombatSubjectIssue(state, subject) === null,
+      mountedCombatSubjectIssue(state, subject) === null &&
+      mistCloudFormSubjectIssue(state, subject) === null &&
+      enclosingBarrierSubjectIssue(state, subject) === null,
   );
   return actsWithOwedDestructionRolls(state, acts);
 }
@@ -370,7 +387,7 @@ function discoverStandaloneFrameAct(
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] | null {
   const frame = currentInterruptFrame(state);
-  if (frame?.kind === "fallDamageLandingMitigation") {
+  if (frame?.kind === "fallDamageLanding") {
     return [
       {
         subject: {
@@ -379,8 +396,11 @@ function discoverStandaloneFrameAct(
           command: "resolveFallDamageLanding",
           targetId: frame.targetId,
         },
-        initialHoles: [fallDamageLandingHole(frame)],
+        initialHoles: [fallDamageLandingHole(frame.targetId)],
       },
+      // A fall can take the two of a Warding Bond too far apart, which ends the
+      // spell before they share the damage of the landing.
+      ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
     ];
   }
   if (frame?.kind === "grantedFlightEndFallCleanup") {
@@ -565,12 +585,13 @@ function turnWithoutMoveOrActionActs(input: {
     ...movablePersistentAreaEndTurnSaveActs(input.state, input.actorId),
   );
   input.acts.push(
-    ...strongWindEndedPersistentAreaActs(input.state, input.actorId),
+    ...environmentEndedPersistentAreaActs(input.state, input.actorId),
   );
   input.acts.push(
     ...environmentEndedPersistentAreaSaveDamageActs(input.state, input.actorId),
   );
   input.acts.push(...endBurningForEnvironmentActs(input.state, input.actorId));
+  input.acts.push(...completeSuggestedActivityActs(input.state, input.actorId));
   input.acts.push(...endAttachmentActs(input.state, input.actorId));
   input.acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(
@@ -880,13 +901,17 @@ function discoverBattleActsWithoutRouteEvents(
   if (state.subjectResolutionPhase.kind === "subjectContinuation") {
     return interruptTableEventActs;
   }
-  // Aura members, the light a creature is in and what a standing area does to a
-  // creature are reported only between subjects: a report changes the bonuses,
-  // roll modes and creatures that holes already offered would show.
+  // Aura members, the light a creature is in, the creatures inside a ward or
+  // crossing it and what a standing area does to a creature are reported only
+  // between subjects: a report changes the bonuses, roll modes and creatures that
+  // holes already offered would show.
   const tableEventActs = [
     ...interruptTableEventActs,
     ...reportEmanationAuraMembersActs(state, actorId),
     ...reportLightExposureActs(state, actorId),
+    ...reportCreatureTypeWardedAreaOccupantsActs(state, actorId),
+    ...creatureTypeWardedAreaCrossingSaveActs(state),
+    ...reportSoundlessAreaOccupantsActs(state, actorId),
     ...persistentAreaReportActs(state, battleObserverSenses),
   ];
   const acts: BattleActDiscoveryCandidate[] = [
@@ -911,6 +936,7 @@ function discoverBattleActsWithoutRouteEvents(
   if (!combatantInsideActiveMagicSuppressionEmanation(state, actorId)) {
     acts.push(...grantedAreaSaveDamageActionActs(state, actorId));
   }
+  acts.push(...dealPhantasmDamageActs(state, actorId));
   appendOrdinaryAttackActs(state, actorId, acts);
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
@@ -1025,8 +1051,11 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
   acts.push(...stanchWoundActs(state, actorId));
+  acts.push(...studyPhantasmActs(state, actorId));
   acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
+  acts.push(...endMistCloudFormActs(state, actorId));
+  acts.push(...rollEnclosingBarrierActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
       effect.end.escape.kind === "abilityCheck" &&
@@ -1101,7 +1130,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...directionalPersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...ramMovablePersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...movablePersistentAreaEndTurnSaveActs(state, actorId));
-  acts.push(...strongWindEndedPersistentAreaActs(state, actorId));
+  acts.push(...environmentEndedPersistentAreaActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaSaveDamageActs(state, actorId));
   acts.push(...endBurningForEnvironmentActs(state, actorId));
   acts.push(...endAttachmentActs(state, actorId));
@@ -1111,6 +1140,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(
     ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
   );
+  acts.push(...completeSuggestedActivityActs(state, actorId));
   acts.push(...endConcentrationActs(state, actorId));
   acts.push(...endOngoingFeatureActs(state, actorId));
   const readyResponses = readyResponseChoices(state, actorId, acts);
@@ -1637,6 +1667,40 @@ function reportLightExposureActs(
   );
 }
 
+function reportCreatureTypeWardedAreaOccupantsActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return creatureTypeWardedAreas(state).map((ward) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "reportCreatureTypeWardedAreaOccupants" as const,
+      effectOwnerId: ward.sourceCombatantId,
+      effectRef: ward.effectRef,
+      insideIds: creaturesSeenInsideWard(state, ward),
+    },
+    initialHoles: [],
+  }));
+}
+
+function reportSoundlessAreaOccupantsActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return soundlessAreas(state).map((area) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "reportSoundlessAreaOccupants" as const,
+      effectOwnerId: area.sourceCombatantId,
+      effectRef: area.effectRef,
+      insideIds: area.insideIds,
+    },
+    initialHoles: [],
+  }));
+}
+
 function reportReadyTriggerActs(
   state: BattleState,
   actorId: CombatantId,
@@ -1987,7 +2051,7 @@ function ramMovablePersistentAreaRamActs(
   }
   return activeRamMovablePersistentAreaEffects(state).flatMap((effect) =>
     effect.sourceCombatantId === actorId
-      ? combatantIdsOnBattlefield(state).map((targetId) =>
+      ? combatantIdsReachableBy(state, actorId).map((targetId) =>
           ramMovablePersistentAreaRamAct(state, actorId, targetId, effect),
         )
       : [],
@@ -2219,23 +2283,40 @@ function protectionRelevantEffectSaveActs(
   });
 }
 
-function strongWindEndedPersistentAreaActs(
+// A creature can try to cross on another's turn, for example with a readied spell.
+function creatureTypeWardedAreaCrossingSaveActs(
+  state: BattleState,
+): readonly BattleActDiscoveryCandidate[] {
+  return [...state.combatants.keys()].flatMap((actorId) =>
+    creatureTypeWardedAreaCrossingSaveHoles(state, actorId).map((hole) => ({
+      subject: {
+        tag: "runtimeCommand" as const,
+        actorId,
+        command: "creatureTypeWardedAreaCrossingSave" as const,
+        effectRef: hole.creatureTypeWardedAreaCrossing.effectRef,
+      },
+      initialHoles: [hole],
+    })),
+  );
+}
+
+function environmentEndedPersistentAreaActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
   return [...state.combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.flatMap(
       (effect): readonly BattleActDiscoveryCandidate[] =>
-        strongWindEndsPersistentArea(state, effect)
-          ? [strongWindEndedPersistentAreaAct(actorId, effect)]
+        environmentEndsPersistentArea(state, effect)
+          ? [environmentEndedPersistentAreaAct(actorId, effect)]
           : [],
     ),
   );
 }
 
-function strongWindEndedPersistentAreaAct(
+function environmentEndedPersistentAreaAct(
   actorId: CombatantId,
-  effect: StrongWindEndedPersistentAreaEffect,
+  effect: EnvironmentEndedPersistentAreaEffect,
 ): BattleActDiscoveryCandidate {
   return {
     subject: {
@@ -2554,7 +2635,17 @@ export function actorHasClassFeatureExtraAttackActionResource(
   );
 }
 
+/** What a creature can do between the attacks of its own or another's Multiattack. */
+const ANY_CREATURES_COMMANDS_DURING_MULTIATTACK = [
+  // SRD Grappling, "Ending a Grapple": "the grappler can release the target
+  // at any time (no action required)."
+  "releaseGrapple",
+  // A creature can cross a ward on another's turn, for example with a Reaction.
+  "creatureTypeWardedAreaCrossingSave",
+] as const satisfies readonly BattleRuntimeCommand[];
+
 const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
+  ...ANY_CREATURES_COMMANDS_DURING_MULTIATTACK,
   "endTurn",
   "move",
   "executeDirectedMove",
@@ -2562,8 +2653,10 @@ const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "detachFromCreature",
   "dropProne",
   "escapeGrappleWithMovement",
-  // The table's report of a readied trigger, not an act of the monster.
+  // The table's reports, not acts of the monster. A hit can push a creature
+  // across a ward's edge between two of the attacks.
   "reportReadyTrigger",
+  "reportCreatureTypeWardedAreaOccupants",
   ...OBJECT_INTERACTION_COMMANDS,
 ] as const satisfies readonly BattleRuntimeCommand[];
 
@@ -2573,15 +2666,11 @@ export function subjectAllowedDuringStatBlockMultiattackDispatch(
 ): boolean {
   const actorId = currentActorId(state);
   if (subject.tag === "runtimeCommand") {
-    // SRD Grappling, "Ending a Grapple": "the grappler can release the target
-    // at any time (no action required)."
-    if (subject.command === "releaseGrapple") return true;
-    return (
-      subject.actorId === actorId &&
-      STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS.some(
-        (command) => command === subject.command,
-      )
-    );
+    const commands: readonly BattleRuntimeCommand[] =
+      subject.actorId === actorId
+        ? STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS
+        : ANY_CREATURES_COMMANDS_DURING_MULTIATTACK;
+    return commands.includes(subject.command);
   }
   if (
     subject.tag !== "action" ||
@@ -2629,6 +2718,41 @@ function extinguishFireActs(
         {
           subject: { tag: "action", actorId, action: "extinguishFire" },
           initialHoles: [],
+        },
+      ]
+    : [];
+}
+
+/** The misty actor's Magic action to end the spell on itself. */
+function endMistCloudFormActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  return creatureIsMistCloud(actor) &&
+    combatantCanTakeActions(state, actor) &&
+    !actorHasStatBlockMultiattackActionResource(state, actorId) &&
+    canSpendAction(state.currentTurnResources, "magic")
+    ? [
+        {
+          subject: { tag: "action", actorId, action: "endMistCloudForm" },
+          initialHoles: [],
+        },
+      ]
+    : [];
+}
+
+/** The enclosed actor's action to roll the barrier around it. */
+function rollEnclosingBarrierActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const hole = rollEnclosingBarrierMovementHole(state, actorId);
+  return hole !== null && actorCanTakeEffectEndingAction(state, actorId)
+    ? [
+        {
+          subject: { tag: "action", actorId, action: "rollEnclosingBarrier" },
+          initialHoles: [hole],
         },
       ]
     : [];
@@ -2745,6 +2869,46 @@ function stanchWoundActs(
       ],
     })),
   );
+}
+
+/** The actor's Study action to see through a phantasm it perceives. */
+function studyPhantasmActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  if (
+    !combatantCanTakeActions(state, actor) ||
+    actorHasStatBlockMultiattackActionResource(state, actorId) ||
+    !canSpendAction(state.currentTurnResources, "study")
+  ) {
+    return [];
+  }
+  return perceivedPhantasms(state, actor).map((phantasm) => ({
+    subject: {
+      tag: "action" as const,
+      actorId,
+      action: "studyPhantasm" as const,
+      effectRef: phantasm.effectRef,
+    },
+    initialHoles: [studyPhantasmSkillCheck(state, actorId, phantasm).hole],
+  }));
+}
+
+/** The damage the actor's phantasms can deal on its turn, which costs nothing. */
+function dealPhantasmDamageActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return phantasmsThatCanDamage(state, actorId).map((damaging) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "dealPhantasmDamage" as const,
+      targetId: damaging.targetId,
+    },
+    initialHoles: [phantasmReachFactsHole(state, damaging)],
+  }));
 }
 
 export function hasTurnActionResource(state: ActionEconomyState): boolean {

@@ -26,7 +26,7 @@ import { creaturesReplacedBySummoning } from "./summoned-creatures.ts";
  * The battle as a spell brings a creature into it, in place of those the
  * casting replaces. The creature joins the battle whole, on its summoner's
  * Initiative count and with its turn directly after the summoner's
- * (ASSUMPTIONS.md A211).
+ * (ASSUMPTIONS.md A215).
  */
 export function battleWithSummonedCreature({
   state,

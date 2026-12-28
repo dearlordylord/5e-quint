@@ -971,12 +971,7 @@ function translatingPersistentAreaSaveGateDamageAmount(
 function resolveNarrowedTranslatingPersistentAreaAreaHazard(
   input: TranslatingPersistentAreaAreaHazardResolveInput,
 ): BattleResolutionResult {
-  return resolveTranslatingPersistentAreaAreaHazardSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveTranslatingPersistentAreaAreaHazardSpellAct(input);
 }
 
 export function resolveTranslatingPersistentAreaAreaHazard(

@@ -109,7 +109,7 @@
             "witnessKinds": {
               "contract-test": 23,
               "deterministic-qnt-replay": 2,
-              "focused-mbt": 13,
+              "focused-mbt": 14,
               "runtime-test": 62
             }
           },
@@ -118,7 +118,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 69,
+          "blockingCount": 68,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -127,462 +127,6 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 11
-            },
-            "scenarioEvidenceFlows": {
-              "denominator": 4,
-              "numerator": 4
-            },
-            "source": "plans/unit-profile-coverage/mcp-scenario-evidence.json",
-            "witnessKind": "mcp-scenario"
-          },
-          "evidenceRows": [
-            {
-              "flowId": "mcp-workflow-discovery",
-              "kind": "mcp-scenario",
-              "scenarioId": "discover-mcp-surface",
-              "taskId": "C3-MCP-LEVEL12-SCENARIO-GATE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-creation",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-creation-protocol",
-              "taskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-creation",
-              "kind": "mcp-scenario",
-              "scenarioId": "create-warrior-second-level",
-              "taskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-creation",
-              "kind": "mcp-scenario",
-              "scenarioId": "create-wizard-with-spells",
-              "taskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "create-baseline-character",
-              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "create-wizard-with-spells",
-              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-roundtrip-protocol",
-              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-class-level-advancement-protocol",
-              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-sheet-derived-queries-protocol",
-              "taskId": "C10-CHARACTER-DERIVED-QUERIES-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-row-coverage-ritual-query",
-              "taskId": "C10-CHARACTER-ROW-RITUAL-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-row-coverage-companion-retention",
-              "taskId": "C10-CHARACTER-ROW-COMPANION-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-row-coverage-rest-lifecycle",
-              "taskId": "C10-CHARACTER-ROW-REST-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-font-of-magic-protocol",
-              "taskId": "C10-CHARACTER-FONT-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-row-coverage-druid-known-form",
-              "taskId": "C10-CHARACTER-ROW-DRUID-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-row-coverage-calendar-time",
-              "taskId": "C10-CHARACTER-ROW-CALENDAR-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-row-coverage-spell-rest-benefit",
-              "taskId": "C10-CHARACTER-ROW-SPELL-REST-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-healing-lay-on-hands-protocol",
-              "taskId": "C10-CHARACTER-HEALING-LAY-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "character-sheet",
-              "kind": "mcp-scenario",
-              "scenarioId": "character-resource-operation-protocol",
-              "taskId": "C10-CHARACTER-RESOURCE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "select-monsters",
-              "taskId": "C11-BATTLE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-roundtrip-protocol",
-              "taskId": "C11-BATTLE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-act-protocol",
-              "taskId": "C11-BATTLE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-act-resolution-protocol",
-              "taskId": "C11-BATTLE-ACT-RESOLUTION-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "cast-cantrips-and-slotted-spells",
-              "taskId": "C11-BATTLE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "finish-battle-and-inspect-character-state",
-              "taskId": "C11-BATTLE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "recover-from-invalid-or-stale-actions",
-              "taskId": "C11-BATTLE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-initial-initiative-setup-protocol",
-              "taskId": "C11-BATTLE-INITIAL-SETUP-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-row-coverage-mixed-companion-roster",
-              "taskId": "C11-BATTLE-MIXED-COMPANION-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-roster-lifecycle-protocol",
-              "taskId": "C11-BATTLE-ROSTER-LIFECYCLE-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            },
-            {
-              "flowId": "battle",
-              "kind": "mcp-scenario",
-              "scenarioId": "battle-row-coverage-interrupt-resolution",
-              "taskId": "C11-BATTLE-INTERRUPT-MCP-EVIDENCE",
-              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
-            }
-          ],
-          "id": "mcp-scenario-evidence",
-          "missingEvidenceRows": [],
-          "requiredFlows": [
-            {
-              "coverageKind": "mcp-scenario",
-              "description": "The MCP server exposes discoverable tool contracts, workflow guidance, catalogs, and structured result paths before a caller commits to a character or battle workflow.",
-              "flowId": "mcp-workflow-discovery",
-              "followUpTaskId": "C3-MCP-LEVEL12-SCENARIO-GATE"
-            },
-            {
-              "coverageKind": "mcp-scenario",
-              "description": "The MCP surface admits an SRD character creation workflow through create, discover, fill, and finalize tools without relying on support-profile status as scenario evidence.",
-              "flowId": "character-creation",
-              "followUpTaskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE"
-            },
-            {
-              "coverageKind": "mcp-scenario",
-              "description": "The MCP surface exposes durable character sheet state and battle handoff results through list and session snapshot tools.",
-              "flowId": "character-sheet",
-              "followUpTaskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE"
-            },
-            {
-              "coverageKind": "mcp-scenario",
-              "description": "The MCP surface admits an SRD battle flow through start, read, discover acts, fill battle holes, resolve acts, end turns, and end battle tools.",
-              "flowId": "battle",
-              "followUpTaskId": "C11-BATTLE-MCP-EVIDENCE"
-            }
-          ],
-          "status": "blocked",
-          "unplayedUnitIds": [
-            "acid_splash",
-            "animal_friendship",
-            "bane",
-            "barbarian_rage",
-            "barbarian_unarmored_defense",
-            "barbarian_weapon_mastery",
-            "bard_bardic_inspiration",
-            "bless",
-            "burning_hands",
-            "chill_touch",
-            "chromatic_orb",
-            "cleric_divine_order",
-            "color_spray",
-            "command",
-            "dancing_lights",
-            "dissonant_whispers",
-            "divine_favor",
-            "druid_primal_order",
-            "eldritch_blast",
-            "ensnaring_strike",
-            "entangle",
-            "expeditious_retreat",
-            "faerie_fire",
-            "false_life",
-            "feather_fall",
-            "fighter_fighting_style",
-            "fighter_second_wind",
-            "fighter_weapon_mastery",
-            "fog_cloud",
-            "grease",
-            "guidance",
-            "guiding_bolt",
-            "healing_word",
-            "heroism",
-            "hex",
-            "hideous_laughter",
-            "inflict_wounds",
-            "jump",
-            "light",
-            "longstrider",
-            "mage_armor",
-            "magic_missile",
-            "monk_martial_arts",
-            "monk_unarmored_defense",
-            "paladin_weapon_mastery",
-            "poison_spray",
-            "protection_from_evil_and_good",
-            "ranger_weapon_mastery",
-            "ray_of_frost",
-            "ray_of_sickness",
-            "rogue_expertise",
-            "rogue_weapon_mastery",
-            "sacred_flame",
-            "sanctuary",
-            "searing_smite",
-            "shield_of_faith",
-            "shillelagh",
-            "shocking_grasp",
-            "sleep",
-            "sorcerer_innate_sorcery",
-            "sorcerous_burst",
-            "spare_the_dying",
-            "starry_wisp",
-            "thunderwave",
-            "true_strike",
-            "vicious_mockery",
-            "warlock_eldritch_invocations",
-            "wizard_arcane_recovery",
-            "wizard_ritual_adept"
-          ]
-        }
-      ],
-      "scopedObligationIds": [
-        "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
-        "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
-        "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
-        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
-        "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
-        "BATTLE.REACTION.OFFER_DECLINE_RESUME",
-        "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
-        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
-        "BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE",
-        "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
-        "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
-        "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
-        "BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE",
-        "BATTLE.SPELL.EXPEDITIOUS_RETREAT_DASH_LIFECYCLE",
-        "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE",
-        "BATTLE.SPELL.FOG_CLOUD_OBSCUREMENT_LIFECYCLE",
-        "BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE",
-        "BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE",
-        "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
-        "BATTLE.SPELL.HIT_POINT_RESTORATION",
-        "BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE",
-        "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE",
-        "BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE",
-        "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
-        "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
-        "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
-        "BATTLE.SPELL.REACTION_CASTING_TIME",
-        "BATTLE.SPELL.READIED_RESPONSE_PROCEDURE",
-        "BATTLE.SPELL.ROLL_MODIFIER_ACTIVE_EFFECTS",
-        "BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE",
-        "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
-        "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
-        "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
-        "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS",
-        "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
-        "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
-        "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
-        "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
-        "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
-        "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
-        "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
-        "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
-        "SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE",
-        "SHEET.FEATURE_RESOURCES.TRANSITIONS",
-        "SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION",
-        "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
-        "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
-        "SHEET.WEAPON_MASTERY.RESELECTION"
-      ],
-      "scopeId": "level-1",
-      "status": "blocked",
-      "title": "Character Level 1"
-    },
-    {
-      "layerResult": {
-        "completeLayers": 3,
-        "totalLayers": 4
-      },
-      "layers": [
-        {
-          "blockers": [],
-          "blockingCount": 0,
-          "evidence": {
-            "dispositionGate": {
-              "authoredReadinessBlockerCount": 0,
-              "selectedIdentityBlockerCount": 0,
-              "status": "pass",
-              "strictFinalSupportBlockerCount": 0,
-              "strictTargetOpenCount": 0
-            },
-            "selectedIdentityReadiness": {
-              "denominator": 104,
-              "numerator": 104,
-              "percent": "100%"
-            },
-            "srdAuthoredProductReadiness": {
-              "denominator": 152,
-              "numerator": 152,
-              "percent": "100%"
-            },
-            "strictFinalSupport": {
-              "denominator": 128,
-              "numerator": 128,
-              "percent": "100%"
-            },
-            "strictTargetClosure": {
-              "denominator": 123,
-              "numerator": 123,
-              "percent": "100%"
-            }
-          },
-          "id": "support-completeness",
-          "status": "pass"
-        },
-        {
-          "blockingCount": 0,
-          "evidence": {
-            "generatorReadySemanticCoreObligations": {
-              "denominator": 49,
-              "numerator": 49
-            },
-            "qntCoveredObligations": {
-              "denominator": 51,
-              "numerator": 51
-            }
-          },
-          "generatorBlockingRows": [],
-          "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
-        },
-        {
-          "blockingCount": 0,
-          "evidence": {
-            "parityWitnessedObligations": {
-              "denominator": 51,
-              "numerator": 51
-            },
-            "witnessKinds": {
-              "contract-test": 23,
-              "deterministic-qnt-replay": 5,
-              "focused-mbt": 13,
-              "runtime-test": 62
-            }
-          },
-          "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
-        },
-        {
-          "blockingCount": 84,
-          "evidence": {
-            "check": {
-              "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
-              "packageName": "@dnd/mcp",
-              "script": "test:mcp-scenario-evidence"
-            },
-            "playedUnits": {
-              "denominator": 96,
               "numerator": 12
             },
             "scenarioEvidenceFlows": {
@@ -830,6 +374,461 @@
             "acid_splash",
             "animal_friendship",
             "bane",
+            "barbarian_rage",
+            "barbarian_unarmored_defense",
+            "barbarian_weapon_mastery",
+            "bard_bardic_inspiration",
+            "bless",
+            "burning_hands",
+            "chill_touch",
+            "chromatic_orb",
+            "cleric_divine_order",
+            "color_spray",
+            "command",
+            "dancing_lights",
+            "dissonant_whispers",
+            "divine_favor",
+            "druid_primal_order",
+            "eldritch_blast",
+            "ensnaring_strike",
+            "entangle",
+            "expeditious_retreat",
+            "faerie_fire",
+            "false_life",
+            "feather_fall",
+            "fighter_fighting_style",
+            "fighter_second_wind",
+            "fighter_weapon_mastery",
+            "fog_cloud",
+            "grease",
+            "guidance",
+            "guiding_bolt",
+            "healing_word",
+            "heroism",
+            "hex",
+            "hideous_laughter",
+            "inflict_wounds",
+            "jump",
+            "light",
+            "longstrider",
+            "mage_armor",
+            "magic_missile",
+            "monk_martial_arts",
+            "monk_unarmored_defense",
+            "paladin_weapon_mastery",
+            "poison_spray",
+            "protection_from_evil_and_good",
+            "ranger_weapon_mastery",
+            "ray_of_frost",
+            "ray_of_sickness",
+            "rogue_expertise",
+            "rogue_weapon_mastery",
+            "sacred_flame",
+            "sanctuary",
+            "searing_smite",
+            "shield_of_faith",
+            "shillelagh",
+            "shocking_grasp",
+            "sleep",
+            "sorcerer_innate_sorcery",
+            "sorcerous_burst",
+            "spare_the_dying",
+            "starry_wisp",
+            "true_strike",
+            "vicious_mockery",
+            "warlock_eldritch_invocations",
+            "wizard_arcane_recovery",
+            "wizard_ritual_adept"
+          ]
+        }
+      ],
+      "scopedObligationIds": [
+        "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
+        "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
+        "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
+        "BATTLE.REACTION.OFFER_DECLINE_RESUME",
+        "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
+        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
+        "BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE",
+        "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
+        "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
+        "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
+        "BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE",
+        "BATTLE.SPELL.EXPEDITIOUS_RETREAT_DASH_LIFECYCLE",
+        "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE",
+        "BATTLE.SPELL.FOG_CLOUD_OBSCUREMENT_LIFECYCLE",
+        "BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE",
+        "BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
+        "BATTLE.SPELL.HIT_POINT_RESTORATION",
+        "BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE",
+        "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE",
+        "BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE",
+        "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
+        "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+        "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
+        "BATTLE.SPELL.REACTION_CASTING_TIME",
+        "BATTLE.SPELL.READIED_RESPONSE_PROCEDURE",
+        "BATTLE.SPELL.ROLL_MODIFIER_ACTIVE_EFFECTS",
+        "BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE",
+        "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
+        "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
+        "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
+        "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS",
+        "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
+        "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
+        "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+        "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
+        "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+        "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
+        "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+        "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+        "SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE",
+        "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+        "SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION",
+        "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+        "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+        "SHEET.WEAPON_MASTERY.RESELECTION"
+      ],
+      "scopeId": "level-1",
+      "status": "blocked",
+      "title": "Character Level 1"
+    },
+    {
+      "layerResult": {
+        "completeLayers": 3,
+        "totalLayers": 4
+      },
+      "layers": [
+        {
+          "blockers": [],
+          "blockingCount": 0,
+          "evidence": {
+            "dispositionGate": {
+              "authoredReadinessBlockerCount": 0,
+              "selectedIdentityBlockerCount": 0,
+              "status": "pass",
+              "strictFinalSupportBlockerCount": 0,
+              "strictTargetOpenCount": 0
+            },
+            "selectedIdentityReadiness": {
+              "denominator": 104,
+              "numerator": 104,
+              "percent": "100%"
+            },
+            "srdAuthoredProductReadiness": {
+              "denominator": 152,
+              "numerator": 152,
+              "percent": "100%"
+            },
+            "strictFinalSupport": {
+              "denominator": 128,
+              "numerator": 128,
+              "percent": "100%"
+            },
+            "strictTargetClosure": {
+              "denominator": 123,
+              "numerator": 123,
+              "percent": "100%"
+            }
+          },
+          "id": "support-completeness",
+          "status": "pass"
+        },
+        {
+          "blockingCount": 0,
+          "evidence": {
+            "generatorReadySemanticCoreObligations": {
+              "denominator": 49,
+              "numerator": 49
+            },
+            "qntCoveredObligations": {
+              "denominator": 51,
+              "numerator": 51
+            }
+          },
+          "generatorBlockingRows": [],
+          "id": "qnt-generator-readiness",
+          "missingOrOpenObligations": [],
+          "status": "pass"
+        },
+        {
+          "blockingCount": 0,
+          "evidence": {
+            "parityWitnessedObligations": {
+              "denominator": 51,
+              "numerator": 51
+            },
+            "witnessKinds": {
+              "contract-test": 23,
+              "deterministic-qnt-replay": 5,
+              "focused-mbt": 14,
+              "runtime-test": 62
+            }
+          },
+          "id": "mbt-parity-evidence",
+          "missingWitnessRows": [],
+          "status": "pass"
+        },
+        {
+          "blockingCount": 83,
+          "evidence": {
+            "check": {
+              "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
+              "packageName": "@dnd/mcp",
+              "script": "test:mcp-scenario-evidence"
+            },
+            "playedUnits": {
+              "denominator": 96,
+              "numerator": 13
+            },
+            "scenarioEvidenceFlows": {
+              "denominator": 4,
+              "numerator": 4
+            },
+            "source": "plans/unit-profile-coverage/mcp-scenario-evidence.json",
+            "witnessKind": "mcp-scenario"
+          },
+          "evidenceRows": [
+            {
+              "flowId": "mcp-workflow-discovery",
+              "kind": "mcp-scenario",
+              "scenarioId": "discover-mcp-surface",
+              "taskId": "C3-MCP-LEVEL12-SCENARIO-GATE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-creation",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-creation-protocol",
+              "taskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-creation",
+              "kind": "mcp-scenario",
+              "scenarioId": "create-warrior-second-level",
+              "taskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-creation",
+              "kind": "mcp-scenario",
+              "scenarioId": "create-wizard-with-spells",
+              "taskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "create-baseline-character",
+              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "create-wizard-with-spells",
+              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-roundtrip-protocol",
+              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-class-level-advancement-protocol",
+              "taskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-sheet-derived-queries-protocol",
+              "taskId": "C10-CHARACTER-DERIVED-QUERIES-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-row-coverage-ritual-query",
+              "taskId": "C10-CHARACTER-ROW-RITUAL-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-row-coverage-companion-retention",
+              "taskId": "C10-CHARACTER-ROW-COMPANION-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-row-coverage-rest-lifecycle",
+              "taskId": "C10-CHARACTER-ROW-REST-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-font-of-magic-protocol",
+              "taskId": "C10-CHARACTER-FONT-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-row-coverage-druid-known-form",
+              "taskId": "C10-CHARACTER-ROW-DRUID-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-row-coverage-calendar-time",
+              "taskId": "C10-CHARACTER-ROW-CALENDAR-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-row-coverage-spell-rest-benefit",
+              "taskId": "C10-CHARACTER-ROW-SPELL-REST-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-healing-lay-on-hands-protocol",
+              "taskId": "C10-CHARACTER-HEALING-LAY-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "character-sheet",
+              "kind": "mcp-scenario",
+              "scenarioId": "character-resource-operation-protocol",
+              "taskId": "C10-CHARACTER-RESOURCE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "select-monsters",
+              "taskId": "C11-BATTLE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-roundtrip-protocol",
+              "taskId": "C11-BATTLE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-act-protocol",
+              "taskId": "C11-BATTLE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-act-resolution-protocol",
+              "taskId": "C11-BATTLE-ACT-RESOLUTION-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "cast-cantrips-and-slotted-spells",
+              "taskId": "C11-BATTLE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "finish-battle-and-inspect-character-state",
+              "taskId": "C11-BATTLE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "recover-from-invalid-or-stale-actions",
+              "taskId": "C11-BATTLE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-initial-initiative-setup-protocol",
+              "taskId": "C11-BATTLE-INITIAL-SETUP-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-row-coverage-mixed-companion-roster",
+              "taskId": "C11-BATTLE-MIXED-COMPANION-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-roster-lifecycle-protocol",
+              "taskId": "C11-BATTLE-ROSTER-LIFECYCLE-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            },
+            {
+              "flowId": "battle",
+              "kind": "mcp-scenario",
+              "scenarioId": "battle-row-coverage-interrupt-resolution",
+              "taskId": "C11-BATTLE-INTERRUPT-MCP-EVIDENCE",
+              "testPath": "packages/mcp/src/mcp-protocol.test.ts"
+            }
+          ],
+          "id": "mcp-scenario-evidence",
+          "missingEvidenceRows": [],
+          "requiredFlows": [
+            {
+              "coverageKind": "mcp-scenario",
+              "description": "The MCP server exposes discoverable tool contracts, workflow guidance, catalogs, and structured result paths before a caller commits to a character or battle workflow.",
+              "flowId": "mcp-workflow-discovery",
+              "followUpTaskId": "C3-MCP-LEVEL12-SCENARIO-GATE"
+            },
+            {
+              "coverageKind": "mcp-scenario",
+              "description": "The MCP surface admits an SRD character creation workflow through create, discover, fill, and finalize tools without relying on support-profile status as scenario evidence.",
+              "flowId": "character-creation",
+              "followUpTaskId": "C9-CHARACTER-CREATION-MCP-EVIDENCE"
+            },
+            {
+              "coverageKind": "mcp-scenario",
+              "description": "The MCP surface exposes durable character sheet state and battle handoff results through list and session snapshot tools.",
+              "flowId": "character-sheet",
+              "followUpTaskId": "C10-CHARACTER-SHEET-MCP-EVIDENCE"
+            },
+            {
+              "coverageKind": "mcp-scenario",
+              "description": "The MCP surface admits an SRD battle flow through start, read, discover acts, fill battle holes, resolve acts, end turns, and end battle tools.",
+              "flowId": "battle",
+              "followUpTaskId": "C11-BATTLE-MCP-EVIDENCE"
+            }
+          ],
+          "status": "blocked",
+          "unplayedUnitIds": [
+            "acid_splash",
+            "animal_friendship",
+            "bane",
             "barbarian_danger_sense",
             "barbarian_rage",
             "barbarian_reckless_attack",
@@ -903,7 +902,6 @@
             "sorcerous_burst",
             "spare_the_dying",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vicious_mockery",
             "warlock_eldritch_invocations",
@@ -989,8 +987,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 171,
-              "numerator": 171,
+              "denominator": 174,
+              "numerator": 174,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1039,7 +1037,7 @@
             "witnessKinds": {
               "contract-test": 27,
               "deterministic-qnt-replay": 9,
-              "focused-mbt": 33,
+              "focused-mbt": 34,
               "runtime-test": 98
             }
           },
@@ -1060,7 +1058,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 134,
+          "blockingCount": 131,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1069,7 +1067,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 14
+              "numerator": 17
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1213,7 +1211,6 @@
             "magic_missile",
             "magic_weapon",
             "mirror_image",
-            "misty_step",
             "monk_deflect_attacks",
             "monk_martial_arts",
             "monk_open_hand_technique",
@@ -1259,10 +1256,8 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vicious_mockery",
-            "warding_bond",
             "warlock_dark_ones_blessing",
             "warlock_eldritch_invocations",
             "warlock_fiend_spells",
@@ -1377,8 +1372,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 184,
-              "numerator": 184,
+              "denominator": 187,
+              "numerator": 187,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1426,9 +1421,9 @@
             },
             "witnessKinds": {
               "contract-test": 27,
-              "deterministic-qnt-replay": 10,
-              "focused-mbt": 33,
-              "runtime-test": 100
+              "deterministic-qnt-replay": 11,
+              "focused-mbt": 34,
+              "runtime-test": 101
             }
           },
           "id": "mbt-parity-evidence",
@@ -1448,7 +1443,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 147,
+          "blockingCount": 144,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1457,7 +1452,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 14
+              "numerator": 17
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1606,7 +1601,6 @@
             "magic_missile",
             "magic_weapon",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_martial_arts",
@@ -1658,10 +1652,8 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_eldritch_invocations",
@@ -1779,8 +1771,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 222,
-              "numerator": 222,
+              "denominator": 228,
+              "numerator": 228,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1828,9 +1820,9 @@
             },
             "witnessKinds": {
               "contract-test": 29,
-              "deterministic-qnt-replay": 12,
-              "focused-mbt": 35,
-              "runtime-test": 111
+              "deterministic-qnt-replay": 13,
+              "focused-mbt": 36,
+              "runtime-test": 112
             }
           },
           "id": "mbt-parity-evidence",
@@ -1850,7 +1842,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 172,
+          "blockingCount": 168,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1859,7 +1851,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 15
+              "numerator": 19
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1998,7 +1990,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -2023,7 +2014,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_extra_attack",
@@ -2083,11 +2073,9 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_eldritch_invocations",
@@ -2216,8 +2204,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 233,
-              "numerator": 233,
+              "denominator": 239,
+              "numerator": 239,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2265,9 +2253,9 @@
             },
             "witnessKinds": {
               "contract-test": 36,
-              "deterministic-qnt-replay": 13,
-              "focused-mbt": 35,
-              "runtime-test": 113
+              "deterministic-qnt-replay": 14,
+              "focused-mbt": 37,
+              "runtime-test": 114
             }
           },
           "id": "mbt-parity-evidence",
@@ -2287,7 +2275,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 180,
+          "blockingCount": 176,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2296,7 +2284,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 16
+              "numerator": 20
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2439,7 +2427,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -2464,7 +2451,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -2527,11 +2513,9 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -2667,8 +2651,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 265,
-              "numerator": 265,
+              "denominator": 273,
+              "numerator": 273,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2682,8 +2666,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 329,
-              "numerator": 329,
+              "denominator": 330,
+              "numerator": 330,
               "percent": "100%"
             }
           },
@@ -2716,9 +2700,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
-              "focused-mbt": 35,
-              "runtime-test": 116
+              "deterministic-qnt-replay": 14,
+              "focused-mbt": 37,
+              "runtime-test": 117
             }
           },
           "id": "mbt-parity-evidence",
@@ -2738,7 +2722,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 190,
+          "blockingCount": 186,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2747,7 +2731,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 16
+              "numerator": 20
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2895,7 +2879,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -2920,7 +2903,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -2988,11 +2970,9 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -3132,8 +3112,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 266,
-              "numerator": 266,
+              "denominator": 274,
+              "numerator": 274,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3147,8 +3127,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 330,
-              "numerator": 330,
+              "denominator": 331,
+              "numerator": 331,
               "percent": "100%"
             }
           },
@@ -3181,9 +3161,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
-              "focused-mbt": 35,
-              "runtime-test": 116
+              "deterministic-qnt-replay": 14,
+              "focused-mbt": 37,
+              "runtime-test": 117
             }
           },
           "id": "mbt-parity-evidence",
@@ -3203,7 +3183,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 191,
+          "blockingCount": 187,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3212,7 +3192,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 16
+              "numerator": 20
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3360,7 +3340,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -3385,7 +3364,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -3454,11 +3432,9 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -3598,8 +3574,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 312,
-              "numerator": 312,
+              "denominator": 320,
+              "numerator": 320,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3613,8 +3589,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 376,
-              "numerator": 376,
+              "denominator": 377,
+              "numerator": 377,
               "percent": "100%"
             }
           },
@@ -3647,9 +3623,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
-              "focused-mbt": 35,
-              "runtime-test": 116
+              "deterministic-qnt-replay": 14,
+              "focused-mbt": 37,
+              "runtime-test": 117
             }
           },
           "id": "mbt-parity-evidence",
@@ -3657,7 +3633,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 200,
+          "blockingCount": 196,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3666,7 +3642,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 17
+              "numerator": 21
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3819,7 +3795,6 @@
             "flame_blade",
             "flame_strike",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -3845,7 +3820,6 @@
             "mass_cure_wounds",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -3917,11 +3891,9 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",
@@ -4061,8 +4033,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 324,
-              "numerator": 324,
+              "denominator": 332,
+              "numerator": 332,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -4076,8 +4048,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 388,
-              "numerator": 388,
+              "denominator": 389,
+              "numerator": 389,
               "percent": "100%"
             }
           },
@@ -4110,9 +4082,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
-              "focused-mbt": 35,
-              "runtime-test": 118
+              "deterministic-qnt-replay": 14,
+              "focused-mbt": 37,
+              "runtime-test": 119
             }
           },
           "id": "mbt-parity-evidence",
@@ -4120,7 +4092,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 210,
+          "blockingCount": 206,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4129,7 +4101,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 18
+              "numerator": 22
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4286,7 +4258,6 @@
             "flame_blade",
             "flame_strike",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -4312,7 +4283,6 @@
             "mass_cure_wounds",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -4389,11 +4359,9 @@
             "spider_climb",
             "spiritual_weapon",
             "starry_wisp",
-            "thunderwave",
             "true_strike",
             "vampiric_touch",
             "vicious_mockery",
-            "warding_bond",
             "warlock_ability_score_improvement_l4",
             "warlock_dark_ones_blessing",
             "warlock_dark_ones_own_luck",

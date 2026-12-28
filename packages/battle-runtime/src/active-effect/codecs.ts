@@ -6,12 +6,14 @@ import {
   DamageTypeSchema,
   DcSourceSchema,
   DiceExprSchema,
+  SkillSchema,
 } from "@dnd/surface/surface/schema";
 import {
   CreatureTypeProtectionPolicySchema,
   type CreatureTypeProtectionPolicy,
 } from "@dnd/shared/creature-type-protection";
 import type { DamageType, DiceExpr } from "@dnd/surface/surface/types";
+import { MovementFeet } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { exactSchema } from "../exact-schema.ts";
 import { BattleEffectOccurrenceTemplateSchemaFields } from "./template-codec.ts";
@@ -101,6 +103,13 @@ export const SpellCurseExpirationSchema = exactSchema<SpellCurseExpiration>()(
     Schema.Struct({ kind: Schema.Literal("untilDispelled") }),
   ]),
 );
+
+/** The fields of what a phantasm lets its target and its caster do. */
+export const SpellPhantasmFactsFields = {
+  disbeliefCheck: Schema.Struct({ ability: AbilitySchema, skill: SkillSchema }),
+  damage: Schema.Struct({ expr: DiceExprSchema, damageType: DamageTypeSchema }),
+  damageWithinFeet: MovementFeet,
+};
 
 export const MarkedDamageRiderTransferStateSchema =
   exactSchema<MarkedDamageRiderTransferState>()(

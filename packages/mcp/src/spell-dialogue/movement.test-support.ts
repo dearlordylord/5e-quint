@@ -1,6 +1,7 @@
 // The table's answers about creatures that move.
 import {
   combatantId,
+  battleTablePositionId,
   type BattleFill,
   type BattleMovementFillValue,
   type BattleTargetSpatialFact,
@@ -9,7 +10,10 @@ import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
   beyond,
+  eitherPlay,
+  inPreference,
   NEAR_FEET,
+  NEARBY_FEET,
   POSITION_ID,
   world,
   type Asked,
@@ -192,6 +196,54 @@ export function summonedCreaturePlacement(
   return world(
     question.forms.map(({ formOrdinal }) => appears(formOrdinal, NEAR_FEET)),
     [appears(first, beyond(question.rangeFeet))],
+  );
+}
+
+/** The caster arrives alone or with a companion, or somebody is in the way. */
+export function accompaniedTeleportation({
+  holeId,
+  actorId,
+  sourceProcedureRef,
+  companion,
+}: Asked<"accompaniedTeleportation">): Handling {
+  const companions = inPreference(companion.choices).map((combatantId) => ({
+    combatantId,
+    disposition: "willing" as const,
+    distanceFromCasterFeet: companion.withinFeet,
+    destinationId: battleTablePositionId("beside-table-position"),
+    distanceFromDestinationFeet: companion.arrivesWithinFeet,
+    magicSuppressionTransit: [],
+  }));
+  return eitherPlay(
+    [null, ...companions].flatMap((brought) =>
+      (["clear", "blocked"] as const).map((arrival) => ({
+        kind: "accompaniedTeleportation" as const,
+        holeId,
+        value: {
+          actorId,
+          sourceProcedureRef,
+          destinationId: POSITION_ID,
+          distanceFeet: NEARBY_FEET,
+          companion: brought,
+          arrival,
+          magicSuppressionTransit: [],
+        },
+      })),
+    ),
+  );
+}
+
+/** Either of two creatures takes a blocked arrival's damage first. */
+export function simultaneousDamageOrder({
+  holeId,
+  damagedIds: [first, second, ...others],
+}: Asked<"simultaneousDamageOrder">): Handling {
+  return eitherPlay(
+    [[first, second] as const, [second, first] as const].map((order) => ({
+      kind: "simultaneousDamageOrder" as const,
+      holeId,
+      value: { damagedIds: [...order, ...others] },
+    })),
   );
 }
 

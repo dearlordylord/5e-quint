@@ -1628,23 +1628,20 @@ function resolveDirectionalPersistentAreaSaveCommand(
   if (saveFailedReactionWindow !== null) {
     return saveFailedReactionWindow;
   }
-  return resultAfterAreaPushes(
-    resolveDelegatedEndTurnCommand(input, {
-      state: input.state,
-      subject: endTurnSubject,
-      fills: endTurnFills,
-    }),
-    matchingGustFill.value,
-  );
+  // The push comes first: it can take a rider off its mount, which then has its
+  // own turn next.
+  return resolveStagedDelegatedEndTurnCommand(input, {
+    state: battleAfterFailedSavePushes(input.state, matchingGustFill.value),
+    subject: endTurnSubject,
+    fills: endTurnFills,
+  });
 }
 
-function resultAfterAreaPushes(
-  result: BattleResolutionResult,
+function battleAfterFailedSavePushes(
+  state: BattleState,
   value: BattleSavingThrowOutcomeValue,
-): BattleResolutionResult {
-  return result.tag === "resolved" && "area" in value
-    ? { ...result, state: battleAfterAreaPushes(result.state, value.area) }
-    : result;
+): BattleState {
+  return "area" in value ? battleAfterAreaPushes(state, value.area) : state;
 }
 
 function resolveDirectionalPersistentAreaDirectionChangeCommand(

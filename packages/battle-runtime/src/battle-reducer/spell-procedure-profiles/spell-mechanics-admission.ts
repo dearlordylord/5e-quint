@@ -392,6 +392,7 @@ const SPELL_TARGET_SELECTION_FIELDS = [
   "targetKinds",
   "typeFilter",
   "creatureSizeFilter",
+  "maxCreatureSize",
   "visibility",
   "relativePosition",
   "objectFilter",
@@ -1025,6 +1026,20 @@ export type SpellProcedureMechanicsFactsByProcedure = {
 export type SpellProcedureMechanicsInvocation<
   P extends BattleSpellProcedureKey,
 > = Extract<SupportedSpellInvocation, { readonly procedure: P }>;
+
+/** One authored fact a procedure can't run, and where the record states it. */
+export type SpellMechanicsFailure<FailedFact extends string> = {
+  readonly failedFact: FailedFact;
+  readonly mechanicsPath: SpellMechanicsBranchPath;
+};
+
+export function failureUnless<const FailedFact extends string>(
+  supported: boolean,
+  failedFact: FailedFact,
+  mechanicsPath: SpellMechanicsBranchPath,
+): readonly SpellMechanicsFailure<FailedFact>[] {
+  return supported ? [] : [{ failedFact, mechanicsPath }];
+}
 
 export type SpellProcedureAdmissionIssue<
   P extends SpellMechanicsOwnerKey = SpellMechanicsOwnerKey,

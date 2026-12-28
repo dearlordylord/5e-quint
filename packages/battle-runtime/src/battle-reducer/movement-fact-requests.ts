@@ -3,6 +3,7 @@
 // answer would take it, so both read the same functions.
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
 import type {
   BattleAcrobaticMovementPath,
@@ -22,6 +23,7 @@ import {
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
+import { creatureIsEnclosed } from "./enclosing-barrier.ts";
 import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import {
   areaDifficultTerrainAreas,
@@ -64,6 +66,24 @@ export function unprovokingMovementTableFacts(
     ...frightenedSourceIdsField(state, moverId, fleesFromId),
     opportunityAttackReactors: [],
     factRequests: movementFactRequests(state, moverId),
+  };
+}
+
+/**
+ * The table facts of rolling the barrier around a creature: only how a
+ * suspended creature pushes itself along. The barrier goes through nobody's
+ * space, and the ground doesn't slow it.
+ */
+export function rollingBarrierTableFacts(
+  state: BattleState,
+  moverId: CombatantId,
+): MovementTableFacts {
+  const facts = unprovokingMovementTableFacts(state, moverId);
+  return {
+    ...facts,
+    factRequests: facts.factRequests.filter(
+      ({ kind }) => kind === "controlledVerticalSuspensionMovement",
+    ),
   };
 }
 
@@ -111,13 +131,17 @@ function movementFactRequests(
   ];
 }
 
-/** The ways the mover can go along walls or across liquids now. */
+/**
+ * The ways the mover can go along walls or across liquids now. A misty cloud
+ * moves only by its Fly Speed.
+ */
 export function acrobaticMovementPaths(
   state: BattleState,
   mover: BattleCreatureState,
 ): readonly BattleAcrobaticMovementPath[] {
   const profile = acrobaticMovementProfileForCombatant(mover);
   return profile === null ||
+    creatureIsMistCloud(mover) ||
     currentActorId(state) !== mover.combatantId ||
     combatantWearingArmor(state, mover) ||
     combatantWieldingShield(state, mover)
@@ -165,7 +189,9 @@ function crossableOccupantIds(
 /**
  * Whether the mover may cross the occupant's space: that of an Incapacitated
  * creature, and with a feature such as Halfling Nimbleness that of a larger one.
+ * The misty cloud of Gaseous Form can enter any creature's space.
  * A creature in Banishment's demiplane is Incapacitated and takes up no space.
+ * Nothing crosses the barrier around an enclosed creature.
  */
 export function mayCrossCreatureSpace(
   state: BattleState,
@@ -174,7 +200,9 @@ export function mayCrossCreatureSpace(
 ): boolean {
   return (
     !combatantIsAwayFromBattlefield(occupant) &&
-    (isIncapacitated(combatantConditions(state, occupant)) ||
+    !creatureIsEnclosed(occupant) &&
+    (creatureIsMistCloud(mover) ||
+      isIncapacitated(combatantConditions(state, occupant)) ||
       (creatureSpaceMovementPermissionProfileForCombatant(mover) !== null &&
         creatureSizeIsLargerThanSelf(
           combatantEffectiveSize(state, mover),
