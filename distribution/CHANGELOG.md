@@ -2,17 +2,10 @@
 
 ## 0.2.0 — unreleased
 
-- Find Steed runs in battle, with a Spell Slot or the free casting of Faithful
-  Steed, through a new spell procedure, `creatureSummoning`. The cast asks one
-  new hole, `summonedCreaturePlacement`: answer with a new `combatantId` for the
-  steed, the `formOrdinal` of its creature type from the hole's `forms`, and the
-  unoccupied space it appears in, at most `rangeFeet` from the caster. The steed
-  joins the battle as a combatant with the Otherworldly Steed's numbers for that
-  slot. Its turn comes directly after its caster's (ASSUMPTIONS A211), and its
-  snapshot names the caster as `summonerId`. It leaves the battle when it drops
-  to 0 Hit Points, when its caster dies, or when another casting replaces it.
-  Riding it, Life Bond and its Bonus Action don't run yet, and it doesn't stay
-  with the character after the battle.
+- Breaking: `characterSheetResources` lists each recovery that works once until a Long
+  Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
+  resource with its `count` and `expended`, which MCP's character output shows
+  too. Code that matches every resource `tag` needs a case for it.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's
@@ -471,6 +464,17 @@
   cantrip off the class list or one already known fails with
   `invalidListPreparedCantripGainCount`, `invalidListPreparedCantripChoice` or
   `duplicateListPreparedCantripSelection`.
+- Find Steed runs in battle, with a Spell Slot or the free casting of Faithful
+  Steed, through a new spell procedure, `creatureSummoning`. The cast asks one
+  new hole, `summonedCreaturePlacement`: answer with a new `combatantId` for the
+  steed, the `formOrdinal` of its creature type from the hole's `forms`, and the
+  unoccupied space it appears in, at most `rangeFeet` from the caster. The steed
+  joins the battle as a combatant with the Otherworldly Steed's numbers for that
+  slot. Its turn comes directly after its caster's (ASSUMPTIONS A211), and its
+  snapshot names the caster as `summonerId`. It leaves the battle when it drops
+  to 0 Hit Points, when its caster dies, or when another casting replaces it.
+  Riding it, Life Bond and its Bonus Action don't run yet, and it doesn't stay
+  with the character after the battle.
 - Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
   is always prepared, and the Character Sheet tracks one free cast of it (a
   `spellAccessFreeCast` resource) that a Long Rest restores. Outside a battle,
