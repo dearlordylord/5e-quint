@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import {
   combatantId,
   settleBattleRuntimeTransaction,
@@ -11,12 +12,15 @@ import { unitId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
 import { expect, test } from "vitest";
 import {
+  battlePendingTransactionEnvelopeForSession,
   settleBattleRuntimeTransactionWithProcedure,
   type BattleRuntimeTransactionOperation,
 } from "../../battle-runtime/src/battle-runtime-transaction.ts";
 import {
   attackRollFill,
   cantripSpellInvocationRef,
+  concentrationSavingThrowFill,
+  damageRollFillWithGroups,
   findAct,
   findHole,
   interruptDecisionFill,
@@ -25,6 +29,8 @@ import {
   spellSlotInvocationRef,
   targetFill,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { invalidResult } from "../../battle-runtime/src/battle-reducer/result-helpers.ts";
+import type { BattleFill } from "../../battle-runtime/src/battle-state-execution.ts";
 import { resolveCandidateReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
 import {
   characterSheet,
@@ -59,6 +65,29 @@ import { openSqlitePlaySessionRepository } from "./sqlite-play-session-repositor
 const TOUCH = combatantId("touch-caster");
 const RAY = combatantId("ray-caster");
 const TARGET = combatantId("ogre");
+const RAY_IMPLEMENTATION = "lab1349/ray/v1";
+const SAVE_REFUSAL = "Configured Ray refuses this corrected save";
+type Procedure = Parameters<
+  typeof settleBattleRuntimeTransactionWithProcedure
+>[0]["procedure"];
+
+function rayResolver(
+  observe: (fills: readonly BattleFill[]) => boolean,
+): Procedure["resolve"] {
+  return ({ input, interruptRouteOptions }) => {
+    const { subject } = input;
+    assert(
+      subject.tag === "runtimeCommand" &&
+        subject.command === "releaseReadiedSpell",
+    );
+    if (observe(input.fills))
+      return invalidResult(input.state, "invalidFill", SAVE_REFUSAL);
+    return resolveCandidateReadiedSpell(
+      { ...input, subject },
+      interruptRouteOptions,
+    );
+  };
+}
 
 function value<A, E>(result: Result.Result<A, E>, boundary: string): A {
   if (Result.isFailure(result))
@@ -116,15 +145,15 @@ function startScene(root: ReturnType<typeof createMcpPlaySessionRoot>) {
   expect("isError" in started && started.isError).not.toBe(true);
 }
 
-function selectRay(root: ReturnType<typeof createMcpPlaySessionRoot>) {
+function selectRay(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  retainRetry: boolean,
+) {
   function session() {
     const current = root.sessionStore.battleSession;
     assert(current);
     return current;
   }
-  type Procedure = Parameters<
-    typeof settleBattleRuntimeTransactionWithProcedure
-  >[0]["procedure"];
   function step(
     operation: BattleRuntimeTransactionOperation,
     procedure?: Procedure,
@@ -259,15 +288,11 @@ function selectRay(root: ReturnType<typeof createMcpPlaySessionRoot>) {
     },
     {
       subject: ray,
-      implementationId: "lab1349/ray/v1",
-      resolve({ input, interruptRouteOptions }) {
-        expect(input.subject).toEqual(ray);
+      implementationId: RAY_IMPLEMENTATION,
+      resolve: rayResolver(() => {
         invoked = true;
-        return resolveCandidateReadiedSpell(
-          { ...input, subject: ray },
-          interruptRouteOptions,
-        );
-      },
+        return false;
+      }),
     },
   );
   expect(invoked).toBe(true);
@@ -282,90 +307,252 @@ function selectRay(root: ReturnType<typeof createMcpPlaySessionRoot>) {
   expect(root.sessionStore.getPendingBattleSelection()?.transaction).toBe(
     opened.transaction,
   );
+  if (retainRetry) {
+    const answer = (fill: BattleFill) =>
+      step({ kind: "ordinarySubject", subject: ray, fills: [fill] });
+    const hit = answer(
+      targetFill(
+        findHole(opened.resolution.envelope.frontier.holes, "targetChoice"),
+        TOUCH,
+      ),
+    );
+    assert(
+      hit.tag === "needsHoles" &&
+        hit.resolution.envelope.frontier.kind === "holes",
+    );
+    const rayRoll = findHole(
+      hit.resolution.envelope.frontier.holes,
+      "attackRoll",
+    );
+    assert(rayRoll.attackBonus !== undefined);
+    const damage = answer(
+      attackRollFill(rayRoll, {
+        total: 15 + rayRoll.attackBonus,
+        naturalD20: 15,
+      }),
+    );
+    assert(
+      damage.tag === "needsHoles" &&
+        damage.resolution.envelope.frontier.kind === "holes",
+    );
+    const save = answer(
+      damageRollFillWithGroups(
+        findHole(damage.resolution.envelope.frontier.holes, "rolledDice"),
+        [[2, 2]],
+      ),
+    );
+    assert(
+      save.tag === "needsHoles" &&
+        save.resolution.envelope.frontier.kind === "holes",
+    );
+    const question = findHole(
+      save.resolution.envelope.frontier.holes,
+      "concentrationSavingThrow",
+    );
+    expect(question).toMatchObject({
+      combatantId: TOUCH,
+      dc: 10,
+      damageAmount: 4,
+    });
+    const invalid = answer({
+      ...concentrationSavingThrowFill(question, false),
+      holeId: rayRoll.holeId,
+    });
+    assert(invalid.tag === "invalid" && invalid.transaction !== null);
+    expect(invalid.resolution.envelope.frontier).toEqual(
+      save.resolution.envelope.frontier,
+    );
+    expect(root.sessionStore.getPendingBattleSelection()?.transaction).toBe(
+      invalid.transaction,
+    );
+  }
+  return touch;
 }
 
-test("MCP cannot reopen the committed Play Session with a selected Ray", () => {
-  const directory = mkdtempSync(join(tmpdir(), "selected-ray-play-session-"));
-  const seed = generatedDiceSeed();
-  const root = createMcpPlaySessionRoot(undefined, undefined, seed);
-  try {
-    startScene(root);
-    const initial: RecoverablePlaySessionRecord = {
-      playSessionId: generatedPlaySessionId(),
-      formatVersion: RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
-      diceReplay: { seed, randomSource: DICE_RANDOM_SOURCE },
-      revision: 0,
-      operations: value(
-        PlaySessionCommandArchive.parse("[]"),
-        "empty command archive",
-      ),
-      tenure: {
-        tag: "saved",
-        principalId: Schema.decodeUnknownSync(PrincipalIdSchema)(
-          "principal:selected-ray-witness",
-        ),
-        lastActivityAtMs: Schema.decodeUnknownSync(EpochMillisecondsSchema)(
-          1000,
-        ),
-      },
-      continuation: value(
-        encodePlaySessionContinuation(root),
-        "encode settled control",
-      ),
+test.each(["missing", "configured", "poison"] as const)(
+  "reopens the committed selected Ray with deployment mode %s",
+  (mode) => {
+    const directory = mkdtempSync(join(tmpdir(), "selected-ray-play-session-"));
+    const seed = generatedDiceSeed();
+    const originalDependencies = new Map([
+      [RAY_IMPLEMENTATION, rayResolver(() => false)],
+    ]);
+    const producer =
+      mode === "missing"
+        ? undefined
+        : createMcpApplicationServices({
+            battleProcedureDependencies: originalDependencies,
+          });
+    const root = createMcpPlaySessionRoot(producer, undefined, seed);
+    const correction: { answer: BattleFill | null; observed: boolean } = {
+      answer: null,
+      observed: false,
     };
-    const fresh = createMcpApplicationServices();
-    const control = value(
-      decodePlaySessionContinuation(fresh, seed, initial.continuation),
-      "reopen settled control",
-    );
-    expect(control.sessionStore.battleSession?.state.combatants.size).toBe(3);
-    const repository = value(
-      openSqlitePlaySessionRepository(
-        join(directory, "sessions.sqlite"),
-        fresh,
-      ),
-      "open SQLite",
-    );
+    const consumerDependencies = new Map([
+      [
+        RAY_IMPLEMENTATION,
+        rayResolver((fills) => {
+          if (
+            correction.answer === null ||
+            !fills.some((fill) => isDeepStrictEqual(fill, correction.answer))
+          )
+            return false;
+          correction.observed = true;
+          return mode === "poison";
+        }),
+      ],
+    ]);
+    const fresh =
+      mode === "missing"
+        ? createMcpApplicationServices()
+        : createMcpApplicationServices({
+            battleProcedureDependencies: consumerDependencies,
+          });
+    consumerDependencies.clear();
+
     try {
-      expect(
-        value(
-          repository.create(initial, {
-            maximumGuestSessions: 10,
-            maximumSavedSessionsPerPrincipal: 10,
-          }),
-          "store control",
+      startScene(root);
+      const initial: RecoverablePlaySessionRecord = {
+        playSessionId: generatedPlaySessionId(),
+        formatVersion: RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
+        diceReplay: { seed, randomSource: DICE_RANDOM_SOURCE },
+        revision: 0,
+        operations: value(
+          PlaySessionCommandArchive.parse("[]"),
+          "empty command archive",
         ),
-      ).toEqual({ tag: "created" });
-      selectRay(root);
-      const next = value(
-        encodeOpenablePlaySessionContinuation(root, initial.continuation),
-        "encode selected Ray through the application codec",
-      );
-      expect(
-        value(
-          repository.commit(initial, {
-            continuation: next,
-            tenure: initial.tenure,
-          }),
-          "commit selected Ray",
+        tenure: {
+          tag: "saved",
+          principalId: Schema.decodeUnknownSync(PrincipalIdSchema)(
+            "principal:selected-ray-witness",
+          ),
+          lastActivityAtMs: Schema.decodeUnknownSync(EpochMillisecondsSchema)(
+            1000,
+          ),
+        },
+        continuation: value(
+          encodePlaySessionContinuation(root),
+          "encode settled control",
         ),
-      ).toEqual({ tag: "committed" });
-      const loaded = value(
-        repository.load(initial.playSessionId),
-        "load selected Ray",
+      };
+      const control = value(
+        decodePlaySessionContinuation(fresh, seed, initial.continuation),
+        "reopen settled control",
       );
-      assert(loaded.tag === "found");
-      expect(loaded.record.revision).toBe(1);
-      expect(loaded.record.continuation).toEqual(next);
-      expect(
-        decodePlaySessionContinuation(fresh, seed, loaded.record.continuation),
-      ).toEqual(
-        Result.fail("The selected procedure dependency is unavailable."),
+      expect(control.sessionStore.battleSession?.state.combatants.size).toBe(3);
+      const repository = value(
+        openSqlitePlaySessionRepository(
+          join(directory, "sessions.sqlite"),
+          fresh,
+        ),
+        "open SQLite",
       );
+      try {
+        expect(
+          value(
+            repository.create(initial, {
+              maximumGuestSessions: 10,
+              maximumSavedSessionsPerPrincipal: 10,
+            }),
+            "store control",
+          ),
+        ).toEqual({ tag: "created" });
+        const touch = selectRay(root, mode !== "missing");
+        const selection = root.sessionStore.getPendingBattleSelection();
+        assert(selection);
+        const next = value(
+          encodeOpenablePlaySessionContinuation(root, initial.continuation),
+          "encode selected Ray through the application codec",
+        );
+        expect(
+          value(
+            repository.commit(initial, {
+              continuation: next,
+              tenure: initial.tenure,
+            }),
+            "commit selected Ray",
+          ),
+        ).toEqual({ tag: "committed" });
+        const loaded = value(
+          repository.load(initial.playSessionId),
+          "load selected Ray",
+        );
+        assert(loaded.tag === "found");
+        expect(loaded.record.revision).toBe(1);
+        expect(loaded.record.continuation).toEqual(next);
+        const reopened = decodePlaySessionContinuation(
+          fresh,
+          seed,
+          loaded.record.continuation,
+        );
+        if (mode === "missing") {
+          expect(reopened).toEqual(
+            Result.fail("The selected procedure dependency is unavailable."),
+          );
+          return;
+        }
+        const recovered = value(reopened, "reopen configured selected Ray");
+        const session = recovered.sessionStore.battleSession;
+        const pending = recovered.sessionStore.getPendingBattleSelection();
+        assert(session && pending);
+        expect(pending.selectionId).toBe(selection.selectionId);
+        const envelope = battlePendingTransactionEnvelopeForSession(
+          pending.transaction,
+          session,
+        );
+        assert(
+          envelope.tag === "valid" &&
+            envelope.envelope.frontier.kind === "holes",
+        );
+        const { frontier } = envelope.envelope;
+        const save = findHole(frontier.holes, "concentrationSavingThrow");
+        correction.answer = concentrationSavingThrowFill(save, false);
+        const corrected = settleBattleRuntimeTransaction({
+          session,
+          transaction: pending.transaction,
+          statBlockCatalog: recovered.battleStatBlockExecutionCatalog,
+          operation: {
+            kind: "ordinarySubject",
+            subject: frontier.replaySubject,
+            fills: [correction.answer],
+          },
+        });
+        expect(correction.observed).toBe(true);
+        value(
+          recovered.sessionStore.storeBattleTransactionResult(
+            session,
+            corrected,
+          ),
+          "store the corrected result",
+        );
+        if (mode === "poison") {
+          assert(corrected.tag === "invalid" && corrected.transaction !== null);
+          expect(corrected.resolution.message).toBe(SAVE_REFUSAL);
+          expect(corrected.resolution.session.state).toEqual(session.state);
+          expect(corrected.resolution.envelope.frontier).toEqual(frontier);
+          return;
+        }
+        assert(
+          corrected.tag === "needsHoles" &&
+            corrected.resolution.envelope.frontier.kind === "holes",
+        );
+        expect(corrected.resolution.envelope.frontier.replaySubject).toEqual(
+          touch,
+        );
+        expect(
+          findHole(corrected.resolution.envelope.frontier.holes, "rolledDice")
+            .label,
+        ).toBe("Spell damage (3d6-necrotic)");
+        const before = session.state.combatants.get(TOUCH);
+        const after = corrected.resolution.session.state.combatants.get(TOUCH);
+        assert(before && after);
+        expect(after.hp).toBe(before.hp - 4);
+        expect(after.concentration).toBeNull();
+      } finally {
+        repository.close();
+      }
     } finally {
-      repository.close();
+      rmSync(directory, { recursive: true, force: true });
     }
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
-});
+  },
+);
