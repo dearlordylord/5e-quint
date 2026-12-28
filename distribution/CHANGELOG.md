@@ -2,16 +2,6 @@
 
 ## 0.2.0 — unreleased
 
-- Added: Phantasmal Force runs in battle (new spell procedure `saveGatedPhantasm`, new
-  active effect `phantasm`). A target that fails its Intelligence save perceives
-  a phantasm while the caster concentrates. It can take the new action
-  `studyPhantasm` (MCP tool `study_phantasm`), whose Intelligence (Investigation)
-  check ends the spell. Once on each of its turns the caster can use the new
-  command `dealPhantasmDamage` (MCP tool `deal_phantasm_damage`) for 2d8 Psychic
-  damage, and the table says whether the phantasm is dangerous and how far the
-  target is from it. Dispel Magic can end it. The readings are in ASSUMPTIONS A207.
-- Fixed: a battle with Dispel Magic's ability check open on a creature with Death
-  Ward couldn't be saved and opened again.
 - Breaking: `characterSheetResources` lists each recovery that works once until a Long
   Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
   resource with its `count` and `expended`, which MCP's character output shows
@@ -22,6 +12,16 @@
   damage roll", "Cast Ensnaring Strike (Level 1 Spell Slot) on the creature this
   hit struck". A `simultaneousEffectOrder` lists them by the same names. A use
   whose spell or feature has no name keeps the old text.
+- Added: Phantasmal Force runs in battle (new spell procedure `saveGatedPhantasm`, new
+  active effect `phantasm`). A target that fails its Intelligence save perceives
+  a phantasm while the caster concentrates. It can take the new action
+  `studyPhantasm` (MCP tool `study_phantasm`), whose Intelligence (Investigation)
+  check ends the spell. Once on each of its turns the caster can use the new
+  command `dealPhantasmDamage` (MCP tool `deal_phantasm_damage`) for 2d8 Psychic
+  damage, and the table says whether the phantasm is dangerous and how far the
+  target is from it. Dispel Magic can end it. The readings are in ASSUMPTIONS A207.
+- Fixed: a battle with Dispel Magic's ability check open on a creature with Death
+  Ward couldn't be saved and opened again.
 - Breaking: a table fact that the open question doesn't ask for is refused by its
   name, and the question stays open. A field that is asked for on its own counts
   too, such as `cover`, `distanceFeet` or `targetSightFacts`. In an answer about
