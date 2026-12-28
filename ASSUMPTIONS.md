@@ -96,6 +96,8 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A147](docs/assumptions/space-sight-movement-and-areas.md#a147-an-area-that-saves-on-the-first-entry-on-a-turn-or-at-a-turns-start-saves-once-per-turn): An area that saves on the first entry on a turn or at a turn's start saves once per turn
 - [A150](docs/assumptions/space-sight-movement-and-areas.md#a150-conjure-animals-pack-moves-30-feet-over-its-casters-turn-once-the-caster-has-moved): Conjure Animals' pack moves 30 feet over its caster's turn, once the caster has moved
 - [A152](docs/assumptions/space-sight-movement-and-areas.md#a152-wall-of-fire-burns-a-creature-on-entering-the-wall-and-again-when-its-turn-ends-by-it): Wall of Fire burns a creature on entering the wall and again when its turn ends by it
+- [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
+- [A210](docs/assumptions/space-sight-movement-and-areas.md#a210-the-table-says-who-is-entirely-inside-silence-for-its-casting-rule-too): The table says who is entirely inside Silence, for its casting rule too
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 
@@ -171,6 +173,7 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A132](docs/assumptions/spells-items-weapons-and-classes.md#a132-a-chromatic-orb-that-hits-a-mirror-image-duplicate-doesnt-leap): A Chromatic Orb that hits a Mirror Image duplicate doesn't leap
 - [A179](docs/assumptions/spells-items-weapons-and-classes.md#a179-a-chromatic-orb-doesnt-have-to-leap-to-its-caster): A Chromatic Orb doesn't have to leap to its caster
 - [A180](docs/assumptions/spells-items-weapons-and-classes.md#a180-a-ray-aimed-at-a-familiar-that-is-gone-is-lost): A ray aimed at a familiar that is gone is lost
+- [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage
 
 ### Magic Items, Potions, and Wands
 

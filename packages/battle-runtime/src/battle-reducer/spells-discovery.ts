@@ -55,10 +55,8 @@ import {
   spellInvocationHasReadiedSpellExecutionShape,
   type ReadiedSpellRuntimeLaneInvocation,
 } from "./spell-execution-facts.ts";
-import {
-  combatantInsideActiveMagicSuppressionEmanation,
-  spellInvocationActInterdictedByMagicSuppressionEmanation,
-} from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
+import { spellInvocationActInterdictedByMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import {
   spellCastInterruptionReactionCapableReactors,
   spellCastReactionFactsHole,
@@ -135,6 +133,8 @@ function discoverRegisteredSpellProcedureCastAct(
       conditionRemovalProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedCurse: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedPhantasm: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       spellDamageZeroHitPointProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
@@ -233,6 +233,10 @@ function discoverRegisteredSpellProcedureCastAct(
       persistentAreaSaveConditionEscape: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       persistentAreaSaveComposite: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      sunlightEmission: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      soundlessArea: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       magicalDarknessPointOrigin: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),

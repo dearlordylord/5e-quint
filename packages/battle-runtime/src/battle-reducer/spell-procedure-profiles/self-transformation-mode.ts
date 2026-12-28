@@ -1,3 +1,4 @@
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { spellAdmissionAttackBonus } from "./profile.ts";
@@ -62,10 +63,7 @@ import { invalidResult, resolutionFromStateResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { applySelfTransformationModeEffect } from "../spells-active-effects.ts";
 import { spellDamageTypeChoiceHole } from "../spells-damage-fills.ts";
-import {
-  spellRequiresConcentration,
-  spendSpellCastResources,
-} from "../spells-resolve-resources.ts";
+import { spellRequiresConcentration } from "../spells-resolve-resources.ts";
 import { selfTransformationModeChoiceHole } from "../spells-targeting.ts";
 import type {
   OkSpellFillSet,
@@ -1075,7 +1073,6 @@ function resolveSelfTransformationMode(
     input,
     [input.actorId],
     { kind: "magicAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -1111,11 +1108,9 @@ function resolveSelfTransformationMode(
     expiresAt: input.invocation.expiresAt,
     effectRef: allocation.effectRef,
   });
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
   });
   return resolutionFromStateResult(resourced);
 }

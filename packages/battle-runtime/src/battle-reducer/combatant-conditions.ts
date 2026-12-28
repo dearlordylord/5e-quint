@@ -23,6 +23,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import type { CombatantId } from "../identity.ts";
+import { soundlessAreaConditions } from "./soundless-area.ts";
 import {
   emanationAuraConditionImmunities,
   type EmanationAuraBattle,
@@ -76,9 +77,9 @@ function featureAuraAndWornItemConditionImmunities(
 
 /**
  * The combatant's conditions: its standalone conditions, those its active
- * effects give and those a grapple gives while it holds, less those an effect,
- * a feature, an active aura it benefits from, or a magic item it wears makes it
- * immune to.
+ * effects give and those a grapple or a soundless area gives while it holds,
+ * less those an effect, a feature, an active aura it benefits from, or a magic
+ * item it wears makes it immune to.
  */
 export function combatantConditions(
   battle: CombatantConditionsBattle,
@@ -87,7 +88,10 @@ export function combatantConditions(
   return combatantConditionsUnderImmunities(
     creature,
     featureAuraAndWornItemConditionImmunities(battle, creature),
-    conditionsWhileGrappled(battle, creature.combatantId),
+    [
+      ...conditionsWhileGrappled(battle, creature.combatantId),
+      ...soundlessAreaConditions(battle, creature.combatantId),
+    ],
   );
 }
 

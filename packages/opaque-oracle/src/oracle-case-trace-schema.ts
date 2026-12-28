@@ -744,6 +744,7 @@ const BATTLE_SUBJECT_REFERENCE_PROPERTIES = {
   effectOwnerId: true,
   fallingCreatureId: true,
   familiarId: true,
+  insideIds: true,
   memberIds: true,
   originId: true,
   reactorId: true,

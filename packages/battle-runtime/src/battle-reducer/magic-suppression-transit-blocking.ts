@@ -15,7 +15,7 @@ import type { CombatantId } from "../identity.ts";
 import {
   activeMagicSuppressionEmanationMemberships,
   magicSuppressionEmanationMembershipIncludesCombatant,
-} from "./magic-suppression-action-interdiction.ts";
+} from "./magic-suppression-membership.ts";
 
 export const MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE =
   "Teleportation into or out of a magic-suppression area is blocked.";

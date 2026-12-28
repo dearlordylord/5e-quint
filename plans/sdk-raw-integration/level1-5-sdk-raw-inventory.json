@@ -3077,23 +3077,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2544,
         "lineStart": 2544,
@@ -3112,22 +3102,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -3981,23 +3971,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3957,
         "lineStart": 3957,
@@ -4016,22 +3996,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -4783,23 +4763,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8175,
         "lineStart": 8175,
@@ -4818,22 +4788,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -8308,6 +8278,94 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["daylight"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Druid", "Sorcerer"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:daylight",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"daylight\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2544",
+        ".references/srd-5.2.1/classes.md:3957",
+        ".references/srd-5.2.1/classes.md:8175",
+        ".references/srd-5.2.1/spells.md:1643"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "daylight",
+          "className": "Cleric",
+          "concept": "Cleric spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2544,
+            "lineStart": 2544,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Druid",
+          "concept": "Druid spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3957,
+            "lineStart": 3957,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8175,
+            "lineStart": 8175,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Daylight",
+        "Druid spell list Daylight",
+        "Sorcerer spell list Daylight"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["fear"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
@@ -9424,94 +9482,6 @@
         }
       ],
       "sampleConcepts": ["Cleric spell list Create Food and Water"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["daylight"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Druid", "Sorcerer"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:daylight",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"daylight\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2544",
-        ".references/srd-5.2.1/classes.md:3957",
-        ".references/srd-5.2.1/classes.md:8175",
-        ".references/srd-5.2.1/spells.md:1643"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "daylight",
-          "className": "Cleric",
-          "concept": "Cleric spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2544,
-            "lineStart": 2544,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Druid",
-          "concept": "Druid spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3957,
-            "lineStart": 3957,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8175,
-            "lineStart": 8175,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Daylight",
-        "Druid spell list Daylight",
-        "Sorcerer spell list Daylight"
-      ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -39179,23 +39149,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Silence",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
-      "ownerBoundaryStatus": "unresolved-review",
-      "proposedOwnerBoundary": "spell-effect-owner-review",
+      "ownerBoundaryStatus": "resolved",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_silence",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "closure-review-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1237,
         "lineStart": 1237,
@@ -39214,22 +39174,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future ritual casting owner; future glyph release owner; shared table/spatial area geometry owner",
+          "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "silence"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -40031,23 +39991,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Silence",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
-      "ownerBoundaryStatus": "unresolved-review",
-      "proposedOwnerBoundary": "spell-effect-owner-review",
+      "ownerBoundaryStatus": "resolved",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:cleric_spell_list_silence",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "closure-review-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2485,
         "lineStart": 2485,
@@ -40066,22 +40016,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future ritual casting owner; future glyph release owner; shared table/spatial area geometry owner",
+          "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "silence"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42632,23 +42582,13 @@
       "category": "spell Unit pressure",
       "className": "Ranger",
       "concept": "Ranger spell list Silence",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
-      "ownerBoundaryStatus": "unresolved-review",
-      "proposedOwnerBoundary": "spell-effect-owner-review",
+      "ownerBoundaryStatus": "resolved",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:ranger_spell_list_silence",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "closure-review-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 6652,
         "lineStart": 6652,
@@ -42667,22 +42607,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future ritual casting owner; future glyph release owner; shared table/spatial area geometry owner",
+          "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "silence"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -47618,23 +47558,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2544,
         "lineStart": 2544,
@@ -47653,22 +47583,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48522,23 +48452,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3957,
         "lineStart": 3957,
@@ -48557,22 +48477,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49324,23 +49244,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Daylight",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8175,
         "lineStart": 8175,
@@ -49359,22 +49269,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future sunlight Spell Effect and table/spatial light-overlap owner",
-          "reason": "Daylight's represented battle behavior is closed outside the promoted battle-runtime boundary: a future sunlight Spell Effect owner must model point-origin Sphere sunlight, object-origin Emanation sunlight, object worn/carried admission, opaque-cover suppression, one-hour occurrence cleanup, Bright Light and Dim Light illumination projection, and overlap-triggered dispelling of magical Darkness spell effects of level 3 or lower. Table/spatial ownership must supply area membership, object movement, cover, line of sight, and spell-area overlap facts rather than duplicating map illumination or object state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release owner for areas without Concentration; shared table/spatial area geometry owner",
+          "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Daylight has no Concentration. The glyph isn't offered Daylight to store.; The runtime owns no positions. It consumes the table's area and object identities, distance and cover facts and overlap reports.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "daylight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52604,23 +52514,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Phantasmal Force",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4033,
         "lineStart": 4033,
@@ -52639,22 +52539,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_force"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52665,23 +52565,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Phantasmal Force",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4033,
         "lineStart": 4033,
@@ -52700,22 +52590,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_force"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52726,23 +52616,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Phantasmal Force",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4033,
         "lineStart": 4033,
@@ -52761,22 +52641,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_force"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -57886,16 +57766,16 @@
           "unitId": "pass_without_trace"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -57904,14 +57784,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Sorcerer spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -57920,14 +57800,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Wizard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -57936,10 +57816,10 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-outside-battle-runtime-boundary",
+          "status": "closed-runtime-detached-table-adjudication",
           "unitId": "phantasmal_force"
         },
         {
@@ -58157,16 +58037,16 @@
           "unitId": "rope_trick"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
+          "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Silence",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_silence",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -58175,14 +58055,14 @@
                 "lineStart": 1237,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Cleric spell list Silence",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:cleric_spell_list_silence",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -58191,14 +58071,14 @@
                 "lineStart": 2485,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Ranger spell list Silence",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:ranger_spell_list_silence",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -58207,10 +58087,10 @@
                 "lineStart": 6652,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-runtime-detached-table-adjudication",
+          "status": "closed-outside-battle-runtime-boundary",
           "unitId": "silence"
         },
         {
@@ -58629,8 +58509,8 @@
         "numerator": 607,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 450,
-          "accepted-no-battle-effect": 157,
+          "accepted": 456,
+          "accepted-no-battle-effect": 151,
           "owner-evidence-required": 3
         }
       },
@@ -58648,9 +58528,9 @@
       "summary": {
         "candidateUnitIdsBeforeExclusions": 225,
         "groupsByClaimTag": {
-          "profile-subset-supported": 23,
+          "profile-subset-supported": 25,
           "supported-profile": 148,
-          "unsupported-profile": 36
+          "unsupported-profile": 34
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
@@ -60950,16 +60830,16 @@
           "unitId": "pass_without_trace"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
+          "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -60968,14 +60848,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Sorcerer spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -60984,14 +60864,14 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Wizard spell list Phantasmal Force",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61000,10 +60880,10 @@
                 "lineStart": 4033,
                 "path": ".references/srd-5.2.1/spells.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-outside-battle-runtime-boundary",
+          "status": "closed-runtime-detached-table-adjudication",
           "unitId": "phantasmal_force"
         },
         {
@@ -61221,16 +61101,16 @@
           "unitId": "rope_trick"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
+          "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Bard spell list Silence",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_silence",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61239,14 +61119,14 @@
                 "lineStart": 1237,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Cleric spell list Silence",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:cleric_spell_list_silence",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61255,14 +61135,14 @@
                 "lineStart": 2485,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             },
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Ranger spell list Silence",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:ranger_spell_list_silence",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -61271,10 +61151,10 @@
                 "lineStart": 6652,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-runtime-detached-table-adjudication",
+          "status": "closed-outside-battle-runtime-boundary",
           "unitId": "silence"
         },
         {
@@ -61694,8 +61574,8 @@
         "numerator": 632,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 463,
-          "accepted-no-battle-effect": 169,
+          "accepted": 469,
+          "accepted-no-battle-effect": 163,
           "owner-evidence-required": 3
         }
       },
@@ -61713,9 +61593,9 @@
       "summary": {
         "candidateUnitIdsBeforeExclusions": 238,
         "groupsByClaimTag": {
-          "profile-subset-supported": 23,
+          "profile-subset-supported": 25,
           "supported-profile": 161,
-          "unsupported-profile": 36
+          "unsupported-profile": 34
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
@@ -61777,8 +61657,8 @@
           "numerator": 607,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 450,
-            "accepted-no-battle-effect": 157,
+            "accepted": 456,
+            "accepted-no-battle-effect": 151,
             "owner-evidence-required": 3
           }
         },
@@ -61796,8 +61676,8 @@
           "numerator": 632,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 463,
-            "accepted-no-battle-effect": 169,
+            "accepted": 469,
+            "accepted-no-battle-effect": 163,
             "owner-evidence-required": 3
           }
         },
@@ -61817,9 +61697,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 68,
+      "character-battle-to-battle": 71,
       "character-sheet": 4,
-      "future-runtime-owner-before-sdk": 38,
+      "future-runtime-owner-before-sdk": 35,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61828,18 +61708,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 38,
-      "sdk-scenario-needed": 25,
+      "future-owner-before-sdk": 35,
+      "sdk-scenario-needed": 28,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
-      "battle-spell-sdk": 10,
+      "battle-spell-sdk": 11,
       "character-sheet-sdk": 3,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 16,
+      "future-owner-before-sdk": 15,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -61859,20 +61739,20 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 350,
+      "character-battle-to-battle": 359,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 45,
+      "future-runtime-owner-before-sdk": 39,
       "multi-owner-sdk-split": 12,
-      "spell-effect-owner-review": 106,
+      "spell-effect-owner-review": 103,
       "table-only-closure": 22
     },
     "levelOneFiveRowsByOwnerBoundaryStatus": {
-      "resolved": 667,
-      "unresolved-review": 106
+      "resolved": 670,
+      "unresolved-review": 103
     },
     "levelOneFiveRowsByRowKind": {
       "class-container": 12,
@@ -61889,11 +61769,11 @@
       "subclass-spell-access": 5
     },
     "levelOneFiveRowsBySdkInventoryDisposition": {
-      "closure-review-needed": 106,
+      "closure-review-needed": 103,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 45,
-      "sdk-scenario-needed": 428,
+      "future-owner-before-sdk": 39,
+      "sdk-scenario-needed": 437,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 22
     },
@@ -61901,17 +61781,17 @@
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
       "battle-feature-sdk": 27,
-      "battle-spell-sdk": 82,
+      "battle-spell-sdk": 85,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
       "character-sheet-sdk": 8,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 21,
+      "future-owner-before-sdk": 19,
       "multi-owner-feature-sdk": 8,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
-      "spell-effect-owner-review": 34,
+      "spell-effect-owner-review": 33,
       "table-only-closure": 7
     },
     "scenarioGroupsByTask": {
@@ -77048,6 +76928,89 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
+      "candidateUnitIds": ["phantasmal_force"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-05:battle-spell-sdk:phantasmal-force",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-spell-sdk\",\"phantasmal_force\"]",
+      "rawSources": [".references/srd-5.2.1/spells.md:4033"],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "phantasmal_force",
+          "className": "Bard",
+          "concept": "Bard spell list Phantasmal Force",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "phantasmal_force",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Phantasmal Force",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "phantasmal_force",
+          "className": "Wizard",
+          "concept": "Wizard spell list Phantasmal Force",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4033,
+            "lineStart": 4033,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Phantasmal Force",
+        "Sorcerer spell list Phantasmal Force",
+        "Wizard spell list Phantasmal Force"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-05"
+    },
+    {
       "candidateUnitIds": ["prayer_of_healing"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric", "Paladin"],
@@ -77570,6 +77533,94 @@
         }
       ],
       "sampleConcepts": ["Paladin spell list Shining Smite"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-05"
+    },
+    {
+      "candidateUnitIds": ["silence"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Cleric", "Ranger"],
+      "groupId": "l15-sdk-raw-05:battle-spell-sdk:silence",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-spell-sdk\",\"silence\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:1237",
+        ".references/srd-5.2.1/classes.md:2485",
+        ".references/srd-5.2.1/classes.md:6652",
+        ".references/srd-5.2.1/spells.md:4969"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "silence",
+          "className": "Bard",
+          "concept": "Bard spell list Silence",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_silence",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1237,
+            "lineStart": 1237,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4969,
+            "lineStart": 4969,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "silence",
+          "className": "Cleric",
+          "concept": "Cleric spell list Silence",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:cleric_spell_list_silence",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2485,
+            "lineStart": 2485,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4969,
+            "lineStart": 4969,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "silence",
+          "className": "Ranger",
+          "concept": "Ranger spell list Silence",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:ranger_spell_list_silence",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 6652,
+            "lineStart": 6652,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4969,
+            "lineStart": 4969,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Silence",
+        "Cleric spell list Silence",
+        "Ranger spell list Silence"
+      ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-05"
     },
@@ -78901,89 +78952,6 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
-      "candidateUnitIds": ["phantasmal_force"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-05:future-owner-before-sdk:phantasmal-force",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-2"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"future-owner-before-sdk\",\"phantasmal_force\"]",
-      "rawSources": [".references/srd-5.2.1/spells.md:4033"],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "phantasmal_force",
-          "className": "Bard",
-          "concept": "Bard spell list Phantasmal Force",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "phantasmal_force",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Phantasmal Force",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "phantasmal_force",
-          "className": "Wizard",
-          "concept": "Wizard spell list Phantasmal Force",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4033,
-            "lineStart": 4033,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Phantasmal Force",
-        "Sorcerer spell list Phantasmal Force",
-        "Wizard spell list Phantasmal Force"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-05"
-    },
-    {
       "candidateUnitIds": ["barbarian_primal_knowledge"],
       "categories": ["class feature"],
       "classNames": ["Barbarian"],
@@ -80126,94 +80094,6 @@
         }
       ],
       "sampleConcepts": ["Wizard spell list Rope Trick"],
-      "sdkInventoryDispositions": ["closure-review-needed"],
-      "taskId": "L15-SDK-RAW-05"
-    },
-    {
-      "candidateUnitIds": ["silence"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Cleric", "Ranger"],
-      "groupId": "l15-sdk-raw-05:spell-effect-owner-review:silence",
-      "lane": "spell-effect-owner-review",
-      "levelBands": ["spell-level-2"],
-      "ownerBoundaryStatuses": ["unresolved-review"],
-      "proposedOwnerBoundaries": ["spell-effect-owner-review"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"spell-effect-owner-review\",\"silence\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:1237",
-        ".references/srd-5.2.1/classes.md:2485",
-        ".references/srd-5.2.1/classes.md:6652",
-        ".references/srd-5.2.1/spells.md:4969"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "silence",
-          "className": "Bard",
-          "concept": "Bard spell list Silence",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "unresolved-review",
-          "proposedOwnerBoundary": "spell-effect-owner-review",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_silence",
-          "sdkInventoryDisposition": "closure-review-needed",
-          "source": {
-            "lineEnd": 1237,
-            "lineStart": 1237,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4969,
-            "lineStart": 4969,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "silence",
-          "className": "Cleric",
-          "concept": "Cleric spell list Silence",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "unresolved-review",
-          "proposedOwnerBoundary": "spell-effect-owner-review",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:cleric_spell_list_silence",
-          "sdkInventoryDisposition": "closure-review-needed",
-          "source": {
-            "lineEnd": 2485,
-            "lineStart": 2485,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4969,
-            "lineStart": 4969,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "silence",
-          "className": "Ranger",
-          "concept": "Ranger spell list Silence",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "unresolved-review",
-          "proposedOwnerBoundary": "spell-effect-owner-review",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:ranger_spell_list_silence",
-          "sdkInventoryDisposition": "closure-review-needed",
-          "source": {
-            "lineEnd": 6652,
-            "lineStart": 6652,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4969,
-            "lineStart": 4969,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Silence",
-        "Cleric spell list Silence",
-        "Ranger spell list Silence"
-      ],
       "sdkInventoryDispositions": ["closure-review-needed"],
       "taskId": "L15-SDK-RAW-05"
     },
@@ -81534,6 +81414,94 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["daylight"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Druid", "Sorcerer"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:daylight",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"daylight\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2544",
+        ".references/srd-5.2.1/classes.md:3957",
+        ".references/srd-5.2.1/classes.md:8175",
+        ".references/srd-5.2.1/spells.md:1643"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "daylight",
+          "className": "Cleric",
+          "concept": "Cleric spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2544,
+            "lineStart": 2544,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Druid",
+          "concept": "Druid spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3957,
+            "lineStart": 3957,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "daylight",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Daylight",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8175,
+            "lineStart": 8175,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1643,
+            "lineStart": 1643,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Daylight",
+        "Druid spell list Daylight",
+        "Sorcerer spell list Daylight"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["fear"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
@@ -82650,94 +82618,6 @@
         }
       ],
       "sampleConcepts": ["Cleric spell list Create Food and Water"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["daylight"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Druid", "Sorcerer"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:daylight",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"daylight\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2544",
-        ".references/srd-5.2.1/classes.md:3957",
-        ".references/srd-5.2.1/classes.md:8175",
-        ".references/srd-5.2.1/spells.md:1643"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "daylight",
-          "className": "Cleric",
-          "concept": "Cleric spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2544,
-            "lineStart": 2544,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Druid",
-          "concept": "Druid spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3957,
-            "lineStart": 3957,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "daylight",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Daylight",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_daylight",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8175,
-            "lineStart": 8175,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1643,
-            "lineStart": 1643,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Daylight",
-        "Druid spell list Daylight",
-        "Sorcerer spell list Daylight"
-      ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },

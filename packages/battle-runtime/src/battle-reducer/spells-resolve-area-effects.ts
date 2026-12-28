@@ -51,6 +51,7 @@ import {
   applyPersistentAreaTraitCastEffect,
   applyDirectionalPersistentAreaCastEffect,
   applyMagicalDarknessPointOriginCastEffect,
+  stateAfterMagicalDarknessDispelsLight,
   applyTranslatingPersistentAreaAreaHazardCastEffect,
   applyOriginAttachedPersistentAreaAreaHazardCastEffect,
   applyCasterMoveRepositionPersistentAreaCastEffect,
@@ -80,6 +81,12 @@ import { validateDirectionalPersistentAreaAreaPushFacts } from "./directional-ar
 import type { SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { isTrackedOngoingSpellLightEmitter } from "./magic-suppression-ongoing-effect.ts";
+import { spellAreaChoiceHoleWithOverlaps } from "./spell-area-overlap-choices.ts";
+import {
+  castDarknessAndLightAffectEachOther,
+  sunlightDispelsCastDarkness,
+} from "./sunlight-and-darkness.ts";
+import { breakBattleConcentration } from "./damage-apply.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 
 const byProcedure = Match.discriminator("procedure");
@@ -112,10 +119,14 @@ type AreaOngoingSpellReleaseResource =
       readonly selfOriginAreaAnchorId: CombatantId;
     };
 
+/** Who puts the area in its place: the caster, or the glyph that stores the spell. */
+const areaOriginOf = (resource: AreaOngoingSpellReleaseResource | undefined) =>
+  resource?.kind === "storedGlyphSpellRelease" ? "triggeredGlyph" : "caster";
+
 function ordinarySpellCastResource(
   metamagicApplications:
     | readonly CharacterBattleMetamagicOptionFact[]
-    | undefined = undefined,
+    | undefined,
 ): AreaOngoingSpellReleaseResource {
   return metamagicApplications === undefined
     ? { kind: "ordinarySpellCast" }
@@ -355,6 +366,7 @@ export function resolvePersistentAreaTraitSpellAct(input: {
     { readonly procedure: "persistentAreaTrait" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -397,7 +409,9 @@ export function resolvePersistentAreaTraitSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyPersistentAreaTraitCastEffect({
         state,
@@ -418,6 +432,7 @@ export function resolveMagicalDarknessPointOriginSpellAct(input: {
     { readonly procedure: "magicalDarknessPointOrigin" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -431,7 +446,7 @@ export function resolveMagicalDarknessPointOriginSpellAct(input: {
   /* v8 ignore stop -- @preserve */
   if (input.fillSet.areaChoice === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellAreaChoiceHole(input.invocation),
+      spellAreaChoiceHoleWithOverlaps(input.input.state, input.invocation),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -470,14 +485,39 @@ export function resolveMagicalDarknessPointOriginSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
-    applyEffect: (state) =>
-      applyMagicalDarknessPointOriginCastEffect({
-        state,
-        actorId: input.actorId,
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
+    applyEffect: (resourcedState) => {
+      const state = stateAfterMagicalDarknessDispelsLight({
+        state: resourcedState,
         areaChoice,
         invocation: input.invocation,
-      }),
+      });
+      const lights = trackedOngoingSpellLightEmittersByEffectRef(state);
+      const appearsInSunlight = areaChoice.spellCreatedLightOverlaps.some(
+        ({ effectRef }) => {
+          const light = lights.get(effectRef);
+          return (
+            light !== undefined &&
+            sunlightDispelsCastDarkness(state, light, input.invocation)
+          );
+        },
+      );
+      if (!appearsInSunlight) {
+        return applyMagicalDarknessPointOriginCastEffect({
+          state,
+          actorId: input.actorId,
+          areaChoice,
+          invocation: input.invocation,
+        });
+      }
+      // The sunlight it appeared in dispels it. A glyph's release has no
+      // Concentration to end.
+      return input.releaseResource?.kind === "storedGlyphSpellRelease"
+        ? state
+        : breakBattleConcentration(state, input.actorId);
+    },
   });
 }
 
@@ -495,11 +535,8 @@ function magicalDarknessAreaChoiceInvalidReason(
     if (emitter === undefined) {
       return "Darkness spell-light overlap must reference a tracked ongoing spell light.";
     }
-    if (
-      emitter.sourceSpellLevel >
-      invocation.dispelledSpellCreatedLightMaxSpellLevel
-    ) {
-      return "Darkness can only dispel overlapping spell-created light at or below its supported spell level limit.";
+    if (!castDarknessAndLightAffectEachOther(state, emitter, invocation)) {
+      return "A Darkness overlap must name spell-created light that the Darkness dispels, or sunlight that dispels the Darkness.";
     }
   }
   return null;
@@ -536,6 +573,7 @@ export function resolveRamMovablePersistentAreaSpellAct(input: {
     }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -578,7 +616,9 @@ export function resolveRamMovablePersistentAreaSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyRamMovablePersistentAreaCastEffect({
         state,
@@ -599,6 +639,7 @@ export function resolveAreaMovementDistanceDamageSpellAct(input: {
     { readonly procedure: "areaMovementDistanceDamage" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -641,7 +682,9 @@ export function resolveAreaMovementDistanceDamageSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyAreaMovementDistanceDamageCastEffect({
         state,
@@ -668,6 +711,7 @@ export function resolveMovablePersistentAreaSpellAct(input: {
     }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -710,7 +754,9 @@ export function resolveMovablePersistentAreaSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyMovablePersistentAreaCastEffect({
         state,
@@ -731,6 +777,7 @@ export function resolvePersistentAreaSaveConditionEscapeSpellAct(input: {
     { readonly procedure: "persistentAreaSaveConditionEscape" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -773,7 +820,9 @@ export function resolvePersistentAreaSaveConditionEscapeSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyPersistentAreaSaveConditionEscapeCastEffect({
         state,
@@ -813,6 +862,7 @@ export function resolvePersistentAreaSaveCompositeSpellAct(input: {
     { readonly procedure: "persistentAreaSaveComposite" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (areaOngoingSpellFillSetHasUnrelatedFills(input.fillSet)) {
@@ -852,7 +902,7 @@ export function resolvePersistentAreaSaveCompositeSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: ordinarySpellCastResource(),
+    resource: ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyPersistentAreaSaveCompositeCastEffect({
         state,
@@ -970,10 +1020,15 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
     }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (areaOngoingSpellFillSetHasUnrelatedFills(input.fillSet)) {
+  if (
+    areaOngoingSpellFillSetHasUnrelatedFills(input.fillSet) ||
+    (input.fillSet.areaChoice !== undefined &&
+      !("areaId" in input.fillSet.areaChoice))
+  ) {
     return invalidResult(
       input.input.state,
       "invalidFill",
@@ -985,9 +1040,7 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
     return needsHolesResult(input.input.state, input.input.subject, [
       spellAreaChoiceHole(
         input.invocation,
-        input.releaseResource?.kind === "storedGlyphSpellRelease"
-          ? "triggeredGlyph"
-          : "caster",
+        areaOriginOf(input.releaseResource),
       ),
     ]);
   }
@@ -1002,7 +1055,9 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyStationaryPersistentAreaAreaHazardCastEffect({
         state,
@@ -1026,6 +1081,7 @@ export function resolveTranslatingPersistentAreaAreaHazardSpellAct(input: {
     }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly releaseResource?: AreaOngoingSpellReleaseResource;
 }): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -1060,7 +1116,9 @@ export function resolveTranslatingPersistentAreaAreaHazardSpellAct(input: {
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: input.releaseResource ?? ordinarySpellCastResource(),
+    resource:
+      input.releaseResource ??
+      ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
       applyTranslatingPersistentAreaAreaHazardCastEffect({
         state,
@@ -1186,6 +1244,7 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
   readonly actorId: CombatantId;
   readonly invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const { state } = input.input;
   const { areaChoice } = input.fillSet;
@@ -1232,7 +1291,7 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
     state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: ordinarySpellCastResource(),
+    resource: ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (next) =>
       applyOriginAttachedPersistentAreaAreaHazardCastEffect({
         state: next,
@@ -1278,6 +1337,7 @@ export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
     | BattleSpatialManifestationPersistentAreaSaveDamageInvocation
     | BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const { state, battleObserverSenses } = input.input;
   const { areaChoice } = input.fillSet;
@@ -1323,18 +1383,15 @@ export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
       "Another manifestation of the caster already has this area id.",
     );
   }
-  const reactionWindow = maybeOpenSpellCastReactionWindow(
-    input,
-    [],
-    { kind: "magicAction" },
-    undefined,
-  );
+  const reactionWindow = maybeOpenSpellCastReactionWindow(input, [], {
+    kind: "magicAction",
+  });
   if (reactionWindow !== null) return reactionWindow;
   return resolveAreaOngoingSpellEffect({
     state,
     actorId: input.actorId,
     invocation: input.invocation,
-    resource: ordinarySpellCastResource(),
+    resource: ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (next) =>
       stateWithCastManifestation({
         state: next,

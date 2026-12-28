@@ -25,6 +25,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.shakeAwakeFromStagedCondition": tool("shake_awake"),
   "action.shove": tool("shove"),
   "action.stanchWound": tool("stanch_wound"),
+  "action.studyPhantasm": tool("study_phantasm"),
   "actionSpell.cast": refine("spellOperations"),
   "actionSpell.ready": tool("ready_spell"),
   "actionSpell.repeatSiphon": tool("repeat_melee_spell_attack"),
@@ -88,6 +89,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.detachFromCreature": tool("detach_self"),
   "runtimeCommand.endAttachment": tool("report_monster_detached"),
   "runtimeCommand.endBurningForEnvironment": tool("report_fire_out"),
+  "runtimeCommand.dealPhantasmDamage": tool("deal_phantasm_damage"),
   "runtimeCommand.endConcentration": tool("end_concentration"),
   "runtimeCommand.endOngoingFeature": tool("end_ongoing_feature"),
   "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval": tool(
@@ -154,6 +156,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "change_transformation",
   ),
   "runtimeCommand.reportReadyTrigger": tool("report_ready_trigger"),
+  "runtimeCommand.reportSoundlessAreaOccupants": tool("report_aura_members"),
   "runtimeCommand.reportEmanationAuraMembers": tool("report_aura_members"),
   "runtimeCommand.reportLightExposure": tool("report_light_exposure"),
   "runtimeCommand.retaliationAttack": tool("attack"),

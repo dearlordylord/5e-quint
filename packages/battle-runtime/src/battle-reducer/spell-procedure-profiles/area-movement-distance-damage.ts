@@ -1180,12 +1180,7 @@ function admitAreaMovementDistanceDamage(
 function resolveAreaMovementDistanceDamage(
   input: AreaMovementDistanceDamageResolveInput,
 ): BattleResolutionResult {
-  return resolveAreaMovementDistanceDamageSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveAreaMovementDistanceDamageSpellAct(input);
 }
 
 const AreaMovementDistanceDamageInvocationSchema =

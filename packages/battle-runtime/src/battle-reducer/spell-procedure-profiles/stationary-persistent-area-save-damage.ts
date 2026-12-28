@@ -852,12 +852,7 @@ function stationaryPersistentAreaSaveGateDamageAmount(
 function resolveNarrowedStationaryPersistentAreaAreaHazard(
   input: StationaryPersistentAreaAreaHazardResolveInput,
 ): BattleResolutionResult {
-  return resolveStationaryPersistentAreaAreaHazardSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveStationaryPersistentAreaAreaHazardSpellAct(input);
 }
 
 export function resolveStationaryPersistentAreaAreaHazard(

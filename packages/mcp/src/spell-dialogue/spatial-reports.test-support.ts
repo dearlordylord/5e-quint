@@ -1,10 +1,12 @@
 // The table's answers to a question about distances and reach alone.
 import type { BattleFill, BattleTargetSpatialFact } from "@dnd/battle-runtime";
+import type { MovementFeet } from "@dnd/shared/types";
 import {
   anything,
   beyond,
   NEAR_FEET,
   type Asked,
+  world,
 } from "./facts.test-support.ts";
 import type { Handling } from "./handling.test-support.ts";
 
@@ -35,10 +37,20 @@ function requested(question: Spatial): readonly BattleTargetSpatialFact[] {
 }
 
 export function targetSpatialFacts(question: Spatial): Handling {
-  const fill: BattleFill = {
+  const report = (
+    ...spatialFacts: readonly BattleTargetSpatialFact[]
+  ): BattleFill => ({
     kind: "targetSpatialFacts",
     holeId: question.holeId,
-    spatialFacts: reported(question),
-  };
-  return anything([fill]);
+    spatialFacts,
+  });
+  if ("phantasmReachRequest" in question) {
+    const phantasm = (dangerous: boolean, distanceFeet: MovementFeet) =>
+      report({ ...question.phantasmReachRequest, dangerous, distanceFeet });
+    return world(
+      [phantasm(true, NEAR_FEET)],
+      [phantasm(false, NEAR_FEET), phantasm(true, beyond(NEAR_FEET))],
+    );
+  }
+  return anything([report(...reported(question))]);
 }

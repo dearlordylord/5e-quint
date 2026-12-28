@@ -286,6 +286,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   persistentAreaSaveComposite: areaActiveEffectOccurrence,
   areaMovementDistanceDamage: areaActiveEffectOccurrence,
   magicalDarknessPointOrigin: areaActiveEffectOccurrence,
+  soundlessArea: areaActiveEffectOccurrence,
   directionalPersistentArea: spatialProjectionHandler("line", (line) => ({
     spatialClass: "line" as const,
     location: {
@@ -388,6 +389,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   attachedMonster: nonSpatialActiveEffectOccurrence,
   smotheringGrapple: nonSpatialActiveEffectOccurrence,
   spellCurse: nonSpatialActiveEffectOccurrence,
+  phantasm: nonSpatialActiveEffectOccurrence,
   spellWeaponAttackOverride: nonSpatialActiveEffectOccurrence,
   spellWeaponDamageRider: nonSpatialActiveEffectOccurrence,
   spellSiphoningAttack: nonSpatialActiveEffectOccurrence,

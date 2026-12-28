@@ -119,16 +119,27 @@ type BattleSuppressionActiveEffectKind =
   | "spatialMeleeSpellAttackProxy"
   | "spellDamageZeroHitPointProtection";
 
+/** The spell effects on their target that Dispel Magic ends there. */
+export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
+  "spellDamageZeroHitPointProtection",
+  "phantasm",
+] as const;
+
+/** The effects Dispel Magic can end. */
+type BattleOngoingSpellActiveEffectKind =
+  | BattleSuppressionActiveEffectKind
+  | "spellEndTargetState"
+  | "condition"
+  | "soundlessArea"
+  | (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
+
 type BattleSpellIlluminationEmitterRef = {
   readonly kind: "spellLightEmitter";
   readonly effectRef: BattleEffectExecutionRef;
 };
 
 type BattleOngoingSpellActiveEffectRef<
-  Kind extends
-    | BattleSuppressionActiveEffectKind
-    | "spellEndTargetState"
-    | "condition",
+  Kind extends BattleOngoingSpellActiveEffectKind,
 > = {
   readonly kind: "spellActiveEffect";
   readonly activeEffectKind: Kind;
@@ -141,9 +152,7 @@ export type BattleMagicSuppressionOngoingSpellEffectRef =
 
 export type BattleOngoingSpellOccurrenceRef =
   | BattleSpellIlluminationEmitterRef
-  | BattleOngoingSpellActiveEffectRef<
-      BattleSuppressionActiveEffectKind | "spellEndTargetState" | "condition"
-    >;
+  | BattleOngoingSpellActiveEffectRef<BattleOngoingSpellActiveEffectKind>;
 
 export type BattleOngoingSpellEffectRef =
   | BattleOngoingSpellOccurrenceRef

@@ -811,12 +811,7 @@ function isPersistentAreaSaveConditionEscapeEscapeOperation(
 function resolvePersistentAreaSaveConditionEscape(
   input: PersistentAreaSaveConditionEscapeResolveInput,
 ): BattleResolutionResult {
-  return resolvePersistentAreaSaveConditionEscapeSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolvePersistentAreaSaveConditionEscapeSpellAct(input);
 }
 
 const PersistentAreaSaveConditionEscapeInvocationSchema =

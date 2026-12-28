@@ -20,6 +20,7 @@ import {
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
 import type {
   SpellBonusActionStandardAction,
+  PhantasmActiveEffect,
   WoundActiveEffect,
 } from "../active-effect/types.ts";
 import {
@@ -129,6 +130,7 @@ import {
 import {
   escapeSpellRestraintAbilityCheckHoleKey,
   stanchWoundAbilityCheckHoleKey,
+  studyPhantasmAbilityCheckHoleKey,
 } from "./selected-effect-hole-key.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import {
@@ -386,6 +388,27 @@ export function stanchWoundSkillCheck(
       ...helperReachRequest("woundStancherWithin5Feet", input),
     },
   );
+}
+
+/** The check that a creature's Study action makes to see through a phantasm. */
+export function studyPhantasmSkillCheck(
+  state: BattleState,
+  actorId: CombatantId,
+  phantasm: PhantasmActiveEffect,
+): BattleSkillCheck {
+  const { sourceCombatantId, sourceProcedureRef, disbeliefCheck } = phantasm;
+  // Admission requires the caster's spell save DC, and the caster of a spell
+  // that lasts with its Concentration is still in the battle.
+  const dc =
+    spellSaveDcForCaster(state, sourceCombatantId, sourceProcedureRef) ??
+    difficultyClass(1);
+  const key = studyPhantasmAbilityCheckHoleKey(phantasm.effectRef);
+  return skillCheck(state, actorId, disbeliefCheck, {
+    holeInstanceKey: holeInstanceKey(key),
+    holeId: holeId(key),
+    label: `Study phantasm check (DC ${dc})`,
+    dc,
+  });
 }
 
 /**

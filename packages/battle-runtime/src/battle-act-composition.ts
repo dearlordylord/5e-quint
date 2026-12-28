@@ -872,7 +872,7 @@ const TRAIT_LIGHT_NAMES = {
   brightLight: "Bright Light",
 } as const satisfies Record<BattleTraitLight, string>;
 
-/** Which creature or aura the table reports on, and what it last reported. */
+/** Which creature, aura or area the table reports on, and what it last reported. */
 function tableReportSummary(
   state: BattleState,
   context: BattleRuntimeContext,
@@ -890,9 +890,16 @@ function tableReportSummary(
       originId,
       auraRef,
     );
-    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${memberIds.length === 0 ? "none" : memberIds.join(", ")}.`;
+    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${reportedCreatures(memberIds)}.`;
+  }
+  if (subject.command === "reportSoundlessAreaOccupants") {
+    return `Report which creatures are entirely inside the soundless area of ${subject.effectOwnerId}. Last report: ${reportedCreatures(subject.insideIds)}.`;
   }
   return undefined;
+}
+
+function reportedCreatures(ids: readonly CombatantId[]): string {
+  return ids.length === 0 ? "none" : ids.join(", ");
 }
 
 /** The spell or feature an aura comes from; a Stat Block's aura is unnamed. */
@@ -1181,7 +1188,26 @@ function runtimeSpellCommandPresentationText(
       suffixOperation: ({ operation }) => `${spellName}: ${operation}`,
     }),
   );
-  return { label, summary: `Use ${label}.` };
+  return {
+    label,
+    summary:
+      presentation.kind === "disperse"
+        ? dispersalSummary(state, spellName, runtimeCommandAreaId(subject))
+        : `Use ${label}.`,
+  };
+}
+
+/** The id the table gave the area tells two castings of one spell apart. */
+function dispersalSummary(
+  state: BattleState,
+  spellName: string,
+  areaId: BattleAreaId | undefined,
+): string {
+  const area = `the area of ${spellName} (${areaId})`;
+  return activeSpellEffectForAreaId(state, areaId)?.kind ===
+    "magicalDarknessPointOrigin"
+    ? `Report that a spell's sunlight now reaches ${area}, which dispels it.`
+    : `Report that ${area} was dispersed.`;
 }
 
 /**
@@ -1448,6 +1474,7 @@ const INTRINSIC_ACTION_LABELS = {
   shakeAwakeFromStagedCondition: "Shake Awake",
   shakeAwakeFromAreaControl: "Shake Awake",
   stanchWound: "Stanch Wound",
+  studyPhantasm: "See Through Phantasm",
   detachCreature: "Detach Monster",
   extinguishFire: "Extinguish Fire",
 } as const satisfies Record<
@@ -1481,6 +1508,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   reportReadyTrigger: "Report Ready Trigger",
   reportEmanationAuraMembers: "Report Aura Members",
   reportLightExposure: "Report Light Exposure",
+  reportSoundlessAreaOccupants: "Report Creatures in the Soundless Area",
   releaseReadiedAction: "Release Readied Action",
   releaseReadiedAttack: "Release Readied Attack",
   castTriggeredReactionSpell: "Cast Reaction Spell",
@@ -1506,6 +1534,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   creatureTypeProtectionPossessionAttempt: "Protected Possession Attempt",
   endPersistentAreaTraitForEnvironment: "Disperse Area",
   endBurningForEnvironment: "Fire Goes Out",
+  dealPhantasmDamage: "Phantasm Deals Damage",
   endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
   completeSuggestedActivity: "Suggested Activity Completed",

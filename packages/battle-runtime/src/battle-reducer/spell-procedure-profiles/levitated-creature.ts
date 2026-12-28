@@ -1,3 +1,4 @@
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
@@ -67,10 +68,7 @@ import {
 } from "../controlled-vertical-suspension.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
 import { spellTargetHole } from "../spells-targeting.ts";
-import {
-  spellRequiresConcentration,
-  spendSpellCastResources,
-} from "../spells-resolve-resources.ts";
+import { spellRequiresConcentration } from "../spells-resolve-resources.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -905,11 +903,9 @@ function resolveControlledVerticalSuspension(
     if (input.storedGlyphRelease !== undefined) {
       return resolvedResult(input.input.state);
     }
-    const resourced = spendSpellCastResources({
+    const resourced = spendConfiguredSpellCastResources({
+      resolution: input,
       state: input.input.state,
-      actorId: input.actorId,
-      invocation: input.invocation,
-      errorState: input.input.state,
       startConcentration: false,
     });
     return resolutionFromStateResult(resourced);
@@ -942,11 +938,9 @@ function resolveControlledVerticalSuspension(
   if (input.storedGlyphRelease !== undefined) {
     return resolvedResult(effected);
   }
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
     ...(input.storedGlyphRelease !== undefined
       ? { startConcentration: false }
       : {}),

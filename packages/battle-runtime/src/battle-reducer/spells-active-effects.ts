@@ -48,6 +48,7 @@ export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.t
 import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { givesCondition } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { stateWithSoundlessAreasVacatedBy } from "./soundless-area.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
@@ -1031,6 +1032,11 @@ function lightEmitterAttachmentMatchesTarget(
         lightAttachment.lightId === target.lightId &&
         lightAttachment.positionId === target.positionId &&
         lightAttachment.form === target.form,
+    ),
+    Match.when(
+      { kind: "area" },
+      (areaAttachment) =>
+        target.kind === "area" && areaAttachment.areaId === target.areaId,
     ),
     Match.exhaustive,
   );
@@ -2034,14 +2040,15 @@ export function applyFailedSaveSpellConditionEffects(
 }
 
 /**
- * A creature that leaves the battlefield leaves its grapples and the Emanations
- * it is in, and its own Emanations lose the members they had there.
+ * A creature that leaves the battlefield leaves its grapples, the Emanations and
+ * the soundless areas it is in, and its own Emanations lose the members they had
+ * there.
  */
 function stateWithoutTiesOffBattlefield(state: BattleState): BattleState {
   const isAway = (id: CombatantId) =>
     combatantIsAwayFromBattlefield(state.combatants.get(id));
   return normalizeBattleGrapples({
-    ...state,
+    ...stateWithSoundlessAreasVacatedBy(state, isAway),
     emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
       isAway(entry.originId)
         ? []
@@ -2475,10 +2482,7 @@ export function applyMagicalDarknessPointOriginCastEffect(input: {
     { readonly procedure: "magicalDarknessPointOrigin" }
   >;
 }): BattleState {
-  if (!input.state.combatants.has(input.actorId)) {
-    return input.state;
-  }
-  const stateWithActiveEffect = battleStateAfterReplacingCasterActiveEffect({
+  return battleStateAfterReplacingCasterActiveEffect({
     state: input.state,
     actorId: input.actorId,
     activeEffect: {
@@ -2493,13 +2497,24 @@ export function applyMagicalDarknessPointOriginCastEffect(input: {
       },
     },
   });
+}
+
+/** The light spells whose light the new magical Darkness dispels are gone. */
+export function stateAfterMagicalDarknessDispelsLight(input: {
+  readonly state: BattleState;
+  readonly areaChoice: BattleMagicalDarknessAreaChoice;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "magicalDarknessPointOrigin" }
+  >;
+}): BattleState {
   const dispelledLightEffectRefs = new Set(
     input.areaChoice.spellCreatedLightOverlaps.map(
       (overlap) => overlap.effectRef,
     ),
   );
   return {
-    ...stateWithActiveEffect,
+    ...input.state,
     lightEmitters: input.state.lightEmitters.filter(
       (emitter) =>
         !(

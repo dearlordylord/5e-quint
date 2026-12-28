@@ -55,7 +55,7 @@ import {
 } from "./held-potion-outcome.ts";
 import { resolvePotionPoison } from "./held-potion-poison.ts";
 import { resolvePotionTimedEffects } from "./held-potion-timed-effects.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictedByMagicSuppressionEmanation,

@@ -419,6 +419,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.studyPhantasm": account(
+      "operation",
+      "action.studyPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts",
+        "resolveStudyPhantasm",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.detachCreature": account(
       "operation",
       "action.detachCreature",
@@ -829,6 +838,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.dealPhantasmDamage": account(
+      "operation",
+      "runtimeCommand.dealPhantasmDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+        "resolveDealPhantasmDamage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endAttachment": account(
       "operation",
       "runtimeCommand.endAttachment",
@@ -1114,6 +1132,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/active-spell-control-procedures.ts",
         "resolveReplaceSelfTransformationModeCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportSoundlessAreaOccupants": account(
+      "operation",
+      "runtimeCommand.reportSoundlessAreaOccupants",
+      at(
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "resolveSoundlessAreaOccupantsReport",
       ),
       REASONS.admittedSubject,
     ),
@@ -1502,6 +1529,15 @@ export const OPERATION_ACCOUNTING = {
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.studyPhantasm": account(
+      "operation",
+      "action.studyPhantasm",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",
@@ -2820,6 +2856,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    saveGatedPhantasm: account(
+      "dispatch",
+      "saveGatedPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     compositeTargetBuffWithAftermath: account(
       "dispatch",
       "compositeTargetBuffWithAftermath",
@@ -3048,6 +3093,24 @@ export const OPERATION_ACCOUNTING = {
     magicalDarknessPointOrigin: account(
       "dispatch",
       "magicalDarknessPointOrigin",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    sunlightEmission: account(
+      "dispatch",
+      "sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    soundlessArea: account(
+      "dispatch",
+      "soundlessArea",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3569,6 +3632,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    saveGatedPhantasm: account(
+      "operation",
+      "cast:saveGatedPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     compositeTargetBuffWithAftermath: account(
       "operation",
       "cast:compositeTargetBuffWithAftermath",
@@ -3797,6 +3869,24 @@ export const OPERATION_ACCOUNTING = {
     magicalDarknessPointOrigin: account(
       "operation",
       "cast:magicalDarknessPointOrigin",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    sunlightEmission: account(
+      "operation",
+      "cast:sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    soundlessArea: account(
+      "operation",
+      "cast:soundlessArea",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

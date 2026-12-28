@@ -28,6 +28,8 @@ import {
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 
+import { silencedBy } from "../../battle-runtime/src/soundless-area.test-support.ts";
+import { SUBTLE_METAMAGIC_EFFECT_KIND } from "../../battle-runtime/src/battle-reducer/metamagic.ts";
 import { metamagicOptionsPerSpell } from "../../battle-runtime/src/battle-reducer/ongoing-feature-augment.ts";
 import {
   areaSavingThrowOutcomeFill,
@@ -492,6 +494,37 @@ describe("Sorcery Incarnate's Metamagic limit", () => {
         "bonusActionSpell",
         "action_casting_time_to_bonus_action_with_spell_turn_limit",
         "saving_throw_protection",
+      ],
+    ]);
+  });
+
+  test("offers only casts with Subtle Spell inside a soundless area", () => {
+    const session = nextSorcererTurn(
+      activateInnateSorcery(
+        sorcererBattle(7, [
+          "sorcerer_quickened_spell",
+          "sorcerer_subtle_spell",
+        ]),
+      ),
+    );
+    const silenced = battleRuntimeSessionForTest({
+      state: silencedBy(session.state, wizardId, [sorcererId]),
+      context: session.context,
+    });
+    const offers = discoverBattleActs(silenced)
+      .filter(
+        (act) =>
+          battleActSpellSlotPresentation(act)?.invocation.spellId ===
+            "burning_hands" &&
+          battleActSpellSlotPresentation(act)?.invocation.slotLevel === 1,
+      )
+      .map(({ subject }) => [subject.tag, ...metamagicKinds(subject)]);
+    expect(offers).toEqual([
+      ["actionSpell", SUBTLE_METAMAGIC_EFFECT_KIND],
+      [
+        "bonusActionSpell",
+        "action_casting_time_to_bonus_action_with_spell_turn_limit",
+        SUBTLE_METAMAGIC_EFFECT_KIND,
       ],
     ]);
   });
