@@ -51,22 +51,28 @@ for each choice under the rule.
 A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
+Recording a roll and applying effects that require a confirmed hit are
+separate decisions.
 
 ### Who sees a cost before the call returns?
 
-Once a spell spends a slot, nested calls must see that expenditure.
-In the [self-hit trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable),
-waiting for the outer call to return allowed a Wizard to spend a second
-slot on Shield. The casting procedure decides when a cost takes effect.
-Runtime keeps that change visible to the rest of the attempt and decides
-whether the attempt can update the game.
+A spell can tie up its caster’s use of a slot this turn before it expends
+the slot. A nested call needs to see that obligation in the private working
+state. In the [self-hit trial](../design/battle-execution/README.md#who-can-still-cast-shield),
+a Wizard who spent a slot on the attack could still cast Shield with a
+free use. In the [failed-save case](../design/battle-execution/migration.md#which-cast-owns-the-slot),
+another creature made the attack. The obligation belongs to the suspended
+casting, independent of the response that exposed it.
 
-Separate the cost of attempting a spell from the cost of completing it.
-In the [Counterspell trial](../design/battle-execution/README.md#what-does-counterspell-interrupt),
-a failed save cost the caster an Action or Reaction but left the slot
-available. The same casting procedure handled an interruption of the
-original spell and an interruption of Shield. Recording an attack roll
-also remained separate from applying effects that require a confirmed hit.
+Declaration, payment and applying the effect can happen at different
+times. In the [Counterspell trial](../design/battle-execution/README.md#what-does-counterspell-interrupt),
+the same procedure handled both a spell cast as an Action and Shield cast
+as a Reaction. A countered cast cost the Action or Reaction and spared
+the slot. In the later Magic Initiate trial, a countered free spell
+consumed its free use. Core decides the consequences of a legal declaration,
+decline or cancellation. Runtime must distinguish these game outcomes from
+a typed refusal of invalid input. A refusal publishes no game change and
+leaves a pending choice open for correction.
 
 ### Which calls reach the interpreter?
 
@@ -159,11 +165,12 @@ Scorching Ray says nothing about the second. If the reconstructed request
 disagrees with the recorded occurrence, fail restoration before publishing
 changes. Never try the answer on another request.
 
-Replay reconstructs the effects of accepted choices on the copy. Only new
-steps can change the live battle. A Wizard who spent a Reaction before
-saving the game cannot spend it again after loading, even if the table submits
-an invalid answer. Replay must use the recorded visibility answer without
-asking the table again.
+Replay reconstructs the effects of accepted choices on the copy.
+Independent simulations can take different branches without changing one
+another. Only the current owner can publish a successor to the live game.
+A Wizard who spent a Reaction before saving the game cannot spend it again
+after loading, even if the table submits an invalid answer. Replay must use
+the recorded visibility answer without asking the table again.
 
 This requires deterministic procedures and puts all contact with the table
 under Runtime's control. Longer histories take more work to replay. If that
