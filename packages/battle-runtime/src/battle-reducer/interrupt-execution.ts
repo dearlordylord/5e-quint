@@ -1,7 +1,6 @@
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import { battleStateBeforeHitStands } from "./attack-roll-defense.ts";
 import { interruptedActEvidence } from "./act-source.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import {
