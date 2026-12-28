@@ -409,3 +409,26 @@ pnpm --filter @dnd/battle-runtime typecheck
 The full laboratory run has six passes and one deliberate reverse-gate failure. Final package typecheck passes. No production implementation or Quint bridge changed; the 67 native checks and ordinary-order MBT remain the preceding `3c57a3dca6` evidence, not newly claimed mixed-call verification.
 
 Next select the candidate child at the legitimate release decision under the current Runtime parent owner and token, before any native child resolution. Require the real candidate Ray questions, once-only child effects, and the native Touch's next unfinished question with its retained payment and parent token. Then require restored correction, Touch damage and real End Turn. Do not create another root owner, weaken admission or use successful standalone child completion as the return proof. Keep the first gate failure, forward controls and the production route. Quickened, Seeking, exact Quint MBT, fresh-process publication, current-master replay and MCP qualification remain open.
+
+### Reverse Ray and first recovery refusal
+
+**Adjust recovery; keep production unchanged.** Local branch `research/1349-reverse-candidate-entry`, revision `71b659c56d`, builds on `11f70f03cc`. Native Touch now selects the candidate at its actual offered Ready release, before native child admission. Native lifecycle validates the choice, spends the Reaction and closes the child under the existing parent transaction. A resolver dependency is bound to that checkpoint and subject and carried by pending tokens. There is no second root invocation, test interception or replacement of a child after it started.
+
+Both live Concentration outcomes pass. Candidate Ray asks target, attack, damage and DC 10 save. Its callback is checked on every child answer, including ordinary public transaction replies. Four damage leaves Wizard 14/Fighter 30 HP; child closure yields the original native Touch damage question. Dice 1, 2 and 3 finish at 17/24 HP. Final resources show one third-level slot expended, the Touch Action used and the Ray caster's Reaction spent. A real End Turn settles and changes the actor. These resource states do not independently count emitted events. The native parent retains its existing payment checkpoint; the child adds no equivalent Touch payment record.
+
+The next case first fails while restoring the pending Ray Concentration save. Retaining and cloning the continuation succeeds, but `restoreBattleRuntimeContinuation` returns `The saved transaction no longer has a derivable input frontier; deployment investigation is required.` The assertion stops before the save answer, Touch damage or End Turn. Do not treat the live result as recovered play. The resolver lives in a WeakMap keyed by an in-memory transaction token; restore derives the frontier without supplying that dependency. The selected-route guard refuses an unavailable route. Independent read-only execution reproduced two reverse passes and this same refusal, and confirmed no later answer was submitted to the failed case.
+
+Reproduce under Node 22 in the isolated checkout:
+
+```sh
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t 'reverse candidate'
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts src/battle-runtime-readied-attack-transaction.test.ts
+pnpm --filter @dnd/battle-runtime exec vitest run src/battle-reducer/interrupt-lifecycle.test.ts
+pnpm --filter @dnd/battle-runtime typecheck
+```
+
+The selected reverse run deliberately exits 1 with two passes, one failure and six skipped. The full laboratory has eight passes and that failure. The 19 native readied-attack and 14 lifecycle cases pass separately. Final package typecheck passes, including the experiment tests. Complexity remains a separate gate; `pnpm check:complexity` fails on new route/lifecycle/settlement branches and inherited experiment baselines; no baseline was raised. No Quint spec or production MBT driver changed. The previous ordinary ordering walk is not evidence for this mixed call.
+
+This is a throwaway boundary experiment, not general converted Ray support. Its roughly 600-line child implementation still refuses interactions including Sanctuary's target ward, damage riders and pushes. Sharing calculations did not make those interactions free; do not expand or switch the live route on this result.
+
+Next test an explicit execution dependency that recovery can select before reconstructing the child, with the existing parent as sole owner. Compare retained native continuation with accepted-input replay without serializing a function or substituting native Ray. Require rejection and correction on the returned retry, recovery at Ray save and Touch damage, no duplicate child effects, once-only Touch damage/healing, actual turn advancement and next-turn repeat only when Concentration survives. An independently proposed discriminator disables the candidate only for the corrected reply after recovery: normal public Runtime must stop there rather than succeed through native fallback. Preserve the failed branch. Quickened, Seeking, missing target interactions, exact mixed-call Quint MBT, fresh-process exclusive publication, current-master replay and both MCP surfaces remain open.

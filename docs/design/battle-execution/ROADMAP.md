@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next viable experiment, phase 1.** [Route candidate Ray at the offered release beneath the native Touch owner](migration.md#maintained-concentration-and-reverse-admission). Maintained Concentration now passes through restoration, Touch and a real next-turn repeat with the last slot already spent. The reverse admission gate refuses the legitimate release with `foreignTransaction`; its root-only entry cannot attach the child to the pending parent. Keep the production owner and select the route before child admission.
+**Next viable experiment, phase 1.** [Recover the selected Ray procedure under the native Touch owner](migration.md#reverse-ray-and-first-recovery-refusal). The reverse live call now reaches Touch damage and changes the actor through End Turn with either Concentration outcome. Native restore first refuses at the pending Ray save because its candidate binding is only in memory. Preserve that failure; select the same execution dependency during recovery before any child answer.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, unasked saves and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [maintained Touch and first reverse refusal](migration.md#maintained-concentration-and-reverse-admission). Six laboratory cases pass; the reverse entry gate fails. Independent execution confirms the maintained pass and the same genuine release working through the native route. Candidate Ray has not executed in the reverse direction. Production migration remains paused.
+**Pending owner decision** — none. **Last evidence** — [reverse Ray and recovery refusal](migration.md#reverse-ray-and-first-recovery-refusal). Eight laboratory cases pass; one recovery case fails before the Ray save answer. Independent execution reproduces the two reverse live passes and that first refusal. No recovered reverse play or production cutover is established.
 
 ## Run the work
 
@@ -42,15 +42,15 @@ Escalate to the user only for a material product tradeoff that existing policy c
 
 Record the proposal and both next actions above before asking. Apply a yes or no only to that proposal. Treat a comment as a constraint, revise the plan and proceed within scope. Silence grants no approval. Clear the pending decision when resolved. Keep routine updates brief and send no intermediate deliberations.
 
-| Work item                                                            | Start after | Status                                                                                                  |
-| -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                           |
-| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)              |
-| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                              |
-| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)                       |
-| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route)            |
-| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open                 |
-| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Adjust reverse admission under one owner](migration.md#maintained-concentration-and-reverse-admission) |
+| Work item                                                            | Start after | Status                                                                                            |
+| -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| [1. Order one hit](#1-what-survives-a-reaction)                      | Now         | [Paper traces and focused runtime evidence](attack-traces.md)                                     |
+| [2. Check Surface](#2-can-an-author-publish-both-attacks)            | 1           | [Decoder and admission comparison](procedures.md#what-can-the-attack-author-publish-today)        |
+| [3. Try the Core contract](#3-can-core-express-both-attacks)         | 1 and 2     | [Scripted comparison and misuse checks](experiments/ordered-hit/README.md)                        |
+| [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)                 |
+| [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route)      |
+| [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open           |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Recover the selected child under one owner](migration.md#reverse-ray-and-first-recovery-refusal) |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
 
