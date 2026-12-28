@@ -1,0 +1,41 @@
+
+> @dnd/mcp@ test <runner>/w/source79-dimension-door/packages/mcp
+> vitest run src/hosted-protocol-host-factory.test.ts src/chatgpt/tool-surface.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner>/evidence/train79-tool-context-owning/tool-context.vitest.json
+
+
+ RUN  v4.1.11 <runner>/w/source79-dimension-door/packages/mcp
+
+ ❯ src/chatgpt/tool-surface.test.ts (17 tests | 1 failed) 8895ms
+     ✓ keeps Battle tools discoverable while rejecting execution without an active Battle 43ms
+     ✓ requires explicit falling-creature target facts only on the initial report 76ms
+     ✓ offers and resolves the current granted-flight disposition in MCP ('notAloft') 34ms
+     ✓ offers and resolves the current granted-flight disposition in MCP ('canStopFall') 24ms
+     ✓ offers and resolves the current granted-flight disposition in MCP ('cannotStopFall') 16ms
+     ✓ finishes a granted-flight fall after the Monk takes Slow Fall 39ms
+     ✓ restricts Reaction modifiers to their single atomic reduction roll 28ms
+     ✓ runs the offered readied attack call and returns its fixed target's hole 69ms
+     ✓ selects a readied movement Reaction, then settles its separately returned hole 90ms
+     ✓ limits readied action weapon changes to Grapple and Shove tool inputs 45ms
+     ✓ limits decline to its owned Reaction decision schema 8ms
+     ✓ advertises the complete planned tool contract with annotations  861ms
+     ✓ reviews the named surface with canonical routed and codec inputs  6169ms
+     ✓ fits the repository's ChatGPT app-version tool catalog budget  652ms
+     × routes named tools through Play Session authorization and hides generic execution tools 651ms
+     ✓ selects a named operation before admitting facts to its pending transaction 43ms
+     ✓ publishes opaque Act keys and rejects canonical subjects at the public boundary 45ms
+ ❯ src/hosted-protocol-host-factory.test.ts (4 tests | 2 failed) 2638ms
+     × preserves exact regular wire advertisement and prepares once 846ms
+     × preserves exact chatgpt wire advertisement and prepares once 1259ms
+     ✓ isolates authenticated and anonymous access and survives another host closing  526ms
+     ✓ keeps custom regular definitions fresh across caller mutation 7ms
+
+  Snapshots  3 failed
+ Test Files  2 failed (2)
+      Tests  3 failed | 18 passed (21)
+   Start at  17:02:34
+   Duration  22.43s (transform 6.80s, setup 0ms, import 10.79s, tests 11.53s, environment 0ms)
+
+JSON report written to <runner>/evidence/train79-tool-context-owning/tool-context.vitest.json
+<runner>/w/source79-dimension-door/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/hosted-protocol-host-factory.test.ts src/chatgpt/tool-surface.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner>/evidence/train79-tool-context-owning/tool-context.vitest.json`
+Exit status 1

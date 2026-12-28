@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/hosted-protocol-host-factory.test.ts",
+    "src/chatgpt/tool-surface.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<runner>/evidence/train79-tool-context-owning/tool-context.vitest.json"
+  ],
+  "cwd": "<runner>/w/source79-dimension-door",
+  "exit": 1,
+  "elapsedSeconds": 23.129642724990845,
+  "startedEpoch": 1798477354.2962377
+}

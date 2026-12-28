@@ -1,0 +1,6 @@
+stderr | packages/battle-runtime/src/self-teleport-lifecycle.mbt.test.ts > Self-teleport lifecycle MBT parity > matches the focused self-teleport lifecycle against bounded random MBT traces
+[quint-connect] seed: 0x45e3062d5adf (compiled-input path)
+
+stderr | packages/battle-runtime/src/accompanied-teleportation.mbt.test.ts > Dimension Door's teleports, refusals and blocked arrivals follow the model
+[quint-connect] seed: 0xb16d8dea2c6c (compiled-input path)
+

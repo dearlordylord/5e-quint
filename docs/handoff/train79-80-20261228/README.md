@@ -1,0 +1,19 @@
+# Dimension Door integration 79 and verification-order integration 80
+
+Frozen source: [79](https://github.com/dearlordylord/5e-quint/pull/1743), `a2986f091bfca6920663b5b19a890cbff9fe4fe5`; [80](https://github.com/dearlordylord/5e-quint/pull/1744), `fdac67ab5482d47de85a6b2e40f035eb777b601d`.
+
+Dimension Door is a bounded `profile-subset-supported` procedure, not unrestricted support. The public plays cover both tool surfaces, offered questions, end/cleanup, companion order, Warding Bond, blocked travel, and successful departure from Resilient Sphere. The table supplies the asked willingness, distances, destination/occupancy and suppression facts. Ready, Distant and Empowered variants and automatic post-teleport grapple geometry remain outside the claim.
+
+The owning execution ran twelve complete files: 525 passing cases, no failed or skipped cases. Two independent omission controls each produced two intended public-play failures plus two passing controls, followed by four passing restored cases. Six named Quint examples and eight sampled Rust MBT traces passed; sampled agreement is not exhaustive proof. Post-generation Opaque ran fourteen complete files with 111 passing cases; the pressure/corpus files ran four passing cases. The source, complete-file results, stage arguments and limits are in the linked receipts and logs.
+
+Two public fourteen-stage `pnpm regenerate` runs passed (251.040 and 245.959 seconds). The nine changed outputs were independently reviewed and committed between runs. The second run left all 11,479 source bodies and 34 physical report bodies unchanged. This does not approve independent API expectations. A separate API review inspected all 979 BASE/HEAD declaration bodies; strict ordinary confirmation on the final head passed with 490 files / 11,219,630 bytes and no cache hit. Historical comparison baselines were preserved.
+
+The first catalog run had three snapshot failures. After independent source review and a three-snapshot repair, both complete catalog files passed all 21 cases. Both results are retained. An earlier stale-codec typecheck failure is retained by the operator; it motivated the separate fail-first runner correction, not a waiver.
+
+Integration 80 changes exactly five verification scripts. It preserves the typecheck inventory, commands, signals and resource guards, stops at failed prerequisites, selects the runner regression in mandatory CI, and plans both whole catalog consumer files for four known tool/schema producer paths. Actual owning validation: full-root lint, 40 Node cases, complexity and one workspace typecheck all passed. These five scripts do not themselves select catalog early tests; positive trigger cases are selection regressions. No new generation, API measurement or gameplay execution is attributed to 80. The initial fresh host check lacked TypeScript dependencies; its setup failure was resolved by the installed isolated owning runner and is not relabeled a passing host run.
+
+## Evidence representation
+
+[Manifest](manifest.json) binds exact source blobs and every artifact. [Reviews](reviews/) contain the independent code/rule findings. [Receipts](receipts/) distinguish each source checkpoint and execution. [Logs](logs/) retain stage stdout/stderr and arguments, including the failed catalog execution. Absolute host paths are redacted explicitly; where transformed, the manifest records both the original and published SHA256. Portable receipt excerpts omit the very large internal export inventories; originals remain retained by the operator. No dependency cache or process-private state is published.
+
+These local validations are separate from the exact-head canonical CI verdicts on the two pull requests. CI was pending when this packet was assembled. No measured performance improvement or whole-capability readiness is claimed.

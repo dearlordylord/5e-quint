@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "run", "typecheck:turbo"],
+  "cwd": "<runner>/w/source80-verification-order",
+  "exit": 0,
+  "elapsedSeconds": 102.80061554908752,
+  "startedEpoch": 1798480169.5145102
+}

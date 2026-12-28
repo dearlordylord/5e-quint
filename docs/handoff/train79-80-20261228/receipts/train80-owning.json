@@ -1,0 +1,51 @@
+{
+  "head": "fdac67ab5482d47de85a6b2e40f035eb777b601d",
+  "tree": "4f2a8b7fac5ba1639fe1884127c936bc972f799a",
+  "sourceBodies": 11480,
+  "moduleEntries": 52238,
+  "allMapsExact": true,
+  "settlement": "original=0 finalguard=0",
+  "nodeTests": 40,
+  "stages": [
+    {
+      "stage": "complexity",
+      "argv": ["pnpm", "check:complexity"],
+      "cwd": "<runner>/w/source80-verification-order",
+      "exit": 0,
+      "elapsedSeconds": 7.098466396331787,
+      "startedEpoch": 1798480161.8638911
+    },
+    {
+      "stage": "early-lint",
+      "argv": ["node", "scripts/run-oxlint.mjs"],
+      "cwd": "<runner>/w/source80-verification-order",
+      "exit": 0,
+      "elapsedSeconds": 11.174955368041992,
+      "startedEpoch": 1798480144.5591176
+    },
+    {
+      "stage": "node-focused",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/typecheck-workspace.test.mjs",
+        "scripts/typecheck-workspace-runner.test.mjs",
+        "scripts/affected-typecheck.test.mjs"
+      ],
+      "cwd": "<runner>/w/source80-verification-order",
+      "exit": 0,
+      "elapsedSeconds": 4.992710590362549,
+      "startedEpoch": 1798480156.2874475
+    },
+    {
+      "stage": "workspace-types",
+      "argv": ["pnpm", "run", "typecheck:turbo"],
+      "cwd": "<runner>/w/source80-verification-order",
+      "exit": 0,
+      "elapsedSeconds": 102.80061554908752,
+      "startedEpoch": 1798480169.5145102
+    }
+  ],
+  "originalReceiptSHA256": "958b07ea79139a42de227a597400bd41155135d5bcf04e5aa5578aece9cc63c6",
+  "representation": "Portable receipt excerpt: full export hash inventory retained by operator; absolute host paths redacted."
+}

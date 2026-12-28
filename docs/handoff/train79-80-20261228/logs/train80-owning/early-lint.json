@@ -1,0 +1,7 @@
+{
+  "argv": ["node", "scripts/run-oxlint.mjs"],
+  "cwd": "<runner>/w/source80-verification-order",
+  "exit": 0,
+  "elapsedSeconds": 11.174955368041992,
+  "startedEpoch": 1798480144.5591176
+}

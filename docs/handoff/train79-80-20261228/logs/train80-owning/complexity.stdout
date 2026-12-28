@@ -1,0 +1,5 @@
+
+> @ check:complexity <runner>/w/source80-verification-order
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 449 existing violations across 200 files; new production functions must be at most 8.

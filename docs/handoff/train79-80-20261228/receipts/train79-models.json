@@ -1,0 +1,27 @@
+{
+  "head": "3fb27e23e357fc06197c30a31e91406c59e50510",
+  "owner0": true,
+  "fullMapsUnchanged": true,
+  "quintNamedExamples": 6,
+  "mbtFiles": 2,
+  "mbtAssertions": 8,
+  "traces": {
+    "accompanied": {
+      "backend": "rust",
+      "count": 4,
+      "maxSteps": 16,
+      "maxSamples": 200,
+      "seed": "0xb16d8dea2c6c"
+    },
+    "solo": {
+      "backend": "rust",
+      "count": 4,
+      "maxSteps": 4,
+      "maxSamples": 200,
+      "seed": "0x45e3062d5adf"
+    }
+  },
+  "limit": "sampled agreement, not exhaustive",
+  "originalReceiptSHA256": "2dc918b0655da893f614655426a7a4908c1658ff626b5e01a1a4ad1e55d1fc17",
+  "representation": "Portable receipt excerpt: full export hash inventory retained by operator; absolute host paths redacted."
+}

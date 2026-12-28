@@ -1,0 +1,15 @@
+
+> @dnd/character-battle-runtime@0.0.0 test <runner>/w/source79-dimension-door/packages/character-battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/class-level-four-spell-lists-sdk.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner>/evidence/train79-owning/character.vitest.json
+
+
+ RUN  v4.1.11 <runner>/w/source79-dimension-door/packages/character-battle-runtime
+
+ ✓ src/class-level-four-spell-lists-sdk.test.ts (8 tests) 972ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:29:11
+   Duration  8.94s (transform 5.63s, setup 0ms, import 7.87s, tests 972ms, environment 0ms)
+
+JSON report written to <runner>/evidence/train79-owning/character.vitest.json

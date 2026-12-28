@@ -1,0 +1,18 @@
+
+> @dnd/battle-runtime@0.0.0 test <runner>/w/source79-dimension-door/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/stat-block-spell-pressure-admission.test.ts src/stat-block-profiled-spell-corpus.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner>/evidence/train79-generated-owning/pressure.vitest.json
+
+
+ RUN  v4.1.11 <runner>/w/source79-dimension-door/packages/battle-runtime
+
+ ✓ src/stat-block-profiled-spell-corpus.test.ts (3 tests) 1273ms
+     ✓ admits 122 profiled spell procedures and preserves three precise missing-caster-fact failures  1215ms
+ ✓ src/stat-block-spell-pressure-admission.test.ts (1 test) 397ms
+   ✓ pressure dispositions consume canonical admission without changing structural rows  397ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  17:32:53
+   Duration  8.90s (transform 5.13s, setup 0ms, import 7.13s, tests 1.67s, environment 0ms)
+
+JSON report written to <runner>/evidence/train79-generated-owning/pressure.vitest.json

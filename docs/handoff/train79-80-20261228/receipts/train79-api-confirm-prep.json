@@ -1,0 +1,20 @@
+{
+  "status": "STRICT_ORDINARY_API_PASS_ALL490_APPROVED_PHYSICAL_BODIES_EQUAL",
+  "head": "a2986f091bfca6920663b5b19a890cbff9fe4fe5",
+  "tree": "fe6cc2a519506578499ec614372e24d1e316907d",
+  "actual": {
+    "measure": {
+      "files": 490,
+      "bytes": 11219630
+    },
+    "pathLedgerSha256": "744f935e0fe3b9219b75b77fc9f99759d661858e391ebf2008d587be37e8a09c",
+    "contentLedgerSha256": "75059337cc8424acbca1eac0464df87024e05fddaf38115636dfa7f3fbaa56ed"
+  },
+  "seconds": 80.91437888145447,
+  "allSourceGitIndexModulesSharedExact": true,
+  "ordinaryChildExit": 0,
+  "cache": "miss",
+  "newCaptureProvenance": "actualfinalheadfullmap",
+  "originalReceiptSHA256": "fc3a77f0fd7c357c8c5cb633648dcfa2691fe6e359ccfdc64dc45276e69c0275",
+  "representation": "Portable receipt excerpt: full export hash inventory retained by operator; absolute host paths redacted."
+}

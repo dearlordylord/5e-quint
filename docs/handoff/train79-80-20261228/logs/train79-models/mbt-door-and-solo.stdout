@@ -1,0 +1,20 @@
+
+ RUN  v4.1.11 <runner>/w/source79-dimension-door
+
+stdout | packages/battle-runtime/src/self-teleport-lifecycle.mbt.test.ts > Self-teleport lifecycle MBT parity > matches the focused self-teleport lifecycle against bounded random MBT traces
+[mbt] battle-runtime-self-teleport-lifecycle.mbt.qnt: 4 traces, cache miss 1312 ms, simulation 43 ms, replay 93 ms. Repeat from the repository root: QUINT_SEED=0x45e3062d5adf MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/battle-runtime exec vitest run src/self-teleport-lifecycle.mbt.test.ts
+
+ ✓ packages/battle-runtime/src/self-teleport-lifecycle.mbt.test.ts (7 tests) 1570ms
+     ✓ matches the focused self-teleport lifecycle against bounded random MBT traces  1449ms
+stdout | packages/battle-runtime/src/accompanied-teleportation.mbt.test.ts > Dimension Door's teleports, refusals and blocked arrivals follow the model
+[mbt] battle-runtime-accompanied-teleportation.mbt.qnt: 4 traces, cache miss 874 ms, simulation 77 ms, replay 511 ms. Repeat from the repository root: QUINT_SEED=0xb16d8dea2c6c MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/battle-runtime exec vitest run src/accompanied-teleportation.mbt.test.ts
+
+ ✓ packages/battle-runtime/src/accompanied-teleportation.mbt.test.ts (1 test) 1462ms
+   ✓ Dimension Door's teleports, refusals and blocked arrivals follow the model  1462ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  16:35:26
+   Duration  10.37s (transform 5.23s, setup 0ms, import 7.24s, tests 3.03s, environment 0ms)
+
+JSON report written to <runner>/evidence/train79-models/mbt.vitest.json

@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/opaque-oracle",
+    "test",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<runner>/evidence/train79-generated-owning/opaque.vitest.json"
+  ],
+  "cwd": "<runner>/w/source79-dimension-door",
+  "exit": 0,
+  "elapsedSeconds": 203.0395290851593,
+  "startedEpoch": 1798478970.2627845
+}

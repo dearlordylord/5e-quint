@@ -1,0 +1,617 @@
+{
+  "head79": "a2986f091bfca6920663b5b19a890cbff9fe4fe5",
+  "tree79": "fe6cc2a519506578499ec614372e24d1e316907d",
+  "head80": "fdac67ab5482d47de85a6b2e40f035eb777b601d",
+  "tree80": "4f2a8b7fac5ba1639fe1884127c936bc972f799a",
+  "source79DeltaOnQualified78": {
+    "ARCHITECTURE.md": "fb41a6b15d0861cebecf72d6dfb975caf5d8d7c664aa0ad2b2ae08da7fa09ef3",
+    "ASSUMPTIONS.md": "a3767147c90570c4245d9466c78285c9d1fc0ceb13a0725c48f2b42d87a58648",
+    "CLAUDE.md": "3ccf62f8ce626ed73150464ccf9a892c13654cb4e032119131ff067b46620b03",
+    "cyclomatic-complexity-baseline.json": "7ffec1b6542d4d2a5e3792055f2d0d7927f87fc824a60e52533c268f366e8fdf",
+    "distribution/CHANGELOG.md": "4330a38ff93d36ad21cf803fb7676ebacfdda9cd48fb8fc9e44d89db28754185",
+    "docs/adr/0011-battle-procedures-and-recovery.md": "5119fe305df121f2955a4b4c1a5b1a5058a8e53efc83fcbe09d2c075a6dcf177",
+    "docs/assumptions/rolls-hits-and-reactions.md": "3e9b99ad9b5b0c0f68e3cad49f11b52552be5fb85e22f5e1a4b4240874027649",
+    "docs/assumptions/spells-items-weapons-and-classes.md": "c52ec107e64fefc25706f28f532a0fb493b0fb5991671e4204b217c3f5c39faa",
+    "docs/design/battle-execution/README.md": "013871cc469026162dc9842a352fa09697b8aafc214993b71ab775677c41a247",
+    "docs/design/battle-execution/procedures.md": "106405492514d0990b0ffb36bef631ab13c8c108fff74802c4f898bbe3115099",
+    "packages/battle-runtime/battle-runtime-accompanied-teleportation.mbt.qnt": "e7cec04675ed0f6a925b92788057ec8a59e0bf094100ce38588bbf94fe56c78e",
+    "packages/battle-runtime/battle-runtime-fill-kinds.qnt": "c5a8aa2a119653e45f8ecc744e6498cea88f94b746c9d1f0a524e2f0b3c6cbbc",
+    "packages/battle-runtime/battle-runtime-hole-kinds.qnt": "6c4cd053a6fb3f8b0fed272b343addff197fcf1676d7d5ffddd57ad22582658d",
+    "packages/battle-runtime/package.json": "7c0947ff054cefa612cc371c5be22fed37001b948b94aa1651463e8e2b9a0a31",
+    "packages/battle-runtime/src/accompanied-teleportation.mbt.test.ts": "1a13250f7ebb5ac77c9a1ab761c1a65531ecae703a2829edca9afa696bdfb4b1",
+    "packages/battle-runtime/src/asked-table-facts.ts": "ad8d67adcc376864fd50635175d33fc7b44245c303f1a1e04567b174c2ef5d65",
+    "packages/battle-runtime/src/battle-action-cancellation.ts": "29c2354c9b2406ae0d2f2baa3a853cc54fc9e9eda9b3885f901d8a3cc5bcf8d9",
+    "packages/battle-runtime/src/battle-fill-equality-every-field.test.ts": "4c042ced3beb7af82d239cbb9ce9f9d9b3df1444b0ce9921223e99186c66fe7f",
+    "packages/battle-runtime/src/battle-mechanical-frontier.test.ts": "824f8cd35a84d010112f16b4c6a19761f7bc60958e8c301c567d18c4c9cfe80b",
+    "packages/battle-runtime/src/battle-mechanical-frontier.ts": "3626e7d0cb14ef610a4044bb7b543f06f0a33f7266b3b781f1d42f1527b2a7f5",
+    "packages/battle-runtime/src/battle-protocol-kinds.ts": "5db19d06ff6617ea850bb3709942ecf649706d11331d944e1aee505f417a4041",
+    "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts": "281a8ea1e7c45ed1f574e9227b22bcdd2f4d8f9555417bb0a1e65cefc90701f2",
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.ts": "4d3dae8794373e2a16a6a36e3494d7363f806684e9bf31ae38336fc4e4f0d3f9",
+    "packages/battle-runtime/src/battle-reducer/battle-fill-lists.ts": "fed01b632e22040fbd89cbc6c830b9d0fa54f5fd826fef2ff0acab2e52af30c1",
+    "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts": "74d2aba21bfc9fc14685a9ba3315600ca52023ab40b42e9cff2e71a92477025a",
+    "packages/battle-runtime/src/battle-reducer/damage-lifecycle-answers.ts": "7625405f4dc3e3e6319dd4380e2e781ae7a464513190f95faffba96d442511c2",
+    "packages/battle-runtime/src/battle-reducer/lists-each-once.ts": "cb1dbed7f35727a1d0674278c870f1fff07301e1d52eed1bf94361fffa4367ec",
+    "packages/battle-runtime/src/battle-reducer/reducer-route-builders.ts": "7e6d24f215bc9ccf3111b89f58527736aa92489882ffdf14e11c11f198983786",
+    "packages/battle-runtime/src/battle-reducer/reducer-route-protocol.ts": "37cba7f8df5572183ee3a57c30eed77ccc2764a27167d5db5bbe8e855e6235b2",
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.ts": "1eb7aa48b71726240131bab9a1a22b0848d0536fecffa64fa0a8aa1907c441ac",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts": "61520b99dfcec5a45010cbf2ee3a7d756edd4d3d7e134bdcd4e2e3f0433a8cb8",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/b4-admission.test.ts": "1f2adfc904fe60be1f3d2b61b2d6d622eeea50dc691438de5bb1e3b6d1d31a0f",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts": "8e2648ec1cbcc876bcc7c40d5957763cc2de99d5250033367eadb6b2fdcdbd43",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts": "a135c0e80f17c89784d8c560dc46aef325b9fde427d55ce58e79e32ceb1c64ee",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts": "6c0547139538e67946ae53d8bb939291e4cb76ee964324fbd2e72716303fa007",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-teleport.ts": "8a51d5f74b1d7146cbc5f76d202d5cfa5f8e651cc7edbdd15f2a165e98902f8e",
+    "packages/battle-runtime/src/battle-reducer/spells-discovery.ts": "70ed0d9ea77a6a89134c954c8424007b7d87c2d6aae50c1f453b85c045131c6e",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": "c66867dda8d163eec9b5172b6f7638b8f4e0c6e6eaff8d3796d77989239f58e3",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": "d0a682f82711e9b34620adecf0ec02573abddaa78b9b93a62517d76e17c534bf",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": "fa050c897cb58ec35f2ef81c5eb55cf2a0a855598e6cc08f16a84be4a30df657",
+    "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts": "ccff872337c8ec1404ca29fe410d3f695179a49cd5dfed7351b96a7bb44f93ab",
+    "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": "edfce527a3cdaa4e2e4e340c2b2b97229999590ee8f9dcf439a67d1a922d481a",
+    "packages/battle-runtime/src/battle-reducer/weapon-attack-override-fill-input.ts": "05be6d090a80f06f000e065a09eaead8b3e6095ad5ae11da42c47263775846e8",
+    "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts": "7e42e91badf175bbb44525532495968c6b0673c353a7a6a8dfa2d564e57defcd",
+    "packages/battle-runtime/src/battle-state-execution.ts": "a7055724e239148fe9ba532c2b9db52703d1b33cab28dd0e382fc1c139b64e81",
+    "packages/battle-runtime/src/battle-subjects.ts": "24109561fbe743e8194f1e6f00fb9a74893747dea97dd211c5ece6ea9fd84c3e",
+    "packages/battle-runtime/src/battle-trace-contract.ts": "df54c994fe5f2a84b881dd7925d3e8d9eec1abd95e9cb6c015779257dc02ba55",
+    "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts": "f90123fb91c58a8e4b0e849b448bf15c495943354ab1bac90667290ff0d1f839",
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts": "2931f58fa44a549b4dedb82dccef3eec8815515d3b7a17260a1b1f28357093af",
+    "packages/battle-runtime/src/self-teleport-lifecycle.mbt.test.ts": "65989ab5530f5aa31d7331b0905e086710e8b73e976fc803a4d57d723b359954",
+    "packages/battle-runtime/src/spell-cast-hole-frontier-catalog.test.ts": "52fbd13d358c7890271acb613a271e3315affbdf06d2ee16c2d5789c0249f74b",
+    "packages/battle-runtime/src/spell-procedure-execution-admission.ts": "b1e47128f0ca9fde7942a991ca153edf893b85f3b0721b37e52c060d9b3c5c44",
+    "packages/battle-runtime/src/stat-block-profiled-spell-corpus.test.ts": "9548e203d240a2cdb984dc0880d95bc243e59d7729113a75bfb628877d90943f",
+    "packages/battle-runtime/src/stat-block-spell-pressure-admission.test.ts": "34e15bc646c01c68d37059821bf4dbb4e388cbf6ef87699c239871bb148de4a9",
+    "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts": "a46000545b2464ce9e548633ffcae0ce27eb5b1e8742ce2dba14fe14a0bd18d0",
+    "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts": "f626a91d74f92fc031e50d62b8769b627a006060166bf85777092f01ff4946e0",
+    "packages/battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts": "7f39153153458388ba53bcb44d01210bdb1cae7891d2eca14eb5e09149ab240a",
+    "packages/character-battle-runtime/src/class-level-four-spell-lists-sdk.test.ts": "447a3053a2119bd8a3ed3fe0bb7b5abe7d5476d27ca9c5336c0aea991a22b7e0",
+    "packages/mcp/scripts/dialogue-evaluation/geometry-host.mjs": "f3e8e83eacfadefffae890ed1da9b92846724778212740f1ebb2dcddd4cb2a8f",
+    "packages/mcp/scripts/operation-accounting-decisions.ts": "7061f1a770c3b46e04d40d60afb78b6889283127e07c6c0c7c6691fef383cc06",
+    "packages/mcp/src/battle-table-fact-instructions.ts": "897a1d1adb3fab0c8c7f408d44a7bb20ca08193634f18b20c43feab970058330",
+    "packages/mcp/src/battle-tool-input.ts": "443b0a28074d6599630c50aeb4d63e2643b45bb73a4b3a498e1e0fb06da9da25",
+    "packages/mcp/src/chatgpt/operation-tool-plan.ts": "417ff301ff2db57c6c8ac7f266781f789bf6f3468caf2bb29ca275008882f47b",
+    "packages/mcp/src/chatgpt/spell-operation-exposure.ts": "b1d16b2b667471753f00b0ec123b9abf4f979e7edd71a5a037488883a74cf000",
+    "packages/mcp/src/chatgpt/table-fact-input-instructions.ts": "6e3968216282cdae6a3f988c16009cee359b3d14113265c9fadb11ba744fa491",
+    "packages/mcp/src/dimension-door-played.test.ts": "79f894856608b89a2052b5cea3744739ed354c03e038a2f5d17756fe4f407915",
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts": "f4039921522a00c2d43ff22489205ef6b052d021e55da4d98879c00f72e03fab",
+    "packages/mcp/src/resilient-sphere-played.test.ts": "2d1afef54ecb58896261d7acdb25cc22a53258d1b462c5212984ce66b59dc056",
+    "packages/mcp/src/spell-dialogue/movement.test-support.ts": "7f447dd8c392759e7183b0d1b8353c28f6c53a696925b0c2dfe12518c022de4d",
+    "packages/mcp/src/spell-dialogue/subtle-cast.test.ts": "4134d0ecb2a0380decabebae68ca7f8158809480fe12c88b8c413164295fe8af",
+    "packages/mcp/src/spell-dialogue/table-handling.test-support.ts": "678b12426651696c9897c89d09b70da8c0e1916f525668c8dedeb42215ed445b",
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap": "b2b268ca627d404a53c9f8d5f46130fa7c85c573e6feda64521621e56dd81f4a",
+    "packages/mcp/test-support/tool-context/hosted-regular.snap": "b24a4ae1a2243e481edb4e2537004a0646267af9c3a8eb366a0ba81b15d8de1b",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap": "34921701218aefbe56c896c46c45ce33f0497d866af233ac95aeb7f60fd49463",
+    "packages/opaque-oracle/publication/oracle-case.schema.json": "6186ab2916741e0ec5b1f20a18080eb89a784cc28ef91e3101aa256bb1970169",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json": "462514a583c1672ec7b34f46b389567f2c8c22807a6548038f15219d2e768965",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json": "0ff8bf2f5a1851f425ac097724e2c03c9778ab72c7077eed809a1d0c759d7979",
+    "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt": "5cbf4fee3978ab87a324d5af45dff3e513930bbe147f87146f81c3acc6559f5b",
+    "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt": "ed67d7a2bbf319d0c51dd53dd0e098e2497ca4bf6b0a9008ea992a57b0203e15",
+    "packages/surface/content/dimension_door.dhall": "654bf581eea0eae3b813a667aaf3ad2fca1d540bcb9af46ea11916beb69a9b67",
+    "packages/surface/content/dimension_door.json": "8ae1589c30e5d34955a8b73ac17a6a44ada1066f814cbac2fbbfb9f73b61e4b7",
+    "packages/surface/portable-cases/srd-surface-cases.json": "bbbd44bb1910a83a4a8a04053ab839346d9cc5db4d7cc9364662905bb41fd7b4",
+    "packages/surface/portable-cases/srd-surface-independent-expectations.json": "2493f87c59d414f87f07f48ae171cd7aa9af70f9851f74f3d38d2b89db6a44ee",
+    "packages/surface/publication/srd-surface.json": "b516dc82d0caacdc88a6483d7e06647aa464327903de9bf22c6a7f6cafd5d2ae",
+    "packages/surface/publication/srd-surface.schema.json": "ef894bacbaf2c6fa123c635c3ab0782bfcab4d69a86eb35257fb1b19569021f6",
+    "packages/surface/src/interpreter/tracer-effect-attachments-areas.ts": "3a1317aa8613878788fe854d908d631ac0ee679ff25b52401e665bcf43a156ac",
+    "packages/surface/src/surface/schema-spell.ts": "f1178b6f432ac419d56575f185d2432f159fc3e134fddfe7a400abff67b83d55",
+    "plans/rules-kernel-coverage/battle-hole-frontier.jsonl": "a20103a0226caa0e388486329a273a9ab3ec8c9c6ac39f91acdb78ebaccf90e9",
+    "plans/rules-kernel-coverage/generated-reports.sha256": "84184237a209bfd927ac8c89e13670b3546f30018b0f67bbfa5715885e742b41",
+    "plans/rules-kernel-coverage/generator-readiness.jsonl": "f5dafd0be78a35067cec4d2c033f7e73d7144783a98d7640f0c885682d02a300",
+    "plans/rules-kernel-coverage/matrix.json": "8716f46cbe5c244e110494f7098feba1f59c6136e66dd48683854286e2ea827d",
+    "plans/rules-kernel-coverage/obligations.jsonl": "f85c6d713d71f026a9fa95c885966b35c24dc1a2d8491da56f0c1edcf459234b",
+    "plans/rules-kernel-coverage/profile-obligations.jsonl": "1520da0c4d3c7735ed3a3c0af8c461eb33b80f5ff9f0238fd6b273e689416c1e",
+    "plans/rules-kernel-coverage/qnt-owner-roles.jsonl": "271f0fdf785bdf04ab50f13e9e71a4af973fc34e1fb2161630cf3b49bebe4f18",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json": "d7deb0d33eed7a243d78c9ca1898eb13023644a7054cd3f1efd6fae2f3f7b970",
+    "plans/stat-block-execution-reconciliation/REPORT.sha256": "9c7c89bf31f36e295a39c962e07e93210d14ca1451bd46a2098e30df7d227f87",
+    "plans/stat-block-execution-reconciliation/inventory.json": "39d9726bbea3fde0d2e6643ecbb1c0b469d33c4ffaff0c0e5332926a70a63bcc",
+    "plans/stat-block-procedure-pressure/REPORT.sha256": "f8239caade912090da2bada53ceb324cf527fe95f43b87a12ced127f127e5c6b",
+    "plans/stat-block-procedure-pressure/inventory.json": "6dddface2374253bad4c1c266554afc04a1a24ed2880f7575dee1658884577e8",
+    "plans/unit-profile-coverage/generated-reports.sha256": "122b049d28f569144e1bf17563e92b8a9bfaa2bcdb759343db85cb6b9e9026bd",
+    "plans/unit-profile-coverage/level1-10-full-support.json": "4b43f49a2f6a902a19247df63bccf7ec43c49461bb268765ddc4eabb84e6486f",
+    "plans/unit-profile-coverage/level1-10-mining-audit.json": "eb0427e941e04d1a6d8583e3526a4f8e35f1c7e9a6d7dbaca4a63a1fd5165958",
+    "plans/unit-profile-coverage/level1-11-mining-audit.json": "4859a0ab64163aa14c9343a1e053120b4450be5a8d44e3c5702172a7c7984290",
+    "plans/unit-profile-coverage/level1-12-mining-audit.json": "0639143eb1b41515eae87ab9947f51cf8fca20ba1ea46d3ac5abd171b5290047",
+    "plans/unit-profile-coverage/level1-13-mining-audit.json": "46d69aa3a1e23500b5bfb791959c363408d40a6ff10de81d4790cca5bc028833",
+    "plans/unit-profile-coverage/level1-14-mining-audit.json": "ba22ec6056e44a4dfeed83f511653b36fab1fa657194f619bff0cb4c0295fa9b",
+    "plans/unit-profile-coverage/level1-15-mining-audit.json": "2c1adb5722b619bfb7a2be3c2abb1161f49d86ef20d3d68ae4803c402ee1e09e",
+    "plans/unit-profile-coverage/level1-16-mining-audit.json": "62f9f7d7565fd39f65075f165bc251d39b9a31af249ef124908407ec16672f1e",
+    "plans/unit-profile-coverage/level1-17-mining-audit.json": "2dcf9f7d30f60abc57ef80bdb8e1eb89836510886d9547416e2deabac9c1989b",
+    "plans/unit-profile-coverage/level1-18-mining-audit.json": "3ea118e442bf42e9e4b32da09f7be1cd855c3230958d6932f25b6da9bea84b7b",
+    "plans/unit-profile-coverage/level1-19-mining-audit.json": "353150700685f7fbb42f6077faf8723e76be7297306e0bdf39bf8206280ec8ed",
+    "plans/unit-profile-coverage/level1-20-mining-audit.json": "db70441619bbd90838cc3b8c77f0c5d5d58676f5c15ed7e0abc6eeb61e160a4d",
+    "plans/unit-profile-coverage/level1-7-full-support.json": "296b8ebc730da7513f33c13ccaf51e421784f79481e74d7860613c14995f5a00",
+    "plans/unit-profile-coverage/level1-7-mining-audit.json": "75d94b763e4584414a21eaa319cdaf17ee0f63ac32b2c0c84c7958b7d3898fa8",
+    "plans/unit-profile-coverage/level1-8-full-support.json": "a5b4612812fb5cacdc0230b9fe5bc76f60f06c2109097ddc9cefb46cfcb8a325",
+    "plans/unit-profile-coverage/level1-8-mining-audit.json": "718679eba7c1547c2e7da43b5c25c474e4036b9ccf56d0aa7a186b9296bca531",
+    "plans/unit-profile-coverage/level1-9-full-support.json": "d3c526442dbda2c79abe9fc40424b468848b251ef9a9964979a7ca02427b1768",
+    "plans/unit-profile-coverage/level1-9-mining-audit.json": "ee20194ca5507f25ded833704fc268c0846618bd31c52526953397f85a28d596",
+    "plans/unit-profile-coverage/plays-owed.json": "821a0387ef2424f71ac725e3fcf88351979b7bc9e24dc20d217cab576785fc89",
+    "plans/unit-profile-coverage/plays/dimension-door-played.json": "95d6d226c9246eb18282e84adc0bc5e83187c342f65c68fd682fd8951fdcfdfc",
+    "plans/unit-profile-coverage/plays/resilient-sphere-played.json": "46da88c2f7d80a6bebcf79a12de8cc89bc19a4f558317143bf0456727e69995e",
+    "plans/unit-profile-coverage/profiles.jsonl": "897b31ac2b2449b7fedee1201de895c74ae7cb3c17e8392624142028791aa2c5",
+    "plans/unit-profile-coverage/srd-unit-inventory.json": "4edec2de619476c68085619b9cbbfce0ce66c66a798b37c1a4213d996cdc8971",
+    "plans/unit-profile-coverage/task-claims.jsonl": "84582eb469c68a7448e366d13d3d96531215bfc4c7599212948d6f340e4aa10d",
+    "plans/unit-profile-coverage/ultra-golden-gate.json": "3a737c8f8770b93b3285ecb20a671bda615de995e7648a0b14e01d6f7c4e14e1",
+    "plans/unit-profile-coverage/unit-claims.jsonl": "c950cbbdbac2e0fd1c2d7ad47f25cd80f0eb2d591950fd4195d19457c762dfe8",
+    "plans/unit-profile-coverage/unit-evidence.jsonl": "467bb4b6008468fd27458090df13648617f35f638be248a399e2ad4c5976aee4",
+    "plans/unit-profile-coverage/unit-matrix.json": "8776f58188f46a65e690cf284c62238315867e9a1215449073d87b487f8297bd",
+    "scripts/authored-id-collision-sites.jsonl": "b0f8347dac19c442505ed9af62c619493b73cf23af4f3fe4c09ad0bf753f98bb",
+    "scripts/check-authored-id-dispatch-boundary.cjs": "7ceee80243f1610d5d87554b666ebb07149bd51b4bfb639fe32fc6317fc0e9ce",
+    "scripts/raw-swarm/sdk-player/player-turn-projection.ts": "ed8e7885c38f8377eaa2f14db95897982c7fdeadc82f1af1a6d702c8356ff770",
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json": "ab0b056d65622c2009755eef1cd7832f230a5f0505f259ace8706fdf15fc6c5b"
+  },
+  "source80DeltaOn79": {
+    "scripts/affected-typecheck.mjs": "604ebbb88f7b3e292c6b1b053c11d46dfaf58f57e2b59a49979eaa1ac4266e52",
+    "scripts/affected-typecheck.test.mjs": "075a058cd03ce751f527c315b2fd934455f092baadc1f011c782a5d5df9470bd",
+    "scripts/typecheck-workspace-runner.test.mjs": "62972610a08ffce5aa646cedde8a089f579977d26ffd3ec09ccc977991193e1b",
+    "scripts/typecheck-workspace.mjs": "445c4f471c455d3783e18fdda67d681646b19568682bac3bc754ee797a1b1628",
+    "scripts/workspace-quality-harness.mjs": "9178439d95f2dfa72325b77c0d0b4a0409d168a8d787ce4852f2420ec69ded5a"
+  },
+  "artifacts": [
+    {
+      "path": "reviews/source1728-code-review.md",
+      "sha256": "5bd1244db7f9b592bb1d43a1923364b1c33c652d441273b6923b8707e7faeaa5",
+      "originalSHA256": "5bd1244db7f9b592bb1d43a1923364b1c33c652d441273b6923b8707e7faeaa5",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/source1728-rule-review.md",
+      "sha256": "502c301b9e704d5a2ec50989067299465ee5c1dee77a1b18333e209bbe309a07",
+      "originalSHA256": "502c301b9e704d5a2ec50989067299465ee5c1dee77a1b18333e209bbe309a07",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/source1728-updated-code-reconciliation.md",
+      "sha256": "a8d89e93fd27393369cab32fba371f70795e5ae731118267bd14fc837723f62c",
+      "originalSHA256": "a8d89e93fd27393369cab32fba371f70795e5ae731118267bd14fc837723f62c",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/source1728-updated-reconciliation.md",
+      "sha256": "9bc9210c02c0da6b03dc65772f002c7ef5394e7267fc089e427dfc6d669db064",
+      "originalSHA256": "9bc9210c02c0da6b03dc65772f002c7ef5394e7267fc089e427dfc6d669db064",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-composition-fixed-code-review.md",
+      "sha256": "bf22f7aaa20173539035bd3923fc922ab4464984fdd5dc36de30cec1a7d089a0",
+      "originalSHA256": "bf22f7aaa20173539035bd3923fc922ab4464984fdd5dc36de30cec1a7d089a0",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-composition-fixed-rule-review.md",
+      "sha256": "86b86dbe14d2e166fab7a01fe3c6ae44a61bcc230479415eeb6ee3bf111328e3",
+      "originalSHA256": "86b86dbe14d2e166fab7a01fe3c6ae44a61bcc230479415eeb6ee3bf111328e3",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-play-record-code-carry.md",
+      "sha256": "f02eef59c7e8d38a511bb29177bca85ac7b5d67721a63cecdb5731a3f3270d5f",
+      "originalSHA256": "f02eef59c7e8d38a511bb29177bca85ac7b5d67721a63cecdb5731a3f3270d5f",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-play-record-rule-carry.md",
+      "sha256": "18e9ac175cbf66d0b8a57e1a1445bd9e1ba5f9f78371b5e24584a7f079d2f169",
+      "originalSHA256": "18e9ac175cbf66d0b8a57e1a1445bd9e1ba5f9f78371b5e24584a7f079d2f169",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-prefix-code-review.md",
+      "sha256": "06e773dd8333282a39653428559a403eb857dc858896817acbf48f2390fe4c2e",
+      "originalSHA256": "06e773dd8333282a39653428559a403eb857dc858896817acbf48f2390fe4c2e",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-prefix-rule-review.md",
+      "sha256": "63bfa91cb72ec912f697b8e0c57f1ba806cca978c8f95bbd8d803481cd284519",
+      "originalSHA256": "63bfa91cb72ec912f697b8e0c57f1ba806cca978c8f95bbd8d803481cd284519",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-report-code.md",
+      "sha256": "a517fb8065285f64784133d0468a94bff9533de25f50061ec9a6b02ec62070f3",
+      "originalSHA256": "a517fb8065285f64784133d0468a94bff9533de25f50061ec9a6b02ec62070f3",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-report-rule.md",
+      "sha256": "2d79b499b15d1d5f5e039e343b12e7ce56c41ed66ea8d7289b5a1e15920a2d1f",
+      "originalSHA256": "2d79b499b15d1d5f5e039e343b12e7ce56c41ed66ea8d7289b5a1e15920a2d1f",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-generated-code.md",
+      "sha256": "a52c8044aa28506cd3f34a01d3401192dbb622f266f539b637f1c7bb47d5d00d",
+      "originalSHA256": "a52c8044aa28506cd3f34a01d3401192dbb622f266f539b637f1c7bb47d5d00d",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-generated-rule.md",
+      "sha256": "733e571bcd6217856b7335ec047fa577dee02d86f75c7dd894f6d9cfedf99d8a",
+      "originalSHA256": "733e571bcd6217856b7335ec047fa577dee02d86f75c7dd894f6d9cfedf99d8a",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-api-code.md",
+      "sha256": "a88be70e1da216e81b770873925f45d2bba914901cd51a52c69005d8e4cab63d",
+      "originalSHA256": "a88be70e1da216e81b770873925f45d2bba914901cd51a52c69005d8e4cab63d",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "reviews/train79-api-rule.md",
+      "sha256": "5ffd5a032c7f7b3ed2b4e8e0aed2117461c40198aeb6579e60c6f2f6482751a8",
+      "originalSHA256": "5ffd5a032c7f7b3ed2b4e8e0aed2117461c40198aeb6579e60c6f2f6482751a8",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train79-owning.json",
+      "sha256": "32975f1402c5f0cc4e8e0b1b241e41cd8269e86d411473fa06d30dfe5054b49b",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train79-models.json",
+      "sha256": "056f43f12b388de34d3c4892e01db73a464420883831032d576bb5f474a620ee",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train79-negative.json",
+      "sha256": "cf111df539813c3a0c605d39e181d0479aa0c25f71b72f545e3ea3e93f09e933",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train79-generated-owning.json",
+      "sha256": "d2bcd2515c65b48d72f093f9454d33a61fc58d0d1c85182d1c6a74728641a434",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train79-tool-context-owning-v2.json",
+      "sha256": "9295bf60bfcc2fe827a591d20f4555eb5527cd1ade14632607582c26c1df0ddf",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train79-generation-prep.json",
+      "sha256": "682f72729b8bd8128364147d6e17617b6ea9b901f3496a044276eea6c5876df1",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train79-api-confirm-prep.json",
+      "sha256": "deac2d4150b53dfdb6729ac84245f895100f27575eb0c15a0502c848b7316072",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "receipts/train80-owning.json",
+      "sha256": "3828ffce6a72a647928590d7a9841e92fa50c8000560c51db57bdeb54f038254",
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/battle.json",
+      "sha256": "c48855cc6083e730e96f2c8544b7976cd6f45ab75ccd103b3fcf44f14e2082bb",
+      "originalSHA256": "deb4055f2c72cbd1469ebbf88b38259f56aee853a1b343ac36185c8ccdafbc69",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/battle.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/battle.stdout",
+      "sha256": "57ea66a747bb97cc95828a32a8336646e221f3c01828f385c645f0f553a4f3d2",
+      "originalSHA256": "3ba0380ed38d5d21d4181bc47642f8a69c9966eded26181900257c7dd7fc4624",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/character.json",
+      "sha256": "d2d9a8f88b4ee50592250ec0b7d9dfb69bb064680f180245a8f94c90a1972899",
+      "originalSHA256": "8c40593603070e3cfd268957961b0f41b33a35bf8eb9a81649f6af16a9581c45",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/character.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/character.stdout",
+      "sha256": "b942623eb96ef0a72d138abab5402560c62a585d2abaf4fe4a3498551cce284b",
+      "originalSHA256": "f1ed43cdc5b030dc52ce8e88b2b637f19d12a7d1aad930954de4de8988e3954b",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/complexity.json",
+      "sha256": "2a4a50d02679c2f242c7483c601839f9118bf6df0803555d0c7923860a7f0aa7",
+      "originalSHA256": "62d7af410d6e30191fc09d04cd9d8ddecfac170ad7249997c9c72548d35cb0ba",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/complexity.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/complexity.stdout",
+      "sha256": "094c168fbc1bff647893fd3e1eda8e679f2fcce81937464e2f6e42a92d684633",
+      "originalSHA256": "34a3a67035e092be8d346c36f5fe8931c68c42ed5e1af8b982d4017daf1ddb4e",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/mcp.json",
+      "sha256": "3fd5d1099c883c7f8e07ec697c39d4ac24e9d3bf51044b25256cd18bd21ae15d",
+      "originalSHA256": "b29f71ecb1d41ebbd4e468f301b1f9c8e08d8e21ef2a8620c5854f83c78acd7e",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/mcp.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/mcp.stdout",
+      "sha256": "c4fd404b178b093844c9cac3ef43691179fe370b25878cc5f835b30f442a24fb",
+      "originalSHA256": "62f3bf298d240da5e49df8b214fac1636dbb49a8f21842c931814a5a81a23659",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/workspace-types.json",
+      "sha256": "5a0b30dc2e93e71f3077bf360862e0a47c65179276f89643ed267c90b77a38d5",
+      "originalSHA256": "20695427c5ec5ebfdc0317d1b26b2a180ebf089413a61c19944f1cacac5cdde1",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/workspace-types.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-owning/workspace-types.stdout",
+      "sha256": "40e8c6061195c8eb56ea9f61926ccd4c53d3b9ba106a7b607ebda7e1382e270f",
+      "originalSHA256": "ad4612085f371aae1635719490b4afc1b6dc4a04854a9bf06895e53313ed5faa",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-models/mbt-door-and-solo.json",
+      "sha256": "4706a198ba815d9ff5549942cbdca4fdd0be825ffc8403f4de0e4897a3ed0057",
+      "originalSHA256": "dd0f9a6266329dd7f52427c8c9624baf676d74ff8ef5e002dc0db31ab9c0f11f",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-models/mbt-door-and-solo.stderr",
+      "sha256": "d28e54c0197cc33c680b9593d342f287ee882efa28adbfb7aee2c135e1dfc553",
+      "originalSHA256": "d28e54c0197cc33c680b9593d342f287ee882efa28adbfb7aee2c135e1dfc553",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-models/mbt-door-and-solo.stdout",
+      "sha256": "4e24ec0a8f09cdd7c8576b88915a1b570dda481ed24983690296685dbea32dde",
+      "originalSHA256": "f56066cb79936cd42a6b437ee4579c1042369511b83e874f43358ff88cb2522b",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-models/qnt-door.json",
+      "sha256": "b747584772a8c0347a419b6fff69be1cb6b3ba704ac63aae1d483aca0282ad9e",
+      "originalSHA256": "27fb6b7574917d2c833d0ac1056f1e1eb4721fd9a3f8a559660b58a461f38dac",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-models/qnt-door.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-models/qnt-door.stdout",
+      "sha256": "c9cf9c1e47a87e4d70456affe8517133e60a7d00793dbdf35af0a95479de83f2",
+      "originalSHA256": "c9cf9c1e47a87e4d70456affe8517133e60a7d00793dbdf35af0a95479de83f2",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-generated-owning/opaque.json",
+      "sha256": "b15423e8171e302c430fd6331d322d470dbe1379272f7de3fde6dfdc806d6b99",
+      "originalSHA256": "e84eb08365b5627b3a032f59640042fd0f23212996df6df82137ed1d9ce3ff8c",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-generated-owning/opaque.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-generated-owning/opaque.stdout",
+      "sha256": "5c15fd24ca8060fabee54428254d20670643b65608dd382cc90c69bf41d34858",
+      "originalSHA256": "dc365f3c27bf9a5fbf5ccc1e98c1e4bf3f38761f4bcc1de8a8ae34222e60066b",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-generated-owning/pressure.json",
+      "sha256": "2608a3389a614392991bccccbf4d8d3c2dc76de573c53b011991de3f2036a7ee",
+      "originalSHA256": "fb9a63d64a258c2a55539f76bbcafe1d3d30e02c6652b7965c9021c15be6cb6c",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-generated-owning/pressure.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-generated-owning/pressure.stdout",
+      "sha256": "3e47f4ab91bc6773e6c4c95a4898b3417ef668609920dd94698c6e8be284ed74",
+      "originalSHA256": "2d074a45205835c7273fb5d67261caae4a5236d5e92b75ba51e0fe8aac49ee54",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-tool-context-owning/tool-context.json",
+      "sha256": "013080a32132f2a65699c52dd6131abc73c80b3ad71391e3368fa58c004b84da",
+      "originalSHA256": "a915d216431f7d9f0e43d2a5395c36c0e6944e2e17a29123a27c159b4afa1f69",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-tool-context-owning/tool-context.stderr",
+      "sha256": "be5df4e00b7b62f27367cba354449a698ffec41067ea4430e3618566c54ab554",
+      "originalSHA256": "be5df4e00b7b62f27367cba354449a698ffec41067ea4430e3618566c54ab554",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-tool-context-owning/tool-context.stdout",
+      "sha256": "6d6018b4d1f280b66024612345f4c48b58e532c3be1f5d9acafb1804d3a473bd",
+      "originalSHA256": "f4a7f0244a5eabef0a3dffbf179b1b2ddba9fce32bc1978e07c6874403d560a9",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-tool-context-owning-v2/tool-context.json",
+      "sha256": "ab0da4cd7f131437c56d0b99ee247eaca728c508bc516486cfd9a621219c6275",
+      "originalSHA256": "8a31f6b71adbe4dc858fde1acc28ab3ceca040bcfdfb04e7f0b43ac49bfa4ed1",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-tool-context-owning-v2/tool-context.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train79-tool-context-owning-v2/tool-context.stdout",
+      "sha256": "e8adada35991248285f01fe465eb80f2d184725bb8488144b5ceef9615a5942d",
+      "originalSHA256": "e07ce8660151da7e09dd303a126797c803fc792f21de44158cf4f9b1d07a794d",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/complexity.json",
+      "sha256": "24a77b912fe50d3aadb208d6b84d0f1becc4c1791b337f234aef9e1fb9305e90",
+      "originalSHA256": "25c9a4c05c7ca2266bc714e71897090e30c8710608c1758b79cea01ccbd84693",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/complexity.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/complexity.stdout",
+      "sha256": "703a3900af41f3719b2a22da92a9f1905cee0a8f5e2e405ea1c8693dc4ad6f0b",
+      "originalSHA256": "90b7709660d32f4c422d5ce2f79f5912b2b90da83b60099b54fbd60bd1429f8c",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/early-lint.json",
+      "sha256": "0abb728a4cb67daf218904c85bf17707bf105bdcb31b4fc3568e930f53aeca86",
+      "originalSHA256": "b716cb72cf9708b4d0ea974f3e2db18e96d4fb4042e1a44d9fb8332ffa5e906e",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/early-lint.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/early-lint.stdout",
+      "sha256": "e93b0e68aae24d965b9ed79ad42c3f2a714d0205d8cf8990a85b2b22eb27f219",
+      "originalSHA256": "e93b0e68aae24d965b9ed79ad42c3f2a714d0205d8cf8990a85b2b22eb27f219",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/node-focused.json",
+      "sha256": "f4e5b05249ec643c68e70b131d1d1bc4f171e42109b34bcb0c8f338c417abe28",
+      "originalSHA256": "b7d10ac73a90520be96d7902bc070b8972caf5e4e9291e2be5e3b5a759e66d64",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/node-focused.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/node-focused.stdout",
+      "sha256": "650030177d5ab680346fec975a85f8b02a5a6e35d5364b0100190204c6e261c8",
+      "originalSHA256": "650030177d5ab680346fec975a85f8b02a5a6e35d5364b0100190204c6e261c8",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/workspace-types.json",
+      "sha256": "1cd4762dcf824e1c380dcf20ae5a4f18b497b6a5442a705b3a14cdfbe3f7b932",
+      "originalSHA256": "9e5cbc6061b84b9e846e3a107e5a05fe208aa2714b7c0d274dd064e6ac4567f0",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/workspace-types.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absolutePathsRedacted": false,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    },
+    {
+      "path": "logs/train80-owning/workspace-types.stdout",
+      "sha256": "e75a3755ad769152d6976e00333b7f5c741ce17286c4c42dc4a05a3469a8604a",
+      "originalSHA256": "ad87fa41be83d8ec44fa7e70001e70c5941f353eb1f0d9d740451d409078cc20",
+      "absolutePathsRedacted": true,
+      "representation": "Absolute host paths redacted; text formatting may be normalized. OriginalSHA256, where present, is the retained original."
+    }
+  ],
+  "canonicalCI": "Separate exact-head runs on PR1743/1744; pending when this evidence was assembled. No CI PASS borrowed."
+}

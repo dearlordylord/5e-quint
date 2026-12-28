@@ -1,0 +1,10 @@
+
+  spellAccompaniedTeleportationExamples
+    ok test_accompanied_teleport_reaches_five_hundred_feet passed 1 test(s)
+    ok test_accompanied_teleport_companion_is_willing_and_near_at_both_ends passed 1 test(s)
+    ok test_accompanied_teleport_clear_arrival_moves_both_unhurt passed 1 test(s)
+    ok test_accompanied_teleport_either_blocked_space_fails_both passed 1 test(s)
+    ok test_accompanied_teleport_blocked_arrival_damages_both_with_one_roll passed 1 test(s)
+    ok test_accompanied_teleport_order_decides_whether_a_warding_bond_still_helps passed 1 test(s)
+
+  6 passing (9ms)

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "--config",
+    "vitest.mbt.config.ts",
+    "packages/battle-runtime/src/accompanied-teleportation.mbt.test.ts",
+    "packages/battle-runtime/src/self-teleport-lifecycle.mbt.test.ts",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<runner>/evidence/train79-models/mbt.vitest.json"
+  ],
+  "cwd": "<runner>/w/source79-dimension-door",
+  "exit": 0,
+  "elapsedSeconds": 10.903755903244019,
+  "startedEpoch": 1798475726.283673
+}

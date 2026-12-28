@@ -1,0 +1,72 @@
+{
+  "head": "3fb27e23e357fc06197c30a31e91406c59e50510",
+  "owner": 0,
+  "fullFinalMapsExact": true,
+  "completeFiles": 12,
+  "passedCases": 525,
+  "failedOrSkipped": 0,
+  "rows": [
+    {
+      "file": "battle-fill-equality-every-field.test.ts",
+      "cases": 166,
+      "allPassed": true
+    },
+    {
+      "file": "battle-mechanical-frontier.test.ts",
+      "cases": 17,
+      "allPassed": true
+    },
+    {
+      "file": "spell-cast-hole-frontier-catalog.test.ts",
+      "cases": 3,
+      "allPassed": true
+    },
+    {
+      "file": "unit-profile-admission-dimension-door.test.ts",
+      "cases": 51,
+      "allPassed": true
+    },
+    {
+      "file": "unit-profile-admission-resilient-sphere.test.ts",
+      "cases": 61,
+      "allPassed": true
+    },
+    {
+      "file": "battle-reducer/enclosing-barrier-acts.test.ts",
+      "cases": 27,
+      "allPassed": true
+    },
+    {
+      "file": "battle-reducer/spell-procedure-profiles/b4-admission.test.ts",
+      "cases": 18,
+      "allPassed": true
+    },
+    {
+      "file": "battle-reducer/spell-procedure-profiles/enclosing-barrier-admission.test.ts",
+      "cases": 6,
+      "allPassed": true
+    },
+    {
+      "file": "class-level-four-spell-lists-sdk.test.ts",
+      "cases": 8,
+      "allPassed": true
+    },
+    {
+      "file": "dimension-door-played.test.ts",
+      "cases": 21,
+      "allPassed": true
+    },
+    {
+      "file": "resilient-sphere-played.test.ts",
+      "cases": 17,
+      "allPassed": true
+    },
+    {
+      "file": "spell-dialogue/subtle-cast.test.ts",
+      "cases": 130,
+      "allPassed": true
+    }
+  ],
+  "originalReceiptSHA256": "3b02c803ab50ca7b90e37c808d94a0d4caa19a541093fd0aa6cbd93ef0368d55",
+  "representation": "Portable receipt excerpt: full export hash inventory retained by operator; absolute host paths redacted."
+}

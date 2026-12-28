@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-battle-runtime",
+    "test",
+    "src/class-level-four-spell-lists-sdk.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<runner>/evidence/train79-owning/character.vitest.json"
+  ],
+  "cwd": "<runner>/w/source79-dimension-door",
+  "exit": 0,
+  "elapsedSeconds": 9.508667945861816,
+  "startedEpoch": 1798475351.1494749
+}

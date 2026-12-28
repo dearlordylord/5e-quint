@@ -1,0 +1,48 @@
+✔ shared source changes include transitive consumers (1.317358ms)
+✔ changed test files include their owning package and consumers (0.13608ms)
+✔ root configuration and unknown ownership fail closed to all packages (0.123861ms)
+✔ no changes require no package checks (0.108427ms)
+✔ each known ChatGPT catalog producer requires both complete early consumers (0.925824ms)
+✔ the Battle fill codec also requires complete tool-catalog consumers (0.359012ms)
+✔ typecheck failures and changed inputs cannot pass; emergency outcomes retain 137 (0.131422ms)
+✔ committed Surface data changes plan Sheet, Runtime and transitive consumers without running checks (2034.561142ms)
+✔ unowned root inputs widen the plan to every package and expose packages without tests (152.989735ms)
+✔ a planned package command uses the owning directory even when launched from the workspace root (292.053262ms)
+✔ planning requires an explicit base instead of silently treating a clean composition as no work (253.448048ms)
+✔ changed test code selects the current public type-aware lint before expensive checks (151.146229ms)
+✔ shared lint policy changes select full lint rather than just checking the config file (150.286155ms)
+✔ data-only changes do not invent a lint run with an empty source inventory (146.779201ms)
+✔ the affected typecheck entrypoint cannot return a successful plan even without lifecycle environment (134.628145ms)
+✔ lint follows Oxlint policy for generated directories and declarations (148.257002ms)
+✔ JSON inputs of shared lint rules select full root lint (289.831017ms)
+✔ workspace execution replaces repeated calls without changing affected inventory or running checks (261.607365ms)
+✔ workspace selection has no execution when nothing changed (141.093293ms)
+✔ workspace planning fails closed for missing or changed routes (578.717222ms)
+✔ planner rejects unknown strategies, incomplete options and extra arguments (156.910397ms)
+✔ codec failure stops before any subsequent command (306.563736ms)
+✔ codec preserves emergency outcome 137 (292.127013ms)
+✔ codec preserves emergency outcome SIGKILL (279.109427ms)
+✔ shared program failure stops before any subsequent command (308.401685ms)
+✔ shared program preserves emergency outcome 137 (302.647281ms)
+✔ shared program preserves emergency outcome SIGKILL (354.004627ms)
+✔ standalone packages failure stops before any subsequent command (354.280922ms)
+✔ standalone packages preserves emergency outcome 137 (341.716402ms)
+✔ standalone packages preserves emergency outcome SIGKILL (349.385265ms)
+✔ success keeps ordered commands, workspace inventory, cwd and explicit memory (339.863029ms)
+✔ a package outside the shared program is checked alone (1.465506ms)
+✔ a package with a stricter option is rejected (1.20834ms)
+✔ a package whose tsconfig.json is not plain is rejected (1.086131ms)
+✔ a package whose typecheck script does more than tsc is rejected (0.360024ms)
+✔ mcp keeps the one extra check that the shared run repeats (0.318799ms)
+✔ browser globals cannot enter the shared program (0.096017ms)
+✔ the shared program may add strictness but not skip declaration checks (0.088266ms)
+✔ partial or unknown package includes are rejected (0.251948ms)
+✔ an explicit memory limit wins over the shared program's default (0.239678ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4958.619539

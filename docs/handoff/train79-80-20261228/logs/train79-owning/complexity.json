@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:complexity"],
+  "cwd": "<runner>/w/source79-dimension-door",
+  "exit": 0,
+  "elapsedSeconds": 6.918875455856323,
+  "startedEpoch": 1798475477.6861768
+}

@@ -1,0 +1,23 @@
+
+> @dnd/mcp@ test <runner>/w/source79-dimension-door/packages/mcp
+> vitest run src/hosted-protocol-host-factory.test.ts src/chatgpt/tool-surface.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner>/evidence/train79-tool-context-owning-v2/tool-context.vitest.json
+
+
+ RUN  v4.1.11 <runner>/w/source79-dimension-door/packages/mcp
+
+ ✓ src/chatgpt/tool-surface.test.ts (17 tests) 9186ms
+     ✓ advertises the complete planned tool contract with annotations  869ms
+     ✓ reviews the named surface with canonical routed and codec inputs  6474ms
+     ✓ fits the repository's ChatGPT app-version tool catalog budget  633ms
+     ✓ routes named tools through Play Session authorization and hides generic execution tools  630ms
+ ✓ src/hosted-protocol-host-factory.test.ts (4 tests) 2585ms
+     ✓ preserves exact regular wire advertisement and prepares once  825ms
+     ✓ preserves exact chatgpt wire advertisement and prepares once  1238ms
+     ✓ isolates authenticated and anonymous access and survives another host closing  514ms
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  17:11:21
+   Duration  22.75s (transform 6.94s, setup 0ms, import 10.87s, tests 11.77s, environment 0ms)
+
+JSON report written to <runner>/evidence/train79-tool-context-owning-v2/tool-context.vitest.json

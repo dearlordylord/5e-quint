@@ -1,0 +1,13 @@
+{
+  "status": "TWO_PUBLIC14_RUNS_PASS_SECOND_WHOLE_BYTES_STABLE",
+  "FIRSTseconds": 251.03959822654724,
+  "SECONDseconds": 245.95932817459106,
+  "head": "8b65532f2851e63a0ecbb733bd27b77d60a4ebd2",
+  "tree": "d52406f049f2124e1bc69ce5e04054ddda5422a4",
+  "sourceBodiesEach": 11479,
+  "physicalReports": 34,
+  "allModuleGitIndexCriticalSharedExact": true,
+  "notAPIApproval": true,
+  "originalReceiptSHA256": "22e8af69bb159e5959fffdda9bb74d96e25a6314d8b1684e61796cfa0b16997d",
+  "representation": "Portable receipt excerpt: full export hash inventory retained by operator; absolute host paths redacted."
+}

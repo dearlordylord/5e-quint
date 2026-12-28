@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "scripts/typecheck-workspace.test.mjs",
+    "scripts/typecheck-workspace-runner.test.mjs",
+    "scripts/affected-typecheck.test.mjs"
+  ],
+  "cwd": "<runner>/w/source80-verification-order",
+  "exit": 0,
+  "elapsedSeconds": 4.992710590362549,
+  "startedEpoch": 1798480156.2874475
+}

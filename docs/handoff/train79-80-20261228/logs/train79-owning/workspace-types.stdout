@@ -1,0 +1,26 @@
+
+> @ typecheck:turbo <runner>/w/source79-dimension-door
+> scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs
+
+
+> @dnd/mcp@ check:continuation-codec <runner>/w/source79-dimension-door/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13712,"refinements":65,"bytes":2365020}
+Scope: 4 of 15 workspace projects
+
+> @dnd/app@ typecheck <runner>/w/source79-dimension-door/packages/app
+> tsc --noEmit --singleThreaded
+
+
+> @dnd/tactical-space-prototype@0.0.0 typecheck <runner>/w/source79-dimension-door/packages/tactical-space-prototype
+> tsc --noEmit
+
+
+> @dnd/tactical-adjudicator-prototype@0.0.0 typecheck <runner>/w/source79-dimension-door/packages/tactical-adjudicator-prototype
+> tsc --noEmit
+
+
+> @dnd/tactical-space-cli-prototype@0.0.0 typecheck <runner>/w/source79-dimension-door/packages/tactical-space-cli-prototype
+> tsc --noEmit
+

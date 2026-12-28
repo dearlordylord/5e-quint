@@ -1,0 +1,60 @@
+
+> @dnd/mcp@ test <runner>/w/source79-dimension-door/packages/mcp
+> vitest run src/dimension-door-played.test.ts src/resilient-sphere-played.test.ts src/spell-dialogue/subtle-cast.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner>/evidence/train79-owning/mcp.vitest.json
+
+
+ RUN  v4.1.11 <runner>/w/source79-dimension-door/packages/mcp
+
+ ✓ src/dimension-door-played.test.ts (21 tests) 46013ms
+     ✓ brings a willing creature to a clear space, and hurts nobody  1800ms
+     ✓ takes the caster alone to a clear space, and hurts nobody  990ms
+     ✓ hurts the caster alone when its space is blocked  1083ms
+     ✓ hurts both travellers with one roll, and the companion rebukes the caster for it  2410ms
+     ✓ refuses each wrong teleport, can be cancelled, and is still there to cast  2684ms
+     ✓ refuses each wrong roll and order, and a blocked arrival can't be cancelled  3468ms
+     ✓ damages a companion with the caster's Warding Bond: the caster first, and the bond is gone  3269ms
+     ✓ damages a companion with the caster's Warding Bond: the companion first, and the bond halves it  3418ms
+     ✓ tells the table what to report  613ms
+     ✓ tells the table how to order the damages  855ms
+     ✓ brings a willing creature to a clear space, and hurts nobody  1890ms
+     ✓ takes the caster alone to a clear space, and hurts nobody  1203ms
+     ✓ hurts the caster alone when its space is blocked  1289ms
+     ✓ hurts both travellers with one roll, and the companion rebukes the caster for it  2431ms
+     ✓ refuses each wrong teleport, can be cancelled, and is still there to cast  3215ms
+     ✓ refuses each wrong roll and order, and a blocked arrival can't be cancelled  3960ms
+     ✓ damages a companion with the caster's Warding Bond: the caster first, and the bond is gone  4582ms
+     ✓ damages a companion with the caster's Warding Bond: the companion first, and the bond halves it  4590ms
+     ✓ tells the table what to report  1049ms
+     ✓ tells the table how to order the damages  1209ms
+ ✓ src/resilient-sphere-played.test.ts (17 tests) 33896ms
+     ✓ keeps an Ogre from the fight, in which its caster Shields against another  2486ms
+     ✓ encloses 'itself' without a save  679ms
+     ✓ encloses 'a willing creature' without a save  762ms
+     ✓ lets its caster out with Misty Step, which ends the spell  1296ms
+     ✓ lets its caster out with Dimension Door, which ends the spell  1249ms
+     ✓ leaves nothing around a target that succeeds on the save  947ms
+     ✓ ends when Dispel Magic from outside reaches the sphere  1663ms
+     ✓ refuses each wrong answer, and what they were about can be called off  5681ms
+     ✓ keeps an Ogre from the fight, in which its caster Shields against another  3169ms
+     ✓ encloses 'itself' without a save  881ms
+     ✓ encloses 'a willing creature' without a save  1062ms
+     ✓ lets its caster out with Misty Step, which ends the spell  1843ms
+     ✓ lets its caster out with Dimension Door, which ends the spell  1803ms
+     ✓ leaves nothing around a target that succeeds on the save  1269ms
+     ✓ ends when Dispel Magic from outside reaches the sphere  2394ms
+     ✓ refuses each wrong answer, and what they were about can be called off  6709ms
+ ✓ src/spell-dialogue/subtle-cast.test.ts (130 tests) 17276ms
+   ✓ 'bestow_curse', cast with Subtle Spell: it costs 1 Sorcery Point  316ms
+   ✓ 'chromatic_orb', cast with Subtle Spell: it costs 1 Sorcery Point  357ms
+   ✓ 'command', cast with Subtle Spell: it costs 1 Sorcery Point  377ms
+   ✓ 'dissonant_whispers', cast with Subtle Spell: it costs 1 Sorcery Point  305ms
+   ✓ 'enlarge_reduce', cast with Subtle Spell: it costs 1 Sorcery Point  344ms
+   ✓ 'scorching_ray', cast with Subtle Spell: it costs 1 Sorcery Point  608ms
+   ✓ 'eldritch_blast', cast with Subtle Spell: it costs 1 Sorcery Point  309ms
+
+ Test Files  3 passed (3)
+      Tests  168 passed (168)
+   Start at  16:29:21
+   Duration  115.24s (transform 7.00s, setup 0ms, import 17.95s, tests 97.19s, environment 0ms)
+
+JSON report written to <runner>/evidence/train79-owning/mcp.vitest.json

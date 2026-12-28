@@ -1,0 +1,24 @@
+
+> @dnd/battle-runtime@0.0.0 test <runner>/w/source79-dimension-door/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/battle-fill-equality-every-field.test.ts src/battle-mechanical-frontier.test.ts src/battle-reducer/spell-procedure-profiles/b4-admission.test.ts src/spell-cast-hole-frontier-catalog.test.ts src/unit-profile-admission-dimension-door.test.ts src/unit-profile-admission-resilient-sphere.test.ts src/battle-reducer/enclosing-barrier-acts.test.ts src/battle-reducer/spell-procedure-profiles/enclosing-barrier-admission.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner>/evidence/train79-owning/battle.vitest.json
+
+
+ RUN  v4.1.11 <runner>/w/source79-dimension-door/packages/battle-runtime
+
+ ✓ src/battle-mechanical-frontier.test.ts (17 tests) 268ms
+ ✓ src/unit-profile-admission-resilient-sphere.test.ts (61 tests) 1236ms
+ ✓ src/unit-profile-admission-dimension-door.test.ts (51 tests) 423ms
+ ✓ src/spell-cast-hole-frontier-catalog.test.ts (3 tests) 3245ms
+     ✓ catalogs exact first frontiers and canonical replay outcomes across runtime-attached level 0-5 Wizard SRD loadouts  3244ms
+ ✓ src/battle-reducer/spell-procedure-profiles/b4-admission.test.ts (18 tests) 16ms
+ ✓ src/battle-reducer/enclosing-barrier-acts.test.ts (27 tests) 21ms
+ ✓ src/battle-fill-equality-every-field.test.ts (166 tests) 2003ms
+     ✓ another value in any field makes another answer  376ms
+ ✓ src/battle-reducer/spell-procedure-profiles/enclosing-barrier-admission.test.ts (6 tests) 2ms
+
+ Test Files  8 passed (8)
+      Tests  349 passed (349)
+   Start at  16:28:55
+   Duration  15.05s (transform 5.51s, setup 0ms, import 7.73s, tests 7.22s, environment 0ms)
+
+JSON report written to <runner>/evidence/train79-owning/battle.vitest.json

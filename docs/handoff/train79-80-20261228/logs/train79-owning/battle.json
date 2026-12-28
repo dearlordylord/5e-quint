@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/battle-fill-equality-every-field.test.ts",
+    "src/battle-mechanical-frontier.test.ts",
+    "src/battle-reducer/spell-procedure-profiles/b4-admission.test.ts",
+    "src/spell-cast-hole-frontier-catalog.test.ts",
+    "src/unit-profile-admission-dimension-door.test.ts",
+    "src/unit-profile-admission-resilient-sphere.test.ts",
+    "src/battle-reducer/enclosing-barrier-acts.test.ts",
+    "src/battle-reducer/spell-procedure-profiles/enclosing-barrier-admission.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<runner>/evidence/train79-owning/battle.vitest.json"
+  ],
+  "cwd": "<runner>/w/source79-dimension-door",
+  "exit": 0,
+  "elapsedSeconds": 15.662230968475342,
+  "startedEpoch": 1798475334.947431
+}

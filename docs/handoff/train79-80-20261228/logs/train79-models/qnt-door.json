@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "quint",
+    "test",
+    "--backend",
+    "typescript",
+    "--match",
+    "test_",
+    "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
+  ],
+  "cwd": "<runner>/w/source79-dimension-door",
+  "exit": 0,
+  "elapsedSeconds": 1.0787885189056396,
+  "startedEpoch": 1798475724.6194491
+}

@@ -1,0 +1,68 @@
+{
+  "head": "3fb27e23e357fc06197c30a31e91406c59e50510",
+  "owner0": true,
+  "allFullMapsRestored": true,
+  "allChildrenSettled": true,
+  "results": [
+    {
+      "name": "order",
+      "phase": "mutant",
+      "passed": 2,
+      "failed": 2,
+      "filtered": 17,
+      "failures": [
+        {
+          "name": "Dimension Door played on the regular surface damages a companion with the caster's Warding Bond: the companion first, and the bond halves it",
+          "message": [
+            "AssertionError: expected [ 18, 18 ] to deeply equal [ 18, 9 ]\n    at <runner>/w/source79-dimension-door/packages/mcp/src/dimension-door-played.test.ts:470:49\n    at Table.open (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory (<runner>/w/source79-dimension-door/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "name": "Dimension Door played on the chatgpt surface damages a companion with the caster's Warding Bond: the companion first, and the bond halves it",
+          "message": [
+            "AssertionError: expected [ 18, 18 ] to deeply equal [ 18, 9 ]\n    at <runner>/w/source79-dimension-door/packages/mcp/src/dimension-door-played.test.ts:470:49\n    at Table.open (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory (<runner>/w/source79-dimension-door/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "order",
+      "phase": "restored",
+      "passed": 4,
+      "failed": 0,
+      "filtered": 17,
+      "failures": []
+    },
+    {
+      "name": "sphere-exit",
+      "phase": "mutant",
+      "passed": 2,
+      "failed": 2,
+      "filtered": 13,
+      "failures": [
+        {
+          "name": "Resilient Sphere played on the regular surface lets its caster out with Dimension Door, which ends the spell",
+          "message": [
+            "AssertionError: expected [ 'Drop Prone', \u2026(4) ] to include 'Move'\n    at Proxy.<anonymous> (file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file://<runner>/w/source79-dimension-door/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at <runner>/w/source79-dimension-door/packages/mcp/src/resilient-sphere-played.test.ts:299:25\n    at <runner>/w/source79-dimension-door/packages/mcp/src/resilient-sphere-played.test.ts:112:7\n    at Table.open (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory (<runner>/w/source79-dimension-door/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        },
+        {
+          "name": "Resilient Sphere played on the chatgpt surface lets its caster out with Dimension Door, which ends the spell",
+          "message": [
+            "AssertionError: expected [ 'Drop Prone', \u2026(4) ] to include 'Move'\n    at Proxy.<anonymous> (file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file://<runner>/w/source79-dimension-door/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at <runner>/w/source79-dimension-door/packages/mcp/src/resilient-sphere-played.test.ts:299:25\n    at <runner>/w/source79-dimension-door/packages/mcp/src/resilient-sphere-played.test.ts:112:7\n    at Table.open (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory (<runner>/w/source79-dimension-door/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<runner>/w/source79-dimension-door/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at file://<runner>/w/source79-dimension-door/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sphere-exit",
+      "phase": "restored",
+      "passed": 4,
+      "failed": 0,
+      "filtered": 13,
+      "failures": []
+    }
+  ],
+  "originalReceiptSHA256": "dbebe05dba48b9ec015edbe341193d930181356032b3b9761e2eb1acc66fd10e",
+  "representation": "Portable receipt excerpt: full export hash inventory retained by operator; absolute host paths redacted."
+}
