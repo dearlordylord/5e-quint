@@ -117,8 +117,7 @@ export type SpellConditionRepeatSave = {
 type BattleSuppressionActiveEffectKind =
   | "spellObjectContactDamage"
   | "spatialMeleeSpellAttackProxy"
-  | "spellDamageZeroHitPointProtection"
-  | "creatureTypeWardedArea";
+  | "spellDamageZeroHitPointProtection";
 
 /** The spell effects on their target that Dispel Magic ends there. */
 export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
@@ -131,6 +130,7 @@ type BattleOngoingSpellActiveEffectKind =
   | BattleSuppressionActiveEffectKind
   | "spellEndTargetState"
   | "condition"
+  | "creatureTypeWardedArea"
   | "soundlessArea"
   | (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
 

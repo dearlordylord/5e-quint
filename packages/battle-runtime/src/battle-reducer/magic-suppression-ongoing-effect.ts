@@ -19,8 +19,7 @@ type TrackedMagicSuppressionOngoingSpellActiveEffect = Extract<
     readonly kind:
       | "spellObjectContactDamage"
       | "spatialMeleeSpellAttackProxy"
-      | "spellDamageZeroHitPointProtection"
-      | "creatureTypeWardedArea";
+      | "spellDamageZeroHitPointProtection";
   }
 >;
 
@@ -28,7 +27,13 @@ type TrackedOngoingSpellActiveEffect =
   | TrackedMagicSuppressionOngoingSpellActiveEffect
   | Extract<
       BattleActiveEffect,
-      { readonly kind: "spellEndTargetState" | "phantasm" | "soundlessArea" }
+      {
+        readonly kind:
+          | "spellEndTargetState"
+          | "phantasm"
+          | "creatureTypeWardedArea"
+          | "soundlessArea";
+      }
     >
   | (BattleActiveEffect & { readonly kind: "condition" });
 

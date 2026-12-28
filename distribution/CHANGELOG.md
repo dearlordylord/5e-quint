@@ -12,8 +12,9 @@
   is inside with `reportCreatureTypeWardedAreaOccupants` whenever it changes; a
   creature that teleports across makes a Charisma save with
   `creatureTypeWardedAreaCrossingSave`, offered on any turn, also between the
-  attacks of a Multiattack. Snapshots list the wards in
-  `creatureTypeWardedAreas` (ASSUMPTIONS A167).
+  attacks of a Multiattack. A creature in an Antimagic Field's aura is neither
+  hampered nor protected, and the rest of the ward goes on. Snapshots list the
+  wards in `creatureTypeWardedAreas` (ASSUMPTIONS A167).
 - Characters can cast a spell with a casting time of a minute or more in battle,
   as Stat Blocks could. `startSpellCasting` and `continueSpellCasting` take the
   Magic action of each turn and hold Concentration; on the last turn the spell's

@@ -14,6 +14,7 @@
 import { Match } from "effect";
 import type {
   BattleActiveEffect,
+  BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
@@ -22,17 +23,14 @@ import {
   combatantOnBattlefield,
 } from "./away-from-battlefield.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
-import {
-  magicSuppressionOngoingSpellEffectRefForActiveEffect,
-  ongoingSpellEffectSuppressedByMagicSuppressionEmanation,
-} from "./magic-suppression-ongoing-effect.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 
 export type CreatureTypeWardedAreaEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "creatureTypeWardedArea" }
 >;
 
-/** Every ward in the battle, also one that Antimagic Field suppresses. */
+/** Every ward in the battle, also one that an Antimagic Field reaches. */
 export function creatureTypeWardedAreas(
   state: BattleState,
 ): readonly CreatureTypeWardedAreaEffect[] {
@@ -41,22 +39,32 @@ export function creatureTypeWardedAreas(
   );
 }
 
+/**
+ * The creature if a ward can affect or protect it: one on the battlefield, and
+ * not in the aura of an Antimagic Field. The aura suppresses ongoing spells "in
+ * the area" of its Emanation, and leaves the rest of a ward it overlaps
+ * (.references/srd-5.2.1/spells.md, "Antimagic Field").
+ */
+function combatantWithinReachOfWards(
+  state: BattleState,
+  creatureId: CombatantId,
+): BattleCreatureState | undefined {
+  return combatantInsideActiveMagicSuppressionEmanation(state, creatureId)
+    ? undefined
+    : combatantOnBattlefield(state, creatureId);
+}
+
 /** The wards that hamper the creature now, wherever it is on the battlefield. */
 function wardsAgainst(
   state: BattleState,
   creatureId: CombatantId,
 ): readonly CreatureTypeWardedAreaEffect[] {
-  const creature = combatantOnBattlefield(state, creatureId);
+  const creature = combatantWithinReachOfWards(state, creatureId);
   const creatureType =
     creature === undefined ? null : battleCreatureType(creature);
   if (creatureType === null) return [];
-  return creatureTypeWardedAreas(state).filter(
-    (ward) =>
-      ward.creatureTypes.includes(creatureType) &&
-      !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(
-        state,
-        magicSuppressionOngoingSpellEffectRefForActiveEffect(ward),
-      ),
+  return creatureTypeWardedAreas(state).filter((ward) =>
+    ward.creatureTypes.includes(creatureType),
   );
 }
 
@@ -72,7 +80,7 @@ export function creatureTypeWardedAreaProtectsTarget(
   sourceId: CombatantId,
   targetId: CombatantId,
 ): boolean {
-  if (combatantOnBattlefield(state, targetId) === undefined) return false;
+  if (combatantWithinReachOfWards(state, targetId) === undefined) return false;
   return wardsAgainst(state, sourceId).some((ward) => {
     const targetInside = ward.insideIds.includes(targetId);
     return Match.value(ward.direction).pipe(

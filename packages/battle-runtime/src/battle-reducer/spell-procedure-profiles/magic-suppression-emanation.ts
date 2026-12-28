@@ -960,8 +960,7 @@ function trackedOngoingSpellEffectKeys(
       combatant.activeEffects.flatMap((effect) =>
         effect.kind === "spellObjectContactDamage" ||
         effect.kind === "spatialMeleeSpellAttackProxy" ||
-        effect.kind === "spellDamageZeroHitPointProtection" ||
-        effect.kind === "creatureTypeWardedArea"
+        effect.kind === "spellDamageZeroHitPointProtection"
           ? [
               ongoingSpellEffectRefKey(
                 magicSuppressionOngoingSpellEffectRefForActiveEffect(effect),

@@ -1916,7 +1916,6 @@ const BattleMagicSuppressionActiveEffectKinds = [
   "spellObjectContactDamage",
   "spatialMeleeSpellAttackProxy",
   "spellDamageZeroHitPointProtection",
-  "creatureTypeWardedArea",
 ] as const;
 const BattleOngoingSpellActiveEffectRefFields = {
   kind: Schema.Literal("spellActiveEffect"),
@@ -1940,6 +1939,7 @@ const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
   activeEffectKind: Schema.Literals([
     ...BattleMagicSuppressionActiveEffectKinds,
     ...EffectKindsDispelledFromTheirTarget,
+    "creatureTypeWardedArea",
     "soundlessArea",
   ]),
 });

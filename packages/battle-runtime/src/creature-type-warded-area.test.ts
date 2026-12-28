@@ -18,6 +18,7 @@ import {
   onlyWard,
   readyToComplete,
   reportInside,
+  type WardChoice,
   settled,
   wardAreaId,
   wardBattle,
@@ -43,6 +44,7 @@ import {
   testBattleCreatureStateWithConditions,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleRuntimeSession, BattleState } from "./index.ts";
+import { antimagicFieldFill } from "./soundless-area.test-support.ts";
 import { afterMultiattack } from "./stat-block-attack-rider.test-support.ts";
 import {
   attackTargetFill,
@@ -464,11 +466,10 @@ function banished(
 }
 
 describe("other magic against a ward", () => {
-  const warded = (spellId: string) =>
-    atNextTurnOf(
-      withWard(wardBattle({}, [spellId]), { insideIds: [spellTargetId] }),
-      spellCasterId,
-    );
+  const warded = (
+    spellId: string,
+    choice: WardChoice = { insideIds: [spellTargetId] },
+  ) => atNextTurnOf(withWard(wardBattle({}, [spellId]), choice), spellCasterId);
 
   test("Dispel Magic ends it", () => {
     const session = warded("dispel_magic");
@@ -500,46 +501,77 @@ describe("other magic against a ward", () => {
     expect(creatureTypeWardedAreas(state)).toEqual([]);
   });
 
-  test("Antimagic Field suppresses it", () => {
-    const session = warded("antimagic_field");
-    const { effectRef } = onlyWard(session.state);
-    const act = spellAct({ session, spellId: "antimagic_field", slotLevel: 8 });
-    const { state } = requireResolved(
-      resolveBattleSubject({
-        state: session.state,
-        subject: act.subject,
-        fills: [
-          {
-            kind: "spellAreaChoice",
-            holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
-            value: {
-              kind: "magicSuppressionSelfEmanation",
-              areaId: battleAreaId("suppression"),
-              auraMembership: {
-                kind: "magicSuppressionEmanationMembership",
-                originIncluded: true,
-                nonOriginCombatantIds: [],
-              },
-              affectedOngoingSpellEffects: [
-                {
-                  kind: "magicSuppressionAffectedOngoingSpellEffect",
-                  effect: {
-                    kind: "spellActiveEffect",
-                    activeEffectKind: "creatureTypeWardedArea",
-                    effectRef,
-                  },
-                  sourceKind: "ordinarySpell",
-                },
-              ],
-            },
-          },
-        ],
-      }),
-    );
-    const suppressed = withState(session, state);
-    expect(onlyWard(state).effectRef).toBe(effectRef);
-    expect(hindered(suppressed, fiendId, spellTargetId)).toEqual(UNHINDERED);
-    expect(crossingSave(suppressed, fiendId).asked.tag).toBe("invalid");
+  // The caster has the aura around itself in each, and the table says who else
+  // is in it.
+  const CIRCLES = {
+    keepsOut: [spellTargetId],
+    keepsIn: [fiendId],
+  } as const;
+  test.each<{
+    readonly name: string;
+    readonly inAura: readonly CombatantId[];
+    readonly protects: boolean;
+    readonly bars: boolean;
+  }>([
+    {
+      name: "over a part of it with neither creature protects and bars",
+      inAura: [],
+      protects: true,
+      bars: true,
+    },
+    {
+      name: "over the target alone bars, and doesn't protect the target",
+      inAura: [spellTargetId],
+      protects: false,
+      bars: true,
+    },
+    {
+      name: "over the creature of its types doesn't hamper that creature",
+      inAura: [fiendId],
+      protects: false,
+      bars: false,
+    },
+    {
+      name: "over everybody does nothing",
+      inAura: [spellTargetId, fiendId],
+      protects: false,
+      bars: false,
+    },
+  ])("an Antimagic Field $name", ({ inAura, protects, bars }) => {
+    for (const direction of ["keepsOut", "keepsIn"] as const) {
+      const session = warded("antimagic_field", {
+        direction,
+        insideIds: CIRCLES[direction],
+      });
+      const { subject, initialHoles } = spellAct({
+        session,
+        spellId: "antimagic_field",
+        slotLevel: 8,
+      });
+      const { state } = requireResolved(
+        resolveBattleSubject({
+          state: session.state,
+          subject,
+          fills: [
+            antimagicFieldFill(
+              requireHole(initialHoles, "spellAreaChoice"),
+              inAura,
+            ),
+          ],
+        }),
+      );
+      const overlapped = withState(session, state);
+      expect(onlyWard(state).insideIds).toEqual(CIRCLES[direction]);
+      expect(attackRollMode(overlapped, fiendId, spellTargetId)).toBe(
+        protects ? "disadvantage" : undefined,
+      );
+      expect(hindered(overlapped, fiendId, spellTargetId)).toEqual(
+        protects ? HINDERED : UNHINDERED,
+      );
+      expect(crossingSave(overlapped, fiendId).asked.tag).toBe(
+        bars ? "needsHoles" : "invalid",
+      );
+    }
   });
 
   test("still holds a creature that returns to the space it left", () => {
