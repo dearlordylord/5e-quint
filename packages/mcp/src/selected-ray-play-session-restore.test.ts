@@ -59,6 +59,7 @@ import {
   RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
   type RecoverablePlaySessionRecord,
 } from "./play-session-repository.ts";
+import { createRecoverablePlaySessionRegistry } from "./recoverable-play-session.ts";
 import { handleToolCall } from "./server.ts";
 import { openSqlitePlaySessionRepository } from "./sqlite-play-session-repository.ts";
 
@@ -145,10 +146,7 @@ function startScene(root: ReturnType<typeof createMcpPlaySessionRoot>) {
   expect("isError" in started && started.isError).not.toBe(true);
 }
 
-function selectRay(
-  root: ReturnType<typeof createMcpPlaySessionRoot>,
-  retainRetry: boolean,
-) {
+function battleTable(root: ReturnType<typeof createMcpPlaySessionRoot>) {
   function session() {
     const current = root.sessionStore.battleSession;
     assert(current);
@@ -177,6 +175,11 @@ function selectRay(
     return result;
   }
 
+  return { session, step };
+}
+
+function readyRay(root: ReturnType<typeof createMcpPlaySessionRoot>) {
+  const { session, step } = battleTable(root);
   const { subject: ready } = findAct(session(), {
     tag: "actionSpell",
     actorId: RAY,
@@ -259,7 +262,28 @@ function selectRay(
     offered.tag === "needsHoles" &&
       offered.resolution.envelope.frontier.kind === "interruptDecision",
   );
-  const { frontier } = offered.resolution.envelope;
+  return touch;
+}
+
+function pendingFrontier(root: ReturnType<typeof createMcpPlaySessionRoot>) {
+  const session = root.sessionStore.battleSession;
+  const selection = root.sessionStore.getPendingBattleSelection();
+  assert(session && selection);
+  const pending = battlePendingTransactionEnvelopeForSession(
+    selection.transaction,
+    session,
+  );
+  assert(pending.tag === "valid");
+  return pending.envelope.frontier;
+}
+
+function releaseRay(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  retainRetry: boolean,
+) {
+  const { step } = battleTable(root);
+  const frontier = pendingFrontier(root);
+  assert(frontier.kind === "interruptDecision");
   const release = frontier.choices.find(
     (choice) =>
       choice.kind === "nestedProcedure" &&
@@ -366,12 +390,11 @@ function selectRay(
       invalid.transaction,
     );
   }
-  return touch;
 }
 
 test.each(["missing", "configured", "poison"] as const)(
   "reopens the committed selected Ray with deployment mode %s",
-  (mode) => {
+  async (mode) => {
     const directory = mkdtempSync(join(tmpdir(), "selected-ray-play-session-"));
     const seed = generatedDiceSeed();
     const originalDependencies = new Map([
@@ -412,6 +435,8 @@ test.each(["missing", "configured", "poison"] as const)(
 
     try {
       startScene(root);
+      const touch = readyRay(root);
+      const originalOffer = pendingFrontier(root);
       const initial: RecoverablePlaySessionRecord = {
         playSessionId: generatedPlaySessionId(),
         formatVersion: RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
@@ -432,14 +457,15 @@ test.each(["missing", "configured", "poison"] as const)(
         },
         continuation: value(
           encodePlaySessionContinuation(root),
-          "encode settled control",
+          "encode the original Ray offer",
         ),
       };
       const control = value(
         decodePlaySessionContinuation(fresh, seed, initial.continuation),
-        "reopen settled control",
+        "reopen the original Ray offer",
       );
       expect(control.sessionStore.battleSession?.state.combatants.size).toBe(3);
+      expect(pendingFrontier(control)).toEqual(originalOffer);
       const repository = value(
         openSqlitePlaySessionRepository(
           join(directory, "sessions.sqlite"),
@@ -457,7 +483,47 @@ test.each(["missing", "configured", "poison"] as const)(
             "store control",
           ),
         ).toEqual({ tag: "created" });
-        const touch = selectRay(root, mode !== "missing");
+        if (mode === "missing") {
+          assert(initial.tenure.tag === "saved");
+          const registry = createRecoverablePlaySessionRegistry({
+            applicationServices: fresh,
+            repository,
+            playSessionIdFactory: generatedPlaySessionId,
+            now: () => initial.tenure.lastActivityAtMs,
+          });
+          const result = await registry.run(
+            initial.playSessionId,
+            {
+              tag: "authenticated",
+              principalId: initial.tenure.principalId,
+            },
+            (game) => releaseRay(game, false),
+          );
+          expect(result).toEqual(
+            Result.fail({
+              tag: "playSessionStorageFailure",
+              reason: "gameWouldNotReopen",
+              message: "The selected procedure dependency is unavailable.",
+            }),
+          );
+          const kept = value(
+            repository.load(initial.playSessionId),
+            "load the rejected call's predecessor",
+          );
+          assert(kept.tag === "found");
+          expect(kept.record).toEqual(initial);
+          const restored = value(
+            decodePlaySessionContinuation(
+              fresh,
+              seed,
+              kept.record.continuation,
+            ),
+            "reopen the retained Ray offer",
+          );
+          expect(pendingFrontier(restored)).toEqual(originalOffer);
+          return;
+        }
+        releaseRay(root, true);
         const selection = root.sessionStore.getPendingBattleSelection();
         assert(selection);
         const next = value(
@@ -485,12 +551,6 @@ test.each(["missing", "configured", "poison"] as const)(
           seed,
           loaded.record.continuation,
         );
-        if (mode === "missing") {
-          expect(reopened).toEqual(
-            Result.fail("The selected procedure dependency is unavailable."),
-          );
-          return;
-        }
         const recovered = value(reopened, "reopen configured selected Ray");
         const session = recovered.sessionStore.battleSession;
         const pending = recovered.sessionStore.getPendingBattleSelection();

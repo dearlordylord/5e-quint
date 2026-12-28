@@ -1,4 +1,5 @@
 import { Result, Schema } from "effect";
+import { restoreBattleRuntimeContinuation } from "@dnd/battle-runtime";
 import { validateState } from "@drdice/prng";
 import type {
   McpApplicationServices,
@@ -32,11 +33,24 @@ export function encodeOpenablePlaySessionContinuation(
   stored: ContinuationGraph,
 ): Result.Result<ContinuationGraph, string> {
   return Result.flatMap(retainPlaySessionContinuation(root), (continuation) =>
-    Result.flatMap(encodeContinuationGraph(root, continuation), (graph) =>
-      JSON.stringify(graph) === JSON.stringify(stored)
-        ? Result.succeed(graph)
-        : Result.map(parseCanonicalContinuation(continuation), () => graph),
-    ),
+    Result.flatMap(encodeContinuationGraph(root, continuation), (graph) => {
+      if (JSON.stringify(graph) === JSON.stringify(stored))
+        return Result.succeed(graph);
+      return Result.flatMap(decodeContinuationGraph(root, graph), (decoded) =>
+        Result.flatMap(parseCanonicalContinuation(decoded), ({ battle }) =>
+          battle.tag === "activeBattle" && battle.battle.pending !== null
+            ? Result.map(
+                restoreBattleRuntimeContinuation(
+                  battle.battle,
+                  root.battleStatBlockExecutionCatalog,
+                  root.battleProcedureDependencies,
+                ),
+                () => graph,
+              )
+            : Result.succeed(graph),
+        ),
+      );
+    }),
   );
 }
 
