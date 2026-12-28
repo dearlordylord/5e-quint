@@ -478,3 +478,25 @@ pnpm --filter @dnd/battle-runtime typecheck
 This is a successful-hit, in-process laboratory path, with parent recovery from opening and accepted inputs and a native child checkpoint. It does not establish generic Quickened casting, miss/no-reaction behavior or full world parity. No new Quint or production MBT result is claimed: the existing Metamagic route observation is not the missing interrupted Touch arithmetic/recovery walk. No spec or driver was replaced. Current-master replay, fresh-process recovery/publication and both MCP surfaces remain open.
 
 Next test Seeking's original miss, the existing combined choice/replacement answer, and the last SP spent before Ray. Require the replacement roll for hit/critical, no new Seeking after a replacement miss, one slot and Action, both restored Concentration outcomes and real End Turn. Keep the native question contract; do not create a new intermediate choice protocol merely to make an assertion easier. Preserve this Quickened comparison before adding the next route.
+
+### Seeking with the last point
+
+**Replay on current master before expanding; keep production unchanged.** Branch `research/1349-seeking-touch` at `f1b7478fcf` extends the same candidate parent with shared spell-attack after-roll decisions and shared Metamagic resource spending. No new owner or Touch payment record was added.
+
+Independent review corrected the cost criterion before implementation: the existing question combines choosing Seeking and supplying the replacement. Offering it leaves the last SP available; accepting its use spends that point. The executable witness restores the offered question, rejects a replacement with changed modifiers, restores the returned retry and checks SP remains 1. A valid replacement then spends it once. This preserves the native question contract.
+
+Both Concentration outcomes pass the restored Ray and Touch tail, including corrected answers from returned retries, one slot and Action, final Wizard 17/Fighter 24 HP and actual End Turn. With maintained Concentration, the next-turn native repeat spends neither another slot nor SP. Two additional cases cover a replacement miss and declining Seeking: neither invokes Ray or applies hit damage/healing; the miss spends the point, decline retains it, and both finish the turn and offer the Concentration-dependent repeat next turn.
+
+Independent Terra execution reproduces four selected passes with thirteen skipped. The two successful replacement cases also pass with the native comparator disabled. The full focused run passes 17 laboratory cases plus 19 native readied-transaction and 14 lifecycle cases: 50 total. Package typecheck and type-aware lint of the three changed TypeScript files pass. Complexity remains failing; no baseline was raised. No Quint spec or production driver changed, and no new mixed-call MBT evidence is claimed.
+
+Reproduce on the research branch with Node 22:
+
+```sh
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t Seeking
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t 'admitted.*Seeking'
+pnpm --filter @dnd/battle-runtime typecheck
+```
+
+This qualifies normal single-d20 attacks only; the candidate supplies no required roll mode. Advantage, Disadvantage and combined Quickened/Seeking are unqualified. Recovery remains in-process accepted-input replay, the native child retains its checkpoint, and comparison observes selected state fields rather than complete world parity. These limits prevent production promotion.
+
+Next replay Action, Quickened, Seeking and reverse witnesses on then-current master. Observed `origin/master` is `2b0e317c55`; shared spell resources, spell resolution and codecs changed since source pin `04c77f646c`. Stop at the first behavioral divergence and preserve it. Exact mixed-call Quint-to-production MBT, fresh-process recovery/exclusive publication and both MCP surfaces remain required. Preserve all prior negative witnesses and the active production route.

@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next viable experiment, phase 1.** [Seeking with the last Sorcery Point](migration.md#quickened-initial-touch). Quickened now passes both Concentration outcomes through restored wrong-answer correction and real turn advancement, using the same candidate parent. Preserve the native after-roll question and test miss, accepted Seeking replacement, zero points, Ray recovery and once-only Touch completion.
+**Next viable experiment, phase 1.** [Replay on current master](migration.md#seeking-with-the-last-point). Action, Quickened and Seeking now pass their bounded restored Touch/Ray witnesses. Replay these and the reverse candidate on the current base before expanding the profile; preserve the first divergence and the production route.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, full answer-admission qualification and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [Quickened initial Touch](migration.md#quickened-initial-touch). Thirteen laboratory cases and 33 neighboring native cases pass in the new focused run. Independent execution confirms the two Quickened outcomes, SP 3→1, free Action, spent Bonus Action, one slot, returned retries and actual End Turn. The earlier broader 125-case result remains separate. Production remains unchanged.
+**Pending owner decision** — none. **Last evidence** — [Seeking with the last point](migration.md#seeking-with-the-last-point). Seventeen laboratory cases and 33 neighboring native cases pass. Independent execution confirms both restored Concentration outcomes and replacement-miss/decline controls. Typecheck and selected lint pass; complexity remains failing. The earlier 125-case result is separate. Production remains unchanged.
 
 ## Run the work
 
@@ -50,7 +50,7 @@ Record the proposal and both next actions above before asking. Apply a yes or no
 | [4. Track payment](#4-who-owes-the-slot)                             | 3           | [Five payment rows compared](migration.md#grease-payment-on-the-current-checkout)            |
 | [5. Restore play](#5-can-the-table-continue-after-a-restart)         | 3 and 4     | [Restored saves and early-answer divergence](recovery.md#two-saves-in-the-current-orb-route) |
 | [6. Define independent checks](#6-what-would-catch-the-wrong-result) | Alongside 1 | [Independent expectations](verification.md). New Quint walks and MCP qualification open      |
-| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Test Seeking with the last point](migration.md#quickened-initial-touch)                     |
+| [7. Decide whether to migrate](#7-should-migration-resume)           | 1 through 6 | [Replay on current master](migration.md#seeking-with-the-last-point)                         |
 
 These numbers identify work items. The [production phases](migration.md#phases) have their own numbering and exit conditions.
 
