@@ -43,7 +43,9 @@ export type ClassLevelSheetValues = {
 const resourceKey = (resource: CharacterSheetResourceState): string =>
   resource.tag === "spellAccessFreeCast"
     ? `${resource.sourceUnitId}:${resource.spellId}`
-    : resource.unitId;
+    : resource.tag === "resourceRecovery"
+      ? `${resource.unitId}:recovery`
+      : resource.unitId;
 
 /**
  * SRD 5.2.1 Orc, the species every scenario's draft takes: Adrenaline Rush has
