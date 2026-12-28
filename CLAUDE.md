@@ -1,5 +1,8 @@
 Use pnpm. Implement the requested task and run focused checks.
 
+Before proposing or revising a design, read the [project architecture](ARCHITECTURE.md)
+and follow the [context map](CONTEXT-MAP.md) to the relevant contracts.
+
 Old saves never block a change. Add no compatibility or migration code for them.
 
 When a calculation implements a named game rule, use a shared procedure named

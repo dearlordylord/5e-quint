@@ -2,7 +2,9 @@
 
 [Return to the design session](README.md#resume-the-design-session)
 
-Suppose we add a source of damage. Whoever implements it should be able to call the shared damage procedure without anticipating every defender's need for a visibility check. Conversely, a rule that needs an attack hit must have a way to require one. A fall can deal damage without any attack.
+Read the [project architecture](../../../ARCHITECTURE.md) before comparing the proposals below.
+
+Suppose Core gains a new way to deal damage. The developer implementing it should be able to call the shared damage procedure without anticipating every defender's need for a visibility check. Conversely, a rule that needs an attack hit must have a way to require one. A fall can deal damage without any attack.
 
 The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to isolate those responsibilities even in uninterrupted play. A restart is a demanding [test of that separation](README.md#what-a-restart-must-preserve). Choosing a save format first left us without a way to judge the code a developer would have to write.
 
@@ -39,7 +41,7 @@ An explicit Reader/Writer context can pass in access to current values and colle
 
 Neon first proposed reading a `Slice` and applying a `Patch` to avoid exposing a half-finished change. Neon withdrew that argument for two successive `yield*` calls with no observer between them. Delegation alone exposes nothing. Ask which read, nested call or question could actually see the intermediate state. A patch `S → S` is the special case of `Transition<S, void>` with no useful return value.
 
-**Who can install the change?** In this candidate Core keeps transitions over the whole `World` private. A Surface construct can specify a pure transition on its own typed state. The shared operation addresses that state in the current world, for example `update(effectId, spendCharge)`. If the effect vanished, there may be nothing to update. The owning rule decides what remains due. [Optics](#would-optics-solve-the-hp-question) or a partial `zoom` might implement that lookup. There is no case yet for building an optics framework.
+**Who can install the change?** In this candidate Core keeps transitions over the whole `World` private. Core can spend a charge with a pure transition on the effect's own typed state, for example `update(effectId, spendCharge)`. If the effect vanished, there may be nothing to update. The owning rule decides what remains due. [Optics](#would-optics-solve-the-hp-question) or a partial `zoom` might implement that lookup. There is no case yet for building an optics framework.
 
 ## Which effect did the call mean?
 
@@ -77,19 +79,9 @@ Suppose A protects B while concentrating. Both face damage. A fails a save that 
 
 A single atomic commit can publish any of these outcomes. It cannot establish simultaneity. Specify separately when to read, which changes belong together and when consequences run. Who goes first, or who chooses, remains a question for the applicable rules. [Ordering the effects of one hit](#who-orders-the-effects-of-one-hit) answers a narrower question.
 
-## Who authors content?
+## Can the trial run with published data?
 
-**Content authorship means writing a Unit in Dhall.** We had used “author” for three different jobs. Ask which edit a new Unit requires.
-
-| Edit                       | Who needs to know what?                                                                                                                                                                                                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A. Author content          | The author describes this Unit using existing Surface constructs. A shared [Dhall function](../../../packages/surface/content/_potion_of_healing.dhall) computes the mechanics for a [Greater potion](../../../packages/surface/content/magic_item_potion_of_healing_greater.dhall) from parameters at publication. |
-| B. Extend Surface          | A developer defines what new data means and where it is valid. A choice that requires an attack hit should be impossible to place on arbitrary damage through that construct.                                                                                                                                       |
-| C. Interpret the construct | A developer gives it behavior using shared procedures. Core determines attack order. The interpreter supplies the consequences described by the Unit.                                                                                                                                                               |
-
-**The design target is A alone when B and C already cover the rule.** The project can study purchased material while designing Surface. Users should be able to supply their own copies without the source code naming those licensed Units. This motivates reuse even for content the designers have already seen. A new mechanic can still require a PR. An expressive language also has to exclude combinations the runtime cannot honor.
-
-A new relationship can itself be a new mechanic. Suppose a Unit lets you forgo Advantage now, then forces a save only on a hit and knocks the target Prone only on failure. Having constructs for Advantage, saves and Prone does not establish that Surface can bind that earlier choice to this attack. Check the whole sequence before promising a Dhall-only edit.
+A new relationship can itself be a new mechanic. Suppose a Unit lets you forgo Advantage now, then forces a save only on a hit and knocks the target Prone only on failure. Having constructs for Advantage, saves and Prone does not establish that Surface can bind that earlier choice to this attack. Check the whole sequence with the published record.
 
 The Brutal Strike probes illustrate both limits. Both interpreters could push a target 10 feet after changing a parameter. The [Surface decoder](../../../packages/surface/src/surface/schema-nonspell.ts) required 15. The synthetic test bypassed that rejection. It showed what the interpreters could vary, without establishing that an author could publish the variation.
 
@@ -107,7 +99,7 @@ Battle is one context. A character can [perform the Find Familiar ritual](../../
 
 How does casting find that option? We considered querying current state, registering active rules when their sources appear, and assembling a character's rules in advance. A separate registry can drift from the world. A fixed list can miss another creature's ability or a change during the call. One hypothesis is to use a query to find the rules that apply now and let Core order and combine them. An event bus alone leaves ordering, conflicts and return values unspecified. Which contributions survive a change of state matters too. [Holy Aura](README.md#what-changes-during-one-call) can leave a save due after the aura ends.
 
-One tentative distinction calls a pure input to a calculation a `Contribution` and a procedure that can run in a [Window](#when-can-a-rule-intervene) an `Intervention`. We still need to test whether the distinction helps and whether ordinary actions and interventions can share a representation.
+One tentative distinction in Core calls a pure input to a calculation a `Contribution` and a procedure that can run in a [Window](#when-can-a-rule-intervene) an `Intervention`. We still need to test whether the distinction helps and whether ordinary actions and interventions can share a representation.
 
 ## Who orders the effects of one hit?
 
@@ -118,7 +110,31 @@ Consider a weapon hit with Topple and extra damage from Brutal Strike. Under [pr
 - **Topple first.** Resolve the save. On failure, resolve any Reaction to that failure before rolling the combined damage.
 - **Damage first.** Resolve any Reaction to the combined damage before deciding on Topple. Skip Topple if its owner or target has died.
 
-The early probes supported only one feature. A useful test of the next design is whether these orders work without either feature knowing about the other. [Finding eligible contributions](README.md#can-we-reuse-the-first-hits-bonus) alone cannot decide the order.
+The early probes supported only one feature. [Finding eligible contributions](README.md#can-we-reuse-the-first-hits-bonus) alone cannot decide the order.
+
+### Which choices belong to this hit?
+
+Start with the published data. Sketch the shared Core calls for each attack and list the questions in play order. These are proposed comparisons. The declarations alone cannot establish how production resolves either attack.
+
+1. **Brutal Strike and Topple.** Use [Brutal Strike](../../../packages/surface/content/barbarian_brutal_strike.dhall) on an eligible attack with [Topple](../../../packages/surface/content/mastery_topple.dhall). Keep the choice to forgo Advantage with that roll. Try both orders above, including a Reaction to the first step. Count the extra d10 once in the combined damage. If Shield turns the hit into a miss, neither hit effect applies.
+2. **Sneak Attack and Cunning Strike.** [Cunning Strike](../../../packages/surface/content/rogue_cunning_strike.dhall) names [Sneak Attack](../../../packages/surface/content/rogue_sneak_attack.dhall) as its damage source. On a qualifying hit against a Medium creature, have the Rogue choose Trip. Remove one Sneak Attack die before the damage roll. After dealing the attack's damage, ask for the [Dexterity save](../../../.references/srd-5.2.1/classes.md#level-5-cunning-strike). Declining Sneak Attack must leave no Trip choice. A later hit must never inherit the earlier choice.
+
+For each step, distinguish the offers fixed at the hit, the choices still open and the consequences already due. Test the difference against [Holy Aura under A102](../../assumptions/rolls-hits-and-reactions.md#a102-holy-auras-blinding-save-happens-whatever-the-hits-damage-does-to-the-spell). A qualifying melee hit obliges the attacker to save even if that hit ends the aura. Running every offer unconditionally would keep a dead target's Topple. Rebuilding everything from active effects would lose the save.
+
+Compare the edits each example requires. Can Core interpret the second example without teaching the first feature about it? If data cannot express when the cost binds or the consequence runs, identify that gap. A generic `Rule<Context, Answer>` could help Core find candidates. It supplies no ordering or lifetime by itself.
+
+## What did the SRD survey add?
+
+An independent reading of [SRD 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf) recorded a review of all 364 pages and examined 39 selected combinations on paper. The page count includes the contents and license. The survey neither enumerated every combination nor ran battles.
+
+It grouped interactions by what the rules do. They can allow or forbid an attempt, bind a choice and cost, change a calculation, replace an outcome or recipient, interrupt or end an action, cause a further effect, defer execution, or maintain and suppress effects over time. One rule can do several of these. The groups give us questions to test without prescribing eight Core operations.
+
+- **Whose values survive?** A [Ring of Spell Storing](../../../.references/srd-5.2.1/magic-items.md#ring-of-spell-storing) lets the wearer cast with the original caster's slot level, DC, attack bonus and spellcasting ability. Keep those values separate from the identity of the person casting now. [Antimagic Field](../../../.references/srd-5.2.1/spells.md#antimagic-field) can suppress an effect while its duration runs down. Existence and current applicability can differ. Neither case requires a new ID for every value. Use the [replacement test](#which-effect-did-the-call-mean) where identity matters.
+- **Who takes the damage?** [Bound](../../../.references/srd-5.2.1/monsters-A-Z.md#shield-guardian) transfers half the wearer's damage, rounded up, to the guardian in range. [Warding Bond](../../../.references/srd-5.2.1/spells.md#warding-bond) causes the caster to take damage as well. Neither creates a new attack roll. The survey left open how to combine the transfer with the second recipient's defenses. Do not let iteration order decide the ruling.
+- **What did the player learn?** For a spell with no effect on a successful save, an [invalid target](../../../.references/srd-5.2.1/spells.md#targets) can appear to have saved without attempting a save. Preserve what the caster perceives without inventing a save that could trigger another rule.
+- **How did the creature get there?** [Spike Growth](../../../packages/surface/content/spike_growth.dhall) specifies damage per 5 feet. Pushing a creature 15 feet through the spikes gives three increments of 2d4 even if the push provokes no Opportunity Attack. Creating the area under a stationary creature gives none. Final positions alone cannot distinguish those paths.
+
+**Design priorities for #1349.** By project request, exclude Wish and combinations that depend on it for now. Weight new behavior by the character level at which it first appears, linearly from 100% at level 1 to 30% at level 20. Score an upgrade separately if it changes how the rule executes. No scale was set for CR or items without an access level. This ranks design work only. Before complicating Core for a rare high-level exception, identify who needs it, how often and whether a later special case would suffice.
 
 ## How does a procedure require its arguments?
 
@@ -271,4 +287,4 @@ The shared procedure decides whether the hit stands. On a hit it calls the suppl
 
 The [linked experiment](README.md#what-survives-the-leap-to-f) kept the Orb choice in the casting and asked for Elementals on each qualifying hit. The interpreters supplied those scopes explicitly. A common representation for Trace and execution remains an option if both need to recover the same relationship.
 
-Next, compare [the effect and target examples](#which-effect-did-the-call-mean) with the independent SRD taxonomy when available. Look for a rule that would need another distinction, or one for which we could drop a distinction without changing play. [Production migration](migration.md#current-frontier) remains paused. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
+Continue with the [two attacks](#which-choices-belong-to-this-hit). The [survey cases](#what-did-the-srd-survey-add) provide independent checks on what has to survive a call. [Production migration](migration.md#current-frontier) remains paused. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
