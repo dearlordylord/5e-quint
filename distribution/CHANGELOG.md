@@ -23,6 +23,10 @@
   Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
   resource with its `count` and `expended`, which MCP's character output shows
   too. Code that matches every resource `tag` needs a case for it.
+- Fixed: a Tiefling's Hellish Rebuke without a spell slot (Fiendish Legacy, the
+  Infernal legacy) was offered after damage and then refused with "Triggered
+  Reaction spell command requires a prepared slotted Reaction spell". It now
+  resolves at level 1 and spends the use, and no spell slot.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's

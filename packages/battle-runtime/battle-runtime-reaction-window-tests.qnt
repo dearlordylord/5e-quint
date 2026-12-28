@@ -22,7 +22,8 @@ module battleRuntimeReactionWindowTests {
   ): PendingReactionFrame = {
     request: AfterDamageHellishRebukeReactionRequest({
       damaged: damaged,
-      slotLevel: 1,
+      castLevel: 1,
+      expendsSpellSlot: true,
     }),
   }
 
