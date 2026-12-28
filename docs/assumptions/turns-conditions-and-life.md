@@ -57,7 +57,7 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `rules-glossary.md`, "Prone" lets a creature right itself for half its Speed and not at Speed 0; "Paralyzed", "Petrified" and "Restrained" set the Speed to 0, and "Unconscious" leaves a creature Prone when it ends. The rules don't say when a creature stands up after combat. A sheet has no turns, so the model takes the first moment at which it could.
 
-## A211: A summoned creature takes its turn directly after its caster's
+## A215: A summoned creature takes its turn directly after its caster's
 
 **Assumption:** A creature that a spell brings into the battle on its caster's Initiative count (Find Steed) takes its turn directly after its caster's, ahead of any other creature with that count, and has a whole turn from the round it appears in.
 

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 290,
-    "covered": 273,
+    "total": 291,
+    "covered": 274,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 242,
+      "battle": 243,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 273,
+      "covered": 274,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,

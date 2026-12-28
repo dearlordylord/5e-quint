@@ -470,7 +470,7 @@
   steed, the `formOrdinal` of its creature type from the hole's `forms`, and the
   unoccupied space it appears in, at most `rangeFeet` from the caster. The steed
   joins the battle as a combatant with the Otherworldly Steed's numbers for that
-  slot. Its turn comes directly after its caster's (ASSUMPTIONS A211), and its
+  slot. Its turn comes directly after its caster's (ASSUMPTIONS A215), and its
   snapshot names the caster as `summonerId`. It leaves the battle when it drops
   to 0 Hit Points, when its caster dies, or when another casting replaces it.
   Riding it, Life Bond and its Bonus Action don't run yet, and it doesn't stay
