@@ -379,7 +379,9 @@ type WhileMistCloudForm = Pick<MistCloudFormEffect, "expiresAt">;
 
 /** What each target of a spell that turns it into a misty cloud gets. */
 export type MistCloudFormEffectTemplates = {
-  readonly form: BattleSpellActiveEffectTemplate<MistCloudFormEffect>;
+  readonly form: BattleSpellActiveEffectTemplate<
+    Omit<MistCloudFormEffect, "sourceSpellLevel">
+  >;
   readonly flySpeed: BattleSpellActiveEffectTemplate<
     Extract<
       BattleActiveEffect,

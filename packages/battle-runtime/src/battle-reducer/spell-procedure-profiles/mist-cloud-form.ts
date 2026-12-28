@@ -54,6 +54,7 @@ import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.
 import { actionSpellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
 import { targetListSpellUsesTargetListHole } from "../spells-discovery.ts";
 import { spellTargetListSelection } from "../spells-resolve-target-selection.ts";
+import { spellInvocationEffectiveSpellLevel } from "../spells-effective-level.ts";
 import {
   spellTargetHole,
   spellTargetListHole,
@@ -445,13 +446,14 @@ function withActiveEffects(
   state: BattleState,
   {
     actorId,
-    invocation: { sourceProcedureRef, activeEffects },
+    invocation,
   }: Pick<
     SpellProcedureProfileResolveInput<Invocation>,
     "actorId" | "invocation"
   >,
   targetId: CombatantId,
 ): BattleState {
+  const { sourceProcedureRef, activeEffects } = invocation;
   const source = { sourceProcedureRef, sourceCombatantId: actorId };
   return replaceAllocatedTargetSpellActiveEffects(
     state,
@@ -460,7 +462,11 @@ function withActiveEffects(
       "sourceProcedureRef" in effect &&
       activeEffectSourceRefsMatch(effect, sourceProcedureRef, actorId),
     [
-      { ...activeEffects.form, ...source },
+      {
+        ...activeEffects.form,
+        ...source,
+        sourceSpellLevel: spellInvocationEffectiveSpellLevel(invocation),
+      },
       { ...activeEffects.flySpeed, ...source },
       ...activeEffects.damageResistances.map((effect) => ({
         ...effect,

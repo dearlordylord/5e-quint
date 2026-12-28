@@ -1,8 +1,11 @@
+// .references/srd-5.2.1/spells.md, "Gaseous Form", played from the casting to
+// the end of the battle, with a character that the tools make.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
-import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
+import {
+  type CharacterWishes,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
   castsAt,
@@ -12,8 +15,8 @@ import {
   rolls,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
-import { cancels, stateOf } from "./cancelled-battle-action.test-support.ts";
-import { tenFeet, twoOgresAnd } from "./damage-reaction-battle.test-support.ts";
+import { tenFeet } from "./damage-reaction-battle.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   CASTER,
@@ -26,28 +29,84 @@ import {
   hitPointsOf,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
-import { refuses } from "./impossible-spell-battle.test-support.ts";
+import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
-/** A Wizard 9 who prepared Gaseous Form, on its turn before those of two Ogres. */
-const gaseousFormWizardAndTwoOgres = () => {
-  const { levels } = wizardLevelPathScenario;
-  const choices = levels[8].choices.map((choice) => {
-    const replaced = choice.choiceKey.includes("prepared") ? "fireball" : "fly";
-    return {
-      ...choice,
-      optionIds: choice.optionIds.map((optionId) =>
-        optionId === replaced ? "gaseous_form" : optionId,
-      ),
-    };
-  });
-  return twoOgresAnd(
-    createClassLevelPathBuild(
-      { ...wizardLevelPathScenario, levels: { ...levels, 8: { choices } } },
-      unitLibrary,
-      9,
-    ),
-  );
+/** A Sorcerer with spell slots of level 4. */
+const SORCERER: CharacterWishes = {
+  name: CASTER,
+  classPath: [
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+  ],
+  abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
+  options: [
+    "background_soldier",
+    "species_human",
+    "option_b",
+    "two_and_one:cha:con",
+    "gaseous_form",
+    "shield",
+    "dispel_magic",
+  ],
 };
+
+const ogre = (combatantId: string, initiative: number) => ({
+  kind: "statBlock",
+  statBlockId: "stat_block_ogre",
+  combatantId,
+  initiative,
+  ammunitionStocks: [],
+  admissionSource: { kind: "encounterParticipant" },
+});
+
+/** The tools make the Sorcerer, who goes before a friendly Ogre and its foe. */
+async function startsBattle(table: Table): Promise<void> {
+  const characterId = await createsCharacter(table, SORCERER);
+  await table.played("start_battle", {
+    battleId: "battle:gaseous-form",
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      {
+        kind: "characterSession",
+        characterId,
+        combatantId: CASTER,
+        initiative: 20,
+        ammunitionStocks: [],
+      },
+      ogre(OGRE, 10),
+      ogre(SECOND_OGRE, 5),
+    ],
+  });
+}
+
+const plays =
+  (surface: (typeof SURFACES)[number], play: (table: Table) => Promise<void>) =>
+  () =>
+    Table.openSaved(surface, async (table) => {
+      await startsBattle(table);
+      await play(table);
+    });
+
+/** The casts of Gaseous Form that are offered, from the lowest slot up. */
+const gaseousForms = async (table: Table) =>
+  (await table.acts()).filter(castsSpell("Gaseous Form"));
+
+/** Casts Gaseous Form with a slot this many levels above 3. */
+async function castsGaseousForm(
+  table: Table,
+  higherLevels: number,
+  answers: readonly Answer[],
+) {
+  const chosen = JSON.stringify((await gaseousForms(table))[higherLevels]);
+  return table.act((act) => JSON.stringify(act) === chosen, answers);
+}
 
 const TargetListHoleSchema = Schema.Struct({
   sourceProcedureRef: Schema.String,
@@ -81,11 +140,33 @@ const castsAtEach =
     };
   };
 
-/** Hits the Wizard's Armor Class of 12, but not with a Shield up. */
-const BARELY_HITS = rolls(15);
+/** Hits the Sorcerer, but not with a Shield up. */
+const BARELY_HITS = rolls(16);
 
-const NOT_WILLING =
+const DispelHoleSchema = Schema.Struct({
+  kind: Schema.Literal("ongoingSpellTargetChoice"),
+  targetSpatialFactRequest: JsonSchema,
+  choices: Schema.Array(JsonSchema),
+});
+
+/** Aims Dispel Magic at this creature. */
+const dispels =
+  (targetId: string): Answer =>
+  (hole) => {
+    if (!Schema.is(DispelHoleSchema)(hole)) return undefined;
+    const target = hole.choices.find(
+      ({ combatantId }) => combatantId === targetId,
+    );
+    return {
+      value: target,
+      spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+    };
+  };
+
+const NOT_IN_REACH =
   "A mist cloud form spell's target must be a willing creature within reach of a touch.";
+const MUST_BE_WILLING =
+  "Spell target must be willing: its answer needs a spellTargetKnownWilling fact.";
 
 /** Touches this creature, with these facts about these creatures. */
 const claims =
@@ -108,22 +189,22 @@ const claims =
 
 /** Not near, not willing, someone else is willing, and nobody's name. */
 const WRONG_TARGETS = [
-  [claims(OGRE, []), NOT_WILLING],
-  [claims(OGRE, [["spellTargetKnownWilling", OGRE]]), NOT_WILLING],
-  [claims(OGRE, [["spellTarget", OGRE]]), NOT_WILLING],
+  [claims(OGRE, []), NOT_IN_REACH],
+  [claims(OGRE, [["spellTargetKnownWilling", OGRE]]), NOT_IN_REACH],
+  [claims(OGRE, [["spellTarget", OGRE]]), MUST_BE_WILLING],
   [
     claims(OGRE, [
       ["spellTarget", OGRE],
       ["spellTargetKnownWilling", SECOND_OGRE],
     ]),
-    NOT_WILLING,
+    MUST_BE_WILLING,
   ],
   [
     claims("nobody", [
       ["spellTarget", "nobody"],
       ["spellTargetKnownWilling", "nobody"],
     ]),
-    NOT_WILLING,
+    NOT_IN_REACH,
   ],
 ] as const;
 
@@ -138,12 +219,42 @@ const WRONG_TARGET_LISTS = [
   [castsAtEach(["nobody"]), "Spell targets must be combatants"],
   [
     castsAtEach([CASTER, OGRE], []),
-    "Spell targets must be known willing combatants.",
+    "Spell targets must be willing: the answer needs a spellTargetKnownWilling fact for each one except the caster.",
   ],
 ] as const;
 
 const fliesUp: Answer = (hole) =>
   hole.kind === "movement" ? { value: tenFeet("fly", []) } : undefined;
+
+/**
+ * Everything the host can read about the battle. The keys of the acts are new
+ * after each selection.
+ */
+async function stateOf(table: Table): Promise<unknown> {
+  const { text } = await table.call("read_battle_state", {});
+  return JSON.parse(text.replaceAll(/"act:[0-9a-f]{32}"/gu, '"act"'));
+}
+
+const CancellationSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      actionCancellation: Schema.Struct({
+        tool: Schema.Literal("cancel_battle_action"),
+        arguments: JsonSchema,
+      }),
+    }),
+  }),
+});
+
+/** The table calls off the act whose question is open. */
+async function callsOff(table: Table): Promise<void> {
+  const { json } = await table.call("read_battle_state", {});
+  const { tool, arguments: args } =
+    Schema.decodeUnknownSync(CancellationSchema)(json).operation.result
+      .actionCancellation;
+  const { refused, text } = await table.call(tool, args);
+  expect(refused, text).toBe(false);
+}
 
 const labels = async (table: Table) =>
   (await table.acts()).map(({ label }) => label);
@@ -152,13 +263,13 @@ const labels = async (table: Table) =>
 const secondOgreHits = (
   table: Table,
   targetId: string,
-  concentration: Answer = keepsConcentration,
+  concentration: readonly Answer[] = [],
 ) =>
   table.act(casts("Greatclub"), [
     attacksFrom(targetId, 5),
     hits,
     rollsTwos,
-    concentration,
+    ...concentration,
   ]);
 
 const endsMistyForm = (table: Table) =>
@@ -176,18 +287,17 @@ const speedOf = (played: Awaited<ReturnType<Table["act"]>>, id: string) =>
     ({ combatantId }) => combatantId === id,
   )?.movement.speedFeet;
 
-// .references/srd-5.2.1/spells.md, "Gaseous Form".
 describe.each(SURFACES)("Gaseous Form played on the %s surface", (surface) => {
-  it("turns a willing creature to mist, which flies, is hit and ends it", async () => {
-    await Table.play(surface, gaseousFormWizardAndTwoOgres(), async (table) => {
-      const gaseousForms = (await table.acts()).filter(casts("Gaseous Form"));
-      expect(gaseousForms).toHaveLength(3);
-      const cast = await table.act(casts("Gaseous Form"), [castsAt(OGRE)]);
+  it(
+    "turns a willing creature to mist, which flies, is hit and ends it",
+    plays(surface, async (table) => {
+      expect(await gaseousForms(table)).toHaveLength(2);
+      const cast = await castsGaseousForm(table, 0, [castsAt(OGRE)]);
       expect(speedOf(cast, OGRE)).toBe(10);
       await table.endTurn();
 
       expect(await labels(table)).toEqual([
-        "Dash",
+        "Dash (Flying)",
         "Disengage",
         "Dodge",
         "Help",
@@ -213,23 +323,22 @@ describe.each(SURFACES)("Gaseous Form played on the %s surface", (surface) => {
       // It used its action to end the form, and handles objects again.
       expect(await labels(table)).toContain("Interact with an Object");
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("turns two creatures to mist from a level 4 slot, and each ends its own", async () => {
-    await Table.play(surface, gaseousFormWizardAndTwoOgres(), async (table) => {
-      const [, atLevel4] = (await table.acts()).filter(casts("Gaseous Form"));
-      const cast = await table.act(
-        (act) => JSON.stringify(act) === JSON.stringify(atLevel4),
-        [castsAtEach([CASTER, OGRE])],
-      );
+  it(
+    "turns two creatures to mist from a level 4 slot, and each ends its own",
+    plays(surface, async (table) => {
+      const cast = await castsGaseousForm(table, 1, [
+        castsAtEach([CASTER, OGRE]),
+      ]);
       expect(speedOf(cast, CASTER)).toBe(10);
       expect(speedOf(cast, OGRE)).toBe(10);
       expect((await table.acts()).filter(casts("Fire Bolt"))).toEqual([]);
       await table.endTurn();
       await table.endTurn();
 
-      const hit = await secondOgreHits(table, CASTER);
+      const hit = await secondOgreHits(table, CASTER, [keepsConcentration]);
       expect(hitPointsOf(hit, CASTER)).toBe(
         (hitPointsOf(cast, CASTER) ?? 0) - 4,
       );
@@ -244,33 +353,34 @@ describe.each(SURFACES)("Gaseous Form played on the %s surface", (surface) => {
       expect(speedOf(ogreBack, OGRE)).toBe(40);
       await comesDown(table, { kind: "notAloft" });
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("returns a caster that loses Concentration to its own form", async () => {
-    await Table.play(surface, gaseousFormWizardAndTwoOgres(), async (table) => {
-      const cast = await table.act(casts("Gaseous Form"), [castsAt(CASTER)]);
+  it(
+    "returns a caster that loses Concentration to its own form",
+    plays(surface, async (table) => {
+      const cast = await castsGaseousForm(table, 0, [castsAt(CASTER)]);
       expect(speedOf(cast, CASTER)).toBe(10);
       await table.endTurn();
       await table.endTurn();
 
-      const hit = await secondOgreHits(table, CASTER, losesConcentration);
+      const hit = await secondOgreHits(table, CASTER, [losesConcentration]);
       expect(speedOf(hit, CASTER)).toBe(30);
       await comesDown(table, { kind: "notAloft" });
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("goes on for the Ogre while the caster's Shield stops the other one's hit", async () => {
-    await Table.play(surface, gaseousFormWizardAndTwoOgres(), async (table) => {
-      const cast = await table.act(casts("Gaseous Form"), [castsAt(OGRE)]);
+  it(
+    "goes on for the Ogre while the caster's Shield stops the other one's hit",
+    plays(surface, async (table) => {
+      const cast = await castsGaseousForm(table, 0, [castsAt(OGRE)]);
       await table.endTurn();
       await table.endTurn();
 
       const offered = await table.act(casts("Greatclub"), [
         attacksFrom(CASTER, 5),
         BARELY_HITS,
-        rollsTwos,
       ]);
       expect(offeredCommands(offered)).toContain("castTriggeredReactionSpell");
       const missed = await table.react(
@@ -287,39 +397,53 @@ describe.each(SURFACES)("Gaseous Form played on the %s surface", (surface) => {
       expect(speedOf(ended, OGRE)).toBe(40);
       await comesDown(table, { kind: "notAloft" });
       await table.goesOn();
-    });
-  });
+    }),
+  );
+
+  it(
+    "ends when Dispel Magic is cast on the misty creature",
+    plays(surface, async (table) => {
+      await castsGaseousForm(table, 0, [castsAt(OGRE)]);
+      // The caster's turn, then each Ogre's.
+      for (let turn = 1; turn <= 3; turn += 1) await table.endTurn();
+      const dispelled = await table.act(castsSpell("Dispel Magic"), [
+        dispels(OGRE),
+      ]);
+      expect(speedOf(dispelled, OGRE)).toBe(40);
+      await comesDown(table, { kind: "notAloft" });
+      expect(await labels(table)).not.toContain("End Concentration");
+      await table.endTurn();
+      expect(await labels(table)).not.toContain("End Misty Form");
+      await table.goesOn();
+    }),
+  );
 
   it.each([
     ["one target", 0, "targetChoice", WRONG_TARGETS],
     ["several targets", 1, "spellTargetList", WRONG_TARGET_LISTS],
   ] as const)(
-    "refuses each wrong answer about %s, and can be cancelled",
-    async (_targets, higherLevels, question, wrongAnswers) => {
-      await Table.play(
-        surface,
-        gaseousFormWizardAndTwoOgres(),
-        async (table) => {
-          const before = await stateOf(table);
-          const offered = (await table.acts()).filter(casts("Gaseous Form"));
-          const cast = JSON.stringify(offered[higherLevels]);
-          const [[first, issue], ...others] = wrongAnswers;
-          let open = await refuses(
-            table,
-            table.act((act) => JSON.stringify(act) === cast, [first]),
-            issue,
-            question,
-          );
-          const asked = await stateOf(table);
-          for (const [wrong, message] of others) {
-            const answer = table.settle(open, [wrong]);
-            open = await refuses(table, answer, message, question);
-            expect(await stateOf(table)).toEqual(asked);
-          }
-          await cancels(table, before);
-          await table.goesOn();
-        },
-      );
-    },
+    "refuses each wrong answer about %s, and can be called off",
+    (_targets, higherLevels, question, wrongAnswers) =>
+      plays(surface, async (table) => {
+        const before = await stateOf(table);
+        const [[first, issue], ...others] = wrongAnswers;
+        let open = await refuses(
+          table,
+          castsGaseousForm(table, higherLevels, [first]),
+          issue,
+          question,
+        );
+        const asked = await stateOf(table);
+        for (const [wrong, message] of others) {
+          const answer = table.settle(open, [wrong]);
+          open = await refuses(table, answer, message, question);
+          expect(await stateOf(table)).toEqual(asked);
+        }
+        await callsOff(table);
+        expect(await stateOf(table)).toEqual(before);
+        await table.goesOn();
+      })(),
   );
 });
+
+playsGoOnRecord(import.meta.filename);

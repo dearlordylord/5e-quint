@@ -335,16 +335,6 @@ const concentrationSave =
 export const keepsConcentration = concentrationSave(true, 15);
 export const losesConcentration = concentrationSave(false, 2);
 
-export const losesConcentration: Answer = (hole) =>
-  hole.kind === "concentrationSavingThrow"
-    ? {
-        value: {
-          succeeded: false,
-          d20TestRoll: { tag: "single", naturalD20: 2 },
-        },
-      }
-    : undefined;
-
 const LeapHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
     sourceProcedureRef: Schema.String,

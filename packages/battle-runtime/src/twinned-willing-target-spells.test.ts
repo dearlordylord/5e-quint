@@ -10,12 +10,12 @@ import { describe, expect, test } from "vitest";
 
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { TWINNED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic.ts";
+import { openedPlay, playedThrough } from "./battle-play.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   battleId,
   characterSeed,
   fighterId,
-  requireResolved,
   spellRecord,
   startBattleSessionRight,
   unitLibrary,
@@ -25,13 +25,9 @@ import {
 import {
   characterBattleResourceIsPointPool,
   discoverBattleActs,
-  resolveBattleSubject,
   type BattleState,
 } from "./index.ts";
-import {
-  requireCombatant,
-  requireHole,
-} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { knownWillingSpellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type SpellCase = {
@@ -123,20 +119,16 @@ describe("Twinned Spell on a spell for one willing creature", () => {
       );
       if (act === undefined) throw new Error("Expected the Twinned cast.");
       const targetIds = [wizardId, fighterId];
-      const { state } = requireResolved(
-        resolveBattleSubject({
-          state: session.state,
-          subject: act.subject,
-          fills: [
-            knownWillingSpellTargetListFill(
-              requireHole(act.initialHoles, "spellTargetList"),
-              wizardId,
-              spell.spellId,
-              targetIds,
-            ),
-          ],
-        }),
-      );
+      const { state } = playedThrough(openedPlay(session), act, (hole) => {
+        if (hole.kind !== "spellTargetList")
+          throw new Error(`Unexpected question: ${hole.kind}.`);
+        return knownWillingSpellTargetListFill(
+          hole,
+          wizardId,
+          spell.spellId,
+          targetIds,
+        );
+      }).session;
       for (const targetId of targetIds)
         expect(
           requireCombatant(state, targetId).activeEffects.map(

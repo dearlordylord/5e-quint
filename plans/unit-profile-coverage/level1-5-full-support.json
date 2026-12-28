@@ -2390,7 +2390,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+      "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.",
       "selectedIdentity": {
         "owner": "battle-runtime deterministic Gaseous Form admission owner",
         "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",

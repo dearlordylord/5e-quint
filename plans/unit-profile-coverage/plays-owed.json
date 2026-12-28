@@ -117,7 +117,6 @@
   "death_ward spell.invocation-damage-zero-hit-point-protection battle subset",
   "defense unit-feature.passive-armor-class-bonus battle",
   "dispel_evil_and_good spell.creature-type-protection-and-charm battle subset",
-  "dispel_magic spell.invocation-ongoing-spell-ending battle subset",
   "dissonant_whispers spell.invocation-damage-save-or-attack battle",
   "dissonant_whispers spell.invocation-forced-reaction-movement battle",
   "divine_favor spell.invocation-weapon-damage-rider battle",

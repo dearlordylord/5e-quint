@@ -156,6 +156,8 @@ export type UnhinderedMovementEffect = BattleSpellEffectBase & {
  */
 export type MistCloudFormEffect = BattleSpellEffectBase & {
   readonly kind: "mistCloudForm";
+  /** The level it was cast at, which Dispel Magic reads. */
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
   readonly expiresAt: Extract<
     BattleActiveEffectExpiration,
     { readonly kind: "concentration" }

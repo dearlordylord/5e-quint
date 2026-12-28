@@ -43,6 +43,7 @@ const EFFECT_WORDS: Readonly<
   magicSuppressionEmanation: "field without magic",
   magicalDarknessPointOrigin: "unnaturally dark area",
   meleeHitRetaliatoryDamage: "damage to whoever hits it in melee",
+  mistCloudForm: "misty form",
   movableLightManifestation: "moving lights",
   nextAttackRollAgainstSelf: "changed next attack roll against it",
   nextAttackRollBySelf: "changed next attack roll",

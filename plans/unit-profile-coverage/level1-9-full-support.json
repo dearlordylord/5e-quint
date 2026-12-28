@@ -4374,26 +4374,28 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "L3-FOLLOWUP-GASEOUS-FORM-MIST-CLOUD-RUNTIME: Promote Gaseous Form's typed mist-cloud form as a spell effect with active form state, movement replacement in effective movement and Dash budgets, passive Resistance/Immunity/Saving Throw Advantage projections, attack/spellcasting/object/speech activity restrictions with Magic-action self-ending preserved, zero-Hit-Point and spell-end cleanup, and caller/table-spatial witnesses for creature-space occupancy, narrow-opening passage, and liquid-surface treatment. Owner: future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner. Required output: Supported-profile or profile-subset-supported Gaseous Form claim, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the typed mist-cloud form effect without dispatching on spell id, name, or provenance.",
+      "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Gaseous Form admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/gaseous_form.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Gaseous Form",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_gaseous_form",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4402,14 +4404,14 @@
             "lineStart": 8200,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Gaseous Form",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_gaseous_form",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4418,14 +4420,14 @@
             "lineStart": 9457,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Gaseous Form",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_gaseous_form",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4434,10 +4436,10 @@
             "lineStart": 10789,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "gaseous_form"
     },
@@ -10560,7 +10562,7 @@
       ]
     },
     {
-      "count": 42,
+      "count": 43,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10585,6 +10587,7 @@
         "fear",
         "fire_shield",
         "freedom_of_movement",
+        "gaseous_form",
         "greater_restoration",
         "guardian_of_faith",
         "levitate",
@@ -10609,13 +10612,12 @@
       ]
     },
     {
-      "count": 8,
+      "count": 7,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
         "blink",
         "dispel_magic",
-        "gaseous_form",
         "glyph_of_warding",
         "magic_circle",
         "meld_into_stone",
@@ -10663,8 +10665,8 @@
       "numerator": 1067,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 736,
-        "accepted-no-battle-effect": 331,
+        "accepted": 739,
+        "accepted-no-battle-effect": 328,
         "owner-evidence-required": 3
       }
     },
@@ -21865,17 +21867,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 311,
-      "numerator": 311,
+      "denominator": 312,
+      "numerator": 312,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 64,
+      "not-applicable": 65,
       "witness-present": 247
     },
     "rowsByStatus": {
-      "not-applicable": 64,
-      "not-required": 65,
+      "not-applicable": 65,
+      "not-required": 64,
       "witness-present": 247
     }
   },
@@ -24100,16 +24102,16 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 94,
+      "profile-subset-supported": 95,
       "supported-profile": 217,
-      "unsupported-profile": 65
+      "unsupported-profile": 64
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 8,
+      "blocked-follow-up-split": 7,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 42,
+      "closed-outside-battle-runtime-boundary": 43,
       "closed-runtime-detached-table-adjudication": 97,
       "supported-profile": 217
     },

@@ -25,7 +25,10 @@ type TrackedMagicSuppressionOngoingSpellActiveEffect = Extract<
 
 type TrackedOngoingSpellActiveEffect =
   | TrackedMagicSuppressionOngoingSpellActiveEffect
-  | Extract<BattleActiveEffect, { readonly kind: "spellEndTargetState" }>;
+  | Extract<
+      BattleActiveEffect,
+      { readonly kind: "spellEndTargetState" | "mistCloudForm" }
+    >;
 
 export function ongoingSpellEffectRefForEmitter(
   emitter: BattleTrackedOngoingSpellLightEmitter,

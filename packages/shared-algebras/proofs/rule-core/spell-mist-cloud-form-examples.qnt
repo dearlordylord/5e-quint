@@ -64,6 +64,7 @@ module spellMistCloudFormExamples {
       assert(afterFormEnd(both, DropsToZeroHitPoints("fighter")) == one),
       assert(afterFormEnd(both, EndsOwnForm("fighter")) == one),
       assert(afterFormEnd(both, ReturnsToTrueForm("fighter")) == one),
+      assert(afterFormEnd(both, Dispelled("fighter")) == one),
       assert(afterFormEnd(both, EndsOwnForm("goblin")) == both),
     }
   }

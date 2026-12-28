@@ -118,6 +118,7 @@ import { BattleRoundSchema } from "../active-effect/round-codec.ts";
 import {
   BATTLE_MOVEMENT_PATH_ACTIVITIES,
   BATTLE_MOVEMENT_PATH_DIFFICULT_TERRAIN,
+  DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET,
 } from "../active-effect/execution-vocabulary.ts";
 import {
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
@@ -1904,11 +1905,16 @@ const BattleMagicSuppressionOngoingSpellEffectRefSchema = Schema.Union([
     activeEffectKind: Schema.Literals(BattleMagicSuppressionActiveEffectKinds),
   }),
 ]);
+/** The effects that Dispel Magic ends by targeting the creature they are on. */
+const EffectKindsDispelledFromTheirTarget = [
+  ...DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET,
+  "spellEndTargetState",
+] as const;
 const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
   ...BattleOngoingSpellActiveEffectRefFields,
   activeEffectKind: Schema.Literals([
     ...BattleMagicSuppressionActiveEffectKinds,
-    "spellEndTargetState",
+    ...EffectKindsDispelledFromTheirTarget,
   ]),
 });
 const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([
@@ -11312,8 +11318,9 @@ function serializedSpellcastingAbilityCheckTargetMatchesOccurrence(
             Match.value(target).pipe(
               Match.discriminatorsExhaustive("kind")({
                 combatant: ({ combatantId }) =>
-                  activeEffectKind === "spellEndTargetState" &&
-                  owner.combatantId === combatantId,
+                  EffectKindsDispelledFromTheirTarget.some(
+                    (kind) => kind === activeEffectKind,
+                  ) && owner.combatantId === combatantId,
                 object: ({ objectId }) =>
                   activeEffectKind === "spellObjectContactDamage" &&
                   occurrence.location.kind === "object" &&

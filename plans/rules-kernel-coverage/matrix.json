@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 289,
-    "covered": 272,
+    "total": 290,
+    "covered": 273,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 241,
+      "battle": 242,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 272,
+      "covered": 273,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -9681,6 +9681,43 @@
       "title": "Battle spell keeps willing creatures' movement free: Difficult Terrain costs them nothing extra, spells neither reduce their Speed nor give them the Paralyzed or Restrained condition, they swim at their Speed, and they can spend movement to escape a grapple"
     },
     {
+      "id": "BATTLE.SPELL.MIST_CLOUD_FORM",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gaseous-form.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-mist-cloud-form"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+        "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
+        "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-end.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Gaseous Form",
+        ".references/srd-5.2.1/rules-glossary.md#Speed",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell turns willing creatures into misty clouds: a Fly Speed of 10 feet is their only movement, they can't attack, cast spells or handle objects, and the form ends on a target at 0 Hit Points, by its own Magic action, by Dispel Magic or with the caster's Concentration"
+    },
+    {
       "id": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -14359,6 +14396,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.UNHINDERED_MOVEMENT"],
       "profileId": "spell.invocation-unhindered-movement"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MIST_CLOUD_FORM"],
+      "profileId": "spell.invocation-mist-cloud-form"
     },
     {
       "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
@@ -19403,6 +19444,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Models which Speed changes reach a misty creature's Fly Speed, which activities the form stops, which targets a casting may have, and on whom each way back ends the form and with it the spell.",
+      "obligationIds": ["BATTLE.SPELL.MIST_CLOUD_FORM"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a Fly Speed of 10 feet whatever the creature's own Speed and armor, its changes from Haste, Slow, Exhaustion and a held Speed of 0, the stopped and the kept activities, later effects of earlier spells, the form ending on one target or with the spell, and target counts by Spell Slot level.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a caster, a dispeller and an ally: castings with each Spell Slot level on willing and unwilling creatures, each creature's own end of its form, Dispel Magic with and without the check, and the end of Concentration, checked against the mist cloud form model through the acts that the battle offers and each creature's Speed.",
+      "obligationIds": ["BATTLE.SPELL.MIST_CLOUD_FORM"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Models one casting on one target: the save against the cast, the save and damage at each end of the target's turn, how long the spell lasts, and which D20 Tests it hinders.",
       "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
@@ -22236,6 +22295,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
       "role": "semantic-core"
     },
     {
@@ -30795,6 +30864,37 @@
         "bool",
         "boolean-connective",
         "comparison",
+        "constant-def",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "size",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.MIST_CLOUD_FORM",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
         "if-expression",
         "int",
         "let-binding",
@@ -31905,6 +32005,7 @@
     "spell.invocation-marked-damage-rider",
     "spell.invocation-melee-hit-retaliatory-damage",
     "spell.invocation-mirror-image-hit-interception",
+    "spell.invocation-mist-cloud-form",
     "spell.invocation-moonbeam-movable-zone",
     "spell.invocation-object-contact-damage",
     "spell.invocation-object-light",
