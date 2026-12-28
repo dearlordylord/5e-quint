@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "761cc09685f00faaa286979fb3fdfc309c3f4a13274d7f2a2a7310a814271437"
+        "sha256": "97dd35851115538067c27c7caaa9c8c1ac98b8f0713999648d4d745877698644"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "db82161934b9885e24ac22b7e36ea39ae05e70fd844c1e22d0c7a2a75dd9c964"
+        "sha256": "5a8529ba3d3e832ae98e3730f19fb16a3a28b01f81e381b19a5eef909aae9428"
       }
     ]
   },
@@ -109,7 +109,8 @@
     "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
     "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
     "BATTLE.SPELL.WIND_WALL",
-    "BATTLE.SPELL.ENCLOSING_BARRIER"
+    "BATTLE.SPELL.ENCLOSING_BARRIER",
+    "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -183,7 +184,8 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
-      "BATTLE.SPELL.ENCLOSING_BARRIER"
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
+      "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -256,7 +258,8 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
-      "BATTLE.SPELL.ENCLOSING_BARRIER"
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
+      "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -329,7 +332,8 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
-      "BATTLE.SPELL.ENCLOSING_BARRIER"
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
+      "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -436,7 +440,8 @@
       "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
       "BATTLE.SPELL.WIND_WALL",
-      "BATTLE.SPELL.ENCLOSING_BARRIER"
+      "BATTLE.SPELL.ENCLOSING_BARRIER",
+      "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"
     ]
   },
   "sourceOrPurePaths": [
@@ -640,6 +645,7 @@
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.ts",
     "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts",
     "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/spell-created-held-object.ts",
@@ -693,6 +699,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts",
@@ -717,6 +724,7 @@
     "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.ts",
     "packages/battle-runtime/src/battle-reducer/statblock.ts",
     "packages/battle-runtime/src/battle-reducer/suggested-activity.ts",
+    "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
     "packages/battle-runtime/src/battle-reducer/targeting-save-interdiction.ts",
     "packages/battle-runtime/src/battle-reducer/turn-action-bar.ts",
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
@@ -758,6 +766,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
@@ -850,6 +859,7 @@
     "packages/battle-runtime/src/spike-growth-movement-hazard.mbt.test.ts",
     "packages/battle-runtime/src/stat-block-persistent-area.test.ts",
     "packages/battle-runtime/src/suggested-activity.mbt.test.ts",
+    "packages/battle-runtime/src/sunlight-emission.mbt.test.ts",
     "packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts",
     "packages/battle-runtime/src/turn-boundary-effect-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-alter-self.test.ts",
@@ -865,6 +875,7 @@
     "packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-darkness.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-dispel-magic.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts",
@@ -945,6 +956,7 @@
     "packages/battle-runtime/battle-runtime-spell-created-held-object-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-sunlight-emission.mbt.qnt",
     "packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
@@ -954,13 +966,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 160,
+      "semanticCore": 161,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 179
+      "totalResolvedOwnerPaths": 180
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1117,6 +1129,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
@@ -1197,10 +1210,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 80,
-    "sourceOrPure": 326,
-    "parityOrFixture": 142,
-    "qntFixtureSpec": 38,
+    "obligationCount": 81,
+    "sourceOrPure": 330,
+    "parityOrFixture": 144,
+    "qntFixtureSpec": 39,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

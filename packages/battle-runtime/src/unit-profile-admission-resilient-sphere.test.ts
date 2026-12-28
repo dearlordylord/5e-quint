@@ -51,6 +51,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { withGrapple } from "./freedom-of-movement.test-support.ts";
 import {
+  battleAreaId,
   discoverBattleActCandidates,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
@@ -558,6 +559,26 @@ describe("a spell that leaves an area behind", () => {
         message: "The spell's area can't pass the barrier around its caster.",
       },
     });
+  });
+
+  test("Daylight can, since light passes the barrier as sight does", () => {
+    const { enclosedSession } = casting("daylight", 3);
+    const asked = begun(
+      openedPlay(enclosedSession),
+      spellAct({ session: enclosedSession, spellId: "daylight", slotLevel: 3 }),
+    );
+    const { state } = settledSession(
+      answered(asked, {
+        kind: "spellAreaChoice",
+        holeId: askedHole(asked, "spellAreaChoice").holeId,
+        value: {
+          kind: "sunlightArea",
+          origin: { kind: "point", areaId: battleAreaId("daylight-area") },
+          spellCreatedDarknessOverlaps: [],
+        },
+      }),
+    );
+    expect(state.lightEmitters).toHaveLength(1);
   });
 
   test("an Emanation can, and stays in the barrier with its caster", () => {

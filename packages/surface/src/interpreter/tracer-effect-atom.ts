@@ -330,6 +330,7 @@ export function traceEffectAtom(
       "truthfulness_constraint",
       "reveal_save_outcome_to_caster",
       "end_overlapping_spell_created_bright_or_dim_light",
+      "end_overlapping_spell_created_darkness",
       "area_anchor_or_layering_requirement",
       "area_section_burns_away",
       "area_has_strong_wind",

@@ -3194,6 +3194,124 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     },
   );
 
+  test("sunlight dispels stored Darkness and leaves its caster's Concentration", () => {
+    const daylightUnitId = "daylight";
+    const session = sessionWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        sourceSpellLevel: glyphLevelStoring(2),
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: {
+          kind: "spellGlyph",
+          storedInvocation: storedSpellInvocation(darknessUnitId, 2),
+        },
+      }),
+      {
+        preparedSpells: [
+          spellRecord(guidingBoltUnitId),
+          spellRecord(darknessUnitId),
+          spellRecord(daylightUnitId),
+        ],
+        spellSlots: [
+          { spellLevel: 1, count: 1 },
+          { spellLevel: 2, count: 1 },
+          { spellLevel: 3, count: 1 },
+        ],
+      },
+    );
+    const act = spellAct({ session, spellId: daylightUnitId, slotLevel: 3 });
+    const daylight = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        {
+          kind: "spellAreaChoice",
+          holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
+          value: {
+            kind: "sunlightArea",
+            origin: { kind: "point", areaId: battleAreaId("glyph-sunlight") },
+            spellCreatedDarknessOverlaps: [],
+          },
+        },
+      ],
+    });
+    if (daylight.tag !== "resolved") throw new Error("Expected Daylight.");
+    const sunlight = daylight.state.lightEmitters[0];
+    if (sunlight === undefined) throw new Error("Expected its light.");
+    const caster = requireCombatant(daylight.state, spellCasterId);
+    const concentration = {
+      sourceProcedureRef: glyphProcedureRef,
+      effectKind: "readiedSpell",
+    } as const;
+    const state: BattleState = {
+      ...daylight.state,
+      combatants: new Map(daylight.state.combatants).set(spellCasterId, {
+        ...caster,
+        concentration,
+      }),
+    };
+    const release = (overlaps: readonly BattleEffectExecutionRef[]) => {
+      const profile = requireGlyphStoredSpellProfile();
+      const releaseWith = (fills: readonly BattleFill[]) =>
+        releaseGlyphStoredSpell({
+          executionRegistry,
+          state,
+          profile,
+          witness: storedAreaReleaseWitness({
+            effectRef: glyphEffectRef(state),
+            originAnchorId: spellTargetId,
+            fills,
+          }),
+        });
+      const asked = releaseWith([]);
+      if (asked.tag !== "needsHoles") throw new Error("Expected its area.");
+      const released = releaseWith([
+        glyphStoredAreaChoiceFill(
+          requireReleaseHole(requireFrontierHoles(asked), "spellAreaChoice"),
+          {
+            kind: "magicalDarknessArea",
+            areaId: glyphStoredDarknessAreaId,
+            originAnchor: glyphStoredAreaOriginAnchor,
+            spellCreatedLightOverlaps: overlaps.map((effectRef) => ({
+              kind: "spellCreatedLightOverlapsArea",
+              effectRef,
+            })),
+          },
+        ),
+      ]);
+      if (released.tag !== "released") throw new Error("Expected a release.");
+      return released.state;
+    };
+    const darknessIn = (current: BattleState) =>
+      requireCombatant(current, spellCasterId).activeEffects.filter(
+        ({ kind }) => kind === "magicalDarknessPointOrigin",
+      );
+
+    const intoSunlight = release([sunlight.effectRef]);
+    expect(darknessIn(intoSunlight)).toEqual([]);
+    expect(intoSunlight.lightEmitters).toEqual([sunlight]);
+    expect(requireCombatant(intoSunlight, spellCasterId).concentration).toEqual(
+      concentration,
+    );
+
+    const apart = release([]);
+    expect(darknessIn(apart)).toHaveLength(1);
+    const ended = resolveBattleSubject({
+      state: apart,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: spellCasterId,
+        command: "endPersistentAreaTraitForEnvironment",
+        areaId: glyphStoredDarknessAreaId,
+      },
+      fills: [],
+    });
+    if (ended.tag !== "resolved") throw new Error("Expected it to end.");
+    expect(darknessIn(ended.state)).toEqual([]);
+    expect(requireCombatant(ended.state, spellCasterId).concentration).toEqual(
+      concentration,
+    );
+  });
+
   test.each(GLYPH_STORED_SPELL_AREA_CHOICE_RELEASE_CASES)(
     "stored area ongoing Concentration release for $label rejects area fills not centered on the triggering creature",
     (releaseCase) => {

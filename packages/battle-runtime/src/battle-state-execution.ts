@@ -663,6 +663,10 @@ export type BattleLightEmitterAttachment =
       readonly lightId: BattleMovableLightId;
       readonly positionId: BattleTablePositionId;
       readonly form: BattleMovableLightForm;
+    }
+  | {
+      readonly kind: "area";
+      readonly areaId: BattleAreaId;
     };
 type BattleSpellLightEmitterFacts = BattleActiveEffectSource & {
   readonly kind: "spellLightEmitter";
@@ -846,6 +850,11 @@ export type BattleLightEmitterProjectionFact =
       readonly lightId: BattleMovableLightId;
       readonly positionId: BattleTablePositionId;
       readonly form: BattleMovableLightForm;
+      readonly distanceFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "area";
+      readonly areaId: BattleAreaId;
       readonly distanceFeet: MovementFeet;
     };
 export type BattleLightEmitterProjection = {
@@ -3260,6 +3269,14 @@ export type BattleSpellCreatedLightAreaOverlap = {
   readonly kind: "spellCreatedLightOverlapsArea";
   readonly effectRef: BattleEffectExecutionRef;
 };
+export type BattleSunlightAreaChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "sunlightArea" }
+>;
+export type BattleSpellCreatedDarknessAreaOverlap = {
+  readonly kind: "spellCreatedDarknessOverlapsArea";
+  readonly effectRef: BattleEffectExecutionRef;
+};
 export type BattleSpellAreaOriginAnchor =
   | {
       readonly kind: "tableSelectedPoint";
@@ -3331,6 +3348,19 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
       readonly spellCreatedLightOverlaps: readonly BattleSpellCreatedLightAreaOverlap[];
+    }
+  | {
+      // Where the sunlight comes from, and the magical Darkness its Bright
+      // Light reaches as it appears.
+      readonly kind: "sunlightArea";
+      readonly origin:
+        | { readonly kind: "point"; readonly areaId: BattleAreaId }
+        | {
+            readonly kind: "object";
+            readonly objectId: BattleObjectId;
+            readonly wornOrCarried: false;
+          };
+      readonly spellCreatedDarknessOverlaps: readonly BattleSpellCreatedDarknessAreaOverlap[];
     }
   | {
       // A self-origin Emanation and the creatures its caster designated, at
@@ -5033,6 +5063,20 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "sunlightEmission";
+      readonly spell: BattleSpellExecutionSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOrObjectOriginSphere" }
+      >;
+      readonly dimAdditionalFeet: MovementFeet;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly dispelledSpellCreatedDarknessMaxSpellLevel: BattleSpellEffectLevel;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "magicSuppressionEmanation";
       readonly spell: BattleSpellExecutionSource;
       readonly targeting: Extract<
@@ -5411,6 +5455,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "directionalPersistentArea"
       | "persistentAreaTrait"
       | "magicalDarknessPointOrigin"
+      | "sunlightEmission"
       | "magicSuppressionEmanation"
       | "areaMovementDistanceDamage"
       | "chainedSpellAttackDamage";
@@ -7172,6 +7217,7 @@ export type BattleSpellAreaChoiceHole = {
     {
       readonly kind:
         | "pointOriginSphere"
+        | "pointOrObjectOriginSphere"
         | "pointOriginSphereDiameter"
         | "pointOriginCylinder"
         | "pointOriginCube"
@@ -7182,6 +7228,16 @@ export type BattleSpellAreaChoiceHole = {
         | "unoccupiedSpaceOriginEmanation";
     }
   >;
+  // The standing areas and lights the table is asked about: those the new area
+  // would dispel, or be dispelled by, where they overlap.
+  readonly spellCreatedDarknessOverlapChoices?: ReadonlyNonEmptyArray<{
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly areaId: BattleAreaId;
+  }>;
+  readonly spellCreatedLightOverlapChoices?: ReadonlyNonEmptyArray<{
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly attachment: BattleLightEmitterAttachment;
+  }>;
 };
 export type BattleTeleportDestinationHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;

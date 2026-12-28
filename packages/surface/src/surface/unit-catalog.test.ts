@@ -3539,6 +3539,53 @@ describe("SRD Unit catalog boundary", () => {
     }
   });
 
+  test("decodes Daylight as sunlight from a point or an object", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+    expect(result.catalog.requireUnit("daylight")).toMatchObject({
+      kind: "spell",
+      mechanics: {
+        family: "ongoing_effect",
+        level: 3,
+        castingTime: { kind: "action" },
+        range: { kind: "point", feet: 60 },
+        duration: { kind: "timed", value: { unit: "hour", amount: 1 } },
+        components: { v: true, s: true, m: false },
+        attachment: {
+          kind: "hole",
+          value: {
+            kind: "area",
+            shape: { kind: "sphere", radiusFeet: 60 },
+            origin: {
+              kind: "point_or_object_within_range",
+              objectTargetRelation: "not_worn_or_carried",
+            },
+          },
+        },
+        operations: [
+          {
+            trigger: { kind: "passive" },
+            effect: {
+              kind: "emit_bright_and_dim_illumination",
+              brightRadiusFeet: 60,
+              dimAdditionalFeet: 60,
+              sunlight: true,
+            },
+          },
+          {
+            trigger: { kind: "passive" },
+            effect: {
+              kind: "end_overlapping_spell_created_darkness",
+              maxSpellLevel: 3,
+            },
+          },
+        ],
+      },
+    });
+  });
+
   test("decodes Moonbeam with lossless Dim Light source fact, shared per-turn save limiter, and conditional shape-shift rider", () => {
     const moonbeam = decodeUnitRecordSync(moonbeamInput);
     expect(moonbeam.kind).toBe("spell");

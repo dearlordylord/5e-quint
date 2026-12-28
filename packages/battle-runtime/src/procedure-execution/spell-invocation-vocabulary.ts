@@ -160,6 +160,11 @@ export type SpellTargeting =
     }
   | { readonly kind: "pointOriginSphere"; readonly radiusFeet: MovementFeet }
   | {
+      // A Sphere from a point, or an Emanation of the same size from an object.
+      readonly kind: "pointOrObjectOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    }
+  | {
       readonly kind: "pointOriginSphereDiameter";
       readonly diameterFeet: MovementFeet;
     }

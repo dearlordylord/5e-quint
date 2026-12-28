@@ -1881,6 +1881,8 @@ type EffectAtom =
       readonly kind: "emit_bright_and_dim_illumination";
       readonly brightRadiusFeet: number;
       readonly dimAdditionalFeet: number;
+      /** The Bright Light is sunlight. */
+      readonly sunlight?: true;
     }
   | {
       readonly kind: "emit_bright_illumination";
@@ -2178,7 +2180,9 @@ type EffectAtom =
     }
   | { readonly kind: "reveal_save_outcome_to_caster" }
   | {
-      readonly kind: "end_overlapping_spell_created_bright_or_dim_light";
+      readonly kind:
+        | "end_overlapping_spell_created_bright_or_dim_light"
+        | "end_overlapping_spell_created_darkness";
       readonly maxSpellLevel: typeof SpellLevelSchema.Type;
     }
   | {
@@ -2973,6 +2977,13 @@ export const TargetSelectionSchema = Schema.Union([
 
 export const AreaOriginSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("point_within_range") }),
+  // "a point within range ... Alternatively, you cast the spell on an object
+  // that isn't being worn or carried" (Daylight): on the object, the area is an
+  // Emanation that moves with it.
+  Schema.Struct({
+    kind: Schema.Literal("point_or_object_within_range"),
+    objectTargetRelation: Schema.Literal("not_worn_or_carried"),
+  }),
   Schema.Struct({ kind: Schema.Literal("on_primary_target") }),
   Schema.Struct({ kind: Schema.Literal("on_attached_creature") }),
   Schema.Struct({ kind: Schema.Literal("self") }),
@@ -4931,6 +4942,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("emit_bright_and_dim_illumination"),
           brightRadiusFeet: PositiveIntegerSchema,
           dimAdditionalFeet: PositiveIntegerSchema,
+          sunlight: optionalExact(Schema.Literal(true)),
         }),
         Schema.Struct({
           kind: Schema.Literal("emit_bright_illumination"),
@@ -5087,9 +5099,10 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("reveal_save_outcome_to_caster"),
         }),
         Schema.Struct({
-          kind: Schema.Literal(
+          kind: Schema.Literals([
             "end_overlapping_spell_created_bright_or_dim_light",
-          ),
+            "end_overlapping_spell_created_darkness",
+          ]),
           maxSpellLevel: SpellLevelSchema,
         }),
         Schema.Struct({

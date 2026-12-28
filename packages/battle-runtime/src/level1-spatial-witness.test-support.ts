@@ -19,6 +19,7 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import {
+  battleAreaId,
   battleId,
   battleObjectId,
   battleTablePositionId,
@@ -27,6 +28,7 @@ import {
   discoverBattleActCandidates,
   initiativeScore,
   startBattle,
+  type BattleAreaId,
   type BattleCreatureInit,
   type CharacterBattleCombatantInit,
   type BattleHole,
@@ -327,14 +329,16 @@ export function staleProjectionFact(
         ...fact,
         positionId: battleTablePositionId("level1-stale-position"),
       };
+    case "area":
+      return { ...fact, areaId: battleAreaId("level1-stale-area") };
   }
 }
 
-// A point at that distance from the light that is attached to the creature or
-// object. None when no light is attached there.
+// A point at that distance from the light that is attached to the creature,
+// object or point. None when no light is attached there.
 export function projectionFactsAt(
   emitters: readonly BattleLightEmitter[],
-  attachedId: CombatantId | BattleObjectId,
+  attachedId: CombatantId | BattleObjectId | BattleAreaId,
   distanceFeet: MovementFeet,
   opaqueCover = false,
 ): readonly BattleLightEmitterProjectionFact[] {
@@ -346,6 +350,9 @@ export function projectionFactsAt(
         attachment.kind === "combatant" &&
         attachment.combatantId === attachedId
       ) {
+        return [{ ...attachment, distanceFeet }];
+      }
+      if (attachment.kind === "area" && attachment.areaId === attachedId) {
         return [{ ...attachment, distanceFeet }];
       }
       return attachment.kind === "object" && attachment.objectId === attachedId

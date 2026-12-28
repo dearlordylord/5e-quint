@@ -299,6 +299,8 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "area",
     "requiresCasterAmongTargets",
     // The table's word that these ask for is the answer itself.
+    "spellCreatedDarknessOverlapChoices",
+    "spellCreatedLightOverlapChoices",
     "requiresTableSpatialFact",
     "requiresTableItemFact",
     "requiresTableSpellEffectCount",

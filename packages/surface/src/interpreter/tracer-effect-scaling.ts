@@ -280,6 +280,7 @@ export function traceEffectAtomScaling(
         "truthfulness_constraint",
         "reveal_save_outcome_to_caster",
         "end_overlapping_spell_created_bright_or_dim_light",
+        "end_overlapping_spell_created_darkness",
         "area_anchor_or_layering_requirement",
         "area_has_strong_wind",
         "prevent_ranged_weapon_attacks",

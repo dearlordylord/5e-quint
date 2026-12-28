@@ -182,10 +182,16 @@ function subjectDoerId(subject: BattleSubject): CombatantId {
   return subjectCreatureIds(subject, "doer")[0] ?? subject.actorId;
 }
 
-/** The spells that leave an area behind, which affects creatures later. */
+/**
+ * The spells that leave an area behind, which affects creatures later. Light
+ * passes a barrier, so Daylight isn't one of them.
+ */
 const LASTING_AREA_PROCEDURES: Readonly<
   Record<
-    | Parameters<typeof spellAreaChoiceHole>[0]["procedure"]
+    | Exclude<
+        Parameters<typeof spellAreaChoiceHole>[0]["procedure"],
+        "sunlightEmission"
+      >
     | "directionalPersistentArea"
     | "persistentAreaSaveCondition",
     true

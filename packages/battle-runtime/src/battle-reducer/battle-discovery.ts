@@ -251,10 +251,8 @@ import {
 import { completeSuggestedActivityActs } from "./suggested-activity.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
-import {
-  strongWindEndsPersistentArea,
-  type StrongWindEndedPersistentAreaEffect,
-} from "./spell-effect-cleanup-procedures.ts";
+import { environmentEndsPersistentArea } from "./spell-effect-cleanup-procedures.ts";
+import type { EnvironmentEndedPersistentAreaEffect } from "./sunlight-and-darkness.ts";
 import { discoverLegendaryActionActs } from "./unit-feature-discovery.ts";
 import {
   activeSelfTransformationModeEffect,
@@ -558,7 +556,7 @@ function compelledHaltActs(input: {
     ...movablePersistentAreaEndTurnSaveActs(input.state, input.actorId),
   );
   input.acts.push(
-    ...strongWindEndedPersistentAreaActs(input.state, input.actorId),
+    ...environmentEndedPersistentAreaActs(input.state, input.actorId),
   );
   input.acts.push(
     ...environmentEndedPersistentAreaSaveDamageActs(input.state, input.actorId),
@@ -1090,7 +1088,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...directionalPersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...ramMovablePersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...movablePersistentAreaEndTurnSaveActs(state, actorId));
-  acts.push(...strongWindEndedPersistentAreaActs(state, actorId));
+  acts.push(...environmentEndedPersistentAreaActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaSaveDamageActs(state, actorId));
   acts.push(...endBurningForEnvironmentActs(state, actorId));
   acts.push(...endAttachmentActs(state, actorId));
@@ -2209,23 +2207,23 @@ function protectionRelevantEffectSaveActs(
   });
 }
 
-function strongWindEndedPersistentAreaActs(
+function environmentEndedPersistentAreaActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
   return [...state.combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.flatMap(
       (effect): readonly BattleActDiscoveryCandidate[] =>
-        strongWindEndsPersistentArea(state, effect)
-          ? [strongWindEndedPersistentAreaAct(actorId, effect)]
+        environmentEndsPersistentArea(state, effect)
+          ? [environmentEndedPersistentAreaAct(actorId, effect)]
           : [],
     ),
   );
 }
 
-function strongWindEndedPersistentAreaAct(
+function environmentEndedPersistentAreaAct(
   actorId: CombatantId,
-  effect: StrongWindEndedPersistentAreaEffect,
+  effect: EnvironmentEndedPersistentAreaEffect,
 ): BattleActDiscoveryCandidate {
   return {
     subject: {
