@@ -380,7 +380,7 @@ it.each([
         e.kind === "persistentAreaSaveCondition" && e.areaId === greaseAreaId,
     ),
   ).toHaveLength(1);
-  expect(withDerivedConditions(creature(B)).conditions?.prone).toBe(true);
+  expect(withDerivedConditions(creature(B))?.conditions.prone).toBe(true);
   expect(session.state.readiedSpells.has(B)).toBe(false);
   const defense = creature(victim).activeEffects.filter(
     (effect) => effect.kind === "spellArmorClassBonus",
