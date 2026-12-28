@@ -18,7 +18,7 @@ import { Hp, difficultyClass, DieRollResult } from "@dnd/shared/types";
 import {
   interruptedTouchBattle,
   type TouchCastRoute,
-} from "./parent-fixture.ts";
+} from "./parent-fixture.test-support.ts";
 import { composeCaller } from "./composed-caller.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { discoverBattleActs } from "../battle-act-composition.ts";

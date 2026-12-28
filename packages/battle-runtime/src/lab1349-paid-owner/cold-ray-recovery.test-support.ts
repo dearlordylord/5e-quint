@@ -35,7 +35,7 @@ import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
 import type { BattleFill } from "../battle-state-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import { resolveCandidateReadiedSpell } from "./candidate-ray.ts";
-import { interruptedTouchBattle } from "./parent-fixture.ts";
+import { interruptedTouchBattle } from "./parent-fixture.test-support.ts";
 
 const IMPLEMENTATION_ID = "lab1349/ray/v1";
 const CORRECTED_SAVE_REFUSAL = "Cold selected Ray refused the corrected save";

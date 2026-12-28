@@ -75,7 +75,7 @@ import { restore, startGame } from "./lab1349-paid-owner/engine.ts";
 import {
   interruptedTouchBattle,
   type TouchCastRoute,
-} from "./lab1349-paid-owner/parent-fixture.ts";
+} from "./lab1349-paid-owner/parent-fixture.test-support.ts";
 
 const openCandidateTouch = composeCaller();
 function openForward(session: BattleRuntimeSession, subject: BattleSubject) {
