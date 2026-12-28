@@ -268,7 +268,9 @@ describe("Fell Glare", () => {
   });
 
   test("frightens no longer once the steed is gone", () => {
-    const { session } = bonusActionTaken(riding("fiend"));
+    const glared = bonusActionTaken(riding("fiend"));
+    expect(isFrightened(glared, spellTargetId)).toBe(true);
+    const { session } = glared;
     const steedless = openedPlay(
       battleRuntimeSessionWithState(
         session,
