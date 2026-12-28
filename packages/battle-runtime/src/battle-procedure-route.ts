@@ -20,3 +20,12 @@ export type BattleProcedureDependencies = ReadonlyMap<
   string,
   BattleProcedureRoute["resolve"]
 >;
+
+export type SelectOfferedInterruptProcedure = (
+  subject: BattleSubject,
+) => string | undefined;
+
+export type BattleInterruptProcedureDeployment = {
+  readonly selectOfferedInterruptProcedure: SelectOfferedInterruptProcedure;
+  readonly dependencies: BattleProcedureDependencies;
+};

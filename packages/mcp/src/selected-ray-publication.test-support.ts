@@ -66,7 +66,9 @@ type Procedure = Parameters<
   typeof settleBattleRuntimeTransactionWithProcedure
 >[0]["procedure"];
 
-export function startScene(root: ReturnType<typeof createMcpPlaySessionRoot>) {
+export function installSceneCharacters(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+) {
   const build = levelFiveWizardBuild({
     preparedSpells: [unitId("vampiric_touch")],
   });
@@ -91,7 +93,7 @@ export function startScene(root: ReturnType<typeof createMcpPlaySessionRoot>) {
   assert(hasCreationHistory(touch.sheet) && hasCreationHistory(ray.sheet));
   root.sessionStore.characters.set(touch.sheet);
   root.sessionStore.characters.set(ray.sheet);
-  const started = handleToolCall(root, "start_battle", {
+  return {
     battleId: "battle:selected-ray-restore",
     initiativeMode: "direct",
     companionAdmissions: [],
@@ -112,7 +114,15 @@ export function startScene(root: ReturnType<typeof createMcpPlaySessionRoot>) {
         admissionSource: { kind: "encounterParticipant" },
       },
     ],
-  });
+  };
+}
+
+export function startScene(root: ReturnType<typeof createMcpPlaySessionRoot>) {
+  const started = handleToolCall(
+    root,
+    "start_battle",
+    installSceneCharacters(root),
+  );
   expect("isError" in started && started.isError).not.toBe(true);
 }
 
@@ -376,7 +386,15 @@ export function scene() {
   const touchHp = session.state.combatants.get(TOUCH)?.hp;
   const targetHp = session.state.combatants.get(TARGET)?.hp;
   assert(touchHp !== undefined && targetHp !== undefined);
-  const record: RecoverablePlaySessionRecord = {
+  const record = savedSceneRecord(root, seed);
+  return { touch, touchHp, targetHp, record };
+}
+
+export function savedSceneRecord(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  seed: ReturnType<typeof generatedDiceSeed>,
+): RecoverablePlaySessionRecord {
+  return {
     playSessionId: generatedPlaySessionId(),
     formatVersion: RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
     diceReplay: { seed, randomSource: DICE_RANDOM_SOURCE },
@@ -394,10 +412,9 @@ export function scene() {
     },
     continuation: value(
       encodePlaySessionContinuation(root),
-      "encode the returned Ray retry",
+      "encode the Play Session fixture",
     ),
   };
-  return { touch, touchHp, targetHp, record };
 }
 
 export function createRow(

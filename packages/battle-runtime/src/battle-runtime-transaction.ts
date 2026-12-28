@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type {
   BattleProcedureRoute,
+  BattleInterruptProcedureDeployment,
   BattleProcedureSelection,
   BattleProcedureDependencies,
 } from "./battle-procedure-route.ts";
@@ -149,6 +150,7 @@ import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-
 import {
   handledInterruptOccurrenceForCheckpoint,
   interruptChoiceTaken,
+  offeredInterruptProcedureForSelection,
 } from "./battle-reducer/interrupt-lifecycle.ts";
 import {
   isBattleReadyTriggerReportSubject,
@@ -2501,6 +2503,7 @@ export function admitBattleRuntimeTransactionOperation(input: {
 }
 
 export type BattleRuntimeTransactionDefect =
+  | { readonly tag: "selectedProcedureDependencyUnavailable" }
   | {
       readonly tag: "emptyActsAtSettledPoint";
     }
@@ -3058,6 +3061,7 @@ export function settleBattleRuntimeTransaction(input: {
   readonly transaction: BattlePendingTransaction | null;
   readonly operation: BattleRuntimeTransactionOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
+  readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
 }): BattleRuntimeTransactionResult {
   return settleTransactionOperation(input);
 }
@@ -3157,12 +3161,11 @@ function settleTransactionOperation(
   input: Omit<OperationToResolve, "pendingData">,
   invocation?: InvocationReturnOwner,
 ): BattleRuntimeInvocationResult {
-  const procedureRoute =
+  const inheritedProcedureRoute =
     input.procedureRoute ??
     (input.transaction === null
       ? undefined
       : pendingProcedureRoutes.get(input.transaction));
-  input = { ...input, ...optionalProperty("procedureRoute", procedureRoute) };
   const transactionValidation = validateTransaction(input);
   if (Result.isFailure(transactionValidation)) {
     return transactionDefectResult(
@@ -3199,6 +3202,26 @@ function settleTransactionOperation(
       );
     }
   }
+  const selected = selectInterruptProcedure(input, operation);
+  if (Result.isFailure(selected))
+    return transactionDefectResult(
+      invalidTransactionResolution(input.session, selected.failure),
+      { tag: "selectedProcedureDependencyUnavailable" },
+    );
+  const procedureRoute = selected.success ?? inheritedProcedureRoute;
+  input = {
+    ...input,
+    ...optionalProperty("procedureRoute", procedureRoute),
+    ...(selected.success === undefined
+      ? {}
+      : {
+          procedureSelection: {
+            id: selected.success.id,
+            subject: selected.success.subject,
+            implementationId: selected.success.implementationId,
+          },
+        }),
+  };
   const resolution = rebaseResolutionToSession(
     resolveOperation({
       ...input,
@@ -3251,6 +3274,37 @@ function settleTransactionOperation(
       pendingProcedureRoutes.set(result.transaction, procedureRoute);
   }
   return result;
+}
+
+function selectInterruptProcedure(
+  input: Omit<OperationToResolve, "pendingData">,
+  operation: BattleRuntimeTransactionOperation,
+): Result.Result<BattleProcedureRoute | undefined, string> {
+  const deployment = input.interruptProcedureDeployment;
+  if (
+    deployment === undefined ||
+    input.procedureRoute !== undefined ||
+    operation.kind !== "interruptDecision"
+  )
+    return Result.succeed(undefined);
+  const offered = offeredInterruptProcedureForSelection({
+    state: input.session.state,
+    fill: operation.fill,
+  });
+  if (offered === undefined) return Result.succeed(undefined);
+  const implementationId = deployment.selectOfferedInterruptProcedure(
+    offered.subject,
+  );
+  if (implementationId === undefined) return Result.succeed(undefined);
+  const resolve = deployment.dependencies.get(implementationId);
+  return resolve === undefined
+    ? Result.fail("The selected procedure dependency is unavailable.")
+    : Result.succeed({
+        ...offered,
+        id: randomUUID(),
+        implementationId,
+        resolve,
+      });
 }
 
 /** Settle the production Creature Falls resolution bound to its witnesses. */
@@ -3468,6 +3522,7 @@ function acceptedOperationBeforeInvalid(
 }
 
 type OperationToResolve = {
+  readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
   readonly procedureSelection?: BattleProcedureSelection;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;

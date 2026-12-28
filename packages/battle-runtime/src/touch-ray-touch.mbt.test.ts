@@ -32,7 +32,6 @@ import {
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
-  settleBattleRuntimeTransactionWithProcedure,
   type BattlePendingTransaction,
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
@@ -143,6 +142,19 @@ function createBattle(route: Route, cast: TouchCastRoute) {
   let touchSubject: BattleSubject | null = null;
   const dependencies = new Map<string, BattleProcedureRoute["resolve"]>();
   const rayInvocations: (readonly BattleFill[])[] = [];
+  const retainedDeployment =
+    route === "candidate Ray"
+      ? {
+          interruptProcedureDeployment: {
+            dependencies,
+            selectOfferedInterruptProcedure() {
+              throw Error(
+                "A retained Ray must not choose its implementation again",
+              );
+            },
+          },
+        }
+      : {};
 
   function observe() {
     const view = forward?.view();
@@ -211,7 +223,7 @@ function createBattle(route: Route, cast: TouchCastRoute) {
       return;
     }
     const operation = runtimeOperation(ask().frontier, fill);
-    const input = { session, transaction, operation };
+    const input = { session, transaction, operation, ...retainedDeployment };
     rayInvocations.length = 0;
     if (route === "candidate Ray" && release !== undefined) {
       const resolve: BattleProcedureRoute["resolve"] = ({
@@ -226,19 +238,24 @@ function createBattle(route: Route, cast: TouchCastRoute) {
         );
       };
       dependencies.set(RAY_IMPLEMENTATION_ID, resolve);
+      const selected: BattleSubject[] = [];
       consume(
-        settleBattleRuntimeTransactionWithProcedure({
+        settleBattleRuntimeTransaction({
           ...input,
-          procedure: {
-            subject: release,
-            implementationId: RAY_IMPLEMENTATION_ID,
-            resolve,
+          interruptProcedureDeployment: {
+            dependencies,
+            selectOfferedInterruptProcedure(subject) {
+              expect(subject).toEqual(release);
+              selected.push(subject);
+              return RAY_IMPLEMENTATION_ID;
+            },
           },
         }),
       );
       expect(rayInvocations, "selected Ray resolver at release").not.toEqual(
         [],
       );
+      expect(selected).toEqual([release]);
       return;
     }
     consume(settleBattleRuntimeTransaction(input));
@@ -280,6 +297,7 @@ function createBattle(route: Route, cast: TouchCastRoute) {
       session,
       transaction,
       operation: runtimeOperation(before, fill),
+      ...retainedDeployment,
     });
     if (invalid.tag !== "invalid" || invalid.transaction === null)
       throw Error(`Runtime returned no retry: ${invalid.tag}`);

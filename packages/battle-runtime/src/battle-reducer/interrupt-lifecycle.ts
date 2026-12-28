@@ -262,38 +262,43 @@ function resolveAdmittedInterruptModifier(
   );
 }
 
-export function resolveInterruptLifecycleDecision(input: {
+function admitInterruptDecision(input: {
   readonly state: BattleState;
   readonly fill: InterruptDecisionFill;
-  readonly execution: InterruptLifecycleExecution;
-}): InterruptLifecycleDecisionOutcome {
+}):
+  | { readonly tag: "decline"; readonly frame: BattleInterruptCheckpoint }
+  | {
+      readonly tag: "resolve";
+      readonly frame: BattleInterruptCheckpoint;
+      readonly admittedChoice: AdmittedInterruptChoice;
+      readonly choiceTurnResource: BattleInterruptChoiceTurnResource;
+      readonly command: Extract<
+        InterruptDecisionFill["value"],
+        { kind: "resolve" }
+      >["reactionCommand"];
+    }
+  | Extract<BattleResolutionResult, { tag: "invalid" }> {
   const frame = currentInterruptCheckpoint(input.state);
   if (frame === null) {
-    return withoutInterruptRoute(
-      invalidResult(
-        input.state,
-        "staleSubject",
-        "No interrupt checkpoint is pending.",
-      ),
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "No interrupt checkpoint is pending.",
     );
   }
   if (frame.activeInterrupt !== undefined) {
-    return withoutInterruptRoute(
-      invalidResult(
-        input.state,
-        "staleSubject",
-        "The active interrupt procedure must be resolved before another interrupt decision.",
-      ),
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The active interrupt procedure must be resolved before another interrupt decision.",
     );
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (input.fill.holeId !== INTERRUPT_DECISION_HOLE_ID) {
-    return withoutInterruptRoute(
-      invalidResult(
-        input.state,
-        "invalidFill",
-        "Interrupt decision fill does not match the pending interrupt checkpoint.",
-      ),
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Interrupt decision fill does not match the pending interrupt checkpoint.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -304,36 +309,23 @@ export function resolveInterruptLifecycleDecision(input: {
     responder === undefined ||
     !unofferedEligibleResponders(frame).includes(input.fill.value.responderId)
   ) {
-    return withoutInterruptRoute(
-      invalidResult(
-        input.state,
-        "invalidFill",
-        "Interrupt decision responder is not eligible for the pending interrupt checkpoint.",
-      ),
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Interrupt decision responder is not eligible for the pending interrupt checkpoint.",
     );
   }
   /* v8 ignore stop -- @preserve */
 
-  if (input.fill.value.kind === "decline") {
-    return withInterruptRoute(
-      advanceInterruptCheckpointAfterResponder({
-        state: input.state,
-        frame,
-        responderId: input.fill.value.responderId,
-        execution: input.execution,
-      }),
-    );
-  }
+  if (input.fill.value.kind === "decline") return { tag: "decline", frame };
 
   const admittedChoice = admittedInterruptChoice(frame, input.fill.value);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (admittedChoice === null) {
-    return withoutInterruptRoute(
-      invalidResult(
-        input.state,
-        "invalidFill",
-        "Interrupt choice is not admitted for the pending interrupt checkpoint.",
-      ),
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Interrupt choice is not admitted for the pending interrupt checkpoint.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -345,12 +337,10 @@ export function resolveInterruptLifecycleDecision(input: {
       responder,
     )
   ) {
-    return withoutInterruptRoute(
-      invalidResult(
-        input.state,
-        "staleSubject",
-        "Selected responder cannot currently take a Reaction.",
-      ),
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Selected responder cannot currently take a Reaction.",
     );
   }
   const command = input.fill.value.reactionCommand;
@@ -360,9 +350,41 @@ export function resolveInterruptLifecycleDecision(input: {
     command,
   );
   if (commandIssue !== null)
-    return withoutInterruptRoute(
-      invalidResult(input.state, "invalidFill", commandIssue),
+    return invalidResult(input.state, "invalidFill", commandIssue);
+  return { tag: "resolve", frame, admittedChoice, choiceTurnResource, command };
+}
+
+export function offeredInterruptProcedureForSelection(input: {
+  readonly state: BattleState;
+  readonly fill: InterruptDecisionFill;
+}) {
+  const admitted = admitInterruptDecision(input);
+  if (admitted.tag !== "resolve" || admitted.admittedChoice.tag !== "procedure")
+    return undefined;
+  return {
+    subject: admitted.admittedChoice.choice.subject,
+    checkpoint: interruptCheckpointIdentity(admitted.frame),
+  };
+}
+
+export function resolveInterruptLifecycleDecision(input: {
+  readonly state: BattleState;
+  readonly fill: InterruptDecisionFill;
+  readonly execution: InterruptLifecycleExecution;
+}): InterruptLifecycleDecisionOutcome {
+  const decision = admitInterruptDecision(input);
+  if (decision.tag === "invalid") return withoutInterruptRoute(decision);
+  if (decision.tag === "decline") {
+    return withInterruptRoute(
+      advanceInterruptCheckpointAfterResponder({
+        state: input.state,
+        frame: decision.frame,
+        responderId: input.fill.value.responderId,
+        execution: input.execution,
+      }),
     );
+  }
+  const { frame, admittedChoice, choiceTurnResource, command } = decision;
   const commandedState = spendCommandedInterruptReaction(input.state, command);
   if (admittedChoice.tag === "modifier") {
     return resolveAdmittedInterruptModifier(
