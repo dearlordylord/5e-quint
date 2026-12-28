@@ -332,6 +332,7 @@ type Projection = {
   readonly freeCastsLeft: number;
   readonly slotsLeft: readonly number[];
   readonly slotSpentThisTurn: boolean;
+  readonly levelOnePlusCastThisTurn: boolean;
   readonly reactionAvailable: boolean;
   readonly damagerHitPoints: number;
 };
@@ -358,6 +359,10 @@ function projection({ session, window }: Table): Projection {
     slotSpentThisTurn: state.currentTurnResources.spellSlotUsesThisTurn.some(
       ({ combatantId }) => combatantId === tieflingId,
     ),
+    levelOnePlusCastThisTurn:
+      state.currentTurnResources.levelOnePlusSpellCastsThisTurn.includes(
+        tieflingId,
+      ),
     reactionAvailable: tiefling.reactionAvailable,
     damagerHitPoints: Number(requireCombatant(state, damagerId).hp),
   };
@@ -383,6 +388,7 @@ function quintProjection(raw: unknown): Projection {
     freeCastsLeft: 1 - freeCastsExpended,
     slotsLeft: quintMapValues(resources, "ordinarySlotUsesRemaining"),
     slotSpentThisTurn: booleanField(state, "qSlotSpentThisTurn"),
+    levelOnePlusCastThisTurn: booleanField(state, "qLevelOnePlusCastThisTurn"),
     reactionAvailable:
       numberFromQuintInt(resources["actionsRemaining"], "actionsRemaining") > 0,
     damagerHitPoints: numberFromQuintInt(

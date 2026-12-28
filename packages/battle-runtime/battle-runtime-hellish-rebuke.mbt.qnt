@@ -40,6 +40,8 @@ module battleRuntimeHellishRebukeMbt {
   // `actionsRemaining` counts the Reaction, which is this spell's casting time.
   var qResources: SpellAccessResourceState
   var qSlotSpentThisTurn: bool
+  // Casting a level 1+ spell counts for the turn with any payment, a free cast too.
+  var qLevelOnePlusCastThisTurn: bool
   var qDamagerHitPoints: int
   var qDamagerHasAttacked: bool
   // The payments in the open Reaction window. Without one, no window is open.
@@ -83,6 +85,7 @@ module battleRuntimeHellishRebukeMbt {
       pactSlotUsesRemaining: Map(),
     },
     qSlotSpentThisTurn' = false,
+    qLevelOnePlusCastThisTurn' = false,
     qDamagerHitPoints' = DAMAGER_HIT_POINTS,
     qDamagerHasAttacked' = false,
     qOffered' = Set(),
@@ -97,18 +100,25 @@ module battleRuntimeHellishRebukeMbt {
       not(qDamagerHasAttacked),
       qDamagerHasAttacked' = true,
       qSlotSpentThisTurn' = slotSpentEarlier,
+      qLevelOnePlusCastThisTurn' = slotSpentEarlier,
       qOffered' = offeredPayments(qResources, seesDamager, slotSpentEarlier),
       qResources' = qResources,
       qDamagerHitPoints' = qDamagerHitPoints,
     }
   }
 
-  action closeWindow(resources: SpellAccessResourceState, damage: int, spendsSlot: bool): bool = all {
+  action closeWindow(
+    resources: SpellAccessResourceState,
+    damage: int,
+    casts: bool,
+    spendsSlot: bool
+  ): bool = all {
     qOffered != Set(),
     qOffered' = Set(),
     qResources' = resources,
     qDamagerHitPoints' = (qDamagerHitPoints - damage),
     qSlotSpentThisTurn' = (qSlotSpentThisTurn or spendsSlot),
+    qLevelOnePlusCastThisTurn' = (qLevelOnePlusCastThisTurn or casts),
     qDamagerHasAttacked' = qDamagerHasAttacked,
   }
 
@@ -118,11 +128,12 @@ module battleRuntimeHellishRebukeMbt {
     closeWindow(
       resourcesAfter(qResources, payment),
       rebukeDamage(payment, saveSucceeded),
+      true,
       paymentExpendsSpellSlot(payment)
     )
   }
 
-  action doDecline = closeWindow(qResources, 0, false)
+  action doDecline = closeWindow(qResources, 0, false, false)
 
   // The Tiefling's turn passes too, and gives it its Reaction back.
   action doNextRound = all {
@@ -132,6 +143,7 @@ module battleRuntimeHellishRebukeMbt {
     qResources' = { ...qResources, actionsRemaining: 1 },
     qDamagerHitPoints' = qDamagerHitPoints,
     qSlotSpentThisTurn' = false,
+    qLevelOnePlusCastThisTurn' = false,
     qDamagerHasAttacked' = false,
   }
 
