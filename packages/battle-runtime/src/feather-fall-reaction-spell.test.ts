@@ -1,4 +1,11 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
+import {
+  battleResolutionHolesForTest,
+  hasCondition,
+} from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV56A feather_fall
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-feather-fall-mitigation
@@ -33,7 +40,6 @@ import {
   resolveBattleInterrupt,
   resolveBattleSubject,
   resolveBattleRuntimeInterrupt,
-  resolveFallDamageLanding,
   resolveFallingCreatureMitigationLanding,
   startBattle,
   type BattleCreatureInit,
@@ -402,6 +408,11 @@ describe("Feather Fall Reaction spell", () => {
     });
     if (landing.tag !== "resolved")
       throw new Error("Expected completed landing.");
+    const landed = requireCombatant(landing.state, fallingAId);
+    expect(landed.hp).toBe(requireCombatant(state, fallingAId).hp);
+    expect(
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, landed), "prone"),
+    ).toBe(false);
     expect(
       activeFallingCreatureMitigationDescentRateCapFeetPerRound(
         requireCombatant(landing.state, fallingAId),
@@ -410,47 +421,6 @@ describe("Feather Fall Reaction spell", () => {
     expect(
       activeFallingCreatureMitigationDescentRateCapFeetPerRound(
         requireCombatant(landing.state, fallingBId),
-      ),
-    ).toBe(FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND);
-  });
-
-  test("clears mitigation on landing and prevents fall damage plus Falling Prone", () => {
-    const mitigatedState = castFeatherFallOn([fallingAId, fallingBId]);
-
-    const landing = resolveFallDamageLanding({
-      state: mitigatedState,
-      targetId: fallingAId,
-      fallDamage: { kind: "rawFallDamage", amount: damageAmount(20) },
-    });
-
-    expect(landing).toMatchObject({
-      tag: "landed",
-      targetId: fallingAId,
-      effectiveFallDamage: damageAmount(0),
-      fallDamagePrevented: true,
-      fallingPronePrevented: true,
-      fallDamageReductionAmount: damageAmount(0),
-    });
-    if (landing.tag !== "landed") {
-      throw new Error("Expected Feather Fall landing mitigation.");
-    }
-    const landedTarget = requireCombatant(landing.state, fallingAId);
-    expect(
-      activeFallingCreatureMitigationDescentRateCapFeetPerRound(landedTarget),
-    ).toBe(null);
-    expect(landing.snapshot.combatants).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          combatantId: fallingAId,
-          conditions: expect.not.arrayContaining(["prone"]),
-        }),
-      ]),
-    );
-
-    const stillFallingTarget = requireCombatant(landing.state, fallingBId);
-    expect(
-      activeFallingCreatureMitigationDescentRateCapFeetPerRound(
-        stillFallingTarget,
       ),
     ).toBe(FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND);
   });

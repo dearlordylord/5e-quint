@@ -144,7 +144,7 @@ export const hunterOgreAndBerserker = () =>
     monsters: [ogre(OGRE, 10)],
   });
 
-const monk = (initiative: number) =>
+export const monk = (initiative: number) =>
   characterSheet({
     characterIdText: "character:monk",
     combatantId: combatantId(MONK),
