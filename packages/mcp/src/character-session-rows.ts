@@ -412,6 +412,15 @@ function characterSheetResourceDisplayRow(
       }),
     ),
     Match.when(
+      { tag: "resourceRecovery" },
+      ({ tag, unitId, count, expended }) => ({
+        tag,
+        unitId,
+        count,
+        expended,
+      }),
+    ),
+    Match.when(
       { tag: "pointPoolResource" },
       ({ tag, unitId, count, expended }) => ({
         tag,

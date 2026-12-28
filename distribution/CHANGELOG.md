@@ -12,6 +12,10 @@
   target is from it. Dispel Magic can end it. The readings are in ASSUMPTIONS A207.
 - Fixed: a battle with Dispel Magic's ability check open on a creature with Death
   Ward couldn't be saved and opened again.
+- Breaking: `characterSheetResources` lists each recovery that works once until a Long
+  Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
+  resource with its `count` and `expended`, which MCP's character output shows
+  too. Code that matches every resource `tag` needs a case for it.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's

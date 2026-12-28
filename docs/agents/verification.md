@@ -41,6 +41,25 @@ rejects unused locals and the scripts of battle-runtime,
 character-battle-runtime, mcp and opaque-oracle do not, so a focused check can
 pass where `pnpm typecheck` fails.
 
+To avoid checking shared Node sources again for each affected package, select
+`pnpm --silent plan:verification --base REVISION --typechecks workspace`.
+The default is `--typechecks packages`. Both keep the same affected `packages`
+and per-package `typechecks` inventory. Run `typecheckExecution.commands` for the
+selected strategy, rather than also running the inventory. With no affected
+packages that command list is empty. Planning never executes a check.
+
+Workspace execution names `pnpm typecheck` from the repository root (`cwd: "."`).
+Under an existing broad lock use its `underBroadArgv`,
+`pnpm run typecheck:turbo`, to avoid taking a second lock. The planner rejects a
+missing or changed public route instead of inventing a command. This selection
+checks the whole workspace, including unrelated packages: Node packages share a
+program, while browser and prototype packages outside its include list run their
+own checks. The existing runner validates package compiler options, include
+shapes and typecheck scripts, and runs the MCP continuation-codec check. Its
+stricter unused-local checks remain enabled. This changes execution coverage,
+not the affected inventory, lint selection or test selection. It does not change
+`pnpm typecheck:affected` execution.
+
 Type checking uses TypeScript 7.1. The alias `@typescript/native-7.0` keeps 7.0
 for declaration emit, the npm distribution build and MCP operation accounting,
 whose launcher internals and compiler APIs changed in 7.1; it can go once those

@@ -98,14 +98,45 @@ export function affectedWorkspace(root, revision) {
   };
 }
 
-export function verificationPlan({
-  base,
-  revision,
-  paths,
-  lintPaths,
-  packages,
-  affected,
-}) {
+export function workspaceTypecheckCommand(root) {
+  const { scripts } = JSON.parse(
+    readFileSync(resolve(root, "package.json"), "utf8"),
+  );
+  assert.equal(
+    scripts?.typecheck,
+    ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
+    "Workspace typecheck public lock route is missing or changed",
+  );
+  assert.equal(
+    scripts?.["typecheck:turbo"],
+    "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
+    "Workspace typecheck under-broad route is missing or changed",
+  );
+  for (const file of [
+    "scripts/typecheck-workspace.mjs",
+    "tsconfig.workspace.json",
+  ])
+    assert(
+      existsSync(resolve(root, file)),
+      `Workspace typecheck requires ${file}`,
+    );
+  return {
+    cwd: ".",
+    argv: ["pnpm", "typecheck"],
+    underBroadArgv: ["pnpm", "run", "typecheck:turbo"],
+  };
+}
+
+export function verificationPlan(
+  { base, revision, paths, lintPaths, packages, affected },
+  { typechecks = "packages", workspaceCommand } = {},
+) {
+  assert(
+    ["packages", "workspace"].includes(typechecks),
+    "Unknown typecheck strategy",
+  );
+  if (typechecks === "workspace")
+    assert(workspaceCommand, "Workspace typecheck route is required");
   const owner = (path) =>
     packages.find((pkg) => path.startsWith(`${pkg.directory}/`));
   const unownedPaths = paths.filter((path) => owner(path) === undefined);
@@ -137,6 +168,15 @@ export function verificationPlan({
       hasTests: pkg.hasTests,
     })),
     typechecks: affected.map((pkg) => command(pkg, "typecheck")),
+    typecheckExecution: {
+      strategy: typechecks,
+      commands:
+        affected.length === 0
+          ? []
+          : typechecks === "workspace"
+            ? [workspaceCommand]
+            : affected.map((pkg) => command(pkg, "typecheck")),
+    },
     lints:
       sharedLintInputs || lintPaths.length > 0
         ? [
