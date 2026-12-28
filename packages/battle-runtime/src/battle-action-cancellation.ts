@@ -174,6 +174,7 @@ const CANCELLABLE_COMMANDS = {
   endPersistentAreaSaveConditionEscapeForDeparture: false,
   endPersistentAreaSaveDamageForEnvironment: false,
   endPersistentAreaTraitForEnvironment: false,
+  completeSuggestedActivity: false,
   persistentAreaSaveDamageExit: false,
   directionalPersistentAreaSave: true,
   movableZoneSave: true,

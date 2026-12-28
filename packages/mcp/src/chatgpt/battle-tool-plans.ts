@@ -236,6 +236,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the table reports that linked creatures have separated enough to end their shared defensive effect. Record the offered separation event.",
   },
+  report_suggested_activity_done: {
+    family: "events",
+    description:
+      "Use when the table rules that a creature has finished the activity a spell such as Suggestion told it to do. The spell ends for that creature. It costs no action.",
+  },
   report_possession_attempt: {
     family: "events",
     description:

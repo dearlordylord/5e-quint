@@ -829,6 +829,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.completeSuggestedActivity": account(
+      "operation",
+      "runtimeCommand.completeSuggestedActivity",
+      at(
+        "packages/battle-runtime/src/battle-reducer/suggested-activity.ts",
+        "resolveCompleteSuggestedActivity",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endAttachment": account(
       "operation",
       "runtimeCommand.endAttachment",

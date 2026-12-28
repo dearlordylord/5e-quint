@@ -248,6 +248,7 @@ import {
   isLinkedDefenseResistanceDamageShareEffect,
   linkedDefenseResistanceDamageShareSeparationFactsHole,
 } from "./linked-defense-damage-share.ts";
+import { completeSuggestedActivityActs } from "./suggested-activity.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
 import {
@@ -563,6 +564,7 @@ function compelledHaltActs(input: {
     ...environmentEndedPersistentAreaSaveDamageActs(input.state, input.actorId),
   );
   input.acts.push(...endBurningForEnvironmentActs(input.state, input.actorId));
+  input.acts.push(...completeSuggestedActivityActs(input.state, input.actorId));
   input.acts.push(...endAttachmentActs(input.state, input.actorId));
   input.acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(
@@ -1098,6 +1100,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(
     ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
   );
+  acts.push(...completeSuggestedActivityActs(state, actorId));
   acts.push(...endConcentrationActs(state, actorId));
   acts.push(...endOngoingFeatureActs(state, actorId));
   const readyResponses = readyResponseChoices(state, actorId, acts);

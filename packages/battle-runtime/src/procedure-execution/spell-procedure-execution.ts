@@ -78,6 +78,7 @@ import type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellRevival,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
@@ -1484,6 +1485,7 @@ export type SaveGatedConditionSpellProcedureExecution =
     readonly dc: DcSource;
     readonly effect: SaveGatedConditionSpellEffect;
     readonly procedure: "saveGatedCondition";
+    readonly addressee?: SpellAddresseeRequirement;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;

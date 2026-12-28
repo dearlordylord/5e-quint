@@ -1,6 +1,6 @@
 import {
   givesCondition,
-  isConditionActiveEffectEndingBy,
+  isConditionEndedByCastersSide,
 } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import type {
@@ -125,9 +125,8 @@ function targetDamagedByCasterOrAllySpellConditionCount(
 ): number {
   return activeEffects.filter(
     (effect) =>
-      isConditionActiveEffectEndingBy(effect, "escape") &&
-      givesCondition(effect, "charmed") &&
-      effect.end.escape.kind === "targetDamagedByCasterOrAlly",
+      isConditionEndedByCastersSide(effect) &&
+      givesCondition(effect, "charmed"),
   ).length;
 }
 

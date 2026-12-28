@@ -411,6 +411,12 @@ function describeMaxCreatureSize(s: TargetSelection): string {
     : "";
 }
 
+function describeComprehension(s: TargetSelection): string {
+  return "comprehension" in s && s.comprehension !== undefined
+    ? `\ncomprehension: ${s.comprehension}`
+    : "";
+}
+
 export function describeTargetSelection(s: TargetSelection): string {
   const targetKinds =
     "targetKinds" in s &&
@@ -458,7 +464,7 @@ export function describeTargetSelection(s: TargetSelection): string {
       ? `\nvisibility: ${s.visibility}`
       : "";
   if (s.mode === "one") {
-    return `one${targetKinds}${typeFilter}${creatureSizeFilter}${maxCreatureSize}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}`;
+    return `one${targetKinds}${typeFilter}${creatureSizeFilter}${maxCreatureSize}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}${describeComprehension(s)}`;
   }
   if (s.mode === "any_number")
     return `any_number${targetKinds}${typeFilter}${creatureSizeFilter}${maxCreatureSize}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}`;
@@ -1022,6 +1028,7 @@ const DURATION_END_TRIGGER_LABELS = {
   target_dons_armor: "target_dons_armor",
   target_damaged_by_caster_or_ally: "target_damaged_by_caster_or_ally",
   target_takes_damage: "target_takes_damage",
+  target_completes_suggested_activity: "target_completes_suggested_activity",
   caster_recasts_spell: "caster_recasts_spell",
   area_dispersed_by_strong_wind: "area_dispersed_by_strong_wind",
   caster_lets_go_of_attached_weapon: "caster_lets_go_of_attached_weapon",

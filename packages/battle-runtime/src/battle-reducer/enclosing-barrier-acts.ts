@@ -102,6 +102,8 @@ const RUNTIME_NEEDS = {
   controlledVerticalSuspensionAltitudeControl: "contact",
   resolveFallDamageLanding: null,
   resolveGrantedFlightEnd: null,
+  // The table's report of what the creature did, not the caster's act on it.
+  completeSuggestedActivity: null,
   // The damage follows from a hit that reached the creature.
   resolveMeleeHitRetaliatoryDamage: null,
   creatureFalls: null,

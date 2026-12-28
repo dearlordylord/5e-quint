@@ -128,6 +128,7 @@ type BattleSpellIlluminationEmitterRef = {
 type BattleDispellableActiveEffectKind =
   | BattleSuppressionActiveEffectKind
   | "spellEndTargetState"
+  | "condition"
   | "enclosingBarrier";
 
 type BattleOngoingSpellActiveEffectRef<

@@ -1070,6 +1070,9 @@ export const SpellConditionEscapeSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("targetDamagedByCasterOrAlly"),
+    alsoEndsWhen: Schema.optionalKey(
+      Schema.Literal("suggestedActivityCompleted"),
+    ),
   }),
 ]);
 
