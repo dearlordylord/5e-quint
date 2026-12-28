@@ -3,6 +3,7 @@
 // answer would take it, so both read the same functions.
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
 import type {
   BattleAcrobaticMovementPath,
@@ -111,13 +112,17 @@ function movementFactRequests(
   ];
 }
 
-/** The ways the mover can go along walls or across liquids now. */
+/**
+ * The ways the mover can go along walls or across liquids now. A misty cloud
+ * moves only by its Fly Speed.
+ */
 export function acrobaticMovementPaths(
   state: BattleState,
   mover: BattleCreatureState,
 ): readonly BattleAcrobaticMovementPath[] {
   const profile = acrobaticMovementProfileForCombatant(mover);
   return profile === null ||
+    creatureIsMistCloud(mover) ||
     currentActorId(state) !== mover.combatantId ||
     combatantWearingArmor(state, mover) ||
     combatantWieldingShield(state, mover)
@@ -165,6 +170,7 @@ function crossableOccupantIds(
 /**
  * Whether the mover may cross the occupant's space: that of an Incapacitated
  * creature, and with a feature such as Halfling Nimbleness that of a larger one.
+ * The misty cloud of Gaseous Form can enter any creature's space.
  * A creature in Banishment's demiplane is Incapacitated and takes up no space.
  */
 export function mayCrossCreatureSpace(
@@ -174,7 +180,8 @@ export function mayCrossCreatureSpace(
 ): boolean {
   return (
     !combatantIsAwayFromBattlefield(occupant) &&
-    (isIncapacitated(combatantConditions(state, occupant)) ||
+    (creatureIsMistCloud(mover) ||
+      isIncapacitated(combatantConditions(state, occupant)) ||
       (creatureSpaceMovementPermissionProfileForCombatant(mover) !== null &&
         creatureSizeIsLargerThanSelf(
           combatantEffectiveSize(state, mover),

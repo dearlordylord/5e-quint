@@ -5,6 +5,17 @@ export type BattleActiveEffectSource = {
   readonly sourceCombatantId: CombatantId;
 };
 
+/** Whether both come from the same procedure of the same creature. */
+export function activeEffectSourceMatches(
+  effect: BattleActiveEffectSource,
+  source: BattleActiveEffectSource,
+): boolean {
+  return (
+    effect.sourceProcedureRef === source.sourceProcedureRef &&
+    effect.sourceCombatantId === source.sourceCombatantId
+  );
+}
+
 /**
  * Marks an effect that by its own rule doesn't depend on the creature that
  * caused it, so it goes on after that creature has left the battle: a wound, a

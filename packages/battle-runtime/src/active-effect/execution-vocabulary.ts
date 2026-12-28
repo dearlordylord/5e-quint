@@ -122,6 +122,7 @@ type BattleSuppressionActiveEffectKind =
 /** The spell effects on their target that Dispel Magic ends there. */
 export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
   "spellDamageZeroHitPointProtection",
+  "mistCloudForm",
   "phantasm",
 ] as const;
 

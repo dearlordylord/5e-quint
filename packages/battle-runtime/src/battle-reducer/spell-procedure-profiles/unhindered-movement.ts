@@ -13,6 +13,7 @@
 // does: the condition ledger, the Speed collector, the movement path prices
 // and the escape in `grapple-movement-escape.ts`.
 
+import { optionalProperty } from "../../optional-property.ts";
 import {
   movementFeet,
   PositiveInteger,
@@ -405,6 +406,7 @@ function resolve(input: SpellProcedureProfileResolveInput<Invocation>) {
     resolution: input,
     targetIds,
     castingResource: { kind: "magicAction" },
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     applyEffect: (resourced) =>
       targetIds.reduce(
         (next, targetId) => withActiveEffects(next, input, targetId),

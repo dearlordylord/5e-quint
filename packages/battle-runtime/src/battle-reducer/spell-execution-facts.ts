@@ -180,6 +180,10 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
+  mistCloudForm: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   saveGatedPhantasm: {
     executionClass: "actionCast",
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,

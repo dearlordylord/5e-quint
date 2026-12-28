@@ -1,3 +1,4 @@
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
@@ -215,6 +216,7 @@ function canonicalHeldOwnedItemObjectId(
   state: BattleState,
   actor: CharacterBattleCreatureState,
 ): BattleObjectId | undefined {
+  if (creatureIsMistCloud(actor)) return undefined;
   const item = effectiveHeldOwnedItem(state, actor);
   return item === undefined
     ? undefined
@@ -226,6 +228,8 @@ export function canonicalHeldObjectIdsForActor(
   actorId: CombatantId,
 ): readonly BattleObjectId[] | null {
   const actor = state.combatants.get(actorId);
+  // What a misty cloud holds "can't be dropped" (Gaseous Form).
+  if (creatureIsMistCloud(actor)) return [];
   if (!isCharacterBattleCreatureState(actor)) {
     return null;
   }

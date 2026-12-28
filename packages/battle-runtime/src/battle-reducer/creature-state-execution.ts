@@ -348,6 +348,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   duplicateHitInterception: nonSpatialActiveEffectOccurrence,
   spellDamageZeroHitPointProtection: nonSpatialActiveEffectOccurrence,
   unhinderedMovement: nonSpatialActiveEffectOccurrence,
+  mistCloudForm: nonSpatialActiveEffectOccurrence,
   nextAttackRollAgainstSelf: nonSpatialActiveEffectOccurrence,
   nextAttackRollBySelf: nonSpatialActiveEffectOccurrence,
   vexNextAttackRoll: nonSpatialActiveEffectOccurrence,
