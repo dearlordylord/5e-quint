@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 251,
-      "numerator": 246,
+      "denominator": 252,
+      "numerator": 247,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 251,
-      "numerator": 240,
+      "denominator": 252,
+      "numerator": 241,
       "percent": "95.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 297,
-      "numerator": 283,
+      "denominator": 298,
+      "numerator": 284,
       "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 297,
-      "numerator": 295,
+      "denominator": 298,
+      "numerator": 296,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 251,
-      "numerator": 246,
+      "denominator": 252,
+      "numerator": 247,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 251,
-      "numerator": 246,
+      "denominator": 252,
+      "numerator": 247,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11179,6 +11179,42 @@
       ]
     },
     {
+      "id": "spell.invocation-creature-type-warded-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-warded-area.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 spell with a casting time of a minute or more, a 10-foot range, a timed duration that grows with the slot, and a Cylinder that wards against the creature types chosen from its list, in either direction, with a save against the caster's spell save DC to cross it by magic. The runtime owns the casting over ten turns, the stored ward with its duration, the Disadvantage on attack rolls, the Charmed, Frightened and possession prevention, and the crossing save. The table gives the caster's view of the point, says who is inside, and holds back a creature that would walk across (ASSUMPTIONS A167).",
+      "taskRefs": [
+        "SPELLS-L3-MAGIC-CIRCLE-QNT",
+        "SPELLS-L3-MAGIC-CIRCLE"
+      ],
+      "title": "Spell invocation creates a warded Cylinder that keeps creatures of the chosen types out, or keeps them in, and protects targets from them",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.ability-check-ability-substitution",
       "profileKind": "passive",
       "qntOwners": [
@@ -11455,13 +11491,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 297,
-        "numerator": 283,
+        "denominator": 298,
+        "numerator": 284,
         "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 297,
-        "numerator": 295,
+        "denominator": 298,
+        "numerator": 296,
         "percent": "99.3%"
       }
     },
@@ -15041,7 +15077,7 @@
             "obligationId": "BATTLE.STAT_BLOCK.SPELLCASTING_LONG_CASTING_TIME",
             "runtime": "battle",
             "status": "covered",
-            "title": "Stat Block source long casting time"
+            "title": "Long casting time of a Stat Block's or a character's spell"
           },
           {
             "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED",
@@ -16492,6 +16528,22 @@
         "profileKind": "battle-procedure",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's Cylinder keeps creatures of the chosen types out, or keeps them in, and gives them Disadvantage on attack rolls against the targets it protects, which they can't possess, charm or frighten; crossing it by magic takes a saving throw"
+          }
+        ],
+        "profileId": "spell.invocation-creature-type-warded-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
         ]
       },
       {
@@ -32882,6 +32934,22 @@
       "taskId": "GH1214-WILD-SHAPE-EMPOWERED-STRIKES"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The model stops only creatures of the chosen types, one way for each direction, protects the targets inside or, reversed, the targets outside from the creatures it holds, lets forced movement through, asks for the save only where the ward bars the way, and adds an hour for each slot level.",
+      "profileIds": [
+        "spell.invocation-creature-type-warded-area"
+      ],
+      "taskId": "SPELLS-L3-MAGIC-CIRCLE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Magic Circle from its Surface record, cast it over ten turns with the Spell Slot spent at the end, lose it to broken Concentration and to a skipped turn, and refuse points, types, names and creatures that don't fit. They check attacks, Charmed, Frightened and possession in both directions, reports of who is inside, the crossing save with both outcomes, the end after an hour, Dispel Magic and Antimagic Field, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-creature-type-warded-area"
+      ],
+      "taskId": "SPELLS-L3-MAGIC-CIRCLE"
+    },
+    {
       "claimKind": "runtime-evidence",
       "note": "Character Sheet tests spend Rage, Innate Sorcery, Adrenaline Rush, Draconic Flight, Large Form and Stonecunning outside a battle, show that these are the only spendable features of the SRD collection, keep the higher Temporary Hit Points, and refuse a use beyond the maximum, Heavy armor for Rage, an Incapacitated character, one at 0 Hit Points, a feature the character lacks and a feature of another shape. MCP tests on both tool surfaces spend a Barbarian's Rages and Adrenaline Rush, start a battle with the uses that are left and end it with the counts kept.",
       "profileIds": [
@@ -33186,14 +33254,14 @@
         "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 247,
-        "profileSubsetSupportedUnits": 85,
+        "profileFactDenominator": 248,
+        "profileSubsetSupportedUnits": 86,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 69
+        "unsupportedOrOtherUnits": 68
       },
       {
         "executableUnitDenominator": 157,
@@ -61765,6 +61833,7 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/dispelled-charm-played.test.ts",
+          "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
@@ -71356,27 +71425,124 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
-          "owner": "future warded-area Spell Effect owner plus table/spatial crossing and protected-target witness owner",
-          "reason": "Magic Circle supplies typed Surface facts for the warded Cylinder, affected creature type choice, direction branch, crossing gates, protected-target Attack Roll Disadvantage, and source-scoped possession/condition prevention. Promoted battle runtime still needs a warded-area effect owner that consumes table-supplied placement, area membership, protected-target location, willing nonmagical entry attempts, nonmagical exit attempts, teleportation or interplanar-travel crossing witnesses, and source-scoped possession/Charmed/Frightened prevention without duplicating battle map state or branching on authored spell id or name."
+          "owner": "battle-runtime creature-type warded area owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored ward with its types, direction and duration, what it prevents, and the crossing save. The Cylinder's place, who is inside it, and stopping a creature that would willingly cross it by nonmagical means remain with the table."
         },
-        "followUpTasks": [
+        "deferredMechanics": [
           {
-            "id": "L3-FOLLOWUP-MAGIC-CIRCLE-WARDED-AREA",
-            "mechanic": "Promote Magic Circle's warded Cylinder as a Spell Effect carrying chosen creature-type set, normal or reversed direction branch, willing nonmagical entry or exit prevention, Charisma Saving Throw gates for teleportation and interplanar-travel crossing, protected-target Attack Roll Disadvantage, and source-scoped possession plus Charmed/Frightened prevention, consuming table-supplied ground-point placement, Cylinder membership, protected-target location, crossing-attempt, and magical-travel witnesses.",
-            "owner": "future warded-area Spell Effect owner plus table/spatial crossing and protected-target witness owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Magic Circle claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the warded-area Spell Effect without duplicating battle map state or dispatching on Magic Circle id, name, or provenance.",
-            "title": "Magic Circle Warded Area"
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner for areas without Concentration",
+              "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Magic Circle has none once cast. The glyph isn't offered Magic Circle to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's reports of the creatures inside, and the table starts the crossing save when a creature teleports across."
+            },
+            "mechanic": "automatic derivation of who is inside the Cylinder and of attempts to cross it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character inventory/equipment spell-component legality owner",
+              "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic actions and the Spell Slot."
+            },
+            "mechanic": "having salt and powdered silver worth 100+ GP and consuming them on cast"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future owner of lasting spells without Concentration",
+              "reason": "No spell without Concentration can be dismissed in battle yet, and each such effect is kept on a combatant. Dispel Magic ends the ward earlier. When its caster leaves the battle, or the battle ends, the tools list the ward with the time left for the table to track."
+            },
+            "mechanic": "dismissing the ward before its duration ends, and a ward that outlasts its caster's removal from the battle"
           }
         ],
-        "reason": "Magic Circle is authored and installed as an SRD Surface Spell Definition with 1-minute Spell Slot casting, 10-foot point range, V/S/M consumed 100+ GP salt and powdered silver component, a 1-hour timed duration with +1 hour per slot above 3, a 10-foot-radius 20-foot-tall warded Cylinder centered on a visible ground point within spell range, cast-time one-or-more selection from Celestial, Elemental, Fey, Fiend, and Undead creature types, normal and reversed ward direction branches, willing nonmagical entry prevention and nonmagical exit prevention for affected creatures, Charisma Saving Throw gates for teleportation or interplanar-travel crossing, Attack Roll Disadvantage against protected targets, and source-scoped possession plus Charmed/Frightened prevention. No promoted battle-runtime profile is claimed because full support needs a warded-area Spell Effect and table/spatial owner for ground-point placement, Cylinder membership, inside/outside protected-target witnesses, willing entry attempts, exit attempts, magical-travel witnesses, and per-source condition/possession prevention without dispatching on Magic Circle authored identity.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-creature-type-warded-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Magic Circle admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "casting over ten turns' Magic actions with Concentration, from the authored SRD Magic Circle Unit, spending a level-3-or-higher Spell Slot when the casting is complete",
+          "a 10-foot-radius, 20-foot-tall Cylinder on a point within 10 feet that the caster must see",
+          "one or more creature types chosen from Celestial, Elemental, Fey, Fiend and Undead, and the direction of the ward, at casting",
+          "Disadvantage on the attack rolls of each creature of the chosen types against targets inside the Cylinder or, reversed, of such a creature inside it against targets outside",
+          "those creatures can't possess the same targets or give them the Charmed or Frightened condition",
+          "a Charisma saving throw against the caster's spell save DC to enter the Cylinder, or to leave it when reversed, by teleportation or interplanar travel",
+          "1 hour, and 1 hour more for each slot level above 3, without Concentration once cast",
+          "Dispel Magic ends the ward and Antimagic Field suppresses it",
+          "each casting is its own ward"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-MAGIC-CIRCLE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-type-warded-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-warded-area.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-type-warded-area.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 spell with a casting time of a minute or more, a 10-foot range, a timed duration that grows with the slot, and a Cylinder that wards against the creature types chosen from its list, in either direction, with a save against the caster's spell save DC to cross it by magic. The runtime owns the casting over ten turns, the stored ward with its duration, the Disadvantage on attack rolls, the Charmed, Frightened and possession prevention, and the crossing save. The table gives the caster's view of the point, says who is inside, and holds back a creature that would walk across (ASSUMPTIONS A167).",
+          "taskRefs": [
+            "SPELLS-L3-MAGIC-CIRCLE-QNT",
+            "SPELLS-L3-MAGIC-CIRCLE"
+          ],
+          "title": "Spell invocation creates a warded Cylinder that keeps creatures of the chosen types out, or keeps them in, and protects targets from them",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/magic_circle.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-circle-play.test.ts"
+        ]
+      },
       "unitId": "magic_circle"
     },
     {
@@ -72373,6 +72539,7 @@
           "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
+          "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",

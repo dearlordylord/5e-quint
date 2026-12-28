@@ -3196,26 +3196,28 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "L3-FOLLOWUP-MAGIC-CIRCLE-WARDED-AREA: Promote Magic Circle's warded Cylinder as a Spell Effect carrying chosen creature-type set, normal or reversed direction branch, willing nonmagical entry or exit prevention, Charisma Saving Throw gates for teleportation and interplanar-travel crossing, protected-target Attack Roll Disadvantage, and source-scoped possession plus Charmed/Frightened prevention, consuming table-supplied ground-point placement, Cylinder membership, protected-target location, crossing-attempt, and magical-travel witnesses. Owner: future warded-area Spell Effect owner plus table/spatial crossing and protected-target witness owner. Required output: Supported-profile or profile-subset-supported Magic Circle claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the warded-area Spell Effect without duplicating battle map state or dispatching on Magic Circle id, name, or provenance.",
+      "reason": "A glyph's release of an area spell turns the stored spell's Concentration into its full duration, and Magic Circle has none once cast. The glyph isn't offered Magic Circle to store.; The runtime owns no positions. It consumes the table's reports of the creatures inside, and the table starts the crossing save when a creature teleports across.; Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic actions and the Spell Slot.; No spell without Concentration can be dismissed in battle yet, and each such effect is kept on a combatant. Dispel Magic ends the ward earlier. When its caster leaves the battle, or the battle ends, the tools list the ward with the time left for the table to track.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Magic Circle admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/magic_circle.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Magic Circle",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_magic_circle",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3224,14 +3226,14 @@
             "lineStart": 2559,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Magic Circle",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:paladin_spell_list_magic_circle",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3240,14 +3242,14 @@
             "lineStart": 5906,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Magic Circle",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_magic_circle",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3256,14 +3258,14 @@
             "lineStart": 9467,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Magic Circle",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_magic_circle",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3272,10 +3274,10 @@
             "lineStart": 10814,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "magic_circle"
     },
@@ -6375,7 +6377,7 @@
       ]
     },
     {
-      "count": 20,
+      "count": 21,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6388,6 +6390,7 @@
         "enlarge_reduce",
         "fear",
         "levitate",
+        "magic_circle",
         "moonbeam",
         "prayer_of_healing",
         "remove_curse",
@@ -6402,7 +6405,7 @@
       ]
     },
     {
-      "count": 8,
+      "count": 7,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
@@ -6410,7 +6413,6 @@
         "dispel_magic",
         "gaseous_form",
         "glyph_of_warding",
-        "magic_circle",
         "meld_into_stone",
         "phantom_steed",
         "wizard_evocation_savant"
@@ -6453,8 +6455,8 @@
       "numerator": 813,
       "percent": "99.6%",
       "rowsByStatus": {
-        "accepted": 564,
-        "accepted-no-battle-effect": 249,
+        "accepted": 568,
+        "accepted-no-battle-effect": 245,
         "owner-evidence-required": 3
       }
     },
@@ -16159,17 +16161,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 235,
-      "numerator": 235,
+      "denominator": 236,
+      "numerator": 236,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 37,
+      "not-applicable": 38,
       "witness-present": 198
     },
     "rowsByStatus": {
-      "not-applicable": 37,
-      "not-required": 54,
+      "not-applicable": 38,
+      "not-required": 53,
       "witness-present": 198
     }
   },
@@ -18133,16 +18135,16 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 307,
     "groupsByClaimTag": {
-      "profile-subset-supported": 39,
+      "profile-subset-supported": 40,
       "supported-profile": 196,
-      "unsupported-profile": 54
+      "unsupported-profile": 53
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 8,
+      "blocked-follow-up-split": 7,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 20,
+      "closed-outside-battle-runtime-boundary": 21,
       "closed-runtime-detached-table-adjudication": 56,
       "supported-profile": 196
     },
