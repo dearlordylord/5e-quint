@@ -108,6 +108,7 @@ function classifyWeaponAttackOverrideFill(
       temporaryHitPointChoice: ordinaryFillIsInvalid,
       turnStartHeroicInspirationChoice: ordinaryFillIsInvalid,
       triggeredUseDecision: ordinaryFillIsInvalid,
+      simultaneousDamageOrder: ordinaryFillIsInvalid,
       simultaneousEffectOrder: ordinaryFillIsInvalid,
       cunningStrikeOption: ordinaryFillIsInvalid,
       teleportDestination: ordinaryFillIsInvalid,

@@ -6,7 +6,9 @@
 // would arrive in a space occupied by a creature or completely filled by one or
 // more objects, you and any creature traveling with you each take 4d6 Force
 // damage, and the teleportation fails." The spell damages them at the same
-// time, so it rolls once for both (ASSUMPTIONS.md A172).
+// time, so it rolls once for both, and the caster, whose turn it is, says who
+// takes the damage first (rules-glossary.md, "Simultaneous Effects"; ASSUMPTIONS.md
+// A172).
 import {
   holeId,
   holeInstanceKey,
@@ -18,6 +20,7 @@ import type {
   BattleFill,
   BattleHoleId,
   BattleResolutionResult,
+  BattleSimultaneousDamageOrderHole,
   BattleSpellDamageRollHole,
   BattleState,
   BattleTargetSpatialFact,
@@ -69,9 +72,10 @@ type BlockedArrivalInput = {
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  /** Whose turn it is, too: the spell can't be readied. */
   readonly casterId: CombatantId;
+  readonly companionId: CombatantId | null;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly travellerIds: readonly CombatantId[];
   readonly damage: SpellAccompaniedTeleportation["blockedArrivalDamage"];
   readonly teleportationHoleId: BattleHoleId;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
@@ -110,8 +114,15 @@ function damageRoll(input: BlockedArrivalInput): LaterSpellDamageRoll {
       castOn: currentTurnAnchor(input.opening),
     },
     damage: input.damage,
-    targetIds: input.travellerIds,
+    targetIds: travellerIds(input),
   };
+}
+
+function travellerIds({
+  casterId,
+  companionId,
+}: BlockedArrivalInput): readonly CombatantId[] {
+  return companionId === null ? [casterId] : [casterId, companionId];
 }
 
 function damageRollHole(input: BlockedArrivalInput): BattleSpellDamageRollHole {
@@ -131,6 +142,42 @@ function damageRollHole(input: BlockedArrivalInput): BattleSpellDamageRollHole {
       critical: false,
     },
   );
+}
+
+type DamageOrder = {
+  readonly travellerIds: readonly CombatantId[];
+  readonly holeIds: readonly BattleHoleId[];
+};
+
+/** Who takes the damage first: the caster's to say when somebody travels along. */
+function damageOrder(input: BlockedArrivalInput): Step<DamageOrder> {
+  const { casterId, companionId, sourceProcedureRef } = input;
+  if (companionId === null)
+    return { tag: "ok", travellerIds: [casterId], holeIds: [] };
+  const key = `battle:spell:blocked-teleportation-arrival-damage-order:${JSON.stringify(
+    [casterId, sourceProcedureRef],
+  )}`;
+  const hole: BattleSimultaneousDamageOrderHole = {
+    kind: "simultaneousDamageOrder",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label: "Choose who takes the blocked arrival's damage first",
+    sourceProcedureRef,
+    actorId: casterId,
+    damagedIds: [casterId, companionId],
+  };
+  const fill = fillsOfKind(input.fills, "simultaneousDamageOrder").find(
+    (order) => order.holeId === hole.holeId,
+  );
+  if (fill === undefined) return { tag: "needsHoles", holes: [hole] };
+  const { damagedIds } = fill.value;
+  return damagedIds.length === hole.damagedIds.length &&
+    hole.damagedIds.every((id) => damagedIds.includes(id))
+    ? { tag: "ok", travellerIds: damagedIds, holeIds: [hole.holeId] }
+    : {
+        tag: "invalid",
+        message: "The damage order must list each traveller once.",
+      };
 }
 
 /** Nobody teleports, and each traveller takes the spell's one damage roll. */
@@ -164,8 +211,9 @@ export function resolveBlockedTeleportationArrival(
 }
 
 /**
- * Damages the caster and then its companion, each on the battle the damage
- * before left: with a Warding Bond between them, one takes both.
+ * Damages the travellers in the caster's order, each on the battle the damage
+ * before left: a Warding Bond between them ends when its caster drops to 0 Hit
+ * Points, so the order can change what the other takes.
  */
 function damageTravellers(input: BlockedArrivalInput): Step<Damaged> {
   const { opening, fills } = input;
@@ -177,6 +225,8 @@ function damageTravellers(input: BlockedArrivalInput): Step<Damaged> {
   if (rollIssue !== null) return { tag: "invalid", message: rollIssue };
   const penalized = penalizedDamage(input, rolls, roll);
   if (penalized.tag !== "ok") return penalized;
+  const order = damageOrder(input);
+  if (order.tag !== "ok") return order;
   let damaged: Damaged = {
     state: input.cast,
     answeredHoleIds: [
@@ -184,10 +234,11 @@ function damageTravellers(input: BlockedArrivalInput): Step<Damaged> {
       input.teleportationHoleId,
       roll.holeId,
       ...penalized.holeIds,
+      ...order.holeIds,
     ],
     events: [],
   };
-  for (const travellerId of input.travellerIds) {
+  for (const travellerId of order.travellerIds) {
     const next = damageTraveller(input, roll, penalized, damaged, travellerId);
     if (next.tag !== "ok") return next;
     damaged = next;
@@ -268,7 +319,7 @@ function damageTraveller(
 ): Step<Damaged> {
   const { fills, casterId } = input;
   const traveller = state.combatants.get(travellerId);
-  /* v8 ignore start -- @preserve -- Malformed internal state: the caster acts in this battle, the companion was checked to be on its battlefield, and the caster's own damage removes no other combatant. */
+  /* v8 ignore start -- @preserve -- Malformed internal state: the caster acts in this battle, the companion was checked to be on its battlefield, and one traveller's damage removes no other combatant. */
   if (traveller === undefined) return UNEXPECTED_FILL;
   /* v8 ignore stop -- @preserve */
   const withCurses = damageByTypeWithCurseDamage(
@@ -321,7 +372,7 @@ function damageTraveller(
     ),
     damageEventHoleId: roll.holeId,
     fills,
-    scope: { kind: "targets", targetIds: input.travellerIds },
+    scope: { kind: "targets", targetIds: travellerIds(input) },
   });
   if (applied.tag !== "ok") return applied;
   return {

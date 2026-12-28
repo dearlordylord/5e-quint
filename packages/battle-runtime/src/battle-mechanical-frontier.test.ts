@@ -671,6 +671,11 @@ const projectionHoles = [
   }),
   projectionHole("temporaryHitPointChoice", turnStartTemporaryHitPointChoice),
   projectionHole("temporaryHitPointChoice", spellTemporaryHitPointChoice),
+  projectionHole("simultaneousDamageOrder", {
+    sourceProcedureRef: projectionProcedureRef,
+    actorId: "projection-actor",
+    damagedIds: ["projection-actor", "projection-companion"],
+  }),
   projectionHole("simultaneousEffectOrder", {
     actorId: "projection-actor",
     point: { attackRollHoleId: "projection-attack-roll", outcome: "attackHit" },

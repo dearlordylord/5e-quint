@@ -112,6 +112,10 @@ type Teleport = Extract<
 >["value"];
 type Companion = NonNullable<Teleport["companion"]>;
 type RolledDice = Extract<BattleHole, { readonly kind: "rolledDice" }>;
+type DamageOrderHole = Extract<
+  BattleHole,
+  { readonly kind: "simultaneousDamageOrder" }
+>;
 
 function teleportBattle(
   input: Partial<Parameters<typeof spellBattle>[0]> = {},
@@ -166,14 +170,46 @@ function casting(
   };
 }
 
+const damageOrderFill = (
+  { kind, holeId }: DamageOrderHole,
+  damagedIds: DamageOrderHole["damagedIds"],
+): BattleFill => ({ kind, holeId, value: { damagedIds } });
+
+/**
+ * Resolves with the fills, and says who takes the damage first if the battle
+ * asks: the traveller named, or else the caster.
+ */
+function resolvedInOrder(
+  resolve: (...fills: readonly BattleFill[]) => BattleResolutionResult,
+  fills: readonly BattleFill[],
+  first?: CombatantId,
+): BattleResolutionResult {
+  const result = resolve(...fills);
+  const order =
+    result.tag === "needsHoles"
+      ? askedOf(result, "simultaneousDamageOrder")[0]
+      : undefined;
+  if (order === undefined) return result;
+  const [casterId, companionId] = order.damagedIds;
+  return resolve(
+    ...fills,
+    damageOrderFill(
+      order,
+      first === companionId ? [companionId, casterId] : [casterId, companionId],
+    ),
+  );
+}
+
 /** A blocked arrival with its one damage roll made. */
 function blockedCasting(
   session: BattleRuntimeSession,
   {
+    first,
     dice = [DICE],
     spatialFacts = [],
     ...value
   }: Partial<Teleport> & {
+    readonly first?: CombatantId;
     readonly dice?: readonly (readonly number[])[];
     readonly spatialFacts?: readonly BattleTargetSpatialFact[];
   } = {},
@@ -181,9 +217,14 @@ function blockedCasting(
   const cast = casting(session, { ...BLOCKED, ...value }, spatialFacts);
   const damage = requireResultHole(cast.resolve(), "rolledDice");
   const roll = damageRollFillWithGroups(damage, dice);
+  const unordered = (...fills: readonly BattleFill[]) =>
+    cast.resolve(roll, ...fills);
   return {
     damage,
-    resolve: (...fills: readonly BattleFill[]) => cast.resolve(roll, ...fills),
+    /** Leaves the order of the damages to the test. */
+    unordered,
+    resolve: (...fills: readonly BattleFill[]) =>
+      resolvedInOrder(unordered, fills, first),
   };
 }
 
@@ -585,31 +626,82 @@ describe("Dimension Door's blocked arrival", () => {
     );
   });
 
-  test("asks each traveller for its own Concentration save", () => {
-    const session = [spellCasterId, allyId].reduce(
-      concentrating,
-      teleportBattle(),
+  test("asks the caster who takes the damage first, once the damage is rolled", () => {
+    const session = teleportBattle();
+    const asked = blockedCasting(session).unordered();
+    if (asked.tag !== "needsHoles") throw new Error("Expected the question.");
+    expect(battleResolutionHolesForTest(asked)).toMatchObject([
+      {
+        kind: "simultaneousDamageOrder",
+        label: "Choose who takes the blocked arrival's damage first",
+        actorId: spellCasterId,
+        damagedIds: [spellCasterId, allyId],
+      },
+    ]);
+    // Nothing has happened yet.
+    expect(asked.state.combatants).toEqual(session.state.combatants);
+    assertBattleSnapshotCodecRoundTripForTest(asked.snapshot);
+  });
+
+  test.each<[string, DamageOrderHole["damagedIds"]]>([
+    ["names one traveller twice", [allyId, allyId]],
+    ["names both and one of them again", [spellCasterId, allyId, allyId]],
+    ["names a creature that stayed behind", [spellCasterId, spellTargetId]],
+  ])("refuses an order that %s", (_name, damagedIds) => {
+    const { unordered } = blockedCasting(teleportBattle());
+    const [order] = askedOf(unordered(), "simultaneousDamageOrder");
+    if (order === undefined) throw new Error("Expected the question.");
+    expectInvalid(
+      unordered(damageOrderFill(order, damagedIds)),
+      "The damage order must list each traveller once.",
     );
-    const cast = blockedCasting(session);
-    const casterSave = askedOf(cast.resolve(), "concentrationSavingThrow");
-    expect(casterSave.map((hole) => hole.combatantId)).toEqual([spellCasterId]);
-    const casterFails = casterSave.map((hole) =>
-      concentrationSavingThrowFill(hole, false),
+  });
+
+  test("refuses an order when nobody travels with the caster", () => {
+    const session = teleportBattle();
+    const [order] = askedOf(
+      blockedCasting(session).unordered(),
+      "simultaneousDamageOrder",
     );
-    const allySave = askedOf(
-      cast.resolve(...casterFails),
-      "concentrationSavingThrow",
-    );
-    expect(allySave.map((hole) => hole.combatantId)).toEqual([allyId]);
-    const { state } = requireResolved(
-      cast.resolve(
-        ...casterFails,
-        ...allySave.map((hole) => concentrationSavingThrowFill(hole, true)),
+    if (order === undefined) throw new Error("Expected the question.");
+    expectInvalid(
+      blockedCasting(session, { companion: null }).unordered(
+        damageOrderFill(order, order.damagedIds),
       ),
     );
-    expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
-    expect(requireCombatant(state, allyId).concentration).not.toBeNull();
   });
+
+  test.each([
+    ["caster", spellCasterId, allyId],
+    ["companion", allyId, spellCasterId],
+  ])(
+    "asks each traveller for its own Concentration save, the %s first",
+    (_name, first, second) => {
+      const session = [spellCasterId, allyId].reduce(
+        concentrating,
+        teleportBattle(),
+      );
+      const cast = blockedCasting(session, { first });
+      const firstSave = askedOf(cast.resolve(), "concentrationSavingThrow");
+      expect(firstSave.map((hole) => hole.combatantId)).toEqual([first]);
+      const firstFails = firstSave.map((hole) =>
+        concentrationSavingThrowFill(hole, false),
+      );
+      const secondSave = askedOf(
+        cast.resolve(...firstFails),
+        "concentrationSavingThrow",
+      );
+      expect(secondSave.map((hole) => hole.combatantId)).toEqual([second]);
+      const { state } = requireResolved(
+        cast.resolve(
+          ...firstFails,
+          ...secondSave.map((hole) => concentrationSavingThrowFill(hole, true)),
+        ),
+      );
+      expect(requireCombatant(state, first).concentration).toBeNull();
+      expect(requireCombatant(state, second).concentration).not.toBeNull();
+    },
+  );
 
   test("lets a traveller it drops to 0 Hit Points use Relentless Endurance", () => {
     const cast = blockedCasting(enduringBattle(5));
@@ -735,6 +827,29 @@ describe("Dimension Door's blocked arrival", () => {
       expect(hpOf(state, spellCasterId)).toBe(HP - 10);
     });
 
+    // The bond's caster has 6 Hit Points, and the roll comes to 10. Its own
+    // damage drops it, which ends the bond before the companion's damage; half
+    // of the companion's damage leaves it 1 Hit Point, and the bond in place.
+    test.each([
+      ["caster first", spellCasterId, 10],
+      ["companion first", allyId, 5],
+    ])(
+      "a caster about to drop shares its companion's damage only in time: %s",
+      (_name, first, companionLoses) => {
+        const { state } = requireResolved(
+          blockedCasting(
+            bonded(teleportBattle({ casterHp: 6 }), spellCasterId),
+            { first },
+          ).resolve(),
+        );
+        expect(hpOf(state, allyId)).toBe(HP - companionLoses);
+        expect(hpOf(state, spellCasterId)).toBe(0);
+        expect(
+          requireCombatant(state, allyId).activeEffects.map(({ kind }) => kind),
+        ).not.toContain("linkedDefenseResistanceDamageShare");
+      },
+    );
+
     test("asks the spell's caster for a Concentration save for each damage it takes", () => {
       const cast = blockedCasting(
         bonded(concentrating(teleportBattle(), spellCasterId), spellCasterId),
@@ -817,7 +932,9 @@ test("a Lich brings a creature along with the spell from its Stat Block", () => 
     requireResultHole(cast(blocked), "rolledDice"),
     [[1, 1, 1, 1]],
   );
-  const after = requireResolved(cast(blocked, roll)).state;
+  const after = requireResolved(
+    resolvedInOrder((...fills) => cast(blocked, roll, ...fills), []),
+  ).state;
   for (const id of [goblinId, fighterId])
     expect(hpOf(after, id)).toBe(hpOf(state, id) - 4);
 });

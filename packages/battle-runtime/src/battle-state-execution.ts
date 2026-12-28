@@ -10087,6 +10087,22 @@ export type BattleEndTurnOccurrenceOrderHole = {
     ...BattleEndTurnEffectOccurrenceOption[],
   ];
 };
+/**
+ * One effect damages two or more creatures at the same time, so the creature
+ * whose turn it is orders the damages (Simultaneous Effects). Each is dealt on
+ * the battle that the damage before it left.
+ */
+export type BattleSimultaneousDamageOrderHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "simultaneousDamageOrder";
+  readonly label: string;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  /** The creature whose turn it is, who orders. */
+  readonly actorId: CombatantId;
+  readonly damagedIds: DamagedTogether;
+};
+type DamagedTogether = readonly [CombatantId, CombatantId, ...CombatantId[]];
 export type BattleStartTurnOccurrenceOrderHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -10881,6 +10897,7 @@ export type BattleHole =
   | BattleConcentrationSavingThrowHole
   | BattleInterruptDecisionHole
   | BattleEndTurnOccurrenceOrderHole
+  | BattleSimultaneousDamageOrderHole
   | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
   | BattleConsumableRecipientHole
@@ -11017,6 +11034,12 @@ export type BattleSelfRestorationChoiceFill = {
   readonly value:
     | { readonly kind: "decline" }
     | { readonly kind: "remove"; readonly condition: SelfRestorationCondition };
+};
+/** Every creature the effect damages, in the order that it takes the damage. */
+export type BattleSimultaneousDamageOrderFill = {
+  readonly kind: "simultaneousDamageOrder";
+  readonly holeId: BattleHoleId;
+  readonly value: { readonly damagedIds: DamagedTogether };
 };
 export type BattleEndTurnOccurrenceOrderFill = {
   readonly kind: "endTurnOccurrenceOrder";
@@ -11531,6 +11554,7 @@ export type BattleFill =
     }
   | BattlePersistentAreaSourceTurnTranslationFill
   | BattleEndTurnOccurrenceOrderFill
+  | BattleSimultaneousDamageOrderFill
   | BattleSelfRestorationChoiceFill
   | BattleStartTurnOccurrenceOrderFill
   | BattleMovementFill

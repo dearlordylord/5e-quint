@@ -63,14 +63,33 @@ module spellAccompaniedTeleportationExamples {
     }
 
   run test_accompanied_teleport_blocked_arrival_damages_both_with_one_roll = {
-    val caster = travellerAfterTeleport(CASTER, ArrivalBlocked, 14)
-    val companion = travellerAfterTeleport(COMPANION, ArrivalBlocked, 14)
+    val alone = travellerAfterTeleport(CASTER, ArrivalBlocked, 14)
+    val together = { caster: CASTER, companion: COMPANION, bonded: false }
+    val casterFirst = travellersAfterBlockedArrival(together, CasterFirst, 14)
     all {
-      assert(caster.place == WhereItWas),
-      assert(caster.vitals.hitPoints == 16),
-      assert(companion.place == WhereItWas),
-      assert(companion.vitals.hitPoints == 0),
-      assert(legalVitals(companion.vitals)),
+      assert(alone.place == WhereItWas),
+      assert(alone.vitals.hitPoints == 16),
+      assert(casterFirst.caster.hitPoints == 16),
+      assert(casterFirst.companion.hitPoints == 0),
+      assert(legalVitals(casterFirst.companion)),
+      // Nothing binds the two, so the order changes nothing.
+      assert(casterFirst == travellersAfterBlockedArrival(together, CompanionFirst, 14)),
+    }
+  }
+
+  // A caster with 6 Hit Points keeps a Warding Bond on its companion, and the
+  // roll comes to 10. Damaged first, the caster drops and the bond is gone.
+  run test_accompanied_teleport_order_decides_whether_a_warding_bond_still_helps = {
+    val bonded = { caster: { ...CASTER, hitPoints: 6 }, companion: COMPANION, bonded: true }
+    val casterFirst = travellersAfterBlockedArrival(bonded, CasterFirst, 10)
+    val companionFirst = travellersAfterBlockedArrival(bonded, CompanionFirst, 10)
+    all {
+      assert(casterFirst.companion.hitPoints == 2),
+      assert(companionFirst.companion.hitPoints == 7),
+      assert(damageCompanion(bonded, 10).caster.hitPoints == 1),
+      assert(casterFirst.caster.hitPoints == 0),
+      assert(companionFirst.caster.hitPoints == 0),
+      assert(not(casterFirst.bonded) and not(companionFirst.bonded)),
     }
   }
 }

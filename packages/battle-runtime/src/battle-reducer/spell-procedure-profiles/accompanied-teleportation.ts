@@ -457,7 +457,7 @@ function resolveTeleportation(
         handledInterruptTrigger,
         casterId: actorId,
         sourceProcedureRef: invocation.sourceProcedureRef,
-        travellerIds: [actorId, ...companionIds],
+        companionId: companion?.combatantId ?? null,
         damage: invocation.teleportation.blockedArrivalDamage,
         teleportationHoleId: fill.holeId,
         spatialFacts: fill.spatialFacts ?? [],

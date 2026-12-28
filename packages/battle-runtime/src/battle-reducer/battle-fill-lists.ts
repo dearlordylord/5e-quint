@@ -72,6 +72,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       "sameSpellAreaMembership.areas": "set",
       // The targets save and take their damage in this order.
       "savingThrowOutcome.outcomes": "order",
+      "simultaneousDamageOrder.damagedIds": "order",
       "simultaneousEffectOrder.effects": "order",
       "spatialFacts.enemies": "set",
       "spatialFacts.targetIds": "set",

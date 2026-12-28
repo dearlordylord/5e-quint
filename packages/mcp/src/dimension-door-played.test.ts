@@ -4,11 +4,17 @@
 // teleport one willing creature. [...] If you, the other creature, or both would
 // arrive in a space occupied by a creature or completely filled by one or more
 // objects, you and any creature traveling with you each take 4d6 Force damage,
-// and the teleportation fails."
+// and the teleportation fails." And rules-glossary.md, "Simultaneous Effects":
+// "the person at the game table [...] whose turn it is decides the order in which
+// those things happen."
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { ACCOMPANIED_TELEPORTATION_INSTRUCTION } from "./battle-table-fact-instructions.ts";
+import {
+  ACCOMPANIED_TELEPORTATION_INSTRUCTION,
+  SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION,
+} from "./battle-table-fact-instructions.ts";
 import { fillBattleHoleInputSchema } from "./battle-tool-input.ts";
+import { bonds } from "./cancelled-battle-action.test-support.ts";
 import {
   type CharacterWishes,
   accepted,
@@ -60,12 +66,37 @@ const COMPANION: CharacterWishes = {
   options: [...COMMON, "hellish_rebuke"],
 };
 
-/** The tools make a Sorcerer, whose turn it is, and a Warlock beside it. */
-async function startsBattle(table: Table): Promise<void> {
+/**
+ * 35 Hit Points, Warding Bond, and Spell Slots for three castings of Dimension
+ * Door.
+ */
+const FRAIL_SORCERER_CLERIC: CharacterWishes = {
+  name: CASTER,
+  classPath: [
+    ...SORCERER.classPath,
+    "class_cleric",
+    "class_cleric",
+    "class_cleric",
+  ],
+  abilityScores: { str: 10, dex: 14, con: 8, int: 12, wis: 13, cha: 15 },
+  options: [...SORCERER.options, "warding_bond"],
+};
+/** 17 Hit Points. */
+const STURDIER_COMPANION: CharacterWishes = {
+  ...COMPANION,
+  classPath: ["class_warlock", "class_warlock"],
+};
+
+/** The tools make a caster, whose turn it is, and a Warlock beside it. */
+async function startsBattle(
+  table: Table,
+  caster: CharacterWishes,
+  companion: CharacterWishes,
+): Promise<void> {
   const initialCombatants = [];
   for (const [wishes, initiative] of [
-    [SORCERER, 20],
-    [COMPANION, 10],
+    [caster, 20],
+    [companion, 10],
   ] as const)
     initialCombatants.push({
       kind: "characterSession",
@@ -137,6 +168,17 @@ const teleportsAway =
 const rollsBlockedArrival = rollsSpellDamage(2, 2, 2, 2);
 const BLOCKED_ARRIVAL_DAMAGE = 8;
 
+const CASTER_FIRST = [CASTER, WARLOCK];
+const COMPANION_FIRST = [WARLOCK, CASTER];
+/** The caster's answer to who takes the damage first. */
+const damagesInOrder =
+  (damagedIds: readonly string[]): Answer =>
+  (hole) => {
+    if (hole.kind !== "simultaneousDamageOrder") return undefined;
+    expect(hole).toMatchObject({ actorId: CASTER, damagedIds: CASTER_FIRST });
+    return { value: { damagedIds } };
+  };
+
 const wrongTeleport = (
   changes: NonNullable<Parameters<typeof teleportsAway>[3]>,
 ) => teleportsAway(WARLOCK, "clear", () => [], changes);
@@ -191,6 +233,14 @@ const WRONG_ROLLS = [
   [2, 2, 2, 7],
   [2, 2, 2, 0],
 ].map((results) => rollsSpellDamage(...results));
+
+/** Orders that don't list each traveller once. */
+const WRONG_ORDERS = [
+  [CASTER],
+  [WARLOCK, WARLOCK],
+  [CASTER, WARLOCK, WARLOCK],
+  [CASTER, "nobody-here"],
+].map(damagesInOrder);
 
 /** Casts, and leaves open the question that the answers don't get past. */
 async function castsUpTo(
@@ -251,6 +301,12 @@ async function endsWithTheSlotSpent(table: Table): Promise<void> {
   ).toEqual([{ spellLevel: 4, count: 1, expended: 1 }]);
 }
 
+/** Both turns end, and it is the caster's turn again. */
+async function nextTurnOfTheCaster(table: Table): Promise<void> {
+  await table.endTurn();
+  await table.endTurn();
+}
+
 const hitPointsLost = (before: Played, after: Played) =>
   [CASTER, WARLOCK].map(
     (id) => Number(hitPointsOf(before, id)) - Number(hitPointsOf(after, id)),
@@ -262,7 +318,7 @@ describe.each(SURFACES)(
     const played = (name: string, game: (table: Table) => Promise<void>) =>
       it(name, () =>
         Table.openSaved(surface, async (table) => {
-          await startsBattle(table);
+          await startsBattle(table, SORCERER, COMPANION);
           await game(table);
         }),
       );
@@ -305,6 +361,7 @@ describe.each(SURFACES)(
         const offered = await table.act(castsDimensionDoor, [
           teleportsAway(WARLOCK, "blocked", reportsAsAsked),
           rollsBlockedArrival,
+          damagesInOrder(CASTER_FIRST),
         ]);
         expect(hitPointsLost(before, offered)).toEqual([
           BLOCKED_ARRIVAL_DAMAGE,
@@ -348,7 +405,7 @@ describe.each(SURFACES)(
     );
 
     played(
-      "refuses each wrong roll, and a blocked arrival can't be cancelled",
+      "refuses each wrong roll and order, and a blocked arrival can't be cancelled",
       async (table) => {
         const endTurn = await endTurnCall(table);
         const before = await table.played("read_battle_state", {});
@@ -364,7 +421,24 @@ describe.each(SURFACES)(
         await insistsOnAnAnswer(table, surface, endTurn);
         await expect(cancels(table)).rejects.toThrow("acceptedOutcome");
         expect(hitPointsLost(before, asked)).toEqual([0, 0]);
-        const failed = await table.settle(asked, [rollsBlockedArrival]);
+
+        await expect(
+          table.settle(asked, [rollsBlockedArrival]),
+        ).rejects.toThrow("Nobody answers");
+        const rolled = await table.played("read_battle_state", {});
+        for (const wrong of WRONG_ORDERS)
+          await expect(table.settle(rolled, [wrong])).rejects.toThrow(
+            /must list each traveller once|TODO/u,
+          );
+        await insistsOnAnAnswer(table, surface, endTurn);
+        await expect(cancels(table)).rejects.toThrow("acceptedOutcome");
+        expect(hitPointsLost(before, rolled)).toEqual([0, 0]);
+
+        // The question is still open in the saved game.
+        await table.reopen();
+        const failed = await table.settle(rolled, [
+          damagesInOrder(COMPANION_FIRST),
+        ]);
         expect(hitPointsLost(before, failed)).toEqual([
           BLOCKED_ARRIVAL_DAMAGE,
           BLOCKED_ARRIVAL_DAMAGE,
@@ -373,16 +447,52 @@ describe.each(SURFACES)(
       },
     );
 
+    // The caster has 11 Hit Points left, and the roll comes to 12. Its own damage
+    // drops it, which ends its Warding Bond before the companion's damage. Half of
+    // the companion's damage doesn't, so the bond halves that damage in time.
+    for (const [name, order, companionLoses] of [
+      ["the caster first, and the bond is gone", CASTER_FIRST, 12],
+      ["the companion first, and the bond halves it", COMPANION_FIRST, 6],
+    ] as const)
+      it(`damages a companion with the caster's Warding Bond: ${name}`, () =>
+        Table.openSaved(surface, async (table) => {
+          await startsBattle(table, FRAIL_SORCERER_CLERIC, STURDIER_COMPANION);
+          await table.act(castsSpell("Warding Bond"), [bonds(WARLOCK)]);
+          await nextTurnOfTheCaster(table);
+          await table.act(castsDimensionDoor, [
+            teleportsAway(null, "blocked"),
+            rollsSpellDamage(6, 6, 6, 6),
+          ]);
+          await nextTurnOfTheCaster(table);
+
+          const before = await table.played("read_battle_state", {});
+          expect(hitPointsOf(before, CASTER)).toBe(11);
+          const failed = await table.act(castsDimensionDoor, [
+            teleportsAway(WARLOCK, "blocked"),
+            rollsSpellDamage(3, 3, 3, 3),
+            damagesInOrder(order),
+          ]);
+          expect(hitPointsLost(before, failed)).toEqual([11, companionLoses]);
+          await table.goesOn();
+        }));
+
     played("tells the table what to report", async (table) => {
       await castsUpTo(table, "Nobody answers");
       // The regular surface says it beside the fill, and ChatGPT beside the question.
-      const told =
-        surface === "regular"
-          ? fillBattleHoleInputSchema
-          : (await table.call("read_battle_state", {})).json;
-      expect(JSON.stringify(told)).toContain(
-        ACCOMPANIED_TELEPORTATION_INSTRUCTION,
-      );
+      const told = async () =>
+        JSON.stringify(
+          surface === "regular"
+            ? fillBattleHoleInputSchema
+            : (await table.call("read_battle_state", {})).json,
+        );
+      expect(await told()).toContain(ACCOMPANIED_TELEPORTATION_INSTRUCTION);
+      await expect(
+        table.settle(await table.played("read_battle_state", {}), [
+          teleportsAway(WARLOCK, "blocked"),
+          rollsBlockedArrival,
+        ]),
+      ).rejects.toThrow("Nobody answers");
+      expect(await told()).toContain(SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION);
     });
   },
 );

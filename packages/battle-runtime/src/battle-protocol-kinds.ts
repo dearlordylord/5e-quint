@@ -257,6 +257,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "triggeredUseDecision" as const,
       ),
       byBattleFillKind(
+        "simultaneousDamageOrder",
+        () => "simultaneousDamageOrder" as const,
+      ),
+      byBattleFillKind(
         "simultaneousEffectOrder",
         () => "simultaneousEffectOrder" as const,
       ),

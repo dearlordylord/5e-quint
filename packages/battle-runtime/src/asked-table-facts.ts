@@ -283,6 +283,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "form",
     "point",
     "effects",
+    "damagedIds",
     "options",
     "occurrences",
     "conditions",

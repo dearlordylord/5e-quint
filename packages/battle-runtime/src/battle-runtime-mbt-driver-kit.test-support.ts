@@ -11359,6 +11359,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
       "Battle runtime MBT does not model teleport destination holes.",
     );
   }
+  if (hole.kind === "simultaneousDamageOrder") {
+    throw new Error(
+      "Battle runtime MBT does not model the order of simultaneous damages.",
+    );
+  }
   if (hole.kind === "accompaniedTeleportation") {
     throw new Error(
       "Battle runtime MBT does not model accompanied teleport holes.",

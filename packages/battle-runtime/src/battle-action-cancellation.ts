@@ -39,6 +39,7 @@ const ANSWER_KINDS = {
   readyDeclaration: "choice",
   selfRestorationChoice: "choice",
   selfTransformationModeChoice: "choice",
+  simultaneousDamageOrder: "choice",
   simultaneousEffectOrder: "choice",
   skillChoice: "choice",
   spatialMeleeSpellAttackProxyPosition: "choice",

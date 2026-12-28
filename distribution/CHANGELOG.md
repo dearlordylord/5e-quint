@@ -8,7 +8,9 @@
   (`companion`, or `null`), and whether the arrival is `clear` or `blocked`. A
   clear arrival reports each traveller in the result's `teleports`, and moving
   them stays with the client. A blocked one asks for a single 4d6 Force damage
-  roll for both travellers, and nobody moves (ASSUMPTIONS A172). The hole's
+  roll for both travellers, and nobody moves (ASSUMPTIONS A172). With a companion
+  it then asks a new hole, `simultaneousDamageOrder`: the caster's player lists
+  the hole's `damagedIds` in the order they take the damage. The first hole's
   `damageTakenReactionRequests` ask for what the companion needs to react to
   that damage, with Retaliation for example.
 - Breaking: the result's `teleports` can hold a second kind of outcome,

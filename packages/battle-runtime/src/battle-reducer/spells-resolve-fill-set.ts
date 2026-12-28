@@ -2201,6 +2201,14 @@ export function spellFillSet(
       continue;
     }
 
+    if (
+      fill.kind === "simultaneousDamageOrder" &&
+      invocation.procedure === "accompaniedTeleportation"
+    ) {
+      // The blocked arrival checks it, with everything else its damage asks.
+      continue;
+    }
+
     if (fill.kind === "attackDamageDisposition") {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
       if (

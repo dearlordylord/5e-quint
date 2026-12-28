@@ -60,6 +60,7 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "movableZoneRamMovement",
   "movableZoneRepositionMovement",
   "endTurnOccurrenceOrder",
+  "simultaneousDamageOrder",
   "selfRestorationChoice",
   "startTurnOccurrenceOrder",
   "temporaryHitPointChoice",

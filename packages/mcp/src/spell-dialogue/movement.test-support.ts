@@ -207,6 +207,20 @@ export function accompaniedTeleportation({
   );
 }
 
+/** Either of two creatures takes a blocked arrival's damage first. */
+export function simultaneousDamageOrder({
+  holeId,
+  damagedIds: [first, second, ...others],
+}: Asked<"simultaneousDamageOrder">): Handling {
+  return eitherPlay(
+    [[first, second] as const, [second, first] as const].map((order) => ({
+      kind: "simultaneousDamageOrder" as const,
+      holeId,
+      value: { damagedIds: [...order, ...others] },
+    })),
+  );
+}
+
 const zoneStep = (maximum: MovementFeet): MovementFeet =>
   movementFeet(Math.min(10, maximum));
 

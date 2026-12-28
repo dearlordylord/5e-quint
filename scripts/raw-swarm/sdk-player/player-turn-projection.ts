@@ -226,6 +226,7 @@ const PLAYER_HOLE_ADMISSION = {
   areaWindStrength: true,
   persistentAreaSourceTurnTranslation: true,
   endTurnOccurrenceOrder: true,
+  simultaneousDamageOrder: true,
   selfRestorationChoice: true,
   startTurnOccurrenceOrder: true,
   consumableRecipient: true,

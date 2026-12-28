@@ -2106,6 +2106,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    simultaneousDamageOrder: account(
+      "continuation",
+      "simultaneousDamageOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     endTurnOccurrenceOrder: account(
       "continuation",
       "endTurnOccurrenceOrder",

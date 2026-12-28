@@ -3357,6 +3357,17 @@ const EndTurnEffectOccurrenceOptionSchema = Schema.Struct({
   kind: Schema.Literals(BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS),
   occurrenceId: BattleHoleIdSchema,
 });
+const DamagedTogetherSchema = Schema.TupleWithRest(
+  Schema.Tuple([CombatantId, CombatantId]),
+  [CombatantId],
+);
+const SimultaneousDamageOrderHoleSchema = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("simultaneousDamageOrder"),
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  actorId: CombatantId,
+  damagedIds: DamagedTogetherSchema,
+});
 const EndTurnOccurrenceOrderHoleSchema = Schema.Struct({
   ...BattleHoleBaseSchema,
   kind: Schema.Literal("endTurnOccurrenceOrder"),
@@ -3573,6 +3584,7 @@ const AdditionalStructuralHolePayloadMembers = [
     }),
   ),
   pairedBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
+  pairedBattleHoleSchemaFromLabeled(SimultaneousDamageOrderHoleSchema),
   pairedBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
   pairedBattleHoleSchemaFromLabeled(ConsumableRecipientHoleSchema),
   pairedBattleHoleSchemaFromLabeled(
@@ -7071,6 +7083,11 @@ const battleFillUnionSchema = () =>
         moveFeet: MovementFeet,
         casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
       }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("simultaneousDamageOrder"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({ damagedIds: DamagedTogetherSchema }),
     }),
     Schema.Struct({
       kind: Schema.Literal("endTurnOccurrenceOrder"),
@@ -10789,6 +10806,9 @@ function serializedBattleHoleExecutionReferences(
         ),
       ],
       endTurnOccurrenceOrder: () => [],
+      simultaneousDamageOrder: (value) => [
+        source(value.sourceProcedureRef, value.actorId),
+      ],
       selfRestorationChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],

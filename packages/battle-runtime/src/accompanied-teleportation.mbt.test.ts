@@ -1,8 +1,11 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.ACCOMPANIED_TELEPORTATION
-// RAW trace: .references/srd-5.2.1/spells.md, "Dimension Door". The model says
-// which teleports are legal and what each traveller comes out with; the driver
-// plays each step through the acts that the battle offers.
+// RAW trace: .references/srd-5.2.1/spells.md, "Dimension Door" and "Warding
+// Bond", and rules-glossary.md, "Simultaneous Effects". The model says which
+// teleports are legal and what each traveller comes out with, whoever takes a
+// blocked arrival's damage first; the driver plays each step through the acts
+// that the battle offers.
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
@@ -10,6 +13,7 @@ import {
 } from "@dnd/shared/mbt-runner";
 import { DieRollResult, movementFeet } from "@dnd/shared/types";
 import { expect, it } from "vitest";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import {
   askedHole,
   begun,
@@ -33,12 +37,15 @@ import {
   quintVariantTag,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import {
   battleTablePositionId,
   type BattleFill,
   type BattleHole,
+  type BattleRuntimeSession,
   type CombatantId,
 } from "./index.ts";
+import { withState } from "./revivify.test-support.ts";
 import {
   spellCasterId,
   spellTargetId,
@@ -64,15 +71,21 @@ const driverSchema = {
   init: {
     casterHitPoints: mbtPickSchemas.int,
     companionHitPoints: mbtPickSchemas.int,
+    bonded: mbtPickSchemas.bool,
   },
   doTeleport: {
     distanceFeet: mbtPickSchemas.int,
     brings: mbtPickSchemas.bool,
-    fromCasterFeet: mbtPickSchemas.int,
-    fromDestinationFeet: mbtPickSchemas.int,
     casterSpaceBlocked: mbtPickSchemas.bool,
     companionSpaceBlocked: mbtPickSchemas.bool,
+    companionFirst: mbtPickSchemas.bool,
     damage: mbtPickSchemas.int,
+  },
+  doRefusedTeleport: {
+    distanceFeet: mbtPickSchemas.int,
+    brings: mbtPickSchemas.bool,
+    fromCasterFeet: mbtPickSchemas.int,
+    fromDestinationFeet: mbtPickSchemas.int,
   },
   doEndTurn: {},
   doRest: {},
@@ -83,9 +96,11 @@ type Teleport = {
   readonly brings: boolean;
   readonly fromCasterFeet: number;
   readonly fromDestinationFeet: number;
-  readonly casterSpaceBlocked: boolean;
-  readonly companionSpaceBlocked: boolean;
+  readonly arrival: "clear" | "blocked";
+};
+type BlockedArrival = {
   readonly damage: number;
+  readonly companionFirst: boolean;
 };
 
 /** The battle, and who arrived somewhere else in the step that led to it. */
@@ -94,26 +109,44 @@ type Played = {
   readonly arrived: readonly CombatantId[];
 };
 
-const openingPlay = (casterHp: number, targetHp: number): BattlePlay =>
-  openedPlay(
-    spellBattle({
-      preparedSpells: [spellRecord("dimension_door")],
-      spellSlots: SPELL_SLOTS,
-      casterHp,
-      casterMaxHp: MAX_HIT_POINTS,
-      targetHp,
-      targetMaxHp: MAX_HIT_POINTS,
+function openingPlay(
+  casterHp: number,
+  targetHp: number,
+  bonded: boolean,
+): BattlePlay {
+  const session = spellBattle({
+    preparedSpells: [spellRecord("dimension_door")],
+    spellSlots: SPELL_SLOTS,
+    casterHp,
+    casterMaxHp: MAX_HIT_POINTS,
+    targetHp,
+    targetMaxHp: MAX_HIT_POINTS,
+  });
+  return openedPlay(bonded ? withWardingBond(session) : session);
+}
+
+/** The caster's bond on its companion, which outlasts any trace. */
+const withWardingBond = (session: BattleRuntimeSession) =>
+  withState(
+    session,
+    battleStateWithAllocatedEffectForTest({
+      state: session.state,
+      ownerId: spellTargetId,
+      effect: {
+        kind: "linkedDefenseResistanceDamageShare",
+        sourceProcedureRef: battleProcedureExecutionRefForTest("bond"),
+        sourceCombatantId: spellCasterId,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
+      },
     }),
   );
 
-/** The table's answer: any traveller's blocked space blocks the arrival. */
 function reported(play: BattlePlay, teleport: Teleport): BattleFill {
-  const { brings, casterSpaceBlocked, companionSpaceBlocked } = teleport;
   return accompaniedTeleportationFill(
     askedHole(play, "accompaniedTeleportation"),
     {
       distanceFeet: movementFeet(teleport.distanceFeet),
-      companion: brings
+      companion: teleport.brings
         ? {
             combatantId: spellTargetId,
             disposition: "willing",
@@ -125,10 +158,7 @@ function reported(play: BattlePlay, teleport: Teleport): BattleFill {
             magicSuppressionTransit: [],
           }
         : null,
-      arrival:
-        casterSpaceBlocked || (brings && companionSpaceBlocked)
-          ? "blocked"
-          : "clear",
+      arrival: teleport.arrival,
     },
   );
 }
@@ -139,14 +169,31 @@ function diceOf(total: number): readonly number[] {
   return [0, 1, 2, 3].map((die) => even + (die < total % 4 ? 1 : 0));
 }
 
-function rolled({ kind, holeId }: BattleHole, damage: number): BattleFill {
-  if (kind !== "rolledDice")
-    throw new Error(`Expected the blocked arrival's roll, got ${kind}.`);
-  return {
-    kind,
-    holeId,
-    value: [{ results: diceOf(damage).map(DieRollResult) }],
-  };
+/** The table's answer to what a blocked arrival asks. */
+function blockedAnswer(
+  hole: BattleHole,
+  { damage, companionFirst }: BlockedArrival,
+): BattleFill {
+  switch (hole.kind) {
+    case "rolledDice":
+      return {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: [{ results: diceOf(damage).map(DieRollResult) }],
+      };
+    case "simultaneousDamageOrder":
+      return {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: {
+          damagedIds: companionFirst
+            ? [spellTargetId, spellCasterId]
+            : [spellCasterId, spellTargetId],
+        },
+      };
+    default:
+      throw new Error(`Unexpected question: ${hole.kind}.`);
+  }
 }
 
 /** Sends the answer that ends the spell, and reads who arrived from its result. */
@@ -170,25 +217,34 @@ function settled({ session, pending }: BattlePlay, fill: BattleFill): Played {
   };
 }
 
-/** Casts the spell, or gives up on it where the battle refuses the teleport. */
+const cast = (play: BattlePlay): BattlePlay =>
+  begun(play, spellAct({ session: play.session, spellId: "dimension_door" }));
+
+/** Casts the spell, and answers what it asks until it is over. */
 function teleported(
   play: BattlePlay,
   teleport: Teleport,
-): Played & { readonly refused: boolean } {
-  const asked = begun(
-    play,
-    spellAct({ session: play.session, spellId: "dimension_door" }),
-  );
-  const answer = reported(asked, teleport);
-  const tried = tryAnswer(asked, answer);
-  if (tried.tag === "refused")
-    return { play: cancelled(tried.play), arrived: [], refused: true };
-  return {
-    ...(tried.play.pending === null
-      ? settled(asked, answer)
-      : settled(tried.play, rolled(onlyHole(tried.play), teleport.damage))),
-    refused: false,
-  };
+  blocked: BlockedArrival,
+): Played {
+  let asked = cast(play);
+  let fill = reported(asked, teleport);
+  for (;;) {
+    const tried = tryAnswer(asked, fill);
+    if (tried.tag === "refused")
+      throw new Error("Expected the battle to take the answer.");
+    if (tried.play.pending === null) return settled(asked, fill);
+    asked = tried.play;
+    fill = blockedAnswer(onlyHole(asked), blocked);
+  }
+}
+
+/** Tries the teleport, and gives up on the spell once the battle refuses. */
+function refusedTeleport(play: BattlePlay, teleport: Teleport): BattlePlay {
+  const asked = cast(play);
+  const tried = tryAnswer(asked, reported(asked, teleport));
+  if (tried.tag !== "refused")
+    throw new Error("Expected the battle to refuse the teleport.");
+  return cancelled(tried.play);
 }
 
 function turnEnded(play: BattlePlay): BattlePlay {
@@ -203,7 +259,7 @@ function turnEnded(play: BattlePlay): BattlePlay {
 const createDriver = () =>
   defineDriver(driverSchema, () => {
     let played: Played = {
-      play: openingPlay(MAX_HIT_POINTS, MAX_HIT_POINTS),
+      play: openingPlay(MAX_HIT_POINTS, MAX_HIT_POINTS, false),
       arrived: [],
     };
     let refused = false;
@@ -212,10 +268,36 @@ const createDriver = () =>
       refused = false;
     };
     return {
-      init: ({ casterHitPoints, companionHitPoints }) =>
-        plays(openingPlay(casterHitPoints, companionHitPoints)),
-      doTeleport: (teleport) => {
-        ({ refused, ...played } = teleported(played.play, teleport));
+      init: ({ casterHitPoints, companionHitPoints, bonded }) =>
+        plays(openingPlay(casterHitPoints, companionHitPoints, bonded)),
+      doTeleport: ({
+        distanceFeet,
+        brings,
+        damage,
+        companionFirst,
+        ...space
+      }) => {
+        played = teleported(
+          played.play,
+          {
+            distanceFeet,
+            brings,
+            fromCasterFeet: 5,
+            fromDestinationFeet: 5,
+            // Any traveller's blocked space blocks the arrival.
+            arrival:
+              space.casterSpaceBlocked ||
+              (brings && space.companionSpaceBlocked)
+                ? "blocked"
+                : "clear",
+          },
+          { damage, companionFirst },
+        );
+        refused = false;
+      },
+      doRefusedTeleport: (teleport) => {
+        plays(refusedTeleport(played.play, { ...teleport, arrival: "clear" }));
+        refused = true;
       },
       doEndTurn: () => plays(turnEnded(played.play)),
       doRest: () => undefined,
@@ -243,22 +325,20 @@ function projection(
 
 function normalizeQuintState(raw: unknown) {
   const state = quintRecordField(quintStateRecord(raw), "qState");
-  const traveller = (field: string) => {
-    const outcome = quintRecordField(state, field);
-    return {
-      hitPoints: numberFromQuintInt(
-        quintRecordField(outcome, "vitals")["hitPoints"],
-        "hitPoints",
-      ),
-      arrived: quintVariantTag(outcome["place"]) === "AtDestination",
-    };
-  };
+  const travellers = quintRecordField(state, "qTravellers");
+  const traveller = (vitals: string, place: string) => ({
+    hitPoints: numberFromQuintInt(
+      quintRecordField(travellers, vitals)["hitPoints"],
+      "hitPoints",
+    ),
+    arrived: quintVariantTag(state[place]) === "AtDestination",
+  });
   return {
     turnOf: numberFromQuintInt(state["qTurnOf"], "qTurnOf"),
     acted: booleanField(state, "qActed"),
     refused: booleanField(state, "qRefused"),
-    caster: traveller("qCaster"),
-    companion: traveller("qCompanion"),
+    caster: traveller("caster", "qCasterPlace"),
+    companion: traveller("companion", "qCompanionPlace"),
   };
 }
 

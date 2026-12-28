@@ -30,6 +30,7 @@ import {
   OBJECT_IGNITION_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION,
   SPELL_ADDRESSEE_INSTRUCTION,
   SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
@@ -68,6 +69,10 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: ({ kind }) => kind === "accompaniedTeleportation",
     instruction: ACCOMPANIED_TELEPORTATION_INSTRUCTION,
+  },
+  {
+    applies: ({ kind }) => kind === "simultaneousDamageOrder",
+    instruction: SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION,
   },
   {
     applies: (hole) =>
