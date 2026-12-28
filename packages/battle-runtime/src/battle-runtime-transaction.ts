@@ -3493,21 +3493,20 @@ function resolveOperation(
     });
   return input.isReplay === true
     ? resolution
-    : (unaskedFactRefusal(input, resolution) ?? resolution);
+    : (unaskedReplyRefusal(input, resolution) ?? resolution);
 }
 
 /**
- * Refuses an operation that says a fact of the table which its question, as it
- * was asked, doesn't ask for. The question stays open. An answer that is wrong
+ * Refuses a new answer to no open question, or a fact its question doesn't ask
+ * for. The question stays open. An answer that is wrong
  * in another way keeps its own refusal, and only those before it are checked. A
  * saved game is replayed without this check: its answers were taken before.
  */
-function unaskedFactRefusal(
+function unaskedReplyRefusal(
   input: OperationToResolve,
   resolution: BattleRuntimeResolutionResult,
 ): InvalidResolution | null {
   for (const [index, fill] of answersOf(input.operation).entries()) {
-    if (tableFactsSaidBy(fill).length === 0) continue;
     const asked = questionsForAnswer(input, index);
     // After a Reaction window that the answers before it open, nobody has asked yet.
     if (asked === null) return null;
@@ -3542,7 +3541,10 @@ function unaskedFactIssue(
   const hole =
     sameId.find((candidate) => battleHoleAcceptsFill(candidate, fill)) ??
     sameId[0];
-  if (hole === undefined) return unaskedAnswerIssue(fill);
+  if (hole === undefined)
+    return tableFactsSaidBy(fill).length === 0
+      ? "No open question asks for this answer."
+      : unaskedAnswerIssue(fill);
   // A roll asked again keeps what its answer said before.
   const standing =
     operation.kind === "ordinarySubject" &&

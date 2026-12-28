@@ -1,0 +1,37 @@
+--- a/packages/battle-runtime/src/lab1349-paid-owner/composed-caller.test.ts
++++ b/packages/battle-runtime/src/lab1349-paid-owner/composed-caller.test.ts
+@@ -977,6 +977,7 @@
+   readonly poison?: boolean;
+ }) {
+   const { input, cast, raySubject } = openReverseWindow();
++  const nativeControl = process.env.LAB_REVERSE_NATIVE === "1";
+   let calls = 0;
+   let refuseCorrectedSave = false;
+   const resolve: BattleProcedureRoute["resolve"] = (admitted) => {
+@@ -999,7 +1000,7 @@
+     );
+   };
+   const dependencies = new Map([[RAY_IMPLEMENTATION_ID, resolve]]);
+-  const opened = settleBattleRuntimeTransactionWithProcedure({
++  const opened = nativeControl ? settleBattleRuntimeTransaction(input) : settleBattleRuntimeTransactionWithProcedure({
+     ...input,
+     procedure: {
+       subject: raySubject,
+@@ -1008,7 +1009,7 @@
+     },
+   });
+   const target = reversePending(opened, raySubject);
+-  expect(calls).toBeGreaterThan(0);
++  if (!nativeControl) expect(calls).toBeGreaterThan(0);
+ 
+   function rayReply(
+     pending: ReturnType<typeof reversePending>,
+@@ -1016,7 +1017,7 @@
+   ) {
+     const previousCalls = calls;
+     const answer = reverseReply(pending.handle, pending.frontier, fill);
+-    expect(calls).toBeGreaterThan(previousCalls);
++    if (!nativeControl) expect(calls).toBeGreaterThan(previousCalls);
+     return answer;
+   }
+ 
