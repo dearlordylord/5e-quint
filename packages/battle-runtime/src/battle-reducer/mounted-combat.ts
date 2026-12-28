@@ -34,6 +34,7 @@ import {
 } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
+import { subjectIsInProgress } from "./subject-in-progress.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 /** A rider, the mount it is on, and what its falls have settled. */
@@ -394,14 +395,6 @@ export function ridesOwingFallSave(state: BattleState): readonly BattleRide[] {
           (isProne(state, rider) && !riding.riderProneSettled) ||
           (isProne(state, mount) && !riding.mountProneSettled),
       );
-}
-
-/** A subject that has begun, or a Reaction to it, goes on before any save. */
-function subjectIsInProgress(state: BattleState): boolean {
-  return (
-    state.interruptStack.length > 0 ||
-    state.subjectResolutionPhase.kind === "subjectContinuation"
-  );
 }
 
 /** The battle once the save has settled what has happened to the ride. */

@@ -19,7 +19,11 @@ import {
   creatureIsEnclosed,
   isEnclosingBarrierEffect,
 } from "./enclosing-barrier.ts";
-import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { unarmedStrikeWithRaisedStrength } from "./character-attack-ability-scores.ts";
 import {
   difficultyClass,
@@ -100,6 +104,7 @@ export {
 } from "./attack-spatial.ts";
 import {
   effectiveMovementSpeed,
+  effectiveWalkSpeed,
   representedMovementSpeedKinds,
 } from "./movement-speed-facts.ts";
 import { rolledTurnBehaviorForbidsMovement } from "./rolled-turn-behavior.ts";
@@ -109,6 +114,24 @@ export function halfSpeedRoundedDown(speed: MovementFeet): MovementFeet {
   return movementFeet(Math.floor(Number(speed) / 2));
 }
 
+/**
+ * How far a rider can still move by itself outside its own move, such as with a
+ * Readied movement: it has to dismount first, which costs "half your Speed
+ * (round down)" and isn't open to it while Prone (ASSUMPTIONS A213).
+ */
+export function movementAfterDismounting(
+  state: BattleState,
+  creature: BattleCreatureState,
+  budgetFeet: MovementFeet,
+): MovementFeet {
+  if (creature.riding === undefined) return budgetFeet;
+  const costFeet = halfSpeedRoundedDown(effectiveWalkSpeed(state, creature));
+  return hasCondition(combatantConditions(state, creature), "prone")
+    ? movementFeet(0)
+    : movementFeet(Math.max(0, Number(budgetFeet) - Number(costFeet)));
+}
+
+/** Half a creature's Speed, given to it outside its own move. */
 export function halfCurrentSpeedMovementBudget(
   state: BattleState,
   actorId: CombatantId,
@@ -126,8 +149,10 @@ export function halfCurrentSpeedMovementBudget(
   const speedKinds = representedMovementSpeedKinds(state, actor).map(
     (kind) => ({
       kind,
-      movementBudgetFeet: halfSpeedRoundedDown(
-        effectiveMovementSpeed(state, actor, kind),
+      movementBudgetFeet: movementAfterDismounting(
+        state,
+        actor,
+        halfSpeedRoundedDown(effectiveMovementSpeed(state, actor, kind)),
       ),
     }),
   );

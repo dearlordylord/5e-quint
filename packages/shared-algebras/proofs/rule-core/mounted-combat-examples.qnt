@@ -66,8 +66,20 @@ module mountedCombatExamples {
       assert(not(enclosedRider.rider.prone)),
       assert(not(canMount(ON_FOOT.withMount({ ...ON_FOOT.mount, enclosed: true }), 5))),
       assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, enclosed: true }), 5))),
+      assert(not(isMounted(afterBarrierEnds(enclosedMount)))),
+      assert(canMount({ ...afterBarrierEnds(enclosedMount), rider: ON_FOOT.rider }, 5)),
     }
   }
+
+  run test_a_rider_pays_to_get_off_when_it_moves_outside_its_move =
+    all {
+      assert(readiedMovementFeet(ON_FOOT) == 30),
+      assert(readiedMovementFeet(RIDING) == 15),
+      // A feature that lets it move half its Speed.
+      assert(movementAfterDismounting(RIDING, 15) == 0),
+      assert(readiedMovementFeet(afterRiderKnockedProne(RIDING)) == 0),
+      assert(readiedMovementFeet(afterRiderEnclosed(RIDING)) == 0),
+    }
 
   run test_a_mount_moves_and_acts_on_the_turn_it_is_mounted =
     all {

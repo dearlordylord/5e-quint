@@ -2,8 +2,9 @@
 // RAW trace: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
 // spells.md, "Find Steed". A caster rides its steed beside a second spellcaster
 // that shoves them, pushes both with Thunderwave, or casts Command, Gaseous Form
-// or Resilient Sphere on one of them. The model says what each step does; the
-// driver plays it through the acts that the battle offers.
+// or Resilient Sphere on one of them, while it may have a movement readied. The
+// model says what each step does; the driver plays it through the acts that the
+// battle offers.
 import {
   hasCondition,
   removeCondition,
@@ -17,7 +18,6 @@ import { movementFeet } from "@dnd/shared/types";
 import { expect, it } from "vitest";
 import { creatureIsMistCloud } from "./active-effect/mist-cloud-form.ts";
 import { playedThrough, type BattlePlay } from "./battle-play.test-support.ts";
-import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-state-execution.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { creatureIsEnclosed } from "./battle-reducer/enclosing-barrier.ts";
@@ -45,8 +45,12 @@ import {
   commandedToHalt,
   creature,
   enclosed,
+  isProne,
   isRiding,
   mountActed,
+  movementReadied,
+  readiedMovementOf,
+  readiedMovementReleased,
   riderId,
   thunderwaved,
   turnedToMist,
@@ -76,6 +80,9 @@ const driverSchema = {
   doCompelMount: {},
   doBecomeMistyCloud: { riderDoes: mbtPickSchemas.bool },
   doEnclose: { enclosesRider: mbtPickSchemas.bool },
+  doEndEnclosure: {},
+  doReadyMovement: {},
+  doReleaseMovement: { feet: mbtPickSchemas.int },
   doMountDropsProne: {},
   doSave: { total: mbtPickSchemas.int },
   doEndTurn: {},
@@ -175,6 +182,13 @@ const createMountedCombatDriver = () =>
       doEnclose: ({ enclosesRider }) => {
         play = enclosed(play, enclosesRider ? riderId : steedId);
       },
+      doEndEnclosure: commands("endConcentration"),
+      doReadyMovement: () => {
+        play = movementReadied(play);
+      },
+      doReleaseMovement: ({ feet }) => {
+        play = readiedMovementReleased(play, feet);
+      },
       doCompelMount: () => {
         play = commandedToHalt(play, steedId);
       },
@@ -199,8 +213,6 @@ function projection(play: BattlePlay) {
     turn === "RidersTurn" && creature(play, steedId).turnAsMount !== undefined;
   const movementLeft = (id: typeof riderId) =>
     Number(battleMovementBudgetForActor(state, id).remainingFeet);
-  const isProne = (id: typeof riderId) =>
-    hasCondition(combatantConditions(state, creature(play, id)), "prone");
   const isMisty = (id: typeof riderId) =>
     creatureIsMistCloud(creature(play, id));
   const isEnclosed = (id: typeof riderId) =>
@@ -208,7 +220,7 @@ function projection(play: BattlePlay) {
   return {
     turn,
     mounted: isRiding(play),
-    riderProne: isProne(riderId),
+    riderProne: isProne(play, riderId),
     riderMisty: isMisty(riderId),
     mountMisty: isMisty(steedId),
     riderEnclosed: isEnclosed(riderId),
@@ -217,7 +229,7 @@ function projection(play: BattlePlay) {
       turn === "RidersTurn" && !isMisty(riderId) && !isEnclosed(riderId)
         ? movementLeft(riderId)
         : null,
-    mountProne: isProne(steedId),
+    mountProne: isProne(play, steedId),
     mountDodging: creature(play, steedId).dodging,
     mountDisengaged: directed
       ? creature(play, steedId).turnAsMount?.disengaged
@@ -227,7 +239,8 @@ function projection(play: BattlePlay) {
   };
 }
 
-function offersOf({ session }: BattlePlay) {
+function offersOf(play: BattlePlay) {
+  const { session } = play;
   const acts = discoverBattleActs(session);
   const offers = (command: BattleRuntimeCommand) =>
     acts.some(
@@ -244,8 +257,15 @@ function offersOf({ session }: BattlePlay) {
     mountActsForItself: acts.some(
       ({ subject }) => subject.tag === "action" && subject.actorId === steedId,
     ),
+    readiedMovementFeet: readiedFeetOf(play),
   };
 }
+
+/** Left out for a misty cloud, which has a Speed of its own. */
+const readiedFeetOf = (play: BattlePlay): number =>
+  creatureIsMistCloud(creature(play, riderId))
+    ? 0
+    : Number(readiedMovementOf(play)?.movement.movementBudgetFeet ?? 0);
 
 function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
   const state = quintRecordField(quintStateRecord(raw), "qState");
@@ -283,6 +303,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
       directMount: booleanField(offers, "directMount"),
       save: booleanField(offers, "save"),
       mountActsForItself: booleanField(offers, "mountActsForItself"),
+      readiedMovementFeet: Number(offers["readiedMovementFeet"]),
     },
   };
 }

@@ -12,18 +12,28 @@ import {
   openedPlay,
   onlyHole,
   playedThrough,
+  submitToBattle,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import {
   damageRollFillWithGroups,
+  interruptDecisionFill,
+  movementFill,
+  readyDeclarationFillForTest,
   savingThrowOutcomeFill,
   testMovementPath,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import type { BattleCreatureState } from "./battle-state-execution.ts";
 import type { BattleMountAction } from "./battle-subjects.ts";
-import { steedBattle, steedId, withSteed } from "./find-steed.test-support.ts";
+import {
+  actOf,
+  steedBattle,
+  steedId,
+  withSteed,
+} from "./find-steed.test-support.ts";
 import { gaseousFormUnitId } from "./gaseous-form.test-support.ts";
 import {
   discoverBattleActs,
@@ -81,7 +91,7 @@ const CASTING_FOE: SteedBattle = {
       { spellLevel: 1, count: 4 },
       { spellLevel: 2, count: 4 },
       { spellLevel: 3, count: 1 },
-      { spellLevel: 4, count: 1 },
+      { spellLevel: 4, count: 4 },
     ],
   }),
 };
@@ -155,6 +165,80 @@ export const enclosed = (
   targetId: CombatantId,
 ): BattlePlay =>
   openedPlay(resilientSphereCast(session, targetId, "failed", spellTargetId));
+
+/** The rider's Ready action, for a movement. */
+export const movementReadied = (play: BattlePlay): BattlePlay =>
+  playedThrough(
+    play,
+    actOf(
+      play.session,
+      ({ subject }) => subject.tag === "action" && subject.action === "ready",
+    ),
+    (hole) =>
+      readyDeclarationFillForTest(hole, "the foe acts", { kind: "movement" }),
+  );
+
+/** The Reaction window for its Readied movement once the foe acts, or null. */
+export function readiedMovementOf(play: BattlePlay) {
+  const report = commandAct(play, "reportReadyTrigger");
+  if (report === undefined) return null;
+  const opened = submitToBattle(play.session, null, {
+    kind: "ordinarySubject",
+    subject: report.subject,
+    fills: [],
+  });
+  // Nobody can respond.
+  if (opened.tag === "settled") return null;
+  if (opened.tag !== "needsHoles")
+    throw new Error(`Expected a Reaction window, got ${opened.tag}.`);
+  const { frontier } = opened.resolution.envelope;
+  if (frontier.kind !== "interruptDecision")
+    throw new Error(`Expected a Reaction window, got ${frontier.kind}.`);
+  const holes = frontier.choices.flatMap((choice) =>
+    choice.kind === "nestedProcedure" ? choice.initialHoles : [],
+  );
+  return {
+    opened,
+    decision: frontier.decisionHole,
+    movement: requireHole(holes, "movement"),
+  };
+}
+
+/** The Readied movement that the caster releases as a Reaction. */
+export function tryReadiedMovement(play: BattlePlay, feet: number) {
+  const window = readiedMovementOf(play);
+  if (window === null) throw new Error("No Readied movement to release.");
+  const { opened, decision, movement } = window;
+  return submitToBattle(opened.resolution.session, opened.transaction, {
+    kind: "interruptDecision",
+    fill: interruptDecisionFill(decision, {
+      kind: "resolve",
+      responderId: riderId,
+      choice: {
+        kind: "releaseReadiedMovement",
+        fills: [
+          movementFill(movement, {
+            path: testMovementPath({
+              distanceFeet: feet,
+              activity: isProne(play, riderId) ? "crawling" : "ordinary",
+            }),
+            provokedOpportunityAttacks: [],
+          }),
+        ],
+      },
+    }),
+  });
+}
+
+export function readiedMovementReleased(
+  play: BattlePlay,
+  feet: number,
+): BattlePlay {
+  const result = tryReadiedMovement(play, feet);
+  if (result.tag !== "settled")
+    throw new Error(`Expected the movement to settle, got ${result.tag}.`);
+  return openedPlay(result.session);
+}
 
 export const commandedToHalt = (
   play: BattlePlay,
@@ -243,7 +327,10 @@ function moverOf({ pending }: BattlePlay): CombatantId {
 }
 
 export const isProne = (play: BattlePlay, id: CombatantId): boolean =>
-  hasCondition(creature(play, id).standaloneConditions, "prone");
+  hasCondition(
+    combatantConditions(play.session.state, creature(play, id)),
+    "prone",
+  );
 
 export function offered(
   play: BattlePlay,

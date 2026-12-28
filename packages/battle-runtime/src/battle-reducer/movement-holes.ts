@@ -18,6 +18,7 @@ import {
   effectiveMovementSpeed,
   effectiveWalkSpeed,
   halfSpeedRoundedDown,
+  movementAfterDismounting,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { maxFixedCostMovementReplacementDistanceFeet } from "./fixed-cost-movement-replacement.ts";
@@ -136,20 +137,21 @@ export function readiedMovementHole(
   fleesFromId?: CombatantId,
 ): OrdinaryMovementHole {
   const actor = state.combatants.get(actorId);
+  // What a spell sends away doesn't dismount for it.
+  const budgetForActor =
+    fleesFromId === undefined
+      ? releasedMovementBudgetForActor
+      : readiedMovementBudgetForActor;
   const speedKinds =
     actor === undefined
       ? []
       : representedMovementSpeedKinds(state, actor).map((kind) => ({
           kind,
-          movementBudgetFeet: readiedMovementBudgetForActor(
-            state,
-            actorId,
-            kind,
-          ),
+          movementBudgetFeet: budgetForActor(state, actorId, kind),
         }));
   return movementHoleWithBudget(
     actorId,
-    readiedMovementBudgetForActor(state, actorId),
+    budgetForActor(state, actorId),
     movementTableFacts(state, actorId, battleObserverSenses, fleesFromId),
     speedKinds,
   );
@@ -185,6 +187,19 @@ export function readiedMovementBudgetForActor(
   return actor === undefined || creatureIsEnclosed(actor)
     ? movementFeet(0)
     : effectiveMovementSpeed(state, actor, speedKind);
+}
+
+/** What a creature can move when it releases its Readied movement. */
+export function releasedMovementBudgetForActor(
+  state: BattleState,
+  actorId: CombatantId,
+  speedKind: BattleMovementSpeedKind = "walk",
+): MovementFeet {
+  const actor = state.combatants.get(actorId);
+  const budgetFeet = readiedMovementBudgetForActor(state, actorId, speedKind);
+  return actor === undefined
+    ? budgetFeet
+    : movementAfterDismounting(state, actor, budgetFeet);
 }
 
 /** The roll an enclosed creature can give its barrier now, or null if it can't. */

@@ -17,7 +17,10 @@ import {
 } from "./battle-play.test-support.ts";
 import { battleTable } from "./battle-table.test-support.ts";
 import { fallen, lands } from "./fall-damage.test-support.ts";
-import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
+import {
+  battleMovementBudgetForActor,
+  halfCurrentSpeedMovementBudget,
+} from "./battle-reducer/movement-speed.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   characterAttackSubjectForTest,
@@ -55,11 +58,15 @@ import {
   mountActed,
   mountActionAct,
   mountedAnswer,
+  movementReadied,
   offered,
+  readiedMovementOf,
+  readiedMovementReleased,
   onSteedBesideCaster,
   onSteed,
   riderId,
   thunderwaved,
+  tryReadiedMovement,
   turnedToMist,
   withCondition,
   withCreature,
@@ -442,8 +449,50 @@ describe("falling off", () => {
       const ridersTurn = commanded(cast, "endTurn");
       expect(turnOf(ridersTurn)).toBe(riderId);
       expect(commandAct(ridersTurn, "mountCreature")).toBeUndefined();
+      const over = commanded(commanded(cast, "endConcentration"), "endTurn");
+      expect(isRiding(commanded(over, "mountCreature"))).toBe(true);
     },
   );
+
+  // "During your move, you can ... dismount. Doing so costs an amount of movement
+  // equal to half your Speed (round down)."
+  describe("a rider that moves by itself outside its own move", () => {
+    const readied = () =>
+      commanded(
+        commanded(
+          movementReadied(commanded(besideFoe(), "endTurn")),
+          "endTurn",
+        ),
+        "endTurn",
+      );
+    const budgetOf = (play: BattlePlay) =>
+      readiedMovementOf(play)?.movement.movementBudgetFeet;
+
+    test("pays for getting off with its Readied movement", () => {
+      const foesTurn = readied();
+      expect(isRiding(foesTurn)).toBe(true);
+      expect(budgetOf(foesTurn)).toBe(15);
+      expect(tryReadiedMovement(foesTurn, 20).tag).toBe("invalid");
+      const moved = readiedMovementReleased(foesTurn, 15);
+      expect(isRiding(moved)).toBe(false);
+      expect(commandAct(moved, "saveToStayMounted")).toBeUndefined();
+    });
+
+    test("can't while it is Prone", () => {
+      expect(
+        readiedMovementOf(withCondition(readied(), riderId, "prone")),
+      ).toBeNull();
+    });
+
+    test("has none left when a feature gives it half its Speed", () => {
+      const play = besideFoe();
+      const feet = ({ session }: BattlePlay) =>
+        halfCurrentSpeedMovementBudget(session.state, riderId)
+          .movementBudgetFeet;
+      expect(feet(play)).toBe(0);
+      expect(feet(thunderwaved(play, [riderId]))).toBe(15);
+    });
+  });
 
   const besideFoe = () =>
     commanded(commanded(onSteedBesideCaster(), "endTurn"), "endTurn");

@@ -330,6 +330,20 @@ module mountedCombat {
   // What moves the rider alone takes it off its mount.
   pure def afterRiderMovedAlone(pair: Pair): Pair = { ...pair, seat: OnFoot }
 
+  // How far a rider can move by itself outside its own move, such as with a
+  // Readied movement, once it has paid for getting off.
+  pure def movementAfterDismounting(pair: Pair, budgetFeet: int): int = {
+    val left = budgetFeet - halfSpeedCostFeet(pair.rider.speedFeet)
+    if (not(isMounted(pair))) budgetFeet
+    else if (pair.rider.prone or left < 0) 0
+    else left
+  }
+
+  // A barrier leaves no room to move.
+  pure def readiedMovementFeet(pair: Pair): int =
+    if (pair.rider.enclosed) 0
+    else movementAfterDismounting(pair, pair.rider.speedFeet)
+
   // A ride ends without a save once the mount can't carry its rider any more.
   pure def afterRideChecked(pair: Pair): Pair =
     if (mountCanCarryRider(pair)) pair else { ...pair, seat: OnFoot }
@@ -345,6 +359,13 @@ module mountedCombat {
 
   pure def afterMountEnclosed(pair: Pair): Pair =
     afterRideChecked({ ...pair, mount: { ...pair.mount, enclosed: true } })
+
+  // The spell that had enclosed one of them is over. Nobody mounts by that.
+  pure def afterBarrierEnds(pair: Pair): Pair = {
+    ...pair,
+    rider: { ...pair.rider, enclosed: false },
+    mount: { ...pair.mount, enclosed: false },
+  }
 
   pure def fallOffSaveIsDue(pair: Pair): bool =
     match pair.seat {

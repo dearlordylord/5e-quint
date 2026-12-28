@@ -11,7 +11,6 @@ import type {
   BattleUnitFeatureDecisionHole,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
-import type { BattleMovementSpeedKind } from "../battle-subjects.ts";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import {
   battleTablePositionId,
@@ -29,10 +28,7 @@ import { applyBattleMovement } from "./battle-movement.ts";
 import { frightenedSourceApproachIssue } from "./frightened-approach.ts";
 import { unprovokingMovementTableFacts } from "./movement-fact-requests.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
-import {
-  effectiveMovementSpeed,
-  representedMovementSpeedKinds,
-} from "./movement-speed-facts.ts";
+import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import {
   triggeredUseEntry,
   triggeredUseFollowUp,
@@ -67,13 +63,9 @@ type HamstringBlowEffect = Extract<
   { readonly kind: "hamstringBlow" }
 >;
 
-type ForcefulBlowMovementBudget = {
-  readonly movementBudgetFeet: ReturnType<typeof movementFeet>;
-  readonly speedKinds: readonly {
-    readonly kind: BattleMovementSpeedKind;
-    readonly movementBudgetFeet: ReturnType<typeof movementFeet>;
-  }[];
-};
+type ForcefulBlowMovementBudget = ReturnType<
+  typeof halfCurrentSpeedMovementBudget
+>;
 
 type ForcefulBlowFollowUps = {
   readonly moveDecision: TriggeredUseFollowUp<"unitFeatureDecision">;
@@ -465,36 +457,12 @@ function forcefulBlowMovementBudget(
   attackerId: CombatantId,
   distance: ForcefulBlowEffect["selfMovement"]["distance"],
 ): ForcefulBlowMovementBudget {
-  const attacker = state.combatants.get(attackerId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: the attacker stays in the combatant map through the uses at its attack's hit. */
-  if (attacker === undefined) {
-    return { movementBudgetFeet: movementFeet(0), speedKinds: [] };
-  }
-  /* v8 ignore stop -- @preserve */
-  const speedKinds = representedMovementSpeedKinds(state, attacker).map(
-    (kind) => ({
-      kind,
-      movementBudgetFeet: Match.value(distance).pipe(
-        Match.when("halfSpeed", () =>
-          movementFeet(
-            Math.floor(
-              Number(effectiveMovementSpeed(state, attacker, kind)) / 2,
-            ),
-          ),
-        ),
-        Match.exhaustive,
-      ),
-    }),
-  );
-  return {
-    movementBudgetFeet: movementFeet(
-      Math.max(
-        0,
-        ...speedKinds.map((speedKind) => Number(speedKind.movementBudgetFeet)),
-      ),
+  return Match.value(distance).pipe(
+    Match.when("halfSpeed", () =>
+      halfCurrentSpeedMovementBudget(state, attackerId),
     ),
-    speedKinds,
-  };
+    Match.exhaustive,
+  );
 }
 
 function forcefulBlowMovementDecisionHole(

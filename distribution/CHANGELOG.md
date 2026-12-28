@@ -9,7 +9,9 @@
   `targetSpatialFacts` hole for the fact in its `mountReachRequest`, a new fact
   kind `mountWithin5Feet`. A mounted creature's snapshot has `mountId`, and
   `move` isn't offered to it. When a rider owes the saving throw against falling
-  off, `saveToStayMounted` is the only act offered, whoever's turn it is. Other
+  off, `saveToStayMounted` is the only act offered, whoever's turn it is. A
+  rider's Readied movement, and movement that a feature gives it, are shorter by
+  half its Speed, which it pays to get off. Other
   mounts can't be ridden yet, and a Lance is still Two-Handed for a rider.
 - Fixed: Twinned Spell costs its Sorcery Point on Heroism and Freedom of
   Movement. Before, the second target was free.

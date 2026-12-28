@@ -54,6 +54,7 @@ import {
   type BattleDirectedRide,
   type BattleRide,
 } from "./mounted-combat.ts";
+import { dashIncreaseFeet } from "./mobility-actions.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   battleMovementBudgetForActor,
@@ -314,7 +315,8 @@ function mountAfterAction(
     Match.when("dash", () =>
       withTurn({
         ...acted,
-        dashMovementBonusFeet: effectiveWalkSpeed(state, mount),
+        // The steed walks and flies at the same Speed.
+        dashMovementBonusFeet: dashIncreaseFeet(state, mount, "walk"),
       }),
     ),
     Match.when("disengage", () => withTurn({ ...acted, disengaged: true })),
