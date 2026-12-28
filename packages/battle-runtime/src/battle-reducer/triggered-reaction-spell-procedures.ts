@@ -58,7 +58,6 @@ import {
 import { invalidResult } from "./result-helpers.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import { stateAfterSpellCastDeclared } from "./spell-cast-declaration.ts";
-import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
 import { expendReactionSpellSlot } from "./reaction-spell-resolution.ts";
 import {
   spendSpellAccessResource,
