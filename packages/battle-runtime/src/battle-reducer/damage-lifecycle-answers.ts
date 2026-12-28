@@ -17,8 +17,6 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
-  concentrationSavingThrowHole,
-  damageLifecycleConcentrationSavingThrowFillCheck,
   damageLifecycleConcentrationSavingThrowHoles,
   resolveSaveGatedConditionDamageRepeatSave,
   type BattleHitPointDamageApplication,
@@ -26,7 +24,6 @@ import {
 import { fillsBelongToDeclaredHoles } from "./fill-hole-protocol.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { answersSharedDamageDisposition } from "./shared-damage-disposition.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 
 /** One damage roll's damage to one creature, and the subject it comes from. */
@@ -56,96 +53,117 @@ export type DamageConcentrationAnswers = Pick<
   | "linkedDefenseResistanceDamageShareConcentrationSavingThrows"
 >;
 
+type AnsweredDamage = {
+  readonly tag: "ok";
+  readonly answers: DamageApplicationAnswers;
+  readonly holeIds: readonly BattleHoleId[];
+};
+
 /** What taking the damage asks: repeated saves, Concentration, and dropping to 0 Hit Points. */
-export function damageLifecycleAnswers(input: DamageLifecycleInput):
-  | {
-      readonly tag: "ok";
-      readonly answers: DamageApplicationAnswers;
-      readonly holeIds: readonly BattleHoleId[];
-    }
+export function damageLifecycleAnswers({
+  subject,
+  damageRollHoleId,
+  ...damage
+}: DamageLifecycleInput):
+  | AnsweredDamage
   | { readonly tag: "result"; readonly result: BattleResolutionResult } {
-  const { state, subject, fills, target, damageAmount } = input;
-  const result = (value: BattleResolutionResult) =>
-    ({ tag: "result", result: value }) as const;
+  const { state } = damage;
+  const answered = damageApplicationAnswers({
+    ...damage,
+    damageOccurrenceKey:
+      saveGatedConditionDamageOccurrenceKeyForHole(damageRollHoleId),
+  });
+  switch (answered.tag) {
+    case "ok":
+      return answered;
+    case "invalid":
+      return {
+        tag: "result",
+        result: invalidResult(state, "invalidFill", answered.message),
+      };
+    case "needsHoles":
+      return {
+        tag: "result",
+        result: needsHolesResult(state, subject, answered.holes),
+      };
+  }
+}
+
+/**
+ * The same questions for one of several damages. It reads only the fills that
+ * answer them, so the caller checks that no other fill is left over.
+ */
+export function damageApplicationAnswers(
+  input: Omit<DamageLifecycleInput, "subject" | "damageRollHoleId"> & {
+    readonly damageOccurrenceKey: ReturnType<
+      typeof saveGatedConditionDamageOccurrenceKeyForHole
+    >;
+  },
+):
+  | AnsweredDamage
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: Parameters<typeof needsHolesResult>[2];
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
   const repeatSave = resolveSaveGatedConditionDamageRepeatSave({
-    state,
-    target,
-    damageAmount,
-    fills: fillsOfKind(fills, "savingThrowOutcome"),
-    damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-      input.damageRollHoleId,
-    ),
+    ...input,
+    fills: fillsOfKind(input.fills, "savingThrowOutcome"),
   });
-  if (repeatSave.tag === "invalid")
-    return result(invalidResult(state, "invalidFill", repeatSave.message));
+  if (repeatSave.tag === "invalid") return repeatSave;
   if (repeatSave.tag === "needsHoles")
-    return result(needsHolesResult(state, subject, repeatSave.missingHoles));
-  const concentrationFills = fillsOfKind(fills, "concentrationSavingThrow");
-  const concentration = damageLifecycleConcentrationSavingThrowFillCheck({
-    state,
-    target,
-    damageAmount,
-    fills: concentrationFills,
-  });
-  if (concentration.tag === "invalid")
-    return result(invalidResult(state, "invalidFill", concentration.message));
-  if (concentration.tag === "needsHoles")
-    return result(needsHolesResult(state, subject, concentration.holes));
+    return { tag: "needsHoles", holes: repeatSave.missingHoles };
+  const concentration = damageLifecycleConcentrationAnswers(input);
+  if (concentration.tag === "duplicateFill")
+    return {
+      tag: "invalid",
+      message: "Each Concentration save must be answered once.",
+    };
+  if (concentration.tag === "needsHoles") return concentration;
   const disposition = damageDispositionAnswer(input);
   if (disposition.tag !== "ok") return disposition;
-  const targetConcentrationHole = concentrationSavingThrowHole(
-    state,
-    target,
-    damageAmount,
-  );
   return {
     tag: "ok",
     answers: {
-      concentrationSavingThrow: concentrationFills.find(
-        (fill) => fill.holeId === targetConcentrationHole?.holeId,
-      ),
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        concentrationFills,
-      damageDisposition: disposition.fill?.value,
+      ...concentration.answers,
+      damageDisposition: disposition.value,
       saveGatedConditionDamageRepeatSave: repeatSave.context,
     },
     holeIds: [
-      ...repeatSave.holes,
-      ...concentration.holes,
-      ...disposition.holes,
-    ].map((hole) => hole.holeId),
+      ...repeatSave.holes.map((hole) => hole.holeId),
+      ...concentration.holeIds,
+      ...disposition.holeIds,
+    ],
   };
 }
 
 /** Whether the damage that would drop the target to 0 Hit Points does. */
-function damageDispositionAnswer(input: DamageLifecycleInput):
+function damageDispositionAnswer(
+  input: Parameters<typeof zeroHitPointReplacementDispositionHole>[0] & {
+    readonly fills: readonly BattleFill[];
+  },
+):
   | {
       readonly tag: "ok";
-      readonly holes: readonly BattleAttackDamageDispositionHole[];
-      readonly fill:
-        | Extract<BattleFill, { readonly kind: "attackDamageDisposition" }>
-        | undefined;
+      readonly value: DamageApplicationAnswers["damageDisposition"];
+      readonly holeIds: readonly BattleHoleId[];
     }
-  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
-  const { state, subject, fills } = input;
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: readonly [BattleAttackDamageDispositionHole];
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
   const hole = zeroHitPointReplacementDispositionHole(input);
-  const holes = hole === null ? [] : [hole];
-  const dispositionFills = fillsOfKind(fills, "attackDamageDisposition").filter(
-    (fill) => !answersSharedDamageDisposition(fill),
+  if (hole === null) return { tag: "ok", value: undefined, holeIds: [] };
+  const fills = fillsOfKind(input.fills, "attackDamageDisposition").filter(
+    ({ holeId }) => holeId === hole.holeId,
   );
-  const issue = damageDispositionFillsValidation({
-    holes,
-    fills: dispositionFills,
-  });
-  if (issue !== null)
-    return {
-      tag: "result",
-      result: invalidResult(state, "invalidFill", issue),
-    };
-  const [fill] = dispositionFills;
-  return hole !== null && fill === undefined
-    ? { tag: "result", result: needsHolesResult(state, subject, [hole]) }
-    : { tag: "ok", holes, fill };
+  const issue = damageDispositionFillsValidation({ holes: [hole], fills });
+  if (issue !== null) return { tag: "invalid", message: issue };
+  const [fill] = fills;
+  return fill === undefined
+    ? { tag: "needsHoles", holes: [hole] }
+    : { tag: "ok", value: fill.value, holeIds: [hole.holeId] };
 }
 
 /**

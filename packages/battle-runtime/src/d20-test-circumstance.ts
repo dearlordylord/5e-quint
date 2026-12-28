@@ -320,6 +320,9 @@ function savingThrowHoleTargetsC(
       ? [hole.abilityD20TestRollModeEndTurnSave.targetId]
       : []),
     ...("movableZone" in hole ? [hole.movableZone.targetId] : []),
+    ...("creatureTypeWardedAreaCrossing" in hole
+      ? [hole.creatureTypeWardedAreaCrossing.targetId]
+      : []),
     ...("protectionRelevantEffectSave" in hole
       ? [hole.protectionRelevantEffectSave.targetId]
       : []),

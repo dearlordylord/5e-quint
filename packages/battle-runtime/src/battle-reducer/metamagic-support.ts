@@ -750,6 +750,14 @@ export function subtleSpellComponentProjectionIssue(input: {
   ) {
     return "Subtle Spell is supported only for action-time spell casts.";
   }
+  // Its Magic actions, components included, are over when the act that could
+  // take the option finishes the casting.
+  if (
+    "spellRuleFacts" in input.invocation &&
+    input.invocation.spellRuleFacts.longCastingTime !== undefined
+  ) {
+    return "Subtle Spell isn't supported for a spell that takes a minute or more to cast.";
+  }
   return subtleSpellComponentProjectionFact(input.invocation) === null
     ? "Subtle Spell requires at least one Verbal, Somatic, or Material component to project."
     : null;

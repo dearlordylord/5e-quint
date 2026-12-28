@@ -43,6 +43,7 @@ import { battleWithoutEnclosingBarrier } from "../enclosing-barrier-end.ts";
 import { snapshotBattle } from "../interrupt-execution.ts";
 import { type CombatantId } from "../../identity.ts";
 
+import { fillsOfKind } from "../damage-lifecycle-answers.ts";
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
@@ -143,15 +144,22 @@ function selfTeleportMechanicsIssue(
   };
 }
 
-/**
- * Dimension Door's header: a teleport cast as an action, to a point at range.
- * It has no battle procedure, so this one doesn't claim it.
- */
-function isActionCastAtPoint(
-  mechanics: Extract<SpellMechanics, { readonly family: "activation" }>,
-): boolean {
+type DirectEffect = NonNullable<SelfTeleportDirectPhase["effects"]>[number];
+type VisibleSpaceTeleportationEffect = Extract<
+  DirectEffect,
+  {
+    readonly kind: "teleport";
+    readonly destination: "unoccupied_visible_space";
+  }
+>;
+
+/** Misty Step's teleport, not one that can bring a creature (Dimension Door). */
+function isVisibleSpaceTeleportation(
+  effect: DirectEffect,
+): effect is VisibleSpaceTeleportationEffect {
   return (
-    mechanics.castingTime.kind === "action" && mechanics.range.kind === "point"
+    effect.kind === "teleport" &&
+    effect.destination === "unoccupied_visible_space"
   );
 }
 
@@ -159,7 +167,6 @@ function selfTeleportMechanicsRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is Extract<SpellMechanics, { readonly family: "activation" }> {
   if (mechanics.family !== "activation") return false;
-  if (isActionCastAtPoint(mechanics)) return false;
   const hasDistinctiveHeaders =
     mechanics.level === 2 &&
     mechanics.school === "conjuration" &&
@@ -171,7 +178,7 @@ function selfTeleportMechanicsRepresentation(
     mechanics.phases.some(
       (phase) =>
         phase.kind === "direct" &&
-        phase.effects?.some((effect) => effect.kind === "teleport") === true,
+        phase.effects?.some(isVisibleSpaceTeleportation) === true,
     )
   );
 }
@@ -434,9 +441,8 @@ function selfTeleportPhaseIssues(
   const firstEffect = effects[0];
   const teleportIsSupported =
     firstEffect !== undefined &&
-    firstEffect.kind === "teleport" &&
+    isVisibleSpaceTeleportation(firstEffect) &&
     [
-      firstEffect.destination === "unoccupied_visible_space",
       firstEffect.maxFeet === 30,
       spellMechanicsObjectHasOnlyKeys(firstEffect, SELF_TELEPORT_EFFECT_FIELDS),
     ].every(Boolean);
@@ -474,13 +480,13 @@ function selfTeleportPhaseInspection(
   const phaseIndex = mechanics.phases.findIndex(
     (candidate) =>
       candidate.kind === "direct" &&
-      candidate.effects?.some((effect) => effect.kind === "teleport") === true,
+      candidate.effects?.some(isVisibleSpaceTeleportation) === true,
   );
   const inspectedPhase = mechanics.phases[phaseIndex];
   const phase = inspectedPhase?.kind === "direct" ? inspectedPhase : undefined;
   const phaseOrdinal = PositiveInteger(Math.max(0, phaseIndex) + 1);
-  const effects = phase?.effects ?? [];
-  const teleport = effects.find((effect) => effect.kind === "teleport");
+  const effects: readonly DirectEffect[] = phase?.effects ?? [];
+  const teleport = effects.find(isVisibleSpaceTeleportation);
   return { phaseIndex, phase, phaseOrdinal, effects, teleport };
 }
 
@@ -489,16 +495,13 @@ function supportedSelfTeleportPhase(
 ):
   | {
       readonly phase: SelfTeleportDirectPhase;
-      readonly teleport: Extract<
-        NonNullable<SelfTeleportDirectPhase["effects"]>[number],
-        { readonly kind: "teleport" }
-      >;
+      readonly teleport: VisibleSpaceTeleportationEffect;
     }
   | undefined {
   if (
     inspection.phase === undefined ||
     inspection.effects.length !== 1 ||
-    inspection.teleport?.kind !== "teleport"
+    inspection.teleport === undefined
   ) {
     return undefined;
   }
@@ -622,12 +625,15 @@ function resolveSelfTeleport(
   }
   /* v8 ignore stop -- @preserve */
 
-  if (input.fillSet.teleportDestination === undefined) {
+  const [destinationFill] = fillsOfKind(
+    input.input.fills,
+    "teleportDestination",
+  );
+  if (destinationFill === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
       spellTeleportDestinationHole(input.invocation, input.actorId),
     ]);
   }
-  const destinationFill = input.fillSet.teleportDestination;
   const destination = destinationFill.value;
   const validation = validateSelfTeleportDestination(
     input.invocation,

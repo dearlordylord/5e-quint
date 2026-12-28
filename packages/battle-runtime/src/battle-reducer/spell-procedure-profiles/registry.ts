@@ -19,6 +19,7 @@ import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
+import { creatureTypeWardedAreaProfile } from "./creature-type-warded-area.ts";
 import { soundlessAreaProfile } from "./soundless-area.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { mistCloudFormProfile } from "./mist-cloud-form.ts";
@@ -78,6 +79,7 @@ import { seeInvisibleObserverSightProfile } from "./see-invisible-observer-sight
 import { selfTransformationModeProfile } from "./self-transformation-mode.ts";
 import { selfTeleportProfile } from "./self-teleport.ts";
 import { creatureSummoningProfile } from "./creature-summoning.ts";
+import { accompaniedTeleportationProfile } from "./accompanied-teleportation.ts";
 import { triggeredArmorDefenseProfile } from "./triggered-armor-defense.ts";
 import { stagedSaveConditionProfile } from "./hit-point-budget-condition-admission.ts";
 import { persistentAreaSaveCompositeProfile } from "./persistent-area-save-composite.ts";
@@ -680,6 +682,14 @@ const creatureSummoningRegistration: CreatureSummoningRegistration =
     creatureSummoningProfile,
   );
 
+type AccompaniedTeleportationRegistration = RegisteredProfileDeclaration<
+  typeof accompaniedTeleportationProfile
+>;
+const accompaniedTeleportationRegistration: AccompaniedTeleportationRegistration =
+  registeredSpellProcedureDeclaration<typeof accompaniedTeleportationProfile>(
+    accompaniedTeleportationProfile,
+  );
+
 type SelfTransformationModeRegistration = RegisteredProfileDeclaration<
   typeof selfTransformationModeProfile
 >;
@@ -911,6 +921,14 @@ const magicalDarknessPointOriginRegistration: MagicalDarknessPointOriginRegistra
     magicalDarknessPointOriginProfile,
   );
 
+type CreatureTypeWardedAreaRegistration = RegisteredProfileDeclaration<
+  typeof creatureTypeWardedAreaProfile
+>;
+const creatureTypeWardedAreaRegistration: CreatureTypeWardedAreaRegistration =
+  registeredSpellProcedureDeclaration<typeof creatureTypeWardedAreaProfile>(
+    creatureTypeWardedAreaProfile,
+  );
+
 type SunlightEmissionRegistration = RegisteredProfileDeclaration<
   typeof sunlightEmissionProfile
 >;
@@ -1111,6 +1129,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     fallingCreatureMitigationReactionRegistration,
   selfTeleport: selfTeleportRegistration,
   creatureSummoning: creatureSummoningRegistration,
+  accompaniedTeleportation: accompaniedTeleportationRegistration,
   selfTransformationMode: selfTransformationModeRegistration,
   grantedAreaSaveDamageAction: grantedAreaSaveDamageActionRegistration,
   repeatableAreaSaveDamage: repeatableAreaSaveDamageRegistration,
@@ -1144,6 +1163,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     persistentAreaSaveConditionEscapeRegistration,
   persistentAreaSaveComposite: persistentAreaSaveCompositeRegistration,
   magicalDarknessPointOrigin: magicalDarknessPointOriginRegistration,
+  creatureTypeWardedArea: creatureTypeWardedAreaRegistration,
   sunlightEmission: sunlightEmissionRegistration,
   soundlessArea: soundlessAreaRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,

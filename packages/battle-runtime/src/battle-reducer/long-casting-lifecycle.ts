@@ -5,6 +5,7 @@
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { Match, Option, Result } from "effect";
 import type { BattleSubject } from "../battle-subjects.ts";
+import type { LongCastingTime } from "../procedure-execution/spell-rule-facts.ts";
 import type {
   BattleExecutableSpellInvocation,
   BattleResolutionInputForSubject,
@@ -13,6 +14,7 @@ import type {
   BattleConcentration,
   BattleLongCastingProgress,
 } from "../battle-state-execution.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   combatantCanTakeActions,
   currentActorId,
@@ -49,11 +51,12 @@ type CastingConcentration = Extract<
 
 import {
   sameInvocationRef,
+  statBlockInvocationRefOf,
   longCastingConcentrationForInvocation,
-  statBlockLongCastingTime,
+  invocationLongCastingTime,
 } from "./long-casting-readiness.ts";
 export {
-  statBlockLongCastingTime,
+  invocationLongCastingTime,
   longCastingCompletionResource,
   completeLongCastingSpellState,
 } from "./long-casting-completion.ts";
@@ -96,11 +99,12 @@ function matchesLongCastingCommand(
   candidate: BattleExecutableSpellInvocation,
   subject: LongCastingSubject,
 ): boolean {
-  const source = candidate.spellRuleFacts.castingSource;
   return (
     candidate.sourceProcedureRef === subject.procedureRef &&
-    source.tag === "statBlock" &&
-    sameInvocationRef(source.invocationRef, subject.invocationRef)
+    sameInvocationRef(
+      statBlockInvocationRefOf(candidate),
+      subject.invocationRef,
+    )
   );
 }
 function admitLongCastingCommand(
@@ -205,7 +209,7 @@ function admitLongCastingPhase(
   input: LongCastingInput,
   invocation: BattleExecutableSpellInvocation,
 ): Result.Result<AdmittedLongCastingPhase, BattleResolutionResult> {
-  const time = statBlockLongCastingTime(invocation);
+  const time = invocationLongCastingTime(invocation);
   if (Option.isNone(time))
     return Result.fail(
       invalidResult(
@@ -232,7 +236,7 @@ function admitLongCastingPhase(
 function admitLongCastingStart(
   input: LongCastingInput,
   prior: CastingConcentration | undefined,
-  time: import("./long-casting-progress.ts").LongCastingTime,
+  time: LongCastingTime,
 ): Result.Result<
   Extract<AdmittedLongCastingPhase, { readonly kind: "start" }>,
   BattleResolutionResult
@@ -293,7 +297,7 @@ function commitLongCastingProgress(
   const concentration: CastingConcentration = {
     sourceProcedureRef: invocation.sourceProcedureRef,
     effectKind: "castingSpell",
-    invocationRef: input.subject.invocationRef,
+    ...optionalProperty("invocationRef", input.subject.invocationRef),
     progress: phase.progress,
   };
   const resourced = battleStateAfterTargetActionEarlyEndForActor(

@@ -55,6 +55,7 @@ import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifie
 import { saveDcForQuestion } from "./spell-save-dc.ts";
 import { savingThrowLineOfSightIssue } from "./saving-throw-outcome-check.ts";
 import { conditionSaveHoleFields } from "./condition-save-hole.ts";
+import { listsEachOnce } from "./lists-each-once.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-LIMITED-USAGE-001
@@ -6174,7 +6175,10 @@ function startTurnOccurrenceCohort(input: {
   const [orderFill] = orderFills;
   if (
     orderFill !== undefined &&
-    !isStartTurnOccurrencePermutation(orderFill, occurrences)
+    !listsEachOnce(
+      orderFill.value.occurrenceIds,
+      occurrences.map(({ occurrenceId }) => occurrenceId),
+    )
   ) {
     return invalid(
       "invalidFill",
@@ -6235,21 +6239,6 @@ function startTurnOccurrenceOrderFillsAnswerOnce(
     holes.every(
       (hole) => fills.filter((fill) => fill.holeId === hole.holeId).length <= 1,
     )
-  );
-}
-
-function isStartTurnOccurrencePermutation(
-  fill: StartTurnOccurrenceOrderFill,
-  occurrences: readonly StartTurnOccurrenceOption[],
-): boolean {
-  const expectedIds = new Set(
-    occurrences.map(({ occurrenceId }) => occurrenceId),
-  );
-  const submittedIds = fill.value.occurrenceIds;
-  return (
-    submittedIds.length === expectedIds.size &&
-    new Set(submittedIds).size === submittedIds.length &&
-    submittedIds.every((id) => expectedIds.has(id))
   );
 }
 

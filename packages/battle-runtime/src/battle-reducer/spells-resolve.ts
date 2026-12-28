@@ -1134,6 +1134,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      accompaniedTeleportation: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       heldLightHurl: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -1707,6 +1719,18 @@ function commonSpellProcedureResolveDispatchInput(
           ),
         }),
       soundlessArea: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
+      creatureTypeWardedArea: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
           actorId,
@@ -2307,6 +2331,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedPhantasm",
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
+  "creatureTypeWardedArea",
   "sunlightEmission",
   "soundlessArea",
   "magicSuppressionEmanation",
@@ -4480,6 +4505,7 @@ function spendSpellActResolutionResources(
       fallingCreatureMitigationReaction: spendSpellCast,
       selfTeleport: spendSpellCast,
       creatureSummoning: spendSpellCast,
+      accompaniedTeleportation: spendSpellCast,
       selfTransformationMode: spendSpellCast,
       grantedAreaSaveDamageAction: spendSpellCast,
       repeatableAreaSaveDamage: spendSpellCast,
@@ -4510,6 +4536,7 @@ function spendSpellActResolutionResources(
       persistentAreaSaveConditionEscape: spendSpellCast,
       persistentAreaSaveComposite: spendSpellCast,
       magicalDarknessPointOrigin: spendSpellCast,
+      creatureTypeWardedArea: spendSpellCast,
       sunlightEmission: spendSpellCast,
       soundlessArea: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,

@@ -1,3 +1,11 @@
+## Current-master replay
+
+Branch `research/1349-current-master-replay` merges `f1b7478fcf` with fetched `origin/master` `2b0e317c5503b5f53083f917fbfb813408480b3e`. The merge has no textual conflicts. The lab and selected-route/recovery sources remain unchanged; shared spell resources, resolution, codecs and dispatcher gain current-master behavior.
+
+The preliminary run passes all 17 lab cases and 19 native readied-transaction cases (36 total). It requests a nonexistent lifecycle filename, which Vitest excludes, so it establishes no lifecycle result. Independent Terra execution after generation stops reproduces 17 lab passes with none skipped. No behavioral divergence has been observed in these cases, and no criterion was changed.
+
+Node 22.22.2 / pnpm 10.29.3 frozen installation succeeds. `pnpm regenerate` refreshes the MCP continuation descriptor for the experiment's selection metadata and stops at Opaque Oracle corpus generation: AJV raises `RangeError: Maximum call stack size exceeded`. This is a failed generation gate, not a Touch/Ray mismatch. An earlier attempt ran before installation finished and failed dependency resolution; that setup attempt supplies no behavioral evidence. Remaining generators and whole-pass byte stability are not qualified. Production stays on its existing route.
+
 ## Seeking with the last point
 
 Branch `research/1349-seeking-touch` builds on `b4e8416701`. The same caller now uses shared spell-attack after-roll decisions and the existing attack-roll question with Seeking options. A response retains the original miss and supplies a separate replacement d20. Shared Metamagic application and spell resource spending pay Seeking together with the cast; no new payment record or owner is retained.

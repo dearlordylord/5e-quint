@@ -3,6 +3,15 @@
   "plays": [
     {
       "by": "act",
+      "unitId": "dimension_door",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
       "unitId": "dispel_magic",
       "place": "battle",
       "surfaces": [

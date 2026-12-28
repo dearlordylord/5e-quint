@@ -463,12 +463,14 @@ function subjectFollowsPendingEffects(
 
 /**
  * Subjects discovery offers beside a compelled turn's follow-up: the table's
- * report of another creature's readied trigger, its report that a standing area
- * acts on a creature, and the creature's start-of-turn save to escape a
- * persistent area's condition.
+ * report of another creature's readied trigger, its reports of who is inside a
+ * ward and who crosses it, its report that a standing area acts on a creature,
+ * and the creature's start-of-turn save to escape a persistent area's condition.
  */
 const COMPELLED_TURN_SIDE_COMMANDS = [
   "reportReadyTrigger",
+  "reportCreatureTypeWardedAreaOccupants",
+  "creatureTypeWardedAreaCrossingSave",
   "persistentAreaSaveDamageSave",
   "persistentAreaSaveCompositeSave",
   "persistentAreaSaveConditionEscapeSave",

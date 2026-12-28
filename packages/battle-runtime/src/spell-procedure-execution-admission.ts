@@ -612,6 +612,14 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      creatureTypeWardedArea: (value) => ({
+        durationTicks: value.durationTicks,
+        magicalCrossingSave: value.magicalCrossingSave,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       sunlightEmission: (value) => ({
         dimAdditionalFeet: value.dimAdditionalFeet,
         dispelledSpellCreatedDarknessMaxSpellLevel:
@@ -896,6 +904,11 @@ export function spellProcedureExecution(
         procedure: value.procedure,
         spellCombiningKey: value.spell.spellCombiningKey,
         summoning: value.summoning,
+        ...projectCastingFacts(value),
+      }),
+      accompaniedTeleportation: (value) => ({
+        procedure: value.procedure,
+        teleportation: value.teleportation,
         ...projectCastingFacts(value),
       }),
       selfTransformationMode: (value) => ({

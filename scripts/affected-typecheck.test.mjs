@@ -12,7 +12,11 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { affectedPackages, typecheckExitCode } from "./affected-typecheck.mjs";
+import {
+  affectedPackages,
+  typecheckExitCode,
+  verificationPlan,
+} from "./affected-typecheck.mjs";
 
 const packages = [
   { name: "core", directory: "packages/core", dependencies: [] },
@@ -47,6 +51,114 @@ test("root configuration and unknown ownership fail closed to all packages", () 
 });
 test("no changes require no package checks", () => {
   assert.deepEqual(affectedPackages(packages, []), []);
+});
+
+test("each known ChatGPT catalog producer requires all three complete early consumers", () => {
+  const mcp = {
+    name: "@dnd/mcp",
+    directory: "packages/mcp",
+    hasTests: true,
+  };
+  const plan = (paths) =>
+    verificationPlan({
+      base: "base",
+      revision: "head",
+      paths,
+      lintPaths: paths,
+      packages: [mcp],
+      affected: [mcp],
+    });
+  const expected = [
+    {
+      package: "@dnd/mcp",
+      cwd: "packages/mcp",
+      argv: [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "run",
+        "test",
+        "src/hosted-protocol-host-factory.test.ts",
+        "src/chatgpt/tool-surface.test.ts",
+        "src/http-stdio-parity.test.ts",
+      ],
+    },
+  ];
+  const triggers = [
+    "packages/mcp/src/chatgpt/battle-tool-registration.ts",
+    "packages/mcp/src/chatgpt/battle-tool-plans.ts",
+    "packages/mcp/src/chatgpt/battle-subject-exposure.ts",
+  ];
+  for (const paths of [...triggers.map((path) => [path]), triggers]) {
+    const result = plan(paths);
+    assert.deepEqual(result.earlyTests, expected);
+    assert.deepEqual(result.tests, [
+      {
+        package: "@dnd/mcp",
+        cwd: "packages/mcp",
+        argv: ["pnpm", "--filter", "@dnd/mcp", "run", "test"],
+      },
+    ]);
+    assert.deepEqual(result.typechecks, [
+      {
+        package: "@dnd/mcp",
+        cwd: "packages/mcp",
+        argv: ["pnpm", "--filter", "@dnd/mcp", "run", "typecheck"],
+      },
+    ]);
+    assert.deepEqual(result.packages, plan(triggers).packages);
+  }
+  for (const paths of [
+    [],
+    ["packages/mcp/src/chatgpt/unrelated.ts"],
+    ["packages/mcp/src/chatgpt/battle-tool-registration.test.ts"],
+    ["packages/mcp/src/chatgpt/battle-tool-registration.ts.extra"],
+  ])
+    assert.deepEqual(plan(paths).earlyTests, []);
+});
+
+test("the Battle fill codec also requires complete tool-catalog consumers", () => {
+  const battle = {
+    name: "@dnd/battle-runtime",
+    directory: "packages/battle-runtime",
+    hasTests: true,
+  };
+  const mcp = { name: "@dnd/mcp", directory: "packages/mcp", hasTests: true };
+  const plan = (path) =>
+    verificationPlan({
+      base: "base",
+      revision: "head",
+      paths: [path],
+      lintPaths: [path],
+      packages: [battle, mcp],
+      affected: [battle, mcp],
+    });
+  const path = "packages/battle-runtime/src/battle-reducer/battle-codecs.ts";
+  const result = plan(path);
+  assert.deepEqual(
+    result.earlyTests,
+    plan("packages/mcp/src/chatgpt/battle-tool-registration.ts").earlyTests,
+  );
+  assert.equal(result.earlyTests.length, 1);
+  assert.deepEqual(result.earlyTests[0].argv.slice(5), [
+    "src/hosted-protocol-host-factory.test.ts",
+    "src/chatgpt/tool-surface.test.ts",
+    "src/http-stdio-parity.test.ts",
+  ]);
+  assert.deepEqual(
+    result.tests.map(({ package: name }) => name),
+    [battle.name, mcp.name],
+  );
+  assert.deepEqual(
+    result.typechecks.map(({ package: name }) => name),
+    [battle.name, mcp.name],
+  );
+  for (const other of [
+    path.replace(".ts", ".test.ts"),
+    `${path}.extra`,
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts",
+  ])
+    assert.deepEqual(plan(other).earlyTests, []);
 });
 
 test("typecheck failures and changed inputs cannot pass; emergency outcomes retain 137", () => {

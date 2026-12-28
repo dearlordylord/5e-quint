@@ -123,7 +123,7 @@
       "module/binding:applyAvailableSourceDamageRollPenalty": 9
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 59
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 57
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:rollModifierRouteForResolution": 16,
@@ -279,7 +279,7 @@
       "module/binding:isRamMovablePersistentAreaSaveEffect": 23
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.ts": {
-      "module/binding:hasNonCompositeTargetBuffWithAftermathFill": 23
+      "module/binding:hasNonCompositeTargetBuffWithAftermathFill": 22
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts": {
       "module/binding:resolveCreatureSizeChange": 11
@@ -291,7 +291,7 @@
       "module/binding:resolveMarkedDamageRider": 17
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts": {
-      "module/binding:ongoingSpellEndUnrelatedFill": 32,
+      "module/binding:ongoingSpellEndUnrelatedFill": 31,
       "module/binding:resolveOngoingSpellEndSpellAct": 11
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts": {
@@ -367,7 +367,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": {
       "module/binding:applyObjectContactPenalties": 9,
-      "module/binding:objectContactDamageUnrelatedFillsMessage": 28,
+      "module/binding:objectContactDamageUnrelatedFillsMessage": 27,
       "module/binding:resolveObjectContactDamage": 46,
       "module/binding:resolveObjectContactDamageSpellAct": 12,
       "module/binding:validateObjectContactTargets": 15

@@ -33,6 +33,7 @@ type TrackedOngoingSpellActiveEffect =
           | "mistCloudForm"
           | "phantasm"
           | "enclosingBarrier"
+          | "creatureTypeWardedArea"
           | "soundlessArea";
       }
     >

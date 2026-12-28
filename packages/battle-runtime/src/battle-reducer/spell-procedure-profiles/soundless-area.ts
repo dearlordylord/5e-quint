@@ -59,11 +59,7 @@ import { discoverActionSpellAreaCastAct } from "../spell-area-cast-discovery.ts"
 import { spellInvocationEffectiveSpellLevel } from "../spells-effective-level.ts";
 import { spellAreaChoiceHole } from "../spells-holes-fills.ts";
 import { spellAreaChoiceHoleId } from "../spells-targeting.ts";
-import {
-  failureUnless,
-  lingeringAreaConsumedPaths,
-  type LingeringAreaFailure,
-} from "./_lingering-area-admission.ts";
+import { lingeringAreaConsumedPaths } from "./_lingering-area-admission.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -81,6 +77,8 @@ import type {
   SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
 import {
+  failureUnless,
+  type SpellMechanicsFailure,
   spellDurationChildCoordinates,
   spellDurationChildPath,
   spellOngoingOperationOccurrences,
@@ -113,7 +111,7 @@ export const SOUNDLESS_AREA_FAILED_FACTS = [
   "operationTrigger",
 ] as const;
 type FailedFact = (typeof SOUNDLESS_AREA_FAILED_FACTS)[number];
-type Failure = LingeringAreaFailure<FailedFact>;
+type Failure = SpellMechanicsFailure<FailedFact>;
 export type SoundlessAreaAdmissionIssue = SpellProcedureAdmissionIssue<
   "soundlessArea",
   FailedFact,

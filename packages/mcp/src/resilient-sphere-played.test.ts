@@ -43,11 +43,42 @@ type Match = Parameters<Table["act"]>[0];
 const SPHERE = castsSpell("Resilient Sphere");
 const ROLL = "Roll Enclosing Barrier";
 
+const SoloTeleportHoleSchema = Schema.Struct({
+  kind: Schema.Literal("accompaniedTeleportation"),
+  actorId: Schema.String,
+  sourceProcedureRef: Schema.String,
+});
+
+/** The current caster answers the offered destination, travelling alone. */
+const teleportsAloneByDoor: Answer = (hole) => {
+  if (hole.kind !== "accompaniedTeleportation") return undefined;
+  const { actorId, sourceProcedureRef } = Schema.decodeUnknownSync(
+    SoloTeleportHoleSchema,
+  )(hole);
+  return {
+    value: {
+      actorId,
+      sourceProcedureRef,
+      destinationId: "sphere-exit-destination",
+      distanceFeet: 30,
+      companion: null,
+      arrival: "clear",
+      magicSuppressionTransit: [],
+    },
+  };
+};
+
 /** The tools make a Wizard 9, who goes before the two Ogres. */
 async function startsBattle(table: Table): Promise<void> {
   await createsCaster(table, "wizard9", {
     name: CASTER,
-    alsoPrefers: ["resilient_sphere", "shield", "misty_step", "dispel_magic"],
+    alsoPrefers: [
+      "resilient_sphere",
+      "shield",
+      "misty_step",
+      "dispel_magic",
+      "dimension_door",
+    ],
   });
   await table.played("start_battle", {
     battleId: "battle:resilient-sphere",
@@ -254,18 +285,21 @@ describe.each(SURFACES)(
       })(),
     );
 
-    it(
-      "lets its caster out when it teleports, which ends the spell",
-      plays(surface, async (table) => {
-        await table.act(SPHERE, [castsAt(CASTER)]);
-        for (let turn = 0; turn < 3; turn++) await table.endTurn();
-        expect(await labels(table)).not.toContain("Move");
-        await table.act(castsSpell("Misty Step"), [teleportsFarOff]);
-        const freed = await labels(table);
-        expect(freed).toContain("Move");
-        expect(freed).not.toContain("End Concentration");
-        await table.goesOn();
-      }),
+    it.each(["Misty Step", "Dimension Door"] as const)(
+      "lets its caster out with %s, which ends the spell",
+      (spell) =>
+        plays(surface, async (table) => {
+          await table.act(SPHERE, [castsAt(CASTER)]);
+          for (let turn = 0; turn < 3; turn++) await table.endTurn();
+          expect(await labels(table)).not.toContain("Move");
+          await table.act(castsSpell(spell), [
+            spell === "Misty Step" ? teleportsFarOff : teleportsAloneByDoor,
+          ]);
+          const freed = await labels(table);
+          expect(freed).toContain("Move");
+          expect(freed).not.toContain("End Concentration");
+          await table.goesOn();
+        })(),
     );
 
     it(

@@ -217,6 +217,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "summonedCreaturePlacement" as const,
       ),
       byBattleFillKind(
+        "accompaniedTeleportation",
+        () => "accompaniedTeleportation" as const,
+      ),
+      byBattleFillKind(
         "temporaryAbilityCheckRollModeActiveEffectCount",
         () => "temporaryAbilityCheckRollModeActiveEffectCount" as const,
       ),
@@ -255,6 +259,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       byBattleFillKind(
         "triggeredUseDecision",
         () => "triggeredUseDecision" as const,
+      ),
+      byBattleFillKind(
+        "simultaneousDamageOrder",
+        () => "simultaneousDamageOrder" as const,
       ),
       byBattleFillKind(
         "simultaneousEffectOrder",
@@ -498,6 +506,10 @@ function runtimeCommandSubjectKind(
       byCommand("startTurn", () => "runtimeTurnBoundary" as const),
       byCommand("movableZoneSave", () => "runtimeSavingThrow" as const),
       byCommand(
+        "creatureTypeWardedAreaCrossingSave",
+        () => "runtimeSavingThrow" as const,
+      ),
+      byCommand(
         "persistentAreaSaveDamageExit",
         () => "runtimeSavingThrow" as const,
       ),
@@ -581,6 +593,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeTableDecision" as const,
       ),
       byCommand("reportLightExposure", () => "runtimeTableDecision" as const),
+      byCommand(
+        "reportCreatureTypeWardedAreaOccupants",
+        () => "runtimeTableDecision" as const,
+      ),
       byCommand(
         "reportSoundlessAreaOccupants",
         () => "runtimeTableDecision" as const,

@@ -87,6 +87,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "creatureTypeProtection",
   ),
+  creatureTypeWardedArea: refineOperations(
+    "spellOperations",
+    "creatureTypeWardedArea",
+  ),
   soundlessArea: refineOperations("spellOperations", "soundlessArea"),
   damageReduction: refineOperations("spellOperations", "damageReduction"),
   directCondition: refineOperations("spellOperations", "directCondition"),
@@ -231,6 +235,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "seeInvisibleObserverSight",
   ),
   creatureSummoning: refineOperations("spellOperations", "creatureSummoning"),
+  accompaniedTeleportation: refineOperations(
+    "spellOperations",
+    "accompaniedTeleportation",
+  ),
   selfTeleport: refineOperations("spellOperations", "selfTeleport"),
   selfTransformationMode: refineOperations(
     "spellOperations",
@@ -321,6 +329,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   creatureSizeDecrease: tool("cast_spell"),
   creatureSizeIncrease: tool("cast_spell"),
   creatureTypeProtection: tool("cast_spell"),
+  creatureTypeWardedArea: tool("cast_spell"),
   soundlessArea: tool("cast_spell"),
   damageReduction: tool("cast_spell"),
   directCondition: tool("cast_spell"),
@@ -369,6 +378,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   scalarBuff: tool("cast_spell"),
   seeInvisibleObserverSight: tool("cast_spell"),
   creatureSummoning: tool("cast_spell"),
+  accompaniedTeleportation: tool("cast_spell"),
   selfTeleport: tool("cast_spell"),
   selfTransformationMode: tool("cast_spell"),
   "spatialMeleeSpellAttackProxy.createAndAttack": tool("cast_spell"),

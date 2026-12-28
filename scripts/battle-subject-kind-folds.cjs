@@ -84,6 +84,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "reportReadyTrigger":
     case "reportEmanationAuraMembers":
     case "reportLightExposure":
+    case "reportCreatureTypeWardedAreaOccupants":
     case "reportSoundlessAreaOccupants":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
@@ -97,6 +98,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "persistentAreaSaveDamageSave":
     case "directionalPersistentAreaSave":
     case "movableZoneSave":
+    case "creatureTypeWardedAreaCrossingSave":
     case "persistentAreaSaveDamageExit":
       return "runtimeSavingThrow";
     case "endPersistentAreaSaveConditionEscapeForDeparture":

@@ -82,6 +82,7 @@ import type {
   SpellPostSaveAreaEffect,
   SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
+  SpellAccompaniedTeleportation,
   SpellRevival,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
@@ -1240,6 +1241,22 @@ export type EnclosingBarrierSpellProcedureExecution =
     readonly targeting: SpellTargetListTargeting;
   };
 
+export type CreatureTypeWardedAreaSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly magicalCrossingSave: RollModifierSpellSaveGate;
+    readonly procedure: "creatureTypeWardedArea";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "creatureTypeWardedCylinder";
+      readonly radiusFeet: MovementFeet;
+      readonly heightFeet: MovementFeet;
+      readonly creatureTypeChoices: ReadonlyNonEmptyArray<CreatureType>;
+    };
+  };
+
 export type SunlightEmissionSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -1674,6 +1691,15 @@ export type CreatureSummoningSpellProcedureExecution =
     readonly resource: LeveledSpellInvocationResource;
     readonly spellCombiningKey: SpellCombiningKey;
     readonly summoning: SpellCreatureSummoning;
+  };
+
+export type AccompaniedTeleportationSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "accompaniedTeleportation";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly teleportation: SpellAccompaniedTeleportation;
   };
 
 export type SelfTransformationModeSpellProcedureExecution =
@@ -2295,6 +2321,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly controlledVerticalSuspension: ControlledVerticalSuspensionSpellProcedureExecution;
   readonly enclosingBarrier: EnclosingBarrierSpellProcedureExecution;
   readonly magicalDarknessPointOrigin: MagicalDarknessPointOriginSpellProcedureExecution;
+  readonly creatureTypeWardedArea: CreatureTypeWardedAreaSpellProcedureExecution;
   readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
   readonly soundlessArea: SoundlessAreaSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
@@ -2328,6 +2355,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly seeInvisibleObserverSight: SeeInvisibleObserverSightSpellProcedureExecution;
   readonly selfTeleport: SelfTeleportSpellProcedureExecution;
   readonly creatureSummoning: CreatureSummoningSpellProcedureExecution;
+  readonly accompaniedTeleportation: AccompaniedTeleportationSpellProcedureExecution;
   readonly selfTransformationMode: SelfTransformationModeSpellProcedureExecution;
   readonly triggeredArmorDefense: TriggeredArmorDefenseSpellProcedureExecution;
   readonly stagedSaveCondition: StagedSaveConditionSpellProcedureExecution;

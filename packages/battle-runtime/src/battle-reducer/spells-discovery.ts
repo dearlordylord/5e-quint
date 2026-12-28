@@ -183,6 +183,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       creatureSummoning: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      accompaniedTeleportation: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       selfTransformationMode: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       grantedAreaSaveDamageAction: (value) =>
@@ -240,6 +242,8 @@ function discoverRegisteredSpellProcedureCastAct(
       persistentAreaSaveConditionEscape: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       persistentAreaSaveComposite: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      creatureTypeWardedArea: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       sunlightEmission: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),

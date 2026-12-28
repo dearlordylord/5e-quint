@@ -991,6 +991,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.creatureTypeWardedAreaCrossingSave": account(
+      "operation",
+      "runtimeCommand.creatureTypeWardedAreaCrossingSave",
+      at(
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts",
+        "resolveCreatureTypeWardedAreaCrossingSave",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.movableZoneSave": account(
       "operation",
       "runtimeCommand.movableZoneSave",
@@ -1150,6 +1159,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/active-spell-control-procedures.ts",
         "resolveReplaceSelfTransformationModeCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportCreatureTypeWardedAreaOccupants": account(
+      "operation",
+      "runtimeCommand.reportCreatureTypeWardedAreaOccupants",
+      at(
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts",
+        "resolveCreatureTypeWardedAreaOccupantsReport",
       ),
       REASONS.admittedSubject,
     ),
@@ -2151,6 +2169,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    simultaneousDamageOrder: account(
+      "continuation",
+      "simultaneousDamageOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     endTurnOccurrenceOrder: account(
       "continuation",
       "endTurnOccurrenceOrder",
@@ -2226,6 +2253,15 @@ export const OPERATION_ACCOUNTING = {
     summonedCreaturePlacement: account(
       "continuation",
       "summonedCreaturePlacement",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    accompaniedTeleportation: account(
+      "continuation",
+      "accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -3162,6 +3198,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    creatureTypeWardedArea: account(
+      "dispatch",
+      "creatureTypeWardedArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     sunlightEmission: account(
       "dispatch",
       "sunlightEmission",
@@ -3426,6 +3471,15 @@ export const OPERATION_ACCOUNTING = {
     creatureSummoning: account(
       "dispatch",
       "creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    accompaniedTeleportation: account(
+      "dispatch",
+      "accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3965,6 +4019,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    creatureTypeWardedArea: account(
+      "operation",
+      "cast:creatureTypeWardedArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     sunlightEmission: account(
       "operation",
       "cast:sunlightEmission",
@@ -4256,6 +4319,15 @@ export const OPERATION_ACCOUNTING = {
     creatureSummoning: account(
       "operation",
       "cast:creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    accompaniedTeleportation: account(
+      "operation",
+      "cast:accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

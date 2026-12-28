@@ -46,6 +46,7 @@ import {
   spellTemplatedSpawnReversionPath,
   spellTemplatedSpawnSizeTierPath,
   spellTemplatedSpawnStatBlockPath,
+  spellWardedCylinderPath,
   type SpellMechanicsBranchPath,
 } from "./spell-mechanics-path.ts";
 
@@ -240,6 +241,21 @@ describe("spell mechanics paths", () => {
       [spellGlyphReleasePath(), "recordMechanics/effect:2"],
       [spellGlyphExplosiveReleasePath(), "recordMechanics/procedure:2"],
       [spellGlyphStoredReleasePath(), "recordMechanics/procedure:3"],
+    ]);
+  });
+
+  test("builds sibling warded Cylinder coordinates in the tracer's order", () => {
+    expectBranchCoordinates([
+      [spellWardedCylinderPath("occurrence"), "recordMechanics/effect:1"],
+      [
+        spellWardedCylinderPath("creatureTypeChoice"),
+        "recordMechanics/procedure:1",
+      ],
+      [spellWardedCylinderPath("defaultDirection"), "recordMechanics/effect:2"],
+      [
+        spellWardedCylinderPath("reversedDirection"),
+        "recordMechanics/effect:3",
+      ],
     ]);
   });
 });
