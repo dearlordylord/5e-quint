@@ -53,6 +53,7 @@ import {
   LINKED_EFFECT_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_INSTRUCTIONS,
+  PHANTASM_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
   SPELL_CAST_REACTION_INSTRUCTION,
@@ -128,6 +129,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       ATTACK_COVER_INSTRUCTION,
       ATTACK_SIGHT_INSTRUCTION,
       DAMAGE_TAKEN_REACTION_INSTRUCTION,
+      PHANTASM_REACH_INSTRUCTION,
       AUTOMATIC_SUCCESS_FILL_INSTRUCTION,
       ...OBJECT_INSTRUCTIONS,
       DAMAGE_RELATIONSHIP_INSTRUCTION,
@@ -345,9 +347,7 @@ function decodeSelectStatBlockArgs(
     args,
     battleToolNames.selectStatBlock,
   );
-  return Result.map(record, (value) => ({
-    statBlockId: value.statBlockId,
-  }));
+  return Result.map(record, ({ statBlockId }) => ({ statBlockId }));
 }
 
 function decodeFillBattleHoleArgs(

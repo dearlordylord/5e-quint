@@ -47,6 +47,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "chosenDamageResistance",
   ),
   saveGatedCurse: refineOperations("spellOperations", "saveGatedCurse"),
+  saveGatedPhantasm: refineOperations("spellOperations", "saveGatedPhantasm"),
   compelledNextTurnBehavior: refineOperations(
     "spellOperations",
     "compelledNextTurnBehavior",
@@ -88,6 +89,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "creatureTypeProtection",
   ),
+  soundlessArea: refineOperations("spellOperations", "soundlessArea"),
   damageReduction: refineOperations("spellOperations", "damageReduction"),
   directCondition: refineOperations("spellOperations", "directCondition"),
   directConditionRemoval: refineOperations(
@@ -308,6 +310,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   chosenDamageResistance: tool("cast_spell"),
   compelledNextTurnBehavior: tool("cast_spell"),
   saveGatedCurse: tool("cast_spell"),
+  saveGatedPhantasm: tool("cast_spell"),
   compositeTargetBuffWithAftermath: tool("cast_spell"),
   conditionImmunityAndTurnStartTemporaryHitPoints: tool("cast_spell"),
   conditionRemovalProtection: tool("cast_spell"),
@@ -318,6 +321,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   creatureSizeDecrease: tool("cast_spell"),
   creatureSizeIncrease: tool("cast_spell"),
   creatureTypeProtection: tool("cast_spell"),
+  soundlessArea: tool("cast_spell"),
   damageReduction: tool("cast_spell"),
   directCondition: tool("cast_spell"),
   directConditionRemoval: tool("cast_spell"),

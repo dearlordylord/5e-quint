@@ -374,8 +374,8 @@
       "numerator": 607,
       "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 450,
-        "accepted-no-battle-effect": 157,
+        "accepted": 456,
+        "accepted-no-battle-effect": 151,
         "owner-evidence-required": 3
       }
     },
@@ -384,8 +384,8 @@
       "numerator": 632,
       "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 463,
-        "accepted-no-battle-effect": 169,
+        "accepted": 469,
+        "accepted-no-battle-effect": 163,
         "owner-evidence-required": 3
       }
     },
@@ -412,8 +412,8 @@
       "numerator": 128,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 71,
-        "accepted-no-battle-effect": 57
+        "accepted": 69,
+        "accepted-no-battle-effect": 59
       }
     },
     "levelFourSpellBattleReadiness": {
@@ -546,26 +546,26 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 779,
+      "catalog-installed-owner-evidence-present": 783,
       "non-runtime": 240,
       "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
-      "catalog-only/dead-for-now": 255,
+      "catalog-only/dead-for-now": 251,
       "missing-authored-runtime-closed": 9,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
     },
     "spellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 253,
-      "catalog-only/dead-for-now": 117
+      "catalog-installed-owner-evidence-present": 259,
+      "catalog-only/dead-for-now": 111
     },
     "levelThreeSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 71,
-      "catalog-only/dead-for-now": 57
+      "catalog-installed-owner-evidence-present": 69,
+      "catalog-only/dead-for-now": 59
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 71,
-      "catalog-only/dead-for-now": 56
+      "catalog-installed-owner-evidence-present": 69,
+      "catalog-only/dead-for-now": 58
     },
     "levelFourSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 56,
@@ -47041,7 +47041,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -47052,13 +47052,13 @@
         "state": "installed",
         "unitId": "silence"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-runtime-presentation-exploration",
-        "owner": "runtime-detached table/spatial and audio adjudication owner",
-        "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future ritual casting owner; future glyph release owner; shared table/spatial area geometry owner",
+        "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside."
       },
       "ownerEvidence": [
         {
@@ -47067,12 +47067,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "evidence": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L2-SILENCE at packages/battle-runtime/src/unit-profile-admission-silence.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-2:spell-unit-pressure:bard_spell_list_suggestion",
@@ -47890,7 +47890,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -47901,13 +47901,13 @@
         "state": "installed",
         "unitId": "silence"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-runtime-presentation-exploration",
-        "owner": "runtime-detached table/spatial and audio adjudication owner",
-        "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future ritual casting owner; future glyph release owner; shared table/spatial area geometry owner",
+        "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside."
       },
       "ownerEvidence": [
         {
@@ -47916,12 +47916,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "evidence": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L2-SILENCE at packages/battle-runtime/src/unit-profile-admission-silence.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-2:spell-unit-pressure:cleric_spell_list_spiritual_weapon",
@@ -50521,7 +50521,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -50532,13 +50532,13 @@
         "state": "installed",
         "unitId": "silence"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-runtime-presentation-exploration",
-        "owner": "runtime-detached table/spatial and audio adjudication owner",
-        "reason": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future ritual casting owner; future glyph release owner; shared table/spatial area geometry owner",
+        "reason": "A Ritual takes 10 minutes longer than the spell's normal casting time, and the runtime casts none in battle.; The glyph isn't offered Silence to store.; The runtime owns no positions, sounds or unattended objects. It consumes the table's reports of the creatures inside."
       },
       "ownerEvidence": [
         {
@@ -50547,12 +50547,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "runtime-detached table/spatial and audio adjudication owner",
-          "evidence": "Silence's audio boundary, entirely-inside area membership, Thunder-immunity projection, Deafened projection, and Verbal-component casting block require table-supplied area/membership facts; promoted battle runtime must not infer audio geometry automatically.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L2-SILENCE at packages/battle-runtime/src/unit-profile-admission-silence.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-2:spell-unit-pressure:ranger_spell_list_spike_growth",
@@ -54540,7 +54540,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -55704,7 +55704,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -56588,7 +56588,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -57254,7 +57254,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -57590,7 +57590,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -58127,7 +58127,7 @@
         }
       },
       "surface": {
-        "state": "current-surface-can-express-source-facts"
+        "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -58138,13 +58138,13 @@
         "state": "installed",
         "unitId": "blink"
       },
-      "unitProfileDisposition": "profile-subset-supported",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "unitProfileDisposition": "unsupported-profile",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
-        "source": "deferred-mechanics",
-        "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-        "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them."
+        "source": "unit-claim",
+        "kind": "table-spatial-derivation",
+        "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+        "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity."
       },
       "ownerEvidence": [
         {
@@ -58153,12 +58153,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "battle-runtime spell invocation/projection",
-          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-BLINK at packages/battle-runtime/src/unit-profile-admission-blink.test.ts",
-          "status": "owner evidence present"
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "evidence": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "status": "catalog-only/dead-for-now closure"
         }
       ],
-      "battleReadinessStatus": "accepted"
+      "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_clairvoyance",
@@ -58362,7 +58362,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -59352,7 +59352,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -60007,7 +60007,7 @@
         }
       },
       "surface": {
-        "state": "current-surface-can-express-source-facts"
+        "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -60018,13 +60018,13 @@
         "state": "installed",
         "unitId": "blink"
       },
-      "unitProfileDisposition": "profile-subset-supported",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "unitProfileDisposition": "unsupported-profile",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
-        "source": "deferred-mechanics",
-        "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-        "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them."
+        "source": "unit-claim",
+        "kind": "table-spatial-derivation",
+        "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+        "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity."
       },
       "ownerEvidence": [
         {
@@ -60033,12 +60033,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "battle-runtime spell invocation/projection",
-          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-BLINK at packages/battle-runtime/src/unit-profile-admission-blink.test.ts",
-          "status": "owner evidence present"
+          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
+          "evidence": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
+          "status": "catalog-only/dead-for-now closure"
         }
       ],
-      "battleReadinessStatus": "accepted"
+      "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_clairvoyance",
@@ -60186,7 +60186,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
+        "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically."
       },
       "ownerEvidence": [
         {
@@ -79831,7 +79831,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -79842,13 +79842,13 @@
         "state": "installed",
         "unitId": "phantasmal_force"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-        "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "table presentation owner",
+        "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it."
       },
       "ownerEvidence": [
         {
@@ -79857,12 +79857,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "evidence": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L2-PHANTASMAL-FORCE at packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
@@ -79887,7 +79887,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -79898,13 +79898,13 @@
         "state": "installed",
         "unitId": "phantasmal_force"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-        "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "table presentation owner",
+        "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it."
       },
       "ownerEvidence": [
         {
@@ -79913,12 +79913,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "evidence": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L2-PHANTASMAL-FORCE at packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
@@ -79943,7 +79943,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -79954,13 +79954,13 @@
         "state": "installed",
         "unitId": "phantasmal_force"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-        "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "table presentation owner",
+        "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it."
       },
       "ownerEvidence": [
         {
@@ -79969,12 +79969,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future single-target phantasm illusion Spell Effect plus Study/disbelief and recurring Psychic damage owner",
-          "evidence": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L2-PHANTASMAL-FORCE at packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     }
   ]
 }

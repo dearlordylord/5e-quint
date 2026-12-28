@@ -47,6 +47,7 @@ import {
   damageRollFillWithGroups,
   statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { onlySilence, silencedBy } from "./soundless-area.test-support.ts";
 import type {
   BattleFill,
   BattleResolutionResult,
@@ -701,6 +702,20 @@ describe("A caster on the Ethereal Plane", () => {
     expect(attackTargets(state, spellTargetId).targets.choices).toEqual([
       allyId,
     ]);
+  });
+
+  test("is no longer inside a Silence", () => {
+    const state = silencedBy(castBlink(), spellTargetId, [
+      spellCasterId,
+      spellTargetId,
+    ]);
+    const inside = (after: BattleState) => onlySilence(after).insideIds;
+
+    expect(inside(endCastersTurn(state, STAYS))).toEqual([
+      spellCasterId,
+      spellTargetId,
+    ]);
+    expect(inside(endCastersTurn(state, VANISHES))).toEqual([spellTargetId]);
   });
 
   test("takes its own Emanation along", () => {
@@ -1410,6 +1425,15 @@ describe("Dispel Magic", () => {
         reason: "invalidFill",
       });
     }
+  });
+
+  test("reaches the Silence that a caster that is away left behind", () => {
+    const state = silencedBy(
+      blinkBeforeDispeller(3, VANISHES),
+      spellCasterId,
+      [],
+    );
+    expect(effectsOffered(state)).toEqual(["soundlessArea"]);
   });
 
   test("can't reach another's Haste on a caster that is away", () => {

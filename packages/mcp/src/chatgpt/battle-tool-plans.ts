@@ -249,7 +249,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   report_aura_members: {
     family: "events",
     description:
-      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation.",
+      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation. Also use when the creatures inside a soundless area, such as Silence's, change: report every creature entirely inside it, its caster included.",
   },
   report_light_exposure: {
     family: "events",
@@ -301,6 +301,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     family: "battleActions",
     description:
       "Use when a combatant takes an action to stanch a wound that keeps losing Hit Points, its own or that of a creature within 5 feet.",
+  },
+  study_phantasm: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes the Study action to examine a phantasm that a spell put in its mind. The check that the hole names, against the caster's spell save DC, sees through it, which ends the spell.",
+  },
+  deal_phantasm_damage: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant has the phantasm of its spell deal its damage to the creature that perceives it, once on each of the caster's turns. It takes no action. The table says whether the phantasm is a dangerous creature or a hazard, and how far the target is from it.",
   },
   stand_up: {
     family: "battleActions",

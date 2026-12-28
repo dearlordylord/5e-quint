@@ -36,7 +36,7 @@ import {
   combatantCanTakeActions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 
 /**
  * The attacker, when it can cast a Bonus Action spell as its weapon attack

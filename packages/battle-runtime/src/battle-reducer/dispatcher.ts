@@ -55,6 +55,7 @@ import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MULTIATTACK
 
 import { Match } from "effect";
+import { resolveSoundlessAreaOccupantsReport } from "./soundless-area-report.ts";
 import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
 import { resolveLightExposureReport } from "./light-exposure-report.ts";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
@@ -211,6 +212,8 @@ import {
   resolveDetachMonster,
   resolveEndAttachment,
 } from "./detach-monster.ts";
+import { resolveDealPhantasmDamage } from "./phantasm.ts";
+import { resolveStudyPhantasm } from "./study-phantasm.ts";
 import { resolveStanchWound } from "./stanch-wound.ts";
 import { resolveHelpAbilityCheck } from "./help-ability-check.ts";
 import {
@@ -432,6 +435,7 @@ const ACTIVE_EFFECT_ENDING_ACTIONS = [
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
+  "studyPhantasm",
   "detachCreature",
   "extinguishFire",
 ] as const;
@@ -530,6 +534,9 @@ function resolveActiveEffectEndingAction(
     ),
     Match.when({ action: "stanchWound" }, (stanch) =>
       resolveStanchWound({ ...input, subject: stanch }),
+    ),
+    Match.when({ action: "studyPhantasm" }, (study) =>
+      resolveStudyPhantasm({ ...input, subject: study }),
     ),
     Match.when({ action: "detachCreature" }, (detach) =>
       resolveDetachMonster({ ...input, subject: detach }),
@@ -851,6 +858,7 @@ const TABLE_REPORT_COMMANDS = [
   "reportReadyTrigger",
   "reportEmanationAuraMembers",
   "reportLightExposure",
+  "reportSoundlessAreaOccupants",
 ] as const;
 
 type TableReportSubject = Extract<
@@ -882,6 +890,8 @@ function resolveTableReport(
         resolveEmanationAuraMembersReport({ ...input, subject: report }),
       reportLightExposure: (report) =>
         resolveLightExposureReport({ ...input, subject: report }),
+      reportSoundlessAreaOccupants: (report) =>
+        resolveSoundlessAreaOccupantsReport({ ...input, subject: report }),
     }),
   );
 }
@@ -1991,12 +2001,18 @@ function resolveBattleSubjectAfterD20TestRerolls(
         };
       }
       /* v8 ignore stop -- @preserve */
-      if (subject.command === "grantedAreaSaveDamageAction") {
-        return resolveGrantedAreaSaveDamageActionCommand({
-          ...input,
-          subject,
-        });
-      }
+      return Match.value(subject).pipe(
+        Match.when({ command: "dealPhantasmDamage" }, (damage) =>
+          resolveDealPhantasmDamage({ ...input, subject: damage }),
+        ),
+        Match.when({ command: "grantedAreaSaveDamageAction" }, (areaDamage) =>
+          resolveGrantedAreaSaveDamageActionCommand({
+            ...input,
+            subject: areaDamage,
+          }),
+        ),
+        Match.exhaustive,
+      );
     }
     /* v8 ignore start -- @preserve -- The subject union is exhausted above; this emitted tail is reachable only if a new variant is added without a dispatcher arm, which fails compilation at this assignment. */
     const exhaustive: never = subject;

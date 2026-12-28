@@ -789,7 +789,6 @@ function resolveDirectConditionRemoval(
     input,
     targetSelection.targetIds,
     { kind: "bonusAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;

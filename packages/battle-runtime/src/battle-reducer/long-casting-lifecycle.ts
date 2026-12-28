@@ -26,10 +26,8 @@ import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import { parseSpellCastReactionFactsFill } from "./spell-cast-reaction-facts-fill.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import {
-  combatantInsideActiveMagicSuppressionEmanation,
-  spellInvocationActInterdictedByMagicSuppressionEmanation,
-} from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
+import { spellInvocationActInterdictedByMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import {
   canContinueLongCasting,

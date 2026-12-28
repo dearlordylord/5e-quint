@@ -612,6 +612,13 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      soundlessArea: (value) => ({
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       magicalDarknessPointOrigin: (value) => ({
         dispelledSpellCreatedLightMaxSpellLevel:
           value.dispelledSpellCreatedLightMaxSpellLevel,
@@ -786,6 +793,20 @@ export function spellProcedureExecution(
         rangeFeet: value.rangeFeet,
         spellCombiningKey: value.spell.spellCombiningKey,
         targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      saveGatedPhantasm: (value) => ({
+        ability: value.ability,
+        damage: value.damage,
+        damageWithinFeet: value.damageWithinFeet,
+        dc: value.dc,
+        disbeliefCheck: value.disbeliefCheck,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        targeting: value.targeting,
+        visibility: value.visibility,
         ...projectCastingFacts(value),
       }),
       saveGatedConditionImmunity: (value) => ({

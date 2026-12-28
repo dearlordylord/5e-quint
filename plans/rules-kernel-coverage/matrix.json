@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 292,
-    "covered": 275,
+    "total": 293,
+    "covered": 276,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 244,
+      "battle": 245,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 275,
+      "covered": 276,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 259,
+    "total": 260,
     "bySubject": {
-      "battle-hole-family": 134,
+      "battle-hole-family": 135,
       "battle-fill-kind": 78,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 192,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 67,
+      "table-owned-fact": 68,
       "unsupported-dead-branch": 0
     }
   },
@@ -2528,6 +2528,12 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -5294,6 +5300,12 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["battle.spell-access-source-scoped-casting"],
@@ -10421,37 +10433,73 @@
       "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
     },
     {
-      "id": "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+      "id": "BATTLE.SPELL.PHANTASM",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/turn-end-ethereal-phase.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+          "ownerPath": "packages/battle-runtime/src/phantasm.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
           "stepAction": "step"
         },
         {
           "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts"
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
         }
       ],
-      "profiles": ["spell.invocation-turn-end-ethereal-phase"],
+      "profiles": ["spell.invocation-phantasm"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
-        "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+        "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
-        "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
-        "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/spells.md#Blink",
+        ".references/srd-5.2.1/spells.md#Phantasmal Force",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
-      "title": "Battle spell rolls a die at the end of each of its caster's turns, and on a high roll takes the caster to the Ethereal Plane, out of reach, until the start of its next turn or the end of the spell"
+      "title": "Battle spell puts an illusion on a creature that fails its save, which only that creature perceives: it can see through it with a Study action, which ends the spell, and once on each of the caster's turns a dangerous phantasm damages it from near by"
+    },
+    {
+      "id": "BATTLE.SPELL.SOUNDLESS_AREA",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-soundless-area.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-soundless-area"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Silence"],
+      "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
     }
   ],
   "battleHoleFrontier": [
@@ -11497,12 +11545,13 @@
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
         "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
-        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT"
+        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
+        "BATTLE.SPELL.PHANTASM"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, seeing through a phantasm, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -13205,6 +13254,31 @@
     },
     {
       "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.PHANTASM"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattlePhantasmReachFactsHole",
+      "reason": "The table says whether a phantasm is a dangerous creature or a hazard and how far its target is from it. The battle never decides what an illusion looks like or where it stands.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.PHANTASM"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattlePhantasmDamageRollHole",
+      "reason": "The damage a phantasm deals on its caster's turn is a caller roll. Shared HP damage and damage disposition own its application; the phantasm owner covers which creature takes it and when.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
       "holeKind": "frightenedSourceSight",
@@ -13290,15 +13364,6 @@
       "holeKind": "rolledDice",
       "id": "BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole",
       "reason": "Conjure Animals rolls its slot-scaled Slashing damage only after a failed save against the pack. Shared HP damage and generic damage disposition own damage application.",
-      "subject": "battle-hole-family"
-    },
-    {
-      "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
-      "followUpTaskIds": [],
-      "holeKind": "rolledDice",
-      "id": "BattleTurnEndEtherealPhaseRollHole",
-      "reason": "Blink's d6 at the end of its caster's turn decides whether the caster is on the Ethereal Plane until its next turn or the end of the spell. The space it returns to remains a table-owned boundary fact.",
       "subject": "battle-hole-family"
     }
   ],
@@ -14604,10 +14669,6 @@
       "profileId": "spell.invocation-wind-wall"
     },
     {
-      "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
-      "profileId": "spell.invocation-turn-end-ethereal-phase"
-    },
-    {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ability-check-ability-substitution"
     },
@@ -14638,6 +14699,14 @@
     {
       "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
       "profileId": "spell.invocation-sunlight-emission"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "profileId": "spell.invocation-phantasm"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
+      "profileId": "spell.invocation-soundless-area"
     }
   ],
   "qntOwnerRoles": [
@@ -19832,24 +19901,6 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models the caster's own turns under the spell: which turn ends roll, what the roll does to the plane it is on, its return as its next turn starts or as the spell ends, who can affect and perceive it meanwhile, and a Dispel Magic that reaches it.",
-      "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Run-block evidence for both halves of the d6, the return at the start of the next turn, ten rolls in one minute with the last one able to take the caster away until the minute ends, a second casting, a dead caster, reach and sight between the planes, and Dispel Magic only within reach.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Random turns of the caster between two other creatures, from a new casting and from one near the end of its minute: rolls, castings, Dispel Magic within and out of reach, and See Invisibility, checked against the Ethereal phase model through the acts that the battle offers. A fixed walk takes the caster away with the last roll and ends the minute.",
-      "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt carries shared rule-core facts for unit-feature.ability-check-ability-substitution without importing authored Unit catalog rows or battle-runtime reducers.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
@@ -20111,6 +20162,36 @@
       "evidence": "Executable examples check both edges of the light, cover on a point and on an object, every Darkness level, Darkness cast before and into the sunlight and released by a glyph, and the last round of the hour.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models what a casting leaves on its target, which of a creature's phantasms it perceives, the Study check that ends one, and when a phantasm can deal damage.",
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the save, a Study check at and below the save DC, the 5-foot reach of a dangerous phantasm, one damage roll on each of the caster's turns, the most recent of one spell's castings, and suppressed magic.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of two casters and their target: castings, saves, a phantasm's damage from near and too far away, and Study checks, checked against the phantasm model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Pure rules for which creatures an area silences, the Thunder damage they take, their Deafened condition, the casts they can't make, a casting, a report of who is inside, and how the area ends.",
+      "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for creatures inside and outside, Thunder and other damage, every cast with and without a Verbal component and Subtle Spell, a suppressed area, a report about one of two areas, two areas around the same creature, one area for each caster, and the last round.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
       "role": "proof-only"
     }
   ],
@@ -22443,6 +22524,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-examples.qnt",
       "role": "proof-only"
     },
@@ -22593,6 +22684,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage-examples.qnt",
       "role": "proof-only"
     },
@@ -22624,16 +22725,6 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
       "role": "semantic-core"
     },
     {
@@ -31562,27 +31653,6 @@
         "bool",
         "boolean-connective",
         "comparison",
-        "if-expression",
-        "int",
-        "pure-def",
-        "record",
-        "variant"
-      ],
-      "obligationId": "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "bool",
-        "boolean-connective",
-        "comparison",
         "fold",
         "forall",
         "if-expression",
@@ -31874,6 +31944,59 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "fold",
+        "if-expression",
+        "import",
+        "int",
+        "list",
+        "pure-def",
+        "record",
+        "record-update"
+      ],
+      "obligationId": "BATTLE.SPELL.PHANTASM",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "membership",
+        "exists",
+        "map",
+        "filter",
+        "pure-def",
+        "constant-val",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SOUNDLESS_AREA",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
       ],
       "status": "generation-subset-clean"
     }
@@ -32210,6 +32333,7 @@
     "spell.invocation-object-light",
     "spell.invocation-ongoing-spell-ending",
     "spell.invocation-persistent-armor-effect",
+    "spell.invocation-phantasm",
     "spell.invocation-ray-of-enfeeblement-d20-lifecycle",
     "spell.invocation-ray-of-enfeeblement-damage-penalty",
     "spell.invocation-restraining-area-save-damage",
@@ -32227,6 +32351,7 @@
     "spell.invocation-sleep-target-admission",
     "spell.invocation-sleet-storm-area-hazard",
     "spell.invocation-slow-active-penalties",
+    "spell.invocation-soundless-area",
     "spell.invocation-spatial-manifestation-save-damage",
     "spell.invocation-spell-created-held-object",
     "spell.invocation-spell-hosted-weapon-attack",
@@ -32235,7 +32360,6 @@
     "spell.invocation-spiritual-weapon-attack-proxy",
     "spell.invocation-suggested-activity",
     "spell.invocation-sunlight-emission",
-    "spell.invocation-turn-end-ethereal-phase",
     "spell.invocation-turn-start-poison-area",
     "spell.invocation-unhindered-movement",
     "spell.invocation-wall-area-save-damage",

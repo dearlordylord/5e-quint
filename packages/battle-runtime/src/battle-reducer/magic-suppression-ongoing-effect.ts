@@ -27,7 +27,13 @@ type TrackedOngoingSpellActiveEffect =
   | TrackedMagicSuppressionOngoingSpellActiveEffect
   | Extract<
       BattleActiveEffect,
-      { readonly kind: "spellEndTargetState" | "turnEndEtherealPhase" }
+      {
+        readonly kind:
+          | "spellEndTargetState"
+          | "turnEndEtherealPhase"
+          | "phantasm"
+          | "soundlessArea";
+      }
     >
   | (BattleActiveEffect & { readonly kind: "condition" });
 

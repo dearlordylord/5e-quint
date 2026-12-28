@@ -21,6 +21,7 @@ import type {
   BattleCreatureAwayPlace,
   BattleCreatureState,
   BattleFill,
+  BattleInvalidReasonCode,
   BattleState,
 } from "../battle-state-execution.ts";
 import type {
@@ -91,6 +92,36 @@ export function combatantIdsOnBattlefield(
   return combatantsOnBattlefield(state).map(({ combatantId }) => combatantId);
 }
 
+export type ReportedCreaturesIssue = {
+  readonly reason: Extract<
+    BattleInvalidReasonCode,
+    "unsupportedActOption" | "missingCombatant"
+  >;
+  readonly message: string;
+};
+
+/** Why the table can't report these creatures, or undefined. */
+export function creaturesOnBattlefieldIssue(
+  { combatants }: CombatantsBattle,
+  creatureIds: readonly CombatantId[],
+  reported: string,
+): ReportedCreaturesIssue | undefined {
+  if (!creatureIds.every((id) => combatants.has(id))) {
+    return {
+      reason: "missingCombatant",
+      message: `${reported} must be in the battle.`,
+    };
+  }
+  return creatureIds.some((id) =>
+    combatantIsAwayFromBattlefield(combatants.get(id)),
+  )
+    ? {
+        reason: "unsupportedActOption",
+        message: `${reported} must be on the battlefield.`,
+      }
+    : undefined;
+}
+
 /**
  * The creature once these of its effects have lasted their full duration: one
  * that a transport doesn't return is on another plane from now on.
@@ -120,6 +151,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   reportReadyTrigger: true,
   reportEmanationAuraMembers: true,
   reportLightExposure: true,
+  reportSoundlessAreaOccupants: true,
   endPersistentAreaSaveDamageForEnvironment: true,
   endBurningForEnvironment: true,
   endPersistentAreaSaveConditionEscapeForDeparture: true,
@@ -175,6 +207,8 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   creatureTypeProtectionPossessionAttempt: false,
   fixedCostMovementReplacement: false,
   grantedAreaSaveDamageAction: false,
+  // The phantasm is in the target's mind, but the caster has to be there.
+  dealPhantasmDamage: false,
   replaceSelfTransformationMode: false,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

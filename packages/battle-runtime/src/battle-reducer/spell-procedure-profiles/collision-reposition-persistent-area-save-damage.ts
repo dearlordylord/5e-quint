@@ -796,12 +796,7 @@ function ramMovablePersistentAreaMechanicsAdmission(
 function resolveNarrowedRamMovablePersistentArea(
   input: RamMovablePersistentAreaResolveInput,
 ): BattleResolutionResult {
-  return resolveRamMovablePersistentAreaSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveRamMovablePersistentAreaSpellAct(input);
 }
 
 export function resolveRamMovablePersistentArea(

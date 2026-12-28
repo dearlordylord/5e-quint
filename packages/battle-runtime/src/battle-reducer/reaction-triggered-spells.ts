@@ -41,7 +41,7 @@ import {
   spellCastReactionFactsHole,
   spellCastReactionIsReported,
 } from "./spell-cast-interruption-reaction-discovery.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { isTriggeredReactionSpellInvocation } from "./spell-interrupt-procedure-kinds.ts";
 import type {
   BattleInterruptCheckpointInput,

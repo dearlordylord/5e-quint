@@ -21,7 +21,7 @@ import {
   withSpellAttackRiderDamageRollAbilityModifierOptions,
 } from "./spell-attack-rider-damage-roll-ability-modifier.ts";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { spendSpellCastAction } from "./spellcasting-action-cost.ts";
 import { longCastingCompletionResource } from "./long-casting-lifecycle.ts";
 import { Option } from "effect";
@@ -114,7 +114,7 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
-import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
+import { preventedCastReason } from "./soundless-area-spellcasting.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
   attackRollIsCriticalHit,
@@ -1079,6 +1079,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1102,6 +1103,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1113,6 +1115,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1148,6 +1151,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1159,6 +1163,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1170,6 +1175,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1181,6 +1187,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1192,6 +1199,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1203,6 +1211,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1214,6 +1223,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1225,6 +1235,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1236,6 +1247,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1247,10 +1259,23 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
           ),
+        }),
+      saveGatedPhantasm: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+          metamagicApplications: resolutionOptions.metamagicApplications,
         }),
       spellDamageZeroHitPointProtection: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
@@ -1258,6 +1283,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1269,6 +1295,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1280,6 +1307,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1291,6 +1319,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1302,6 +1331,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1313,6 +1343,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
         }),
       compositeTargetBuffWithAftermath: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
@@ -1320,6 +1351,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1343,6 +1375,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1378,6 +1411,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1413,6 +1447,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1424,6 +1459,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1483,6 +1519,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1494,6 +1531,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1505,6 +1543,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1576,6 +1615,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1587,6 +1627,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1598,6 +1639,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1609,6 +1651,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1620,6 +1663,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1631,6 +1675,19 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
+      soundlessArea: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1642,6 +1699,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1653,6 +1711,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1664,6 +1723,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1734,6 +1794,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1745,6 +1806,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1768,6 +1830,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -1779,6 +1842,7 @@ function commonSpellProcedureResolveDispatchInput(
           actorId,
           invocation: value,
           fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
           ...spellProcedureActionCostResolutionOption(
             value.procedure,
             resolutionOptions.actionCostOverride,
@@ -2213,9 +2277,11 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedRolledTurnBehavior",
   "compelledNextTurnBehavior",
   "saveGatedCurse",
+  "saveGatedPhantasm",
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
   "sunlightEmission",
+  "soundlessArea",
   "magicSuppressionEmanation",
   "persistentAreaSaveConditionEscape",
   "persistentAreaSaveComposite",
@@ -2570,16 +2636,16 @@ function resolveSpellActInternal(
       "Action-time spell act requires its active caster spell effect.",
     );
   }
-  if (
-    !spellAttackCommitAlreadyApplied &&
-    spellInvocationIsSpellcasting(invocation) &&
-    activeOngoingFeaturesPreventSpellInvocation(input.state, actor, invocation)
-  ) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Action-time spell act is unavailable while an active ongoing feature prevents spellcasting.",
-    );
+  const preventedReason = spellAttackCommitAlreadyApplied
+    ? undefined
+    : preventedCastReason("Action-time spell act", {
+        state: input.state,
+        actor,
+        invocation,
+        metamagicApplications: invocationAdmission.applications,
+      });
+  if (preventedReason !== undefined) {
+    return invalidResult(input.state, "staleSubject", preventedReason);
   }
   if (
     !spellAttackCommitAlreadyApplied &&
@@ -4410,9 +4476,11 @@ function spendSpellActResolutionResources(
       persistentAreaSaveComposite: spendSpellCast,
       magicalDarknessPointOrigin: spendSpellCast,
       sunlightEmission: spendSpellCast,
+      soundlessArea: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,
       compelledNextTurnBehavior: spendSpellCast,
       saveGatedCurse: spendSpellCast,
+      saveGatedPhantasm: spendSpellCast,
       spellCastInterruptionReaction: spendSpellCast,
       triggeredArmorDefense: spendSpellCast,
       spellAttackDamage: (invocation) =>
@@ -4775,16 +4843,16 @@ export function resolveBonusActionSpellAct(
       unavailableBonusActionSpellResource(input.state, actionCostOverride),
     );
   }
-  if (
-    !commitAlreadyApplied &&
-    spellInvocationIsSpellcasting(invocation) &&
-    activeOngoingFeaturesPreventSpellInvocation(input.state, actor, invocation)
-  ) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Bonus Action spell act is unavailable while an active ongoing feature prevents spellcasting.",
-    );
+  const preventedReason = commitAlreadyApplied
+    ? undefined
+    : preventedCastReason("Bonus Action spell act", {
+        state: input.state,
+        actor,
+        invocation,
+        metamagicApplications: invocationAdmission.applications,
+      });
+  if (preventedReason !== undefined) {
+    return invalidResult(input.state, "staleSubject", preventedReason);
   }
 
   const castingState =

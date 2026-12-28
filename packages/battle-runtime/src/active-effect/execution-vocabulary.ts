@@ -123,6 +123,7 @@ type BattleSuppressionActiveEffectKind =
 export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
   "spellDamageZeroHitPointProtection",
   "turnEndEtherealPhase",
+  "phantasm",
 ] as const;
 
 /** The effects Dispel Magic can end. */
@@ -130,6 +131,7 @@ type BattleOngoingSpellActiveEffectKind =
   | BattleSuppressionActiveEffectKind
   | "spellEndTargetState"
   | "condition"
+  | "soundlessArea"
   | (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
 
 type BattleSpellIlluminationEmitterRef = {

@@ -6,7 +6,7 @@ import {
   characterSpellProcedure,
   type BattleSpellProcedureExecution,
 } from "../character-execution-queries.ts";
-import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
+import { spellInvocationIsPrevented } from "./soundless-area-spellcasting.ts";
 
 /** The spell invocations a character can cast now, as its execution binds them. */
 export function executableSpellProceduresForActor(
@@ -21,7 +21,7 @@ export function executableSpellProceduresForActor(
       actor,
     );
     return invocation === undefined ||
-      activeOngoingFeaturesPreventSpellInvocation(state, actor, invocation)
+      spellInvocationIsPrevented(state, actor, invocation)
       ? []
       : [invocation];
   });

@@ -867,12 +867,7 @@ function admitPersistentAreaTrait(
 function resolvePersistentAreaTrait(
   input: PersistentAreaTraitResolveInput,
 ): BattleResolutionResult {
-  return resolvePersistentAreaTraitSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolvePersistentAreaTraitSpellAct(input);
 }
 
 const PersistentAreaTraitInvocationSchema = spellProcedureExecutionSchema(

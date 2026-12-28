@@ -8,10 +8,12 @@ import type { CombatantId } from "../identity.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
+import { stateWithSoundlessAreasVacatedBy } from "./soundless-area.ts";
 
 /**
- * A creature that leaves the battlefield leaves its grapples and the Emanations
- * it is in, and its own Emanations lose the members they had there.
+ * A creature that leaves the battlefield leaves its grapples, the Emanations and
+ * the soundless areas it is in, and its own Emanations lose the members they had
+ * there.
  */
 export function stateWithoutTiesOffBattlefield(
   state: BattleState,
@@ -19,7 +21,7 @@ export function stateWithoutTiesOffBattlefield(
   const isAway = (id: CombatantId) =>
     combatantIsAwayFromBattlefield(state.combatants.get(id));
   return normalizeBattleGrapples({
-    ...state,
+    ...stateWithSoundlessAreasVacatedBy(state, isAway),
     emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
       isAway(entry.originId)
         ? []

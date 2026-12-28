@@ -1715,7 +1715,6 @@ function resolveMarkedDamageRider(
       input,
       [input.fillSet.targetId],
       { kind: "bonusAction" },
-      undefined,
     );
     if (spellCastReactionWindow !== null) {
       return spellCastReactionWindow;
