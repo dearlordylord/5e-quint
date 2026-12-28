@@ -138,6 +138,12 @@ const CharacterSheetUnitResourceDisplayRowSchema = Schema.Union([
     expended: NonNegativeIntegerSchema,
   }).pipe(ResourceExpenditureWithinCapacitySchemaCheck),
   Schema.Struct({
+    tag: Schema.Literal("resourceRecovery"),
+    unitId: UnitId,
+    count: NonNegativeIntegerSchema,
+    expended: NonNegativeIntegerSchema,
+  }).pipe(ResourceExpenditureWithinCapacitySchemaCheck),
+  Schema.Struct({
     tag: Schema.Literal("pointPoolResource"),
     unitId: UnitId,
     count: NonNegativeIntegerSchema,
