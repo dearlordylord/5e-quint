@@ -1,0 +1,27 @@
+{
+  "base": {
+    "measure": {
+      "files": 480,
+      "bytes": 11013825
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "faf5bc5f72c56b6520627e204ffeceba0f4bb3fe57289bad05e07f28f10f36d1"
+  },
+  "head": {
+    "measure": {
+      "files": 480,
+      "bytes": 11014950
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "c9b11b86a2c1b7db212667b21e584136eae89490122a4e4c6b3d35fcf4d0d864"
+  },
+  "changed": [
+    "packages/character-creation-runtime/src/character-build-advancement.d.ts",
+    "packages/character-creation-runtime/src/discovery.d.ts",
+    "packages/character-creation-runtime/src/finalization.d.ts",
+    "packages/character-creation-runtime/src/index.d.ts"
+  ],
+  "equalFiles": 476,
+  "added": [],
+  "removed": []
+}

@@ -1,0 +1,26 @@
+
+> @dnd/character-creation-runtime@0.0.0 test <runner-artifact>
+> vitest run --exclude "**/*.mbt.test.ts" src/mixed-class-feats.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner-artifact>
+
+
+ RUN  v4.1.11 <runner-artifact>
+
+ ❯ src/mixed-class-feats.test.ts (8 tests | 4 failed) 498ms
+     × a Paladin isn't offered the Fighter's Fighting Style feat 75ms
+     × a Fighter's Additional Fighting Style isn't the first one again 31ms
+     × Ability Score Improvement can be taken again, Grappler can't 37ms
+     × a draft with one feat twice asks for both choices again 22ms
+     ✓ is offered from character level 19 only 121ms
+     ✓ is refused when the same class levels came before level 19 72ms
+     ✓ gained at character level 19: true 73ms
+     ✓ gained at character level 18: false 65ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  00:42:22
+   Duration  4.07s (transform 2.07s, setup 0ms, import 3.44s, tests 498ms, environment 0ms)
+
+JSON report written to <runner-artifact>
+<runner-artifact>
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/character-creation-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/mixed-class-feats.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner-artifact>`
+Exit status 1

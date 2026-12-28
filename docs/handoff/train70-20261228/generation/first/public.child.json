@@ -1,0 +1,6 @@
+{
+  "argv": ["pnpm", "regenerate"],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 357.0362424850464
+}

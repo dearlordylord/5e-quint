@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/level-gain-choices.acceptance.test.ts",
+    "src/mixed-class-play.acceptance.test.ts",
+    "src/armor-class-choice-battle.acceptance.test.ts",
+    "src/chatgpt/tool-surface.test.ts",
+    "src/http-stdio-parity.test.ts",
+    "src/hosted-protocol-host-factory.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 69.82786560058594,
+  "startedEpoch": 1798418383.1592262
+}

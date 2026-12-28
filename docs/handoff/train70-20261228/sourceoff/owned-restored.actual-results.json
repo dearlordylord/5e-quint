@@ -1,0 +1,105 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 8,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took a Paladin isn't offered the Fighter's Fighting Style feat",
+          "status": "passed",
+          "title": "a Paladin isn't offered the Fighter's Fighting Style feat",
+          "duration": 81.57991200000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took a Fighter's Additional Fighting Style isn't the first one again",
+          "status": "passed",
+          "title": "a Fighter's Additional Fighting Style isn't the first one again",
+          "duration": 34.77793800000018,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took Ability Score Improvement can be taken again, Grappler can't",
+          "status": "passed",
+          "title": "Ability Score Improvement can be taken again, Grappler can't",
+          "duration": 37.30256099999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took a draft with one feat twice asks for both choices again",
+          "status": "passed",
+          "title": "a draft with one feat twice asks for both choices again",
+          "duration": 26.563437999999678,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement is offered from character level 19 only",
+          "status": "passed",
+          "title": "is offered from character level 19 only",
+          "duration": 123.13122700000031,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement is refused when the same class levels came before level 19",
+          "status": "passed",
+          "title": "is refused when the same class levels came before level 19",
+          "duration": 72.52108999999973,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement gained at character level 19: true",
+          "status": "passed",
+          "title": "gained at character level 19: true",
+          "duration": 72.44601999999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement gained at character level 18: false",
+          "status": "passed",
+          "title": "gained at character level 18: false",
+          "duration": 63.84720299999981,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798418550401,
+      "endTime": 1798418550913.8472,
+      "status": "passed",
+      "message": "",
+      "name": "<runner-artifact>"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

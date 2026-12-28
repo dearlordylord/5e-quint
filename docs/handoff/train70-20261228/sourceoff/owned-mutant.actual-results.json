@@ -1,0 +1,113 @@
+{
+  "actualExit": 1,
+  "numFailedTests": 4,
+  "numPassedTests": 4,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took a Paladin isn't offered the Fighter's Fighting Style feat",
+          "status": "failed",
+          "title": "a Paladin isn't offered the Fighter's Fighting Style feat",
+          "duration": 74.73396000000002,
+          "failureMessages": [
+            "AssertionError: expected [ { \u2026(3) } ] to deeply equal [ { \u2026(3) } ]\n    at <runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithCancel (file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithTimeout (file://<runner-artifact>    at file://<runner-artifact>"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took a Fighter's Additional Fighting Style isn't the first one again",
+          "status": "failed",
+          "title": "a Fighter's Additional Fighting Style isn't the first one again",
+          "duration": 31.0132779999999,
+          "failureMessages": [
+            "AssertionError: expected [ { \u2026(3) } ] to deeply equal [ { \u2026(3) } ]\n    at <runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithCancel (file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithTimeout (file://<runner-artifact>    at file://<runner-artifact>"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took Ability Score Improvement can be taken again, Grappler can't",
+          "status": "failed",
+          "title": "Ability Score Improvement can be taken again, Grappler can't",
+          "duration": 36.66751199999999,
+          "failureMessages": [
+            "AssertionError: expected [ [ \u2026(2) ] ] to deeply equal [ Array(1) ]\n    at <runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithCancel (file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithTimeout (file://<runner-artifact>    at file://<runner-artifact>"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a feat that another feature took"],
+          "fullName": "a feat that another feature took a draft with one feat twice asks for both choices again",
+          "status": "failed",
+          "title": "a draft with one feat twice asks for both choices again",
+          "duration": 21.824807999999848,
+          "failureMessages": [
+            "AssertionError: expected [] to deeply equal [ 'fighter_fighting_style', \u2026(1) ]\n    at <runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithCancel (file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithTimeout (file://<runner-artifact>    at file://<runner-artifact>"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement is offered from character level 19 only",
+          "status": "passed",
+          "title": "is offered from character level 19 only",
+          "duration": 121.40861600000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement is refused when the same class levels came before level 19",
+          "status": "passed",
+          "title": "is refused when the same class levels came before level 19",
+          "duration": 72.13220700000011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement gained at character level 19: true",
+          "status": "passed",
+          "title": "gained at character level 19: true",
+          "duration": 72.74745400000029,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "an Epic Boon from a class's Ability Score Improvement"
+          ],
+          "fullName": "an Epic Boon from a class's Ability Score Improvement gained at character level 18: false",
+          "status": "passed",
+          "title": "gained at character level 18: false",
+          "duration": 64.82921299999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798418545854,
+      "endTime": 1798418546350.829,
+      "status": "failed",
+      "message": "",
+      "name": "<runner-artifact>"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

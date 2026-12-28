@@ -1,0 +1,23 @@
+{
+  "head": "c38fe56893f8016f8b486097d5a82dea0856b029",
+  "ordinaryChildExit": 0,
+  "controllerExit": 0,
+  "physicalBodiesEqualReviewedCandidate": 480,
+  "beforeAfterFullMapsEqualCapture": true,
+  "matchesReview": true,
+  "cache": "miss",
+  "child": {
+    "argv": [
+      "pnpm",
+      "exec",
+      "tsx",
+      "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+      "--out",
+      "<runner-artifact>"
+    ],
+    "cwd": "<runner-artifact>",
+    "exit": 0,
+    "TMPDIR": "<runner-artifact>",
+    "elapsedSeconds": 103.80669116973877
+  }
+}

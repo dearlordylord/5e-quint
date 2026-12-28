@@ -1,0 +1,117 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 10,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin who gains it with Defense is the character created with it, and restores",
+          "status": "passed",
+          "title": "a paladin who gains it with Defense is the character created with it, and restores",
+          "duration": 95.00256799999988,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin who gains it with Blessed Warrior is the character created with it, and restores",
+          "status": "passed",
+          "title": "a paladin who gains it with Blessed Warrior is the character created with it, and restores",
+          "duration": 51.032906999999796,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a ranger who gains it with Archery is the character created with it, and restores",
+          "status": "passed",
+          "title": "a ranger who gains it with Archery is the character created with it, and restores",
+          "duration": 42.36772800000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a ranger who gains it with Druidic Warrior is the character created with it, and restores",
+          "status": "passed",
+          "title": "a ranger who gains it with Druidic Warrior is the character created with it, and restores",
+          "duration": 46.061529000000064,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin's gain that misses a choice names it (0)",
+          "status": "passed",
+          "title": "a paladin's gain that misses a choice names it (0)",
+          "duration": 10.456854999999905,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin's gain that misses a choice names it (1)",
+          "status": "passed",
+          "title": "a paladin's gain that misses a choice names it (1)",
+          "duration": 9.468673000000308,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin's gain that misses a choice names it (2)",
+          "status": "passed",
+          "title": "a paladin's gain that misses a choice names it (2)",
+          "duration": 9.649640999999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a ranger's gain that misses a choice names it (3)",
+          "status": "passed",
+          "title": "a ranger's gain that misses a choice names it (3)",
+          "duration": 10.852311999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a language the Ranger knows isn't gained again",
+          "status": "passed",
+          "title": "a language the Ranger knows isn't gained again",
+          "duration": 20.085015999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a third level doesn't take the choice again",
+          "status": "passed",
+          "title": "a third level doesn't take the choice again",
+          "duration": 13.005073000000266,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798418540818,
+      "endTime": 1798418541127.0051,
+      "status": "passed",
+      "message": "",
+      "name": "<runner-artifact>"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

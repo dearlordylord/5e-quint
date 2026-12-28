@@ -1,0 +1,16 @@
+{
+  "head": "78981605b5ad9458829fc2408e5a7c6fd9a866fd",
+  "held": {
+    "mutantFailed": 7,
+    "mutantPassedControls": 3,
+    "restoredPassed": 10
+  },
+  "ownedFeat": {
+    "mutantFailed": 4,
+    "mutantPassedBoonControls": 4,
+    "restoredPassed": 8
+  },
+  "rootReadActualNamesMessages": true,
+  "sourceModulesSharedRestoredExact": true,
+  "limits": "Two exact omission contrasts, not all malformed choices or whole issue1199"
+}

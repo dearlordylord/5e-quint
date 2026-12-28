@@ -1,0 +1,7 @@
+{
+  "argv": ["node", "scripts/run-oxlint.mjs"],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 15.256905317306519,
+  "startedEpoch": 1798418170.1621752
+}

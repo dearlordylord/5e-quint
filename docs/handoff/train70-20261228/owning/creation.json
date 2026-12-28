@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-creation-runtime",
+    "test",
+    "src/held-class-level-gain.test.ts",
+    "src/new-class-level-gain.test.ts",
+    "src/feat-choice-advancement.test.ts",
+    "src/mixed-class-feats.test.ts",
+    "src/index.test.ts",
+    "src/character-development.test.ts",
+    "src/multiclass-spell-slots.test.ts",
+    "src/ranger-level-path-comparison.test.ts",
+    "src/repeated-feat-grants.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 29.185364246368408,
+  "startedEpoch": 1798418322.472256
+}

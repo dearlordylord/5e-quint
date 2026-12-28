@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<runner-artifact>", line 111, in <module>
+    assert body and all(not x.get('missing') and x['actual']==x['expected'] for x in body),'STOP missing/mismatched report bodies; no automatic render'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: STOP missing/mismatched report bodies; no automatic render

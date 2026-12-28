@@ -1,0 +1,21 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-28T00:44:15Z holder: unknown
+[mbt-proof-check] acquired: pnpm at 2026-12-28T00:44:15Z after 177ms
+Not warmed, compiled when the test runs. <runner-artifact> cannot read extraAttackMbtInitAction(additionalAttacks)
+Not warmed, compiled when the test runs. <runner-artifact> cannot read extraAttackMbtInitAction(additionalAttacks)
+Not warmed, compiled when the test runs. <runner-artifact> cannot read init
+Not warmed, compiled when the test runs. <runner-artifact> cannot read witness.specFile
+Not warmed, compiled when the test runs. <runner-artifact> cannot read witness.specFile
+Not warmed, compiled when the test runs. <runner-artifact> cannot read replay.step
+Not warmed, compiled when the test runs. <runner-artifact> cannot read configuration.quintInit
+Not warmed, compiled when the test runs. <runner-artifact> cannot read specFile
+Not warmed, compiled when the test runs. <runner-artifact> cannot read replay.step
+Not warmed, compiled when the test runs. <runner-artifact> cannot read input.specFileName
+Not warmed, compiled when the test runs. <runner-artifact> the options contain a spread
+Not warmed, compiled when the test runs. <runner-artifact> cannot read step
+Not warmed, compiled when the test runs. <runner-artifact> cannot read input.specFileName
+stderr | packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts > feat grant occurrence parity > Quint replays production feat ownership transitions
+[quint-connect] seed: 0x7070 (compiled-input path)
+
+stderr | packages/character-creation-runtime/src/feat-offers.mbt.test.ts > creation and level gains offer the feats that Quint offers
+[quint-connect] seed: 0x7070 (compiled-input path)
+

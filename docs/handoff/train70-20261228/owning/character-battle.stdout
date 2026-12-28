@@ -1,0 +1,17 @@
+
+> @dnd/character-battle-runtime@0.0.0 test <runner-artifact>
+> vitest run --exclude "**/*.mbt.test.ts" src/index.test.ts src/mixed-class-battle.test.ts src/repeated-feat-sdk-handoff.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 <runner-artifact>
+
+ ✓ src/index.test.ts (233 tests) 2455ms
+ ✓ src/mixed-class-battle.test.ts (5 tests) 667ms
+     ✓ a Fighter 5 / Paladin 5 makes two attacks, not three  391ms
+ ✓ src/repeated-feat-sdk-handoff.test.ts (1 test) 218ms
+
+ Test Files  3 passed (3)
+      Tests  239 passed (239)
+   Start at  00:39:19
+   Duration  23.29s (transform 10.33s, setup 0ms, import 19.52s, tests 3.34s, environment 0ms)
+

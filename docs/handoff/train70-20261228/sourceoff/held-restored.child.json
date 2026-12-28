@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-creation-runtime",
+    "test",
+    "src/held-class-level-gain.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<runner-artifact>"
+  ],
+  "cwd": "<runner-artifact>",
+  "startedEpoch": 1798418536.6854346,
+  "pid": 25324,
+  "pgid": 25324,
+  "exit": 0,
+  "elapsedSeconds": 4.503130197525024
+}

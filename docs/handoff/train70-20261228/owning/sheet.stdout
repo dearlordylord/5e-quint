@@ -1,0 +1,15 @@
+
+> @dnd/character-sheet-runtime@0.0.0 test <runner-artifact>
+> vitest run --exclude "**/*.mbt.test.ts" src/armor-class.test.ts src/armor-class-base-selected-identity.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 <runner-artifact>
+
+ ✓ src/armor-class.test.ts (31 tests) 56ms
+ ✓ src/armor-class-base-selected-identity.test.ts (2 tests) 6ms
+
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+   Start at  00:39:13
+   Duration  4.71s (transform 2.92s, setup 0ms, import 4.50s, tests 61ms, environment 0ms)
+

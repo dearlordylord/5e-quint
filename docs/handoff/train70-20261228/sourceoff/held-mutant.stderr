@@ -1,0 +1,305 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/held-class-level-gain.test.ts > a second level in Paladin or Ranger > a paladin who gains it with Defense is the character created with it, and restores
+Unknown Error: Every gained choice must come from level 2 in class_paladin.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/held-class-level-gain.test.ts > a second level in Paladin or Ranger > a paladin who gains it with Blessed Warrior is the character created with it, and restores
+Unknown Error: Every gained choice must come from level 2 in class_paladin.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/held-class-level-gain.test.ts > a second level in Paladin or Ranger > a ranger who gains it with Archery is the character created with it, and restores
+Unknown Error: Every gained choice must come from level 2 in class_ranger.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/held-class-level-gain.test.ts > a second level in Paladin or Ranger > a ranger who gains it with Druidic Warrior is the character created with it, and restores
+Unknown Error: Every gained choice must come from level 2 in class_ranger.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/held-class-level-gain.test.ts > a second level in Paladin or Ranger > a paladin's gain that misses a choice names it (0)
+AssertionError: expected { Object (success) } to match object { Object (failure) }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "failure": {
+-     "code": "invalidClassLevelChoices",
++   "_id": "Result",
++   "_tag": "Success",
++   "value": {
++     "abilityScores": {
++       "cha": 15,
++       "con": 11,
++       "dex": 14,
++       "int": 8,
++       "str": 14,
++       "wis": 13,
++     },
++     "alignment": {
++       "morality": "good",
++       "order": "lawful",
++     },
++     "background": "background_soldier",
++     "classFeatureLanguages": [],
++     "development": {
++       "creation": {
++         "abilityScoreGeneration": {
++           "assignedScores": {
++             "cha": 15,
++             "con": 10,
++             "dex": 14,
++             "int": 8,
++             "str": 12,
++             "wis": 13,
++           },
++           "method": "standardArray",
++         },
++         "alignment": {
++           "morality": "good",
++           "order": "lawful",
++         },
++         "background": "background_soldier",
++         "backgroundAbilityScoreIncrease": {
++           "kind": "twoAndOne",
++           "plusOne": "con",
++           "plusTwo": "str",
++         },
++         "choices": [
++           {
++             "optionIds": [
++               "athletics",
++               "insight",
++             ],
++             "source": {
++               "choiceKey": "class_skill_proficiency_choice",
++               "tag": "unitChoice",
++               "unitId": "class_paladin",
++             },
++           },
++           {
++             "optionIds": [
++               "weapon_club",
++               "weapon_dagger",
++             ],
++             "source": {
++               "choiceKey": "weapon_mastery_options",
++               "tag": "unitChoice",
++               "unitId": "paladin_weapon_mastery",
++             },
++           },
++           {
++             "optionIds": [
++               "option_b",
++             ],
++             "source": {
++               "choiceKey": "class_equipment_choice",
++               "tag": "unitChoice",
++               "unitId": "class_paladin",
++             },
++           },
++           {
++             "optionIds": [
++               "bless",
++               "command",
++             ],
++             "source": {
++               "choiceKey": "class_prepared_spell_choices",
++               "tag": "unitChoice",
++               "unitId": "class_paladin",
++             },
++           },
++           {
++             "optionIds": [
++               "tool_dice_set",
++             ],
++             "source": {
++               "choiceKey": "background_tool_choice",
++               "tag": "unitChoice",
++               "unitId": "background_soldier",
++             },
++           },
++           {
++             "optionIds": [
++               "option_b",
++             ],
++             "source": {
++               "choiceKey": "background_equipment_choice",
++               "tag": "unitChoice",
++               "unitId": "background_soldier",
++             },
++           },
++         ],
++         "equipment": {
++           "selectedUnitIds": [
++             "weapon_dagger",
++           ],
++         },
++         "languages": [
++           "Common",
++           "Dwarvish",
++           "Goblin",
++         ],
++         "progression": {
++           "advancements": [],
++           "startingClass": "class_paladin",
++         },
++         "species": "species_orc",
++       },
++       "levelGains": [
++         {
++           "gain": {
++             "classUnitId": "class_paladin",
++             "hitPointRule": {
++               "tag": "fixedHigherLevelGain",
++             },
++             "preparedSpellcasting": {
++               "gainedPreparedSpells": [
++                 "cure_wounds",
++               ],
++             },
++             "tag": "classLevelGainWithListPreparedSpellcasting",
++           },
++         },
++       ],
++     },
++     "equipment": {
++       "loadout": {},
++       "owned": [
++         {
++           "itemId": "main:weapon_dagger",
++           "kind": "catalogItem",
++           "quantity": 1,
++         },
++       ],
++       "startingEquipmentCurrencyRemainderCp": 19800,
++     },
++     "features": [
++       {
++         "kind": "selectedClassChoice",
++         "selectedFromUnitId": "paladin_weapon_mastery",
++         "unitId": "weapon_club",
++       },
++       {
++         "kind": "selectedClassChoice",
++         "selectedFromUnitId": "paladin_weapon_mastery",
++         "unitId": "weapon_dagger",
++       },
++     ],
++     "magicInitiateSpellAccesses": [],
++     "originLanguages": [
++       "Common",
++       "Dwarvish",
++       "Goblin",
++     ],
++     "proficiencyChoices": [
++       {
++         "kind": "skill",
++         "skill": "athletics",
++       },
++       {
++         "kind": "skill",
++         "skill": "insight",
++       },
++       {
++         "kind": "tool",
++         "toolId": "tool_dice_set",
++       },
++     ],
++     "progression": {
++       "advancements": [
++         {
++           "classUnitId": "class_paladin",
++           "constitutionModifierAtGain": 0,
++           "hitPointRule": {
++             "tag": "fixedHigherLevelGain",
++           },
++         },
++       ],
++       "startingClass": "class_paladin",
++     },
++     "species": "species_orc",
++     "spellcasting": {
++       "slotPools": {
++         "spellcasting": {
++           "kind": "spellcasting",
++           "slots": [
++             {
++               "count": 2,
++               "spellLevel": 1,
++             },
++           ],
++         },
++       },
++       "sources": [
++         {
++           "cantrips": [],
++           "preparedSpells": [
++             "bless",
++             "command",
++             "cure_wounds",
++           ],
++           "sourceUnitId": "class_paladin",
++           "spellbook": [],
++           "spellcastingAbility": "cha",
++           "spellcastingFocuses": [
++             "holy_symbol",
++           ],
++         },
++       ],
++     },
+    },
+  }
+
+ ❯ src/held-class-level-gain.test.ts:259:22
+    257|       const result = secondLevel(className, choices);
+    258|
+    259|       expect(result).toMatchObject({
+       |                      ^
+    260|         failure: { code: "invalidClassLevelChoices" },
+    261|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/held-class-level-gain.test.ts > a second level in Paladin or Ranger > a ranger's gain that misses a choice names it (3)
+AssertionError: expected 'Every gained choice must come from le…' to contain 'ranger_deft_explorer class_feature_la…'
+
+Expected: "ranger_deft_explorer class_feature_language_choice (choose 2)"
+Received: "Every gained choice must come from level 2 in class_ranger."
+
+ ❯ src/held-class-level-gain.test.ts:263:68
+    261|       });
+    262|       for (const choice of missing)
+    263|         expect(Result.isFailure(result) && result.failure.message).toC…
+       |                                                                    ^
+    264|           choice,
+    265|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/held-class-level-gain.test.ts > a second level in Paladin or Ranger > a language the Ranger knows isn't gained again
+AssertionError: expected { Object (failure) } to match object { failure: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "failure": {
+      "code": "invalidClassLevelChoices",
+-     "message": StringContaining "class_feature_language_choice",
++     "message": "Every gained choice must come from level 2 in class_ranger.",
+    },
+  }
+
+ ❯ src/held-class-level-gain.test.ts:284:7
+    282|         ...styleFeat("ranger", "defense"),
+    283|       ]),
+    284|     ).toMatchObject({
+       |       ^
+    285|       failure: {
+    286|         code: "invalidClassLevelChoices",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+

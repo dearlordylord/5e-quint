@@ -1,0 +1,222 @@
+{
+  "source": "c38fe56893f8016f8b486097d5a82dea0856b029",
+  "base": "8d9a4a1f0699683180502cabfd43627b4623b70c",
+  "paths": [
+    {
+      "path": "distribution/CHANGELOG.md",
+      "sha256": "5d110bd7421b629fb3077c1affbf7f3863e85f4630c65df469fac78eaae9d1a1"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/index.test.ts",
+      "sha256": "6aea62a4826aa031187fd835e70569b35c924cd8ca8c7437a10a85ec6550b321"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/mixed-class-battle.test.ts",
+      "sha256": "2ca06848e7169650178fc13818554b081d595204f949f6ab1094e3a51df98ccf"
+    },
+    {
+      "path": "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt",
+      "sha256": "97e6cb53681fabdd02d34a2154ca365830ac5376255d072f2c52919cd68bfabc"
+    },
+    {
+      "path": "packages/character-creation-runtime/package.json",
+      "sha256": "4e9cc2d6b7195d69a2a97cea796ddf4d72344ac73f2bc8a829f01a81bd3ed34a"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/character-build-advancement.ts",
+      "sha256": "74ee46e5d805f5b7ca6582f6b4af01d60490cd173e0cf4b3f79c7a323bf56028"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/character-development.test.ts",
+      "sha256": "fa74bbc7a42615efd3195b5690a13c2472b1387e142d6e21e51f6162519cab00"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/class-level-gain-required-choices.test-support.ts",
+      "sha256": "b67a219c63ab2249b5246879cacb11e0302fc2aa3193fc6028463a31d560c57b"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/discovery.ts",
+      "sha256": "a183c114c5ab5e9826246bf6b0ff582b2b862df1a93f02dbf017e8338e3819e8"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/feat-choice-advancement.test.ts",
+      "sha256": "b9f38e301ddf36760f53b9b22e2890e82217fe1add3cf5a9f324b3cf0f4d9519"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts",
+      "sha256": "c049faae37edb2d0ad65bca08812535981c7787d500559413f0c9b0ef1290ace"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/feat-selection-score-sequence.ts",
+      "sha256": "eab6736b616cef192a26d7b54cda1b8e9d247b7510d12c1391623262174d6a38"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/feature-acquisition-progression.ts",
+      "sha256": "096370fbc747db6c0d7d21494eb26f80c035dc8be5121f0e25dfd5aad1f3da75"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/finalization.ts",
+      "sha256": "fba2d385a008f30d2eb70513f6f85ea45f14f0d6c5450ed57650655ffdc4081c"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/held-class-level-gain.test.ts",
+      "sha256": "c85aa4ba67185ef4651b7193d19ccadc13ac4ed4cfb82731e7ed4b16d0fcf6a8"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/index.ts",
+      "sha256": "b0ed74949e01f6aa5624f5a0058ce68159bc3573bb049fece933c87d40e249ed"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/mixed-class-feats.test-support.ts",
+      "sha256": "2b431e49665e52cd61080bd976d9571d1af973a36ba4b59c7127dd950be61d6a"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/mixed-class-feats.test.ts",
+      "sha256": "9a0d3483fc6ea596d354294f086f97a0e1799a380188579a4e9b9d92033e47ef"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/multiclass-spell-slots.test.ts",
+      "sha256": "da6868e72378c3d3ed76d78d0ba23cae6e75363b32cf0a6674a1a778dbcb3dd1"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/new-class-level-gain.test-support.ts",
+      "sha256": "4abcbc01842ac71a5190460bbdb4b9443a53482f8be0e38f846f948fc9ae9986"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/new-class-level-gain.test.ts",
+      "sha256": "d42aaa483a0f912d6e286fa86b2f86966efe2afaa1ac5e8cfb973fe6fb04538a"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/new-class-level-gain.ts",
+      "sha256": "fbc505438f041e7b1b331f186b048d1b76b224ed12fc88c0f6a18bd6d1799322"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/open-feat-choices.ts",
+      "sha256": "9057af143c7ed6512c40ea928c32707820e1d9c1d45b3d5729d7338618de5dc9"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/ranger-level-path-comparison.test.ts",
+      "sha256": "5b91eb5e734a3093b94bcda0981e0052e230de33cb9731b238ac9398527cf182"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/armor-class.ts",
+      "sha256": "b908acb2bbed870b8211c965d1a5df868386ab8fda9e28f01db84f76ef08e05e"
+    },
+    {
+      "path": "packages/mcp/src/armor-class-choice-battle.acceptance.test.ts",
+      "sha256": "642f821be4c07994e9b647f35c134eefaa256c34842b0178dab681a29b137a82"
+    },
+    {
+      "path": "packages/mcp/src/character-play.test-support.ts",
+      "sha256": "6efef62b79215f9f361027b229d1ee8b38556f628cef8e9367be566688a055f4"
+    },
+    {
+      "path": "packages/mcp/src/character-session-class-level-gain.ts",
+      "sha256": "b51868ba7a107896207c6ae10d4f71cf397abf7540a5a06420c303f8f02e220f"
+    },
+    {
+      "path": "packages/mcp/src/character-session-operation-tool-input.ts",
+      "sha256": "d04447b8d70820257b4bd1c344302694bc44060e7cfed41911aecfb5bd998232"
+    },
+    {
+      "path": "packages/mcp/src/character-session-operation-tool.ts",
+      "sha256": "b592f35c99557b784f725829431a9fbb11d3120a846e392771f89f3fa8582d11"
+    },
+    {
+      "path": "packages/mcp/src/character-session-query-tool-input.ts",
+      "sha256": "bc92a5fd2487a79bf7096fbd80e4a6491ec8f553e8e3f3840bdf80bd1ea242bd"
+    },
+    {
+      "path": "packages/mcp/src/character-session-sheet-rebuild.ts",
+      "sha256": "a01cb6b70f70d7bada6eec9ebd170d19b4f68fd27275dbd0fb796f3ff7edb34c"
+    },
+    {
+      "path": "packages/mcp/src/chatgpt/tool-surface.ts",
+      "sha256": "0a965c79561827d30a18bf1196f171b1f391fa8b94c4a6643f0a6712a3d4d1cb"
+    },
+    {
+      "path": "packages/mcp/src/level-gain-choices.acceptance.test.ts",
+      "sha256": "32d5d06c59d8dae30eae1b988d27df1b2baff8ee4034e56cddfce1e3fae6bb51"
+    },
+    {
+      "path": "packages/mcp/src/mixed-class-play.acceptance.test.ts",
+      "sha256": "a5712dbf5767b4bc40244e2e27c8f7d3d5e3133366d3451ab7027870d5f9c36b"
+    },
+    {
+      "path": "packages/mcp/src/start-battle-roster-entry.ts",
+      "sha256": "a3d54d489ba02f14c3303b49f4bec6ad872b116f1b316b586d65f37bf85b8c1b"
+    },
+    {
+      "path": "packages/mcp/src/start-battle-tool-input.ts",
+      "sha256": "5b75e82c0511bb0c20a3c494565a84a6cd8d0c69cfa726763320def9f2e4cce7"
+    },
+    {
+      "path": "packages/mcp/src/workflow-guide.ts",
+      "sha256": "735516c7da9ce17b0f8e628c48b2626f25d05e2ef03b464bd44696c9979b9600"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "sha256": "85a067beb72740ac7356c150bedcb489aa3fc7e177a1a68f39a06195ea9a6df9"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "sha256": "2f9301f1326b57d4f3c0f9fc34660bd0ce8f0dfff2ad6f5d081fc22085695a4c"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "sha256": "2c4cdf0a2b279695f72a75596702cb3f0e6455c0fb764cee5c00be1cf13db3e8"
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "sha256": "587e5e8dc069d32df7d71a6980c269f34e7010203a380eb3e3f0d329837ba731"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences-examples.qnt",
+      "sha256": "f681a941f84ca4df920783bd7f661a7cac881eaffcc6cdf18c1b0f1a750af646"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences.qnt",
+      "sha256": "1671058aef5b0366f5178aa9e33a87e7f65f6b353ec3bcad324476c26fc42ec5"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/generated-reports.sha256",
+      "sha256": "0301a69a4e6ca863d9b14f119a793594f54a959ddefa2c5baa09f04f519f3e9b"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/generator-readiness.jsonl",
+      "sha256": "aa2e063f4daf7a308588c07b7ece57fb98353f25b2139197eb34b226c684ee0c"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/matrix.json",
+      "sha256": "c91ad97276cc11ab507b4a9cb7acf58cb86cfeebed337419d73c1e5280ebbaf8"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/obligations.jsonl",
+      "sha256": "a6161e753fd8f64e54099a73cb7f977f481062ed4dc921c5081afc2c09544eda"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+      "sha256": "bc07cf502215a060ca3920e4edb8d3cc4e157b5c0e6fc938a9ad0ee7353898a3"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+      "sha256": "76d191b1591bbd9c87fe05f79454ff9de6111dc7ca26b87dacf314b8c73f1b2a"
+    },
+    {
+      "path": "plans/unit-profile-coverage/profiles.jsonl",
+      "sha256": "6b32f3523b1d4c0aa4794691502bbb245b7e283f483aecee2335b03ff5b9afd9"
+    },
+    {
+      "path": "plans/unit-profile-coverage/ultra-golden-gate.json",
+      "sha256": "91130de7eec9f3cb5f67bc2b6cc971b9a6b02551e80fa5d07780b5be04709160"
+    },
+    {
+      "path": "plans/unit-profile-coverage/unit-matrix.json",
+      "sha256": "af128f73b0eb87cf0d7e39838159dcb1daab115f328dd39bc80df8e0b24a6784"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/public-declaration-manifest.json",
+      "sha256": "7ec77dcadfe31f481eae03386da6283ba4595893abf83dfced0a70e7b6bd9489"
+    }
+  ]
+}

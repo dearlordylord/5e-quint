@@ -1,0 +1,15 @@
+
+> @dnd/character-creation-runtime@0.0.0 test <runner-artifact>
+> vitest run --exclude "**/*.mbt.test.ts" src/mixed-class-feats.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner-artifact>
+
+
+ RUN  v4.1.11 <runner-artifact>
+
+ ✓ src/mixed-class-feats.test.ts (8 tests) 515ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  00:42:27
+   Duration  3.79s (transform 1.88s, setup 0ms, import 3.14s, tests 515ms, environment 0ms)
+
+JSON report written to <runner-artifact>

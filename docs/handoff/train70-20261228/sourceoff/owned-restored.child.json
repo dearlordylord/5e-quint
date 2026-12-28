@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-creation-runtime",
+    "test",
+    "src/mixed-class-feats.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<runner-artifact>"
+  ],
+  "cwd": "<runner-artifact>",
+  "startedEpoch": 1798418546.4393792,
+  "pid": 25986,
+  "pgid": 25986,
+  "exit": 0,
+  "elapsedSeconds": 4.542701482772827
+}

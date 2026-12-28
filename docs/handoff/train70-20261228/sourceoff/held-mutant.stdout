@@ -1,0 +1,28 @@
+
+> @dnd/character-creation-runtime@0.0.0 test <runner-artifact>
+> vitest run --exclude "**/*.mbt.test.ts" src/held-class-level-gain.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner-artifact>
+
+
+ RUN  v4.1.11 <runner-artifact>
+
+ ❯ src/held-class-level-gain.test.ts (10 tests | 7 failed) 220ms
+     × a paladin who gains it with Defense is the character created with it, and restores 54ms
+     × a paladin who gains it with Blessed Warrior is the character created with it, and restores 18ms
+     × a ranger who gains it with Archery is the character created with it, and restores 18ms
+     × a ranger who gains it with Druidic Warrior is the character created with it, and restores 16ms
+     × a paladin's gain that misses a choice names it (0) 30ms
+     ✓ a paladin's gain that misses a choice names it (1) 13ms
+     ✓ a paladin's gain that misses a choice names it (2) 15ms
+     × a ranger's gain that misses a choice names it (3) 14ms
+     × a language the Ranger knows isn't gained again 23ms
+     ✓ a third level doesn't take the choice again 17ms
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 3 passed (10)
+   Start at  00:42:12
+   Duration  3.66s (transform 2.02s, setup 0ms, import 3.29s, tests 220ms, environment 0ms)
+
+JSON report written to <runner-artifact>
+<runner-artifact>
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/character-creation-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/held-class-level-gain.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<runner-artifact>`
+Exit status 1

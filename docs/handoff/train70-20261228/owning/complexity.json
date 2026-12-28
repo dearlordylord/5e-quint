@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:complexity"],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 10.502554655075073,
+  "startedEpoch": 1798418453.7780297
+}

@@ -1,0 +1,24 @@
+
+> @dnd/character-creation-runtime@0.0.0 test <runner-artifact>
+> vitest run --exclude "**/*.mbt.test.ts" src/held-class-level-gain.test.ts src/new-class-level-gain.test.ts src/feat-choice-advancement.test.ts src/mixed-class-feats.test.ts src/index.test.ts src/character-development.test.ts src/multiclass-spell-slots.test.ts src/ranger-level-path-comparison.test.ts src/repeated-feat-grants.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 <runner-artifact>
+
+ ✓ src/index.test.ts (217 tests) 4527ms
+     ✓ finalizes every single-class progression derived through its capability frontier  2009ms
+ ✓ src/character-development.test.ts (34 tests) 1057ms
+ ✓ src/feat-choice-advancement.test.ts (15 tests) 529ms
+ ✓ src/new-class-level-gain.test.ts (156 tests) 3986ms
+ ✓ src/repeated-feat-grants.test.ts (17 tests) 591ms
+ ✓ src/mixed-class-feats.test.ts (8 tests) 714ms
+ ✓ src/held-class-level-gain.test.ts (10 tests) 307ms
+ ✓ src/multiclass-spell-slots.test.ts (63 tests) 983ms
+ ✓ src/ranger-level-path-comparison.test.ts (2 tests) 474ms
+     ✓ both paths agree with each other and the class table, before and after retain/restore  366ms
+
+ Test Files  9 passed (9)
+      Tests  522 passed (522)
+   Start at  00:38:43
+   Duration  28.41s (transform 3.03s, setup 0ms, import 14.01s, tests 13.17s, environment 1ms)
+

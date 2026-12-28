@@ -1,0 +1,15 @@
+{
+  "head": "78981605b5ad9458829fc2408e5a7c6fd9a866fd",
+  "firstPublicExit": 0,
+  "originalFirstControllerExit": 1,
+  "missing32Materialization": 0,
+  "secondPublicExit": 0,
+  "secondControllerExit": 0,
+  "sourceFiles": 11351,
+  "physicalReportBodies": 32,
+  "allFourSourceBodyMapsEqual": true,
+  "allSourcesModulesSharedIndexEqual": true,
+  "sourceChangedPaths": [],
+  "secondSourceBodyArchive": "COMPLETE: all22702 actual body files independently rehashed",
+  "all45404SourceBodiesRehashed": true
+}

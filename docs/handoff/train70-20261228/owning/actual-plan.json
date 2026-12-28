@@ -1,0 +1,358 @@
+{
+  "kind": "plan",
+  "base": "8d9a4a1f0699683180502cabfd43627b4623b70c",
+  "revision": "78981605b5ad9458829fc2408e5a7c6fd9a866fd",
+  "changedPaths": [
+    "distribution/CHANGELOG.md",
+    "packages/character-battle-runtime/src/index.test.ts",
+    "packages/character-battle-runtime/src/mixed-class-battle.test.ts",
+    "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt",
+    "packages/character-creation-runtime/package.json",
+    "packages/character-creation-runtime/src/character-build-advancement.ts",
+    "packages/character-creation-runtime/src/character-development.test.ts",
+    "packages/character-creation-runtime/src/class-level-gain-required-choices.test-support.ts",
+    "packages/character-creation-runtime/src/discovery.ts",
+    "packages/character-creation-runtime/src/feat-choice-advancement.test.ts",
+    "packages/character-creation-runtime/src/feat-offers.mbt.test.ts",
+    "packages/character-creation-runtime/src/feat-selection-score-sequence.ts",
+    "packages/character-creation-runtime/src/feature-acquisition-progression.ts",
+    "packages/character-creation-runtime/src/finalization.ts",
+    "packages/character-creation-runtime/src/held-class-level-gain.test.ts",
+    "packages/character-creation-runtime/src/index.ts",
+    "packages/character-creation-runtime/src/mixed-class-feats.test-support.ts",
+    "packages/character-creation-runtime/src/mixed-class-feats.test.ts",
+    "packages/character-creation-runtime/src/multiclass-spell-slots.test.ts",
+    "packages/character-creation-runtime/src/new-class-level-gain.test-support.ts",
+    "packages/character-creation-runtime/src/new-class-level-gain.test.ts",
+    "packages/character-creation-runtime/src/new-class-level-gain.ts",
+    "packages/character-creation-runtime/src/open-feat-choices.ts",
+    "packages/character-creation-runtime/src/ranger-level-path-comparison.test.ts",
+    "packages/character-sheet-runtime/src/armor-class.ts",
+    "packages/mcp/src/armor-class-choice-battle.acceptance.test.ts",
+    "packages/mcp/src/character-play.test-support.ts",
+    "packages/mcp/src/character-session-class-level-gain.ts",
+    "packages/mcp/src/character-session-operation-tool-input.ts",
+    "packages/mcp/src/character-session-operation-tool.ts",
+    "packages/mcp/src/character-session-query-tool-input.ts",
+    "packages/mcp/src/character-session-sheet-rebuild.ts",
+    "packages/mcp/src/chatgpt/tool-surface.ts",
+    "packages/mcp/src/level-gain-choices.acceptance.test.ts",
+    "packages/mcp/src/mixed-class-play.acceptance.test.ts",
+    "packages/mcp/src/start-battle-roster-entry.ts",
+    "packages/mcp/src/start-battle-tool-input.ts",
+    "packages/mcp/src/workflow-guide.ts",
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/hosted-regular.snap",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+    "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences-examples.qnt",
+    "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences.qnt",
+    "plans/rules-kernel-coverage/generated-reports.sha256",
+    "plans/rules-kernel-coverage/generator-readiness.jsonl",
+    "plans/rules-kernel-coverage/matrix.json",
+    "plans/rules-kernel-coverage/obligations.jsonl",
+    "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+    "plans/unit-profile-coverage/profiles.jsonl",
+    "plans/unit-profile-coverage/ultra-golden-gate.json",
+    "plans/unit-profile-coverage/unit-matrix.json"
+  ],
+  "unownedPaths": [
+    "distribution/CHANGELOG.md",
+    "plans/rules-kernel-coverage/generated-reports.sha256",
+    "plans/rules-kernel-coverage/generator-readiness.jsonl",
+    "plans/rules-kernel-coverage/matrix.json",
+    "plans/rules-kernel-coverage/obligations.jsonl",
+    "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+    "plans/unit-profile-coverage/profiles.jsonl",
+    "plans/unit-profile-coverage/ultra-golden-gate.json",
+    "plans/unit-profile-coverage/unit-matrix.json"
+  ],
+  "packages": [
+    {
+      "name": "@dnd/app",
+      "directory": "packages/app",
+      "reason": "workspace-fallback",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/battle-runtime",
+      "directory": "packages/battle-runtime",
+      "reason": "workspace-fallback",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/character-battle-runtime",
+      "directory": "packages/character-battle-runtime",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/character-creation-runtime",
+      "directory": "packages/character-creation-runtime",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/character-sheet-runtime",
+      "directory": "packages/character-sheet-runtime",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/mcp",
+      "directory": "packages/mcp",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/opaque-oracle",
+      "directory": "packages/opaque-oracle",
+      "reason": "workspace-fallback",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/shared",
+      "directory": "packages/shared",
+      "reason": "workspace-fallback",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/shared-algebras",
+      "directory": "packages/shared-algebras",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/surface",
+      "directory": "packages/surface",
+      "reason": "workspace-fallback",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/tactical-adjudicator-prototype",
+      "directory": "packages/tactical-adjudicator-prototype",
+      "reason": "workspace-fallback",
+      "hasTests": false
+    },
+    {
+      "name": "@dnd/tactical-space",
+      "directory": "packages/tactical-space",
+      "reason": "workspace-fallback",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/tactical-space-cli-prototype",
+      "directory": "packages/tactical-space-cli-prototype",
+      "reason": "workspace-fallback",
+      "hasTests": false
+    },
+    {
+      "name": "@dnd/tactical-space-prototype",
+      "directory": "packages/tactical-space-prototype",
+      "reason": "workspace-fallback",
+      "hasTests": false
+    }
+  ],
+  "typechecks": [
+    {
+      "package": "@dnd/app",
+      "cwd": "packages/app",
+      "argv": ["pnpm", "--filter", "@dnd/app", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/battle-runtime",
+      "cwd": "packages/battle-runtime",
+      "argv": ["pnpm", "--filter", "@dnd/battle-runtime", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/character-battle-runtime",
+      "cwd": "packages/character-battle-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/character-creation-runtime",
+      "cwd": "packages/character-creation-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-creation-runtime",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/character-sheet-runtime",
+      "cwd": "packages/character-sheet-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-sheet-runtime",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/mcp",
+      "cwd": "packages/mcp",
+      "argv": ["pnpm", "--filter", "@dnd/mcp", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/opaque-oracle",
+      "cwd": "packages/opaque-oracle",
+      "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/shared",
+      "cwd": "packages/shared",
+      "argv": ["pnpm", "--filter", "@dnd/shared", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/shared-algebras",
+      "cwd": "packages/shared-algebras",
+      "argv": ["pnpm", "--filter", "@dnd/shared-algebras", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/surface",
+      "cwd": "packages/surface",
+      "argv": ["pnpm", "--filter", "@dnd/surface", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/tactical-adjudicator-prototype",
+      "cwd": "packages/tactical-adjudicator-prototype",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/tactical-adjudicator-prototype",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/tactical-space",
+      "cwd": "packages/tactical-space",
+      "argv": ["pnpm", "--filter", "@dnd/tactical-space", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/tactical-space-cli-prototype",
+      "cwd": "packages/tactical-space-cli-prototype",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/tactical-space-cli-prototype",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/tactical-space-prototype",
+      "cwd": "packages/tactical-space-prototype",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/tactical-space-prototype",
+        "run",
+        "typecheck"
+      ]
+    }
+  ],
+  "typecheckExecution": {
+    "strategy": "workspace",
+    "commands": [
+      {
+        "cwd": ".",
+        "argv": ["pnpm", "typecheck"],
+        "underBroadArgv": ["pnpm", "run", "typecheck:turbo"]
+      }
+    ]
+  },
+  "lints": [
+    {
+      "cwd": ".",
+      "underBroadArgv": ["node", "scripts/run-oxlint.mjs"],
+      "argv": ["pnpm", "lint:oxlint"]
+    }
+  ],
+  "tests": [
+    {
+      "package": "@dnd/app",
+      "cwd": "packages/app",
+      "argv": ["pnpm", "--filter", "@dnd/app", "run", "test"]
+    },
+    {
+      "package": "@dnd/battle-runtime",
+      "cwd": "packages/battle-runtime",
+      "argv": ["pnpm", "--filter", "@dnd/battle-runtime", "run", "test"]
+    },
+    {
+      "package": "@dnd/character-battle-runtime",
+      "cwd": "packages/character-battle-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "run",
+        "test"
+      ]
+    },
+    {
+      "package": "@dnd/character-creation-runtime",
+      "cwd": "packages/character-creation-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-creation-runtime",
+        "run",
+        "test"
+      ]
+    },
+    {
+      "package": "@dnd/character-sheet-runtime",
+      "cwd": "packages/character-sheet-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-sheet-runtime",
+        "run",
+        "test"
+      ]
+    },
+    {
+      "package": "@dnd/mcp",
+      "cwd": "packages/mcp",
+      "argv": ["pnpm", "--filter", "@dnd/mcp", "run", "test"]
+    },
+    {
+      "package": "@dnd/opaque-oracle",
+      "cwd": "packages/opaque-oracle",
+      "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "run", "test"]
+    },
+    {
+      "package": "@dnd/shared",
+      "cwd": "packages/shared",
+      "argv": ["pnpm", "--filter", "@dnd/shared", "run", "test"]
+    },
+    {
+      "package": "@dnd/shared-algebras",
+      "cwd": "packages/shared-algebras",
+      "argv": ["pnpm", "--filter", "@dnd/shared-algebras", "run", "test"]
+    },
+    {
+      "package": "@dnd/surface",
+      "cwd": "packages/surface",
+      "argv": ["pnpm", "--filter", "@dnd/surface", "run", "test"]
+    },
+    {
+      "package": "@dnd/tactical-space",
+      "cwd": "packages/tactical-space",
+      "argv": ["pnpm", "--filter", "@dnd/tactical-space", "run", "test"]
+    }
+  ]
+}

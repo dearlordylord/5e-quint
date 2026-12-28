@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+    "--out",
+    "<runner-artifact>"
+  ],
+  "cwd": "<runner-artifact>",
+  "exit": 1,
+  "TMPDIR": "<runner-artifact>",
+  "elapsedSeconds": 104.81031227111816
+}

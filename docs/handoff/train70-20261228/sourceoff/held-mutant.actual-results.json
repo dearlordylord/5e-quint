@@ -1,0 +1,131 @@
+{
+  "actualExit": 1,
+  "numFailedTests": 7,
+  "numPassedTests": 3,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin who gains it with Defense is the character created with it, and restores",
+          "status": "failed",
+          "title": "a paladin who gains it with Defense is the character created with it, and restores",
+          "duration": 53.92983299999969,
+          "failureMessages": [
+            "Every gained choice must come from level 2 in class_paladin."
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin who gains it with Blessed Warrior is the character created with it, and restores",
+          "status": "failed",
+          "title": "a paladin who gains it with Blessed Warrior is the character created with it, and restores",
+          "duration": 17.589562000000114,
+          "failureMessages": [
+            "Every gained choice must come from level 2 in class_paladin."
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a ranger who gains it with Archery is the character created with it, and restores",
+          "status": "failed",
+          "title": "a ranger who gains it with Archery is the character created with it, and restores",
+          "duration": 18.40573399999994,
+          "failureMessages": [
+            "Every gained choice must come from level 2 in class_ranger."
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a ranger who gains it with Druidic Warrior is the character created with it, and restores",
+          "status": "failed",
+          "title": "a ranger who gains it with Druidic Warrior is the character created with it, and restores",
+          "duration": 16.334674000000177,
+          "failureMessages": [
+            "Every gained choice must come from level 2 in class_ranger."
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin's gain that misses a choice names it (0)",
+          "status": "failed",
+          "title": "a paladin's gain that misses a choice names it (0)",
+          "duration": 29.745488000000023,
+          "failureMessages": [
+            "AssertionError: expected { Object (success) } to match object { Object (failure) }\n(14 matching properties omitted from actual)\n    at Proxy.<anonymous> (file://<runner-artifact>    at Proxy.<anonymous> (file://<runner-artifact>    at Proxy.methodWrapper (file://<runner-artifact>    at <runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithCancel (file://<runner-artifact>"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin's gain that misses a choice names it (1)",
+          "status": "passed",
+          "title": "a paladin's gain that misses a choice names it (1)",
+          "duration": 12.707312999999886,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a paladin's gain that misses a choice names it (2)",
+          "status": "passed",
+          "title": "a paladin's gain that misses a choice names it (2)",
+          "duration": 14.691502000000128,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a ranger's gain that misses a choice names it (3)",
+          "status": "failed",
+          "title": "a ranger's gain that misses a choice names it (3)",
+          "duration": 14.206779000000097,
+          "failureMessages": [
+            "AssertionError: expected 'Every gained choice must come from le\u2026' to contain 'ranger_deft_explorer class_feature_la\u2026'\n    at <runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithCancel (file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithTimeout (file://<runner-artifact>"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a language the Ranger knows isn't gained again",
+          "status": "failed",
+          "title": "a language the Ranger knows isn't gained again",
+          "duration": 22.785225999999966,
+          "failureMessages": [
+            "AssertionError: expected { Object (failure) } to match object { failure: { \u2026(2) } }\n    at Proxy.<anonymous> (file://<runner-artifact>    at Proxy.<anonymous> (file://<runner-artifact>    at Proxy.methodWrapper (file://<runner-artifact>    at <runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at file://<runner-artifact>    at new Promise (<anonymous>)\n    at runWithCancel (file://<runner-artifact>    at file://<runner-artifact>"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["a second level in Paladin or Ranger"],
+          "fullName": "a second level in Paladin or Ranger a third level doesn't take the choice again",
+          "status": "passed",
+          "title": "a third level doesn't take the choice again",
+          "duration": 17.309551000000283,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798418536355,
+      "endTime": 1798418536572.3096,
+      "status": "failed",
+      "message": "",
+      "name": "<runner-artifact>"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

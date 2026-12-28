@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-sheet-runtime",
+    "test",
+    "src/armor-class.test.ts",
+    "src/armor-class-base-selected-identity.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 5.485635042190552,
+  "startedEpoch": 1798418352.3959424
+}

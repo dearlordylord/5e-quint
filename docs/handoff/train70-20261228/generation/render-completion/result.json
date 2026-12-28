@@ -1,0 +1,11 @@
+{
+  "status": "MISSING32_MATERIALIZED_EXISTING_PINS",
+  "head": "78981605b5ad9458829fc2408e5a7c6fd9a866fd",
+  "tree": "d35f7ae79b31765627193ddd2e805fd14fa708f0",
+  "producerControllerExit": 0,
+  "commands": 2,
+  "reportBodies": 32,
+  "originalFirstControllerExit": 1,
+  "originalFirstPublicExit": 0,
+  "notPublicRegeneration": true
+}

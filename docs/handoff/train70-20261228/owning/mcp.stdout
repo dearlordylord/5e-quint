@@ -1,0 +1,35 @@
+
+> @dnd/mcp@ test <runner-artifact>
+> vitest run src/level-gain-choices.acceptance.test.ts src/mixed-class-play.acceptance.test.ts src/armor-class-choice-battle.acceptance.test.ts src/chatgpt/tool-surface.test.ts src/http-stdio-parity.test.ts src/hosted-protocol-host-factory.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache
+
+
+ RUN  v4.1.11 <runner-artifact>
+
+ ✓ src/chatgpt/tool-surface.test.ts (17 tests) 11697ms
+     ✓ advertises the complete planned tool contract with annotations  1255ms
+     ✓ reviews the named surface with canonical routed and codec inputs  7650ms
+     ✓ fits the repository's ChatGPT app-version tool catalog budget  958ms
+     ✓ routes named tools through Play Session authorization and hides generic execution tools  887ms
+ ✓ src/mixed-class-play.acceptance.test.ts (6 tests) 11789ms
+     ✓ fights as a Barbarian / Monk with the Armor Class it is asked for, and spends both classes' uses  1644ms
+     ✓ doesn't offer a Paladin 2 the Fighting Style that its Fighter level took, at creation or at a level gain  1076ms
+     ✓ offers a Ranger 13 an Epic Boon with Fighter level 6, created or gained, and none with Fighter level 4  3581ms
+     ✓ fights as a Barbarian / Monk with the Armor Class it is asked for, and spends both classes' uses  1015ms
+     ✓ doesn't offer a Paladin 2 the Fighting Style that its Fighter level took, at creation or at a level gain  993ms
+     ✓ offers a Ranger 13 an Epic Boon with Fighter level 6, created or gained, and none with Fighter level 4  3479ms
+ ✓ src/level-gain-choices.acceptance.test.ts (16 tests) 4503ms
+     ✓ takes a Paladin 2's Defense into a battle, with Shield in the middle, up to its end  717ms
+     ✓ takes a Paladin 2's Defense into a battle, with Shield in the middle, up to its end  773ms
+ ✓ src/hosted-protocol-host-factory.test.ts (4 tests) 3614ms
+     ✓ preserves exact regular wire advertisement and prepares once  1112ms
+     ✓ preserves exact chatgpt wire advertisement and prepares once  1809ms
+     ✓ isolates authenticated and anonymous access and survives another host closing  686ms
+ ✓ src/http-stdio-parity.test.ts (1 test) 19745ms
+     ✓ shares stateless tools while hosted sessions fail closed and local sessions remain ephemeral  19745ms
+ ✓ src/armor-class-choice-battle.acceptance.test.ts (3 tests) 205ms
+
+ Test Files  6 passed (6)
+      Tests  47 passed (47)
+   Start at  00:39:43
+   Duration  69.02s (transform 11.22s, setup 0ms, import 17.32s, tests 51.55s, environment 0ms)
+

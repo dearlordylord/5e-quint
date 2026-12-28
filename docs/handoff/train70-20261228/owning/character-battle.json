@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-battle-runtime",
+    "test",
+    "src/index.test.ts",
+    "src/mixed-class-battle.test.ts",
+    "src/repeated-feat-sdk-handoff.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache"
+  ],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 24.078673839569092,
+  "startedEpoch": 1798418358.4825492
+}

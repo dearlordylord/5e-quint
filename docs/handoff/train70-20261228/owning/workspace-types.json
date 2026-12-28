@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "run", "typecheck:turbo"],
+  "cwd": "<runner-artifact>",
+  "exit": 0,
+  "elapsedSeconds": 135.724445104599,
+  "startedEpoch": 1798418186.1520143
+}
