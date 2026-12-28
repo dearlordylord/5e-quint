@@ -30,7 +30,7 @@ import { answersSharedDamageDisposition } from "./shared-damage-disposition.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 
 /** One damage roll's damage to one creature, and the subject it comes from. */
-type DamageLifecycleInput = {
+export type DamageLifecycleInput = {
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];

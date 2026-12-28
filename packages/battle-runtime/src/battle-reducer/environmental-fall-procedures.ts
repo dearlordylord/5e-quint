@@ -7,21 +7,23 @@ import type { BattleSubject } from "../battle-subjects.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { damageAmount as toDamageAmount } from "@dnd/shared/types";
+import {
+  damageAmount as toDamageAmount,
+  type DamageAmount,
+} from "@dnd/shared/types";
 import type {
   BattleActDiscoveryCandidate,
   BattleCreatureState,
   BattleFill,
+  BattleHoleId,
   BattleFlySpeedGrantEndFallCleanupFrame,
   BattleGrantedFlightEndDispositionHole,
   FlyEndCanStopFallReason,
   FlySpeedGrantEndFallWitness,
   BattleFallingCreatureMitigationTriggerFact,
   BattleFallingCreatureMitigationLandingResult,
-  BattleFallDamageLandingResult,
   BattleFallDamageLandingHole,
-  BattleFallDamageLandingMitigationFrame,
-  BattleRawFallDamage,
+  BattleFallDamageLandingFrame,
   BattleResolutionResult,
   BattleSnapshot,
   BattleState,
@@ -29,6 +31,20 @@ import type {
 } from "../battle-state-execution.ts";
 import { flySpeedGrantSourceStillActive } from "./granted-flight-end-fall-cleanup.ts";
 import type { CombatantId } from "../identity.ts";
+import { appliedDamage } from "./applied-damage.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
+import {
+  applySpellDamageReductionFromRolls,
+  damageAmountByTypeEntriesToMap,
+  damageTakenByTarget,
+  type DamageTaken,
+} from "./damage-helpers.ts";
+import {
+  fillsAnswerDistinctHoles,
+  fillsOfKind,
+} from "./damage-lifecycle-answers.ts";
+import { withoutCurrentFrame } from "./without-current-frame.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
@@ -68,18 +84,49 @@ function openCreatureFallsInterruptWindowForSubject(
       trigger: "creatureFalls",
       fallingCreatureId: input.fallingCreatureId,
       reactionSpellTargetFacts: input.reactionSpellTargetFacts,
-      landingMitigations: [],
+      fallDamageReductionAmount: toDamageAmount(0),
       continuation: { kind: "resolved", subject },
     },
     undefined,
   );
-  const result = reactionWindow ?? {
-    tag: "resolved" as const,
-    state: input.state,
-    snapshot: snapshotBattle(input.state),
-  };
+  const result = reactionWindow ?? unansweredFall(input);
   const routeEvents = battleReducerRouteForCreatureFallsInterruptWindow(result);
   return routeEvents === undefined ? result : { ...result, routeEvents };
+}
+
+/** A fall that nobody has a Reaction to goes straight on to its landing. */
+function unansweredFall(
+  input: Parameters<typeof openCreatureFallsInterruptWindow>[0],
+): BattleResolutionResult {
+  const state = battleStateAwaitingFallLanding(
+    input.state,
+    input.fallingCreatureId,
+    toDamageAmount(0),
+  );
+  return { tag: "resolved", state, snapshot: snapshotBattle(state) };
+}
+
+/**
+ * The battle once the Reactions to a fall are over: the creature's landing is
+ * asked next. A fall that a spell slows is not, because it can take rounds: the
+ * table resolves that landing when the creature gets there.
+ */
+export function battleStateAwaitingFallLanding(
+  state: BattleState,
+  targetId: CombatantId,
+  reductionAmount: DamageAmount,
+): BattleState {
+  const target = state.combatants.get(targetId);
+  return target === undefined ||
+    activeFallingCreatureMitigationDescentRateCapFeetPerRound(target) !== null
+    ? state
+    : {
+        ...state,
+        interruptStack: [
+          ...state.interruptStack,
+          { kind: "fallDamageLanding", targetId, reductionAmount },
+        ],
+      };
 }
 
 export type {
@@ -238,10 +285,7 @@ function resolveGrantedFlightEndFallForSubject(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const cleanedState = battleStateWithoutInterruptStackFrame(
-    input.state,
-    input.state.interruptStack.length - 1,
-  );
+  const cleanedState = withoutCurrentFrame(input.state);
   if (input.witness.kind !== "cannotStopFall") {
     return resolveStoppedGrantEndFall(
       cleanedState,
@@ -348,13 +392,13 @@ function resolveFallingCreatureMitigationLandingForTarget(
 }
 
 export function fallDamageLandingHole(
-  frame: BattleFallDamageLandingMitigationFrame,
+  targetId: CombatantId,
 ): BattleFallDamageLandingHole {
-  const protocolId = `battle:fall-damage-landing:${frame.targetId}`;
+  const protocolId = `battle:fall-damage-landing:${targetId}`;
   return {
     kind: "fallDamageLanding",
     label: "What was the fall damage before mitigation?",
-    targetId: frame.targetId,
+    targetId,
     holeId: holeId(protocolId),
     holeInstanceKey: holeInstanceKey(protocolId),
   };
@@ -381,13 +425,16 @@ export function spellMitigatedFallLandingActs(
     }));
 }
 
+/** RAW: .references/srd-5.2.1/rules-glossary.md:800, "to a maximum of 20d6". */
+const GREATEST_FALL_DAMAGE = 20 * 6;
+
 export function resolveFallDamageLandingSubject(input: {
   readonly state: BattleState;
   readonly subject: Extract<
     BattleSubject,
     { readonly command: "resolveFallDamageLanding" }
   >;
-  readonly frame: BattleFallDamageLandingMitigationFrame | null;
+  readonly frame: BattleFallDamageLandingFrame | null;
   readonly fills: readonly BattleFill[];
 }): BattleResolutionResult {
   const { state, subject, frame, fills } = input;
@@ -401,37 +448,154 @@ export function resolveFallDamageLandingSubject(input: {
   if (frame === null) {
     return resolveMitigatedFallLanding(state, subject.targetId, fills);
   }
-  const hole = fallDamageLandingHole(frame);
-  const [fill] = fills;
-  if (fill === undefined) return needsHolesResult(state, subject, [hole]);
-  if (
-    fills.length !== 1 ||
-    fill.kind !== hole.kind ||
-    fill.holeId !== hole.holeId
-  ) {
+  const hole = fallDamageLandingHole(frame.targetId);
+  const [fill] = fillsOfKind(fills, hole.kind).filter(
+    ({ holeId: answered }) => answered === hole.holeId,
+  );
+  if (fill === undefined)
+    return fills.length === 0
+      ? needsHolesResult(state, subject, [hole])
+      : invalidResult(state, "invalidFill", "Supply the current fall damage.");
+  if (Number(fill.value.amount) > GREATEST_FALL_DAMAGE)
     return invalidResult(
       state,
       "invalidFill",
-      "Supply the current fall damage.",
+      `A fall deals at most 20d6 damage, which is ${GREATEST_FALL_DAMAGE}.`,
     );
-  }
-  const landing = resolveFallDamageLanding({
+  return resolveFallDamage({ state, subject, frame, fills, landing: fill });
+}
+
+type FallDamageInput = {
+  /** The battle with the landing's frame still current. */
+  readonly state: BattleState;
+  readonly subject: Extract<
+    BattleSubject,
+    { readonly command: "resolveFallDamageLanding" }
+  >;
+  readonly frame: BattleFallDamageLandingFrame;
+  readonly fills: readonly BattleFill[];
+  readonly landing: Extract<BattleFill, { readonly kind: "fallDamageLanding" }>;
+};
+
+type FallDamageTaken = DamageTaken & {
+  readonly target: BattleCreatureState;
+  /** The hole of the roll that reduced the damage, if one did. */
+  readonly holeIds: readonly BattleHoleId[];
+};
+
+/**
+ * The damage of a fall, which no creature deals.
+ * RAW: .references/srd-5.2.1/rules-glossary.md, "Falling [Hazard]": "A creature
+ * that falls takes 1d6 Bludgeoning damage at the end of the fall for every 10
+ * feet it fell, to a maximum of 20d6. When the creature lands, it has the Prone
+ * condition unless it avoids taking any damage from the fall."
+ */
+function resolveFallDamage(input: FallDamageInput): BattleResolutionResult {
+  const { state, subject, fills, landing } = input;
+  const target = state.combatants.get(subject.targetId);
+  /* v8 ignore start -- @preserve -- the frame is only left for a creature in the battle, and goes when that creature does. */
+  if (target === undefined)
+    return invalidResult(
+      state,
+      "missingCombatant",
+      "The creature that landed is not in this battle.",
+    );
+  /* v8 ignore stop -- @preserve */
+  const taken = fallDamageTaken(input, target);
+  if (taken.tag !== "ok") return taken.result;
+  const applied = appliedDamage({
     state,
-    targetId: subject.targetId,
-    fallDamage: fill.value,
+    damagedState: withoutCurrentFrame(state),
+    subject,
+    fills,
+    target: taken.target,
+    damageAmount: taken.damageAmount,
+    damageTypes: taken.damageTypes,
+    damageRollHoleId: landing.holeId,
   });
-  if (landing.tag === "invalid")
-    return invalidResult(state, "invalidFill", landing.message);
+  if (applied.tag !== "ok") return applied.result;
+  if (
+    !fillsAnswerDistinctHoles(fills, [
+      landing.holeId,
+      ...taken.holeIds,
+      ...applied.holeIds,
+    ])
+  )
+    return unexpectedLandingFill(state);
+  return landedResult(applied.state, target, taken.damageAmount);
+}
+
+/** The damage after Slow Fall, a die that reduces it, and what the creature resists. */
+function fallDamageTaken(
+  { state, subject, frame, fills, landing }: FallDamageInput,
+  target: BattleCreatureState,
+):
+  | ({ readonly tag: "ok" } & FallDamageTaken)
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const damage = damageAmountByTypeEntriesToMap([
+    {
+      damageType: "bludgeoning",
+      amount: Math.max(
+        0,
+        Number(landing.value.amount) - Number(frame.reductionAmount),
+      ),
+    },
+  ]);
+  const { roll: reductionRoll, result: reduced } =
+    applySpellDamageReductionFromRolls(
+      target,
+      damage,
+      fillsOfKind(fills, "rolledDice"),
+    );
+  if (reduced.tag === "needsHoles")
+    return {
+      tag: "result",
+      result: needsHolesResult(state, subject, reduced.holes),
+    };
+  if (reduced.tag === "invalid")
+    return { tag: "result", result: unexpectedLandingFill(state) };
+  return {
+    tag: "ok",
+    target: reduced.target,
+    ...damageTakenByTarget(state, reduced.target, reduced.damageByType),
+    holeIds: reductionRoll === undefined ? [] : [reductionRoll.holeId],
+  };
+}
+
+/** The battle once the creature has landed, Prone if the fall hurt it. */
+function landedResult(
+  state: BattleState,
+  fallen: BattleCreatureState,
+  damageAmount: number,
+): BattleResolutionResult {
+  const targetId = fallen.combatantId;
+  const fallingPronePrevented =
+    damageAmount === 0 ||
+    conditionApplicationPreventedByConditionImmunity(state, fallen, "prone");
+  // A creature that disappears at 0 Hit Points, such as a familiar, is gone.
+  const landed = state.combatants.get(targetId);
+  const nextState =
+    fallingPronePrevented || landed === undefined
+      ? state
+      : battleWithCreature(state, battleCreatureAfterFallingProne(landed));
   return {
     tag: "resolved",
-    state: landing.state,
-    snapshot: landing.snapshot,
+    state: nextState,
+    snapshot: snapshotBattle(nextState),
     fallLanding: {
-      targetId: landing.targetId,
-      effectiveFallDamage: landing.effectiveFallDamage,
-      fallingPronePrevented: landing.fallingPronePrevented,
+      targetId,
+      effectiveFallDamage: toDamageAmount(damageAmount),
+      fallingPronePrevented,
     },
   };
+}
+
+function unexpectedLandingFill(state: BattleState): BattleResolutionResult {
+  return invalidResult(
+    state,
+    "invalidFill",
+    "Fills must answer the questions of the damage of the fall.",
+  );
 }
 
 function isCurrentFallResolutionSubject(
@@ -480,102 +644,6 @@ function resolveMitigatedFallLanding(
     ...(landing.routeEvents === undefined
       ? {}
       : { routeEvents: landing.routeEvents }),
-  };
-}
-
-export function resolveFallDamageLanding(input: {
-  readonly state: BattleState;
-  readonly targetId: CombatantId;
-  readonly fallDamage: BattleRawFallDamage;
-}): BattleFallDamageLandingResult {
-  const target = input.state.combatants.get(input.targetId);
-  if (target === undefined) {
-    return {
-      tag: "invalid",
-      state: input.state,
-      snapshot: snapshotBattle(input.state),
-      reason: "missingCombatant",
-      message: "Fall damage landing target is not in this battle.",
-    };
-  }
-  const mitigationLanding = resolveFallingCreatureMitigationLandingForTarget(
-    input.state,
-    target,
-  );
-  const mitigationFrameIndex = fallDamageLandingMitigationFrameIndex(
-    mitigationLanding.state,
-    input.targetId,
-  );
-  const mitigationFrame =
-    mitigationFrameIndex === null
-      ? null
-      : mitigationLanding.state.interruptStack[mitigationFrameIndex];
-  const fallDamageReductionAmount =
-    mitigationFrame?.kind === "fallDamageLandingMitigation"
-      ? Number(mitigationFrame.reductionAmount)
-      : 0;
-  const effectiveFallDamageNumber = mitigationLanding.fallDamagePrevented
-    ? 0
-    : Math.max(0, Number(input.fallDamage.amount) - fallDamageReductionAmount);
-  const withoutMitigationFrame =
-    mitigationFrameIndex === null
-      ? mitigationLanding.state
-      : battleStateWithoutInterruptStackFrame(
-          mitigationLanding.state,
-          mitigationFrameIndex,
-        );
-  const landedTarget = withoutMitigationFrame.combatants.get(input.targetId);
-  const afterFallingProne =
-    landedTarget === undefined || effectiveFallDamageNumber === 0
-      ? withoutMitigationFrame
-      : {
-          ...withoutMitigationFrame,
-          combatants: new Map(withoutMitigationFrame.combatants).set(
-            input.targetId,
-            battleCreatureAfterFallingProne(landedTarget),
-          ),
-        };
-  const effectiveFallDamage = toDamageAmount(effectiveFallDamageNumber);
-  return {
-    tag: "landed",
-    state: afterFallingProne,
-    snapshot: snapshotBattle(afterFallingProne),
-    targetId: input.targetId,
-    incomingFallDamage: input.fallDamage.amount,
-    effectiveFallDamage,
-    fallDamagePrevented: effectiveFallDamage === 0,
-    fallingPronePrevented: effectiveFallDamage === 0,
-    fallDamageReductionAmount: toDamageAmount(fallDamageReductionAmount),
-    fallingCreatureMitigated: mitigationLanding.tag === "mitigated",
-  };
-}
-
-function fallDamageLandingMitigationFrameIndex(
-  state: BattleState,
-  targetId: CombatantId,
-): number | null {
-  for (let index = state.interruptStack.length - 1; index >= 0; index -= 1) {
-    const frame = state.interruptStack[index];
-    if (
-      frame?.kind === "fallDamageLandingMitigation" &&
-      frame.targetId === targetId
-    ) {
-      return index;
-    }
-  }
-  return null;
-}
-
-function battleStateWithoutInterruptStackFrame(
-  state: BattleState,
-  frameIndex: number,
-): BattleState {
-  return {
-    ...state,
-    interruptStack: [
-      ...state.interruptStack.slice(0, frameIndex),
-      ...state.interruptStack.slice(frameIndex + 1),
-    ],
   };
 }
 

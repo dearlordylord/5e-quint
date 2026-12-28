@@ -1,3 +1,4 @@
+import { fallIsSlowedBySpell } from "./falling-creature.ts";
 import {
   emanationAuraMembersEntry,
   emanationAuraMembersWithout,
@@ -377,9 +378,7 @@ export function saveGatedAttackRollAdvantageInvocationIsVisibilityGrantingArea(
 export function activeFallingCreatureMitigationDescentRateCapFeetPerRound(
   combatant: BattleCreatureState,
 ): typeof FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND | null {
-  return combatant.activeEffects.some(
-    (effect) => effect.kind === "fallingCreatureMitigationReaction",
-  )
+  return fallIsSlowedBySpell(combatant)
     ? FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND
     : null;
 }

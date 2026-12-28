@@ -130,9 +130,6 @@
       "module/binding:spellDamageReductionRouteForResolution": 10,
       "module/binding:turnBoundaryEffectLifecycleRouteForResolution": 13
     },
-    "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.ts": {
-      "module/binding:resolveFallDamageLanding": 9
-    },
     "packages/battle-runtime/src/battle-reducer/feature-action-routes.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementRouteForResolution": 11
     },

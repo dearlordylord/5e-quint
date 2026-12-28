@@ -401,8 +401,6 @@
     "packages/battle-runtime/src/shining-smite-selected-identity.replay-data.test-support.ts": 1,
     "packages/battle-runtime/src/sleep-repeat-save.mbt.test.ts": 1,
     "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts": 2,
-    "packages/battle-runtime/src/slow-fall-reaction.test.ts": 1,
-    "packages/battle-runtime/src/slow-fall-selected-identity.test.ts": 1,
     "packages/battle-runtime/src/sorcerer-metamagic-distant.test-support.ts": 1,
     "packages/battle-runtime/src/sorcerer-metamagic-extended.test-support.ts": 1,
     "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.test-support.ts": 2,
