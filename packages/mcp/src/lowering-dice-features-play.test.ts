@@ -59,7 +59,6 @@ import {
   redirectsAt,
 } from "./spell-target-answers.test-support.ts";
 import {
-  type Answer,
   DRAGONBORN,
   FIGHTER,
   MONK,
