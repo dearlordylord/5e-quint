@@ -1,0 +1,158 @@
+{
+  "verdict": "ACCEPT_RULE_API_ARTIFACT_ONLY",
+  "head": "8be84acd535a57eaecd23bd14af5456f939bc02b",
+  "tree": "aeb5b64ca3d36f2ac2ff53b423bcfc3061ebfde2",
+  "declarations": [
+    {
+      "path": "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts",
+      "oldSHA256": "86a1281aa66dd8654720eb432a76860c73864ff0b6ac606105d9cc5830a8cee9",
+      "newSHA256": "361e817ae0426936f8f97898f3f8b086a81a0f6fb9a36f550294b96f5c6d56e4",
+      "oldBytes": 5067,
+      "newBytes": 5084
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/source.d.ts",
+      "oldSHA256": "c73809c790699dd57f123ec84ee16317a7f3d3a291f5b385850cf654ec62e405",
+      "newSHA256": "4c6c24aa232fb2d7d5308cdea8ce502dfc7825bac2bb939a4a3be25ea44a09df",
+      "oldBytes": 669,
+      "newBytes": 868
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/types.d.ts",
+      "oldSHA256": "bfbdb9937eae799712f1d736225ba36f35c4c0110d7bb23a8e19ee2b462d8bb9",
+      "newSHA256": "eebb9c4b52e96a648daffbba1e38cca2177822be0f97c105822b4e335a388253",
+      "oldBytes": 65831,
+      "newBytes": 66437
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts",
+      "oldSHA256": "b15ec70636563ac7e4f46b54c3182017ca77ca6d70bc88d7956a45fd7796ccc4",
+      "newSHA256": "519929b36046f74dfb0c7958585690a035989012980e6d62eebd4b7a0d9fb336",
+      "oldBytes": 1181564,
+      "newBytes": 1182683
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/creature-state-leaves.d.ts",
+      "oldSHA256": "7650732f0cc55e651d22edd7cdc752975c95cb6ef6b5f96e30159e31a3168c83",
+      "newSHA256": "09007e9cc2dadcbcc4ba61c8f899b6e9831a7fb98b51ad55cae9c7ceb066a8b3",
+      "oldBytes": 6111,
+      "newBytes": 6184
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/interrupt-execution.d.ts",
+      "oldSHA256": "2a2c281f7d572cd7617682b9d0825efd20509e31b529967d292ee961eab707cc",
+      "newSHA256": "15c1d2a4c10c6601bada371359643cf128fbb840e2709aed0b3bb0505bcb08e5",
+      "oldBytes": 13507,
+      "newBytes": 13576
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/metamagic-support.d.ts",
+      "oldSHA256": "a9aa2ad38d48a902b34440fa753bd48eb2ec63bf961f79c2a36c05b0bc1f0075",
+      "newSHA256": "72e5b93d17fabc44cd9faf9ebb80704bb4d08f00bfac7a4b188e6f5e39e32479",
+      "oldBytes": 11486,
+      "newBytes": 11895
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/movement-path.d.ts",
+      "oldSHA256": "04090c73baaa1dfabc7babcee4067d617d024f52328016a0e6c953d6373d9323",
+      "newSHA256": "bfa358dc56b45cc83d9c9012167291528361843914ff024a150c8dfc659372f1",
+      "oldBytes": 2805,
+      "newBytes": 3099
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-execution-facts.d.ts",
+      "oldSHA256": "d037be72783ab4695779acd0e3e8e49e934688371560b050239ac57f16821c79",
+      "newSHA256": "3640dfbf880fec6aee87bef6b3001dc5b5f9dec2308bd24f1edbe6ecafefbe23",
+      "oldBytes": 21614,
+      "newBytes": 21797
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts",
+      "oldSHA256": "b3e575b109a1c4af5e5853125e288e095d3933a488176badbda27db2ddcdb836",
+      "newSHA256": "d56cd74b6e8ac099fe60b56a54a4b93a999568db9a6d58c0ff1fdfdff5f35bea",
+      "oldBytes": 185306,
+      "newBytes": 185505
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-active-effects.d.ts",
+      "oldSHA256": "d8d13773f5831471e2b8d2250825c70a0cd1138fdb1a38225a6b0b560138b826",
+      "newSHA256": "7272991ef1fd3b0a381daa38e2a606a9d4ad6811bdef9af5fc2a99e63e112f18",
+      "oldBytes": 28694,
+      "newBytes": 28694
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.d.ts",
+      "oldSHA256": "1f9b9e6ccb3fbe5a80012eb307a084b3fb95e4f4bec04332ff314b14903c98c1",
+      "newSHA256": "b91f562c4dc1df7629cd735e807c3fbae3c5aed3b15a2b37934d3edfbfee59bc",
+      "oldBytes": 471394,
+      "newBytes": 472266
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-subjects.d.ts",
+      "oldSHA256": "c795f71dcf54af4e3aa5a92be2179734ec1ff005d8e0d830ab3cf6f0e8acf08f",
+      "newSHA256": "b6f3fe12eb6199877a5588afe3b7c08b673305175cff9cf197303bc8b372bf5b",
+      "oldBytes": 160206,
+      "newBytes": 161207
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.d.ts",
+      "oldSHA256": "ebfd2c649185df7db1881ebee9a76c6c093c2664c4a7d2a418fe3966d520ab14",
+      "newSHA256": "3a701ca09d3a3d38de9d291b650c30d3b57c7234625720e2b151220bc5edf2a8",
+      "oldBytes": 16042,
+      "newBytes": 17248
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts",
+      "oldSHA256": "a0721e1b3971113d7ac806c3ffddd897220d9adf3aff75721c3b06dd937daf98",
+      "newSHA256": "ad15086f0999f52b0b6773beef66e06312fd11e9ceb26ef7a48024a7defed2c3",
+      "oldBytes": 98192,
+      "newBytes": 98779
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.d.ts",
+      "oldSHA256": null,
+      "newSHA256": "5131d0c86ef394af31372a6da133eb1131a44f45eb46d0cd88445caac016d27c",
+      "oldBytes": 0,
+      "newBytes": 1463
+    }
+  ],
+  "sourceSHA256": {
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.ts": "40084548e31ce1a535f6e831244d22405be34b91ea736c404eeddc4a4dbf27f4",
+    "packages/battle-runtime/src/active-effect/source.ts": "784ec1af8d12a68a151a894c003416cff6c78708aaff234144f410793a7e8f7e",
+    "packages/battle-runtime/src/active-effect/types.ts": "a264badb7ba2a4501344fc52c31cd0ae885c2e982231e6ede69514e0245fd356",
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.ts": "45a681dc65b7056aa05bcb1cd7ec4190f9a4d3b148715c1ecbd52d60534532d4",
+    "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts": "8c6ff24033097638c95434f5a82cf8fa90080b85a9adb1518d794af309269e6d",
+    "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": "5158a7e725bf938155f578af21943add674e82cb0c92410926879487c6a8fd12",
+    "packages/battle-runtime/src/battle-reducer/metamagic-support.ts": "10a5565a0f69f14ebdf17ec2f57c3218225f213fd86fd3d30bfbe2adb97d0524",
+    "packages/battle-runtime/src/battle-reducer/movement-path.ts": "4db2fb5814546200269cb36be9167cc7c2a46acf327376e1ecb8e9f563457b30",
+    "packages/battle-runtime/src/battle-reducer/spell-execution-facts.ts": "183a0c38c1677fd909f2c16327829afa939e5ad42818042db7856877a75fd504",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts": "1411ca01ff56fbe771dda907d9db07183f53387ff69a235ae329ca071213df45",
+    "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts": "f89487498db9f63544f22e57195ed251e314ff11ad73ffe1441cd94a3c83dd7b",
+    "packages/battle-runtime/src/battle-state-execution.ts": "d51969c514eeb0f9c391a3a170d88e3c052b7d3e4e9fac62470e2f6cde671d14",
+    "packages/battle-runtime/src/battle-subjects.ts": "b52ef7a689491bb24e2f5b32540be232fcc255b8e266e3f352592f27ac99d02b",
+    "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts": "1540628223bad00b75a69779d7df84ef4c41ae1f1fac5a9c8b7229e07c6c9adb",
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts": "fcac78e474410f1581011e10dd81ce78dfb637430a3c8f720342af6b5c514cd7",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts": "5920cc1ffb846572a7b43f7e9507fafead0249e0d37bf372786fc8377bb8cdac"
+  },
+  "artifactsSHA256": {
+    "complete-declarations.diff": "abda935ff052cae1ddfc64971a62bea2d7c598558196c1d01858899d8179788f",
+    "comparison.json": "825a2186e58520c9bba920d464a8a7daf71b11b5f425f2398ba2123606a388ec",
+    "physical-manifest.json": "0bb923d4be0a4144c1aec80bdeb0e0b457f715116117aa62c12cd7878b35b2ba",
+    "source-ledger.json": "cb44a60c5892293c86361a6c598f9489b7aeeb9b72b94afe4d19bf51a03ae2c6",
+    "child.json": "69f5f8b1bc7456203ca4318ddcc0376cc5e89faa8cb45d95205f1343596e5969",
+    "result.json": "66a0b34ef7926b7ba4ec92dc804975f9fbeba26e7e40919fe93d257f4d8189c0",
+    "api-bundle/declaration-review.json": "7ea7f75f49e12eec12c21fed89b2f2540c6ac82aa71f9f90be6800e539346165"
+  },
+  "sourceRuleReviewSHA256": "a6c42afe3ab2c4fe40e34bcb0a2cff72ed5bf257b35b418fee8921487a353754",
+  "recommendedLedger": {
+    "measure": {
+      "files": 485,
+      "bytes": 11179676
+    },
+    "pathLedgerSha256": "9f2c3a1ced6620e8ac4579464a646e9b322e9fcdebf805f99a40444d4f8ed8fe",
+    "contentLedgerSha256": "933477620297ad9afa8cd91e7de70044d37a7666b03de891a382529ba5ee780a"
+  },
+  "reportSHA256": "f01754ba706bd7a677855eda5c4f37d00726561a8397029e4ced76c78e3a45d8",
+  "newRuns": false,
+  "productEdits": false
+}

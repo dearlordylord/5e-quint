@@ -1,0 +1,9 @@
+[
+  "packages/opaque-oracle/publication/oracle-case.schema.json",
+  "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+  "packages/opaque-oracle/publication/oracle-trace.schema.json",
+  "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+  "plans/stat-block-execution-reconciliation/REPORT.sha256",
+  "plans/stat-block-execution-reconciliation/inventory.json",
+  "scripts/authored-id-collision-sites.jsonl"
+]

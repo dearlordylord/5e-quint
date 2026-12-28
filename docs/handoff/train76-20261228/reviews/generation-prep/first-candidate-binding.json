@@ -1,0 +1,18 @@
+{
+  "head": "383e502f8e0aa58b27f7fc287de2cbcf63372b34",
+  "sourceBodies": 11433,
+  "files": {
+    "packages/opaque-oracle/publication/oracle-case.schema.json": "e0b99d8f704422026fab83550978030a3f16586f55c67fe519b4411440bce330",
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json": "40f10019a213e2a8f2261fca6582f921c7159351ba7567a0035eb29b14bb2ea5",
+    "packages/opaque-oracle/publication/oracle-trace.schema.json": "57d4196959546c346db8e229f19e2f1df27c3a6a1b23ab5baa0305509eeec814",
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json": "18171e9168f859712f7b3d692b6e59ee73ddf7edda6aed348762cef320448ddf",
+    "plans/stat-block-execution-reconciliation/REPORT.sha256": "311c5b11199281dc74d75be3700b720c5e42ae36eaf57493066dda3c220340d5",
+    "plans/stat-block-execution-reconciliation/inventory.json": "01b7bab258668bb0e7e62e3abc697b83a8c666a8f57318b74d468423e91c2411",
+    "scripts/authored-id-collision-sites.jsonl": "b93f69d8e4bab4347649b33eea666c9a4a0d0adc6fdc84ce148cb6fd6217c8be"
+  },
+  "all14exit0": true,
+  "controllerExit": 78,
+  "reports34physicalVerified": true,
+  "reconciliationMarkdownHash": "19f6236e71a63b99a635e1bf771eb39f373acbe2c7a9ad7b6d837cb2c8369b9a",
+  "allDependencyGitIndexSharedUnchanged": true
+}

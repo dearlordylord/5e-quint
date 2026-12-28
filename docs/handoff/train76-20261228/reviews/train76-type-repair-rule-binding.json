@@ -1,0 +1,26 @@
+{
+  "verdict": "ACCEPT bounded RULE delta; actual typecheck still unverified",
+  "base": "cb8b2f31b764a1d34daeafdb0e4b68477bb2ed6e",
+  "paths": {
+    "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts": {
+      "oldSHA256": "ef3cba9e325c1bf9ad7e3754aab26b29f60ff6a4df2de6d034a66530d43dae1c",
+      "newSHA256": "ee71d6a8d2d97f0d7cf08cb0486a2e7edf82d41311c6cac5eb8f316a7b86d5ef"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
+      "oldSHA256": "df37bb34075bd9eda554fc089a97ee36cd17e9898ecdb5dec7a00fd8752141ad",
+      "newSHA256": "0726630ce48d423c55d4daf6b0103fb5ef6b9a9fa2c578e456f54b72109ed644"
+    }
+  },
+  "physicalHashesVerified": true,
+  "onlyTwoDirtyPaths": true,
+  "singleMetamagicForwardingPerBranch": true,
+  "actionCostHelperReturnsOnlyActionCostOverride": true,
+  "patchSha256": "fd5f57c1fa636a5be0a29a4989c4cf29236f608c7fb3b1f3cb10b37afa689988",
+  "actualOriginalFailure": "workspace-types90.738s/child1/original1finalguard0",
+  "reviewedCallers": {
+    "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts": "61b7ea996538dc3720588a920763e00f9a3bc43a585a9aac728e961e0ce31fbf",
+    "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": "70aca6b82d3e961bd94c9e2f7b1e02605aa4642b7b0358e6f51a175376676796"
+  },
+  "authorship": "Reviewer authored neither change",
+  "execution": "None; static review only"
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/stat-block-procedure-pressure.ts",
+    "--render-report"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 9.035568475723267,
+  "startedEpoch": 1798455328.9058013
+}

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/gaseous-form-played.test.ts",
+    "--testNamePattern=turns a willing creature to mist",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train76-negative-v1/mist-restored.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "startedEpoch": 1798454679.7589736,
+  "pid": 42919,
+  "pgid": 42919,
+  "exit": 0,
+  "elapsedSeconds": 20.360392808914185
+}

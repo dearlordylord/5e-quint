@@ -1,0 +1,7 @@
+{
+  "argv": ["node", "scripts/run-oxlint.mjs"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 11.300536155700684,
+  "startedEpoch": 1798453051.2405865
+}

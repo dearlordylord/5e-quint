@@ -1,0 +1,27 @@
+# Train76 finite Unit/pressure artifact RULE review
+
+**ACCEPT the bounded 26-file subset: all candidate bodies except `plans/stat-block-procedure-pressure/REPORT.sha256`.** That pressure digest is explicitly EXCLUDED from manual adoption until its actual REPORT.md body is retained and reviewed. It was rehashed as supplied evidence, not approved. No new production-rule defect found.
+
+Source `d5933e83fe7888cb2cdbe9601d76b5afa3971b5a`. Independently rehashed all 27 supplied candidate bodies against candidate-binding.json, parsed every candidate JSON against this exact source's previous artifact, and retained the complete semantic-delta inventory. Independently checked all **31 actual Unit Markdown bodies** against every row of the candidate Unit generated-reports.sha256 manifest. The separately supplied UNIT_REPORT is byte-identical to its retained report body. Read the changed support/closure/count fields across all level scopes and report rows against the accepted Gaseous Form subset. No source or candidate body was authored by this reviewer.
+
+## The four pressure rows
+
+The pressure inventory keeps 296 current spell-reference occurrences and 102 distinct definitions. Exactly four existing occurrence dispositions change from missingOwner to executable spellInvocation: Cloud Giant (stat-block143), Djinni (157), Efreeti (165), Oni (248). Their identities, source references, structural shape and location remain unchanged. Current classification is **123 profiled +173 unprofiled=296**, previously119+177. No unresolved definition is hidden (still0). These count spell references with an admitted runtime owner, not four new complete monster implementations, four played games or four proofs. Total executable occurrence count1812→1816 and missingOwner273→269 reflect the same four rows. Group and proposal membership/count changes are consequences of that transfer.
+
+The previous runtime161PASS/1FAIL remains a failed test run: its stale Unit artifact yielded119 while the source expected123. Neither lowering that expectation nor changing a rule is proposed. The refreshed Unit classification makes Gaseous Form visible before the pressure producer reads the supported profile; this explains the dependent generator order.
+
+## Scope and claims
+
+Only Gaseous Form's Unit changes unsupported-profile→**profile-subset-supported**. Its claim expressly retains deferred narrow-opening/liquid adjudication, speech/narration and Antimagic suppression of mist effects. Table geometry and aloft/end-fall facts remain asked/table owned. Its supported casting, Fly10/hover, defenses, activity restrictions, zero-HP/self/Dispel/true-form/concentration endings match the already reviewed source, including the actual asked landing consumer correction. No full Gaseous Form claim is introduced.
+
+The profile array adds only mist-cloud-form and updates the existing ongoing-spell-ending description for target-scoped Gaseous Form removal; no old profile is removed. Existing Suggestion/charm, phantasm, Silence and Daylight entries remain. Neighbor Unit deltas are Dispel/Antimagic shared profile descriptions and additional recorded play references for Dispel/Shield; they do not create new mechanics. The three Sorcerer/Warlock/Wizard spell-list rows and their per-level repetitions account for the mining/support summary changes, rather than three independently implemented spells.
+
+UNIT_REPORT marks189 supported spell Units,21 recorded played spells/168 unplayed; total436 supported Units/35 played/4 in part/397 unplayed. These are registry joins, **not evidence that this generation command executed those games**. The new Gaseous Form record remains isSubset=true. The selected-identity readiness fractions rise by one because this claim is explicitly **not-applicable**, with the text “no separate selected Unit identity replay was run”; no new replay witness is asserted. The per-scope ultra-golden delta changes only those selected-identity numerators/denominators; it does not turn the gates into overall PASS.
+
+QNT modeling/proof/profile-chain metric increments join the authored mist profile and its existing owner/example paths. They are source evidence classifications, not new proof executions or proof of all Gaseous Form behavior. The accepted source model's bounded vocabulary and unsupported cases remain unchanged.
+
+## Actual retained execution and limits
+
+Retained stage receipts show Unit `node scripts/unit-profile-coverage-check.cjs --write --render-reports` child0/95.75930142402649s, followed by `pnpm generate:stat-block-procedure-pressure` child0/9.084436416625977s. An earlier pressure-generator child0/14.440099000930786s is separately retained; it is not substituted for the dependency-corrected second pressure output. No test or producer was run by this reviewer. This review neither promotes the original runtime failure to PASS nor supplies the still-needed actual owning rerun, full14 pair, API verdict or current public-game qualification.
+
+Exact file/report/raw hashes and four occurrence identities are in `train76-pressure-rule-binding.json`, SHA256 `0bb70ee281077d8e062dd0c452c55219c05b7a8f25466626d2e0e6c1273ceb37`. Complete JSON semantic deltas are `train76-pressure-rule-semantic-deltas.json`. The Unit digest may be manually adopted for these exact31 checked bodies; the pressure REPORT digest must wait for its missing physical report body. No product edit, heavy command, remote operation or GitHub comment was performed.

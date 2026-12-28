@@ -1,0 +1,27 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/gaseous-form-played.test.ts > Gaseous Form played on the regular surface > turns a willing creature to mist, which flies, is hit and ends it
+ FAIL  src/gaseous-form-played.test.ts > Gaseous Form played on the chatgpt surface > turns a willing creature to mist, which flies, is hit and ends it
+AssertionError: expected [] to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/gaseous-form-played.test.ts:295:41
+    293|     "turns a willing creature to mist, which flies, is hit and ends it…
+    294|     plays(surface, async (table) => {
+    295|       expect(await gaseousForms(table)).toHaveLength(2);
+       |                                         ^
+    296|       const cast = await castsGaseousForm(table, 0, [castsAt(OGRE)]);
+    297|       expect(speedOf(cast, OGRE)).toBe(10);
+ ❯ src/gaseous-form-played.test.ts:95:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:128:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:113:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+

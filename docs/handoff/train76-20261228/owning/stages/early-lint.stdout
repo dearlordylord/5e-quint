@@ -1,0 +1,11 @@
+{
+  "diagnostics": [],
+  "number_of_files": 3693,
+  "number_of_rules": 109,
+  "threads_count": 8,
+  "start_time": 5.440199687,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}

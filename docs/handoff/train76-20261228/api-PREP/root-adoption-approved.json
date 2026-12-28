@@ -1,0 +1,36 @@
+{
+  "head": "8be84acd535a57eaecd23bd14af5456f939bc02b",
+  "bothReportsFullyRead": true,
+  "all16ArtifactSourceRawBindingsVerified": true,
+  "CODE": "ACCEPT_ARTIFACT_CODE",
+  "RULE": "ACCEPT_RULE_API_ARTIFACT_ONLY",
+  "oldLedger": {
+    "comparisonBaseline": {
+      "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+      "files": 530,
+      "bytes": 4667450,
+      "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+    },
+    "measure": {
+      "files": 484,
+      "bytes": 11171379
+    },
+    "pathLedgerSha256": "9ff2e4a8660fba8813c90651939182cabd542102fbb082ab1965cb069dbea622",
+    "contentLedgerSha256": "733d75484700f4fd3a6d790ae4dc5135ed349cca00fb4d849e38d7ab14a21b76"
+  },
+  "approvedLedger": {
+    "comparisonBaseline": {
+      "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+      "files": 530,
+      "bytes": 4667450,
+      "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+    },
+    "measure": {
+      "files": 485,
+      "bytes": 11179676
+    },
+    "pathLedgerSha256": "9f2c3a1ced6620e8ac4579464a646e9b322e9fcdebf805f99a40444d4f8ed8fe",
+    "contentLedgerSha256": "933477620297ad9afa8cd91e7de70044d37a7666b03de891a382529ba5ee780a"
+  },
+  "next": "manualledgercommit thenfreshstrictnativeemit; nocanonicalGENredo/inputsunmodified"
+}

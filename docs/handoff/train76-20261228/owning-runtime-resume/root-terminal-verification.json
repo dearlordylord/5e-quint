@@ -1,0 +1,22 @@
+{
+  "head": "4d68de6fdeefa3125c3e2917ccd9d24395669325",
+  "allFullMapsExact": true,
+  "settlement": "0/0",
+  "results": [
+    {
+      "name": "battle-neighbors",
+      "pass": 162,
+      "skip": 0
+    },
+    {
+      "name": "mcp-mist",
+      "pass": 15,
+      "skip": 0
+    },
+    {
+      "name": "mcp-neighbors",
+      "pass": 75,
+      "skip": 0
+    }
+  ]
+}

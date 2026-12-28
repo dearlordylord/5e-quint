@@ -1,0 +1,9 @@
+{
+  "serverId": 183349372,
+  "head": "cce30f09448718008fa974f2eca205d57627143f",
+  "newX64ActualSetupReviewed": true,
+  "rootGO": true,
+  "newCaptureSHA256": "908bfd49277d1064a2fc9a2e8edd70dc5629863ef8eb0431be70dab2a0aadaf1",
+  "fullGuardSHA256": "5d6425aa53e5a10f55a6fef2a9f0b0751082c6a9afc2c707ef1b5a619be36d27",
+  "sourceCODEandRULE": "Both full finitecomposition+delta reports ROOTREAD; frozen tree5ec; no oldphysical maps repinned"
+}

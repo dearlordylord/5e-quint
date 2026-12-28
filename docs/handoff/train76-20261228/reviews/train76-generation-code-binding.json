@@ -1,0 +1,61 @@
+{
+  "verdict": "ACCEPT_ARTIFACTS_FOR_MANUAL_ADOPTION",
+  "head": "383e502f8e0aa58b27f7fc287de2cbcf63372b34",
+  "files": [
+    {
+      "path": "packages/opaque-oracle/publication/oracle-case.schema.json",
+      "oldSha256": "be8ab3af9e756f7751a13cec7b9582dd73554559c6551895f15ae0b01573f916",
+      "sha256": "e0b99d8f704422026fab83550978030a3f16586f55c67fe519b4411440bce330"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json",
+      "oldSha256": "9cba29c9acdc03d451e07fac898f1aad685c537d019cbf505eec98b6f7dabd1d",
+      "sha256": "40f10019a213e2a8f2261fca6582f921c7159351ba7567a0035eb29b14bb2ea5"
+    },
+    {
+      "path": "packages/opaque-oracle/publication/oracle-trace.schema.json",
+      "oldSha256": "1f91d61dc4fc485417180214c9a36e7a33ff20eda75a4f82ee2d401dc73d7b96",
+      "sha256": "57d4196959546c346db8e229f19e2f1df27c3a6a1b23ab5baa0305509eeec814"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+      "oldSha256": "6b31f271b9f1f2aa2f0855034caa24709e75a771ed0422d9ee112b90c838dbb5",
+      "sha256": "18171e9168f859712f7b3d692b6e59ee73ddf7edda6aed348762cef320448ddf"
+    },
+    {
+      "path": "plans/stat-block-execution-reconciliation/REPORT.sha256",
+      "oldSha256": "bd6485c0a8a533ba473c8e1fcef129e3ab5b3c8f60b65ff3b149554106d082c1",
+      "sha256": "311c5b11199281dc74d75be3700b720c5e42ae36eaf57493066dda3c220340d5"
+    },
+    {
+      "path": "plans/stat-block-execution-reconciliation/inventory.json",
+      "oldSha256": "9c294520b142287c3d409401eef4ed703ddb497d92fe59e41e0f990811054299",
+      "sha256": "01b7bab258668bb0e7e62e3abc697b83a8c666a8f57318b74d468423e91c2411"
+    },
+    {
+      "path": "scripts/authored-id-collision-sites.jsonl",
+      "oldSha256": "dcbe8599f94c62df889d3eef5415037c32699498b7242170c2d3565adf0e3995",
+      "sha256": "b93f69d8e4bab4347649b33eea666c9a4a0d0adc6fdc84ce148cb6fd6217c8be"
+    }
+  ],
+  "reconciliationReportSha256": "19f6236e71a63b99a635e1bf771eb39f373acbe2c7a9ad7b6d837cb2c8369b9a",
+  "reconciliationPinApproved": true,
+  "collisionRows": {
+    "before": 1984,
+    "after": 1996,
+    "beforeOccurrences": 2154,
+    "afterOccurrences": 2166
+  },
+  "rawHashes": {
+    "first-candidate-binding.json": "3d8305c6c5be1dd4781c83c97faaf2b4639f506cd3407d2b69325906ecc2f266",
+    "reconciliation-render.json": "b8c44a61fabf254e0473583f9e8115e6f156492888cfd26af677cba6acb21e33",
+    "reconciliation-REPORT.md": "19f6236e71a63b99a635e1bf771eb39f373acbe2c7a9ad7b6d837cb2c8369b9a",
+    "first-export/first/actual-child.json": "ad63171576e29fdbc2a3e0f6e8e5164708e825830b5f9357a91bd3fd51d5002f",
+    "first-export/first/public.stdout.log": "1bedcabb798914db98f9f590be3c95b877ca02afe06d2aeb440a2431a7a2d32b",
+    "first-export/first/public.stderr.log": "e70a5bf19bb4132da9cebde1ff3ea0486c523b6e7ba880c01738bbe4c2ccdc11"
+  },
+  "reportSha256": "c538cd53fe2f0874c542293b1c6f0bf57d078468565431baeb34714e50819a03",
+  "wrapper78Preserved": true,
+  "reviewExecutions": 0,
+  "secondApproved": false
+}

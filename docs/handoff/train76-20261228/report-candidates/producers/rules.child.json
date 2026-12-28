@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "node",
+    "scripts/rules-kernel-coverage-check.cjs",
+    "--write",
+    "--render-reports"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 2.9245004653930664,
+  "processGroup": 50493,
+  "remainingLiveMembers": [],
+  "unexpectedMembersAfterParent": []
+}

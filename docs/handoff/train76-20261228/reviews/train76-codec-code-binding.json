@@ -1,0 +1,26 @@
+{
+  "verdict": "ACCEPT_ARTIFACT",
+  "head": "cce30f09448718008fa974f2eca205d57627143f",
+  "hashes": {
+    "canonical-codec.ts": "62bf65e659049044819707088c16d1522af7a0d0002a68dad1a1707b85b75240",
+    "previous-codec.ts": "ecc9e2354e23f11c8771d6cd82ddf96ee835e2fa87503567d4735a4b49cc3b3a",
+    "before-actual.json": "908bfd49277d1064a2fc9a2e8edd70dc5629863ef8eb0431be70dab2a0aadaf1",
+    "after-actual.json": "7f2496358493c9de0bf0c76c24ce1d46a0fc9286c8e5da21656a27e2a96840fd",
+    "stages/continuation.json": "bf5a8b4cbf98d8501bc81c54933a0db25a9eb5c25c5012e0da3a0204ee1d0540",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "binding.json": "e5c3b706329315b8ec30f3740d74e697c00ddc501d3de99f14c3bcd46cc9d5b0",
+    "changed-paths.json": "18dbe808b189c7b348a192c5794d1bf84fa901420f2c17bcb54929baa79fa688"
+  },
+  "rootTerminalVerificationSha256": "2ddb6c47ee0850f782b99d2fd161ea19f5dadf83597abe2aacc27c1e777f56d4",
+  "oldNodes": 13530,
+  "newNodes": 13589,
+  "oldRootGraphPreservedWithUnionWidening": true,
+  "unchangedImportRefinementAndRootLines": true,
+  "reviewExecutions": 0,
+  "reportSha256": "e7e98749fd9e3dc62c9e6680bfedfdd2f812fb5d49a39084836f0c8c86c341a0",
+  "limits": [
+    "descriptor artifact only",
+    "no runtime or full regeneration approval",
+    "no API/pin/snapshot approval"
+  ]
+}

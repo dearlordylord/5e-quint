@@ -1,0 +1,14 @@
+{
+  "fullBothReportsRootRead": true,
+  "allCandidateAndRawHashesVerified": true,
+  "tracked5": [
+    "plans/rules-kernel-coverage/generated-reports.sha256",
+    "plans/rules-kernel-coverage/matrix.json",
+    "plans/sdk-raw-integration/generated-reports.sha256",
+    "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+    "plans/stat-block-procedure-pressure/REPORT.sha256"
+  ],
+  "all34BodiesPlusPressurePhysicalBodyVerified": true,
+  "originalController1Retained": true,
+  "noProducersRerun": true
+}

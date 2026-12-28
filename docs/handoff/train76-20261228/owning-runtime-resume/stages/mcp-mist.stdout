@@ -1,0 +1,29 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/gaseous-form-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train76-owning-runtime-resume-v1/mcp-mist.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/gaseous-form-played.test.ts (15 tests) 38789ms
+     ✓ turns a willing creature to mist, which flies, is hit and ends it  3341ms
+     ✓ turns two creatures to mist from a level 4 slot, and each ends its own  2651ms
+     ✓ returns a caster that loses Concentration to its own form  1755ms
+     ✓ goes on for the Ogre while the caster's Shield stops the other one's hit  1930ms
+     ✓ ends when Dispel Magic is cast on the misty creature  1583ms
+     ✓ refuses each wrong answer about one target, and can be called off  2953ms
+     ✓ refuses each wrong answer about several targets, and can be called off  2903ms
+     ✓ turns a willing creature to mist, which flies, is hit and ends it  4335ms
+     ✓ turns two creatures to mist from a level 4 slot, and each ends its own  3294ms
+     ✓ returns a caster that loses Concentration to its own form  2426ms
+     ✓ goes on for the Ogre while the caster's Shield stops the other one's hit  2714ms
+     ✓ ends when Dispel Magic is cast on the misty creature  2491ms
+     ✓ refuses each wrong answer about one target, and can be called off  3252ms
+     ✓ refuses each wrong answer about several targets, and can be called off  3155ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  10:39:55
+   Duration  50.63s (transform 7.63s, setup 0ms, import 11.74s, tests 38.79s, environment 0ms)
+
+JSON report written to [evidence]/train76-owning-runtime-resume-v1/mcp-mist.vitest.json

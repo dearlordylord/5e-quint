@@ -1,0 +1,22 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/stat-block-profiled-spell-corpus.test.ts > profiled Stat Block spell corpus production admission > admits 120 profiled spell procedures and preserves three precise missing-caster-fact failures
+AssertionError: expected [ Array(119) ] to have a length of 123 but got 119
+
+- Expected
++ Received
+
+- 123
++ 119
+
+ ❯ src/stat-block-profiled-spell-corpus.test.ts:116:26
+    114|       (row) => row.profileStatus === "profiled",
+    115|     );
+    116|     expect(profiledRows).toHaveLength(123);
+       |                          ^
+    117|     const failures: string[] = [];
+    118|     let executableCount = 0;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "node",
+    "scripts/sdk-raw-integration-inventory.cjs",
+    "--write",
+    "--render-reports"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 1.3421404361724854,
+  "processGroup": 50662,
+  "remainingLiveMembers": [],
+  "unexpectedMembersAfterParent": []
+}

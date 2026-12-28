@@ -1,0 +1,45 @@
+
+> @ typecheck:turbo [repository]
+> scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs
+
+
+> @dnd/mcp@ check:continuation-codec [repository]/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13589,"refinements":65,"bytes":2330798}
+packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts(222,10): error TS7053: Element implicitly has an 'any' type because expression of type '"activateHeldItemCharge" | "castTriggeredReactionSpell" | "changeWeaponAfterAttack" | "changeWeaponGrip" | "completeSuggestedActivity" | "consumeHeldPotion" | "continueSpellCasting" | ... 59 more ... | "startTurn"' can't be used to index type '{ readonly startTurn: null; readonly endTurn: null; readonly endConcentration: null; readonly endOngoingFeature: null; readonly startSpellCasting: "castSpell"; readonly continueSpellCasting: "castSpell"; ... 59 more ...; readonly creatureFalls: null; }'.
+  Property 'reportSoundlessAreaOccupants' does not exist on type '{ readonly startTurn: null; readonly endTurn: null; readonly endConcentration: null; readonly endOngoingFeature: null; readonly startSpellCasting: "castSpell"; readonly continueSpellCasting: "castSpell"; ... 59 more ...; readonly creatureFalls: null; }'.
+packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts(313,12): error TS2741: Property 'reportSoundlessAreaOccupants' is missing in type '{ readonly startTurn: null; readonly endTurn: null; readonly endConcentration: null; readonly endOngoingFeature: null; readonly startSpellCasting: "castSpell"; readonly continueSpellCasting: "castSpell"; ... 59 more ...; readonly creatureFalls: null; }' but required in type 'Record<"activateHeldItemCharge" | "castTriggeredReactionSpell" | "changeWeaponAfterAttack" | "changeWeaponGrip" | "completeSuggestedActivity" | "consumeHeldPotion" | "continueSpellCasting" | ... 59 more ... | "startTurn", Forbidden>'.
+packages/battle-runtime/src/battle-reducer/spells-resolve.ts(1267,11): error TS1117: An object literal cannot have multiple properties with the same name.
+packages/battle-runtime/src/battle-reducer/spells-resolve.ts(1384,11): error TS1117: An object literal cannot have multiple properties with the same name.
+Scope: 4 of 15 workspace projects
+
+> @dnd/app@ typecheck [repository]/packages/app
+> tsc --noEmit --singleThreaded
+
+../battle-runtime/src/battle-reducer/mist-cloud-form.ts(222,10): error TS7053: Element implicitly has an 'any' type because expression of type '"activateHeldItemCharge" | "castTriggeredReactionSpell" | "changeWeaponAfterAttack" | "changeWeaponGrip" | "completeSuggestedActivity" | "consumeHeldPotion" | "continueSpellCasting" | ... 59 more ... | "startTurn"' can't be used to index type '{ readonly startTurn: null; readonly endTurn: null; readonly endConcentration: null; readonly endOngoingFeature: null; readonly startSpellCasting: "castSpell"; readonly continueSpellCasting: "castSpell"; ... 59 more ...; readonly creatureFalls: null; }'.
+  Property 'reportSoundlessAreaOccupants' does not exist on type '{ readonly startTurn: null; readonly endTurn: null; readonly endConcentration: null; readonly endOngoingFeature: null; readonly startSpellCasting: "castSpell"; readonly continueSpellCasting: "castSpell"; ... 59 more ...; readonly creatureFalls: null; }'.
+../battle-runtime/src/battle-reducer/mist-cloud-form.ts(313,12): error TS2741: Property 'reportSoundlessAreaOccupants' is missing in type '{ readonly startTurn: null; readonly endTurn: null; readonly endConcentration: null; readonly endOngoingFeature: null; readonly startSpellCasting: "castSpell"; readonly continueSpellCasting: "castSpell"; ... 59 more ...; readonly creatureFalls: null; }' but required in type 'Record<"activateHeldItemCharge" | "castTriggeredReactionSpell" | "changeWeaponAfterAttack" | "changeWeaponGrip" | "completeSuggestedActivity" | "consumeHeldPotion" | "continueSpellCasting" | ... 59 more ... | "startTurn", Forbidden>'.
+../battle-runtime/src/battle-reducer/spells-resolve.ts(1267,11): error TS1117: An object literal cannot have multiple properties with the same name.
+../battle-runtime/src/battle-reducer/spells-resolve.ts(1384,11): error TS1117: An object literal cannot have multiple properties with the same name.
+
+> @dnd/tactical-space-prototype@0.0.0 typecheck [repository]/packages/tactical-space-prototype
+> tsc --noEmit
+
+
+> @dnd/tactical-adjudicator-prototype@0.0.0 typecheck [repository]/packages/tactical-adjudicator-prototype
+> tsc --noEmit
+
+
+> @dnd/tactical-space-cli-prototype@0.0.0 typecheck [repository]/packages/tactical-space-cli-prototype
+> tsc --noEmit
+
+ ERR_PNPM_RECURSIVE_FAIL  
+
+
+Summary: 1 fails, 3 passes
+
+[repository]/packages/app:
+ ERROR  @dnd/app@ typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "generate:stat-block-procedure-pressure"],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 14.440099000930786,
+  "startedEpoch": 1798453852.942993
+}

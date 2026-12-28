@@ -1,0 +1,8 @@
+{
+  "head": "ee7bf8739a2987ea995f6658e30535a4d35a4e4b",
+  "base": "a74946fb910d7058e88980e58d0d4657b7beab44",
+  "CODE": "ACCEPT_SOURCE_ONLY/fullreportrootread/all126hashverified",
+  "RULE": "ACCEPT_BOUNDED_SOURCE_ONLY/fullreportrootread/all126hashverified",
+  "execution": "NONE; derived/API/publicactual/currentcompositionnotapproved",
+  "next": "normal76composition after75finalsource;preserve75fallowner and actualpublicboundaries"
+}

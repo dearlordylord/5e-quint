@@ -1,0 +1,9 @@
+{
+  "rootGO": true,
+  "newX64ActualSetupReviewed": true,
+  "serverId": 183349372,
+  "head": "4d68de6fdeefa3125c3e2917ccd9d24395669325",
+  "newCaptureSHA256": "0b35aa9ea4872a0364ae37361ab946a4cc5d8ceb5f7348ece17b3e2620af4e41",
+  "fullGuardSHA256": "c09bc4f424b032d56b91dd33095017076a28edf95aa5f28ef3eecf0c7e5479ac",
+  "scope": "only4existingtoolcontextsnapshotpaths candidate; finiteartifactreview beforeadopt"
+}

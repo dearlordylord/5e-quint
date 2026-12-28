@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/chatgpt/tool-surface.test.ts",
+    "src/http-stdio-parity.test.ts",
+    "src/hosted-protocol-host-factory.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train76-contract-strict-v1/mcp-contract.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 34.04810833930969,
+  "startedEpoch": 1798455089.2975829
+}

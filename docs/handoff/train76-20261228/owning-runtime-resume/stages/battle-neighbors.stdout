@@ -1,0 +1,33 @@
+
+> @dnd/battle-runtime@0.0.0 test [repository]/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/antimagic-field-action-interdiction.test.ts src/barbarian-retaliation.test.ts src/battle-reducer/mist-cloud-form.test.ts src/battle-reducer/spell-procedure-profiles/mist-cloud-form-admission.test.ts src/battle-runtime-speed-collector.test.ts src/battle-subjects.test.ts src/gaseous-form-dispel-magic.test.ts src/spell-cast-hole-frontier-catalog.test.ts src/stat-block-profiled-spell-corpus.test.ts src/stat-block-spell-pressure-admission.test.ts src/twinned-willing-target-spells.test.ts src/unit-profile-admission-gaseous-form.test.ts src/fall-damage.test.ts src/feather-fall-reaction-spell.test.ts src/slow-fall-reaction.test.ts src/soundless-area.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train76-owning-runtime-resume-v1/battle-neighbors.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/battle-runtime
+
+ ✓ src/spell-cast-hole-frontier-catalog.test.ts (3 tests) 3649ms
+     ✓ catalogs exact first frontiers and canonical replay outcomes across runtime-attached level 0-5 Wizard SRD loadouts  3637ms
+ ✓ src/feather-fall-reaction-spell.test.ts (11 tests) 214ms
+ ✓ src/unit-profile-admission-gaseous-form.test.ts (35 tests) 1046ms
+ ✓ src/battle-subjects.test.ts (11 tests) 203ms
+ ✓ src/antimagic-field-action-interdiction.test.ts (14 tests) 133ms
+ ✓ src/soundless-area.test.ts (26 tests) 489ms
+ ✓ src/barbarian-retaliation.test.ts (6 tests) 75ms
+ ✓ src/fall-damage.test.ts (14 tests) 257ms
+ ✓ src/battle-runtime-speed-collector.test.ts (7 tests) 42ms
+ ✓ src/stat-block-profiled-spell-corpus.test.ts (3 tests) 1032ms
+     ✓ admits 120 profiled spell procedures and preserves three precise missing-caster-fact failures  1023ms
+ ✓ src/slow-fall-reaction.test.ts (6 tests) 75ms
+ ✓ src/twinned-willing-target-spells.test.ts (4 tests) 94ms
+ ✓ src/battle-reducer/spell-procedure-profiles/mist-cloud-form-admission.test.ts (6 tests) 2ms
+ ✓ src/gaseous-form-dispel-magic.test.ts (5 tests) 170ms
+ ✓ src/battle-reducer/mist-cloud-form.test.ts (10 tests) 9ms
+ ✓ src/stat-block-spell-pressure-admission.test.ts (1 test) 369ms
+   ✓ pressure dispositions consume canonical admission without changing structural rows  369ms
+
+ Test Files  16 passed (16)
+      Tests  162 passed (162)
+   Start at  10:39:37
+   Duration  16.21s (transform 5.97s, setup 0ms, import 8.23s, tests 7.86s, environment 0ms)
+
+JSON report written to [evidence]/train76-owning-runtime-resume-v1/battle-neighbors.vitest.json

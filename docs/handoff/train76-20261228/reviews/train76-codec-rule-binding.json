@@ -1,0 +1,29 @@
+{
+  "verdict": "ACCEPT finite RULE descriptor artifact",
+  "sourceHead": "cce30f09448718008fa974f2eca205d57627143f",
+  "sourceTree": "5ec190aebc73570ee0c5f8a34f7058424bf994d7",
+  "files": {
+    "previous-codec.ts": "ecc9e2354e23f11c8771d6cd82ddf96ee835e2fa87503567d4735a4b49cc3b3a",
+    "canonical-codec.ts": "62bf65e659049044819707088c16d1522af7a0d0002a68dad1a1707b85b75240",
+    "stages/continuation.json": "bf5a8b4cbf98d8501bc81c54933a0db25a9eb5c25c5012e0da3a0204ee1d0540",
+    "stages/continuation.stdout": "493dc0c53fffc312878281c34c9cfd358201fcb35720eebf6ec6807d1acfc5ac",
+    "stages/continuation.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "changed-paths.json": "18dbe808b189c7b348a192c5794d1bf84fa901420f2c17bcb54929baa79fa688",
+    "before-actual.json": "908bfd49277d1064a2fc9a2e8edd70dc5629863ef8eb0431be70dab2a0aadaf1",
+    "after-actual.json": "7f2496358493c9de0bf0c76c24ce1d46a0fc9286c8e5da21656a27e2a96840fd"
+  },
+  "previousExactSourceHeadDescriptor": true,
+  "rootVerificationSha256": "2ddb6c47ee0850f782b99d2fd161ea19f5dadf83597abe2aacc27c1e777f56d4",
+  "descriptorNodes": [13530, 13589],
+  "pairedOldNewContexts": 13532,
+  "unionAdditionEdges": 46,
+  "uniqueAddedBranchNodes": 43,
+  "unaccountedOldBranchChanges": [],
+  "allReferencesInRange": true,
+  "refinementImportsAndRootPrefixByteEqual": true,
+  "structuralResultSha256": "42660073a96366a8848d9dda3aea14532136460f270f1e98a80f9f722a7cd72b",
+  "comparatorScriptSha256": "429589af282114e76c40c7325aa885119828a29f811eb52bdb7ccca99f820ae5",
+  "execution": "Static parsing/comparison only; no compiler/generator/test rerun",
+  "authorship": "No descriptor or production source authored by reviewer"
+}

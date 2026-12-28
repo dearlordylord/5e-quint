@@ -1,0 +1,14 @@
+{
+  "comparisonBaseline": {
+    "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+    "files": 530,
+    "bytes": 4667450,
+    "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+  },
+  "measure": {
+    "files": 485,
+    "bytes": 11179676
+  },
+  "pathLedgerSha256": "9f2c3a1ced6620e8ac4579464a646e9b322e9fcdebf805f99a40444d4f8ed8fe",
+  "contentLedgerSha256": "933477620297ad9afa8cd91e7de70044d37a7666b03de891a382529ba5ee780a"
+}

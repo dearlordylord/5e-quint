@@ -1,0 +1,13 @@
+# Train76 finite snapshot RULE review
+
+**ACCEPT the two exact measured ChatGPT snapshot bodies.** This is artifact review, not strict qualification or proof of public gameplay.
+
+Source head `4d68de6fdeefa3125c3e2917ccd9d24395669325`. Independently rehashed both bodies against candidate-binding.json and compared every JSON row with this source's previous snapshot. In each transport the only new row is `end_misty_form`; every existing tool row, including casting/touch/willing-target/fact-answer/Dispel/Silence tools, is identical. There are no removed or modified existing definitions. The regular snapshots were not candidate changes; full-map stability/regular equality is the supplied producer/root premise, not a new renderer execution by this reviewer.
+
+The added tool's source description says: “Use when a combatant that a spell turned into a misty cloud takes a Magic action to end the spell on itself and return to its own form.” The existing subject exposure maps only `action.endMistCloudForm` to this tool, and registration uses the normal defineChatGptBattleTool route. This matches SRD Gaseous Form's target-owned Magic action. It neither ends other targets nor promises automatic spellcasting, landing or Antimagic suppression. No new default answer or touch/willing-target shortcut is introduced. Ending an overlaid form remains governed by the already reviewed source; this text does not alter its lifecycle.
+
+Counts independently reconcile: hosted tools156→157 and localProcess154→155, definitions170→172. The sole new row is2277bytes/input1666bytes/description340bytes/two definitions, identical hash `2d07de480dc6353d471a3beb0fc9cfb10def70f2e20d24ea93dffab3ae186335` in both transports. Each serialized result and response grows2278bytes (row plus separator); response/result framing difference stays34bytes. Hosted total281187→283465 and response281221→283499; localProcess total279039→281317 and response279073→281351. These count tools/serialized definitions/bytes, not tests, supported rules or games played.
+
+Actual retained receipt is the three complete MCP contract files, `--update --testTimeout=300000 --maxWorkers=1 --no-cache`, default+JSON reporters, child0/37.073036909103394s. The actual JSON contains22 passed/0 failed tests; update mode measures candidates and is not the later strict snapshot check. Supplied guard0 and stable other maps remain recorded; no runtime qualification is inferred from snapshot updating.
+
+Binding: `train76-snapshot-rule-binding.json`, SHA256 `3bc3dc722ff72886381011086ffcc01736ee0e4a35ba84bcc9359b6c4e555c8f`. No product changes, tests, generators, compiler, remote or GitHub operation were performed by this reviewer. Earlier subset/Antimagic limits remain unchanged.

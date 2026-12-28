@@ -1,0 +1,14 @@
+{
+  "head": "cb8b2f31b764a1d34daeafdb0e4b68477bb2ed6e",
+  "actualTypecheckChild": 1,
+  "earlyLint0": true,
+  "runtimeAndPublicNotRun": true,
+  "finalGuard0": true,
+  "allSourceGitIndexModuleCriticalSharedMapsEqual": true,
+  "originalFailurePreserved": true,
+  "errors": [
+    "missing reportSoundlessAreaOccupants exhaustive member",
+    "two duplicate metamagicApplications literal properties"
+  ],
+  "resumeAfterFiniteRepair": "deltaLint then failedtypes/unrunstages; no codec rerun/fullGEN not yet executed"
+}

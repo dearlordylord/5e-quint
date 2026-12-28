@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/created-fall-landing-play.test.ts",
+    "src/fall-damage-played.test.ts",
+    "src/feather-fall-play.test.ts",
+    "src/attack-roll-after-reaction.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=[evidence]/train76-owning-runtime-resume-v1/mcp-neighbors.vitest.json"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 98.00394749641418,
+  "startedEpoch": 1798454446.9707968
+}

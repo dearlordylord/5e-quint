@@ -1,0 +1,90 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/created-fall-landing-play.test.ts src/fall-damage-played.test.ts src/feather-fall-play.test.ts src/attack-roll-after-reaction.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train76-owning-runtime-resume-v1/mcp-neighbors.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/attack-roll-after-reaction.test.ts (56 tests) 70543ms
+     ✓ Fire Bolt hits a Hunter when the Bard keeps its Cutting Words  1920ms
+     ✓ Ray of Frost hits a Hunter when the Bard keeps its Cutting Words  1147ms
+     ✓ Chill Touch hits a Hunter when the Bard keeps its Cutting Words  1084ms
+     ✓ Ray of Sickness hits a Hunter when the Bard keeps its Cutting Words  1076ms
+     ✓ Chromatic Orb hits a Hunter when the Bard keeps its Cutting Words  1123ms
+     ✓ Guiding Bolt hits a Hunter when the Bard keeps its Cutting Words  1191ms
+     ✓ Fire Bolt misses a Hunter when Cutting Words lowers its roll  1111ms
+     ✓ Ray of Frost misses a Hunter when Cutting Words lowers its roll  1087ms
+     ✓ Chill Touch misses a Hunter when Cutting Words lowers its roll  1115ms
+     ✓ Ray of Sickness misses a Hunter when Cutting Words lowers its roll  1058ms
+     ✓ Chromatic Orb misses a Hunter when Cutting Words lowers its roll  966ms
+     ✓ Guiding Bolt misses a Hunter when Cutting Words lowers its roll  1036ms
+     ✓ Scorching Ray has Disadvantage after its first hit on a Hunter  1126ms
+     ✓ Eldritch Blast has Disadvantage after its first hit on a Hunter  725ms
+     ✓ Scorching Ray has no Disadvantage after Cutting Words turned its first hit into a miss  978ms
+     ✓ Eldritch Blast has no Disadvantage after Cutting Words turned its first hit into a miss  572ms
+     ✓ Scorching Ray has no Disadvantage after Shield turned its first hit into a miss  523ms
+     ✓ a weapon attack has no Disadvantage after Shield turned the one before it into a miss  419ms
+     ✓ a weapon attack has Disadvantage after one that hit a Hunter who kept its Shield  400ms
+     ✓ Ice Knife hits and bursts when the Bard keeps its Cutting Words  925ms
+     ✓ Spiritual Weapon hits when the Bard keeps its Cutting Words  824ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of undefined  1247ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of wizard  1380ms
+     ✓ a weapon attack keeps the Advantage that its rerolled die had  1397ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of undefined  1691ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of wizard  1701ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of undefined  1852ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of fighter  1682ms
+     ✓ Fire Bolt hits a Hunter when the Bard keeps its Cutting Words  2221ms
+     ✓ Ray of Frost hits a Hunter when the Bard keeps its Cutting Words  1512ms
+     ✓ Chill Touch hits a Hunter when the Bard keeps its Cutting Words  1498ms
+     ✓ Ray of Sickness hits a Hunter when the Bard keeps its Cutting Words  1502ms
+     ✓ Chromatic Orb hits a Hunter when the Bard keeps its Cutting Words  1316ms
+     ✓ Guiding Bolt hits a Hunter when the Bard keeps its Cutting Words  1404ms
+     ✓ Fire Bolt misses a Hunter when Cutting Words lowers its roll  1476ms
+     ✓ Ray of Frost misses a Hunter when Cutting Words lowers its roll  1470ms
+     ✓ Chill Touch misses a Hunter when Cutting Words lowers its roll  1614ms
+     ✓ Ray of Sickness misses a Hunter when Cutting Words lowers its roll  1409ms
+     ✓ Chromatic Orb misses a Hunter when Cutting Words lowers its roll  1277ms
+     ✓ Guiding Bolt misses a Hunter when Cutting Words lowers its roll  1324ms
+     ✓ Scorching Ray has Disadvantage after its first hit on a Hunter  1293ms
+     ✓ Eldritch Blast has Disadvantage after its first hit on a Hunter  815ms
+     ✓ Scorching Ray has no Disadvantage after Cutting Words turned its first hit into a miss  1116ms
+     ✓ Eldritch Blast has no Disadvantage after Cutting Words turned its first hit into a miss  639ms
+     ✓ Scorching Ray has no Disadvantage after Shield turned its first hit into a miss  619ms
+     ✓ a weapon attack has no Disadvantage after Shield turned the one before it into a miss  422ms
+     ✓ a weapon attack has Disadvantage after one that hit a Hunter who kept its Shield  431ms
+     ✓ Ice Knife hits and bursts when the Bard keeps its Cutting Words  1003ms
+     ✓ Spiritual Weapon hits when the Bard keeps its Cutting Words  945ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of undefined  1680ms
+     ✓ Fire Bolt keeps the Advantage of Guiding Bolt, with Heroic Inspiration of wizard  1738ms
+     ✓ a weapon attack keeps the Advantage that its rerolled die had  1658ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of undefined  2126ms
+       ✓ Fire Bolt keeps its normal roll, with Heroic Inspiration of wizard  2184ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of undefined  2284ms
+       ✓ a weapon attack keeps its normal roll, with Heroic Inspiration of fighter  2205ms
+ ✓ src/feather-fall-play.test.ts (13 tests) 10933ms
+   ✓ a creature whose Fly ends is slowed by Feather Fall on the regular surface  643ms
+   ✓ a creature whose Fly ends is slowed by Feather Fall on the chatgpt surface  763ms
+     ✓ second-caster declines, then third-caster, and it falls  475ms
+     ✓ third-caster declines, then second-caster, and it falls  468ms
+     ✓ second-caster declines, and third-caster slows it  525ms
+     ✓ third-caster declines, and second-caster slows it  513ms
+     ✓ the first slows it, and the other declines  528ms
+     ✓ second-caster declines, then third-caster, and it falls  626ms
+     ✓ third-caster declines, then second-caster, and it falls  638ms
+     ✓ second-caster declines, and third-caster slows it  649ms
+     ✓ third-caster declines, and second-caster slows it  647ms
+     ✓ the first slows it, and the other declines  648ms
+   ✓ a saved game opens again while each of the two is offered Feather Fall  3807ms
+ ✓ src/fall-damage-played.test.ts (3 tests) 774ms
+     ✓ can break the Concentration of the creature that fell  324ms
+ ✓ src/created-fall-landing-play.test.ts (3 tests) 3069ms
+     ✓ takes the offered landing's damage and lands Prone  924ms
+     ✓ takes the offered landing's damage and lands Prone  2142ms
+
+ Test Files  4 passed (4)
+      Tests  75 passed (75)
+   Start at  10:40:47
+   Duration  97.24s (transform 7.76s, setup 0ms, import 11.81s, tests 85.32s, environment 0ms)
+
+JSON report written to [evidence]/train76-owning-runtime-resume-v1/mcp-neighbors.vitest.json

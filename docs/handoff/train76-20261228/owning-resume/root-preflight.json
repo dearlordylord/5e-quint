@@ -1,0 +1,9 @@
+{
+  "sourceBodies": 11433,
+  "changed": [
+    "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve.ts"
+  ],
+  "modulesSharedCriticalEqualOriginalFailedBatch": true,
+  "head": "d5933e83fe7888cb2cdbe9601d76b5afa3971b5a"
+}

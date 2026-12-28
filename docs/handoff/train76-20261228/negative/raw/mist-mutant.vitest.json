@@ -1,0 +1,181 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 3,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 15,
+  "numPassedTests": 0,
+  "numFailedTests": 2,
+  "numPendingTests": 13,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798454665615,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface turns a willing creature to mist, which flies, is hit and ends it",
+          "status": "failed",
+          "title": "turns a willing creature to mist, which flies, is hit and ends it",
+          "duration": 1142.4309890000004,
+          "failureMessages": [
+            "AssertionError: expected [] to have a length of 2 but got +0\n    at Proxy.<anonymous> (file://[repository]/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file://[repository]/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file://[repository]/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at [repository]/packages/mcp/src/gaseous-form-played.test.ts:295:41\n    at [repository]/packages/mcp/src/gaseous-form-played.test.ts:95:7\n    at Table.open ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory ([repository]/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface turns two creatures to mist from a level 4 slot, and each ends its own",
+          "status": "skipped",
+          "title": "turns two creatures to mist from a level 4 slot, and each ends its own",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface returns a caster that loses Concentration to its own form",
+          "status": "skipped",
+          "title": "returns a caster that loses Concentration to its own form",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "status": "skipped",
+          "title": "goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface ends when Dispel Magic is cast on the misty creature",
+          "status": "skipped",
+          "title": "ends when Dispel Magic is cast on the misty creature",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface refuses each wrong answer about one target, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about one target, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface refuses each wrong answer about several targets, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about several targets, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface turns a willing creature to mist, which flies, is hit and ends it",
+          "status": "failed",
+          "title": "turns a willing creature to mist, which flies, is hit and ends it",
+          "duration": 1156.6656989999992,
+          "failureMessages": [
+            "AssertionError: expected [] to have a length of 2 but got +0\n    at Proxy.<anonymous> (file://[repository]/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file://[repository]/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file://[repository]/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at [repository]/packages/mcp/src/gaseous-form-played.test.ts:295:41\n    at [repository]/packages/mcp/src/gaseous-form-played.test.ts:95:7\n    at Table.open ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at inSavedPlayDirectory ([repository]/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved ([repository]/packages/mcp/src/damage-reaction-table.test-support.ts:113:5)\n    at file://[repository]/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface turns two creatures to mist from a level 4 slot, and each ends its own",
+          "status": "skipped",
+          "title": "turns two creatures to mist from a level 4 slot, and each ends its own",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface returns a caster that loses Concentration to its own form",
+          "status": "skipped",
+          "title": "returns a caster that loses Concentration to its own form",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "status": "skipped",
+          "title": "goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface ends when Dispel Magic is cast on the misty creature",
+          "status": "skipped",
+          "title": "ends when Dispel Magic is cast on the misty creature",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface refuses each wrong answer about one target, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about one target, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface refuses each wrong answer about several targets, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about several targets, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "skipped",
+          "title": "what this file plays is on record",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798454677249,
+      "endTime": 1798454679547.6658,
+      "status": "failed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/gaseous-form-played.test.ts"
+    }
+  ]
+}

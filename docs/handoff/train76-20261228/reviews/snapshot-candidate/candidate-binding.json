@@ -1,0 +1,10 @@
+{
+  "head": "4d68de6fdeefa3125c3e2917ccd9d24395669325",
+  "files": {
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap": "f960e99d812f89617f501fb4d065e2482fbfdcdad6b1e6f62d0a63f662cabc6a",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap": "b8971803641f045fd72f3c5afb811fe5372356f5d619190dfc00d959ef2e4211"
+  },
+  "tests": 22,
+  "failed": 0,
+  "guard": 0
+}

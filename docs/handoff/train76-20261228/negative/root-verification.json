@@ -1,0 +1,10 @@
+{
+  "head": "4d68de6fdeefa3125c3e2917ccd9d24395669325",
+  "mutation": "mistprofileadmissionoff",
+  "failedBothSurfaceMainScenario": 2,
+  "exactFailure": "offeredGaseousFormacts expected2received0",
+  "restoredBothPASS": 2,
+  "filteredNotExecuted": 13,
+  "allFullMapsRestoredExact": true,
+  "phaseExit": 0
+}

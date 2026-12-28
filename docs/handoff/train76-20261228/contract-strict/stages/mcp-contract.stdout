@@ -1,0 +1,25 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/chatgpt/tool-surface.test.ts src/http-stdio-parity.test.ts src/hosted-protocol-host-factory.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train76-contract-strict-v1/mcp-contract.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/chatgpt/tool-surface.test.ts (17 tests) 8830ms
+     ✓ advertises the complete planned tool contract with annotations  944ms
+     ✓ reviews the named surface with canonical routed and codec inputs  6004ms
+     ✓ fits the repository's ChatGPT app-version tool catalog budget  641ms
+     ✓ routes named tools through Play Session authorization and hides generic execution tools  635ms
+ ✓ src/hosted-protocol-host-factory.test.ts (4 tests) 2598ms
+     ✓ preserves exact regular wire advertisement and prepares once  831ms
+     ✓ preserves exact chatgpt wire advertisement and prepares once  1242ms
+     ✓ isolates authenticated and anonymous access and survives another host closing  519ms
+ ✓ src/http-stdio-parity.test.ts (1 test) 9643ms
+     ✓ shares stateless tools while hosted sessions fail closed and local sessions remain ephemeral  9643ms
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  10:51:29
+   Duration  33.38s (transform 7.66s, setup 0ms, import 12.18s, tests 21.07s, environment 0ms)
+
+JSON report written to [evidence]/train76-contract-strict-v1/mcp-contract.vitest.json

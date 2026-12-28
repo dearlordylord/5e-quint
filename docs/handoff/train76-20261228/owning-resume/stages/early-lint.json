@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve.ts"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 3.7478249073028564,
+  "startedEpoch": 1798453630.3899345
+}

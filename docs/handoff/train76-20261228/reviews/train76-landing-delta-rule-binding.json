@@ -1,0 +1,26 @@
+{
+  "verdict": "ACCEPT bounded static delta; prior stale landing consumer BLOCK removed",
+  "oldTree": "8fbcb3906da07aa4c24299c9cb584e3a7f66c253",
+  "newTree": "5ec190aebc73570ee0c5f8a34f7058424bf994d7",
+  "changed": {
+    "packages/battle-runtime/src/battle-reducer/magic-suppression-ongoing-effect.ts": {
+      "oldSHA256": "3412018f914d0cbf55ff6115dde4e1ceb43231a1c5dfa677b18e7468e831f68c",
+      "newSHA256": "88c7aefb6e5ff45885c92cafa9ea991a7d9719a05528bb9fc924bcff6962f8c6"
+    },
+    "packages/mcp/src/gaseous-form-played.test.ts": {
+      "oldSHA256": "1e0cbc70d07fbe0626784343fdd93ad7cddaaa855c667e7d7f32cc0776825026",
+      "newSHA256": "ec1a27f7f7f61bb0c32c5d86fdbe0f9a9384e30a787e04264d391055154ea27d"
+    }
+  },
+  "allOther83BytesIndependentlyEqual": true,
+  "unionFormattingOnly": true,
+  "helper": {
+    "path": "packages/mcp/src/damage-reaction-answers.test-support.ts",
+    "sha256": "92edb5c2371a91caee71f9b22d1f26b5da87afc1e2e7fa3adb850343e5b585cb",
+    "landsFor": "answers only requested fallDamageLanding with rawFallDamage amount"
+  },
+  "patchSha256": "4f9c55165af6a4657c2c5cb9a9960a0ab3442658c418aefeb5e52a2e2d39c566",
+  "previousBindingSha256": "9725c2953b1189f9bb8a881d17bf2167a4043e4ddc7c62ce7e6d98d13e960016",
+  "execution": "None; no actual PASS claim",
+  "authorship": "Reviewer authored neither changed product body"
+}

@@ -1,0 +1,14 @@
+{
+  "head": "2857a37b0f551122e272e9727b675da1ca16d02d",
+  "tree": "effe27408e452c2405a2e99d5ac34ca0e49e30f1",
+  "ordinaryChildExit": 0,
+  "wrapperExit": 0,
+  "cache": "MISS",
+  "nativeVersion": "7.0.2",
+  "approvedPhysicalBodiesEqual": true,
+  "files": 485,
+  "emptyDeclarationDiff": true,
+  "allFullSourceModuleCriticalSharedGitIndexMapsEqual": true,
+  "elapsedSeconds": 77.80380845069885,
+  "physicalManifestSHA256": "0bb923d4be0a4144c1aec80bdeb0e0b457f715116117aa62c12cd7878b35b2ba"
+}

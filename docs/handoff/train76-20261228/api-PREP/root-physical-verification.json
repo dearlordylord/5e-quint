@@ -1,0 +1,14 @@
+{
+  "head": "8be84acd535a57eaecd23bd14af5456f939bc02b",
+  "ordinaryChildExit": 1,
+  "wrapperCollectionExit": 0,
+  "allFullMapsStable": true,
+  "BASEPhysical484Verified": true,
+  "HEADPhysical485Verified": true,
+  "changed": 15,
+  "added": 1,
+  "equal": 469,
+  "removed": 0,
+  "candidateApprovalPending": true,
+  "diffSHA256": "abda935ff052cae1ddfc64971a62bea2d7c598558196c1d01858899d8179788f"
+}

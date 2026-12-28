@@ -1,0 +1,154 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 2,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface turns a willing creature to mist, which flies, is hit and ends it",
+          "status": "passed",
+          "title": "turns a willing creature to mist, which flies, is hit and ends it",
+          "duration": 3457.6116079999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface turns two creatures to mist from a level 4 slot, and each ends its own",
+          "status": "skipped",
+          "title": "turns two creatures to mist from a level 4 slot, and each ends its own",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface returns a caster that loses Concentration to its own form",
+          "status": "skipped",
+          "title": "returns a caster that loses Concentration to its own form",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "status": "skipped",
+          "title": "goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface ends when Dispel Magic is cast on the misty creature",
+          "status": "skipped",
+          "title": "ends when Dispel Magic is cast on the misty creature",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface refuses each wrong answer about one target, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about one target, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the regular surface"],
+          "fullName": "Gaseous Form played on the regular surface refuses each wrong answer about several targets, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about several targets, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface turns a willing creature to mist, which flies, is hit and ends it",
+          "status": "passed",
+          "title": "turns a willing creature to mist, which flies, is hit and ends it",
+          "duration": 4457.842280999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface turns two creatures to mist from a level 4 slot, and each ends its own",
+          "status": "skipped",
+          "title": "turns two creatures to mist from a level 4 slot, and each ends its own",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface returns a caster that loses Concentration to its own form",
+          "status": "skipped",
+          "title": "returns a caster that loses Concentration to its own form",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "status": "skipped",
+          "title": "goes on for the Ogre while the caster's Shield stops the other one's hit",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface ends when Dispel Magic is cast on the misty creature",
+          "status": "skipped",
+          "title": "ends when Dispel Magic is cast on the misty creature",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface refuses each wrong answer about one target, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about one target, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Gaseous Form played on the chatgpt surface"],
+          "fullName": "Gaseous Form played on the chatgpt surface refuses each wrong answer about several targets, and can be called off",
+          "status": "skipped",
+          "title": "refuses each wrong answer about several targets, and can be called off",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "skipped",
+          "title": "what this file plays is on record",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798454692003,
+      "endTime": 1798454699918.8423,
+      "status": "passed",
+      "message": "",
+      "name": "[repository]/packages/mcp/src/gaseous-form-played.test.ts"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

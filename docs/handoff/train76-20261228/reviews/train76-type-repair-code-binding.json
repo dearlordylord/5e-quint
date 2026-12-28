@@ -1,0 +1,20 @@
+{
+  "verdict": "ACCEPT_DELTA",
+  "base": "cb8b2f31b764a1d34daeafdb0e4b68477bb2ed6e",
+  "files": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+      "oldSHA256": "ef3cba9e325c1bf9ad7e3754aab26b29f60ff6a4df2de6d034a66530d43dae1c",
+      "newSHA256": "ee71d6a8d2d97f0d7cf08cb0486a2e7edf82d41311c6cac5eb8f316a7b86d5ef"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+      "oldSHA256": "df37bb34075bd9eda554fc089a97ee36cd17e9898ecdb5dec7a00fd8752141ad",
+      "newSHA256": "0726630ce48d423c55d4daf6b0103fb5ef6b9a9fa2c578e456f54b72109ed644"
+    }
+  ],
+  "patchSha256": "fd5f57c1fa636a5be0a29a4989c4cf29236f608c7fb3b1f3cb10b37afa689988",
+  "reportSha256": "bfd07fdb91c02c473d13ea30e804a07b3c01365939b2443e69026d9f1f1f6d5d",
+  "executions": 0,
+  "originalFailurePreserved": true
+}

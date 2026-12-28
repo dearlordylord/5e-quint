@@ -1,0 +1,17 @@
+
+> @dnd/mcp@ test [repository]/packages/mcp
+> vitest run src/gaseous-form-played.test.ts '--testNamePattern=turns a willing creature to mist' --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=[evidence]/train76-negative-v1/mist-restored.vitest.json
+
+
+ RUN  v4.1.11 [repository]/packages/mcp
+
+ ✓ src/gaseous-form-played.test.ts (15 tests | 13 skipped) 7918ms
+     ✓ turns a willing creature to mist, which flies, is hit and ends it  3458ms
+     ✓ turns a willing creature to mist, which flies, is hit and ends it  4458ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 13 skipped (15)
+   Start at  10:44:40
+   Duration  19.67s (transform 7.53s, setup 0ms, import 11.65s, tests 7.92s, environment 0ms)
+
+JSON report written to [evidence]/train76-negative-v1/mist-restored.vitest.json

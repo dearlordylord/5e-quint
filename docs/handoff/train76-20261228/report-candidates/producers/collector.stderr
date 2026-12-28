@@ -1,0 +1,7 @@
+[broad-workspace-check] waiting: run-remote.sh at 2026-12-28T10:53:43Z holder: unknown
+[broad-workspace-check] acquired: run-remote.sh at 2026-12-28T10:53:43Z after 149ms
+Traceback (most recent call last):
+  File "[evidence]/train76-report-candidates-v1/collect.py", line 77, in <module>
+    assert all((R/n).is_file() and sha(R/n)==h for n,h in base.items()),'STOP tracked source restoration drift'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: STOP tracked source restoration drift

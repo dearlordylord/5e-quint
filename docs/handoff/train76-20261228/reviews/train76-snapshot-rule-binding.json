@@ -1,0 +1,67 @@
+{
+  "verdict": "ACCEPT two measured ChatGPT snapshot bodies; update mode not strict qualification",
+  "head": "4d68de6fdeefa3125c3e2917ccd9d24395669325",
+  "files": {
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap": {
+      "oldSha256": "806a5d66a3b0ec9f7adc75c9935a05b11e817b38972442fec14d2cb4a52ed60f",
+      "newSha256": "f960e99d812f89617f501fb4d065e2482fbfdcdad6b1e6f62d0a63f662cabc6a",
+      "oldHeader": {
+        "toolCount": 156,
+        "totalBytes": 281187,
+        "definitionCount": 170,
+        "responseBytes": 281221
+      },
+      "newHeader": {
+        "toolCount": 157,
+        "totalBytes": 283465,
+        "definitionCount": 172,
+        "responseBytes": 283499
+      },
+      "soleAddedRow": {
+        "name": "end_misty_form",
+        "totalBytes": 2277,
+        "inputBytes": 1666,
+        "outputBytes": 0,
+        "descriptionBytes": 340,
+        "definitionCount": 2,
+        "sha256": "2d07de480dc6353d471a3beb0fc9cfb10def70f2e20d24ea93dffab3ae186335"
+      },
+      "allOldRowsByteEquivalent": true
+    },
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap": {
+      "oldSha256": "b56d582317e6050c3563340f5870cbb73d7f81f454dedd667c6946644c3ef508",
+      "newSha256": "b8971803641f045fd72f3c5afb811fe5372356f5d619190dfc00d959ef2e4211",
+      "oldHeader": {
+        "toolCount": 154,
+        "totalBytes": 279039,
+        "definitionCount": 170,
+        "responseBytes": 279073
+      },
+      "newHeader": {
+        "toolCount": 155,
+        "totalBytes": 281317,
+        "definitionCount": 172,
+        "responseBytes": 281351
+      },
+      "soleAddedRow": {
+        "name": "end_misty_form",
+        "totalBytes": 2277,
+        "inputBytes": 1666,
+        "outputBytes": 0,
+        "descriptionBytes": 340,
+        "definitionCount": 2,
+        "sha256": "2d07de480dc6353d471a3beb0fc9cfb10def70f2e20d24ea93dffab3ae186335"
+      },
+      "allOldRowsByteEquivalent": true
+    }
+  },
+  "vitestJsonSha256": "94013e2d6ee95e2db4a7306433a8dc465128968050a26e288ac8bf78e83dd003",
+  "stageSha256": "8e774d78c650b4ea932d755ab8513cb68dd8ca4c220007babf9f58333d36c9ee",
+  "settlementSha256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+  "actualTests": 22,
+  "actualFailed": 0,
+  "sourceDescriptionPath": "packages/mcp/src/chatgpt/battle-tool-plans.ts:290",
+  "sourceDescriptionSha256": "7b1549c96533c8fe044825e7f9aca0c82ae93b505cf4dda1d616122c7bff36fc",
+  "noExecutionByReviewer": true,
+  "authorship": "No snapshot/source edits by reviewer"
+}

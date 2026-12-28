@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "node",
+    "scripts/raw-coverage-check.cjs",
+    "--write",
+    "--render-reports"
+  ],
+  "cwd": "[repository]",
+  "exit": 0,
+  "elapsedSeconds": 6.058405637741089,
+  "processGroup": 50155,
+  "remainingLiveMembers": [],
+  "unexpectedMembersAfterParent": []
+}

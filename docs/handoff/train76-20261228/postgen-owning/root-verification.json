@@ -1,0 +1,12 @@
+{
+  "head": "8be84acd535a57eaecd23bd14af5456f939bc02b",
+  "controllerExit": 0,
+  "finalGuardExit": 0,
+  "completeFiles": 14,
+  "passedAssertions": 111,
+  "failed": 0,
+  "skipped": 0,
+  "allPhysicalMapsEqual": true,
+  "elapsedSeconds": 203.7260708808899,
+  "vitestJSONSHA256": "d5d9c94bba0868abe8d0f88d7e90019221c696159b7d361cead816f4d554020c"
+}

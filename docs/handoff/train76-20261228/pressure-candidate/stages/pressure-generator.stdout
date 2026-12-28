@@ -1,0 +1,5 @@
+
+> @ generate:stat-block-procedure-pressure [repository]
+> pnpm exec tsx scripts/stat-block-procedure-pressure.ts --write
+
+Wrote plans/stat-block-procedure-pressure/inventory.json and plans/stat-block-procedure-pressure/REPORT.sha256.
