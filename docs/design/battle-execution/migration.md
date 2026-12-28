@@ -387,3 +387,25 @@ pnpm --filter @dnd/battle-runtime typecheck
 The first command passes five cases; the second is the negative control. The branch README records the cleanup counterexample and independent execution. The earlier `ba03a5d710` refusal remains the no-interception, no-marker baseline.
 
 Next test maintained Concentration and the reverse direction under this owner before Quickened and Seeking. This remains a laboratory contract on `04c77f646c`, not an accepted production protocol. Opening still trusts a computed resolution, the driver assumes one responder, and parent damage/completion remain manually composed. Exact mixed-call Quint MBT, fresh-process and exclusive publication, current-master replay, obsolete-recovery removal and both MCP surfaces remain required before cutover. Preserve the live route.
+
+### Maintained Concentration and reverse admission
+
+**Adjust the reverse entry.** Local branch `research/1349-held-touch-and-reverse`, revision `11f70f03cc`, adds laboratory tests only. The maintained-Concentration Action branch now repeats the same restored questions and rejected replies as the failed branch. The original Touch ends at Wizard 17/Fighter 24 HP with one Action, one third-level slot and one Ray Reaction spent. The original Concentration object survives Ray and initial Touch completion.
+
+After three actual End Turns, the Wizard is offered `repeatSiphon` despite spending the only eligible slot. The test executes it through the existing public transaction: choose the same target, hit and roll 1, 2 and 3. The repeat ends at Wizard 20/Fighter 18 HP, spends the new turn's Action and leaves the slot expended once. Its Concentration object is unchanged. A second repeat is not offered after spending that Action, and End Turn settles. This verifies the native repeat after the candidate's initial cast, not a migrated repeat implementation. The failed-save branch still has no repeat. Independent expectations came from SRD `spells.md:5753–5755` and `rules-glossary.md:451–459` before observing the candidate.
+
+The next reverse-direction gate stops at a genuine admission difference. Native Touch reaches the offered readied-Ray release. Sending that exact `interruptDecision` with the existing parent session/token to `openBattleRuntimeInvocation` yields `foreignTransaction`: the candidate entry only admits an ordinary subject with a null token. Sending the same release to the native transaction opens Ray's target question. The candidate refusal changes no parent state. No later child answer was sent to this candidate, and no route was switched after native child admission.
+
+The test uses neither a child `ordinarySubject` at an interrupt frontier nor a fabricated child result. Its resolution argument is the existing pending parent frontier; the candidate refuses before consuming it. This is an invocation-entry capability check, not evidence that candidate Ray ran or returned. Simply dropping the guard would not establish child ownership or native parent resumption. Independent source review identified this exact legitimate entry, then independently executed the maintained and reverse cases: one pass, one failure, five skipped, exit 1. It confirmed that the native control accepted the genuine release.
+
+Reproduce under Node 22.19.0 on the experiment branch:
+
+```sh
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t 'maintained true|reverse admission'
+pnpm --filter @dnd/battle-runtime typecheck
+```
+
+The full laboratory run has six passes and one deliberate reverse-gate failure. Final package typecheck passes. No production implementation or Quint bridge changed; the 67 native checks and ordinary-order MBT remain the preceding `3c57a3dca6` evidence, not newly claimed mixed-call verification.
+
+Next select the candidate child at the legitimate release decision under the current Runtime parent owner and token, before any native child resolution. Require the real candidate Ray questions, once-only child effects, and the native Touch's next unfinished question with its retained payment and parent token. Then require restored correction, Touch damage and real End Turn. Do not create another root owner, weaken admission or use successful standalone child completion as the return proof. Keep the first gate failure, forward controls and the production route. Quickened, Seeking, exact Quint MBT, fresh-process publication, current-master replay and MCP qualification remain open.
