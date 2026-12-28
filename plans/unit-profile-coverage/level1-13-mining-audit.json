@@ -26,8 +26,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 14,
-      "catalog-installed-owner-evidence-present": 82,
-      "catalog-only/dead-for-now": 39,
+      "catalog-installed-owner-evidence-present": 83,
+      "catalog-only/dead-for-now": 38,
       "missing-authored-record": 24,
       "missing-authored-runtime-closed": 6
     },
@@ -45,8 +45,8 @@
       "spell-level": 791
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 761,
-      "accepted-no-battle-effect": 402,
+      "accepted": 765,
+      "accepted-no-battle-effect": 398,
       "battle-runtime-required": 47,
       "owner-evidence-required": 55
     },
@@ -67,9 +67,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
-      "catalog-installed-owner-evidence-present": 765,
+      "catalog-installed-owner-evidence-present": 769,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 233,
+      "catalog-only/dead-for-now": 229,
       "class-progression-follow-up-required": 19,
       "missing-authored-record": 47,
       "missing-authored-runtime-closed": 9,
@@ -114,9 +114,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 109,
-      "profile-subset-supported": 232,
+      "profile-subset-supported": 236,
       "supported-profile": 403,
-      "unsupported-profile": 521
+      "unsupported-profile": 517
     }
   },
   "rows": [
@@ -50423,22 +50423,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
-          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future readied teleport spell owner; table/spatial distance owner",
+          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53002,22 +53002,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
-          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future readied teleport spell owner; table/spatial distance owner",
+          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53662,22 +53662,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
-          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future readied teleport spell owner; table/spatial distance owner",
+          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -54210,22 +54210,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
-          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future readied teleport spell owner; table/spatial distance owner",
+          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -69724,22 +69724,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future self-and-companion teleport owner plus table/spatial destination legality owner",
-          "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future readied teleport spell owner; table/spatial distance owner",
+          "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "dimension_door"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

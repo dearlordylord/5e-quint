@@ -546,7 +546,6 @@
   "wall_of_force table-caller.wall-of-force-barrier-contract sheet subset",
   "wall_of_stone character-sheet.wall-of-stone-session-invocation sheet subset",
   "wall_of_stone table-caller.wall-of-stone-object-barrier-contract sheet subset",
-  "warding_bond spell.invocation-warding-bond-linked-effect battle",
   "warlock_ability_score_improvement_l4 character-creation.class-feature-feat-choice sheet",
   "warlock_ability_score_improvement_l4 character-creation.feat-grant-occurrences sheet",
   "warlock_contact_patron character-sheet.class-feature-prepared-spell-access sheet subset",
