@@ -21,7 +21,6 @@ import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts
 import {
   attackExecutionSelectionForSubjectForTest,
   characterAttackSubjectForTest,
-  damageRollFillWithGroups,
   savingThrowOutcomeFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
