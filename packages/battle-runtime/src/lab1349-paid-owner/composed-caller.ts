@@ -1,0 +1,217 @@
+import { Schema } from "effect";
+import { discoverBattleActs } from "../battle-act-composition.ts";
+import {
+  completeContinuedBattleSubject,
+  snapshotBattle,
+} from "../battle-execution-composition.ts";
+import {
+  battleRuntimeSessionWithState,
+  type BattleRuntimeSession,
+} from "../battle-runtime-context.ts";
+import { currentBattleCheckpointFrontierEnvelope } from "../battle-session-execution.ts";
+import {
+  settleBattleRuntimeTransaction,
+  type BattleRuntimeTransactionResult,
+} from "../battle-runtime-transaction.ts";
+import { BattleFillSchema } from "../battle-reducer/battle-codecs.ts";
+import {
+  interruptChoiceResponderId,
+  type BattleHole,
+  type BattleState,
+} from "../battle-state-execution.ts";
+import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
+import {
+  spellAttackRollHole,
+  spellDamageHole,
+  validateSpellDamageFill,
+  spellDamageApplication,
+  applyLinkedSpellSelfHealing,
+} from "../battle-reducer/spells-damage-fills.ts";
+import { applyBattleHitPointDamage } from "../battle-reducer/damage-apply.ts";
+import { attackRollIsCriticalHit } from "../battle-reducer/attack-resolution.ts";
+import type { CombatantId } from "../identity.ts";
+import { ask, refuse, type Rule } from "./engine.ts";
+import { openPaidHit, siphoningInvocation } from "./admission.ts";
+
+type Input = Parameters<typeof settleBattleRuntimeTransaction>[0];
+type Pending = Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }>;
+type NativeFrontier = Pending["resolution"]["envelope"]["frontier"];
+type Question = {
+  who: CombatantId;
+  frontier:
+    | Extract<NativeFrontier, { kind: "interruptDecision" }>
+    | {
+        kind: "holes";
+        replaySubject: BattleSubject;
+        holes: readonly BattleHole[];
+      };
+};
+type RunChild = (
+  parent: BattleSubject,
+  input: Input,
+) => BattleRuntimeTransactionResult | { closedWorld: BattleState };
+const isFill = Schema.is(BattleFillSchema);
+
+export function composeCaller(runChild: RunChild) {
+  return (initial: BattleRuntimeSession, subject: BattleSubject) => {
+    let session = initial;
+    const setWorld = (world: BattleState) => {
+      session = battleRuntimeSessionWithState(session, world);
+    };
+    const question = (hole: BattleHole): Question => ({
+      who: subject.actorId,
+      frontier: { kind: "holes", replaySubject: subject, holes: [hole] },
+    });
+    function* nativeWindow(): Rule<BattleState, Question> {
+      let transaction: Input["transaction"] = null;
+      let frontier = currentBattleCheckpointFrontierEnvelope(session).frontier;
+      for (;;) {
+        if (frontier.kind !== "holes" && frontier.kind !== "interruptDecision")
+          return yield* refuse(
+            "Native child stopped without returning to its caller",
+          );
+        const pending = frontier;
+        const who =
+          pending.kind === "interruptDecision"
+            ? interruptChoiceResponderId(pending.choices[0])
+            : (pending.holes.find(
+                (hole) => hole.kind === "concentrationSavingThrow",
+              )?.combatantId ??
+              (pending.replaySubject.tag === "runtimeCommand" &&
+              pending.replaySubject.command === "releaseReadiedSpell"
+                ? pending.replaySubject.readiedSpellCasterId
+                : pending.replaySubject.actorId));
+        if (who === undefined) return yield* refuse("No native responder");
+        const result = yield* ask({ who, frontier: pending }, (raw) => {
+          if (!isFill(raw)) return;
+          let operation: Input["operation"];
+          if (pending.kind === "interruptDecision") {
+            if (
+              raw.kind !== "interruptDecision" ||
+              raw.holeId !== pending.decisionHole.holeId
+            )
+              return;
+            operation = { kind: "interruptDecision", fill: raw };
+          } else {
+            if (
+              !pending.holes.some(
+                (hole) => hole.kind === raw.kind && hole.holeId === raw.holeId,
+              )
+            )
+              return;
+            operation = {
+              kind: "ordinarySubject",
+              subject: pending.replaySubject,
+              fills: [raw],
+            };
+          }
+          const next = runChild(subject, { session, transaction, operation });
+          return "closedWorld" in next || next.tag === "needsHoles"
+            ? next
+            : undefined;
+        });
+        if ("closedWorld" in result) return result.closedWorld;
+        session = result.resolution.session;
+        transaction = result.transaction;
+        frontier = result.resolution.envelope.frontier;
+      }
+    }
+
+    function* rule(): Rule<{ dealt: number }, Question> {
+      if (subject.tag !== "actionSpell" || subject.mode.tag !== "cast")
+        return yield* refuse("Expected an Action cast");
+      const offered = discoverBattleActs(initial).find((act) =>
+        sameBattleSubject(act.subject, subject),
+      );
+      const targetHole = offered?.initialHoles.find(
+        (hole) => hole.kind === "targetChoice",
+      );
+      const invocation = siphoningInvocation(initial.state, subject);
+      if (!targetHole || !invocation)
+        return yield* refuse("Expected an offered fixed siphoning spell");
+      const target = yield* ask(question(targetHole), (raw) =>
+        isFill(raw) &&
+        raw.kind === "targetChoice" &&
+        raw.holeId === targetHole.holeId
+          ? raw
+          : undefined,
+      );
+      const attackHole = spellAttackRollHole(
+        initial.state,
+        subject.actorId,
+        invocation,
+      );
+      const attack = yield* ask(question(attackHole), (raw) =>
+        isFill(raw) &&
+        raw.kind === "attackRoll" &&
+        raw.holeId === attackHole.holeId &&
+        raw.value.d20TestRoll.tag === "single" &&
+        raw.value.total ===
+          raw.value.d20TestRoll.naturalD20 + (attackHole.attackBonus ?? 0)
+          ? raw
+          : undefined,
+      );
+      const window = openPaidHit(initial.state, subject, target, attack);
+      if (!window)
+        return yield* refuse("Expected a paid opening hit with a Reaction");
+      setWorld(window.state);
+      const closed = yield* nativeWindow();
+      if (closed.interruptStack.length !== 0)
+        return yield* refuse("Unexpected residual child ownership");
+      setWorld({
+        ...closed,
+        subjectResolutionPhase: { kind: "subjectContinuation", subject },
+      });
+
+      const critical = attackRollIsCriticalHit(attack.value);
+      const damageHole = spellDamageHole(invocation, critical);
+      const damage = yield* ask(question(damageHole), (raw) =>
+        isFill(raw) &&
+        raw.kind === "rolledDice" &&
+        validateSpellDamageFill(raw, invocation, critical) === null
+          ? raw
+          : undefined,
+      );
+      const application = spellDamageApplication(
+        session.state,
+        target.value,
+        invocation,
+        damage,
+        critical,
+        {
+          damageSourceId: subject.actorId,
+          concentrationSavingThrow: undefined,
+          linkedDefenseResistanceDamageShareConcentrationSavingThrows: [],
+          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        },
+      );
+      if (!application) return yield* refuse("Cannot apply spell damage");
+      const healed = applyLinkedSpellSelfHealing(
+        applyBattleHitPointDamage(application),
+        {
+          casterId: subject.actorId,
+          dealtDamage: application.damageAmount,
+        },
+      );
+      const world: BattleState = {
+        ...healed,
+        subjectResolutionPhase: { kind: "subjectSelection" },
+      };
+      const complete = completeContinuedBattleSubject({
+        inputState: session.state,
+        result: {
+          tag: "resolved",
+          state: world,
+          snapshot: snapshotBattle(world),
+        },
+        subject,
+        battleObserverSenses: undefined,
+      });
+      if (complete.tag !== "resolved")
+        return yield* refuse("Cannot complete the owning cast");
+      setWorld(complete.state);
+      return { dealt: application.damageAmount };
+    }
+    return { rule: rule(), read: () => session.state };
+  };
+}
