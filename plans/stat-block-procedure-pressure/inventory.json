@@ -91362,7 +91362,7 @@
     {
       "rowId": "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
       "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
+      "profileStatus": "profiled",
       "groupKind": "limited",
       "section": "actions",
       "hasCastAtLevel": false,
@@ -92472,7 +92472,7 @@
     {
       "rowId": "stat-block-291:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
       "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
+      "profileStatus": "profiled",
       "groupKind": "limited",
       "section": "actions",
       "hasCastAtLevel": false,
@@ -95468,10 +95468,10 @@
       "distinctDefinitionCount": 102,
       "unresolvedDefinitionCount": 0,
       "definitionStatus": { "shipped": 296, "unresolved": 0 },
-      "profileStatus": { "profiled": 119, "unprofiled": 177 },
+      "profileStatus": { "profiled": 121, "unprofiled": 175 },
       "primaryPartition": {
-        "shippedProfiled": 119,
-        "shippedUnprofiled": 177,
+        "shippedProfiled": 121,
+        "shippedUnprofiled": 175,
         "unresolved": 0
       },
       "facets": { "longCasting": 37, "shippedConcentration": 134 }

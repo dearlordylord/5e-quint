@@ -55566,14 +55566,11 @@
       "sourceRecordPath": "packages/surface/content/dimension_door.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-accompanied-teleportation"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/dimension-door-played.test.ts"
+        ]
       },
       "unitId": "dimension_door"
     },
@@ -74705,6 +74702,7 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
+          "packages/mcp/src/dimension-door-played.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]

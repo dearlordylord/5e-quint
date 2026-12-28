@@ -10338,13 +10338,20 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/accompanied-teleportation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-accompanied-teleportation.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
         }
       ],
       "profiles": ["spell.invocation-accompanied-teleportation"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt",
+        "packages/battle-runtime/battle-runtime-accompanied-teleportation.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -19979,6 +19986,12 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of the caster and one other creature: teleports alone and with the companion, at and past each distance the spell allows, into clear and blocked spaces, with a roll that can drop either traveller, checked against the accompanied teleportation model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-accompanied-teleportation.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [
