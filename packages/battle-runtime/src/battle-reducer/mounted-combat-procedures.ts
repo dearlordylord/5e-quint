@@ -9,7 +9,6 @@ import {
 } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   applyCondition,
-  hasCondition,
   removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -36,7 +35,6 @@ import {
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
-import { combatantConditions } from "./combatant-conditions.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import {
   combatantCanTakeActions,
@@ -59,8 +57,7 @@ import { movementHole } from "./movement-holes.ts";
 import {
   battleMovementBudgetForActor,
   combatantCanMoveInState,
-  effectiveWalkSpeed,
-  halfSpeedRoundedDown,
+  mountOrDismountCostFeet,
 } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
@@ -118,27 +115,20 @@ type SubjectOf<
   Command extends MountedCombatSubject["command"] | "saveToStayMounted",
 > = Extract<BattleSubject, { readonly command: Command }>;
 
-/**
- * What it costs the creature to mount or dismount, or null when it can't: "an
- * amount of movement equal to half your Speed (round down)". A Prone creature's
- * only movement options are to crawl and to stand (Rules Glossary, "Prone").
- */
+/** What the creature pays to mount or dismount in its move, or null when it can't. */
 function seatChangeCostFeet(
   state: BattleState,
   rider: BattleCreatureState,
 ): number | null {
-  const costFeet = Number(
-    halfSpeedRoundedDown(effectiveWalkSpeed(state, rider)),
-  );
+  const costFeet = mountOrDismountCostFeet(state, rider);
   const { remainingFeet } = battleMovementBudgetForActor(
     state,
     rider.combatantId,
   );
-  return costFeet > 0 &&
-    costFeet <= Number(remainingFeet) &&
-    canSpendMovement(state.currentTurnResources) &&
-    !hasCondition(combatantConditions(state, rider), "prone")
-    ? costFeet
+  return costFeet !== null &&
+    Number(costFeet) <= Number(remainingFeet) &&
+    canSpendMovement(state.currentTurnResources)
+    ? Number(costFeet)
     : null;
 }
 

@@ -336,10 +336,10 @@ module mountedCombat {
   // How far a rider can move by itself outside its own move, such as with a
   // Readied movement, once it has paid for getting off.
   pure def movementAfterDismounting(pair: Pair, budgetFeet: int): int = {
-    val left = budgetFeet - halfSpeedCostFeet(pair.rider.speedFeet)
+    val speedFeet = pair.rider.speedFeet
     if (not(isMounted(pair))) budgetFeet
-    else if (pair.rider.prone or left < 0) 0
-    else left
+    else if (pair.rider.prone or not(canPayHalfSpeed(speedFeet, budgetFeet))) 0
+    else budgetFeet - halfSpeedCostFeet(speedFeet)
   }
 
   // A barrier leaves no room to move.

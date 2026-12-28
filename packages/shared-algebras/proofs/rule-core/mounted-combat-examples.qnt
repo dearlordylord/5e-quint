@@ -83,6 +83,9 @@ module mountedCombatExamples {
       assert(readiedMovementFeet(RIDING) == 15),
       // A feature that lets it move half its Speed.
       assert(movementAfterDismounting(RIDING, 15) == 0),
+      // Nothing to pay with, so it can't get off.
+      assert(movementAfterDismounting(
+        { ...RIDING, rider: { ...RIDING.rider, speedFeet: 0 } }, 15) == 0),
       assert(readiedMovementFeet(afterRiderKnockedProne(RIDING)) == 0),
       assert(readiedMovementFeet(afterRiderEnclosed(RIDING)) == 0),
     }

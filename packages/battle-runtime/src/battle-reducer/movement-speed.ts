@@ -115,9 +115,25 @@ export function halfSpeedRoundedDown(speed: MovementFeet): MovementFeet {
 }
 
 /**
+ * What it costs a creature to mount or dismount: "an amount of movement equal to
+ * half your Speed (round down)". Null when it can do neither, because it is
+ * Prone, whose only movement options are to crawl and to stand (Rules Glossary,
+ * "Prone"), or has no Speed to pay with (ASSUMPTIONS A213).
+ */
+export function mountOrDismountCostFeet(
+  state: BattleState,
+  creature: BattleCreatureState,
+): MovementFeet | null {
+  const costFeet = halfSpeedRoundedDown(effectiveWalkSpeed(state, creature));
+  return Number(costFeet) === 0 ||
+    hasCondition(combatantConditions(state, creature), "prone")
+    ? null
+    : costFeet;
+}
+
+/**
  * How far a rider can still move by itself outside its own move, such as with a
- * Readied movement: it has to dismount first, which costs "half your Speed
- * (round down)" and isn't open to it while Prone (ASSUMPTIONS A213).
+ * Readied movement: it has to dismount first, out of that movement.
  */
 export function movementAfterDismounting(
   state: BattleState,
@@ -125,8 +141,8 @@ export function movementAfterDismounting(
   budgetFeet: MovementFeet,
 ): MovementFeet {
   if (creature.riding === undefined) return budgetFeet;
-  const costFeet = halfSpeedRoundedDown(effectiveWalkSpeed(state, creature));
-  return hasCondition(combatantConditions(state, creature), "prone")
+  const costFeet = mountOrDismountCostFeet(state, creature);
+  return costFeet === null
     ? movementFeet(0)
     : movementFeet(Math.max(0, Number(budgetFeet) - Number(costFeet)));
 }

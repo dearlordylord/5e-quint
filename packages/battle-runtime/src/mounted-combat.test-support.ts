@@ -80,7 +80,7 @@ export const besideSteed = (input: SteedBattle = {}): BattlePlay =>
 export const onSteed = (input: SteedBattle = {}): BattlePlay =>
   commanded(besideSteed(input), "mountCreature");
 
-const dimensionDoorUnitId = "dimension_door";
+export const dimensionDoorUnitId = "dimension_door";
 
 /** The foe has a spell for each of its turns in a long fight. */
 const CASTING_FOE: SteedBattle = {
@@ -171,7 +171,7 @@ export const enclosed = (
 ): BattlePlay =>
   openedPlay(resilientSphereCast(session, targetId, "failed", spellTargetId));
 
-/** The foe's Dimension Door, which brings a creature that is willing. */
+/** Dimension Door of whoever's turn it is, which brings a willing creature. */
 export const broughtAlong = (
   play: BattlePlay,
   companionId: CombatantId,

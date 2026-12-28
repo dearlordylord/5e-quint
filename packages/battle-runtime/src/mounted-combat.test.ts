@@ -49,6 +49,7 @@ import {
 import {
   besideSteed,
   broughtAlong,
+  dimensionDoorUnitId,
   commanded,
   commandedToHalt,
   creature,
@@ -561,7 +562,22 @@ describe("falling off", () => {
     },
   );
 
-  test("so is one that a spell makes move by itself", () => {
+  test("a rider that brings its own steed arrives beside it, not on it", () => {
+    const ridersTurn = nextRound(
+      onSteed({
+        preparedSpells: [findSteedUnitId, dimensionDoorUnitId].map((unitId) =>
+          spellRecord(unitId),
+        ),
+      }),
+    );
+    expect(isRiding(ridersTurn)).toBe(true);
+    const gone = broughtAlong(ridersTurn, steedId);
+    expect(turnOf(gone)).toBe(riderId);
+    expect(isRiding(gone)).toBe(false);
+    expect(commandAct(gone, "saveToStayMounted")).toBeUndefined();
+  });
+
+  test("a rider that a spell makes move by itself is off its steed", () => {
     const ridersTurn = commanded(
       givenOrder(besideFoe(), riderId, "flee"),
       "endTurn",
