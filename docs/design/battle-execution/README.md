@@ -4,11 +4,11 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Unit authorship stays declarative.** [Content authors write Units in Dhall](procedures.md#who-authors-content). When Surface can express the rule and Core can run it, adding a Unit should require only that data. If a mechanic is missing, prefer extending the shared vocabulary and its interpretation. Code specific to an individual SRD Unit is a last resort.
+Before continuing, read the [project architecture](../../../ARCHITECTURE.md) and use the [context map](../../../CONTEXT-MAP.md) to check which decisions already govern the examples below.
 
 **Where we stopped.** Which parts of a hit survive a Reaction? If damage kills the target, skip a pending Topple. If damage ends Holy Aura, the attacker can still owe a save. Asking only which effects are active now loses that obligation. The [SRD survey](procedures.md#what-did-the-srd-survey-add) gives more cases where similar states require different outcomes.
 
-**Next comparison.** [Trace two attacks from their Dhall definitions](procedures.md#which-choices-belong-to-this-hit). Start with Brutal Strike, Topple and a Reaction. Then try Sneak Attack with Cunning Strike. Can the same Core procedure preserve each choice, ask at the right time and deal damage once? Identify any missing Surface relationship before proposing a new interface.
+**Next comparison.** [Trace two attacks](procedures.md#which-choices-belong-to-this-hit). Start with Brutal Strike, Topple and a Reaction. Then try Sneak Attack with Cunning Strike. Can the same Core procedure preserve each choice, ask at the right time and deal damage once? Identify any missing Surface relationship before proposing a new interface.
 
 **Leading candidate for Core.** Try [queries, transitions and procedures](procedures.md#what-can-a-procedure-read-or-change). Keep the roll, read the hit again after Shield and apply each change to the current world. This sketch shows how Core interprets the rules a Unit describes. It leaves the API and the representation of changes open.
 
@@ -18,7 +18,7 @@
 
 These constraints guide the design session. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) still govern the current engine.
 
-- [Surface expresses each Unit's specific rules](#what-does-each-layer-need-to-know). Core owns shared procedures and decides when to read facts, apply consequences and offer Reactions.
+- Core decides when to read facts, apply consequences and offer Reactions.
 - Grow the vocabulary as we find rules that need it. A local query or combinator needs no central registration. Move a procedure into Core when the rules share a responsibility. Similar wording alone can hide [different lifetimes for a choice](procedures.md#is-surface-already-a-dag).
 - For the first trials use [synchronous TypeScript generators](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765). One reducer call runs to the next unanswered request or completion. Delegation with `yield*` can return without asking the table anything.
 - Procedures compose at any depth the rules permit. A rule cannot inspect or rewrite another call's stack, position or recovery history.
@@ -62,7 +62,6 @@ A Reaction can change the conditions under which an action began. The engine has
 | Hellish Rebuke missing after a new source of damage, #1338     | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin)                       |
 | Readied actions, movement, or a held spell                     | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)                            |
 | Counterspell against Counterspell and which slots are spent    | [Expected outcomes](#nested-counterspell) and [what dquickts restored](#what-did-a-new-process-restore)                                                                 |
-| Content authorship, Dhall, licensed Units                      | [When is a Dhall edit enough?](procedures.md#who-authors-content)                                                                                                       |
 | Vertical calls, horizontal rules, Find Familiar outside battle | [Which direction does a rule extend?](procedures.md#which-direction-does-a-rule-extend)                                                                                 |
 | Required arguments, capabilities, a spell seeing the wrong hit | [What the caller supplies](procedures.md#how-does-a-procedure-require-its-arguments) and [the five observations](procedures.md#why-should-the-trace-be-a-null-b-null-a) |
 | Decline, cancellation, invalid input, missing events           | [What happens when the player says no?](#what-happens-when-the-player-says-no) and [when the table sees events](#when-can-the-table-see-an-event)                       |
@@ -85,22 +84,19 @@ This design rationale records the investigation in [#1349](https://github.com/de
 
 Use the [draft criteria in #1661](https://github.com/dearlordylord/5e-quint/issues/1661) now. [Phase 3](migration.md#phase-3-calibrate-the-design-checks) will check their completeness against two production migrations. The deterministic immutable reducer, named shared rules, Quint comparison against production and [play on both MCP surfaces](../../../CONTRIBUTING.md#when-a-capability-is-ready) apply whichever design we choose.
 
-**Add a source of extra damage that existing Surface constructs already express. Which attack procedures must change?** Ideally, none. An ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray], each [Chromatic Orb][rule-orb] hit and every other supported attack should pick it up whenever it qualifies. An ineligible attack should ask no extra questions. Try this with all Reactions declined. A missing bonus already exposes a problem with how rules find one another.
+**Does the same bonus reach every eligible attack?** Try an ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray] and each [Chromatic Orb][rule-orb] hit. An ineligible attack should ask no extra questions. Try this with all Reactions declined. The prototype exercised Orb. It did not establish coverage across all attack paths.
 
-A change to one or two shared procedures can be reasonable if the new rule needs it. Explain why. The number of places to update must stay bounded as more Units use the same interaction. A single function with a new case for every Unit still fails this test. The prototype exercised Orb. It didn't establish coverage across all attack paths.
-
-**Can a less capable agent write the next rule correctly?** Separate the [content and development tasks](procedures.md#who-authors-content). For a supported mechanic, check whether the agent can add another Unit in Dhall without writing a handler. For a new mechanic, check what the developer had to add to Surface and Core and whether the next Unit can reuse it.
+**Can a less capable agent write the next rule correctly?** Apply the [project criteria for authored content](../../../ARCHITECTURE.md#authored-content) to the extra damage example. If the mechanic is already supported, can the agent add the bonus in Dhall without editing any attack procedure? If the mechanic is new, check what another Unit using it would cost. A growing list of cases inside one function still counts as repeated work.
 
 Give a fresh agent the rule text and the immediate contracts without the design discussion or a reference solution. Independently establish what the table should see. Keep the first attempt. Record which extra rules the agent needed to read, where behavior first diverged, and what it took to correct. Check both an eligible and an ineligible caller. For production changes, include independent MBT and actual play through both MCP surfaces.
 
 Review readability separately. Can a human trace what triggered the decision, which costs survived it and what the table can do next? Prefer the design that prevents mistakes and leaves the rule easy to follow. Count a restriction on authority in its favor only if we can name the mistake it prevents. The [Uncanny Dodge trial](#what-did-adding-uncanny-dodge-cost) is evidence about local edits. The [Shield trial](#what-does-counterspell-interrupt) shows why a short procedure and passing ordinary attacks alone give too little evidence. A Ranger with Multiattack Defense exposed a mistake in when a hit became final.
 
-| Change or mistake                             | What to look for                                                                                                                                                                             |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Describe a new Unit using supported mechanics | [A Dhall edit suffices](procedures.md#who-authors-content). The construct should also exclude impossible uses, such as requiring an attack hit on falling damage.                            |
-| Add a new kind of interaction                 | Core may need a new decision point. Check which unrelated rules the developer had to understand or edit. [Uncanny Dodge](#what-did-adding-uncanny-dodge-cost) tested this independently.     |
-| Call another procedure                        | Pass the action down and return the game result the caller needs. Orb can make an attack and inspect its own dice. It needs no permission to subtract HP, end Concentration or cause a fall. |
-| Pause inside that call                        | The caller keeps its local values. Each rule reads changing facts when it needs them. No rule inspects a parent's stack, guesses which answers were accepted or knows how to restore itself. |
+| Change or mistake             | What to look for                                                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a new kind of interaction | Core may need a new decision point. Check which unrelated rules the developer had to understand or edit. [Uncanny Dodge](#what-did-adding-uncanny-dodge-cost) tested this independently.     |
+| Call another procedure        | Pass the action down and return the game result the caller needs. Orb can make an attack and inspect its own dice. It needs no permission to subtract HP, end Concentration or cause a fall. |
+| Pause inside that call        | The caller keeps its local values. Each rule reads changing facts when it needs them. No rule inspects a parent's stack, guesses which answers were accepted or knows how to restore itself. |
 
 Core can ask for typed contributions to this hit at the point where it resolves damage. The execution mechanism only needs to run the calls. The Orb experiment below supplied a list of rules explicitly. Its setup already knew which caster had Elementals active. Whether to maintain a registry or derive applicable rules from the current world remains open.
 
@@ -653,11 +649,10 @@ This distinction caught a mistake in the previous prototype. A Ranger had alread
 
 #### What does a developer change?
 
-| Change                                           | Owner                                           | Check                                                                                                                                                                  |
-| ------------------------------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Describe another Unit using supported constructs | Dhall author                                    | The admitted profile retains the trigger, target and effect.                                                                                                           |
-| Handle a new way to interrupt a casting          | Core developer working on the casting procedure | Try it against both an Action and a Reaction. The interrupted caller uses the same result.                                                                             |
-| Change how pending calls are stored              | Runtime developer                               | Resume at the save, reject a stale reply and finish the turn from the only winning session. A rewrite is acceptable if the spell still needs no knowledge of recovery. |
+| Change                                  | Owner                                           | Check                                                                                                                                                                  |
+| --------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Handle a new way to interrupt a casting | Core developer working on the casting procedure | Try it against both an Action and a Reaction. The interrupted caller uses the same result.                                                                             |
+| Change how pending calls are stored     | Runtime developer                               | Resume at the save, reject a stale reply and finish the turn from the only winning session. A rewrite is acceptable if the spell still needs no knowledge of recovery. |
 
 Adding Counterspell in #1703 left the [#1701](https://github.com/dearlordylord/5e-quint/issues/1701) execution engine unchanged. It stored accepted answers, rebuilt calls on a private copy and checked the current revision before accepting a competing reply. The rules supplied the questions. The engine never chose a defender, a spell or a save result.
 
@@ -887,15 +882,7 @@ Neon 4 proposed letting a Reaction cancel the procedure that triggered it. In th
 
 ## What does each layer need to know?
 
-[Content authors write Units in Dhall](procedures.md#who-authors-content). Extending Surface and implementing a shared Core procedure are separate development tasks.
-
-Take Brutal Strike out of the game. The general attack procedure remains. The choice to give up Advantage for this feature and its special effects on a hit disappear. That distinction helps draw the boundary between Surface and Core.
-
-| Layer                                 | Responsibility                                                             | Example                                                     |
-| ------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Surface                               | The rules of a particular spell, class, or feature, called a Unit          | Which choice Brutal Strike offers                           |
-| Core                                  | Shared D&D procedures, including attacks and the order of Reactions        | When to offer the choice and how to apply the result        |
-| Execution mechanism in Battle Runtime | In the proposed design, manage calls, ask questions, and restore execution | Pause a procedure for an answer and return the result to it |
+The attack procedure decides when to offer a choice. Battle Runtime has to preserve the question and deliver the answer to the waiting call. For example, when the player forgoes Advantage for Brutal Strike, the choice belongs to the attack that prompted it.
 
 The hypothesis is that ordinary calls, changes to battle state, and questions to the table can express every Reaction. D&D rules would determine when to offer a Reaction. The execution mechanism could handle the answer just as it handles a target choice.
 

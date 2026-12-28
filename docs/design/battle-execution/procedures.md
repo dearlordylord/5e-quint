@@ -2,9 +2,7 @@
 
 [Return to the design session](README.md#resume-the-design-session)
 
-[Content authors write Units in Dhall](#who-authors-content). The TypeScript sketches here show how developers implement the shared mechanics those Units use.
-
-For example, [Shield](../../../packages/surface/content/shield.dhall) declares a Reaction in `castingTime`. Its trigger covers a hit by an attack roll or being targeted by Magic Missile. Its effects grant +5 AC and prevent Magic Missile damage. The Unit author supplies those conditions and effects as data. Core uses the trigger to offer the spell and resolves the casting. The attack procedure below checks whether the hit still stands. Shield needs no TypeScript `onAttackHit` handler.
+Read the [project architecture](../../../ARCHITECTURE.md) before comparing the proposals below.
 
 Suppose Core gains a new way to deal damage. The developer implementing it should be able to call the shared damage procedure without anticipating every defender's need for a visibility check. Conversely, a rule that needs an attack hit must have a way to require one. A fall can deal damage without any attack.
 
@@ -43,7 +41,7 @@ An explicit Reader/Writer context can pass in access to current values and colle
 
 Neon first proposed reading a `Slice` and applying a `Patch` to avoid exposing a half-finished change. Neon withdrew that argument for two successive `yield*` calls with no observer between them. Delegation alone exposes nothing. Ask which read, nested call or question could actually see the intermediate state. A patch `S → S` is the special case of `Transition<S, void>` with no useful return value.
 
-**Who can install the change?** In this candidate Core keeps transitions over the whole `World` private. A Unit can describe a charge cost in Surface. Core can implement that construct with a pure transition on the effect's own typed state, for example `update(effectId, spendCharge)`. If the effect vanished, there may be nothing to update. The owning rule decides what remains due. [Optics](#would-optics-solve-the-hp-question) or a partial `zoom` might implement that lookup. There is no case yet for building an optics framework.
+**Who can install the change?** In this candidate Core keeps transitions over the whole `World` private. Core can spend a charge with a pure transition on the effect's own typed state, for example `update(effectId, spendCharge)`. If the effect vanished, there may be nothing to update. The owning rule decides what remains due. [Optics](#would-optics-solve-the-hp-question) or a partial `zoom` might implement that lookup. There is no case yet for building an optics framework.
 
 ## Which effect did the call mean?
 
@@ -81,21 +79,9 @@ Suppose A protects B while concentrating. Both face damage. A fails a save that 
 
 A single atomic commit can publish any of these outcomes. It cannot establish simultaneity. Specify separately when to read, which changes belong together and when consequences run. Who goes first, or who chooses, remains a question for the applicable rules. [Ordering the effects of one hit](#who-orders-the-effects-of-one-hit) answers a narrower question.
 
-## Who authors content?
+## Can the trial run with published data?
 
-**Content authorship means writing a Unit in Dhall.** We had used “author” for three different jobs. Ask which edit a new Unit requires.
-
-| Edit                       | Who needs to know what?                                                                                                                                                                                                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A. Author content          | The author describes this Unit using existing Surface constructs. A shared [Dhall function](../../../packages/surface/content/_potion_of_healing.dhall) computes the mechanics for a [Greater potion](../../../packages/surface/content/magic_item_potion_of_healing_greater.dhall) from parameters at publication. |
-| B. Extend Surface          | A developer defines what new data means and where it is valid. A choice that requires an attack hit should be impossible to place on arbitrary damage through that construct.                                                                                                                                       |
-| C. Interpret the construct | A developer gives it behavior using shared procedures. Core determines attack order. The interpreter supplies the consequences described by the Unit.                                                                                                                                                               |
-
-**The design target is A alone when B and C already cover the rule.** The project can study purchased material while designing Surface. Users should be able to supply their own copies without the source code naming those licensed Units. This motivates reuse even for content the designers have already seen. A new mechanic can still require a PR. An expressive language also has to exclude combinations the runtime cannot honor.
-
-When a rule needs new behavior, first look for a reusable construct and an interpretation that another Unit could use. Code specific to one SRD Unit is an exceptional fallback. If a trial needs it, identify the missing behavior and explain why a shared construct would be a poor fit. The [identity boundary check](../../../ARCHITECTURE.md#authored-content) still applies. A successful playthrough with that code gives no evidence that a content author can describe the same mechanic in Dhall alone.
-
-A new relationship can itself be a new mechanic. Suppose a Unit lets you forgo Advantage now, then forces a save only on a hit and knocks the target Prone only on failure. Having constructs for Advantage, saves and Prone does not establish that Surface can bind that earlier choice to this attack. Check the whole sequence before promising a Dhall-only edit.
+A new relationship can itself be a new mechanic. Suppose a Unit lets you forgo Advantage now, then forces a save only on a hit and knocks the target Prone only on failure. Having constructs for Advantage, saves and Prone does not establish that Surface can bind that earlier choice to this attack. Check the whole sequence with the published record.
 
 The Brutal Strike probes illustrate both limits. Both interpreters could push a target 10 feet after changing a parameter. The [Surface decoder](../../../packages/surface/src/surface/schema-nonspell.ts) required 15. The synthetic test bypassed that rejection. It showed what the interpreters could vary, without establishing that an author could publish the variation.
 
@@ -135,7 +121,7 @@ Start with the published data. Sketch the shared Core calls for each attack and 
 
 For each step, distinguish the offers fixed at the hit, the choices still open and the consequences already due. Test the difference against [Holy Aura under A102](../../assumptions/rolls-hits-and-reactions.md#a102-holy-auras-blinding-save-happens-whatever-the-hits-damage-does-to-the-spell). A qualifying melee hit obliges the attacker to save even if that hit ends the aura. Running every offer unconditionally would keep a dead target's Topple. Rebuilding everything from active effects would lose the save.
 
-Compare the [edits each example requires](#who-authors-content). Can Core interpret the second example without teaching the first feature about it? If data cannot express when the cost binds or the consequence runs, identify that gap. A generic `Rule<Context, Answer>` could help Core find candidates. It supplies no ordering or lifetime by itself. A TypeScript callback per Unit would bypass the question of what Dhall can express.
+Compare the edits each example requires. Can Core interpret the second example without teaching the first feature about it? If data cannot express when the cost binds or the consequence runs, identify that gap. A generic `Rule<Context, Answer>` could help Core find candidates. It supplies no ordering or lifetime by itself.
 
 ## What did the SRD survey add?
 
