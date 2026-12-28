@@ -27,6 +27,7 @@
 
 module spellAccompaniedTeleportation {
   import hitPointDamage.* from "./hit-point-damage"
+  import damageComponentAdjustments.* from "./damage-component-adjustments"
 
   type AccompaniedTeleportation = {
     maxDistanceFeet: int,
@@ -97,7 +98,12 @@ module spellAccompaniedTeleportation {
   }
 
   pure def damageCompanion(travellers: TravellersTogether, damage: int): TravellersTogether = {
-    val taken = if (travellers.bonded) damage / 2 else damage
+    val resistances = if (travellers.bonded) Set(ForceDamage) else Set()
+    val taken = damageAmountAfterTargetAdjustments(
+      damage,
+      ForceDamage,
+      { ...noDamageAdjustmentFacts, resistances: resistances }
+    )
     val damaged = {
       ...travellers,
       companion: applyResolvedDamageToPositiveHitPoints(travellers.companion, taken).vitals,

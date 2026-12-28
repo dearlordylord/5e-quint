@@ -52,6 +52,7 @@ import {
   laterSpellRolledDamage,
   type LaterSpellDamageRoll,
 } from "./later-spell-damage.ts";
+import { listsEachOnce } from "./lists-each-once.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -72,7 +73,7 @@ type BlockedArrivalInput = {
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
-  /** Whose turn it is, too: the spell can't be readied. */
+  /** Whose turn it is, too: the battle doesn't let the spell be readied. */
   readonly casterId: CombatantId;
   readonly companionId: CombatantId | null;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -171,8 +172,7 @@ function damageOrder(input: BlockedArrivalInput): Step<DamageOrder> {
   );
   if (fill === undefined) return { tag: "needsHoles", holes: [hole] };
   const { damagedIds } = fill.value;
-  return damagedIds.length === hole.damagedIds.length &&
-    hole.damagedIds.every((id) => damagedIds.includes(id))
+  return listsEachOnce(damagedIds, hole.damagedIds)
     ? { tag: "ok", travellerIds: damagedIds, holeIds: [hole.holeId] }
     : {
         tag: "invalid",
