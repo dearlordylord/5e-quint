@@ -1863,6 +1863,8 @@ type EffectAtom =
       readonly kind: "emit_bright_and_dim_illumination";
       readonly brightRadiusFeet: number;
       readonly dimAdditionalFeet: number;
+      /** The Bright Light is sunlight. */
+      readonly sunlight?: true;
     }
   | {
       readonly kind: "emit_bright_illumination";
@@ -2160,7 +2162,9 @@ type EffectAtom =
     }
   | { readonly kind: "reveal_save_outcome_to_caster" }
   | {
-      readonly kind: "end_overlapping_spell_created_bright_or_dim_light";
+      readonly kind:
+        | "end_overlapping_spell_created_bright_or_dim_light"
+        | "end_overlapping_spell_created_darkness";
       readonly maxSpellLevel: typeof SpellLevelSchema.Type;
     }
   | {
@@ -2603,6 +2607,11 @@ export const DurationEndTriggerSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("target_dons_armor") }),
   Schema.Struct({ kind: Schema.Literal("target_damaged_by_caster_or_ally") }),
   Schema.Struct({ kind: Schema.Literal("target_takes_damage") }),
+  // "if the suggested activity can be completed in a shorter time, the spell
+  // ends for the target upon completing it."
+  Schema.Struct({
+    kind: Schema.Literal("target_completes_suggested_activity"),
+  }),
   Schema.Struct({ kind: Schema.Literal("caster_recasts_spell") }),
   Schema.Struct({ kind: Schema.Literal("caster_drops_to_0_hp") }),
   Schema.Struct({ kind: Schema.Literal("attached_bond_exceeds_range") }),
@@ -2754,6 +2763,10 @@ export const TargetKindSchema = Schema.Literals(TARGET_KINDS);
 export const TargetDispositionSchema = Schema.Literal("willing");
 export const TargetVisibilityRequirementSchema =
   Schema.Literal("caster_can_see");
+// "one creature ... that can hear and understand you"
+export const TargetComprehensionRequirementSchema = Schema.Literal(
+  "hears_and_understands_caster",
+);
 export const TargetStateFilterSchema = Schema.Union([
   Schema.Tuple([Schema.Literal("falling")]),
   Schema.Tuple([Schema.Literal("zero_hp_not_dead")]),
@@ -2815,6 +2828,7 @@ export const CreatureTargetSelectionSchema = Schema.Struct({
     ),
   ),
   visibility: optionalExact(TargetVisibilityRequirementSchema),
+  comprehension: optionalExact(TargetComprehensionRequirementSchema),
   relativePosition: optionalExact(TargetRelativePositionSchema),
 });
 
@@ -2935,6 +2949,13 @@ export const TargetSelectionSchema = Schema.Union([
 
 export const AreaOriginSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("point_within_range") }),
+  // "a point within range ... Alternatively, you cast the spell on an object
+  // that isn't being worn or carried" (Daylight): on the object, the area is an
+  // Emanation that moves with it.
+  Schema.Struct({
+    kind: Schema.Literal("point_or_object_within_range"),
+    objectTargetRelation: Schema.Literal("not_worn_or_carried"),
+  }),
   Schema.Struct({ kind: Schema.Literal("on_primary_target") }),
   Schema.Struct({ kind: Schema.Literal("on_attached_creature") }),
   Schema.Struct({ kind: Schema.Literal("self") }),
@@ -4885,6 +4906,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("emit_bright_and_dim_illumination"),
           brightRadiusFeet: PositiveIntegerSchema,
           dimAdditionalFeet: PositiveIntegerSchema,
+          sunlight: optionalExact(Schema.Literal(true)),
         }),
         Schema.Struct({
           kind: Schema.Literal("emit_bright_illumination"),
@@ -5038,9 +5060,10 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("reveal_save_outcome_to_caster"),
         }),
         Schema.Struct({
-          kind: Schema.Literal(
+          kind: Schema.Literals([
             "end_overlapping_spell_created_bright_or_dim_light",
-          ),
+            "end_overlapping_spell_created_darkness",
+          ]),
           maxSpellLevel: SpellLevelSchema,
         }),
         Schema.Struct({

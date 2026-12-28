@@ -993,8 +993,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 170,
-              "numerator": 170,
+              "denominator": 171,
+              "numerator": 171,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1384,8 +1384,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 183,
-              "numerator": 183,
+              "denominator": 184,
+              "numerator": 184,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1433,9 +1433,9 @@
             },
             "witnessKinds": {
               "contract-test": 27,
-              "deterministic-qnt-replay": 10,
+              "deterministic-qnt-replay": 11,
               "focused-mbt": 33,
-              "runtime-test": 100
+              "runtime-test": 101
             }
           },
           "id": "mbt-parity-evidence",
@@ -1789,8 +1789,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 221,
-              "numerator": 221,
+              "denominator": 223,
+              "numerator": 223,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1838,9 +1838,9 @@
             },
             "witnessKinds": {
               "contract-test": 29,
-              "deterministic-qnt-replay": 12,
+              "deterministic-qnt-replay": 13,
               "focused-mbt": 35,
-              "runtime-test": 111
+              "runtime-test": 112
             }
           },
           "id": "mbt-parity-evidence",
@@ -2229,8 +2229,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 232,
-              "numerator": 232,
+              "denominator": 234,
+              "numerator": 234,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2278,9 +2278,9 @@
             },
             "witnessKinds": {
               "contract-test": 36,
-              "deterministic-qnt-replay": 13,
+              "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 113
+              "runtime-test": 114
             }
           },
           "id": "mbt-parity-evidence",
@@ -2683,8 +2683,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 264,
-              "numerator": 264,
+              "denominator": 266,
+              "numerator": 266,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2732,9 +2732,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
+              "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 116
+              "runtime-test": 117
             }
           },
           "id": "mbt-parity-evidence",
@@ -3151,8 +3151,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 265,
-              "numerator": 265,
+              "denominator": 267,
+              "numerator": 267,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3200,9 +3200,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
+              "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 116
+              "runtime-test": 117
             }
           },
           "id": "mbt-parity-evidence",
@@ -3620,8 +3620,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 311,
-              "numerator": 311,
+              "denominator": 313,
+              "numerator": 313,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3669,9 +3669,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
+              "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 116
+              "runtime-test": 117
             }
           },
           "id": "mbt-parity-evidence",
@@ -4086,8 +4086,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 323,
-              "numerator": 323,
+              "denominator": 325,
+              "numerator": 325,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -4135,9 +4135,9 @@
             },
             "witnessKinds": {
               "contract-test": 39,
-              "deterministic-qnt-replay": 13,
+              "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 118
+              "runtime-test": 119
             }
           },
           "id": "mbt-parity-evidence",

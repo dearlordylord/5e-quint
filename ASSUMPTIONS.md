@@ -96,6 +96,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A147](docs/assumptions/space-sight-movement-and-areas.md#a147-an-area-that-saves-on-the-first-entry-on-a-turn-or-at-a-turns-start-saves-once-per-turn): An area that saves on the first entry on a turn or at a turn's start saves once per turn
 - [A150](docs/assumptions/space-sight-movement-and-areas.md#a150-conjure-animals-pack-moves-30-feet-over-its-casters-turn-once-the-caster-has-moved): Conjure Animals' pack moves 30 feet over its caster's turn, once the caster has moved
 - [A152](docs/assumptions/space-sight-movement-and-areas.md#a152-wall-of-fire-burns-a-creature-on-entering-the-wall-and-again-when-its-turn-ends-by-it): Wall of Fire burns a creature on entering the wall and again when its turn ends by it
+- [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 
@@ -202,3 +203,5 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A195](docs/assumptions/spells-items-weapons-and-classes.md#a195-divine-sense-names-the-creatures-and-the-table-says-which-are-within-60-feet): Divine Sense names the creatures, and the table says which are within 60 feet
 - [A197](docs/assumptions/spells-items-weapons-and-classes.md#a197-lay-on-hands-refuses-points-that-would-do-nothing): Lay On Hands refuses points that would do nothing
 - [A198](docs/assumptions/spells-items-weapons-and-classes.md#a198-a-monk-in-a-wild-shape-form-strikes-with-its-own-unarmed-strike): A Monk in a Wild Shape form strikes with its own Unarmed Strike
+- [A211](docs/assumptions/spells-items-weapons-and-classes.md#a211-the-table-judges-a-suggestion-and-says-when-it-is-done): The table judges a Suggestion and says when it is done
+- [A212](docs/assumptions/spells-items-weapons-and-classes.md#a212-dispel-magic-ends-a-charm-on-the-target-it-names-not-on-the-spells-other-targets): Dispel Magic ends a charm on the target it names, not on the spell's other targets

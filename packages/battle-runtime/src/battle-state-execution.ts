@@ -43,6 +43,7 @@ import type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellRevival,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
@@ -90,6 +91,7 @@ export type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellRevival,
   SpellTargetListTargeting,
@@ -659,6 +661,10 @@ export type BattleLightEmitterAttachment =
       readonly lightId: BattleMovableLightId;
       readonly positionId: BattleTablePositionId;
       readonly form: BattleMovableLightForm;
+    }
+  | {
+      readonly kind: "area";
+      readonly areaId: BattleAreaId;
     };
 type BattleSpellLightEmitterFacts = BattleActiveEffectSource & {
   readonly kind: "spellLightEmitter";
@@ -842,6 +848,11 @@ export type BattleLightEmitterProjectionFact =
       readonly lightId: BattleMovableLightId;
       readonly positionId: BattleTablePositionId;
       readonly form: BattleMovableLightForm;
+      readonly distanceFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "area";
+      readonly areaId: BattleAreaId;
       readonly distanceFeet: MovementFeet;
     };
 export type BattleLightEmitterProjection = {
@@ -2553,6 +2564,13 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
     }
   | {
+      /** The caster's words reach the target: it hears and understands them. */
+      readonly kind: "spellTargetHearsAndUnderstandsCaster";
+      readonly casterId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    }
+  | {
       /**
        * What a dead creature's spirit answers the caster calling it back:
        * "the spirit knows who is casting it and can refuse" (SRD 5.2.1
@@ -3254,6 +3272,14 @@ export type BattleSpellCreatedLightAreaOverlap = {
   readonly kind: "spellCreatedLightOverlapsArea";
   readonly effectRef: BattleEffectExecutionRef;
 };
+export type BattleSunlightAreaChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "sunlightArea" }
+>;
+export type BattleSpellCreatedDarknessAreaOverlap = {
+  readonly kind: "spellCreatedDarknessOverlapsArea";
+  readonly effectRef: BattleEffectExecutionRef;
+};
 export type BattleSpellAreaOriginAnchor =
   | {
       readonly kind: "tableSelectedPoint";
@@ -3325,6 +3351,19 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
       readonly spellCreatedLightOverlaps: readonly BattleSpellCreatedLightAreaOverlap[];
+    }
+  | {
+      // Where the sunlight comes from, and the magical Darkness its Bright
+      // Light reaches as it appears.
+      readonly kind: "sunlightArea";
+      readonly origin:
+        | { readonly kind: "point"; readonly areaId: BattleAreaId }
+        | {
+            readonly kind: "object";
+            readonly objectId: BattleObjectId;
+            readonly wornOrCarried: false;
+          };
+      readonly spellCreatedDarknessOverlaps: readonly BattleSpellCreatedDarknessAreaOverlap[];
     }
   | {
       // A self-origin Emanation and the creatures its caster designated, at
@@ -4654,6 +4693,7 @@ type SupportedSpellInvocationShape =
       readonly targetCreatureTypes: readonly CreatureType[] | null;
       readonly effect: SaveGatedConditionSpellEffect;
       readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
+      readonly addressee?: SpellAddresseeRequirement;
       readonly rangeFeet: MovementFeet;
     }
   | {
@@ -5007,6 +5047,20 @@ type SupportedSpellInvocationShape =
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
       readonly dispelledSpellCreatedLightMaxSpellLevel: BattleSpellEffectLevel;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "sunlightEmission";
+      readonly spell: BattleSpellExecutionSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOrObjectOriginSphere" }
+      >;
+      readonly dimAdditionalFeet: MovementFeet;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly dispelledSpellCreatedDarknessMaxSpellLevel: BattleSpellEffectLevel;
     }
   | {
       readonly access: LeveledSpellAccess;
@@ -5387,6 +5441,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "directionalPersistentArea"
       | "persistentAreaTrait"
       | "magicalDarknessPointOrigin"
+      | "sunlightEmission"
       | "magicSuppressionEmanation"
       | "areaMovementDistanceDamage"
       | "chainedSpellAttackDamage";
@@ -7148,6 +7203,7 @@ export type BattleSpellAreaChoiceHole = {
     {
       readonly kind:
         | "pointOriginSphere"
+        | "pointOrObjectOriginSphere"
         | "pointOriginSphereDiameter"
         | "pointOriginCylinder"
         | "pointOriginCube"
@@ -7158,6 +7214,16 @@ export type BattleSpellAreaChoiceHole = {
         | "unoccupiedSpaceOriginEmanation";
     }
   >;
+  // The standing areas and lights the table is asked about: those the new area
+  // would dispel, or be dispelled by, where they overlap.
+  readonly spellCreatedDarknessOverlapChoices?: ReadonlyNonEmptyArray<{
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly areaId: BattleAreaId;
+  }>;
+  readonly spellCreatedLightOverlapChoices?: ReadonlyNonEmptyArray<{
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly attachment: BattleLightEmitterAttachment;
+  }>;
 };
 export type BattleTeleportDestinationHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -7434,6 +7500,10 @@ type BattleKnownWillingSpellTargetSpatialFact = Extract<
   BattleTargetSpatialFact,
   { readonly kind: "spellTargetKnownWilling" }
 >;
+type BattleSpellAddresseeSpatialFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "spellTargetHearsAndUnderstandsCaster" }
+>;
 export type BattleSpellTargetAllocationSpatialFact = Extract<
   BattleTargetSpatialFact,
   {
@@ -7448,6 +7518,7 @@ export type BattleSpellTargetListSpatialFact =
   | BattleSpellTargetSpatialFact
   | BattlePointOriginSphereSpellTargetsSpatialFact
   | BattleKnownWillingSpellTargetSpatialFact
+  | BattleSpellAddresseeSpatialFact
   | BattleFallingCreatureTargetSpatialFact;
 export type BattleSpellTargetAllocationHole =
   BattleDamageTakenReactionRequests & {
@@ -7503,6 +7574,8 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
     readonly requiresEnemyProximityQualification?: true;
   };
   readonly requiresKnownWillingTargets?: true;
+  /** The spell speaks to its target, which must hear and understand the caster. */
+  readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"spellTargetHearsAndUnderstandsCaster">;
   /** The spell always covers its caster (Pass without Trace): the answer names it too. */
   readonly requiresCasterAmongTargets?: true;
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;

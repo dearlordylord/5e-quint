@@ -23,6 +23,23 @@
   `fallLanding.effectiveFallDamage` is what the creature took, after Resistance
   too, and is already off its Hit Points: a host that took it off itself has to
   stop.
+- Daylight runs in battle, through a new spell procedure, `sunlightEmission`.
+  Its area fill, `sunlightArea`, names the point or the object that the sunlight
+  comes from and the magical Darkness of level 3 or lower that it reaches, which
+  the cast ends. The light is a `spellLightEmitter` for an hour, without
+  Concentration. Its `emission` has `sunlight: true`; its `attachment` can be the
+  new kind `area`, a point, which opaque cover doesn't block. Dispel Magic and
+  Antimagic Field work on it. Darkness of level 3 or lower cast into it names the
+  sunlight in `spellCreatedLightOverlaps` and is dispelled at once. The area
+  question lists what the answer can name: `spellCreatedDarknessOverlapChoices`
+  for Daylight, each with its `areaId`, and `spellCreatedLightOverlapChoices` for
+  Darkness, each with its light's `attachment`. When the two come to overlap
+  later, `endPersistentAreaTraitForEnvironment` ends the Darkness (ASSUMPTIONS
+  A168). A Glyph of Warding can't store Daylight yet.
+- An act that disperses a spell's area names the area in its summary, so two areas
+  of one spell can be told apart.
+- Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
+  on another spell when the area came from a Glyph of Warding.
 - Breaking: `characterSheetResources` lists each recovery that works once until a Long
   Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
   resource with its `count` and `expended`, which MCP's character output shows
@@ -1745,6 +1762,35 @@
   Session doesn't restore. Add the missing spells to that gain's
   `preparedSpellcasting.gainedPreparedSpells` by hand. There is no automatic
   migration.
+- Breaking: gaining Paladin 2 asks for its Fighting Style, and gaining Ranger 2
+  for its Fighting Style and Deft Explorer's two languages, like creation at
+  those levels. The `gainedChoices` of the gain pick the Fighting Style feat or
+  Blessed Warrior or Druidic Warrior, then the feat or the two cantrips. A gain
+  that misses one fails with `invalidClassLevelChoices`, naming it. Before, the
+  character silently went without.
+- A level gain refused for missing or illegal `gainedChoices` lists the open ones
+  with their options, also for the first level in a new class: over MCP in
+  `details.openChoices`, each with the start of the entry that answers it, and in
+  the SDK in the issue's `openChoices`. A gain with too few or too many prepared
+  spells is told how many the level gives. What other fields of the gain choose,
+  such as spells, Metamagic or Weapon Mastery, isn't listed. An Ability Score
+  Improvement lists the feats that the character qualifies for, and then the
+  ability scores that the chosen feat can raise.
+- MCP's `start_battle` and `battle_lifecycle` take a character's
+  `armorClassBaseChoices`, as the SDK does, so a Barbarian / Monk or another mix
+  with several unarmored Armor Class formulas can enter battle. Without it, or
+  with a formula the character doesn't have, the refusal now names the formulas
+  to choose from, and says whether the choice is for a Shield or for none.
+- Creation no longer offers a feat that can be taken once when another of the
+  character's features took it, such as a Fighter's Fighting Style feat to a
+  Paladin or to Additional Fighting Style. A draft with one twice asks for both
+  choices again, where finalizing it failed with
+  `selectedFeatPrerequisitesNotMet`.
+- From character level 19, the "another feat of your choice" of a class's Ability
+  Score Improvement includes Epic Boon feats, at creation and at a level gain: a
+  Ranger 13 / Fighter 6 can take Boon of Combat Prowess at Fighter level 6. An
+  Epic Boon feat taken below character level 19 is refused. Origin and Fighting
+  Style feats, which the same words allow, are still not offered there.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still

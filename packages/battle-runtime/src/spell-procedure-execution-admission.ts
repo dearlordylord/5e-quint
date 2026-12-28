@@ -595,6 +595,16 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      sunlightEmission: (value) => ({
+        dimAdditionalFeet: value.dimAdditionalFeet,
+        dispelledSpellCreatedDarknessMaxSpellLevel:
+          value.dispelledSpellCreatedDarknessMaxSpellLevel,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       magicalDarknessPointOrigin: (value) => ({
         dispelledSpellCreatedLightMaxSpellLevel:
           value.dispelledSpellCreatedLightMaxSpellLevel,
@@ -757,6 +767,7 @@ export function spellProcedureExecution(
         saveRollModeRule: value.saveRollModeRule,
         targetCreatureTypes: value.targetCreatureTypes,
         targeting: value.targeting,
+        ...optionalProperty("addressee", value.addressee),
         ...projectCastingFacts(value),
       }),
       saveGatedCurse: (value) => ({

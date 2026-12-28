@@ -63,6 +63,7 @@ import { ongoingSpellEndProfile } from "./ongoing-spell-end.ts";
 import { persistentArmorEffectProfile } from "./persistent-armor-effect.ts";
 import { repeatedDamageAllocationProfile } from "./repeated-damage-allocation.ts";
 import { rollModifierProfile } from "./roll-modifier.ts";
+import { sunlightEmissionProfile } from "./sunlight-emission.ts";
 import { targetingSaveInterdictionProfile } from "./targeting-save-interdiction.ts";
 import { saveGatedAttackRollAdvantageProfile } from "./save-gated-attack-roll-advantage.ts";
 import { saveGatedConditionImmunityProfile } from "./save-gated-condition-immunity.ts";
@@ -873,6 +874,14 @@ const magicalDarknessPointOriginRegistration: MagicalDarknessPointOriginRegistra
     magicalDarknessPointOriginProfile,
   );
 
+type SunlightEmissionRegistration = RegisteredProfileDeclaration<
+  typeof sunlightEmissionProfile
+>;
+const sunlightEmissionRegistration: SunlightEmissionRegistration =
+  registeredSpellProcedureDeclaration<typeof sunlightEmissionProfile>(
+    sunlightEmissionProfile,
+  );
+
 type MagicSuppressionEmanationRegistration = RegisteredProfileDeclaration<
   typeof magicSuppressionEmanationProfile
 >;
@@ -1086,6 +1095,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     persistentAreaSaveConditionEscapeRegistration,
   persistentAreaSaveComposite: persistentAreaSaveCompositeRegistration,
   magicalDarknessPointOrigin: magicalDarknessPointOriginRegistration,
+  sunlightEmission: sunlightEmissionRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,
   compelledNextTurnBehavior: compelledNextTurnBehaviorRegistration,
   spellCastInterruptionReaction: spellCastInterruptionReactionRegistration,

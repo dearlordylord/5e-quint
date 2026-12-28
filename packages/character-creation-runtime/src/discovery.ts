@@ -1,5 +1,5 @@
-// KERNEL-COVERAGE: runtime-owner CREATION.FEATURE.PROFICIENCY_CHOICE
-// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
+// KERNEL-COVERAGE: runtime-owner CREATION.FEATURE.PROFICIENCY_CHOICE CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
+// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice character-creation.feat-grant-occurrences
 import {
   eligibleChosenPreparedSpellIds,
   CHOSEN_PREPARED_SPELL_ACCESS_CHOICE_KEY,
@@ -155,9 +155,13 @@ import {
 import {
   classLevelForUnit,
   classUnitId,
+  computeTotalLevel,
   progressionClassUnitIds,
   startingClassUnitId,
+  type CharacterProgression,
 } from "./character-progression-types.ts";
+import { EPIC_BOON_CHARACTER_LEVEL } from "./feat-selection-score-sequence.ts";
+import { featureAcquisitionProgression } from "./feature-acquisition-progression.ts";
 import {
   weaponMasteryChoiceProfileForClassLevel,
   weaponMasteryChoiceProfileForFeature,
@@ -345,7 +349,12 @@ export function discoverClassGrantedHoles(input: {
       classLevel,
       unitLibrary: input.unitLibrary,
     }).flatMap((hole) =>
-      unselectedUnitChoiceHole(input.draft, hole, input.supportProfile),
+      unselectedClassFeatureChoiceHole(
+        input.draft,
+        hole,
+        input.unitLibrary,
+        input.supportProfile,
+      ),
     ),
     ...unselectedUnitChoiceHole(
       input.draft,
@@ -818,7 +827,14 @@ function discoverAdditionalClassGrantedHoles(
       classFacts: projection.value.facts,
       classLevel,
       unitLibrary,
-    }).flatMap((hole) => unselectedUnitChoiceHole(draft, hole, supportProfile)),
+    }).flatMap((hole) =>
+      unselectedClassFeatureChoiceHole(
+        draft,
+        hole,
+        unitLibrary,
+        supportProfile,
+      ),
+    ),
     ...discoverClassSpellcastingHoles(
       classUnitId,
       classLevel,
@@ -1072,8 +1088,7 @@ function selectedClassFeatureGrantHole(
       selection.source.unitId,
       grant,
       input.unitLibrary,
-      CLASS_FEATURE_FEAT_CHOICE_KEY,
-      [],
+      { excludedMagicInitiateSpellLists: [] },
     );
     return hole === undefined ? [] : [hole];
   }
@@ -1144,6 +1159,31 @@ function selectedClassFeatureCantripGrantHole(
   return hole === undefined ? [] : [hole];
 }
 
+/** The ability scores to raise with a feat that this feature gives, if the feat raises any. */
+export function featAbilityScoreIncreaseHole(
+  feat: UnitRecord,
+  featureUnitId: UnitRecord["id"],
+  grantLevel?: Extract<
+    ChoiceCreationHole["source"],
+    { readonly tag: "unitChoice" }
+  >["grantLevel"],
+): ChoiceCreationHole | undefined {
+  const options = selectedFeatAbilityScoreIncreaseOptions(feat);
+  return options.length === 0
+    ? undefined
+    : requireChoiceCreationHole(
+        choiceHole({
+          source: unitSource(
+            featureUnitId,
+            CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+            grantLevel,
+          ),
+          cardinality: EXACTLY_ONE_CHOICE,
+          options,
+        }),
+      );
+}
+
 function discoverSelectedFeatAbilityScoreIncreaseHoles(input: {
   readonly draft: CreationSelectionsInput;
   readonly unitLibrary: UnitCatalog;
@@ -1164,22 +1204,14 @@ function discoverSelectedFeatAbilityScoreIncreaseHoles(input: {
       /* v8 ignore start -- @preserve -- Supported feat selections retain an installed feat Unit reference from this catalog. */
       if (Option.isNone(unit)) return [];
       /* v8 ignore stop -- @preserve */
-      const options = selectedFeatAbilityScoreIncreaseOptions(unit.value);
-      if (options.length === 0) return [];
-
-      return unselectedUnitChoiceHole(
-        input.draft,
-        choiceHole({
-          source: unitSource(
-            selection.source.unitId,
-            CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
-            selection.source.grantLevel,
-          ),
-          cardinality: EXACTLY_ONE_CHOICE,
-          options,
-        }),
-        input.supportProfile,
+      const hole = featAbilityScoreIncreaseHole(
+        unit.value,
+        selection.source.unitId,
+        selection.source.grantLevel,
       );
+      return hole === undefined
+        ? []
+        : unselectedUnitChoiceHole(input.draft, hole, input.supportProfile);
     });
   });
 }
@@ -2227,19 +2259,27 @@ export function discoverClassFeatureGrantHoles(
         selection.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
     ),
     knownLanguages: draftKnownLanguages(draft, featureUnitId, unitLibrary),
+    ...(draft.selections.progression === undefined
+      ? {}
+      : { progression: draft.selections.progression }),
     chosenWarlockCantripIds: chosenWarlockCantripIds({
       choices: draft.selections.choices,
       unitLibrary,
     }),
   }).flatMap((hole) =>
-    unselectedUnitChoiceHole(draft, hole, input.supportProfile),
+    unselectedClassFeatureChoiceHole(
+      draft,
+      hole,
+      unitLibrary,
+      input.supportProfile,
+    ),
   );
 }
 
 export function classFeatureGrantChoiceHoles(
   featureUnitId: UnitRecord["id"],
   unitLibrary: UnitCatalog,
-  input: ClassFeatureGrantChoiceInput & { readonly grantLevel?: number } = {},
+  input: ClassFeatureGrantChoiceInput = {},
 ): readonly ChoiceCreationHole[] {
   const feature = projectClassFeatureFacts(unitLibrary, featureUnitId);
   const holes = classFeatureGrantBaseChoiceHoles(
@@ -2318,6 +2358,9 @@ type ClassFeatureGrantChoiceInput = {
   readonly ownedSkillProficiencies?: readonly Skill[];
   readonly ownedToolProficiencies?: readonly ToolProficiencyId[];
   readonly knownLanguages?: readonly Language[];
+  readonly grantLevel?: number;
+  /** The character's levels, whose number at the grant decides if an Epic Boon qualifies. */
+  readonly progression?: CharacterProgression;
   /** Undefined while the Warlock's cantrips are still to be chosen. */
   readonly chosenWarlockCantripIds?: readonly UnitRecord["id"][] | undefined;
 };
@@ -2386,9 +2429,22 @@ function passiveClassFeatureGrantChoiceHoles(
     ...(input.knownLanguages ?? []),
     ...fixedPassiveGrantLanguages(mechanics.grants),
   ]);
+  const { progression, grantLevel } = input;
+  const levels =
+    progression === undefined
+      ? undefined
+      : featureAcquisitionProgression({
+          featureUnitId,
+          grantLevel,
+          progression,
+          unitLibrary,
+        });
   const passiveGrantHoles = mechanics.grants.flatMap((grant) =>
     passiveGrantChoiceHoles(featureUnitId, grant, unitLibrary, {
       ...input,
+      ...(levels === undefined
+        ? {}
+        : { characterLevel: computeTotalLevel(levels) }),
       knownLanguages,
       excludedMagicInitiateSpellLists: [],
     }),
@@ -2763,6 +2819,7 @@ export function passiveGrantChoiceHoles(
     readonly knownLanguages?: readonly Language[];
     readonly proficiencyChoiceKey?: UnitChoiceKey;
     readonly featChoiceKey?: UnitChoiceKey;
+    readonly characterLevel?: number;
     readonly excludedMagicInitiateSpellLists: readonly ClassSpellListName[];
   },
 ): readonly ChoiceCreationHole[] {
@@ -2771,8 +2828,7 @@ export function passiveGrantChoiceHoles(
       featureUnitId,
       grant,
       unitLibrary,
-      input.featChoiceKey,
-      input.excludedMagicInitiateSpellLists,
+      input,
     );
     /* v8 ignore start -- @preserve -- The admitted feat grant produces a well-formed choice hole. */
     return hole === undefined ? [] : [hole];
@@ -3365,10 +3421,13 @@ function featGrantFeatureHoleSource(
   featureUnitId: UnitRecord["id"],
   grant: Extract<EffectAtom, { readonly kind: "grant_feat" }>,
   unitLibrary: UnitCatalog,
-  choiceKey: UnitChoiceKey = CLASS_FEATURE_FEAT_CHOICE_KEY,
-  excludedMagicInitiateSpellLists: readonly ClassSpellListName[],
+  input: {
+    readonly featChoiceKey?: UnitChoiceKey;
+    readonly characterLevel?: number;
+    readonly excludedMagicInitiateSpellLists: readonly ClassSpellListName[];
+  },
 ): ChoiceCreationHole | undefined {
-  const categories = "category" in grant ? [grant.category] : grant.categories;
+  const categories = grantedFeatCategories(grant, input.characterLevel);
   const options = unitLibrary
     .listUnits()
     .filter(
@@ -3377,17 +3436,82 @@ function featGrantFeatureHoleSource(
         categories.includes(unit.category) &&
         !magicInitiateFeatUsesAnySpellList(
           unit,
-          excludedMagicInitiateSpellLists,
+          input.excludedMagicInitiateSpellLists,
         ),
     )
     .map(unitOption);
 
   return requireChoiceCreationHole(
     choiceHole({
-      source: unitSource(featureUnitId, choiceKey),
+      source: unitSource(
+        featureUnitId,
+        input.featChoiceKey ?? CLASS_FEATURE_FEAT_CHOICE_KEY,
+      ),
       cardinality: EXACTLY_ONE_CHOICE,
       options,
     }),
+  );
+}
+
+/**
+ * The feat categories a grant offers. "Another feat of your choice for which you
+ * qualify" includes an Epic Boon from character level 19.
+ */
+function grantedFeatCategories(
+  grant: Extract<EffectAtom, { readonly kind: "grant_feat" }>,
+  characterLevel = 1,
+): readonly FeatRecord["category"][] {
+  const categories = "category" in grant ? [grant.category] : grant.categories;
+  return grant.openFallback === "any_qualifying_feat" &&
+    characterLevel >= EPIC_BOON_CHARACTER_LEVEL
+    ? [...categories, "epic_boon"]
+    : categories;
+}
+
+export function isFeatHole({ source }: ChoiceCreationHole): boolean {
+  return (
+    source.tag === "unitChoice" &&
+    source.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY
+  );
+}
+
+/** A feat that can be taken only once isn't offered again. */
+export function withoutOwnedFeats(
+  hole: ChoiceCreationHole,
+  owned: ReadonlySet<UnitRecord["id"]>,
+  unitLibrary: UnitCatalog,
+): ChoiceCreationHole {
+  if (!isFeatHole(hole)) return hole;
+  return {
+    ...hole,
+    options: hole.options.filter(({ unitRef }) => {
+      if (unitRef === undefined || !owned.has(unitRef.unitId)) return true;
+      const feat = Option.getOrUndefined(unitLibrary.getUnit(unitRef.unitId));
+      return feat?.kind === "feat" && feat.repeatable === true;
+    }),
+  };
+}
+
+/** A class feature's open choice, without the feats that the draft's other choices take. */
+function unselectedClassFeatureChoiceHole(
+  draft: CreationSelectionsInput,
+  hole: ChoiceCreationHole,
+  unitLibrary: UnitCatalog,
+  supportProfile: CharacterCreationSupportProfile,
+): readonly CreationHole[] {
+  const otherFeats = draft.selections.choices.flatMap((selection) =>
+    selection.kind === "unitChoice" &&
+    selection.source.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY &&
+    holeIdForSource(selection.source) !== hole.holeId
+      ? selection.options.flatMap(({ unitRef }) =>
+          unitRef === undefined ? [] : [unitRef.unitId],
+        )
+      : [],
+  );
+  return unselectedUnitChoiceHole(
+    draft,
+    withoutOwnedFeats(hole, new Set(otherFeats), unitLibrary),
+    supportProfile,
   );
 }
 

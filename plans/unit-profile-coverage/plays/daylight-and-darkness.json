@@ -1,0 +1,40 @@
+{
+  "testPath": "packages/mcp/src/daylight-and-darkness.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "counterspell",
+      "place": "battle",
+      "surfaces": [
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "darkness",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "daylight",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

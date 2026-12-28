@@ -1,8 +1,12 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.FEATURE.PROFICIENCY_CHOICE CREATION.MULTICLASS.SPELL_SLOTS
 // RAW: SRD 5.2.1 character-creation.md Multiclassing > Proficiencies and Class
 // Features; classes.md "As a Multiclass Character" in each class.
-import { Option, Result } from "effect";
+import { Result } from "effect";
 import type { ClassRecord, UnitRecord } from "@dnd/surface/surface/types";
+import {
+  characterClassLevel,
+  type CharacterClassLevel,
+} from "@dnd/shared/game-facts";
 import type {
   CharacterBuildAdvancementIssue,
   CharacterBuildChoiceGain,
@@ -17,8 +21,10 @@ import {
   preparedSpellHoleFromSpellbook,
   classSpellcastingChoiceHoles,
   grantExpertiseSkillSourceForSelection,
+  isFeatHole,
   proficiencyGrantChoiceHoles,
   selectedClassFeatureAcquisitionGrantChoiceHoles,
+  withoutOwnedFeats,
   type ReadableClassCreationFacts,
 } from "./discovery.ts";
 import {
@@ -36,7 +42,6 @@ import {
 import { selectedChoiceOption, unitSource } from "./hole-factories.ts";
 import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts";
 import {
-  CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
   WIZARD_PREPARED_SPELL_CHOICE_KEY,
   WIZARD_SPELLBOOK_CHOICE_KEY,
@@ -51,7 +56,7 @@ import type {
   UnitCatalog,
 } from "./types.ts";
 
-const FIRST_CLASS_LEVEL = 1;
+const FIRST_CLASS_LEVEL = characterClassLevel(1);
 
 type UnitChoiceSelection = Extract<
   CharacterChoiceSelection,
@@ -91,6 +96,27 @@ export function gainedSelectionForHole(
   };
 }
 
+export function ownedProficiencies(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+) {
+  const proficiencies = characterBuildProficiencies(build, unitLibrary);
+  return Result.isFailure(proficiencies)
+    ? invalidChoices("Owning build proficiencies could not be projected.")
+    : Result.succeed(proficiencies.success);
+}
+
+/** The feats, among other choices, that the character's class features took. */
+export function selectedClassFeats(
+  build: CharacterBuildProjection,
+): ReadonlySet<UnitRecord["id"]> {
+  return new Set(
+    build.features.flatMap((feature) =>
+      feature.kind === "selectedClassChoice" ? [feature.unitId] : [],
+    ),
+  );
+}
+
 /** The choices that the first level in a class asks for, given those already made. */
 export function newClassChoiceHoles(input: {
   readonly build: CharacterBuildProjection;
@@ -103,11 +129,12 @@ export function newClassChoiceHoles(input: {
 > {
   const { build, unitLibrary, classUnit } = input;
   const facts = projectClassDefinitionFacts(classUnit);
-  const proficiencies = characterBuildProficiencies(build, unitLibrary);
+  const proficiencies = ownedProficiencies(build, unitLibrary);
   if (Result.isFailure(proficiencies))
-    return invalidChoices("Owned proficiencies could not be projected.");
+    return Result.fail(proficiencies.failure);
   const { skills, expertise, tools } = proficiencies.success;
-  const choices = unitChoiceGains(input.gainedChoices).map(submittedSelection);
+  const choices = submittedUnitChoices(input.gainedChoices);
+  const ownedFeats = selectedClassFeats(build);
   const entrySkills = choices
     .filter(({ source }) => isMulticlassProficiencyChoiceKey(source.choiceKey))
     .flatMap(({ options }) =>
@@ -133,7 +160,7 @@ export function newClassChoiceHoles(input: {
         ownedSkillExpertise: expertise,
         ownedToolProficiencies: tools,
         knownLanguages: knownLanguages(build),
-      }).map((hole) => withoutOwnedFeats(hole, build, unitLibrary)),
+      }).map((hole) => withoutOwnedFeats(hole, ownedFeats, unitLibrary)),
     ),
     ...classSpellcastingChoiceHoles(
       classUnit.id,
@@ -170,11 +197,35 @@ export function applyNewClassChoices(input: {
       classUnit,
       gainedChoices: levelGain.gainedChoices ?? [],
     });
-    const choices = yield* gainedSelections(
+    const choices = yield* gainedSelections({
       holes,
-      levelGain.gainedChoices ?? [],
-      classUnit.id,
-    );
+      gainedChoices: levelGain.gainedChoices ?? [],
+      classUnitId: classUnit.id,
+      classLevel: FIRST_CLASS_LEVEL,
+    });
+    return yield* withGainedChoices({
+      build: withNewClassSpellcasting(input, choices),
+      choices,
+      featureUnitIds: firstLevelFeatureUnitIds(
+        projectClassDefinitionFacts(classUnit),
+      ),
+      unitLibrary,
+    });
+  });
+}
+
+/**
+ * The build with what these choices give, all but feats and spells. The
+ * features are those that the level grants, for the languages they teach.
+ */
+export function withGainedChoices(input: {
+  readonly build: CharacterBuildProjection;
+  readonly choices: readonly UnitChoiceSelection[];
+  readonly featureUnitIds: readonly UnitRecord["id"][];
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
+  const { build, choices, unitLibrary } = input;
+  return Result.gen(function* () {
     const proficiencies = yield* gainedProficiencySubjects(
       choices,
       unitLibrary,
@@ -188,9 +239,7 @@ export function applyNewClassChoices(input: {
     );
     const languages = yield* Result.mapError(
       classFeatureLanguagesOfFeatures({
-        featureUnitIds: firstLevelFeatureUnitIds(
-          projectClassDefinitionFacts(classUnit),
-        ),
+        featureUnitIds: input.featureUnitIds,
         ownedLanguages: knownLanguages(build),
         ownedGrantedLanguage: "skip",
         unitChoices: choices,
@@ -199,7 +248,7 @@ export function applyNewClassChoices(input: {
       unsupportedFeatures,
     );
     return {
-      ...withNewClassSpellcasting(input, choices),
+      ...build,
       features: [
         ...build.features,
         ...finalizedClassChoiceFeaturesForSupportedChoices(choices),
@@ -213,7 +262,7 @@ export function applyNewClassChoices(input: {
 }
 
 /** The proficiencies that gained choices give: skills, tools, Expertise and a chosen option's own. */
-export function gainedProficiencySubjects(
+function gainedProficiencySubjects(
   choices: readonly UnitChoiceSelection[],
   unitLibrary: UnitCatalog,
 ): Result.Result<
@@ -269,35 +318,39 @@ function choiceProficiencySubjects(
 }
 
 /** The choices made for every hole but the feats, which only have to be there. */
-function gainedSelections(
-  holes: readonly ChoiceCreationHole[],
-  gainedChoices: readonly CharacterBuildChoiceGain[],
-  classUnitId: ClassRecord["id"],
-): Result.Result<
+export function gainedSelections(input: {
+  readonly holes: readonly ChoiceCreationHole[];
+  readonly gainedChoices: readonly CharacterBuildChoiceGain[];
+  readonly classUnitId: ClassRecord["id"];
+  /** The level gained in the class. */
+  readonly classLevel: CharacterClassLevel;
+}): Result.Result<
   readonly UnitChoiceSelection[],
   CharacterBuildAdvancementIssue
 > {
+  const { holes, gainedChoices, classLevel } = input;
+  const level = `level ${classLevel} in ${input.classUnitId}`;
   const gains = unitChoiceGains(gainedChoices);
   const selections: UnitChoiceSelection[] = [];
-  const unmet: string[] = [];
+  const unmet: ChoiceCreationHole[] = [];
   for (const hole of holes) {
     if (isFeatHole(hole)) {
-      if (!hasFeatGain(hole, gainedChoices)) unmet.push(choiceLabel(hole));
+      if (!hasLegalFeatGain(hole, gainedChoices, classLevel)) unmet.push(hole);
       continue;
     }
     const selection = gainedSelectionForHole(hole, gains);
-    if (selection === undefined) unmet.push(choiceLabel(hole));
+    if (selection === undefined) unmet.push(hole);
     else selections.push(selection);
   }
   if (unmet.length > 0)
-    return invalidChoices(
-      `The first level in ${classUnitId} needs exactly one legal gained choice for each of: ${unmet.join(", ")}.`,
-    );
+    return Result.fail({
+      code: "invalidClassLevelChoices",
+      message: `Exactly one legal gained choice is needed from ${level} for each of: ${unmet.map(choiceLabel).join(", ")}.`,
+      openChoices: { classLevel, holes: unmet },
+    });
   return selections.length === gains.length
     ? Result.succeed(selections)
-    : invalidChoices(
-        `Every gained choice must come from the first level in ${classUnitId}.`,
-      );
+    : invalidChoices(`Every gained choice must come from ${level}.`);
 }
 
 function choiceLabel({ source, cardinality }: ChoiceCreationHole): string {
@@ -346,7 +399,7 @@ function withNewClassSpellcasting(
   };
 }
 
-function knownLanguages(build: CharacterBuildProjection) {
+export function knownLanguages(build: CharacterBuildProjection) {
   return [
     ...build.originLanguages,
     ...build.classFeatureLanguages.map(({ language }) => language),
@@ -385,51 +438,34 @@ function preparedFromSpellbook(
       );
 }
 
-/** A feat that can be taken only once isn't offered again. */
-function withoutOwnedFeats(
-  hole: ChoiceCreationHole,
-  build: CharacterBuildProjection,
-  unitLibrary: UnitCatalog,
-): ChoiceCreationHole {
-  if (!isFeatHole(hole)) return hole;
-  const owned = new Set(
-    build.features.flatMap((feature) =>
-      feature.kind === "selectedClassChoice" ? [feature.unitId] : [],
-    ),
-  );
-  return {
-    ...hole,
-    options: hole.options.filter(({ unitRef }) => {
-      if (unitRef === undefined || !owned.has(unitRef.unitId)) return true;
-      const feat = Option.getOrUndefined(unitLibrary.getUnit(unitRef.unitId));
-      return feat?.kind === "feat" && feat.repeatable === true;
-    }),
-  };
-}
-
-function isFeatHole({ source }: ChoiceCreationHole): boolean {
-  return (
-    source.tag === "unitChoice" &&
-    source.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY
-  );
-}
-
-function hasFeatGain(
-  { source }: ChoiceCreationHole,
+export function hasLegalFeatGain(
+  { source, options }: ChoiceCreationHole,
   gains: readonly CharacterBuildChoiceGain[],
+  classLevel: CharacterClassLevel,
 ): boolean {
   return gains.some(
     (gain) =>
       gain.kind === "feat" &&
       source.tag === "unitChoice" &&
-      gain.featureUnitId === source.unitId,
+      gain.featureUnitId === source.unitId &&
+      gain.grantLevel === classLevel &&
+      options.some(
+        ({ unitRef }) => unitRef?.unitId === gain.selectedFeatUnitId,
+      ),
   );
 }
 
-function unitChoiceGains(
+export function unitChoiceGains(
   gains: readonly CharacterBuildChoiceGain[] | undefined,
 ): readonly UnitChoiceGain[] {
   return gains?.filter((gain) => gain.kind === "unitChoice") ?? [];
+}
+
+/** The unit choices as they were submitted, legal or not, for the choices that depend on them. */
+export function submittedUnitChoices(
+  gains: readonly CharacterBuildChoiceGain[] | undefined,
+): readonly UnitChoiceSelection[] {
+  return unitChoiceGains(gains).map(submittedSelection);
 }
 
 function submittedSelection(gain: UnitChoiceGain): UnitChoiceSelection {

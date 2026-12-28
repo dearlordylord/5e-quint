@@ -47,6 +47,8 @@ export type BattleLightEmission =
       readonly kind: "brightAndDim";
       readonly brightRadiusFeet: MovementFeet;
       readonly dimAdditionalFeet: MovementFeet;
+      /** The Bright Light is sunlight; the Dim Light beyond it isn't. */
+      readonly sunlight?: true;
     };
 
 export type BattleLightEmitterOpaqueCoverInteraction =
@@ -325,6 +327,12 @@ export type SpellFailedSaveDropAndDashAwayEffect =
 export type SaveGatedConditionSpellEffect =
   | SpellFailedSaveConditionEffect
   | SpellFailedSaveDropAndDashAwayEffect;
+
+/**
+ * A spell that speaks to its target: "one creature you can see within range
+ * that can hear and understand you" (SRD 5.2.1 "Suggestion").
+ */
+export type SpellAddresseeRequirement = "casterSeesAndIsUnderstoodBy";
 
 /**
  * What a spell's own text says about its saving throw for some targets:

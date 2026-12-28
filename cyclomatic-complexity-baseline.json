@@ -325,7 +325,7 @@
       "module/binding:resolveTemporaryAbilityCheckRollMode": 9
     },
     "packages/battle-runtime/src/battle-reducer/spell-target-prerequisites.ts": {
-      "module/binding:spellTargetHasNonSpatialPrerequisites": 16
+      "module/binding:spellTargetHasNonSpatialPrerequisites": 14
     },
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:spellDamageByTypeForTarget": 9,
@@ -793,7 +793,7 @@
       "module/binding:traceDuration": 9
     },
     "packages/surface/src/interpreter/tracer-effect-attachments-areas.ts": {
-      "module/binding:traceAttachmentAndAreaEffectAtom": 82
+      "module/binding:traceAttachmentAndAreaEffectAtom": 80
     },
     "packages/surface/src/interpreter/tracer-effect-composite-countermagic.ts": {
       "module/binding:traceCompositeAndCountermagicEffectAtom": 34,
