@@ -71,6 +71,10 @@
   finish. This happened when they dropped a creature to 0 Hit Points in a battle
   with a Fiend Warlock (Dark One's Blessing), and when they damaged a creature
   under Charm Person.
+- Fixed: a Monk who lowered an attack's damage to 0 with Deflect Attacks couldn't
+  redirect it when the attacker had an active Rage. Every redirect target was
+  refused, with or without the fact that it is the attacker's enemy. The redirect
+  target takes no such fact.
 - Added: Silence works in battle. Its cast asks one `spellAreaChoice` for a
   `pointOriginSphere`, answered with `kind: "soundlessArea"`, a name for the area
   (`areaId`) and the creatures entirely inside it (`insideIds`, the caster too if

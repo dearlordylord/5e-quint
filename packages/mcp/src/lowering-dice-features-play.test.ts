@@ -55,6 +55,7 @@ import {
 } from "./lowering-dice-play.test-support.ts";
 import {
   castsAtOnly,
+  redirects,
   redirectsAt,
 } from "./spell-target-answers.test-support.ts";
 import {
@@ -160,10 +161,6 @@ const zombie = (id: string, initiative: number) =>
   );
 
 const RAY_DIE = "Source damage roll penalty (1d8)";
-const redirects: Answer = (hole) =>
-  hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
-    ? { value: "use" }
-    : undefined;
 const WRONG_D8 = [[9], [1, 2]] as const;
 
 describe.each(SURFACES)(
