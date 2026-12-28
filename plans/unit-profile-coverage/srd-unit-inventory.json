@@ -546,11 +546,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 772,
+      "catalog-installed-owner-evidence-present": 776,
       "non-runtime": 240,
       "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
-      "catalog-only/dead-for-now": 262,
+      "catalog-only/dead-for-now": 258,
       "missing-authored-runtime-closed": 9,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
