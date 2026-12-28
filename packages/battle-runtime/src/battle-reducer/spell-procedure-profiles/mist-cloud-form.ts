@@ -47,6 +47,7 @@ import {
 } from "../codec-building-blocks.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
+import { castEffectiveSpellLevel } from "../metamagic-support.ts";
 import { spellSelectionResolution } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { combatantShapeShiftingSuppressed } from "../shape-shifting.ts";
@@ -54,7 +55,6 @@ import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.
 import { actionSpellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
 import { targetListSpellUsesTargetListHole } from "../spells-discovery.ts";
 import { spellTargetListSelection } from "../spells-resolve-target-selection.ts";
-import { spellInvocationEffectiveSpellLevel } from "../spells-effective-level.ts";
 import {
   spellTargetHole,
   spellTargetListHole,
@@ -447,9 +447,10 @@ function withActiveEffects(
   {
     actorId,
     invocation,
+    metamagicApplications,
   }: Pick<
     SpellProcedureProfileResolveInput<Invocation>,
-    "actorId" | "invocation"
+    "actorId" | "invocation" | "metamagicApplications"
   >,
   targetId: CombatantId,
 ): BattleState {
@@ -465,7 +466,10 @@ function withActiveEffects(
       {
         ...activeEffects.form,
         ...source,
-        sourceSpellLevel: spellInvocationEffectiveSpellLevel(invocation),
+        sourceSpellLevel: castEffectiveSpellLevel(
+          invocation,
+          metamagicApplications,
+        ),
       },
       { ...activeEffects.flySpeed, ...source },
       ...activeEffects.damageResistances.map((effect) => ({

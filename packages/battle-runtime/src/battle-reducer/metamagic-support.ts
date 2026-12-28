@@ -28,6 +28,10 @@ import { isFixedDistancePointRange } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { type BattleCreatureState } from "../battle-state-execution.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
+import {
+  BattleSpellEffectLevel,
+  spellInvocationEffectiveSpellLevel,
+} from "./spells-effective-level.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import type {
   BattleSubject,
@@ -838,6 +842,22 @@ export function twinnedSpellTargetCountProjectionIssue(input: {
     : null;
 }
 /* v8 ignore stop -- @preserve */
+
+/**
+ * The level that a casting counts as while it lasts. SRD 5.2.1 classes.md,
+ * "Twinned Spell": "increase the spell's effective level by 1."
+ */
+export function castEffectiveSpellLevel(
+  invocation: RuntimeSpellProcedureExecution,
+  applications: readonly CharacterBattleMetamagicOptionFact[] | undefined,
+): BattleSpellEffectLevel {
+  const level = spellInvocationEffectiveSpellLevel(invocation);
+  return applications?.some(
+    ({ effectKind }) => effectKind === TWINNED_METAMAGIC_EFFECT_KIND,
+  ) === true
+    ? BattleSpellEffectLevel.make(level + 1)
+    : level;
+}
 
 export function twinnedSpellTargetCountInvocation<
   I extends RuntimeSpellProcedure,

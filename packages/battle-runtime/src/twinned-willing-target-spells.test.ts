@@ -10,7 +10,13 @@ import { describe, expect, test } from "vitest";
 
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { TWINNED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic.ts";
-import { openedPlay, playedThrough } from "./battle-play.test-support.ts";
+import {
+  answered,
+  askedHole,
+  begun,
+  openedPlay,
+  playedThrough,
+} from "./battle-play.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   battleId,
@@ -26,9 +32,14 @@ import {
   characterBattleResourceIsPointPool,
   discoverBattleActs,
   type BattleState,
+  type CombatantId,
 } from "./index.ts";
+import { turnEnded } from "./gaseous-form.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { knownWillingSpellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  knownWillingSpellTargetListFill,
+  spellAct,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type SpellCase = {
   readonly spellId: string;
@@ -82,6 +93,10 @@ function sorcererBattle({
         initiative: 12,
         currentHp: 12,
         maxHp: 20,
+        spellcasting: wizardSpellcasting({
+          preparedSpells: [spellRecord("dispel_magic")],
+          spellSlots: [{ spellLevel: 3, count: 1 }],
+        }),
       }),
     ],
   });
@@ -96,9 +111,36 @@ function sorceryPoints(state: BattleState) {
   return Number(pool?.pointsRemaining);
 }
 
+/** The battle after the Twinned cast on these creatures. */
+function twinnedCast(
+  session: BattleRuntimeSession,
+  spellId: string,
+  targetIds: readonly CombatantId[],
+): BattleRuntimeSession {
+  const act = discoverBattleActs(session).find(
+    (candidate) =>
+      candidate.subject.tag === "actionSpell" &&
+      candidate.subject.metamagic?.[0]?.effectKind ===
+        TWINNED_METAMAGIC_EFFECT_KIND &&
+      battleActSpellPresentation(candidate)?.invocation.spellId === spellId,
+  );
+  if (act === undefined) throw new Error("Expected the Twinned cast.");
+  return playedThrough(openedPlay(session), act, (hole) => {
+    if (hole.kind !== "spellTargetList")
+      throw new Error(`Unexpected question: ${hole.kind}.`);
+    return knownWillingSpellTargetListFill(hole, wizardId, spellId, targetIds);
+  }).session;
+}
+
+const GASEOUS_FORM: SpellCase = {
+  spellId: "gaseous_form",
+  spellLevel: 3,
+  effectKind: "mistCloudForm",
+};
+
 describe("Twinned Spell on a spell for one willing creature", () => {
   test.each<SpellCase>([
-    { spellId: "gaseous_form", spellLevel: 3, effectKind: "mistCloudForm" },
+    GASEOUS_FORM,
     {
       spellId: "freedom_of_movement",
       spellLevel: 4,
@@ -109,26 +151,8 @@ describe("Twinned Spell on a spell for one willing creature", () => {
     "$spellId reaches a second creature for 1 Sorcery Point",
     (spell: SpellCase) => {
       const session = sorcererBattle(spell);
-      const act = discoverBattleActs(session).find(
-        (candidate) =>
-          candidate.subject.tag === "actionSpell" &&
-          candidate.subject.metamagic?.[0]?.effectKind ===
-            TWINNED_METAMAGIC_EFFECT_KIND &&
-          battleActSpellPresentation(candidate)?.invocation.spellId ===
-            spell.spellId,
-      );
-      if (act === undefined) throw new Error("Expected the Twinned cast.");
       const targetIds = [wizardId, fighterId];
-      const { state } = playedThrough(openedPlay(session), act, (hole) => {
-        if (hole.kind !== "spellTargetList")
-          throw new Error(`Unexpected question: ${hole.kind}.`);
-        return knownWillingSpellTargetListFill(
-          hole,
-          wizardId,
-          spell.spellId,
-          targetIds,
-        );
-      }).session;
+      const { state } = twinnedCast(session, spell.spellId, targetIds);
       for (const targetId of targetIds)
         expect(
           requireCombatant(state, targetId).activeEffects.map(
@@ -139,4 +163,31 @@ describe("Twinned Spell on a spell for one willing creature", () => {
       expect(sorceryPoints(state)).toBe(3);
     },
   );
+
+  // .references/srd-5.2.1/spells.md, "Dispel Magic": "For each ongoing spell of
+  // level 4 or higher on the target, make an ability check using your
+  // spellcasting ability (DC 10 plus that spell's level)."
+  test("counts one level higher for Dispel Magic (ASSUMPTIONS A174)", () => {
+    const session = turnEnded(
+      twinnedCast(sorcererBattle(GASEOUS_FORM), GASEOUS_FORM.spellId, [
+        wizardId,
+      ]),
+    );
+    const asked = begun(
+      openedPlay(session),
+      spellAct({ session, spellId: "dispel_magic" }),
+    );
+    const hole = askedHole(asked, "ongoingSpellTargetChoice");
+    const target = { kind: "combatant", combatantId: wizardId } as const;
+    const aimed = answered(asked, {
+      kind: hole.kind,
+      holeId: hole.holeId,
+      value: target,
+      spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+    });
+    expect(askedHole(aimed, "spellcastingAbilityCheck")).toMatchObject({
+      dc: 14,
+      spellcastingAbilityCheck: { contestedSpellLevel: 4 },
+    });
+  });
 });
