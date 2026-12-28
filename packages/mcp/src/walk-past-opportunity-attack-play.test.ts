@@ -141,6 +141,7 @@ const FACTS: Readonly<
   controlledVerticalSuspensionMovement: ({
     required: _required,
     maxAltitudeChangeFeet: _limit,
+    selfAltitude: _selfAltitude,
     ...suspension
   }) => ({ ...suspension, fixedObjectOrSurfaceWithinReach: true }),
 };
