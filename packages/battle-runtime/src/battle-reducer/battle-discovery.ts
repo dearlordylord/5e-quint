@@ -8,7 +8,6 @@ import {
 import { combatantIsInLight, combatantTraitLights } from "./light-exposure.ts";
 import {
   awayFromBattlefieldSubjectIssue,
-  combatantIdsOnBattlefield,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
 import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
@@ -233,6 +232,7 @@ import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
 import {
   fixedCostMovementReplacementHole,
   movementHole,
+  rollEnclosingBarrierMovementHole,
   withCarriedCreature,
 } from "./movement-holes.ts";
 import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
@@ -290,6 +290,8 @@ import {
 } from "./phantasm.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
+import { enclosingBarrierSubjectIssue } from "./enclosing-barrier-acts.ts";
 
 type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
   BattleActiveEffect,
@@ -357,7 +359,8 @@ function discoverBattleActCandidatesInternal(
   ).filter(
     ({ subject }) =>
       awayFromBattlefieldSubjectIssue(state, subject) === null &&
-      mistCloudFormSubjectIssue(state, subject) === null,
+      mistCloudFormSubjectIssue(state, subject) === null &&
+      enclosingBarrierSubjectIssue(state, subject) === null,
   );
   return actsWithOwedDestructionRolls(state, acts);
 }
@@ -1031,6 +1034,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
   acts.push(...endMistCloudFormActs(state, actorId));
+  acts.push(...rollEnclosingBarrierActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
       effect.end.escape.kind === "abilityCheck" &&
@@ -2005,7 +2009,7 @@ function ramMovablePersistentAreaRamActs(
   }
   return activeRamMovablePersistentAreaEffects(state).flatMap((effect) =>
     effect.sourceCombatantId === actorId
-      ? combatantIdsOnBattlefield(state).map((targetId) =>
+      ? combatantIdsReachableBy(state, actorId).map((targetId) =>
           ramMovablePersistentAreaRamAct(state, actorId, targetId, effect),
         )
       : [],
@@ -2666,6 +2670,22 @@ function endMistCloudFormActs(
         {
           subject: { tag: "action", actorId, action: "endMistCloudForm" },
           initialHoles: [],
+        },
+      ]
+    : [];
+}
+
+/** The enclosed actor's action to roll the barrier around it. */
+function rollEnclosingBarrierActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const hole = rollEnclosingBarrierMovementHole(state, actorId);
+  return hole !== null && actorCanTakeEffectEndingAction(state, actorId)
+    ? [
+        {
+          subject: { tag: "action", actorId, action: "rollEnclosingBarrier" },
+          initialHoles: [hole],
         },
       ]
     : [];

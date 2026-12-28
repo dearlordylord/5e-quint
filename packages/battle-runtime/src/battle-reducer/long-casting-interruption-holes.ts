@@ -17,6 +17,7 @@ export function longCastingInterruptionHoles(
   invocation: BattleExecutableSpellInvocation,
 ) {
   const hole = spellCastReactionFactsHole({
+    state,
     casterId: actorId,
     invocation,
     reactors: spellCastInterruptionReactionCapableReactors(state),

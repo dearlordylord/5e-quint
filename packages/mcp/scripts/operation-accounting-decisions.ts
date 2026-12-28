@@ -401,6 +401,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.rollEnclosingBarrier": account(
+      "operation",
+      "action.rollEnclosingBarrier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts",
+        "resolveRollEnclosingBarrier",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.extinguishFire": account(
       "operation",
       "action.extinguishFire",
@@ -1520,6 +1529,15 @@ export const OPERATION_ACCOUNTING = {
     "action.shove": account(
       "operation",
       "action.shove",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.rollEnclosingBarrier": account(
+      "operation",
+      "action.rollEnclosingBarrier",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",
@@ -2964,6 +2982,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    enclosingBarrier: account(
+      "dispatch",
+      "enclosingBarrier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     creatureSizeDecrease: account(
       "dispatch",
       "creatureSizeDecrease",
@@ -3752,6 +3779,15 @@ export const OPERATION_ACCOUNTING = {
     controlledVerticalSuspension: account(
       "operation",
       "cast:controlledVerticalSuspension",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    enclosingBarrier: account(
+      "operation",
+      "cast:enclosingBarrier",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

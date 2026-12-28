@@ -40,6 +40,7 @@ import {
   type BattleResolutionResult,
   type BattleRuntimeSession,
   type BattleState,
+  type CombatantId,
 } from "./index.ts";
 
 const antimagicFieldAreaId = battleAreaId("focused-antimagic-field-area");
@@ -272,9 +273,10 @@ export function antimagicProjection(
   return projection;
 }
 
-function antimagicFieldAreaFill(input: {
+export function antimagicFieldAreaFill(input: {
   readonly hole: Extract<BattleHole, { readonly kind: "spellAreaChoice" }>;
   readonly affectedOngoingSpellEffects: readonly BattleMagicSuppressionAffectedOngoingSpellEffect[];
+  readonly otherMemberIds?: readonly CombatantId[];
 }): Extract<BattleFill, { readonly kind: "spellAreaChoice" }> {
   return {
     kind: "spellAreaChoice",
@@ -285,7 +287,7 @@ function antimagicFieldAreaFill(input: {
       auraMembership: {
         kind: "magicSuppressionEmanationMembership",
         originIncluded: true,
-        nonOriginCombatantIds: [],
+        nonOriginCombatantIds: input.otherMemberIds ?? [],
       },
       affectedOngoingSpellEffects: input.affectedOngoingSpellEffects,
     },

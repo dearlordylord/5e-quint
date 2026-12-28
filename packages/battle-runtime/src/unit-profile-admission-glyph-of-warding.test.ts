@@ -221,6 +221,7 @@ import {
   abilityCheckFill,
   damageRollFillWithGroups,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   empoweredEvocationUnitRef,
@@ -4137,6 +4138,52 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(released.state.currentTurnResources.spellSlotUsesThisTurn).toEqual(
       priorTurnSpellSlotUses,
     );
+  });
+
+  test("a stored spell reaches past its enclosed caster's barrier, but not into its target's", () => {
+    // Nothing passes the barrier of Resilient Sphere, but the glyph releases
+    // the spell from where it is (ASSUMPTIONS A175).
+    const storedInvocation = storedSpellInvocation(
+      dissonantWhispersUnitId,
+      1,
+      "saveGatedDamage",
+      bardFiveGlyphCaster,
+    );
+    const inscribed = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: { kind: "spellGlyph", storedInvocation },
+      }),
+      glyphBattle({
+        ...bardFiveGlyphCaster,
+        preparedSpells: [spellRecord(dissonantWhispersUnitId)],
+      }),
+    );
+    const releasedWithEnclosed = (enclosedId: CombatantId) => {
+      const state = withEnclosingBarrier(inscribed, enclosedId);
+      return releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedSingleCreatureReleaseWitness(
+          glyphEffectRef(state),
+          [],
+          spellTargetId,
+          storedSingleCreatureSpellTargetFacts(
+            spellTargetId,
+            storedSpellProcedureRefInState(state, storedInvocation),
+          ),
+        ),
+      });
+    };
+    expect(releasedWithEnclosed(spellCasterId)).toMatchObject({
+      tag: "needsHoles",
+      frontier: { holes: [{ kind: "savingThrowOutcome" }] },
+    });
+    expect(releasedWithEnclosed(spellTargetId)).toMatchObject({
+      tag: "invalidWitness",
+      reason: "storedSpellResolutionInvalid",
+    });
   });
 
   test("stored self-origin area release centers on the triggering creature", () => {

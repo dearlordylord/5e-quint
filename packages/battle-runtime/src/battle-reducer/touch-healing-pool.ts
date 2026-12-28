@@ -232,7 +232,7 @@ function touchedCreature(input: {
   const target = state.combatants.get(targetId);
   if (
     target === undefined ||
-    !healingPoolTouchChoices(state).includes(targetId)
+    !healingPoolTouchChoices(state, actor.combatantId).includes(targetId)
   ) {
     return invalid(
       "Lay On Hands must touch a creature in this battle that isn't dead.",

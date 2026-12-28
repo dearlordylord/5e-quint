@@ -30,6 +30,7 @@ const EFFECT_WORDS: Readonly<
   directionalPersistentArea: "area with a direction",
   druidWildShapeForm: "Wild Shape",
   duplicateHitInterception: "illusory duplicates",
+  enclosingBarrier: "sphere around it",
   fallingCreatureMitigationReaction: "slowed fall",
   fixedCostMovementReplacement: "long jump for 10 feet of movement",
   glyphDurableOccurrence: "magic glyph",

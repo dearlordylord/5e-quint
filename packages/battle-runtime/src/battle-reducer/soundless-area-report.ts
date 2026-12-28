@@ -20,6 +20,7 @@ import {
   creaturesOnBattlefieldIssue,
   type ReportedCreaturesIssue,
 } from "./away-from-battlefield.ts";
+import { combatantIsEnclosed } from "./enclosing-barrier.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 
 type ReportSoundlessAreaOccupantsSubject = Extract<
@@ -40,11 +41,18 @@ export function soundlessAreaInsideIdsIssue(
         reason: "unsupportedActOption",
         message: "Report each creature inside a soundless area once.",
       }
-    : creaturesOnBattlefieldIssue(
+    : (creaturesOnBattlefieldIssue(
         state,
         insideIds,
         "The creatures inside a soundless area",
-      );
+      ) ??
+        (insideIds.some((id) => combatantIsEnclosed(state, id))
+          ? {
+              reason: "unsupportedActOption",
+              message:
+                "A soundless area doesn't pass the barrier around a creature.",
+            }
+          : undefined));
 }
 
 /** Record the creatures the table reports entirely inside a soundless area. */

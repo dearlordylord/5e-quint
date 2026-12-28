@@ -21,6 +21,7 @@ import {
   withSpellAttackRiderDamageRollAbilityModifierOptions,
 } from "./spell-attack-rider-damage-roll-ability-modifier.ts";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
+import { enclosedCasterCannotPlaceArea } from "./enclosing-barrier-acts.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { spendSpellCastAction } from "./spellcasting-action-cost.ts";
 import { longCastingCompletionResource } from "./long-casting-lifecycle.ts";
@@ -1428,6 +1429,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      enclosingBarrier: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       scalarBuff: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2269,6 +2282,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "creatureSizeIncrease",
   "creatureSizeDecrease",
   "controlledVerticalSuspension",
+  "enclosingBarrier",
   "linkedDefenseResistanceDamageShare",
   "temporaryAbilityCheckRollMode",
   "creatureTypeProtection",
@@ -2312,6 +2326,18 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "directCondition",
   "spellAttackSequence",
 ]);
+
+/** Why the effects on the caster keep it from this spell act, or null. */
+function spellCasterStateIssue(
+  actor: BattleCreatureState,
+  invocation: BattleSpellProcedureExecution,
+): string | null {
+  if (enclosedCasterCannotPlaceArea(actor, invocation))
+    return "The spell's area can't pass the barrier around its caster.";
+  return spellInvocationCasterPrerequisiteIsMet(actor, invocation)
+    ? null
+    : "Action-time spell act requires its active caster spell effect.";
+}
 
 function spellAttackReadyingIsSupported(
   invocation: BattleSpellProcedureExecution,
@@ -2638,15 +2664,9 @@ function resolveSpellActInternal(
       "Action-time spell act no longer has its required runtime spell resource.",
     );
   }
-  if (
-    !spellAttackCommitAlreadyApplied &&
-    !spellInvocationCasterPrerequisiteIsMet(actor, invocation)
-  ) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Action-time spell act requires its active caster spell effect.",
-    );
+  const casterIssue = spellCasterStateIssue(actor, invocation);
+  if (!spellAttackCommitAlreadyApplied && casterIssue !== null) {
+    return invalidResult(input.state, "staleSubject", casterIssue);
   }
   const preventedReason = spellAttackCommitAlreadyApplied
     ? undefined
@@ -4451,6 +4471,7 @@ function spendSpellActResolutionResources(
       creatureSizeIncrease: spendSpellCast,
       creatureSizeDecrease: spendSpellCast,
       controlledVerticalSuspension: spendSpellCast,
+      enclosingBarrier: spendSpellCast,
       scalarBuff: spendSpellCast,
       directHitPointRestoration: spendSpellCast,
       grantedAlternateActionCost: spendSpellCast,

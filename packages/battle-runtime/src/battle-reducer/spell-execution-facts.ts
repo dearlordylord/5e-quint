@@ -263,6 +263,10 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     executionClass: "actionCast",
     resolution: METAMAGIC_APPLICATION_RESOLUTION,
   },
+  enclosingBarrier: {
+    executionClass: "actionCast",
+    resolution: METAMAGIC_APPLICATION_RESOLUTION,
+  },
   weaponAttackDamageEnhancement: { executionClass: "bonusActionCast" },
   magicalDarknessPointOrigin: {
     executionClass: "actionCast",

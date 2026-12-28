@@ -8,6 +8,7 @@ import {
   combatantCanTakeReactions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
@@ -15,9 +16,10 @@ import {
 } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
 
-/** Who could take a Reaction to a fall (Feather Fall), one entry for each way to cast it. */
+/** Who could take a Reaction to this fall (Feather Fall), one entry for each way to cast it. */
 export function fallingCreatureReactionRequestsField(
   state: BattleState,
+  fallingCreatureId: CombatantId,
 ): Pick<
   BattleGrantedFlightEndDispositionHole,
   "fallingCreatureReactionRequests"
@@ -27,6 +29,7 @@ export function fallingCreatureReactionRequestsField(
     [...state.combatants.values()].flatMap((reactor) =>
       !isCharacterBattleCreatureState(reactor) ||
       !combatantCanTakeReactions(state, reactor) ||
+      barrierSeparates(state, reactor.combatantId, fallingCreatureId) ||
       combatantInsideActiveMagicSuppressionEmanation(state, reactor.combatantId)
         ? []
         : supportedSpellActs(state, reactor).flatMap((invocation) =>

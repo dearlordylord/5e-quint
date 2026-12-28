@@ -303,6 +303,7 @@ type RollModifierFailedFact =
   | "stateFilter"
   | "visibility"
   | "creatureSizeFilter"
+  | "maxCreatureSize"
   | "relativePosition"
   | "objectFilter"
   | "creatureDisposition"
@@ -563,6 +564,7 @@ type RollModifierAttachmentIssueFact = Extract<
   | "stateFilter"
   | "visibility"
   | "creatureSizeFilter"
+  | "maxCreatureSize"
   | "relativePosition"
   | "objectFilter"
   | "creatureDisposition"
@@ -586,6 +588,7 @@ function rollModifierAttachmentFailedFact(
       "stateFilter",
       "visibility",
       "creatureSizeFilter",
+      "maxCreatureSize",
       "relativePosition",
       "objectFilter",
       "creatureDisposition",

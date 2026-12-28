@@ -4,6 +4,16 @@
 
 - Fixed: Twinned Spell costs its Sorcery Point on Heroism and Freedom of
   Movement. Before, the second target was free.
+- Resilient Sphere joins the SRD unit catalog and the Wizard's spell list, and
+  runs in battle (new spell procedure and active effect `enclosingBarrier`). A
+  Large or smaller creature that is willing or fails a Dexterity save is enclosed
+  for up to a minute of Concentration. No attack, spell, area, aura, hold or
+  Reaction gets from it to another creature or back. It isn't offered movement,
+  but the new action `rollEnclosingBarrier` (MCP tool `roll_enclosing_barrier`)
+  rolls the sphere up to half its Speed, and an enclosed caster isn't offered
+  spells that leave an area in place. The spell ends when the creature teleports
+  out, and Dispel Magic can target the sphere from outside. The readings are in
+  ASSUMPTIONS A175.
 - Daylight runs in battle, through a new spell procedure, `sunlightEmission`.
   Its area fill, `sunlightArea`, names the point or the object that the sunlight
   comes from and the magical Darkness of level 3 or lower that it reaches, which
@@ -643,8 +653,7 @@
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
   Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
   SRD unit catalog. Still missing, with no record yet: Faithful Hound, Giant
-  Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
-  Chest.
+  Insect, Hallucinatory Terrain, Private Sanctum and Secret Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
   Person, Geas, Greater Restoration, Remove Curse, Suggestion or
   Telepathic Bond prepared can enter battle. None of these spells has a battle

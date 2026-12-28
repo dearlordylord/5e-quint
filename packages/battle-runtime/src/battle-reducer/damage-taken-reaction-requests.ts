@@ -22,6 +22,7 @@ import {
   spellHasAvailableSpend,
 } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 
 /**
  * The damage-taken trigger of a binding that grants a Retaliation-style
@@ -111,7 +112,11 @@ export function damageTakenReactionRequestsField(
     "damageTakenReactionRequests",
     damages.flatMap(({ damageSourceId, damagedIds, distanceIsAsked }) =>
       damagedIds
-        .filter((damagedId) => damagedId !== damageSourceId)
+        .filter(
+          (damagedId) =>
+            damagedId !== damageSourceId &&
+            !barrierSeparates(state, damagedId, damageSourceId),
+        )
         .flatMap((damagedId) => damageTakenReactions(state, damagedId))
         .filter(
           ({ trigger }) => trigger.requiresVisibleSource || !distanceIsAsked,

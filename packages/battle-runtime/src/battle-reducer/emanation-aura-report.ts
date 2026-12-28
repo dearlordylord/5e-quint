@@ -36,6 +36,7 @@ import {
 } from "./emanation-aura-membership.ts";
 import { emanationAuraMembersAfterReport } from "./emanation-aura.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 
 type ReportEmanationAuraMembersSubject = Extract<
   BattleSubject,
@@ -92,7 +93,13 @@ function memberIdsIssue(
   }
   return (
     unaffectedMemberIssue(aura, memberIds) ??
-    creaturesOnBattlefieldIssue(input.state, memberIds, "An aura's members")
+    creaturesOnBattlefieldIssue(input.state, memberIds, "An aura's members") ??
+    (memberIds.some((id) => barrierSeparates(input.state, originId, id))
+      ? {
+          reason: "unsupportedActOption",
+          message: "An aura doesn't pass the barrier around a creature.",
+        }
+      : undefined)
   );
 }
 

@@ -17,7 +17,6 @@ import {
 import { optionalProperty } from "../optional-property.ts";
 import { spellAttackFactRequests } from "./attack-target-fact-requests.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -94,6 +93,7 @@ import {
   SPELL_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictionMessage,
 } from "./magic-suppression-magical-effect-interdiction.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 
 type RuntimeSpellProcedure = RuntimeSpellProcedureExecution;
 
@@ -221,7 +221,7 @@ export function spellTargetHole(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
 ): BattleTargetChoiceHole {
-  const choices = combatantIdsOnBattlefield(state).filter(
+  const choices = combatantIdsReachableBy(state, actorId).filter(
     (id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation) &&
       spatialMeleeSpellAttackProxyRepeatTargetingAllows(invocation, id),
@@ -401,7 +401,7 @@ export function spellAttackSequencePartTargetHole(
 ): BattleTargetChoiceHole {
   const holeKey = spellAttackSequencePartTargetHoleKey(invocation, partIndex);
   const partName = spellAttackSequencePartName();
-  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {
@@ -639,7 +639,10 @@ export function spellObjectContactTargetsHole(input: {
       requiresObjectWithinRange: input.requiresObjectWithinRange,
       requestsHoldingOrWearing: true,
     },
-    choices: combatantIdsOnBattlefield(input.state).filter(
+    choices: combatantIdsReachableBy(
+      input.state,
+      input.sourceCombatantId,
+    ).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state: input.state,
@@ -735,7 +738,7 @@ export function spellTargetAllocationHole(
   >,
 ): BattleSpellTargetAllocationHole {
   const holeKey = `battle:spell:target-allocation:${invocation.procedure}`;
-  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {
@@ -777,7 +780,7 @@ export function spellTargetListHole(
   invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
 ): BattleSpellTargetListHole {
   const holeKey = `battle:spell:target-list:${invocation.procedure}`;
-  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {
@@ -1889,11 +1892,12 @@ export function sameCombatantIdSet(
   return left.every((id) => rightIds.has(id));
 }
 
-/** Enlarge/Reduce and Levitate: a willing creature makes no saving throw. */
+/** Enlarge/Reduce, Levitate and Resilient Sphere: a willing creature makes no saving throw. */
 const SAVES_ONLY_UNWILLING_TARGETS = [
   "creatureSizeIncrease",
   "creatureSizeDecrease",
   "controlledVerticalSuspension",
+  "enclosingBarrier",
 ] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
 export type UnwillingTargetSaveInvocation = Extract<
   RuntimeSpellProcedure,
