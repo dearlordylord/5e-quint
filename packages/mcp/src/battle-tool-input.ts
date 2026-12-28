@@ -347,9 +347,7 @@ function decodeSelectStatBlockArgs(
     args,
     battleToolNames.selectStatBlock,
   );
-  return Result.map(record, (value) => ({
-    statBlockId: value.statBlockId,
-  }));
+  return Result.map(record, ({ statBlockId }) => ({ statBlockId }));
 }
 
 function decodeFillBattleHoleArgs(
