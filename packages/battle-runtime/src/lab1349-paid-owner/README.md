@@ -1,3 +1,24 @@
+## Quickened and Seeking mixed Quint walks
+
+The extension `5e75e020d3f0` and route checks `0e1bdd9c1d74` are integrated at `4c3e30a688ed`. One shared model retains Action and adds Quickened, Seeking ordinary replacement and Seeking natural-20 replacement, each with both Concentration outcomes and all three real adapters. Runtime and laboratory procedures are unchanged. The shared Seeking owner loses only its unused large-model import; the existing Metamagic owner test passes and the MBT import closure remains within its limit.
+
+The 24 cases pass four traces each at seed 1349: 96 replays of 32 sampled formal walks across three routes, not 96 distinct inputs. Action/Quickened take 14 transitions; Seeking takes 15. Independent Terra execution reproduces 24 cases with two traces each. Selected-Ray checks then pass all eight profiles with four traces each, independently reproduced with two each. The callback must run at release and receive the new valid child fill, including the corrected save after recovery. This distinguishes new answers from accepted-prefix reconstruction. Typecheck and selected lint pass; all eight formal starts pass safety and terminal reachability with four traces each. Inventory/closure checks and commit hooks pass. Full generation and inherited complexity blockers remain open.
+
+Quickened pays two SP and Bonus Action, leaves Action free and spends one of two slots. Dodge remains offered and another slot cast is absent; the general one-slot-per-turn rule also excludes that cast, so this is not an isolated proof of Quickened's broader level-1+ restriction. Seeking's original miss leaves the last SP, Action and slot unchanged. Restore that question, reject a changed modifier, restore the returned retry and accept the combined replacement; only then spend SP, Action and slot. Both routes retain the Ray/Touch correction and real End Turn checks.
+
+The replacement determines the actual damage question: 3d6 for the ordinary hit, 6d6 for natural 20. Critical profiles use three varying d6 and three fixed ones, keeping the target alive. The first matrix stopped at settled Quickened with held Concentration because the inherited model expected no repeat until a later turn. Independent RAW review of spells.md:5753–5755 and the shared repeat predicate corrected this: the free Magic action permits a repeat on the casting turn. The same-turn offer is now checked; no Runtime behavior changed and no later answer entered the stopped invocation.
+
+The native-substitution negative control fails at release, before a target answer, despite using a legal native Ray route. The tested script is retained as `selected-ray-native-control.sh`. From the repository root, under Node 22:
+
+```sh
+. scripts/resource-lock-owner.sh
+with_resource_lock_owner scripts/with-mbt-lock.sh env QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 bash packages/battle-runtime/src/lab1349-paid-owner/selected-ray-native-control.sh
+```
+
+Expected exit is 1 with `selected Ray resolver at release`. The script creates and removes a temporary driver copy and never changes the original. To reproduce the positive matrix use the same lock with `MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --filter @dnd/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts`.
+
+Recovery is still in-process. Damage dice count is read from the question label, settled phase is inferred, repeat offers are checked without executing the repeat, and equal state does not establish exclusive external publication. Critical draws are bounded, misses/declines remain in the earlier contract tests, and Quickened+Seeking together is unqualified. Next qualify restart in a fresh process and once-only publication before considering a production switch. Keep the existing bridges and production route.
+
 ## Mixed Action Touch and Ray follows Quint
 
 The model and driver in `7e76c7483165` are integrated in this current-master comparison at `a9871772cf10`. `battle-runtime-touch-ray-touch.mbt.qnt` uses shared Quint damage, Concentration DC and siphoning rules. Its input dice determine the expected HP and healing. The driver executes native Runtime on this experiment revision, candidate Touch with native Ray, and native Touch with selected candidate Ray. Each route compares directly with the model rather than using another route as oracle.
