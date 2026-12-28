@@ -88,8 +88,10 @@ describe("Surface spell schema readers", () => {
     },
   );
 
-  test("checks the spell level of light dispelled by magical Darkness", () => {
-    const kind = "end_overlapping_spell_created_bright_or_dim_light";
+  test.each([
+    "end_overlapping_spell_created_bright_or_dim_light",
+    "end_overlapping_spell_created_darkness",
+  ])("checks the spell level of %s", (kind) => {
     for (const maxSpellLevel of [0, 2, 9]) {
       const effect = { kind, maxSpellLevel };
       expect(decode(EffectAtomSchema, effect)).toEqual(effect);

@@ -29,6 +29,7 @@ import {
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_ADDRESSEE_INSTRUCTION,
+  SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
   SPELL_CAST_REACTION_INSTRUCTION,
   SPELL_COVER_INSTRUCTION,
@@ -37,6 +38,7 @@ import {
   SPHERE_TARGETS_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  SUNLIGHT_AREA_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
 
@@ -151,6 +153,18 @@ const FACT_INSTRUCTIONS: readonly {
       hole.kind === "spellTargetList" &&
       hole.targetHearingFactRequest !== undefined,
     instruction: SPELL_ADDRESSEE_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellAreaChoice" &&
+      hole.area.kind === "pointOrObjectOriginSphere",
+    instruction: SUNLIGHT_AREA_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellAreaChoice" &&
+      hole.spellCreatedLightOverlapChoices !== undefined,
+    instruction: SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
   },
   {
     applies: (hole) =>

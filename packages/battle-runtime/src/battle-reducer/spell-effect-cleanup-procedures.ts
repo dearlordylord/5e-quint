@@ -10,6 +10,11 @@ import type {
 } from "../battle-state-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
+import {
+  stateAfterPersistentAreaSpellEnds,
+  sunlightEndsSpellCreatedDarkness,
+  type EnvironmentEndedPersistentAreaEffect,
+} from "./sunlight-and-darkness.ts";
 import { boundPersistentAreaSaveCompositeEffect } from "./persistent-spell-area-binding.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
@@ -20,17 +25,12 @@ import {
 } from "./linked-defense-damage-share.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
 
-/** A persistent area whose caster loses it when a strong wind reaches it. */
-export type StrongWindEndedPersistentAreaEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "persistentAreaTrait" | "persistentAreaSaveComposite" }
->;
-
-export function strongWindEndsPersistentArea(
+export function environmentEndsPersistentArea(
   state: BattleState,
   effect: BattleActiveEffect,
-): effect is StrongWindEndedPersistentAreaEffect {
+): effect is EnvironmentEndedPersistentAreaEffect {
   return (
+    sunlightEndsSpellCreatedDarkness(state, effect) ||
     effect.kind === "persistentAreaTrait" ||
     (effect.kind === "persistentAreaSaveComposite" &&
       boundPersistentAreaSaveCompositeEffect(state, effect)?.hazard.kind ===
@@ -55,15 +55,15 @@ export function resolveDispersePersistentAreaCommand(
     return invalidResult(
       input.state,
       "invalidFill",
-      "persistent-area strong-wind dispersal uses no fills.",
+      "ending a persistent area for its environment uses no fills.",
     );
   }
   /* v8 ignore stop -- @preserve */
   const persistentArea = [...input.state.combatants.values()]
     .flatMap((combatant) => combatant.activeEffects)
     .find(
-      (effect) =>
-        strongWindEndsPersistentArea(input.state, effect) &&
+      (effect): effect is EnvironmentEndedPersistentAreaEffect =>
+        environmentEndsPersistentArea(input.state, effect) &&
         effect.areaId === input.subject.areaId,
     );
   if (persistentArea === undefined) {
@@ -73,9 +73,9 @@ export function resolveDispersePersistentAreaCommand(
       "persistent area is no longer active.",
     );
   }
-  const nextState = breakBattleConcentration(
+  const nextState = stateAfterPersistentAreaSpellEnds(
     input.state,
-    persistentArea.sourceCombatantId,
+    persistentArea,
   );
   return {
     tag: "resolved",

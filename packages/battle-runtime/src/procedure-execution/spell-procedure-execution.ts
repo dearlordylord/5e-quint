@@ -1189,6 +1189,21 @@ export type ControlledVerticalSuspensionSpellProcedureExecution =
     readonly targeting: SpellTargetListTargeting;
   };
 
+export type SunlightEmissionSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly dimAdditionalFeet: MovementFeet;
+    readonly dispelledSpellCreatedDarknessMaxSpellLevel: BattleSpellEffectLevel;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "sunlightEmission";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "pointOrObjectOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    };
+  };
+
 export type MagicalDarknessPointOriginSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -2203,6 +2218,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly fixedCostMovementReplacement: FixedCostMovementReplacementSpellProcedureExecution;
   readonly controlledVerticalSuspension: ControlledVerticalSuspensionSpellProcedureExecution;
   readonly magicalDarknessPointOrigin: MagicalDarknessPointOriginSpellProcedureExecution;
+  readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;

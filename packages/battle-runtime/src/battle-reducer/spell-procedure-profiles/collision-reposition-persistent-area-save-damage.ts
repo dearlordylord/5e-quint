@@ -666,22 +666,15 @@ function isRamMovablePersistentAreaRepresentation(
   ) {
     return false;
   }
-  // Daylight is a Sphere too, but shedding light is all it does.
-  if (
-    mechanics.initialPhase === undefined &&
-    mechanics.operations.every(
-      ({ effect }) => effect.kind === "emit_bright_and_dim_illumination",
-    )
-  ) {
-    return false;
-  }
   // Keep the gate stable when one of the required lifecycle triggers is
   // malformed: Flaming Sphere's authored ignition/light witnesses still
   // identify this sibling while the projection reports the exact bad branch.
+  // A flame sheds ordinary light, so sunlight is another procedure's.
   return mechanics.operations.some(
     ({ effect }) =>
       effect.kind === "ignite_objects" ||
-      effect.kind === "emit_bright_and_dim_illumination",
+      (effect.kind === "emit_bright_and_dim_illumination" &&
+        effect.sunlight !== true),
   );
 }
 

@@ -199,6 +199,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   controlledVerticalSuspension: { executionClass: "actionCast" },
   weaponAttackDamageEnhancement: { executionClass: "bonusActionCast" },
   magicalDarknessPointOrigin: { executionClass: "actionCast" },
+  sunlightEmission: { executionClass: "actionCast" },
   makeStable: { executionClass: "actionCast" },
   reviveDeadCreature: { executionClass: "actionCast" },
   markedDamageRider: { executionClass: "bonusActionCast" },
