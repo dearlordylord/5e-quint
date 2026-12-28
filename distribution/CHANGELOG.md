@@ -19,6 +19,9 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
+- Fixed: when Breath Weapon, Land's Aid or Sear Undead dropped a creature to 0 Hit
+  Points in a battle with a Fiend Warlock, the question for Dark One's Blessing
+  was asked and its answer refused, so the feature could never finish.
 - Added: Silence works in battle. Its cast asks one `spellAreaChoice` for a
   `pointOriginSphere`, answered with `kind: "soundlessArea"`, a name for the area
   (`areaId`) and the creatures entirely inside it (`insideIds`, the caster too if

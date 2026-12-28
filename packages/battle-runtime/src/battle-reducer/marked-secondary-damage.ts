@@ -59,7 +59,9 @@ import {
   resolveDamageRelationshipApplication,
   damageRelationshipFillBelongsToEvent,
   isDamageRelationshipAnswer,
+  type DamageRelationshipApplicationInput,
 } from "./damage-relationship-decisions.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
   currentActorId,
@@ -603,6 +605,7 @@ export function settleAttributedCreatureDamage(
   fills: readonly BattleFill[],
   battleObserverSenses: BattleObserverSenses | undefined,
   timing: "immediate" | "afterPrimaryReaction" = "immediate",
+  scope?: DamageRelationshipApplicationInput["scope"],
 ): AttributedDamageResult {
   const offer = markedSecondaryDamageOffer(primary);
   const prepared =
@@ -621,6 +624,7 @@ export function settleAttributedCreatureDamage(
     application: prepared.primary,
     damageEventHoleId: event,
     fills,
+    ...optionalProperty("scope", scope),
   });
   if (related.tag !== "ok") return related;
   const consumedRelationships = related.consumedFills;
