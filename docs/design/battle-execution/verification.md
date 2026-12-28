@@ -192,7 +192,18 @@ Independent expectations precede the new test's results. The [same-process publi
 
 - Match the corrected save's successful outbound response by request ID. A separate SQLite connection must observe R+1. Withhold the frame and SIGKILL only the owning process before cleanup. The parent must observe actual signal exit before starting a distinct consumer PID.
 - Consumer state comes only from the same SQLite session and static deployment registry. Lookup identifiers and diagnostic receipt metadata are allowed. A seeded world, live token, accepted-input reconstruction and producer closures are not. Compare a logical row digest before public reads, since WAL and checkpoint operations can change file bytes.
-- Recover the original Touch 3d6 question publicly, reject old replies without a record change, and finish once. Recheck paid resources after settlement, expected Wizard 18 to 14 to 17 and Ogre 59 to 53, three actual End Turns and the Concentration-dependent repeat offer.
+- Recover the original Touch 3d6 question publicly, reject old replies without a record change, and finish once. Recheck paid resources after settlement, expected Wizard 18 to 14 to 17 and six damage to Ogre from its recorded starting HP, three actual End Turns and the Concentration-dependent repeat offer.
 - Missing and poisoned dependencies need a separately retained still-pending Ray save. Do not assume every post-Ray snapshot needs the child implementation; use its actual archive. A poisoned new corrected save must reach the selected callback and refuse without publishing.
 
 The parent may prepare the initial stored scene. Producer and consumer must each execute their own MCP host in separate processes. Consumer preparation cannot reconstruct that scene. This checks process termination on the current Node and format, not power-loss or fsync guarantees. Preserve versioned implementation IDs and one publication owner.
+
+## Public admission of selected Ray
+
+Independent expectations precede the public driver's results. Start from public `start_battle`, prepare Ray through offered actions, end its turn and begin native Action Touch. Select the exact offered Ray release, answer Ray, restore its returned wrong-hole retry, correct the answer and finish the same Touch. Cover regular/ChatGPT and both Concentration outcomes through actual End Turns and `end_battle`, checking returned sheets and one set of costs. Record initial HP rather than copying totals from another scene.
+
+- A structurally valid but illegal reaction command for that exact offered child must return `reactionCommandIssue` before deployment selection. Require zero selector calls and unchanged accepted prefix, archive, continuation, world, frontier and costs. A separate native-default control must use the same input. Native domain-invalid retention may advance revision and activity metadata; do not describe this as no publication or permit gameplay changes.
+- An unknown selected implementation must return a tool error with the entire stored record unchanged, even when another candidate is registered. No native fallback is allowed.
+- A configured dependency map without selection, or an explicit decline, must retain native execution without invoking the candidate or recording selected metadata.
+- Restore the returned retry with a selector that throws. The selector must remain unused. A callback poisoned only for the new corrected answer must receive and refuse that answer while preserving the pending question and world; removing poison must permit the same selected Ray and original Touch to finish.
+
+Independent source review confirms the distinction between retained domain-invalid metadata and non-retained tool errors. That clarification preserves the existing MCP retention contract rather than expanding this experiment into a protocol change. This public matrix does not establish cold recovery of the new admission path or authorize production cutover.
