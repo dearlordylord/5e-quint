@@ -8,7 +8,8 @@
   for up to a minute of Concentration. No attack, spell, area, aura, hold or
   Reaction gets from it to another creature or back. It isn't offered movement,
   but the new action `rollEnclosingBarrier` (MCP tool `roll_enclosing_barrier`)
-  rolls the sphere up to half its Speed. The spell ends when the creature teleports
+  rolls the sphere up to half its Speed, and an enclosed caster isn't offered
+  spells that leave an area in place. The spell ends when the creature teleports
   out, and Dispel Magic can target the sphere from outside. The readings are in
   ASSUMPTIONS A175.
 - Breaking: `characterSheetResources` lists each recovery that works once until a Long
