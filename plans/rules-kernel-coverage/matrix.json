@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 296,
-    "covered": 279,
+    "total": 297,
+    "covered": 280,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 248,
+      "battle": 249,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 279,
+      "covered": 280,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 262,
+    "total": 263,
     "bySubject": {
-      "battle-hole-family": 136,
+      "battle-hole-family": 137,
       "battle-fill-kind": 79,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 192,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 70,
+      "table-owned-fact": 71,
       "unsupported-dead-branch": 0
     }
   },
@@ -10477,6 +10477,39 @@
       "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     },
     {
+      "id": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/mounted-combat.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/mounted-combat.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["spell.invocation-creature-summoning"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
+        "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/mounted-combat.ts",
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Mounted Combat",
+        ".references/srd-5.2.1/spells.md#Find Steed",
+        "UBIQUITOUS_LANGUAGE.md#Mounted Combat"
+      ],
+      "title": "A caster rides the steed its spell summoned: mounting and dismounting for half its Speed, directing the mount's movement and its one action, whose turn the mount takes, and the saving throw against falling off"
+    },
+    {
       "id": "BATTLE.SPELL.ENCLOSING_BARRIER",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -10954,6 +10987,18 @@
       "holeKind": "targetSpatialFacts",
       "id": "BattleAttachedMonsterReachFactsHole",
       "reason": "Whether another creature is within 5 feet of an attached monster is table spatial evidence. The battle only checks that the fact names that creature and that monster before the creature's action detaches it.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleMountReachFactsHole",
+      "reason": "Whether a rider is within 5 feet of the creature it mounts is table spatial evidence. The battle only checks that the fact names that rider and that mount before the rider gets on.",
       "subject": "battle-hole-family"
     },
     {
@@ -14838,7 +14883,10 @@
       "profileId": "unit-feature.giant-ancestry-damage-taken"
     },
     {
-      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "obligationIds": [
+        "BATTLE.SPELL.CREATURE_SUMMONING",
+        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
+      ],
       "profileId": "spell.invocation-creature-summoning"
     },
     {
@@ -20320,6 +20368,12 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Random turns of a caster, its steed and a foe: mounting, dismounting, directing the steed, dropping Prone and standing up, an Incapacitated rider, Shoves that push either of them or knock it Prone, and the saves against falling off, checked against the mounted combat model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
@@ -20335,6 +20389,18 @@
       "evidence": "Run-block evidence for both ends of the forms and the range, a taken id, the Initiative order after a casting, a replacement under a new and under the same id, another spell and another caster that replace nothing, and leaving at 0 Hit Points or the summoner's death only when the spell says so.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one rider and its mount: when it can mount and dismount and what that costs, the movement and the one action the mount has on its rider's turn, whether the mount still takes a turn of its own, and when a rider owes the saving throw against falling off and what it settles.",
+      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for what mounting takes, a mount that moves and acts on the turn it is mounted, its three actions, mounting twice in a turn, which mounts have a turn of their own, an Incapacitated rider, a Prone mount, what asks for the saving throw against falling off, and both of its results.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -22257,6 +22323,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
       "role": "semantic-core"
     },
     {
@@ -32205,6 +32281,29 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "all-block",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt"
       ],
       "status": "generation-subset-clean"
     },
