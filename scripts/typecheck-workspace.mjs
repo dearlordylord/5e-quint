@@ -117,9 +117,9 @@ function main() {
       };
     });
   const { alone } = typecheckPlan(shared, packages);
-  const passed = [
-    run("pnpm", ["--filter", "@dnd/mcp", "run", "check:continuation-codec"]),
-    run("pnpm", ["exec", "tsc", "-p", CONFIG, "--checkers", "2"]),
+  const passed =
+    run("pnpm", ["--filter", "@dnd/mcp", "run", "check:continuation-codec"]) &&
+    run("pnpm", ["exec", "tsc", "-p", CONFIG, "--checkers", "2"]) &&
     run("pnpm", [
       ...alone.flatMap(({ name }) => ["--filter", name]),
       "--workspace-concurrency=1",
@@ -127,9 +127,8 @@ function main() {
       "--no-bail",
       "run",
       "typecheck",
-    ]),
-  ];
-  process.exitCode = passed.every(Boolean) ? 0 : 1;
+    ]);
+  process.exitCode = passed ? 0 : 1;
 }
 
 if (
