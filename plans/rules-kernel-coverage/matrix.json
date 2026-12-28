@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 289,
-    "covered": 272,
+    "total": 290,
+    "covered": 273,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 241,
+      "battle": 242,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 272,
+      "covered": 273,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 258,
+    "total": 260,
     "bySubject": {
-      "battle-hole-family": 133,
-      "battle-fill-kind": 78,
+      "battle-hole-family": 134,
+      "battle-fill-kind": 79,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 191,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 67,
+      "table-owned-fact": 69,
       "unsupported-dead-branch": 0
     }
   },
@@ -10332,6 +10332,31 @@
         ".references/srd-5.2.1/rules-glossary.md#Attack Roll"
       ],
       "title": "An ordinary projectile launched at a target behind a standing wall of wind misses, whatever its attack roll shows"
+    },
+    {
+      "id": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-accompanied-teleportation"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
+        "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Dimension Door",
+        ".references/srd-5.2.1/rules-glossary.md#Teleportation"
+      ],
+      "title": "Battle spell teleports its caster and one willing creature beside it, or, when either would arrive in a blocked space, damages both with one roll and leaves them where they were"
     }
   ],
   "battleHoleFrontier": [
@@ -13171,6 +13196,30 @@
       "id": "BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole",
       "reason": "Conjure Animals rolls its slot-scaled Slashing damage only after a failed save against the pack. Shared HP damage and generic damage disposition own damage application.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "accompaniedTeleportation",
+      "id": "BattleAccompaniedTeleportationHole",
+      "reason": "The destination, the willing creature brought along and whether the arrival is clear or blocked are caller/table spatial evidence. The accompanied teleportation obligation owns the distances the spell allows and what a blocked arrival does.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+      ],
+      "fillKind": "accompaniedTeleportation",
+      "followUpTaskIds": [],
+      "id": "accompaniedTeleportation",
+      "reason": "The table answers for the destination, the companion's will and a blocked arrival; the reducer checks the distances and the companion it named, and doesn't derive visibility, occupancy or coordinates.",
+      "subject": "battle-fill-kind"
     }
   ],
   "profileObligations": [
@@ -14497,6 +14546,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.giant-ancestry-damage-taken"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
+      "profileId": "spell.invocation-accompanied-teleportation"
     }
   ],
   "qntOwnerRoles": [
@@ -19914,6 +19967,18 @@
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Models which teleports the spell can make (its range, and a willing companion near the caster at both ends), that one blocked space fails both travellers' teleportation, and what each traveller comes out with: its destination, or its old place and the shared roll's damage.",
+      "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both ends of the range, a companion that is unwilling or too far at either end, a clear arrival of both, either or both spaces blocked, and one roll that damages both.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22030,6 +22095,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-access-free-cast.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt",
       "role": "semantic-core"
     },
     {
@@ -31576,6 +31651,30 @@
         "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "import",
+        "int",
+        "all-block",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -31836,6 +31935,7 @@
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",
+    "spell.invocation-accompanied-teleportation",
     "spell.invocation-acid-arrow-attack-timing",
     "spell.invocation-after-hit-damage",
     "spell.invocation-after-hit-damage-illumination",

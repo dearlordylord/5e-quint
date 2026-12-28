@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/dimension-door-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "dimension_door",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

@@ -2425,26 +2425,28 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must consume destination description/visualization facts, willing adjacent passenger facts, range, destination and passenger placement, occupied-or-filled collision checks, Force damage on failed arrival, and atomic teleport failure/success. Map coordinates, visibility, description interpretation, occupancy, object fill, and nearest destination placement belong to the table/spatial owner rather than copied spell state.",
+      "reason": "The Ready action offers only the spell procedures it can release, and none of those that teleport is among them.; The battle doesn't know the distance between a traveller and its grappler or its grappled target after the teleport. The table ends the grapple with Release Grapple (ASSUMPTIONS A172).",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Dimension Door admission owner",
+        "reason": "Dimension Door support is a spell-slot teleport with table-supplied spatial facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/dimension_door.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Dimension Door",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -2453,14 +2455,14 @@
             "lineStart": 1380,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Dimension Door",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -2469,14 +2471,14 @@
             "lineStart": 8299,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Dimension Door",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:warlock_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -2485,14 +2487,14 @@
             "lineStart": 9521,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Dimension Door",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_dimension_door",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -2501,7 +2503,7 @@
             "lineStart": 10943,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -8467,8 +8469,8 @@
       "numerator": 927,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 620,
-        "accepted-no-battle-effect": 307,
+        "accepted": 624,
+        "accepted-no-battle-effect": 303,
         "owner-evidence-required": 3
       }
     },
@@ -19014,17 +19016,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 264,
-      "numerator": 264,
+      "denominator": 265,
+      "numerator": 265,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 55,
+      "not-applicable": 56,
       "witness-present": 209
     },
     "rowsByStatus": {
-      "not-applicable": 55,
-      "not-required": 65,
+      "not-applicable": 56,
+      "not-required": 64,
       "witness-present": 209
     }
   },
@@ -21069,9 +21071,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 58,
+      "profile-subset-supported": 59,
       "supported-profile": 206,
-      "unsupported-profile": 65
+      "unsupported-profile": 64
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 8,

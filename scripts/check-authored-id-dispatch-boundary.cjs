@@ -1389,12 +1389,19 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
   ),
   ...exactCollisionsAt(
     "teleport",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts",
+    [{ identifier: "teleport", roles: ["discriminant-literal"] }],
+    "teleport names the Surface effect that relocates a creature",
+  ),
+  ...exactCollisionsAt(
+    "teleport",
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts",
     [
       {
         identifier: "teleportDestination",
-        roles: ["declaration-identifier", "discriminant-literal"],
+        roles: ["discriminant-literal", "protocol-array-member"],
       },
+      { identifier: "selfTeleport", roles: ["protocol-array-member"] },
       {
         identifier: "Teleport destination does not match this spell act.",
         roles: ["execution-diagnostic"],

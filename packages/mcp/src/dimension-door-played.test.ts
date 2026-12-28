@@ -147,7 +147,7 @@ const WRONG_TELEPORTS = [
     wrongTeleport({ caster: { actorId: WARLOCK } }),
     "The teleport must be the caster's own",
   ],
-  [wrongTeleport({ caster: { distanceFeet: 0 } }), "within 500 feet"],
+
   [wrongTeleport({ caster: { distanceFeet: 505 } }), "within 500 feet"],
   [
     wrongTeleport({ companion: { combatantId: CASTER } }),
@@ -192,11 +192,13 @@ const WRONG_ROLLS = [
   [2, 2, 2, 0],
 ].map((results) => rollsSpellDamage(...results));
 
-/** Chooses to cast, and leaves its first question open. */
-async function asksWhereTo(table: Table): Promise<Played> {
-  await expect(table.act(castsDimensionDoor, [])).rejects.toThrow(
-    "Nobody answers",
-  );
+/** Casts, and leaves open the question that the answers don't get past. */
+async function castsUpTo(
+  table: Table,
+  refusal: string,
+  ...answers: readonly Answer[]
+): Promise<Played> {
+  await expect(table.act(castsDimensionDoor, answers)).rejects.toThrow(refusal);
   return table.played("read_battle_state", {});
 }
 
@@ -327,7 +329,11 @@ describe.each(SURFACES)(
       async (table) => {
         const endTurn = await endTurnCall(table);
         const before = await table.played("read_battle_state", {});
-        const asked = await asksWhereTo(table);
+        const asked = await castsUpTo(
+          table,
+          "within 500 feet",
+          wrongTeleport({ caster: { distanceFeet: 0 } }),
+        );
         for (const [wrong, refusal] of WRONG_TELEPORTS)
           await expect(table.settle(asked, [wrong])).rejects.toThrow(refusal);
         await insistsOnAnAnswer(table, surface, endTurn);
@@ -346,10 +352,11 @@ describe.each(SURFACES)(
       async (table) => {
         const endTurn = await endTurnCall(table);
         const before = await table.played("read_battle_state", {});
-        await expect(
-          table.act(castsDimensionDoor, [teleportsAway(WARLOCK, "blocked")]),
-        ).rejects.toThrow("Nobody answers");
-        const asked = await table.played("read_battle_state", {});
+        const asked = await castsUpTo(
+          table,
+          "Nobody answers",
+          teleportsAway(WARLOCK, "blocked"),
+        );
         for (const wrong of WRONG_ROLLS)
           await expect(table.settle(asked, [wrong])).rejects.toThrow(
             /filled (dice|die)|greater than or equal to 1/u,
@@ -367,7 +374,7 @@ describe.each(SURFACES)(
     );
 
     played("tells the table what to report", async (table) => {
-      await asksWhereTo(table);
+      await castsUpTo(table, "Nobody answers");
       // The regular surface says it beside the fill, and ChatGPT beside the question.
       const told =
         surface === "regular"

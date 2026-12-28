@@ -116,6 +116,7 @@
   "darkness spell.invocation-magical-darkness-point-origin battle subset",
   "death_ward spell.invocation-damage-zero-hit-point-protection battle subset",
   "defense unit-feature.passive-armor-class-bonus battle",
+  "dimension_door spell.invocation-accompanied-teleportation battle subset",
   "dispel_evil_and_good spell.creature-type-protection-and-charm battle subset",
   "dispel_magic spell.invocation-ongoing-spell-ending battle subset",
   "dissonant_whispers spell.invocation-damage-save-or-attack battle",
