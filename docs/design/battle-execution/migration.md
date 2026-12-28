@@ -312,3 +312,15 @@ Replayed the failed-Concentration Action witness on local branch `research/1349-
 pnpm --filter @dnd/battle-runtime test --maxWorkers=1 --no-file-parallelism \
   src/battle-runtime-readied-attack-transaction.test.ts -t 'Action.*maintained false, stale save false'
 ```
+
+### Admission-owned caller enters the native child
+
+**Adjust at the entry boundary.** A new executable candidate on local branch `research/1349-admission-caller-trial`, revision `16d70a1cc9`, selects the Touch caller from the offered act and uses shared target, attack and resource procedures to open the paid hit. It supplies a resolved continuation marker and attempts to invoke the native Ray through `settleBattleRuntimeTransaction`. The first observable failure is the Ray release choice. Runtime reports `unsettledInterruptStack`, depth 1, because the new caller opened the window without a registered pending transaction. The Ray has not run, and the intended private return interception is not reached. This is a new candidate result, earlier than the old completed-parent overlay's End Turn failure.
+
+The candidate test fails both with differential checks enabled and with `LAB_SKIP_NATIVE_PARENT=1`. A separate validator control passes with the comparator absent. It verifies that well-shaped damage dice with an attack-hole ID are rejected. That control refuted a proposed review finding about missing hole identity checks. The existing validator derives the expected damage-hole ID before checking dice.
+
+Reproduce from the experiment branch with `LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts`. The new full run has one failing candidate and one passing control. The files and limitations are documented beside that branch's test. The main production route remains governed by the existing transaction.
+
+The laboratory also fails package typecheck with seven diagnostics: its inferred invocation is broader than the shared damage helpers accept and loses the repeat-duration refinement. Vitest executes the refusal witness without that static check. This is a preserved negative experiment, not a typechecked replacement or evidence for the requested restored-damage tail.
+
+The next change to test is registration of a pending candidate invocation with Runtime before the native child window opens. That entry must preserve one owner and privately return to the candidate after child closure. Reuse the failed Ray release as the first gate, then require the restored retry, Touch damage and End Turn checks already specified. Removing the unsettled-stack check or introducing another Touch-specific payment record does not meet the migration conditions.

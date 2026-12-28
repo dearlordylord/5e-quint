@@ -1,10 +1,10 @@
 # Battle execution roadmap
 
-**Next viable experiment, phase 1.** [Select the composed caller at cast admission](migration.md#paid-hit-trial-on-pinned-master). Return the native Ray's settled world privately to that caller and check it asks for Touch damage before allowing End Turn. First run the failed-save Action case with restored retry. The current bridge reaches the right HP but cannot end the turn, or closes the act before Touch's damage if it exposes the Ray as the final result.
+**Next viable experiment, phase 1.** [Register the pending caller before the native Ray window opens](migration.md#admission-owned-caller-enters-the-native-child). The admission-owned candidate fails at Ray release with `unsettledInterruptStack` because no pending transaction owns the window. First prove native child entry under one owner, then require the restored retry, Touch damage and actual End Turn.
 
 **Production migration is paused.** The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to let Core procedures call each other without knowing how play pauses or resumes. The execution mechanism should need no knowledge of Reactions. The [current transaction](migration.md#current-frontier) still owns play. Wrong Grease Shield offers, unasked saves and fresh-process publication remain open.
 
-**Pending owner decision** — none. **Last evidence** — [phase 1 controls and negative trials](experiments/paid-hit/README.md#current-master-comparison-and-stop-condition) on `04c77f646c`. The existing Runtime passes the completed-Ray retry, pays once and advances initiative. The tried replacements hit the payment or return stop condition. Keep the current route while reconsidering the boundary.
+**Pending owner decision** — none. **Last evidence** — [new candidate entry failure and independent damage validator control](migration.md#admission-owned-caller-enters-the-native-child). The candidate fails with the old parent comparator disabled. It reaches neither Ray completion nor Touch damage. Existing Runtime controls remain passing.
 
 ## Run the work
 
