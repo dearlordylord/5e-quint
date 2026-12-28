@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createsCaster } from "./created-casters.test-support.ts";
 import {
   attacksFrom,
+  castsAtWilling,
   failsSave,
   misses,
   noting,
@@ -115,7 +116,7 @@ const choosesTheCircle: Answer = (hole) => {
 async function startsBattle(table: Table): Promise<void> {
   await createsCaster(table, "wizard9", {
     name: WIZARD,
-    alsoPrefers: ["magic_circle", "dispel_magic", "shield"],
+    alsoPrefers: ["magic_circle", "dispel_magic", "shield", "resilient_sphere"],
   });
   const { refused, text } = await table.call("start_battle", {
     battleId: "battle:magic-circle",
@@ -299,7 +300,25 @@ describe.each(SURFACES)(
           reports("in", `${WIZARD}, ${SATYR}`),
         );
 
+        await table.endTurn();
+        await table.act(casts("Use Resilient Sphere."), [
+          castsAtWilling(WIZARD),
+        ]);
+        // Sphere spent the Magic action; observe its roll on a fresh turn.
         await roundPasses(table);
+        expect((await table.acts()).some(casts("Roll Enclosing Barrier"))).toBe(
+          true,
+        );
+        // Membership is a physical report, even while the Circle's caster is enclosed.
+        await reportsInside(surface, table, [WIZARD, SATYR]);
+        expect(await summaries(table)).toContain(
+          reports("in", `${WIZARD}, ${SATYR}`),
+        );
+        await table.act(casts("End Concentration"), []);
+        expect((await table.acts()).some(casts("Roll Enclosing Barrier"))).toBe(
+          false,
+        );
+        await table.endTurn();
         expect((await satyrAttacks(table, misses)).rollMode).toBe(
           "disadvantage",
         );
