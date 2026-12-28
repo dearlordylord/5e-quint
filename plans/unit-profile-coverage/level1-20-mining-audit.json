@@ -35,10 +35,10 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 83,
+      "catalog-installed-owner-evidence-present": 84,
       "catalog-only/dead-for-now": 43,
       "missing-authored-record": 38,
-      "missing-authored-runtime-closed": 6
+      "missing-authored-runtime-closed": 5
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -56,14 +56,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 764,
-      "accepted-no-battle-effect": 519,
+      "accepted": 765,
+      "accepted-no-battle-effect": 518,
       "battle-runtime-required": 82,
       "owner-evidence-required": 146
     },
     "rowsByCatalogAdmission": {
-      "installed": 1244,
-      "not-installed": 267
+      "installed": 1245,
+      "not-installed": 266
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 328,
@@ -78,12 +78,12 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 768,
+      "catalog-installed-owner-evidence-present": 769,
       "catalog-installed-owner-evidence-required": 5,
       "catalog-only/dead-for-now": 266,
       "class-progression-follow-up-required": 78,
       "missing-authored-record": 82,
-      "missing-authored-runtime-closed": 9,
+      "missing-authored-runtime-closed": 8,
       "non-runtime": 240
     },
     "rowsByLevelBand": {
@@ -134,9 +134,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 234,
-      "profile-subset-supported": 231,
+      "profile-subset-supported": 232,
       "supported-profile": 408,
-      "unsupported-profile": 638
+      "unsupported-profile": 637
     }
   },
   "rows": [
@@ -64366,26 +64366,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/resilient_sphere.json",
+          "state": "authored-record-present",
+          "unitId": "resilient_sphere"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future barrier containment Spell Effect plus table/spatial object and movement owner",
-          "reason": "A future owner must carry enclosed target identity, failed-save admission, barrier blocking/interdiction, inside/outside damage prevention, damage immunity, breathing exception, push/roll movement, external movement, and Disintegrate destruction. Table/spatial ownership must supply object size, spaces, movement, external movers, and inside/outside relation without duplicating map or damage state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table spatial owner; future Disintegrate Spell Effect owner; tracked ongoing spell occurrence owner for Antimagic Field",
+          "reason": "Battle doesn't track where objects are, so the table settles which ones the sphere holds or keeps out.; The sphere weighs nothing and battle holds no positions, so the table moves it and the creature in it.; Disintegrate isn't an installed Unit yet. Its owner can end the sphere with the enclosing barrier's own end.; That owner suppresses the ongoing spell occurrences it tracks. This spell's barrier isn't among them yet, so the table settles it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "resilient_sphere"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -84630,26 +84632,28 @@
       "spellName": "Resilient Sphere",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/resilient_sphere.json",
+          "state": "authored-record-present",
+          "unitId": "resilient_sphere"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future barrier containment Spell Effect plus table/spatial object and movement owner",
-          "reason": "A future owner must carry enclosed target identity, failed-save admission, barrier blocking/interdiction, inside/outside damage prevention, damage immunity, breathing exception, push/roll movement, external movement, and Disintegrate destruction. Table/spatial ownership must supply object size, spaces, movement, external movers, and inside/outside relation without duplicating map or damage state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table spatial owner; future Disintegrate Spell Effect owner; tracked ongoing spell occurrence owner for Antimagic Field",
+          "reason": "Battle doesn't track where objects are, so the table settles which ones the sphere holds or keeps out.; The sphere weighs nothing and battle holds no positions, so the table moves it and the creature in it.; Disintegrate isn't an installed Unit yet. Its owner can end the sphere with the enclosing barrier's own end.; That owner suppresses the ongoing spell occurrences it tracks. This spell's barrier isn't among them yet, so the table settles it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "resilient_sphere"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

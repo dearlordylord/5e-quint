@@ -322,7 +322,6 @@
   "mirror_image spell.invocation-mirror-image-hit-interception battle",
   "mislead character-sheet.mislead-session-invocation sheet subset",
   "mislead table-caller.mislead-illusion-remote-senses sheet subset",
-  "misty_step spell.invocation-self-teleport battle",
   "modify_memory character-sheet.modify-memory-session-invocation sheet subset",
   "modify_memory table-caller.modify-memory-edit-contract sheet subset",
   "monk_ability_score_improvement_l4 character-creation.class-feature-feat-choice sheet",

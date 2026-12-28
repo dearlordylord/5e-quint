@@ -305,52 +305,6 @@ export const twoOgresAnd = (build: Builder) =>
     ],
   });
 
-const wizardEight = wizardLevelPathScenario.levels[8];
-
-/** The Wizard, who learned and prepared this spell in place of Wall of Fire. */
-const resilientSphereWizardScenario = {
-  ...wizardLevelPathScenario,
-  levels: {
-    ...wizardLevelPathScenario.levels,
-    8: {
-      choices: wizardEight.choices.map((choice) => ({
-        ...choice,
-        optionIds: choice.optionIds.map((id) =>
-          id === "wall_of_fire" ? "resilient_sphere" : id,
-        ),
-      })),
-    },
-  },
-};
-
-/** A Wizard 9 who has Resilient Sphere ready, on its turn before the Ogres'. */
-const resilientSphereCasterAnd = (
-  ...ogreIds: readonly (typeof OGRE | typeof SECOND_OGRE)[]
-) =>
-  battleOf({
-    battleIdText: "battle:resilient-sphere",
-    characters: [
-      characterSheet({
-        characterIdText: "character:caster",
-        combatantId: combatantId(CASTER),
-        build: createClassLevelPathBuild(
-          resilientSphereWizardScenario,
-          unitLibrary,
-          9,
-        ),
-        initiative: 20,
-        unitLibrary,
-      }),
-    ],
-    monsters: ogreIds.map((id, index) => ogre(id, 10 - index)),
-  });
-
-export const resilientSphereCasterAndOgre = () =>
-  resilientSphereCasterAnd(OGRE);
-
-export const resilientSphereCasterAndTwoOgres = () =>
-  resilientSphereCasterAnd(OGRE, SECOND_OGRE);
-
 /** A Berserker 10 beside a spellcaster 9, whose turn it is. */
 export function berserkerAndCaster(
   scenario: typeof bardLevelPathScenario | typeof wizardLevelPathScenario,
