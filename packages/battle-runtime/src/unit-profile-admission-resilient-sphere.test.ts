@@ -78,6 +78,14 @@ import {
   withEnclosingBarrier,
   withFreshTurn,
 } from "./resilient-sphere.test-support.ts";
+import {
+  onlySilence,
+  reportInside,
+  silencedBy,
+  silenceSpellId,
+  sorceryPointsLeft,
+  subtleSorcerer,
+} from "./soundless-area.test-support.ts";
 import { monster } from "./stat-block-attack-rider.test-support.ts";
 import {
   antimagicFieldUnitId,
@@ -135,6 +143,9 @@ function isEnclosed(state: BattleState, id: CombatantId) {
     ({ kind }) => kind === "enclosingBarrier",
   );
 }
+
+const conditionsOf = (state: BattleState, id: CombatantId) =>
+  combatantConditions(state, requireCombatant(state, id));
 
 function subjectNames(state: BattleState): readonly string[] {
   return discoverBattleActCandidates(state).map(({ subject }) =>
@@ -308,6 +319,19 @@ describe("casting Resilient Sphere", () => {
     ]);
     expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
     expect(requireCombatant(state, spellTargetId).concentration).not.toBeNull();
+  });
+
+  test("takes Subtle Spell inside Silence, which costs its Sorcery Point", () => {
+    for (const save of ["failed", "succeeded"] as const) {
+      const battle = sphereBattle(subtleSorcerer(1));
+      const silenced = sessionWithState(
+        battle,
+        silencedBy(battle.state, allyId, [spellCasterId]),
+      );
+      const { state } = resilientSphereCast(silenced, spellTargetId, save);
+      expect(isEnclosed(state, spellTargetId)).toBe(save === "failed");
+      expect(sorceryPointsLeft(state, spellCasterId)).toBe(0);
+    }
   });
 
   test("the barrier survives saving and restoring the battle", () => {
@@ -567,6 +591,7 @@ describe("a spell that leaves an area behind", () => {
     [greaseUnitId, 1],
     [gustOfWindUnitId, 2],
     [moonbeamUnitId, 2],
+    [silenceSpellId, 2],
     ["sleet_storm", 3],
     ["spike_growth", 2],
     ["wall_of_fire", 4],
@@ -754,6 +779,43 @@ describe("an area that its caster left outside the barrier", () => {
     );
     expect(Number(requireCombatant(state, spellTargetId).hp)).toBe(
       Number(requireCombatant(session.state, spellTargetId).hp) - 2,
+    );
+  });
+
+  test("isn't there for an enclosed creature, if it stops sound", () => {
+    const inside = [spellCasterId, spellTargetId];
+    const battle = sphereBattle();
+    const silenced = sessionWithState(
+      battle,
+      silencedBy(battle.state, allyId, inside),
+    );
+    expect(
+      hasCondition(conditionsOf(silenced.state, spellTargetId), "deafened"),
+    ).toBe(true);
+
+    const enclosed = enclosing(silenced, spellTargetId);
+    expect(reportInside(enclosed, inside)).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        message: "A soundless area doesn't pass the barrier around a creature.",
+      },
+    });
+    expect(reportInside(enclosed, [spellCasterId])).toMatchObject({
+      tag: "settled",
+    });
+  });
+
+  test("loses a creature that stood in it once the sphere encloses it", () => {
+    const battle = sphereBattle();
+    const { state } = castResilientSphere(
+      sessionWithState(
+        battle,
+        silencedBy(battle.state, allyId, [allyId, spellTargetId]),
+      ),
+    );
+    expect(onlySilence(state).insideIds).toEqual([allyId]);
+    expect(hasCondition(conditionsOf(state, spellTargetId), "deafened")).toBe(
+      false,
     );
   });
 

@@ -105,6 +105,8 @@ const RUNTIME_NEEDS = {
   resolveGrantedFlightEnd: null,
   // The table's report of what the creature did, not the caster's act on it.
   completeSuggestedActivity: null,
+  // The report itself leaves out the creatures behind a barrier.
+  reportSoundlessAreaOccupants: null,
   // The phantasm is in the creature's mind, on its side of the barrier.
   dealPhantasmDamage: null,
   // The damage follows from a hit that reached the creature.
@@ -210,6 +212,7 @@ const LASTING_AREA_PROCEDURES: Readonly<
   persistentAreaSaveDamage: true,
   persistentAreaTrait: true,
   repeatableAreaSaveDamage: true,
+  soundlessArea: true,
 };
 
 /**

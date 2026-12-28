@@ -2369,7 +2369,6 @@ function resolveScalarBuff(
   return completeSpellActiveEffectCast({
     resolution: input,
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     applyEffect: (state) =>
       applyScalarBuffEffect(
         state,

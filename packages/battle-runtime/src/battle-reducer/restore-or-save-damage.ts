@@ -47,7 +47,7 @@ import { applyHpHealing } from "./damage-apply.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { featureTargetEvidenceIssue } from "./feature-target-evidence.ts";
 import { healingDiceTotal } from "./healing-dice.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   OTHER_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictionMessage,

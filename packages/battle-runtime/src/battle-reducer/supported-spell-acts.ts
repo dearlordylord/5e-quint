@@ -7,7 +7,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { characterSpellProcedure } from "../character-execution-queries.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
-import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
+import { spellInvocationIsPrevented } from "./soundless-area-spellcasting.ts";
 
 export function supportedSpellActs(
   state: BattleState,
@@ -18,8 +18,7 @@ export function supportedSpellActs(
       ...statBlockSpellProcedureInvocations(actor.origin.execution),
       ...creatureSpellEffectProcedures(actor),
     ].filter(
-      (invocation) =>
-        !activeOngoingFeaturesPreventSpellInvocation(state, actor, invocation),
+      (invocation) => !spellInvocationIsPrevented(state, actor, invocation),
     );
   if (!isCharacterBattleCreatureState(actor)) return [];
   return actor.origin.execution.procedureBindings
@@ -33,7 +32,6 @@ export function supportedSpellActs(
       return invocation === undefined ? [] : [invocation];
     })
     .filter(
-      (invocation) =>
-        !activeOngoingFeaturesPreventSpellInvocation(state, actor, invocation),
+      (invocation) => !spellInvocationIsPrevented(state, actor, invocation),
     );
 }

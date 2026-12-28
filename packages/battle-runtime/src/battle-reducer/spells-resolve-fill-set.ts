@@ -443,6 +443,7 @@ const SPELL_AREA_CHOICE_PROCEDURES = [
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
   "sunlightEmission",
+  "soundlessArea",
   "magicSuppressionEmanation",
   "persistentAreaSaveDamage",
   "areaMovementDistanceDamage",

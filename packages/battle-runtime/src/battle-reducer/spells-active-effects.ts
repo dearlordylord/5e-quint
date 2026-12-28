@@ -3,7 +3,7 @@ import {
   emanationAuraMembersWithout,
 } from "./emanation-aura.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
-import { barrierSeparates } from "./enclosing-barrier.ts";
+import { barrierSeparates, combatantIsEnclosed } from "./enclosing-barrier.ts";
 import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
@@ -49,6 +49,7 @@ export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.t
 import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { givesCondition } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { stateWithSoundlessAreasVacatedBy } from "./soundless-area.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
@@ -2041,14 +2042,17 @@ export function applyFailedSaveSpellConditionEffects(
 
 /**
  * A creature that leaves the battlefield, or that a barrier encloses, leaves
- * its grapples and the Emanations it is in, and its own Emanations lose the
- * members they had there.
+ * its grapples, the Emanations and the soundless areas it is in, and its own
+ * Emanations lose the members they had there.
  */
 export function stateWithoutTiesCut(state: BattleState): BattleState {
   const isAway = (id: CombatantId) =>
     combatantIsAwayFromBattlefield(state.combatants.get(id));
   return normalizeBattleGrapples({
-    ...state,
+    ...stateWithSoundlessAreasVacatedBy(
+      state,
+      (id) => isAway(id) || combatantIsEnclosed(state, id),
+    ),
     emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
       isAway(entry.originId)
         ? []

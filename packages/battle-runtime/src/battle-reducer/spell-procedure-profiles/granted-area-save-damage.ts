@@ -1021,7 +1021,6 @@ function resolveGrantedAreaSaveDamageAction(
     input,
     targetSelection.targetIds,
     { kind: GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.actionCost },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;

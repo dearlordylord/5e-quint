@@ -7,15 +7,12 @@
 // outside this owner.
 
 import type { BattleSubject } from "../battle-subjects.ts";
-import type {
-  BattleMagicSuppressionEmanationMembership,
-  BattleState,
-} from "../battle-state-execution.ts";
+import type { BattleState } from "../battle-state-execution.ts";
 import type {
   RuntimeSpellProcedureExecution,
   SpellProcedureExecution,
 } from "../character-execution.ts";
-import type { BattleAreaId, CombatantId } from "../identity.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   characterProcedureBinding,
   characterSpellProcedure,
@@ -25,6 +22,7 @@ import {
   spellInvocationIsSpellcasting,
   spellInvocationSpendsMagicAction,
 } from "./spell-turn-resources.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { boundPersistentAreaSaveDamageEffectForArea } from "./persistent-area-save-damage-binding.ts";
 
 type MagicSuppressionInterdictionKind = "spellcasting" | "magicAction";
@@ -42,12 +40,6 @@ type SpellActSubject = Extract<
     readonly tag: "actionSpell" | "bonusActionSpell" | "bonusActionDashSpell";
   }
 >;
-export type ActiveMagicSuppressionEmanationMembership = {
-  readonly areaId: BattleAreaId;
-  readonly sourceCombatantId: CombatantId;
-  readonly membership: BattleMagicSuppressionEmanationMembership;
-};
-
 const NON_SPELLCASTING_SPELL_ACT_PROCEDURES = [
   "spellCreatedHeldObjectAttack",
   "spellCreatedHeldObjectReEvoke",
@@ -55,18 +47,6 @@ const NON_SPELLCASTING_SPELL_ACT_PROCEDURES = [
   "spatialMeleeSpellAttackProxy",
   "movableLightManifestation",
 ] as const satisfies ReadonlyArray<SpellProcedureExecution["procedure"]>;
-
-export function combatantInsideActiveMagicSuppressionEmanation(
-  state: BattleState,
-  combatantId: CombatantId,
-): boolean {
-  return activeMagicSuppressionEmanationMemberships(state).some((membership) =>
-    magicSuppressionEmanationMembershipIncludesCombatant(
-      membership,
-      combatantId,
-    ),
-  );
-}
 
 export function battleSubjectInterdictedByMagicSuppressionEmanation(
   state: BattleState,
@@ -96,33 +76,6 @@ export function spellInvocationActInterdictedByMagicSuppressionEmanation(
     spellInvocationIsSpellcasting(invocation) ||
     spellInvocationSpendsMagicAction(invocation)
   );
-}
-
-export function activeMagicSuppressionEmanationMemberships(
-  state: BattleState,
-): readonly ActiveMagicSuppressionEmanationMembership[] {
-  return [...state.combatants.values()].flatMap((combatant) =>
-    combatant.activeEffects.flatMap((effect) =>
-      effect.kind === "magicSuppressionEmanation"
-        ? [
-            {
-              areaId: effect.areaId,
-              sourceCombatantId: effect.sourceCombatantId,
-              membership: effect.auraMembership,
-            },
-          ]
-        : [],
-    ),
-  );
-}
-
-export function magicSuppressionEmanationMembershipIncludesCombatant(
-  membership: ActiveMagicSuppressionEmanationMembership,
-  combatantId: CombatantId,
-): boolean {
-  return combatantId === membership.sourceCombatantId
-    ? membership.membership.originIncluded
-    : membership.membership.nonOriginCombatantIds.includes(combatantId);
 }
 
 function magicSuppressionSubjectInterdiction(

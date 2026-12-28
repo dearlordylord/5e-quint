@@ -436,11 +436,9 @@ export function resolveSpatialManifestationPersistentArea(
   input: SpellProcedureProfileResolveInput<SpatialManifestationSpellInvocation>,
 ): BattleResolutionResult {
   return resolveSpatialManifestationPersistentAreaSpellAct({
-    input: input.input,
-    actorId: input.actorId,
+    ...input,
     invocation:
       input.invocation as BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
-    fillSet: input.fillSet,
   });
 }
 

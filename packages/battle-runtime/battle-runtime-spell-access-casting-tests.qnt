@@ -388,4 +388,23 @@ module battleRuntimeSpellAccessCastingTests {
       }),
     }
   }
+
+  run test_only_a_slot_payment_counts_against_the_slot_of_the_turn = {
+    val slots = Set(OrdinarySlotPayment({ slotLevel: 3 }), PactSlotPayment({ slotLevel: 3 }))
+    val withoutSlot = Set(NoSlotPayment, FreeLongRestPayment)
+    all {
+      assert(slots.forall(payment => all {
+        paymentExpendsSpellSlot(payment),
+        paymentAllowedThisTurn(payment, true),
+        not(paymentAllowedThisTurn(payment, false)),
+        paymentCastLevel(payment, 2) == 3,
+      })),
+      assert(withoutSlot.forall(payment => all {
+        not(paymentExpendsSpellSlot(payment)),
+        paymentAllowedThisTurn(payment, false),
+      })),
+      assert(paymentCastLevel(FreeLongRestPayment, 2) == 2),
+      assert(paymentCastLevel(NoSlotPayment, 0) == 0),
+    }
+  }
 }

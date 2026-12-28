@@ -2436,7 +2436,6 @@ function resolveRollModifier(
   return completeSpellActiveEffectCast({
     resolution: input,
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     applyEffect: (state) =>
       effectSelection.selection.kind === "sameForTargets"
         ? applyRollModifierEffect(

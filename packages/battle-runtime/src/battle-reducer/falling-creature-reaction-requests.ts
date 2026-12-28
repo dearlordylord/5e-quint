@@ -9,7 +9,7 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,

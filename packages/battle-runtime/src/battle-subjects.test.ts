@@ -226,6 +226,11 @@ describe("BattleSubject identity", () => {
         light: "sunlight",
         inLight: true,
       },
+      reportSoundlessAreaOccupants: {
+        effectOwnerId: targetId,
+        effectRef,
+        insideIds: [actorId],
+      },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {
         reactorId: targetId,

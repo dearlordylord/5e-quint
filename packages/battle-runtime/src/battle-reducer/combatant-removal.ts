@@ -53,6 +53,29 @@ function retiredExecutionScopeOwnership(
       };
 }
 
+/** An effect of a remaining creature, without the removed ones in its area. */
+function effectWithoutRemovedMembers(
+  effect: BattleActiveEffect,
+  removeIds: ReadonlySet<CombatantId>,
+): BattleActiveEffect {
+  const remaining = (ids: readonly CombatantId[]) =>
+    ids.filter((id) => !removeIds.has(id));
+  if (effect.kind === "soundlessArea") {
+    return { ...effect, insideIds: remaining(effect.insideIds) };
+  }
+  return effect.kind === "magicSuppressionEmanation"
+    ? {
+        ...effect,
+        auraMembership: {
+          ...effect.auraMembership,
+          nonOriginCombatantIds: remaining(
+            effect.auraMembership.nonOriginCombatantIds,
+          ),
+        },
+      }
+    : effect;
+}
+
 export function removeCombatantsFromBattle(input: {
   readonly state: BattleState;
   readonly combatantIds: readonly CombatantId[];
@@ -217,20 +240,7 @@ function activeEffectsAfterRemoval(
     ) {
       return [];
     }
-    return effect.kind === "magicSuppressionEmanation"
-      ? [
-          {
-            ...effect,
-            auraMembership: {
-              ...effect.auraMembership,
-              nonOriginCombatantIds:
-                effect.auraMembership.nonOriginCombatantIds.filter(
-                  (id) => !removeIds.has(id),
-                ),
-            },
-          },
-        ]
-      : [effect];
+    return [effectWithoutRemovedMembers(effect, removeIds)];
   });
 }
 

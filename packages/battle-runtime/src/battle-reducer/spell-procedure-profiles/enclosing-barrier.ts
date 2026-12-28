@@ -42,12 +42,14 @@ import { battleWithoutEnclosingBarrier } from "../enclosing-barrier-end.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { invalidResult, resolutionFromStateResult } from "../result-helpers.ts";
 import { selectSingleSpellTarget } from "../single-spell-target.ts";
-import { completeSpellActiveEffectCast } from "../spell-active-effect-resolution.ts";
+import {
+  completeSpellActiveEffectCast,
+  spendConfiguredSpellCastResources,
+} from "../spell-active-effect-resolution.ts";
 import { actionSpellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
 import { stateWithoutTiesCut } from "../spells-active-effects.ts";
 import { spellSavingThrowOutcomeHoleId } from "../spells-damage-fills.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import { spellTargetHole } from "../spells-targeting.ts";
 import { openReactionThenResolveWillingTargetSave } from "../willing-target-save-gate.ts";
 import {
@@ -360,11 +362,9 @@ function resolve(
   if (saveGate.tag === "resolutionRequired") return saveGate.resolution;
   if (saveGate.tag === "unaffected")
     return resolutionFromStateResult(
-      spendSpellCastResources({
+      spendConfiguredSpellCastResources({
+        resolution: input,
         state,
-        actorId,
-        invocation,
-        errorState: state,
         startConcentration: false,
       }),
     );

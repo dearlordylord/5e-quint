@@ -25,7 +25,10 @@ const HIT_POINTS = 150;
 const HELD_WEAPON_SPELL = "magic_weapon";
 
 /** A Wizard 17 who knows this one spell, two bystanders, an Ogre and a Wolf. */
-const battleWith = (spell: SpellRecord): BattleRuntimeSession =>
+export const battleWith = (
+  spell: SpellRecord,
+  input: Parameters<typeof spellBattle>[0] = {},
+): BattleRuntimeSession =>
   spellBattle({
     casterId: combatantId("caster"),
     casterClassLevels: [{ className: "wizard", level: 17 }],
@@ -55,6 +58,7 @@ const battleWith = (spell: SpellRecord): BattleRuntimeSession =>
         initiative: 5,
       },
     ],
+    ...input,
   });
 
 const isAboutASpell = ({ presentation }: Act): boolean =>
@@ -79,18 +83,16 @@ export type SpellInBattle = {
 /** Its battle can't be set up: the engine refuses its attached targets. */
 const WITHOUT_BATTLE = "chain_lightning";
 
-/**
- * The spells that this battle offers, with what it offers of them. That isn't
- * the whole library: a Reaction, a smite or a spell that the engine doesn't
- * support yet is not on offer when the caster's turn begins.
- */
-export const SPELLS_IN_BATTLE: readonly SpellInBattle[] =
+/** The spells that a battle offers there, with what it offers of them. */
+export const spellsOffered = (
+  battleOf: (spell: SpellRecord) => BattleRuntimeSession,
+): readonly SpellInBattle[] =>
   createMcpApplicationServices()
     .unitLibrary.listUnits()
     .filter((unit) => unit.kind === "spell")
     .filter(({ id }) => id !== WITHOUT_BATTLE)
     .flatMap((spell) => {
-      const start = openBattle(battleWith(spell));
+      const start = openBattle(battleOf(spell));
       const acts = actsAt(start).filter(isAboutASpell);
       const casts = acts.filter((act) => readyTriggerOf(act) === undefined);
       const [lowest] = casts;
@@ -105,3 +107,10 @@ export const SPELLS_IN_BATTLE: readonly SpellInBattle[] =
         },
       ];
     });
+
+/**
+ * The spells of the Wizard's battle. That isn't the whole library: a Reaction,
+ * a smite or a spell that the engine doesn't support yet is not on offer when
+ * the caster's turn begins.
+ */
+export const SPELLS_IN_BATTLE = spellsOffered(battleWith);

@@ -19,7 +19,7 @@ export const ReportedTableFactsSchema = Schema.Struct({
   memberIds: Schema.optionalKey(
     Schema.Array(CombatantId).annotate({
       description:
-        "Combatant ids of every creature besides its owner that the aura reaches now; [] when it reaches none.",
+        "Combatant ids of every creature besides its owner that the aura reaches now, or of every creature entirely inside the soundless area now, its caster included; [] when there are none.",
     }),
   ),
   inLight: Schema.optionalKey(
@@ -134,11 +134,12 @@ function commandWithReportedFacts(
     sameSpellAreaMembership !== undefined
   )
     return { ...offered, sameSpellAreaMembership };
-  if (
-    offered.command === "reportEmanationAuraMembers" &&
-    memberIds !== undefined
-  )
-    return { ...offered, memberIds };
+  if (memberIds !== undefined) {
+    if (offered.command === "reportEmanationAuraMembers")
+      return { ...offered, memberIds };
+    if (offered.command === "reportSoundlessAreaOccupants")
+      return { ...offered, insideIds: memberIds };
+  }
   return offered.command === "reportLightExposure" && inLight !== undefined
     ? { ...offered, inLight }
     : offered;

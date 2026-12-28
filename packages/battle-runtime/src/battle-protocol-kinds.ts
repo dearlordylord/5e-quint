@@ -576,6 +576,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeTableDecision" as const,
       ),
       byCommand("reportLightExposure", () => "runtimeTableDecision" as const),
+      byCommand(
+        "reportSoundlessAreaOccupants",
+        () => "runtimeTableDecision" as const,
+      ),
       byCommand("releaseReadiedAction", () => "runtimeReaction" as const),
       byCommand("releaseReadiedAttack", () => "runtimeReaction" as const),
       byCommand(

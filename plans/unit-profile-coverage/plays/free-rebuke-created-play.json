@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/free-rebuke-created-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

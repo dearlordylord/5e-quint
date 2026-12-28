@@ -124,6 +124,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   reportReadyTrigger: false,
   reportEmanationAuraMembers: false,
   reportLightExposure: false,
+  reportSoundlessAreaOccupants: false,
   releaseReadiedAction: false,
   releaseReadiedAttack: false,
   castTriggeredReactionSpell: false,

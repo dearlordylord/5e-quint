@@ -15,7 +15,7 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import type { DamageTakenReactionCandidate } from "./damage-taken-reaction-trigger-match.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,

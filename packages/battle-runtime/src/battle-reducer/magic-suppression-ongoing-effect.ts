@@ -28,7 +28,11 @@ type TrackedOngoingSpellActiveEffect =
   | Extract<
       BattleActiveEffect,
       {
-        readonly kind: "spellEndTargetState" | "phantasm" | "enclosingBarrier";
+        readonly kind:
+          | "spellEndTargetState"
+          | "phantasm"
+          | "enclosingBarrier"
+          | "soundlessArea";
       }
     >
   | (BattleActiveEffect & { readonly kind: "condition" });

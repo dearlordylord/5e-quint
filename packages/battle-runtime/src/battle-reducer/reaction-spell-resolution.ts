@@ -9,13 +9,18 @@ import { snapshotBattle } from "./interrupt-execution.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
 import { markSpellSlotExpendedThisTurn } from "./spell-turn-resources.ts";
+import type { SpellCastResourceSpendResult } from "./spells-resolve-resources.ts";
 
-export function completeReactionSpellSlotCast(input: {
+type ReactionSpellSlotCast = {
   readonly effectedState: BattleState;
   readonly errorState: BattleState;
   readonly casterId: CombatantId;
   readonly slot: SpellSlotSelection;
-}): BattleResolutionResult {
+};
+
+export function expendReactionSpellSlot(
+  input: ReactionSpellSlotCast,
+): SpellCastResourceSpendResult {
   const slotted = expendSpellSlot(
     input.effectedState,
     input.casterId,
@@ -32,13 +37,18 @@ export function completeReactionSpellSlotCast(input: {
       "This turn has already expended a Spell Slot.",
     );
   }
-  const nextState = {
-    ...slotted,
-    currentTurnResources: nextTurnResources.success,
-  };
   return {
     tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
+    state: { ...slotted, currentTurnResources: nextTurnResources.success },
   };
+}
+
+/** For a Reaction spell that ends with its spend. */
+export function completeReactionSpellSlotCast(
+  input: ReactionSpellSlotCast,
+): BattleResolutionResult {
+  const spent = expendReactionSpellSlot(input);
+  return spent.tag === "invalid"
+    ? spent
+    : { ...spent, snapshot: snapshotBattle(spent.state) };
 }
