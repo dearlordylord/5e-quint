@@ -1082,6 +1082,7 @@ export {
   discloseMarkedCreatureDefenses,
   type MarkedCreatureDefensesDisclosure,
 } from "./marked-creature-defenses.ts";
+export type { BattleProcedureDependencies } from "./battle-procedure-route.ts";
 export {
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,

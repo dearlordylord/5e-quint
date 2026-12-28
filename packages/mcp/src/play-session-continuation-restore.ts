@@ -62,6 +62,7 @@ export function restorePlaySessionContinuation(
             restoreBattleRuntimeContinuation(
               retained.battle,
               services.battleStatBlockExecutionCatalog,
+              services.battleProcedureDependencies,
             ),
             ({ session, transaction }) => {
               if ((transaction === null) !== (retained.selectionId === null))
@@ -93,6 +94,7 @@ export function restorePlaySessionContinuation(
             restoreBattleRuntimeContinuation(
               retained.battle,
               services.battleStatBlockExecutionCatalog,
+              services.battleProcedureDependencies,
             ),
             ({ session }) => ({
               battleState: {
