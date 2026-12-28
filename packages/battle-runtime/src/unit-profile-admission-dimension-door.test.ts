@@ -24,6 +24,7 @@ import {
 } from "./antimagic-field.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { submitToBattle } from "./battle-play.test-support.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE } from "./battle-reducer/magic-suppression-transit-blocking.ts";
 import { accompaniedTeleportationProfile } from "./battle-reducer/spell-procedure-profiles/accompanied-teleportation.ts";
@@ -36,6 +37,7 @@ import {
   requireResolved,
 } from "./battle-runtime.test-support.ts";
 import { withDamageCurse } from "./bestow-curse.test-support.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   battleExecutionScopeOrdinal,
   battleId,
@@ -47,7 +49,6 @@ import {
   battleFrontierInterruptDecisionForState,
   battleTablePositionId,
   discoverBattleActs,
-  resolveBattleInterrupt,
   type BattleFill,
   type BattleHole,
   type BattleMagicSuppressionTransitWitness,
@@ -506,26 +507,35 @@ describe("Dimension Door", () => {
     const session = teleportBattle({
       targetSpellcasting: counterspellTargetSpellcasting(),
     });
-    const window = casting(session, { companion: companion() }).resolve({
-      kind: "targetSpatialFacts",
-      holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-      spatialFacts: [counterspellSeesCasterFact(session)],
+    const { hole, subject } = casting(session);
+    const window = submitToBattle(session, null, {
+      kind: "ordinarySubject",
+      subject,
+      fills: [
+        accompaniedTeleportationFill(hole, { companion: companion() }),
+        {
+          kind: "targetSpatialFacts",
+          holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+          spatialFacts: [counterspellSeesCasterFact(session)],
+        },
+      ],
     });
     if (window.tag !== "needsHoles")
       throw new Error("Expected Counterspell's window.");
-    const decision = battleFrontierInterruptDecisionForState(window.state);
+    const { session: interrupted } = window.resolution;
+    const decision = battleFrontierInterruptDecisionForState(interrupted.state);
     if (decision === null) throw new Error("Expected Counterspell's window.");
     expect(decision).toMatchObject({ trigger: "spellCast" });
-    const declined = requireResolved(
-      resolveBattleInterrupt({
-        state: window.state,
-        fill: interruptDecisionFill(decision.decisionHole, {
-          kind: "decline",
-          responderId: spellTargetId,
-        }),
+    const declined = submitToBattle(interrupted, window.transaction, {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(decision.decisionHole, {
+        kind: "decline",
+        responderId: spellTargetId,
       }),
-    );
-    expect(declined.teleports).toHaveLength(2);
+    });
+    if (declined.tag !== "settled")
+      throw new Error(`Expected the spell to be over, got ${declined.tag}.`);
+    expect(declined.resolution.teleports).toHaveLength(2);
   });
 });
 
@@ -767,27 +777,12 @@ describe("Dimension Door's blocked arrival", () => {
         preparedSpells: [spellRecord("hellish_rebuke")],
       },
     });
-    const { origin } = requireCombatant(session.state, allyId);
-    const rebuke =
-      origin.kind === "character"
-        ? origin.execution.procedureBindings.find(
-            ({ procedure }) =>
-              procedure.kind === "spellInvocation" &&
-              procedure.execution.procedure === "saveGatedDamage",
-          )
-        : undefined;
-    if (rebuke === undefined) throw new Error("Expected Hellish Rebuke.");
     const result = blockedCasting(session, {
-      spatialFacts: [
-        {
-          kind: "damageSourceWithinReactionRange",
-          reactorId: allyId,
-          damageSourceId: spellCasterId,
-          sourceProcedureRef: rebuke.procedureRef,
-          rangeFeet: movementFeet(60),
-          reactorCanSeeSource: true,
-        },
-      ],
+      spatialFacts: damageSourceFactsAsAsked(casting(session).hole, {
+        nearSourceId: spellCasterId,
+        reactorIds: [allyId],
+        reactorSeesSource: true,
+      }),
     }).resolve();
     if (result.tag !== "needsHoles")
       throw new Error("Expected Hellish Rebuke's window.");
