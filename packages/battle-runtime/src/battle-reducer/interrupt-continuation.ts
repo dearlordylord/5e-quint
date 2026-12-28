@@ -116,6 +116,14 @@ export function resumeInterruptedProcedure(
         tag: "resolved",
         state,
         snapshot: snapshotBattle(state),
+        ...(continuation.completion?.kind === "returnToInvocation"
+          ? {
+              completion: {
+                kind: "returnToInvocation" as const,
+                subject: continuation.subject,
+              },
+            }
+          : {}),
       },
       continuation.objectOutcomes,
     );

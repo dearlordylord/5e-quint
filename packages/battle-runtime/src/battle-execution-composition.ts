@@ -470,6 +470,23 @@ function battleResolutionWithExecutionSnapshot(
     stateBefore: inputState,
     result: mechanicalResult,
   });
+  if (
+    result.tag === "resolved" &&
+    result.completion?.kind === "returnToInvocation"
+  ) {
+    const phase = result.state.subjectResolutionPhase;
+    if (
+      phase.kind !== "subjectContinuation" ||
+      !sameBattleSubject(phase.subject, result.completion.subject)
+    )
+      return {
+        tag: "invalid",
+        reason: "staleSubject",
+        message: "Invocation return has no matching unfinished caller.",
+        snapshot: snapshotBattleFromState(inputState),
+      };
+    return completeBattleResolution(result);
+  }
   const resolvedSubjectPhase =
     result.tag === "resolved"
       ? completedReportedReadyResumePhase(inputState, result.state)

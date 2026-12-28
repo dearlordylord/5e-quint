@@ -1315,6 +1315,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
     | {
         readonly kind: "resolved";
         readonly subject: BattleSubject;
+        readonly completion?: { readonly kind: "returnToInvocation" };
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       }
     | {
@@ -12113,6 +12114,10 @@ export type BattleMarkedSecondaryOutcome = {
 export type BattleResolutionResult =
   | {
       readonly tag: "resolved";
+      readonly completion?: {
+        readonly kind: "returnToInvocation";
+        readonly subject: BattleSubject;
+      };
       readonly state: BattleState;
       readonly snapshot: BattleSnapshot;
       readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;

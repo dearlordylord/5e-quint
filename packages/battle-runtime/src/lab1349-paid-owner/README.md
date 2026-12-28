@@ -1,5 +1,32 @@
 # Admission-owned caller experiment
 
+## Typed child return before completion projection
+
+Branch `research/1349-typed-child-return` builds on `ba03a5d710`. The native continuation explicitly requests `completion: { kind: "returnToInvocation" }`. When the child closes, `resumeInterruptedProcedure` produces that typed completion and the parent's existing unfinished phase. Projection validates the matching phase and runs shared completion cleanup without replacing it with subject selection. Runtime requires the marker, matching subject/phase, empty stack and exact registered owner/session/token, then returns `returnedToInvocation` and retires the owner. No test interception, exception or completed-phase reconstruction participates.
+
+Ordinary results without the marker retain their original projection and public transaction path. Preserving every `subjectContinuation` was rejected because that cannot distinguish ordinary completion from child return. This is a laboratory contract, not an accepted production protocol or durable schema.
+
+The failed-Concentration Action witness passes with the legacy comparator disabled and enabled. Ray returns once at Wizard 14 HP/Fighter 30 HP. The same caller asks for Touch's 3d6. The test rejects the completed Ray save and malformed dice, restores each returned retry and rolls 1, 2 and 3, reaching 17/24 HP with one slot and Reaction spent. Repeating damage leaves the world unchanged. A real premature End Turn is refused while Touch waits. Three actual End Turns return to the Wizard with no repeat Touch. Eight accepted answers are each preceded by in-process restoration from the general opening and accepted inputs; no saved paid-siphoning record is supplied.
+
+Five laboratory tests cover that witness, damage-hole identity, mixed owner/token pairs, one native return with owner retirement, and child cleanup when Ray takes a grappler from 4 HP to 0. Independent review found that the first early-return version skipped shared cleanup. Temporarily returning the raw result instead of `completeBattleResolution(result)` reproduced one lingering grapple. Shared cleanup removes it while retaining the unfinished caller. The reviewer confirmed the corrected call chain and independently ran three selected cases with the comparator disabled: three passed, two skipped, exit 0.
+
+The focused run passes 72 tests: five laboratory cases and 67 existing native checks (19 readied transactions, nine lifecycle boundaries, 39 admission/unwind/SR04). Ordinary spell-attack ordering MBT passes one test, replaying four Quint traces, seed `0x60be2d9c7b65`. That MBT does not cover interrupted Touch or healing. No existing bridge was removed or weakened.
+
+Final `pnpm --filter @dnd/battle-runtime typecheck` passes, including the laboratory tests. The four-HP fixture explicitly narrows the conscious creature variant before changing HP.
+
+The missing-marker run exits 1 with three candidate failures and two controls passing. Temporarily omitting shared cleanup makes the grapple case fail with one lingering link; four other laboratory cases were skipped in that targeted counterexample.
+
+```sh
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts
+LAB_SKIP_NATIVE_PARENT=1 LAB_SKIP_TYPED_RETURN=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts
+```
+
+Omitting the marker reproduces the phase-loss refusal; it is not a valid fallback. The full retry/damage/End Turn assertions remain in that negative run. Independent expectations preceded this candidate.
+
+Still open: trusted computed-resolution admission, the first-responder assumption, manual parent damage and completion, maintained Concentration, reverse calls, Quickened, Seeking, exact mixed-call Quint MBT, fresh-process and exclusive publication, current-master replay and MCP qualification. Preserve the live route. Next check maintained Concentration and the reverse direction under the same owner.
+
+## Historical explicit-return refusal at ba03a5d710
+
 ## Explicit return without test interception
 
 Branch `research/1349-explicit-invocation-return` builds on `c0c962143f`. The candidate calls Runtime's experimental `openBattleRuntimeInvocation` and `stepBattleRuntimeInvocation` directly. The test has no lifecycle spy, callback interceptor or private return exception. The ordinary public transaction result type and entry route are unchanged.

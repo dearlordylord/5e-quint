@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { Hp, difficultyClass } from "@dnd/shared/types";
 import { interruptedTouchBattle } from "./parent-fixture.ts";
 import { composeCaller } from "./composed-caller.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
@@ -302,6 +303,24 @@ test("admitted caller privately resumes paid Action Touch after the native Ray",
         subject.tag === "runtimeCommand" && subject.command === "endTurn",
     ),
   ).toBe(false);
+  const prematureEnd = settleBattleRuntimeTransaction({
+    session: battleRuntimeSessionWithState(initial, view.state),
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: {
+        tag: "runtimeCommand",
+        actorId: wizardId,
+        command: "endTurn",
+      },
+      fills: [],
+    },
+  });
+  expect(prematureEnd.tag).toBe("defect");
+  if (prematureEnd.tag !== "defect")
+    throw Error("Pending caller must block End Turn");
+  expect(prematureEnd.issue).toEqual({ tag: "unsettledSubjectContinuation" });
+  expect(prematureEnd.resolution.session.state).toEqual(view.state);
   expect(paid(view.state)).toMatchObject({
     hp: 14,
     target: 30,
@@ -415,8 +434,30 @@ test("damage validator refuses a well-shaped roll carrying the attack hole ident
   );
 });
 
-function invocationAtRayRelease() {
-  const { initial, cast } = admittedTouchFixture();
+function invocationAtRayRelease(grapplerDrops = false) {
+  const fixture = admittedTouchFixture();
+  const { cast } = fixture;
+  const wizard = fixture.initial.state.combatants.get(wizardId);
+  if (!wizard || wizard.positiveHpUnconscious !== null)
+    throw Error("Expected conscious Wizard");
+  const initial = grapplerDrops
+    ? battleRuntimeSessionWithState(fixture.initial, {
+        ...fixture.initial.state,
+        combatants: new Map(fixture.initial.state.combatants).set(wizardId, {
+          ...wizard,
+          hp: Hp(4),
+        }),
+        grapples: [
+          {
+            grapplerId: wizardId,
+            targetId: fighterId,
+            escapeDc: difficultyClass(13),
+            reachFeet: movementFeet(5),
+            hand: "left",
+          },
+        ],
+      })
+    : fixture.initial;
   if (cast.subject.tag !== "actionSpell") throw Error("Expected spell");
   const targetHole = findHole(cast.initialHoles, "targetChoice");
   const request = targetHole.spellTargetSpatialFactRequest;
@@ -514,4 +555,113 @@ test("invocation rejects foreign owners, foreign tokens and a consumed step toke
   expect(correct.tag).toBe("needsHoles");
   expect(stepBattleRuntimeInvocation(first).tag).toBe("defect");
   expect(stepBattleRuntimeInvocation(second).tag).toBe("needsHoles");
+});
+
+test("native child returns once and retires its invocation before Touch damage", () => {
+  const opened = invocationAtRayRelease();
+  let result = stepBattleRuntimeInvocation(opened);
+  for (const answer of ["target", "attack", "damage", "save"] as const) {
+    expect(result.tag).toBe("needsHoles");
+    if (result.tag !== "needsHoles")
+      throw Error("Child must remain private and pending");
+    const frontier = result.resolution.envelope.frontier;
+    if (frontier.kind !== "holes")
+      throw Error("Expected the native child question");
+    const fill =
+      answer === "target"
+        ? targetFill(findHole(frontier.holes, "targetChoice"), wizardId)
+        : answer === "attack"
+          ? attackRollFill(findHole(frontier.holes, "attackRoll"), {
+              naturalD20: 15,
+              total: 20,
+            })
+          : answer === "damage"
+            ? damageRollFill(findHole(frontier.holes, "rolledDice"), 4)
+            : concentrationSavingThrowFill(
+                findHole(frontier.holes, "concentrationSavingThrow"),
+                false,
+              );
+    const input = {
+      session: result.resolution.session,
+      transaction: result.transaction,
+      invocation: opened.invocation,
+      operation: {
+        kind: "ordinarySubject" as const,
+        subject: frontier.replaySubject,
+        fills: [fill],
+      },
+    };
+    result = stepBattleRuntimeInvocation(input);
+    if (answer === "save") {
+      expect(result.tag).toBe("returnedToInvocation");
+      if (result.tag !== "returnedToInvocation")
+        throw Error("Expected typed child return");
+      expect(result.invocation).toBe(opened.invocation);
+      expect(paid(result.session.state)).toMatchObject({
+        hp: 14,
+        target: 30,
+        con: false,
+        reaction: false,
+      });
+      expect(result.session.state.interruptStack).toHaveLength(0);
+      expect(result.session.state.subjectResolutionPhase.kind).toBe(
+        "subjectContinuation",
+      );
+      expect(stepBattleRuntimeInvocation(input).tag).toBe("defect");
+      const fresh = invocationAtRayRelease();
+      expect(
+        stepBattleRuntimeInvocation({ ...fresh, invocation: opened.invocation })
+          .tag,
+      ).toBe("defect");
+      expect(stepBattleRuntimeInvocation(fresh).tag).toBe("needsHoles");
+    }
+  }
+});
+
+test("native child return releases a grapple when Ray incapacitates its holder", () => {
+  const opened = invocationAtRayRelease(true);
+  expect(opened.session.state.grapples).toHaveLength(1);
+  let result = stepBattleRuntimeInvocation(opened);
+  for (const answer of ["target", "attack", "damage", "save"] as const) {
+    if (result.tag !== "needsHoles")
+      throw Error("Expected native child question");
+    const frontier = result.resolution.envelope.frontier;
+    if (frontier.kind !== "holes") throw Error("Expected native holes");
+    const fill =
+      answer === "target"
+        ? targetFill(findHole(frontier.holes, "targetChoice"), wizardId)
+        : answer === "attack"
+          ? attackRollFill(findHole(frontier.holes, "attackRoll"), {
+              naturalD20: 15,
+              total: 20,
+            })
+          : answer === "damage"
+            ? damageRollFill(findHole(frontier.holes, "rolledDice"), 4)
+            : concentrationSavingThrowFill(
+                findHole(frontier.holes, "concentrationSavingThrow"),
+                false,
+              );
+    result = stepBattleRuntimeInvocation({
+      invocation: opened.invocation,
+      session: result.resolution.session,
+      transaction: result.transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject: frontier.replaySubject,
+        fills: [fill],
+      },
+    });
+  }
+  expect(result.tag).toBe("returnedToInvocation");
+  if (result.tag !== "returnedToInvocation")
+    throw Error("Expected native return after zero HP");
+  expect(paid(result.session.state)).toMatchObject({
+    hp: 0,
+    target: 30,
+    con: false,
+  });
+  expect(result.session.state.grapples).toHaveLength(0);
+  expect(result.session.state.subjectResolutionPhase.kind).toBe(
+    "subjectContinuation",
+  );
 });

@@ -132,6 +132,7 @@ type BattleNeedsHolesEnvelope = Omit<
 export type BattleRuntimeResolutionResult =
   | {
       readonly tag: "resolved";
+      readonly completion?: ResolvedBattleResult["completion"];
       readonly session: BattleRuntimeSession;
       readonly envelope: BattleResolvedCheckpointFrontierEnvelope;
       readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;

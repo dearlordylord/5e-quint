@@ -110,7 +110,13 @@ export function openPaidHit(
           invocation.attackKind,
         ),
         damageTypes: [invocation.damage.damageType],
-        continuation: { kind: "resolved", subject },
+        continuation: {
+          kind: "resolved",
+          subject,
+          ...(process.env.LAB_SKIP_TYPED_RETURN === "1"
+            ? {}
+            : { completion: { kind: "returnToInvocation" as const } }),
+        },
       },
       handledInterruptTrigger: undefined,
       battleObserverSenses: undefined,

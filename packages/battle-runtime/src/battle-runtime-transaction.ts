@@ -3072,6 +3072,11 @@ function settleTransactionOperation(
   ) {
     const phase = resolution.session.state.subjectResolutionPhase;
     if (
+      resolution.completion?.kind !== "returnToInvocation" ||
+      !sameBattleSubject(
+        resolution.completion.subject,
+        invocation.owner.subject,
+      ) ||
       phase.kind !== "subjectContinuation" ||
       !sameBattleSubject(phase.subject, invocation.owner.subject)
     )
