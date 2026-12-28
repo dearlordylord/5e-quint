@@ -495,6 +495,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
   "creatureTypeWardedArea",
+  "sunlightEmission",
   "magicSuppressionEmanation",
   "persistentAreaSaveDamage",
   "spatialMeleeSpellAttackProxy",

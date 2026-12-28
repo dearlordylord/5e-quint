@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 259,
+    "total": 258,
     "bySubject": {
-      "battle-hole-family": 134,
+      "battle-hole-family": 133,
       "battle-fill-kind": 78,
       "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 192,
+      "semantic-frontier": 191,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 67,
       "unsupported-dead-branch": 0
@@ -1853,7 +1853,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Darkness"],
@@ -7240,17 +7241,13 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/long-casting-lifecycle-rejection.test.ts"
-        },
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
         }
       ],
       "profiles": ["stat-block.spell-invocation.unrestricted"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/spell-long-casting.qnt"
       ],
-      "reason": "Source-generic long casting spends Magic on each turn, tracks one canonical Concentration-owned pending cast, rejects premature completion, and commits the admitted child once on completion. A character's casting spends its Spell Slot on that completion. Positive routed Stat Block evidence uses visibly synthetic catalog-admitted minute/hour supported-shape spells. All 36 real inventory long-casting references of Stat Blocks remain typed unsupported; this facet owns no additional pressure rows.",
+      "reason": "Source-generic long casting spends Magic on each turn, tracks one canonical Concentration-owned pending cast, rejects premature completion, and commits the admitted child once on completion. Positive routed evidence uses visibly synthetic catalog-admitted minute/hour supported-shape spells. All36 real inventory long-casting references remain typed unsupported; this facet owns no additional pressure rows.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/long-casting-progress.ts",
@@ -7266,7 +7263,7 @@
         ".references/srd-5.2.1/monsters.md#Parts-of-a-Stat-Block",
         ".references/srd-5.2.1/spells.md#Longer-Casting-Times"
       ],
-      "title": "Long casting time of a Stat Block's or a character's spell"
+      "title": "Stat Block source long casting time"
     },
     {
       "id": "BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION",
@@ -10391,40 +10388,37 @@
       "title": "An ordinary projectile launched at a target behind a standing wall of wind misses, whatever its attack roll shows"
     },
     {
-      "id": "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+      "id": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-warded-area.mbt.qnt",
+          "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-sunlight-emission.mbt.qnt",
           "stepAction": "step"
         },
         {
           "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.test.ts"
-        },
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
         }
       ],
-      "profiles": ["spell.invocation-creature-type-warded-area"],
+      "profiles": ["spell.invocation-sunlight-emission"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-warded-area.ts",
-        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area.ts",
-        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+        "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/spells.md#Magic Circle",
-        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+        ".references/srd-5.2.1/spells.md#Daylight",
+        ".references/srd-5.2.1/spells.md#Darkness",
+        "UBIQUITOUS_LANGUAGE.md#Vision and Light"
       ],
-      "title": "Battle spell's Cylinder keeps creatures of the chosen types out, or keeps them in, and gives them Disadvantage on attack rolls against the targets it protects, which they can't possess, charm or frighten; crossing it by magic takes a saving throw"
+      "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
     }
   ],
   "battleHoleFrontier": [
@@ -13264,15 +13258,6 @@
       "id": "BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole",
       "reason": "Conjure Animals rolls its slot-scaled Slashing damage only after a failed save against the pack. Shared HP damage and generic damage disposition own damage application.",
       "subject": "battle-hole-family"
-    },
-    {
-      "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"],
-      "followUpTaskIds": [],
-      "holeKind": "savingThrowOutcome",
-      "id": "BattleCreatureTypeWardedAreaCrossingSavingThrowOutcomeHole",
-      "reason": "Magic Circle's crossing save decides whether a creature the ward bars ends up on its other side. The table reports the attempt to teleport across; the warded area obligation owns whom the ward bars and what each outcome does.",
-      "subject": "battle-hole-family"
     }
   ],
   "profileObligations": [
@@ -14577,10 +14562,6 @@
       "profileId": "spell.invocation-wind-wall"
     },
     {
-      "obligationIds": ["BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"],
-      "profileId": "spell.invocation-creature-type-warded-area"
-    },
-    {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ability-check-ability-substitution"
     },
@@ -14607,6 +14588,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.giant-ancestry-damage-taken"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
+      "profileId": "spell.invocation-sunlight-emission"
     }
   ],
   "qntOwnerRoles": [
@@ -19801,18 +19786,6 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Pure rules for which creatures the ward stops at its edge in each direction, whom it protects from them, which crossings succeed, and how long it stands for each slot level.",
-      "obligationIds": ["BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Run-block evidence for every pair of source and target in both directions, creatures of other types, willing, forced and magical crossings with both outcomes of the save, and the last round of the ward for each slot level.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt",
-      "role": "proof-only"
-    },
-    {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt carries shared rule-core facts for unit-feature.ability-check-ability-substitution without importing authored Unit catalog rows or battle-runtime reducers.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
@@ -20063,6 +20036,18 @@
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Pure rules for how far the sunlight reaches, when opaque cover blocks it, which Darkness it dispels as either is cast or as they come to overlap later, and whose Concentration ends with that Darkness.",
+      "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples check both edges of the light, cover on a point and on an object, every Darkness level, Darkness cast before and into the sunlight and released by a glyph, and the last round of the hour.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22223,16 +22208,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt",
       "role": "proof-only"
     },
@@ -22575,6 +22550,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -31500,31 +31485,6 @@
     {
       "blockedBy": [],
       "generatorSubset": [
-        "variant",
-        "record",
-        "record-update",
-        "pure-def",
-        "constant-def",
-        "int",
-        "bool",
-        "if-expression",
-        "pattern-match",
-        "arithmetic",
-        "comparison",
-        "boolean-connective"
-      ],
-      "obligationId": "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
         "bool",
         "boolean-connective",
         "comparison",
@@ -31793,6 +31753,32 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "constant-def",
+        "int",
+        "bool",
+        "list",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
       ],
       "status": "generation-subset-clean"
     }
@@ -32080,7 +32066,6 @@
     "spell.invocation-conjure-minor-elementals-emanation-aura",
     "spell.invocation-conjure-woodland-beings-moving-emanation",
     "spell.invocation-creature-size-change",
-    "spell.invocation-creature-type-warded-area",
     "spell.invocation-damage-reduction",
     "spell.invocation-damage-save-or-attack",
     "spell.invocation-damage-zero-hit-point-protection",
@@ -32154,6 +32139,7 @@
     "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
     "spell.invocation-suggested-activity",
+    "spell.invocation-sunlight-emission",
     "spell.invocation-turn-start-poison-area",
     "spell.invocation-unhindered-movement",
     "spell.invocation-wall-area-save-damage",

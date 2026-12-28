@@ -200,6 +200,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   weaponAttackDamageEnhancement: { executionClass: "bonusActionCast" },
   magicalDarknessPointOrigin: { executionClass: "actionCast" },
   creatureTypeWardedArea: { executionClass: "actionCast" },
+  sunlightEmission: { executionClass: "actionCast" },
   makeStable: { executionClass: "actionCast" },
   reviveDeadCreature: { executionClass: "actionCast" },
   markedDamageRider: { executionClass: "bonusActionCast" },

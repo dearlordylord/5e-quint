@@ -796,7 +796,7 @@
       "module/binding:traceDuration": 9
     },
     "packages/surface/src/interpreter/tracer-effect-attachments-areas.ts": {
-      "module/binding:traceAttachmentAndAreaEffectAtom": 82
+      "module/binding:traceAttachmentAndAreaEffectAtom": 80
     },
     "packages/surface/src/interpreter/tracer-effect-composite-countermagic.ts": {
       "module/binding:traceCompositeAndCountermagicEffectAtom": 34,

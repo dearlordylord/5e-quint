@@ -77,6 +77,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       "spellAreaChoice.affectedOngoingSpellEffects": "set",
       "spellAreaChoice.creatureTypes": "set",
       "spellAreaChoice.insideIds": "set",
+      "spellAreaChoice.spellCreatedDarknessOverlaps": "set",
       "spellAreaChoice.spellCreatedLightOverlaps": "set",
       "spellAreaChoice.unaffectedCreatureIds": "set",
       "spellDamageReroll.dice": "set",
