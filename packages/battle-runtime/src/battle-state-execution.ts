@@ -43,6 +43,7 @@ import type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellRevival,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
@@ -91,6 +92,7 @@ export type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellRevival,
   SpellTargetListTargeting,
@@ -2549,6 +2551,13 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
     }
   | {
+      /** The caster's words reach the target: it hears and understands them. */
+      readonly kind: "spellTargetHearsAndUnderstandsCaster";
+      readonly casterId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    }
+  | {
       /**
        * What a dead creature's spirit answers the caster calling it back:
        * "the spirit knows who is casting it and can refuse" (SRD 5.2.1
@@ -4664,6 +4673,7 @@ type SupportedSpellInvocationShape =
       readonly targetCreatureTypes: readonly CreatureType[] | null;
       readonly effect: SaveGatedConditionSpellEffect;
       readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
+      readonly addressee?: SpellAddresseeRequirement;
       readonly rangeFeet: MovementFeet;
     }
   | {
@@ -7446,6 +7456,10 @@ type BattleKnownWillingSpellTargetSpatialFact = Extract<
   BattleTargetSpatialFact,
   { readonly kind: "spellTargetKnownWilling" }
 >;
+type BattleSpellAddresseeSpatialFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "spellTargetHearsAndUnderstandsCaster" }
+>;
 export type BattleSpellTargetAllocationSpatialFact = Extract<
   BattleTargetSpatialFact,
   {
@@ -7460,6 +7474,7 @@ export type BattleSpellTargetListSpatialFact =
   | BattleSpellTargetSpatialFact
   | BattlePointOriginSphereSpellTargetsSpatialFact
   | BattleKnownWillingSpellTargetSpatialFact
+  | BattleSpellAddresseeSpatialFact
   | BattleFallingCreatureTargetSpatialFact;
 export type BattleSpellTargetAllocationHole =
   BattleDamageTakenReactionRequests & {
@@ -7515,6 +7530,8 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
     readonly requiresEnemyProximityQualification?: true;
   };
   readonly requiresKnownWillingTargets?: true;
+  /** The spell speaks to its target, which must hear and understand the caster. */
+  readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"spellTargetHearsAndUnderstandsCaster">;
   /** The spell always covers its caster (Pass without Trace): the answer names it too. */
   readonly requiresCasterAmongTargets?: true;
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;

@@ -2,7 +2,7 @@ import type { BattleSubject } from "../battle-subjects.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import { isConditionEndedByCastersSide } from "../active-effect/condition-ledger.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -742,8 +742,7 @@ function conditionEndingQuestions(
   const target = input.state.combatants.get(input.targetId);
   for (const effect of target?.activeEffects ?? []) {
     if (
-      isConditionActiveEffectEndingBy(effect, "escape") &&
-      effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
+      isConditionEndedByCastersSide(effect) &&
       effect.sourceCombatantId !== input.damageSourceId &&
       !questions.some(
         (question) =>

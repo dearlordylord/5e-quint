@@ -53,6 +53,9 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   report_linked_defense_separation: defineChatGptBattleTool(
     "report_linked_defense_separation",
   ),
+  report_suggested_activity_done: defineChatGptBattleTool(
+    "report_suggested_activity_done",
+  ),
   report_possession_attempt: defineChatGptBattleTool(
     "report_possession_attempt",
   ),

@@ -80,6 +80,9 @@ function listFacts(
     ...(question.requiresKnownWillingTargets === true && target !== CASTER
       ? [knownWilling(request, target)]
       : []),
+    ...(question.targetHearingFactRequest === undefined
+      ? []
+      : [{ ...question.targetHearingFactRequest, targetId: target }]),
     ...sphereFacts(question, target),
   ];
 }

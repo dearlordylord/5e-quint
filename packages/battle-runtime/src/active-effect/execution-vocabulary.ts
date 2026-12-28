@@ -129,6 +129,7 @@ export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
 type BattleOngoingSpellActiveEffectKind =
   | BattleSuppressionActiveEffectKind
   | "spellEndTargetState"
+  | "condition"
   | (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
 
 type BattleSpellIlluminationEmitterRef = {

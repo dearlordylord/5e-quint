@@ -316,6 +316,7 @@ describe("BattleSubject identity", () => {
       endPersistentAreaTraitForEnvironment: { areaId },
       endBurningForEnvironment: { targetId },
       linkedDefenseResistanceDamageShareSeparation: { effectRef, targetId },
+      completeSuggestedActivity: { effectRef, targetId },
       fixedCostMovementReplacement: { effectRef },
       grantedAreaSaveDamageAction: { effectRef },
       replaceSelfTransformationMode: {

@@ -151,6 +151,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   endBurningForEnvironment: false,
   endAttachment: false,
   linkedDefenseResistanceDamageShareSeparation: false,
+  completeSuggestedActivity: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
   replaceSelfTransformationMode: true,

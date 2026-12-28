@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 290,
-    "covered": 273,
+    "total": 291,
+    "covered": 274,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 242,
+      "battle": 243,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 273,
+      "covered": 274,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -1254,13 +1254,20 @@
           "ownerPath": "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-ongoing-spell-ending"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
         "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt"
+        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -1271,7 +1278,7 @@
         ".references/srd-5.2.1/spells.md#Dispel Magic",
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
-      "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, and Spiritual Weapon occurrences, including higher-level ability-check gating"
+      "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, Spiritual Weapon, and charm occurrences, including higher-level ability-check gating"
     },
     {
       "id": "BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR",
@@ -9875,6 +9882,40 @@
       "title": "Battle spell's failed save charms one creature while the caster concentrates, for longer with a higher slot, and each time the creature takes damage it saves again to end the spell"
     },
     {
+      "id": "BATTLE.SPELL.SUGGESTED_ACTIVITY",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-suggested-activity"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+        "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/suggested-activity.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Suggestion",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        ".references/srd-5.2.1/rules-glossary.md#Deafened [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save charms one creature that hears and understands the caster, while the caster concentrates, until the caster or an ally damages the creature or it completes the activity suggested to it"
+    },
+    {
       "id": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
       "kind": "projection-scalar",
       "parityWitnesses": [
@@ -14432,6 +14473,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.DOMINATION"],
       "profileId": "spell.invocation-domination"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SUGGESTED_ACTIVITY"],
+      "profileId": "spell.invocation-suggested-activity"
     },
     {
       "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
@@ -19540,6 +19585,27 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Models one casting on one creature: whom the caster can address, the save against the cast, and how the spell and the caster's Concentration end: damage from the caster's side, the completed activity, Dispel Magic, or time.",
+      "obligationIds": [
+        "BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING",
+        "BATTLE.SPELL.SUGGESTED_ACTIVITY"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for each addressee requirement, both outcomes of the save, an immunity to Charmed, damage from each source and of 0, the completed activity, and the spell's end with its time.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a caster, the creature it addresses and a goblin that may be its ally: castings on a creature that is seen or not and understands or not, both outcomes of the save, attacks that hit and miss, the reported activity, and the end of Concentration, checked against the suggestion model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.SUGGESTED_ACTIVITY"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Owns the bonus a weapon item's +1, +2 or +3 template adds to attack and damage rolls made with that item, the fired ammunition's bonus beside it, and Magic Weapon's refusal of a magic weapon, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt",
@@ -22497,6 +22563,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
       "role": "semantic-core"
     },
@@ -25145,7 +25221,8 @@
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
         "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt"
+        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -31029,6 +31106,29 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.SUGGESTED_ACTIVITY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "record",
         "pure-def",
         "int",
@@ -32053,6 +32153,7 @@
     "spell.invocation-spike-growth-movement-hazard",
     "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
+    "spell.invocation-suggested-activity",
     "spell.invocation-turn-start-poison-area",
     "spell.invocation-unhindered-movement",
     "spell.invocation-wall-area-save-damage",

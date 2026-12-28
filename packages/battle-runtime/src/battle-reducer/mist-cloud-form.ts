@@ -292,6 +292,7 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   endBurningForEnvironment: null,
   endAttachment: null,
   linkedDefenseResistanceDamageShareSeparation: null,
+  completeSuggestedActivity: null,
   // A jump is another method of movement than its Fly Speed.
   fixedCostMovementReplacement: "moveOtherwise",
   grantedAreaSaveDamageAction: null,
