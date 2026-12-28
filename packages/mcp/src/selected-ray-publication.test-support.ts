@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
-import {
-  combatantId,
-  settleBattleRuntimeTransaction,
-} from "@dnd/battle-runtime";
+import { settleBattleRuntimeTransaction } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
-import { Result } from "effect";
+import { Schema } from "effect";
+import type { BattleFill } from "../../battle-runtime/src/battle-state-execution.ts";
 import { expect } from "vitest";
 import {
   battlePendingTransactionEnvelopeForSession,
@@ -25,48 +23,48 @@ import {
   spellSlotInvocationRef,
   targetFill,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
-import { invalidResult } from "../../battle-runtime/src/battle-reducer/result-helpers.ts";
-import type { BattleFill } from "../../battle-runtime/src/battle-state-execution.ts";
-import { resolveCandidateReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
 import {
   characterSheet,
   levelFiveWizardBuild,
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
-import type { createMcpPlaySessionRoot } from "./composition-root.ts";
+import { createMcpPlaySessionRoot } from "./composition-root.ts";
+import {
+  DICE_RANDOM_SOURCE,
+  generatedDiceSeed,
+} from "./dice-sampling-service.ts";
+import { EpochMillisecondsSchema } from "./play-session-access.ts";
+import { generatedPlaySessionId } from "./play-session.ts";
+import { PlaySessionCommandArchive } from "./play-session-command-archive.ts";
+import { encodePlaySessionContinuation } from "./play-session-continuation-codec.ts";
+import {
+  RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
+  type PlaySessionRepository,
+  type RecoverablePlaySessionRecord,
+} from "./play-session-repository.ts";
+import {
+  PRINCIPAL,
+  RAY,
+  RAY_IMPLEMENTATION,
+  TARGET,
+  TOUCH,
+  deployedResolver,
+  rayResolver,
+  value,
+} from "./selected-ray-mcp.test-support.ts";
 import { handleToolCall } from "./server.ts";
+export {
+  RAY,
+  RAY_IMPLEMENTATION,
+  SAVE_REFUSAL,
+  TARGET,
+  TOUCH,
+  rayResolver,
+  value,
+} from "./selected-ray-mcp.test-support.ts";
 
-export const TOUCH = combatantId("touch-caster");
-export const RAY = combatantId("ray-caster");
-export const TARGET = combatantId("ogre");
-export const RAY_IMPLEMENTATION = "lab1349/ray/v1";
-export const SAVE_REFUSAL = "Configured Ray refuses this corrected save";
 type Procedure = Parameters<
   typeof settleBattleRuntimeTransactionWithProcedure
 >[0]["procedure"];
-
-export function rayResolver(
-  observe: (fills: readonly BattleFill[]) => boolean,
-): Procedure["resolve"] {
-  return ({ input, interruptRouteOptions }) => {
-    const { subject } = input;
-    assert(
-      subject.tag === "runtimeCommand" &&
-        subject.command === "releaseReadiedSpell",
-    );
-    if (observe(input.fills))
-      return invalidResult(input.state, "invalidFill", SAVE_REFUSAL);
-    return resolveCandidateReadiedSpell(
-      { ...input, subject },
-      interruptRouteOptions,
-    );
-  };
-}
-
-export function value<A, E>(result: Result.Result<A, E>, boundary: string): A {
-  if (Result.isFailure(result))
-    throw Error(`${boundary}: ${JSON.stringify(result.failure)}`);
-  return result.success;
-}
 
 export function startScene(root: ReturnType<typeof createMcpPlaySessionRoot>) {
   const build = levelFiveWizardBuild({
@@ -364,4 +362,55 @@ export function releaseRay(
       invalid.transaction,
     );
   }
+}
+
+export function scene() {
+  const seed = generatedDiceSeed();
+  const services = deployedResolver(() => false);
+  const root = createMcpPlaySessionRoot(services, undefined, seed);
+  startScene(root);
+  const touch = readyRay(root);
+  releaseRay(root, true);
+  const session = root.sessionStore.battleSession;
+  assert(session);
+  const touchHp = session.state.combatants.get(TOUCH)?.hp;
+  const targetHp = session.state.combatants.get(TARGET)?.hp;
+  assert(touchHp !== undefined && targetHp !== undefined);
+  const record: RecoverablePlaySessionRecord = {
+    playSessionId: generatedPlaySessionId(),
+    formatVersion: RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
+    diceReplay: { seed, randomSource: DICE_RANDOM_SOURCE },
+    revision: 0,
+    operations: value(
+      PlaySessionCommandArchive.parse("[]"),
+      "create the initial archive",
+    ),
+    tenure: {
+      tag: "saved",
+      principalId: PRINCIPAL,
+      lastActivityAtMs: Schema.decodeUnknownSync(EpochMillisecondsSchema)(
+        Date.now(),
+      ),
+    },
+    continuation: value(
+      encodePlaySessionContinuation(root),
+      "encode the returned Ray retry",
+    ),
+  };
+  return { touch, touchHp, targetHp, record };
+}
+
+export function createRow(
+  repository: PlaySessionRepository,
+  record: RecoverablePlaySessionRecord,
+) {
+  expect(
+    value(
+      repository.create(record, {
+        maximumGuestSessions: 10,
+        maximumSavedSessionsPerPrincipal: 10,
+      }),
+      "create the saved Ray retry",
+    ),
+  ).toEqual({ tag: "created" });
 }
