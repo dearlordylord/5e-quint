@@ -1060,7 +1060,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 134,
+          "blockingCount": 133,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1069,7 +1069,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 14
+              "numerator": 15
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1214,7 +1214,6 @@
             "magic_missile",
             "magic_weapon",
             "mirror_image",
-            "misty_step",
             "monk_deflect_attacks",
             "monk_martial_arts",
             "monk_open_hand_technique",
@@ -1448,7 +1447,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 147,
+          "blockingCount": 146,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1457,7 +1456,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 14
+              "numerator": 15
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1607,7 +1606,6 @@
             "magic_missile",
             "magic_weapon",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_martial_arts",
@@ -1850,7 +1848,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 171,
+          "blockingCount": 170,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1859,7 +1857,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 16
+              "numerator": 17
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2023,7 +2021,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_extra_attack",
@@ -2286,7 +2283,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 179,
+          "blockingCount": 178,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2295,7 +2292,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 17
+              "numerator": 18
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2463,7 +2460,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -2665,8 +2661,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 270,
-              "numerator": 270,
+              "denominator": 271,
+              "numerator": 271,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2680,8 +2676,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 329,
-              "numerator": 329,
+              "denominator": 330,
+              "numerator": 330,
               "percent": "100%"
             }
           },
@@ -2736,7 +2732,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 189,
+          "blockingCount": 188,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2745,7 +2741,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 17
+              "numerator": 18
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2918,7 +2914,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -3129,8 +3124,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 271,
-              "numerator": 271,
+              "denominator": 272,
+              "numerator": 272,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3144,8 +3139,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 330,
-              "numerator": 330,
+              "denominator": 331,
+              "numerator": 331,
               "percent": "100%"
             }
           },
@@ -3200,7 +3195,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 190,
+          "blockingCount": 189,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3209,7 +3204,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 17
+              "numerator": 18
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3382,7 +3377,6 @@
             "magic_weapon",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -3594,8 +3588,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 317,
-              "numerator": 317,
+              "denominator": 318,
+              "numerator": 318,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -3609,8 +3603,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 376,
-              "numerator": 376,
+              "denominator": 377,
+              "numerator": 377,
               "percent": "100%"
             }
           },
@@ -3653,7 +3647,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 199,
+          "blockingCount": 198,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3662,7 +3656,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 18
+              "numerator": 19
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3841,7 +3835,6 @@
             "mass_cure_wounds",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
@@ -4056,8 +4049,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 329,
-              "numerator": 329,
+              "denominator": 330,
+              "numerator": 330,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -4071,8 +4064,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 388,
-              "numerator": 388,
+              "denominator": 389,
+              "numerator": 389,
               "percent": "100%"
             }
           },
@@ -4115,7 +4108,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 209,
+          "blockingCount": 208,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4124,7 +4117,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 19
+              "numerator": 20
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4307,7 +4300,6 @@
             "mass_cure_wounds",
             "mass_healing_word",
             "mirror_image",
-            "misty_step",
             "monk_ability_score_improvement_l4",
             "monk_deflect_attacks",
             "monk_empowered_strikes",
