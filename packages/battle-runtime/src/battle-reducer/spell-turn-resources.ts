@@ -1,3 +1,4 @@
+import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
 import { statBlockSpellcastingPoolAvailable } from "../stat-block-execution-state.ts";
 // Spell turn-resource predicates and markers shared by discovery and resolve.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
@@ -13,6 +14,7 @@ import { Match, Result } from "effect";
 import type {
   BattleCreatureState,
   BattleExecutableSpellInvocation,
+  BattleState,
   BattleTurnResources,
   BattleTurnSpellSlotUse,
   SupportedSpellInvocation,
@@ -243,6 +245,39 @@ export function combatantHasSpellSlotUseThisTurn(
   return resources.spellSlotUsesThisTurn.some(
     (use) => use.combatantId === combatantId,
   );
+}
+
+export function combatantHasSuspendedSlotCast(
+  state: BattleState,
+  actorId: CombatantId,
+): boolean {
+  const caster = state.combatants.get(actorId);
+  if (caster === undefined) return false;
+  return state.interruptStack.some((entry) => {
+    if (entry.kind !== "interruptCheckpoint") return false;
+    const continuation = entry.frame.continuation;
+    if (
+      continuation.kind !== "replay" ||
+      continuation.glyphStoredSpellReleaseReplay !== undefined
+    )
+      return false;
+    const { subject } = continuation;
+    if (
+      (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
+      subject.actorId !== actorId ||
+      subject.mode.tag !== "cast"
+    )
+      return false;
+    const invocation = creatureRetainedSpellProcedureExecution(
+      caster,
+      subject.procedureRef,
+    );
+    return (
+      invocation !== undefined &&
+      "resource" in invocation &&
+      invocation.resource.tag === "spellSlot"
+    );
+  });
 }
 
 export function combatantHasCommittedSpellSlotUseThisTurn(

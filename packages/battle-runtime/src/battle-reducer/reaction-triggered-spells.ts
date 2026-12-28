@@ -26,6 +26,7 @@ import {
 } from "./creature-state-execution.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
+  combatantHasSuspendedSlotCast,
   spellHasAvailableSpend,
 } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
@@ -240,9 +241,9 @@ export function triggeredReactionSpellTurnResourceAvailable(
   if (invocation.resource.tag !== "spellSlot") {
     return true;
   }
-  return !combatantHasSpellSlotUseThisTurn(
-    state.currentTurnResources,
-    reactorId,
+  return (
+    !combatantHasSpellSlotUseThisTurn(state.currentTurnResources, reactorId) &&
+    !combatantHasSuspendedSlotCast(state, reactorId)
   );
 }
 
