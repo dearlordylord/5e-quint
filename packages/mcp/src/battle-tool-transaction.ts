@@ -72,6 +72,15 @@ export function handleFillBattleHoleToolCall(
     transaction: previous,
     operation: admission.operation,
     statBlockCatalog: root.battleStatBlockExecutionCatalog,
+    ...(root.selectOfferedInterruptProcedure === undefined
+      ? {}
+      : {
+          interruptProcedureDeployment: {
+            selectOfferedInterruptProcedure:
+              root.selectOfferedInterruptProcedure,
+            dependencies: root.battleProcedureDependencies,
+          },
+        }),
   });
   return storedBattleTransactionContent(
     root,
