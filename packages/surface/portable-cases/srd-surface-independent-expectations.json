@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "caab2c6796dbf7f5dabcf503cb3104f1d11fc21770cb74dfd8e6df62b820f280",
+  "schemaSha256": "bc1ba03e3c2d2b6aa4e503ed13770f905e42338b80a6efb92db274168371518e",
   "dependencyContractSha256": "221a78f1588867fa3d9978a886c235674fafb22d08a9d4556a7408ae703326ee",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "f6bc601653167410bf18c3fc03701ab80f3927c9a6abe4cdc295c541efa010ae",
+      "inputSha256": "e5de28ce727783a7a210a025802b4c75f459f45d0679d94031e993656ef6c4b4",
       "expected": {
         "tag": "accepted"
       }
