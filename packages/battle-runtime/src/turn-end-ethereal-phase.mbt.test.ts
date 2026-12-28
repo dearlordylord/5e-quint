@@ -35,19 +35,24 @@ import {
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
+import { combatantId } from "./identity.ts";
 import type { AvailableBattleAct, BattleHole } from "./index.ts";
 import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  requireCombatant,
+  statBlockWithCreatureType,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 /** In Initiative order: the model names a creature by its place in it. */
-const CREATURES = [spellCasterId, spellTargetId] as const;
-/** One for each casting that a trace has room for: 7, one every 3 steps. */
+const FIRST = combatantId("blink-first-in-order");
+const CREATURES = [FIRST, spellCasterId, spellTargetId] as const;
+/** One for each casting that a trace has room for, one every 4 steps. */
 const BLINK_SLOTS = [
   { spellLevel: 3, count: 3 },
   { spellLevel: 4, count: 4 },
@@ -65,6 +70,7 @@ const driverSchema = {
   doEndTurnWithRoll: { face: mbtPickSchemas.int },
   doEndTurnWithoutRoll: {},
   doOtherEndsTurn: {},
+  doFirstEndsTurn: {},
   doDispel: {},
   doSeeInvisibility: {},
 } as const;
@@ -104,24 +110,29 @@ function turnEndedWithRoll(play: BattlePlay, face: number): BattlePlay {
 
 /** The caster's turn, with a casting that is this many rounds old. */
 function openingPlay(roundsGone: number): BattlePlay {
-  let play = spellPlayed(
-    openedPlay(
-      spellBattle({
-        preparedSpells: [spellRecord("blink")],
-        spellSlots: BLINK_SLOTS,
-        targetSpellcasting: wizardSpellcasting({
-          preparedSpells: [
-            spellRecord("dispel_magic"),
-            spellRecord("see_invisibility"),
-          ],
-          spellSlots: DISPEL_SLOTS,
-        }),
+  const battle = openedPlay(
+    spellBattle({
+      preparedSpells: [spellRecord("blink")],
+      spellSlots: BLINK_SLOTS,
+      targetSpellcasting: wizardSpellcasting({
+        preparedSpells: [
+          spellRecord("dispel_magic"),
+          spellRecord("see_invisibility"),
+        ],
+        spellSlots: DISPEL_SLOTS,
       }),
-    ),
-    "blink",
+      statBlockTargets: [
+        {
+          combatantId: FIRST,
+          statBlock: statBlockWithCreatureType("humanoid"),
+          initiative: 25,
+        },
+      ],
+    }),
   );
+  let play = spellPlayed(turnEnded(battle), "blink");
   for (let round = 0; round < roundsGone; round += 1)
-    play = turnEnded(turnEndedWithRoll(play, STAYS));
+    play = turnEnded(turnEnded(turnEndedWithRoll(play, STAYS)));
   return play;
 }
 
@@ -155,6 +166,7 @@ const createDriver = () =>
       doEndTurnWithRoll: ({ face }) => plays(turnEndedWithRoll(play, face)),
       doEndTurnWithoutRoll: () => plays(turnEnded(play)),
       doOtherEndsTurn: () => plays(turnEnded(play)),
+      doFirstEndsTurn: () => plays(turnEnded(play)),
       doDispel: () => {
         const tried = dispelTried(play);
         refused = tried.tag === "refused";
@@ -198,7 +210,7 @@ it(
       init: "init",
       step: "step",
       driver: createDriver(),
-      maxSteps: 16,
+      maxSteps: 20,
       stateCheck: stateCheck(normalizeQuintState, (quint, runtime) => {
         expect(runtime).toEqual(quint);
         return true;

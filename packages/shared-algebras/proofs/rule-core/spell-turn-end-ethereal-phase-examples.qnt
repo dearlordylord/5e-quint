@@ -52,6 +52,24 @@ module spellTurnEndEtherealPhaseExamples {
     }
   }
 
+  run test_ethereal_phase_ends_with_the_minute = {
+    val lastTurn = afterRounds(BLINKING, 9, 1)
+    val away = turnEnds(lastTurn, BLINK_ROLL, 4)
+    val awayBefore = turnEnds(afterRounds(BLINKING, 8, 1), BLINK_ROLL, 4)
+    all {
+      // The last roll's trip is cut short by the end of the spell.
+      assert(away.plane == EtherealPlane),
+      assert(roundStarts(away).plane == OriginPlane),
+      assert(not(rollsAtTurnEnd(roundStarts(away)))),
+      // One turn earlier the spell goes on, and so does the trip.
+      assert(roundStarts(awayBefore) == awayBefore),
+      assert(awayBefore.plane == EtherealPlane),
+      assert(turnStarts(roundStarts(awayBefore)) == lastTurn),
+      // The start of the caster's turn is no later when it is first in the round.
+      assert(roundStarts(turnStarts(away)) == roundStarts(away)),
+    }
+  }
+
   run test_ethereal_phase_second_casting_starts_the_minute_again =
     assert(cast(afterRounds(BLINKING, 4, 6), 10) == BLINKING)
 

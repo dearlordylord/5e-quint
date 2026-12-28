@@ -1371,11 +1371,12 @@
 - Blink runs in battle, as the new spell procedure `turnEndEtherealPhase`. While
   it lasts, End Turn on the caster's turn asks one more `rolledDice` hole, with
   `turnEndEtherealPhase`: a d6, after everything else that ends with the turn. On
-  a 4 to 6 the caster is on the Ethereal Plane until the start of its next turn:
-  the battle snapshot marks it with `awayFromBattlefield: "etherealPlane"`, and
-  it is out of reach there as a banished creature is. A creature with See
-  Invisibility or Truesight still sees it. The table places it when it returns,
-  within 10 feet of the space it left. Dispel Magic ends it (ASSUMPTIONS A173).
+  a 4 to 6 the caster is on the Ethereal Plane until the start of its next turn,
+  or until the spell ends if that comes first: the battle snapshot marks it with
+  `awayFromBattlefield: "etherealPlane"`, and it is out of reach there as a
+  banished creature is. A creature with See Invisibility or Truesight still sees
+  it. The table places it when it returns, within 10 feet of the space it left.
+  Dispel Magic ends it (ASSUMPTIONS A173).
 - While a creature isn't on the battlefield (Banishment, Blink), its Gust of Wind
   doesn't blow, its Warding Bond shares no damage with it, it gives a ranged
   attack beside it no Disadvantage, and nobody changes its altitude with

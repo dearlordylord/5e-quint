@@ -4,8 +4,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.TURN_END_ETHEREAL_PHASE
 //
 // A creature a spell took off the battlefield: held in a harmless demiplane
-// until the spell ends, on the Ethereal Plane until its next turn, or on
-// another plane for good. Nothing on the battlefield reaches it, and it reaches
+// until the spell ends, on the Ethereal Plane until its next turn or the end of
+// the spell, or on another plane for good. Nothing on the battlefield reaches it, and it reaches
 // nothing there (ASSUMPTIONS.md A119 and A173).
 // RAW: .references/srd-5.2.1/spells.md, "Banishment" ("One creature that you
 // can see within range must succeed on a Charisma saving throw or be
@@ -45,11 +45,14 @@ export function awayFromBattlefieldPlace(
   return transport?.kind ?? null;
 }
 
-/** Whether a spell has the creature on the Ethereal Plane until its next turn. */
+/** Whether a spell has the creature on the Ethereal Plane. */
 export function combatantIsOnEtherealPlane({
   activeEffects,
 }: BattleCreatureState): boolean {
-  return activeEffects.some(({ kind }) => kind === "etherealPhase");
+  return activeEffects.some(
+    (effect) =>
+      effect.kind === "turnEndEtherealPhase" && effect.onEtherealPlane,
+  );
 }
 
 function effectTransport(effect: BattleActiveEffect) {
@@ -249,18 +252,23 @@ function fillCreatureIds(
   );
 }
 
-/** The creature once its next turn has started, which ends its Ethereal phase. */
-function combatantBackFromEtherealPlane(
-  combatant: BattleCreatureState | undefined,
-): BattleCreatureState | undefined {
-  return (
-    combatant && {
-      ...combatant,
-      activeEffects: combatant.activeEffects.filter(
-        ({ kind }) => kind !== "etherealPhase",
-      ),
-    }
-  );
+/**
+ * The creature as its spell takes it to the Ethereal Plane, or as the start of
+ * its next turn brings it back. The end of the spell brings it back too, since
+ * the spell is what has it there.
+ */
+export function combatantWithEtherealPhase(
+  combatant: BattleCreatureState,
+  onEtherealPlane: boolean,
+): BattleCreatureState {
+  return {
+    ...combatant,
+    activeEffects: combatant.activeEffects.map((effect) =>
+      effect.kind === "turnEndEtherealPhase"
+        ? { ...effect, onEtherealPlane }
+        : effect,
+    ),
+  };
 }
 
 /**
@@ -278,8 +286,8 @@ export function awayFromBattlefieldFillIssue(input: {
   const isAway = (id: CombatantId) => {
     const combatant = state.combatants.get(id);
     return combatantIsAwayFromBattlefield(
-      turnActorIds.includes(id)
-        ? combatantBackFromEtherealPlane(combatant)
+      combatant !== undefined && turnActorIds.includes(id)
+        ? combatantWithEtherealPhase(combatant, false)
         : combatant,
     );
   };

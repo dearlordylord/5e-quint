@@ -300,6 +300,7 @@ function stateWithTurnEndEtherealPhaseSpell(
       sourceProcedureRef,
       sourceCombatantId: casterId,
       phaseRoll,
+      onEtherealPlane: false,
       sourceSpellLevel: spellInvocationEffectiveSpellLevel(invocation),
       spellCombiningKey,
       expiresAt,

@@ -255,6 +255,41 @@ describe("Blink casting", () => {
   });
 });
 
+const firstInOrder = combatantId("blink-first-in-order");
+
+/**
+ * The caster's turn number `turn` under the spell, with somebody ahead of it in
+ * the round, where the minute runs out before the caster's turn.
+ */
+function castsBehindAnother(
+  turn: number,
+  input: Partial<SpellBattleInput> = {},
+): BattleRuntimeSession {
+  const ahead = battle({
+    ...input,
+    statBlockTargets: [
+      {
+        combatantId: firstInOrder,
+        statBlock: statBlockWithCreatureType("humanoid"),
+        initiative: 25,
+      },
+    ],
+  });
+  expect(currentActorId(ahead.state)).toBe(firstInOrder);
+  let state = castBlink(
+    battleRuntimeSessionWithState(ahead, untilCastersTurn(ahead.state)),
+  );
+  for (let ended = 1; ended < turn; ended += 1)
+    state = untilCastersTurn(endCastersTurn(state, STAYS));
+  return battleRuntimeSessionWithState(ahead, state);
+}
+
+function untilFirstTurn(state: BattleState): BattleState {
+  let next = state;
+  while (currentActorId(next) !== firstInOrder) next = endOtherTurn(next);
+  return next;
+}
+
 describe("The roll at the end of the caster's turn", () => {
   test("is a d6 that belongs to the spell", () => {
     const hole = requestRoll(castBlink());
@@ -415,6 +450,7 @@ describe("The roll at the end of the caster's turn", () => {
   });
 
   test("is made ten times, and the last can still take the caster away", () => {
+    // The caster is first in the round, so its turn and the minute's end meet.
     let state = castBlink();
     for (let turn = 1; turn < DURATION_ROUNDS; turn += 1) {
       state = untilCastersTurn(endCastersTurn(state, STAYS));
@@ -429,34 +465,41 @@ describe("The roll at the end of the caster's turn", () => {
     expect(currentActorId(endOtherTurn(after))).toBe(spellTargetId);
   });
 
-  test("keeps the caster away until its own turn, past the round's end", () => {
-    // With somebody ahead of the caster, the minute runs out before its turn.
-    const firstInOrder = combatantId("blink-first-in-order");
-    const ahead = battle({
-      statBlockTargets: [
-        {
-          combatantId: firstInOrder,
-          statBlock: statBlockWithCreatureType("humanoid"),
-          initiative: 25,
-        },
-      ],
-    });
-    expect(currentActorId(ahead.state)).toBe(firstInOrder);
-    const session = battleRuntimeSessionWithState(
-      ahead,
-      untilCastersTurn(ahead.state),
+  test("keeps the caster away past a round's end while the spell lasts", () => {
+    const state = untilFirstTurn(
+      endCastersTurn(castsBehindAnother(DURATION_ROUNDS - 1).state, VANISHES),
     );
-    let state = castBlink(session);
-    for (let turn = 1; turn < DURATION_ROUNDS; turn += 1) {
-      state = untilCastersTurn(endCastersTurn(state, STAYS));
-    }
-    state = endCastersTurn(state, VANISHES);
-    while (currentActorId(state) !== firstInOrder) state = endOtherTurn(state);
-    expect(effectKinds(state)).toEqual(["etherealPhase"]);
+    expect(effectKinds(state)).toEqual(["turnEndEtherealPhase"]);
     expect(awayPlace(state)).toBe("etherealPlane");
-    state = endOtherTurn(state);
-    expect(currentActorId(state)).toBe(spellCasterId);
-    expect(awayPlace(state)).toBeUndefined();
+
+    const back = endOtherTurn(state);
+    expect(currentActorId(back)).toBe(spellCasterId);
+    expect(awayPlace(back)).toBeUndefined();
+    expect(effectKinds(back)).toEqual(["turnEndEtherealPhase"]);
+  });
+
+  test("brings the caster back as the minute ends, before its turn", () => {
+    const away = endCastersTurn(
+      castsBehindAnother(DURATION_ROUNDS).state,
+      VANISHES,
+    );
+    expect(currentActorId(away)).toBe(spellTargetId);
+    expect(awayPlace(away)).toBe("etherealPlane");
+    expect(attackTargets(away, spellTargetId).targets.choices).toEqual([
+      firstInOrder,
+    ]);
+
+    const back = untilFirstTurn(away);
+    expect(awayPlace(back)).toBeUndefined();
+    expect(effectKinds(back)).toEqual([]);
+    expect(combatantCanSee(back, spellTargetId, spellCasterId)).toBe(true);
+    // The caster's turn asks no roll any more.
+    const targetsTurn = endOtherTurn(endOtherTurn(back));
+    expect(currentActorId(targetsTurn)).toBe(spellTargetId);
+    expect(attackTargets(targetsTurn, spellTargetId).targets.choices).toEqual([
+      spellCasterId,
+      firstInOrder,
+    ]);
   });
 });
 
@@ -1008,14 +1051,16 @@ describe("A caster on the Ethereal Plane", () => {
     ).toBe("invalid");
   });
 
+  const againstBanishment = {
+    targetSpellcasting: wizardSpellcasting({
+      cantrips: [],
+      preparedSpells: [spellRecord("banishment")],
+      spellSlots: [{ spellLevel: 4, count: 1 }],
+    }),
+  };
+
   test("that is banished too goes back to the demiplane, not the fight", () => {
-    const session = battle({
-      targetSpellcasting: wizardSpellcasting({
-        cantrips: [],
-        preparedSpells: [spellRecord("banishment")],
-        spellSlots: [{ spellLevel: 4, count: 1 }],
-      }),
-    });
+    const session = battle(againstBanishment);
     const targetsTurn = endCastersTurn(castBlink(session), STAYS);
     const banished = castAtCaster(
       battleRuntimeSessionWithState(session, targetsTurn),
@@ -1027,6 +1072,21 @@ describe("A caster on the Ethereal Plane", () => {
     const phased = endCastersTurn(untilCastersTurn(banished), VANISHES);
     expect(awayPlace(phased)).toBe("etherealPlane");
     expect(awayPlace(untilCastersTurn(phased))).toBe("harmlessDemiplane");
+  });
+
+  test("that is banished too is in the demiplane when the minute ends", () => {
+    const session = castsBehindAnother(DURATION_ROUNDS - 1, againstBanishment);
+    const banished = castAtCaster(
+      battleRuntimeSessionWithState(
+        session,
+        endCastersTurn(session.state, STAYS),
+      ),
+      "banishment",
+      4,
+    );
+    const phased = endCastersTurn(untilCastersTurn(banished), VANISHES);
+    expect(awayPlace(phased)).toBe("etherealPlane");
+    expect(awayPlace(untilFirstTurn(phased))).toBe("harmlessDemiplane");
   });
 });
 

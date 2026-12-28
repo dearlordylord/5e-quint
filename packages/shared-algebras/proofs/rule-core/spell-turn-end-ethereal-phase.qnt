@@ -16,8 +16,9 @@
 // Scope: the caster's own turns while the spell lasts, counted in the turn
 // ends left to roll at. The space the caster returns to is the table's fact.
 // ASSUMPTIONS.md A173: the minute covers ten turn ends, the turn of the casting
-// included, and a caster the last of them takes away still returns at the start
-// of its next turn. A dead caster rolls nothing.
+// included, and ends as the round after the last of them starts. A caster that
+// the last roll took away returns then, or at the start of its next turn if that
+// comes first. A dead caster rolls nothing.
 
 module spellTurnEndEtherealPhase {
   type Plane = OriginPlane | EtherealPlane
@@ -54,11 +55,19 @@ module spellTurnEndEtherealPhase {
   pure def turnStarts(caster: Caster): Caster =
     { ...caster, plane: OriginPlane }
 
+  // The minute runs out between two rounds, not as a turn of the caster starts.
+  pure def roundStarts(caster: Caster): Caster =
+    if (caster.turnEndsLeft > 0) caster else spellEnds(caster)
+
+  // However the spell ends, a caster on the Ethereal Plane returns then.
+  pure def spellEnds(caster: Caster): Caster =
+    { ...caster, turnEndsLeft: 0, plane: OriginPlane }
+
   pure def affects(actor: Plane, other: Plane): bool = actor == other
 
   // "Dispel Magic" ends the spell on a creature that its caster can reach.
   pure def dispelledFrom(caster: Caster, dispeller: Plane): Caster =
-    if (affects(dispeller, caster.plane)) { ...caster, turnEndsLeft: 0 }
+    if (affects(dispeller, caster.plane)) spellEnds(caster)
     else caster
 
   pure def isPerceived(

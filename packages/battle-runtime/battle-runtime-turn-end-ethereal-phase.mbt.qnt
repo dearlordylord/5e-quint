@@ -7,14 +7,17 @@ module battleRuntimeTurnEndEtherealPhaseMbt {
   // RAW anchor: .references/srd-5.2.1/spells.md, Blink, Dispel Magic and See
   // Invisibility.
   //
-  // A caster of Blink and one other creature take turns. The caster casts the
-  // spell, again if it wants, and rolls as its turn ends. The other creature
-  // casts Dispel Magic at the caster, or See Invisibility. The runtime asks for
-  // the roll exactly when the model has one left, and refuses a Dispel Magic
-  // that the caster is out of reach of.
+  // A caster of Blink takes its turns between two other creatures. The caster
+  // casts the spell, again if it wants, and rolls as its turn ends. The creature
+  // after it casts Dispel Magic at the caster, or See Invisibility. The turn of
+  // the creature before it starts the round, where the minute runs out ahead of
+  // the caster's turn. The runtime asks for the roll exactly when the model has
+  // one left, and refuses a Dispel Magic that the caster is out of reach of.
 
-  pure val CASTER = 0
-  pure val OTHER = 1
+  // In Initiative order.
+  pure val FIRST = 0
+  pure val CASTER = 1
+  pure val OTHER = 2
   pure val ROUNDS_IN_A_MINUTE = 10
   pure val ROLL: PhaseRoll = { dieSize: 6, phasesOnAtLeast: 4 }
 
@@ -89,6 +92,17 @@ module battleRuntimeTurnEndEtherealPhaseMbt {
     qState.qTurnOf == OTHER,
     qState' = observed({
       ...qState,
+      qTurnOf: FIRST,
+      qActed: false,
+      qCaster: roundStarts(qState.qCaster),
+      qRefused: false,
+    }),
+  }
+
+  action doFirstEndsTurn = all {
+    qState.qTurnOf == FIRST,
+    qState' = observed({
+      ...qState,
       qTurnOf: CASTER,
       qActed: false,
       qCaster: turnStarts(qState.qCaster),
@@ -125,6 +139,7 @@ module battleRuntimeTurnEndEtherealPhaseMbt {
     doEndTurnWithRoll,
     doEndTurnWithoutRoll,
     doOtherEndsTurn,
+    doFirstEndsTurn,
     doDispel,
     doSeeInvisibility,
   }

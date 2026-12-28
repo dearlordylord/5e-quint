@@ -2,12 +2,14 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.TURN_END_ETHEREAL_PHASE
 //
 // The roll a spell makes at the end of each of its caster's turns, and the
-// caster's time on the Ethereal Plane until its next turn (ASSUMPTIONS.md
-// A173). What being off the battlefield means is ./away-from-battlefield.ts.
+// caster's time on the Ethereal Plane until its next turn, or until the spell
+// ends before that (ASSUMPTIONS.md A173). What being off the battlefield means
+// is ./away-from-battlefield.ts.
 // RAW: .references/srd-5.2.1/spells.md, "Blink" ("Roll 1d6 at the end of each
 // of your turns for the duration. On a roll of 4–6, you vanish from your
 // current plane of existence and appear in the Ethereal Plane ... You return
-// to the other plane at the start of your next turn").
+// to the other plane at the start of your next turn and when the spell ends if
+// you are on the Ethereal Plane").
 import {
   holeId,
   holeInstanceKey,
@@ -20,7 +22,7 @@ import type {
   BattleTurnEndEtherealPhaseRollHole,
 } from "../battle-state-execution.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
-import { replaceTargetSpellActiveEffect } from "./active-effect-replacement.ts";
+import { combatantWithEtherealPhase } from "./away-from-battlefield.ts";
 import { stateWithoutTiesOffBattlefield } from "./battlefield-ties.ts";
 import { singleDiceRollForHole } from "./fill-hole-protocol.ts";
 import type { ParticipantTurn } from "./turn-order-advance.ts";
@@ -45,9 +47,9 @@ export type TurnEndEtherealPhaseResolution =
     };
 
 function dueTurnEndEtherealPhase(
-  creature: BattleCreatureState | undefined,
+  creature: BattleCreatureState,
 ): TurnEndEtherealPhaseEffect | undefined {
-  return creature === undefined || zeroHpLifecycleIsTerminal(creature)
+  return zeroHpLifecycleIsTerminal(creature)
     ? undefined
     : creature.activeEffects.find(
         (effect) => effect.kind === "turnEndEtherealPhase",
@@ -85,7 +87,9 @@ export function resolveTurnEndEtherealPhase(
   turn: ParticipantTurn,
   fills: readonly BattleFill[],
 ): TurnEndEtherealPhaseResolution {
-  const effect = dueTurnEndEtherealPhase(state.combatants.get(turn.actorId));
+  const creature = state.combatants.get(turn.actorId);
+  if (creature === undefined) return { tag: "notDue" };
+  const effect = dueTurnEndEtherealPhase(creature);
   if (effect === undefined) return { tag: "notDue" };
   const hole = turnEndEtherealPhaseRollHole(turn, effect);
   const { expr, phasesOnAtLeast } = effect.phaseRoll;
@@ -102,22 +106,20 @@ export function resolveTurnEndEtherealPhase(
     hole,
     state:
       roll.total >= phasesOnAtLeast
-        ? stateWithCreatureOnEtherealPlane(state, turn, effect)
+        ? stateWithCreatureOnEtherealPlane(state, creature)
         : state,
   };
 }
 
 function stateWithCreatureOnEtherealPlane(
   state: BattleState,
-  { actorId }: ParticipantTurn,
-  { sourceProcedureRef, sourceCombatantId }: TurnEndEtherealPhaseEffect,
+  creature: BattleCreatureState,
 ): BattleState {
-  return stateWithoutTiesOffBattlefield(
-    replaceTargetSpellActiveEffect(state, actorId, () => false, {
-      kind: "etherealPhase",
-      sourceProcedureRef,
-      sourceCombatantId,
-      expiresAt: { kind: "startOfTurn", combatantId: actorId },
-    }),
-  );
+  return stateWithoutTiesOffBattlefield({
+    ...state,
+    combatants: new Map(state.combatants).set(
+      creature.combatantId,
+      combatantWithEtherealPhase(creature, true),
+    ),
+  });
 }

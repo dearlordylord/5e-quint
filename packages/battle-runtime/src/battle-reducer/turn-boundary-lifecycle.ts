@@ -31,7 +31,10 @@ import {
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
 import { activeEffectOutlivesSource } from "../active-effect/source.ts";
-import { combatantAfterTransportsLastedFullDuration } from "./away-from-battlefield.ts";
+import {
+  combatantAfterTransportsLastedFullDuration,
+  combatantWithEtherealPhase,
+} from "./away-from-battlefield.ts";
 import { canBeWithinLineOfSight } from "./frightened-source-sight.ts";
 import { singleDiceRollForHole } from "./fill-hole-protocol.ts";
 import { resolveTurnEndEtherealPhase } from "./turn-end-ethereal-phase.ts";
@@ -1513,9 +1516,9 @@ function expireEndOfTurnTimings(
 /**
  * What ends at the start of a participant's turn without asking anything:
  * readied spells and responses that expire then (a readied spell's
- * concentration breaks), Help given to or by it, and effects and ongoing
- * features that last "until the start of" its turn. A starting turn and a dead
- * participant's passed turn both run it.
+ * concentration breaks), Help given to or by it, effects and ongoing features
+ * that last "until the start of" its turn, and its time on the Ethereal Plane.
+ * A starting turn and a dead participant's passed turn both run it.
  */
 function expireStartOfTurnTimings(
   state: BattleState,
@@ -1556,9 +1559,12 @@ function expireStartOfTurnTimings(
   return battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
       ...state,
-      combatants: expireStartOfTurnEffects(
-        expireStartOfTurnOngoingFeatures(
-          combatantsAfterExpiredReadiedSpells,
+      combatants: combatantsWithActorBackFromEtherealPlane(
+        expireStartOfTurnEffects(
+          expireStartOfTurnOngoingFeatures(
+            combatantsAfterExpiredReadiedSpells,
+            actorId,
+          ),
           actorId,
         ),
         actorId,
@@ -1814,6 +1820,19 @@ function resetSpellDamageReductionsForNewTurn(
         : [id, combatant];
     }),
   );
+}
+
+function combatantsWithActorBackFromEtherealPlane(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+  actorId: CombatantId,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
+  const actor = combatants.get(actorId);
+  return actor === undefined
+    ? combatants
+    : new Map(combatants).set(
+        actorId,
+        combatantWithEtherealPhase(actor, false),
+      );
 }
 
 function expireStartOfTurnEffects(

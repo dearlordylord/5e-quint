@@ -1264,10 +1264,13 @@ export type BattleActiveEffect = (
   | (BattleSpellEffectBase & {
       /**
        * A spell on its caster that rolls at the end of each of the caster's
-       * turns whether the caster is on the Ethereal Plane until its next turn.
+       * turns whether the caster is on the Ethereal Plane until its next turn,
+       * or until the spell ends before that.
        */
       readonly kind: "turnEndEtherealPhase";
       readonly phaseRoll: TurnEndEtherealPhaseRoll;
+      /** The last roll took the caster there, off the battlefield. */
+      readonly onEtherealPlane: boolean;
       /** The level it was cast at, which Dispel Magic reads. */
       readonly sourceSpellLevel: BattleSpellEffectLevel;
       /** The spell that made it: castings of one spell don't combine. */
@@ -1275,14 +1278,6 @@ export type BattleActiveEffect = (
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "duration" }
-      >;
-    })
-  | (BattleSpellEffectBase & {
-      /** The creature is on the Ethereal Plane, off the battlefield. */
-      readonly kind: "etherealPhase";
-      readonly expiresAt: Extract<
-        BattleActiveEffectExpiration,
-        { readonly kind: "startOfTurn" }
       >;
     })
   | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
@@ -1712,7 +1707,6 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellTurnEndDamage",
   "meleeHitRetaliatoryDamage",
   "turnEndEtherealPhase",
-  "etherealPhase",
   "spellTurnStartDamageAndSave",
   "spellWeaponAttackOverride",
   "spellWeaponDamageRider",

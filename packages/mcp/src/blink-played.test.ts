@@ -2,7 +2,8 @@
 // of the battle, with a character that the tools make: "Roll 1d6 at the end of
 // each of your turns for the duration. On a roll of 4–6, you vanish from your
 // current plane of existence and appear in the Ethereal Plane [...]. You return
-// to the other plane at the start of your next turn".
+// to the other plane at the start of your next turn and when the spell ends if
+// you are on the Ethereal Plane".
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { ETHEREAL_PHASE_INSTRUCTION } from "./battle-table-fact-instructions.ts";
@@ -26,6 +27,7 @@ import {
   CASTER,
   type Json,
   OGRE,
+  SECOND_OGRE,
   SURFACES,
   Table,
   casts,
@@ -87,8 +89,20 @@ async function ogreMeetsShield(table: Table) {
   expect(reactionIsAvailable(shielded, CASTER)).toBe(false);
 }
 
-/** The Sorcerer casts Blink on its turn, before that of an Ogre. */
-async function castsBlink(table: Table): Promise<void> {
+const ogre = (combatantId: string, initiative: number) => ({
+  kind: "statBlock",
+  ammunitionStocks: [],
+  statBlockId: "stat_block_ogre",
+  combatantId,
+  initiative,
+  admissionSource: { kind: "encounterParticipant" },
+});
+
+/** A battle of the Sorcerer, whose Initiative is 18, and some ogres. */
+async function startsBattle(
+  table: Table,
+  ogres: readonly ReturnType<typeof ogre>[],
+): Promise<void> {
   await table.played("start_battle", {
     battleId: "battle:blink",
     initiativeMode: "direct",
@@ -101,16 +115,14 @@ async function castsBlink(table: Table): Promise<void> {
         combatantId: CASTER,
         initiative: 18,
       },
-      {
-        kind: "statBlock",
-        ammunitionStocks: [],
-        statBlockId: "stat_block_ogre",
-        combatantId: OGRE,
-        initiative: 7,
-        admissionSource: { kind: "encounterParticipant" },
-      },
+      ...ogres,
     ],
   });
+}
+
+/** The Sorcerer casts Blink on its turn, before that of an Ogre. */
+async function castsBlink(table: Table): Promise<void> {
+  await startsBattle(table, [ogre(OGRE, 7)]);
   await table.act(castsSpell("Blink"), []);
 }
 
@@ -213,6 +225,28 @@ describe.each(SURFACES)("Blink played on the %s surface", (surface) => {
         { spellLevel: 2, count: 3, expended: 0 },
         { spellLevel: 3, count: 2, expended: 1 },
       ]);
+    },
+  );
+
+  played(
+    "brings the caster back when the minute ends before its turn",
+    async (table) => {
+      // The ogre ahead of the caster starts each round.
+      await startsBattle(table, [ogre(OGRE, 25), ogre(SECOND_OGRE, 7)]);
+      await endsTurn(table);
+      await table.act(castsSpell("Blink"), []);
+      for (const _ of ROLLS.slice(1)) {
+        await endsTurn(table, onD6(1));
+        await endsTurn(table);
+        await endsTurn(table);
+      }
+      expect(awayPlaceOf(await endsTurn(table, onD6(4)))).toBe("etherealPlane");
+      expect(awayPlaceOf(await endsTurn(table))).toBeUndefined();
+      await ogreMeetsShield(table);
+      // The caster's turn asks no roll any more.
+      await endsTurn(table);
+      await endsTurn(table);
+      await table.goesOn();
     },
   );
 
