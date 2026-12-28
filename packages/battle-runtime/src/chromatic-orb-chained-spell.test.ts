@@ -1,3 +1,11 @@
+import {
+  battlePendingTransactionEnvelopeForSession,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+  type BattlePendingTransaction,
+  type BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./battle-reducer/reaction-triggered-spells.ts";
@@ -1072,6 +1080,122 @@ describe("Chromatic Orb chained spell attack", () => {
     expect(resolved.state.combatants.get(firstTargetId)?.hp).toBe(7);
   });
 
+  test("restores both Warding Bond Concentration saves through the offered Acid Orb", () => {
+    const { session } = withWardingBondSharedCasterLifecycle(true);
+    const act = discoverBattleActs(session).find(
+      (candidate) =>
+        candidate.subject.tag === "actionSpell" &&
+        candidate.subject.mode.tag === "cast",
+    );
+    if (act === undefined) throw new Error("Expected an offered Orb cast.");
+    const { subject } = act;
+    const submit = (
+      current: {
+        readonly session: BattleRuntimeSession;
+        readonly transaction: BattlePendingTransaction | null;
+      },
+      fills: readonly BattleFill[],
+    ) =>
+      settleBattleRuntimeTransaction({
+        ...current,
+        operation: { kind: "ordinarySubject", subject, fills },
+      });
+
+    const type = damageTypeFill(
+      requireHole(act.initialHoles, "damageTypeChoice"),
+      "acid",
+    );
+    const target = submit({ session, transaction: null }, [type]);
+    const attack = submit(requireWardingBondHoles(target), [
+      spellTargetFill(
+        requireWardingBondHole(target, "targetChoice"),
+        firstTargetId,
+      ),
+    ]);
+    const damage = submit(requireWardingBondHoles(attack), [
+      attackRollFill(requireWardingBondHole(attack, "attackRoll"), 18, 12),
+    ]);
+    const first = submit(requireWardingBondHoles(damage), [
+      damageRollFill(requireWardingBondHole(damage, "rolledDice"), [2, 3, 4]),
+    ]);
+    const firstSave = requireWardingBondHole(first, "concentrationSavingThrow");
+    // The current Orb route asks for the beneficiary before the bond caster.
+    expect(firstSave).toMatchObject({
+      combatantId: firstTargetId,
+      damageAmount: 4,
+      dc: 10,
+    });
+    const restoredFirst = restorePendingWardingBond(first);
+    const firstAnswer = concentrationSavingThrowFill(firstSave, false);
+    const second = submit(restoredFirst, [firstAnswer]);
+    const secondSave = requireWardingBondHole(
+      second,
+      "concentrationSavingThrow",
+    );
+    expect(secondSave).toMatchObject({
+      combatantId: linkedDefenseResistanceDamageShareCasterId,
+      damageAmount: 4,
+      dc: 10,
+    });
+    const restoredSecond = restorePendingWardingBond(second);
+    const secondAnswer = concentrationSavingThrowFill(secondSave, true);
+
+    expect(restoredSecond.session.state.combatants.get(firstTargetId)?.hp).toBe(
+      24,
+    );
+    expect(
+      restoredSecond.session.state.combatants.get(
+        linkedDefenseResistanceDamageShareCasterId,
+      )?.hp,
+    ).toBe(32);
+    const stale = submit(restoredSecond, [
+      concentrationSavingThrowFill(firstSave, true),
+    ]);
+    expect(stale.tag).toBe("invalid");
+    if (stale.tag !== "invalid")
+      throw new Error("Expected a refused first save.");
+    expect(stale.transaction).toEqual(restoredSecond.transaction);
+    const settled = submit(
+      { session: stale.resolution.session, transaction: stale.transaction },
+      [secondAnswer],
+    );
+    if (settled.tag !== "settled")
+      throw new Error(`Expected Orb damage to settle, got ${settled.tag}.`);
+    const { state } = settled.session;
+    expect(state.combatants.get(firstTargetId)).toMatchObject({
+      hp: 20,
+      concentration: null,
+    });
+    expect(
+      state.combatants.get(linkedDefenseResistanceDamageShareCasterId),
+    ).toMatchObject({
+      hp: 28,
+      concentration: session.state.combatants.get(
+        linkedDefenseResistanceDamageShareCasterId,
+      )?.concentration,
+    });
+    const endTurn = settled.acts.find(
+      (act) =>
+        act.subject.tag === "runtimeCommand" &&
+        act.subject.command === "endTurn",
+    );
+    if (endTurn === undefined) throw new Error("Expected an offered End Turn.");
+    const next = settleBattleRuntimeTransaction({
+      session: settled.session,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: endTurn.subject,
+        fills: [],
+      },
+    });
+    if (next.tag !== "settled")
+      throw new Error(`Expected End Turn to settle, got ${next.tag}.`);
+    expect(next.resolution.envelope.checkpoint.currentActorId).toBe(
+      linkedDefenseResistanceDamageShareCasterId,
+    );
+  });
+
   test("Warding Bond shared damage from chained spells uses the caster damage lifecycle", () => {
     const fixture = withWardingBondSharedCasterLifecycle();
     const state = fixture.state;
@@ -1441,6 +1565,7 @@ function stateAfterPriorSpellCasts(input: {
 function chromaticOrbSession(input: {
   readonly spellLevel: 1 | 2;
   readonly firstTargetHp?: number;
+  readonly independentWardingBondSaves?: boolean;
   readonly firstTargetZeroHitPointReplacementUnit?: UnitRecord;
   readonly casterNaturalOneRerollUnit?: UnitRecord;
   readonly secondTargetKind?: "character" | "poisonImmuneSkeleton";
@@ -1510,6 +1635,7 @@ function chromaticOrbSession(input: {
               combatantId: linkedDefenseResistanceDamageShareCasterId,
               displayName: "Warding Bond caster",
               initiative: 15,
+              ...(input.independentWardingBondSaves ? { hp: 32 } : {}),
               classLevels: [{ className: "wizard", level: 3 }],
               resources: [
                 {
@@ -1553,7 +1679,8 @@ function chromaticOrbSession(input: {
               zeroHitPointReplacementUnit:
                 input.firstTargetZeroHitPointReplacementUnit,
             }),
-        ...(input.priorCastHistory === "sourceDamagePenalty" ||
+        ...(input.independentWardingBondSaves ||
+        input.priorCastHistory === "sourceDamagePenalty" ||
         input.priorCastHistory === "targetConcentration"
           ? {
               spellcasting: priorCastSpellcasting(
@@ -1952,10 +2079,13 @@ function withSourceDamageRollPenalty(): BattleState {
   };
 }
 
-function withWardingBondSharedCasterLifecycle() {
+function withWardingBondSharedCasterLifecycle(independentSaves = false) {
   const session = chromaticOrbSession({
     spellLevel: 1,
     priorCastHistory: "linkedDefenseResistanceDamageShareLifecycle",
+    ...(independentSaves
+      ? { independentWardingBondSaves: true, firstTargetHp: 24 }
+      : {}),
   });
   const state = stateAfterPriorSpellCasts({
     state: session.state,
@@ -1965,18 +2095,21 @@ function withWardingBondSharedCasterLifecycle() {
         combatantId: linkedDefenseResistanceDamageShareCasterId,
         spellLevel: 2,
       },
-      { combatantId: secondTargetId, spellLevel: 1 },
+      {
+        combatantId: independentSaves ? firstTargetId : secondTargetId,
+        spellLevel: 1,
+      },
     ],
   });
   const caster = state.combatants.get(
     linkedDefenseResistanceDamageShareCasterId,
   );
   const target = state.combatants.get(firstTargetId);
-  const laughterCaster = state.combatants.get(secondTargetId);
+  const secondTarget = state.combatants.get(secondTargetId);
   if (
     caster === undefined ||
     target === undefined ||
-    laughterCaster === undefined
+    secondTarget === undefined
   ) {
     throw new Error("Expected prior-cast lifecycle combatants.");
   }
@@ -2010,10 +2143,12 @@ function withWardingBondSharedCasterLifecycle() {
     targetId: thirdTargetId,
     remainingDurationTicks: elapsedTimeTicks(9),
   });
+  const laughterCasterId = independentSaves ? firstTargetId : secondTargetId;
+  const laughterTarget = independentSaves ? secondTarget : caster;
   const saveGatedConditionWithRepeatProcedureRef =
     requireCharacterSpellProcedureRefForTest(
       session,
-      secondTargetId,
+      laughterCasterId,
       spellSlotInvocationRef(
         "hideous_laughter",
         1,
@@ -2022,14 +2157,14 @@ function withWardingBondSharedCasterLifecycle() {
     );
   const saveGatedConditionWithRepeat =
     allocateBattleEffectOccurrenceForCreature({
-      owner: caster,
+      owner: laughterTarget,
       effect: {
         kind: "condition",
         sourceProcedureRef: saveGatedConditionWithRepeatProcedureRef,
-        sourceCombatantId: secondTargetId,
+        sourceCombatantId: laughterCasterId,
         expiresAt: {
           kind: "concentration",
-          combatantId: secondTargetId,
+          combatantId: laughterCasterId,
           durationTicks: elapsedTimeTicks(9),
         },
         conditions: ["prone", "incapacitated"],
@@ -2044,43 +2179,111 @@ function withWardingBondSharedCasterLifecycle() {
         speed: null,
       },
     });
+  const rayConcentration = {
+    sourceProcedureRef: ray.sourceProcedureRef,
+    effectKind: "spellEffect" as const,
+  };
+  const laughterConcentration = {
+    sourceProcedureRef: saveGatedConditionWithRepeatProcedureRef,
+    effectKind: "spellEffect" as const,
+  };
+  const laughing = {
+    ...battleCreatureStateWithKnockOutPreservedConditions(
+      saveGatedConditionWithRepeat.owner,
+      laughterTarget.standaloneConditions,
+    ),
+    activeEffects: [
+      ...laughterTarget.activeEffects,
+      saveGatedConditionWithRepeat.effect,
+    ],
+  };
+  const prepared = {
+    ...ray.state,
+    combatants: new Map(ray.state.combatants)
+      .set(linkedDefenseResistanceDamageShareCasterId, {
+        ...(independentSaves ? caster : laughing),
+        concentration: rayConcentration,
+      })
+      .set(firstTargetId, {
+        ...linkedDefenseResistanceDamageShareEffect.owner,
+        activeEffects: [
+          ...target.activeEffects,
+          linkedDefenseResistanceDamageShareEffect.effect,
+        ],
+        concentration: independentSaves
+          ? laughterConcentration
+          : target.concentration,
+      })
+      .set(
+        secondTargetId,
+        independentSaves
+          ? laughing
+          : {
+              ...secondTarget,
+              concentration: laughterConcentration,
+            },
+      ),
+  };
   return {
+    session: battleRuntimeSessionForTest({ ...session, state: prepared }),
     rayEffectRefs: ray.effectRefs,
     rayProcedureRef: ray.sourceProcedureRef,
     rayTargetNextEffectOrdinal: ray.targetNextEffectOrdinal,
-    state: {
-      ...ray.state,
-      combatants: new Map(ray.state.combatants)
-        .set(linkedDefenseResistanceDamageShareCasterId, {
-          ...battleCreatureStateWithKnockOutPreservedConditions(
-            saveGatedConditionWithRepeat.owner,
-            caster.standaloneConditions,
-          ),
-          activeEffects: [
-            ...caster.activeEffects,
-            saveGatedConditionWithRepeat.effect,
-          ],
-          concentration: {
-            sourceProcedureRef: ray.sourceProcedureRef,
-            effectKind: "spellEffect",
-          },
-        })
-        .set(firstTargetId, {
-          ...linkedDefenseResistanceDamageShareEffect.owner,
-          activeEffects: [
-            ...target.activeEffects,
-            linkedDefenseResistanceDamageShareEffect.effect,
-          ],
-        })
-        .set(secondTargetId, {
-          ...laughterCaster,
-          concentration: {
-            sourceProcedureRef: saveGatedConditionWithRepeatProcedureRef,
-            effectKind: "spellEffect",
-          },
-        }),
-    },
+    state: prepared,
   };
+}
+
+function requireWardingBondHoles(result: BattleRuntimeTransactionResult) {
+  if (
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "holes"
+  ) {
+    throw new Error(`Expected pending Orb input, got ${result.tag}.`);
+  }
+  return {
+    session: result.resolution.session,
+    transaction: result.transaction,
+    holes: result.resolution.envelope.frontier.holes,
+  };
+}
+
+function requireWardingBondHole<K extends BattleHole["kind"]>(
+  result: BattleRuntimeTransactionResult,
+  kind: K,
+) {
+  return requireHole(requireWardingBondHoles(result).holes, kind);
+}
+
+function restorePendingWardingBond(result: BattleRuntimeTransactionResult) {
+  const { session, transaction } = requireWardingBondHoles(result);
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(session, transaction),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(structuredClone(retained)),
+  );
+  if (restored.transaction === null || result.tag !== "needsHoles") {
+    throw new Error("Expected the pending Orb after restoration.");
+  }
+  expect(
+    battlePendingTransactionEnvelopeForSession(
+      restored.transaction,
+      restored.session,
+    ),
+  ).toMatchObject({
+    tag: "valid",
+    envelope: result.resolution.envelope,
+  });
+  for (const id of [
+    firstTargetId,
+    linkedDefenseResistanceDamageShareCasterId,
+  ]) {
+    expect(restored.session.state.combatants.get(id)).toMatchObject({
+      hp: session.state.combatants.get(id)?.hp,
+      concentration: session.state.combatants.get(id)?.concentration,
+    });
+  }
+  return { session: restored.session, transaction: restored.transaction };
 }
 
 function requireHole<K extends BattleHole["kind"]>(
