@@ -19,6 +19,10 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
+- Fixed: a Monk who lowered an attack's damage to 0 with Deflect Attacks couldn't
+  redirect it when the attacker had an active Rage. Every redirect target was
+  refused, with or without the fact that it is the attacker's enemy. The redirect
+  target takes no such fact.
 - Added: Silence works in battle. Its cast asks one `spellAreaChoice` for a
   `pointOriginSphere`, answered with `kind: "soundlessArea"`, a name for the area
   (`areaId`) and the creatures entirely inside it (`insideIds`, the caster too if

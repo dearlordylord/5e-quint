@@ -683,6 +683,17 @@ describe("battle replay and spell route frontiers", () => {
       message:
         "Attack damage redirect target relationship facts do not match a requested target decision.",
     });
+    expect(
+      attackFillSet(
+        [
+          malformedTargetChoiceFill(
+            ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
+          ),
+        ],
+        fighterId,
+        battleWithRequiredAttackRelationshipFacts(),
+      ).tag,
+    ).toBe("ok");
 
     expect(
       attackFillSet([objectTargetWithNonObjectSpatialFact()], fighterId, state),
