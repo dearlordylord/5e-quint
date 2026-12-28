@@ -90,4 +90,4 @@ describe.each(SURFACES)("a created flier on the %s surface", (surface) => {
   );
 });
 
-playsGoOnRecord();
+playsGoOnRecord(import.meta.filename);
