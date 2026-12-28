@@ -33,7 +33,8 @@ import {
 import { activeEffectOutlivesSource } from "../active-effect/source.ts";
 import {
   combatantAfterTransportsLastedFullDuration,
-  combatantWithEtherealPhase,
+  combatantBackFromEtherealPlane,
+  combatantIsOnEtherealPlane,
 } from "./away-from-battlefield.ts";
 import { canBeWithinLineOfSight } from "./frightened-source-sight.ts";
 import { singleDiceRollForHole } from "./fill-hole-protocol.ts";
@@ -1827,12 +1828,9 @@ function combatantsWithActorBackFromEtherealPlane(
   actorId: CombatantId,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
   const actor = combatants.get(actorId);
-  return actor === undefined
+  return actor === undefined || !combatantIsOnEtherealPlane(actor)
     ? combatants
-    : new Map(combatants).set(
-        actorId,
-        combatantWithEtherealPhase(actor, false),
-      );
+    : new Map(combatants).set(actorId, combatantBackFromEtherealPlane(actor));
 }
 
 function expireStartOfTurnEffects(
@@ -8528,7 +8526,7 @@ type EndedTurn =
 /**
  * The ending turn's last roll, once everything else that ends with the turn has
  * settled: the one that may take the creature to the Ethereal Plane until its
- * next turn. Where nobody has a next turn, nothing is rolled.
+ * next turn or the end of the spell. Where nobody has a next turn, nothing is rolled.
  */
 function resolveEndingTurnEtherealPhase(
   input: EndTurnResolutionInput,

@@ -241,6 +241,7 @@ describe.each(SURFACES)("Blink played on the %s surface", (surface) => {
         await endsTurn(table);
       }
       expect(awayPlaceOf(await endsTurn(table, onD6(4)))).toBe("etherealPlane");
+      await table.reopen();
       expect(awayPlaceOf(await endsTurn(table))).toBeUndefined();
       await ogreMeetsShield(table);
       // The caster's turn asks no roll any more.

@@ -12132,8 +12132,8 @@ export type BattleInterruptDecisionFrontier = {
 
 /**
  * Where a creature that isn't on the battlefield is: in the demiplane a spell
- * holds it in, on the Ethereal Plane until its next turn, or on another plane
- * for good.
+ * holds it in, on the Ethereal Plane until its next turn or the end of the
+ * spell, or on another plane for good.
  */
 export const BATTLE_CREATURE_AWAY_PLACES = [
   "etherealPlane",

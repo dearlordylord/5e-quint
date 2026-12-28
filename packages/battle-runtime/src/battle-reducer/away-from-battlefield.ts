@@ -252,12 +252,24 @@ function fillCreatureIds(
   );
 }
 
+/** The creature as its spell takes it to the Ethereal Plane. */
+export function combatantTakenToEtherealPlane(
+  combatant: BattleCreatureState,
+): BattleCreatureState {
+  return combatantWithEtherealPhase(combatant, true);
+}
+
 /**
- * The creature as its spell takes it to the Ethereal Plane, or as the start of
- * its next turn brings it back. The end of the spell brings it back too, since
- * the spell is what has it there.
+ * The creature as the start of its next turn brings it back. The end of the
+ * spell needs no such step, since the spell is what has it there.
  */
-export function combatantWithEtherealPhase(
+export function combatantBackFromEtherealPlane(
+  combatant: BattleCreatureState,
+): BattleCreatureState {
+  return combatantWithEtherealPhase(combatant, false);
+}
+
+function combatantWithEtherealPhase(
   combatant: BattleCreatureState,
   onEtherealPlane: boolean,
 ): BattleCreatureState {
@@ -287,7 +299,7 @@ export function awayFromBattlefieldFillIssue(input: {
     const combatant = state.combatants.get(id);
     return combatantIsAwayFromBattlefield(
       combatant !== undefined && turnActorIds.includes(id)
-        ? combatantWithEtherealPhase(combatant, false)
+        ? combatantBackFromEtherealPlane(combatant)
         : combatant,
     );
   };

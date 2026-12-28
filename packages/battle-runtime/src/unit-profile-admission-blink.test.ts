@@ -501,6 +501,21 @@ describe("The roll at the end of the caster's turn", () => {
       firstInOrder,
     ]);
   });
+  test("brings a caster that ends the round back at once", () => {
+    const lastTurnOfRound = (turn: number) =>
+      atZeroHitPoints(castsBehindAnother(turn).state, spellTargetId, {
+        tag: "dead",
+      });
+    const away = endCastersTurn(lastTurnOfRound(DURATION_ROUNDS - 1), VANISHES);
+    expect(currentActorId(away)).toBe(firstInOrder);
+    expect(awayPlace(away)).toBe("etherealPlane");
+
+    // The last turn of the minute and the last round of the spell end together.
+    const back = endCastersTurn(lastTurnOfRound(DURATION_ROUNDS), VANISHES);
+    expect(currentActorId(back)).toBe(firstInOrder);
+    expect(awayPlace(back)).toBeUndefined();
+    expect(effectKinds(back)).toEqual([]);
+  });
 });
 
 function atZeroHitPoints(

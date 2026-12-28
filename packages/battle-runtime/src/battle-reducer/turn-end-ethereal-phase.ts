@@ -22,7 +22,7 @@ import type {
   BattleTurnEndEtherealPhaseRollHole,
 } from "../battle-state-execution.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
-import { combatantWithEtherealPhase } from "./away-from-battlefield.ts";
+import { combatantTakenToEtherealPlane } from "./away-from-battlefield.ts";
 import { stateWithoutTiesOffBattlefield } from "./battlefield-ties.ts";
 import { singleDiceRollForHole } from "./fill-hole-protocol.ts";
 import type { ParticipantTurn } from "./turn-order-advance.ts";
@@ -119,7 +119,7 @@ function stateWithCreatureOnEtherealPlane(
     ...state,
     combatants: new Map(state.combatants).set(
       creature.combatantId,
-      combatantWithEtherealPhase(creature, true),
+      combatantTakenToEtherealPlane(creature),
     ),
   });
 }

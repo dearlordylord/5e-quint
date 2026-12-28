@@ -3,7 +3,8 @@
 //
 // A timed spell on its caster that rolls a die at the end of each of the
 // caster's turns, and on a high roll takes the caster to the Ethereal Plane
-// until its next turn. The roll itself is ../turn-end-ethereal-phase.ts.
+// until its next turn or the end of the spell. The roll itself is
+// ../turn-end-ethereal-phase.ts.
 
 import { PositiveInteger } from "@dnd/shared/types";
 import {

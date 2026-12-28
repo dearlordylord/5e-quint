@@ -41,21 +41,23 @@ module battleRuntimeTurnEndEtherealPhaseMbt {
 
   // The battle starts with a casting some rounds old, so that a short trace can
   // reach the end of the minute.
+  pure def castersTurnAfter(roundsGone: int): BlinkWitnessState = observed({
+    qTurnOf: CASTER,
+    qActed: roundsGone == 0,
+    qCaster: {
+      plane: OriginPlane,
+      turnEndsLeft: ROUNDS_IN_A_MINUTE - roundsGone,
+      dead: false,
+    },
+    qOtherSeesEtherealPlane: false,
+    qRefused: false,
+    qAway: false,
+    qPerceived: true,
+  })
+
   action init = {
     nondet roundsGone = Set(0, 7, 8, 9).oneOf()
-    qState' = observed({
-      qTurnOf: CASTER,
-      qActed: roundsGone == 0,
-      qCaster: {
-        plane: OriginPlane,
-        turnEndsLeft: ROUNDS_IN_A_MINUTE - roundsGone,
-        dead: false,
-      },
-      qOtherSeesEtherealPlane: false,
-      qRefused: false,
-      qAway: false,
-      qPerceived: true,
-    })
+    qState' = castersTurnAfter(roundsGone)
   }
 
   action doCast = all {
@@ -69,17 +71,20 @@ module battleRuntimeTurnEndEtherealPhaseMbt {
     }),
   }
 
+  pure def castersTurnEnded(state: BlinkWitnessState, face: int): BlinkWitnessState =
+    observed({
+      ...state,
+      qTurnOf: OTHER,
+      qActed: false,
+      qCaster: turnEnds(state.qCaster, ROLL, face),
+      qRefused: false,
+    })
+
   action doEndTurnWithRoll = all {
     qState.qTurnOf == CASTER,
     rollsAtTurnEnd(qState.qCaster),
     nondet face = 1.to(6).oneOf()
-    qState' = observed({
-      ...qState,
-      qTurnOf: OTHER,
-      qActed: false,
-      qCaster: turnEnds(qState.qCaster, ROLL, face),
-      qRefused: false,
-    }),
+    qState' = castersTurnEnded(qState, face),
   }
 
   action doEndTurnWithoutRoll = all {
@@ -142,5 +147,27 @@ module battleRuntimeTurnEndEtherealPhaseMbt {
     doFirstEndsTurn,
     doDispel,
     doSeeInvisibility,
+  }
+
+  // The end of the minute, which few random traces reach with the caster away:
+  // the last roll takes it to the Ethereal Plane, the round ends, and its next
+  // turn asks no roll.
+  action initAtLastRoll = {
+    nondet roundsGone = Set(ROUNDS_IN_A_MINUTE - 1).oneOf()
+    qState' = castersTurnAfter(roundsGone)
+  }
+
+  action doVanish = all {
+    qState.qTurnOf == CASTER,
+    rollsAtTurnEnd(qState.qCaster),
+    nondet face = ROLL.phasesOnAtLeast.to(ROLL.dieSize).oneOf()
+    qState' = castersTurnEnded(qState, face),
+  }
+
+  action stepEndOfMinute = any {
+    doVanish,
+    doOtherEndsTurn,
+    doFirstEndsTurn,
+    doEndTurnWithoutRoll,
   }
 }

@@ -66,8 +66,10 @@ const STAYS = 1;
 
 const driverSchema = {
   init: { roundsGone: mbtPickSchemas.int },
+  initAtLastRoll: { roundsGone: mbtPickSchemas.int },
   doCast: {},
   doEndTurnWithRoll: { face: mbtPickSchemas.int },
+  doVanish: { face: mbtPickSchemas.int },
   doEndTurnWithoutRoll: {},
   doOtherEndsTurn: {},
   doFirstEndsTurn: {},
@@ -162,8 +164,10 @@ const createDriver = () =>
     };
     return {
       init: ({ roundsGone }) => plays(openingPlay(roundsGone)),
+      initAtLastRoll: ({ roundsGone }) => plays(openingPlay(roundsGone)),
       doCast: () => plays(spellPlayed(play, "blink")),
       doEndTurnWithRoll: ({ face }) => plays(turnEndedWithRoll(play, face)),
+      doVanish: ({ face }) => plays(turnEndedWithRoll(play, face)),
       doEndTurnWithoutRoll: () => plays(turnEnded(play)),
       doOtherEndsTurn: () => plays(turnEnded(play)),
       doFirstEndsTurn: () => plays(turnEnded(play)),
@@ -199,22 +203,42 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
   };
 }
 
+const spec = mbtSpecPath(
+  import.meta.dirname,
+  "battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+);
+const followsTheModel = stateCheck(normalizeQuintState, (quint, runtime) => {
+  expect(runtime).toEqual(quint);
+  return true;
+});
+
 it(
   "Blink's rolls, time away and end follow the model",
   async () => {
     await runMbt({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-turn-end-ethereal-phase.mbt.qnt",
-      ),
+      spec,
       init: "init",
       step: "step",
       driver: createDriver(),
       maxSteps: 20,
-      stateCheck: stateCheck(normalizeQuintState, (quint, runtime) => {
-        expect(runtime).toEqual(quint);
-        return true;
-      }),
+      stateCheck: followsTheModel,
+    });
+  },
+  MBT_TEST_TIMEOUT_MS,
+);
+
+it(
+  "the end of Blink's minute brings the caster back before its turn",
+  async () => {
+    await runMbt({
+      spec,
+      init: "initAtLastRoll",
+      step: "stepEndOfMinute",
+      driver: createDriver(),
+      // The caster's turn, the next one's, the round's first, and the caster's.
+      maxSteps: 4,
+      needsAllSteps: true,
+      stateCheck: followsTheModel,
     });
   },
   MBT_TEST_TIMEOUT_MS,
