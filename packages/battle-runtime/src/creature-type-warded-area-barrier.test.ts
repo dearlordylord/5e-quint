@@ -16,6 +16,7 @@ import {
   creatureTypeWardedAreaProtectsTarget,
   creatureTypeWardedAreasBarring,
 } from "./battle-reducer/creature-type-warded-area.ts";
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { enclosingBarrierSubjectIssue } from "./battle-reducer/enclosing-barrier-acts.ts";
 import { battleWithoutEnclosingBarrier } from "./battle-reducer/enclosing-barrier-end.ts";
 import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
@@ -119,13 +120,15 @@ describe.each(DIRECTIONS)(
       ).toBe("needsHoles");
       const enclosed = withEnclosingBarrier(session.state, fiendId);
       expect(enclosingBarrierSubjectIssue(enclosed, subject)).not.toBeNull();
+      const before = snapshotBattle(enclosed);
       const refused = resolveBattleSubject({
         state: enclosed,
         subject,
         fills: [],
       });
       expect(refused.tag).toBe("invalid");
-      expect(refused.state).toEqual(enclosed);
+      expect(refused.snapshot).toEqual(before);
+      expect(snapshotBattle(enclosed)).toEqual(before);
       expect(
         reportInside(withState(session, enclosed), [fiendId, beastId]).tag,
       ).toBe("resolved");
@@ -135,13 +138,15 @@ describe.each(DIRECTIONS)(
       const ready = readyToComplete(wardBattle());
       const { subject, fill } = wardFill(ready, { direction, insideIds });
       const enclosed = withEnclosingBarrier(ready.state, spellCasterId);
+      const before = snapshotBattle(enclosed);
       const refused = resolveBattleSubject({
         state: enclosed,
         subject,
         fills: [fill],
       });
       expect(refused.tag).toBe("invalid");
-      expect(refused.state).toEqual(enclosed);
+      expect(refused.snapshot).toEqual(before);
+      expect(snapshotBattle(enclosed)).toEqual(before);
     });
   },
 );
