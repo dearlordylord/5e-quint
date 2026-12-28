@@ -1,0 +1,237 @@
+{
+  "verdict": "ACCEPT only deliberate REPORT.md expected hash change",
+  "sourceHead": "74287bc5f382283dcbab306c76f343d8b6d010e5",
+  "sourceTree": "1551f669fee795f179f526dc96ecfcf954d99c07",
+  "reportSha256": "2c80feb11f3c58b1057036326f6e72292a13989d570173d5d8aada3332a6f951",
+  "retainedExpectedSha256": "f6279f6a4519f925146945e9aedf83953550c410472acee5b4dd9ffc0abef589",
+  "pinPath": "plans/rules-kernel-coverage/generated-reports.sha256",
+  "pinCurrentBodySha256": "0301a69a4e6ca863d9b14f119a793594f54a959ddefa2c5baa09f04f519f3e9b",
+  "pinCandidateBodySha256": "99fff0431f875d41a889b664044016012ed04ddaed1c82034cc978f0c15e3faa",
+  "physicalBodies": [
+    {
+      "path": "plans/rules-kernel-coverage/REPORT.md",
+      "sha256": "2c80feb11f3c58b1057036326f6e72292a13989d570173d5d8aada3332a6f951",
+      "expected": "f6279f6a4519f925146945e9aedf83953550c410472acee5b4dd9ffc0abef589",
+      "matches": false
+    },
+    {
+      "path": "plans/unit-profile-coverage/FEATURE_PROCEDURE_MBT_EVIDENCE_GATE.md",
+      "sha256": "2c442cc74395060acb3f8a3e182cd75a84d0a69ed849ae4f2f56d703b12c0ef4",
+      "expected": "2c442cc74395060acb3f8a3e182cd75a84d0a69ed849ae4f2f56d703b12c0ef4",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_10_FULL_SUPPORT.md",
+      "sha256": "280bea523ea8b9cb8a4e297827bda706d9faaeef43d41f13def1cfc1349fb2e4",
+      "expected": "280bea523ea8b9cb8a4e297827bda706d9faaeef43d41f13def1cfc1349fb2e4",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_10_MINING_AUDIT.md",
+      "sha256": "9ca6eca6497688956f431663831f4bf77ab711ba2e5ce19500dfa1014a2178cb",
+      "expected": "9ca6eca6497688956f431663831f4bf77ab711ba2e5ce19500dfa1014a2178cb",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_11_MINING_AUDIT.md",
+      "sha256": "ef6fe41878f987fcc30e1db7cd2d6d2eeabe45fc474aefc0598f9c87ddb542c5",
+      "expected": "ef6fe41878f987fcc30e1db7cd2d6d2eeabe45fc474aefc0598f9c87ddb542c5",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_12_MINING_AUDIT.md",
+      "sha256": "5ee37cabd6411b1e86cdac70b41423dbe255f57f2f70cecd9dc8441e89ff0eee",
+      "expected": "5ee37cabd6411b1e86cdac70b41423dbe255f57f2f70cecd9dc8441e89ff0eee",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_13_MINING_AUDIT.md",
+      "sha256": "f655074655457a52ff9e8c04b8e6e6e4c69f9c1e898002501f11d22ddda95d78",
+      "expected": "f655074655457a52ff9e8c04b8e6e6e4c69f9c1e898002501f11d22ddda95d78",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_14_MINING_AUDIT.md",
+      "sha256": "8fae42d3fb5ae77952cc87e1c449521b6850e3e63781cf9dda7f67dba5c4829b",
+      "expected": "8fae42d3fb5ae77952cc87e1c449521b6850e3e63781cf9dda7f67dba5c4829b",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_15_MINING_AUDIT.md",
+      "sha256": "0bd41a7f2ad134eae5e62e3604a53ee476358166269b3d153df5ffd962b8a0e4",
+      "expected": "0bd41a7f2ad134eae5e62e3604a53ee476358166269b3d153df5ffd962b8a0e4",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_16_MINING_AUDIT.md",
+      "sha256": "3853a1ccdfe3490c3d83dc507dcc70f87431350683a2bd3746097f08da3d1c3d",
+      "expected": "3853a1ccdfe3490c3d83dc507dcc70f87431350683a2bd3746097f08da3d1c3d",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_17_MINING_AUDIT.md",
+      "sha256": "d0f8bb91dbf13438254e7e2724b511f26cc5a636faa7ee74ebd559fc3511d21e",
+      "expected": "d0f8bb91dbf13438254e7e2724b511f26cc5a636faa7ee74ebd559fc3511d21e",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_18_MINING_AUDIT.md",
+      "sha256": "d0696af12b4de251e6646d07941cfce6f2980c2cd45a5daa3243078db5b39a95",
+      "expected": "d0696af12b4de251e6646d07941cfce6f2980c2cd45a5daa3243078db5b39a95",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_19_MINING_AUDIT.md",
+      "sha256": "87ae57438631687c62c003bedf009208439dffeaf8f073118d20f924d649aff1",
+      "expected": "87ae57438631687c62c003bedf009208439dffeaf8f073118d20f924d649aff1",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_20_MINING_AUDIT.md",
+      "sha256": "a6cc15ea07aa534807b211d990d1210cc519f2b7b552fef700d03086239ee19c",
+      "expected": "a6cc15ea07aa534807b211d990d1210cc519f2b7b552fef700d03086239ee19c",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_2_FULL_SUPPORT.md",
+      "sha256": "a0833721a889aff62db5ae6210744d5eba286b20ec3cc1c719a2413c8232cca1",
+      "expected": "a0833721a889aff62db5ae6210744d5eba286b20ec3cc1c719a2413c8232cca1",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_2_QNT_MBT_JOIN.md",
+      "sha256": "b4b0d96651f29c758b4f6d33a6f629ca950c94a53401b5c0914bb2b6b948de96",
+      "expected": "b4b0d96651f29c758b4f6d33a6f629ca950c94a53401b5c0914bb2b6b948de96",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md",
+      "sha256": "38307f5415886242c43bec74471b1f6ae87c5cabedd285615ef059e2e98523c4",
+      "expected": "38307f5415886242c43bec74471b1f6ae87c5cabedd285615ef059e2e98523c4",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_3_FULL_SUPPORT.md",
+      "sha256": "84b14aba29a9dcc0a0c4d23612267494fbbdb5cff32b7fd99eea90d539dda7a2",
+      "expected": "84b14aba29a9dcc0a0c4d23612267494fbbdb5cff32b7fd99eea90d539dda7a2",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_4_FULL_SUPPORT.md",
+      "sha256": "de66d41e2ecd9533a5c5497c6fa2d7ae462890bf385c57c1763be670a3d5e23a",
+      "expected": "de66d41e2ecd9533a5c5497c6fa2d7ae462890bf385c57c1763be670a3d5e23a",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_5_FULL_SUPPORT.md",
+      "sha256": "f105505c2b126d565cef0bf7910acce25b7627876c6e23ab04ffd2d817223fb2",
+      "expected": "f105505c2b126d565cef0bf7910acce25b7627876c6e23ab04ffd2d817223fb2",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_6_FULL_SUPPORT.md",
+      "sha256": "a1329113e2b18846bdf483cb1664abf102402dc71253cde9fd821523e582e78a",
+      "expected": "a1329113e2b18846bdf483cb1664abf102402dc71253cde9fd821523e582e78a",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_7_FULL_SUPPORT.md",
+      "sha256": "2f4bb3aa4c73574a822169ff22986824a05a4fa49b8368b6472414ef9adcca2f",
+      "expected": "2f4bb3aa4c73574a822169ff22986824a05a4fa49b8368b6472414ef9adcca2f",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_7_MINING_AUDIT.md",
+      "sha256": "ec1103732ab8c5f2972774efe52e71719cc9a1b06f0da40cc34cfcf05209ebaa",
+      "expected": "ec1103732ab8c5f2972774efe52e71719cc9a1b06f0da40cc34cfcf05209ebaa",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_8_FULL_SUPPORT.md",
+      "sha256": "46df4cf99b1476e371637290405246f80200285b320091edc8fc546b7228589d",
+      "expected": "46df4cf99b1476e371637290405246f80200285b320091edc8fc546b7228589d",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_8_MINING_AUDIT.md",
+      "sha256": "12865c7c69950c6fa2617f89601866990388805d95d999c42f4e7d2926149348",
+      "expected": "12865c7c69950c6fa2617f89601866990388805d95d999c42f4e7d2926149348",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md",
+      "sha256": "1b5caca14d62271011b703b2ff3b31828e9541412af7102acd76d5acc01b7881",
+      "expected": "1b5caca14d62271011b703b2ff3b31828e9541412af7102acd76d5acc01b7881",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_9_MINING_AUDIT.md",
+      "sha256": "ec17dda296c178d3586532add1d73e5d27261984bbc092e0b97d1bd6567cfc77",
+      "expected": "ec17dda296c178d3586532add1d73e5d27261984bbc092e0b97d1bd6567cfc77",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md",
+      "sha256": "bd031217699a897058910e70e1524e9878323ec7790ec57d5fedd6db161a5d9f",
+      "expected": "bd031217699a897058910e70e1524e9878323ec7790ec57d5fedd6db161a5d9f",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/SPELL_PROCEDURE_MBT_EVIDENCE_GATE.md",
+      "sha256": "39643a7c3cf749a77969a26ecb5135f3c2c337970b91da3c4780f02beaf981df",
+      "expected": "39643a7c3cf749a77969a26ecb5135f3c2c337970b91da3c4780f02beaf981df",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+      "sha256": "29bc290bc9937b862d308db969db207f413707e53be791f09ea0a217193117a2",
+      "expected": "29bc290bc9937b862d308db969db207f413707e53be791f09ea0a217193117a2",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
+      "sha256": "911740c8cbc3d68717e4057a9ab8a33be45dda930dd831edbed7a21956664ec4",
+      "expected": "911740c8cbc3d68717e4057a9ab8a33be45dda930dd831edbed7a21956664ec4",
+      "matches": true
+    },
+    {
+      "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+      "sha256": "9ad96f55265c50753438982ce17a96516d65b6915eb19a2869069536e038fe3c",
+      "expected": "9ad96f55265c50753438982ce17a96516d65b6915eb19a2869069536e038fe3c",
+      "matches": true
+    }
+  ],
+  "artifactHashes": {
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/rules.child.json": "471affd8cac09ee8b2b37b60480083983e11f25c221ff4784278583a5070a252",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/unit.child.json": "c8c5dce8bd4ef65183d701636ae75e04629cf8bdbfd26f4fff6b8105216e5911",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/rules.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/rules.stderr": "cd4555ff2421654004e36e9b889120b6da97dbc08c41cbaec0c2c38ba6168447",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/unit.stdout": "f351a582fb65b87bba0ed0f3f2abbd5c9d6fbc2ac808fd13c3bca89e484cb963",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/unit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/result.json": "f527002682aa41f52a3423842262f00bcca5eef61613857b3cfae29f4784c6b2",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/settlement.exit": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/controller.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/after-reports.json": "e47d5e80ff85b61a56b6e9d240afd52fe040c47cc7a0e94895ab9ad1b4032512",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/export/binding.json": "99891269bb28c431682ad90c91072ff102a3301482e8059c73208466d118805f",
+    "<PRIVATE-REVIEWS>/train71-report-materialization/report-delta.diff": "d39a129fb5cd7b58aa947b39568ded12e94d704b817e0e4aa79bfd11fcd01f63"
+  },
+  "sourceHashes": {
+    "scripts/rules-kernel-coverage-check.cjs": "625ed4ca77957bfdb575ab329f68311b110ac20c1301ca2c74344d4ccd115f5f",
+    "scripts/unit-profile-coverage-check.cjs": "ef31a9bb0777ab35df9268ff6b2b9a7fdd69f8595addae76a16b12d71f9cbdd9",
+    "plans/rules-kernel-coverage/obligations.jsonl": "df955d7b05fbb3538b81873e7b9d60d888cfcd5eedfee2d1abc3993fac2861f7",
+    "plans/rules-kernel-coverage/qnt-owner-roles.jsonl": "409dde9ac64eb58e341105a0a57e152855fdb1620e25d211989d9f0a99148e88",
+    "plans/rules-kernel-coverage/generator-readiness.jsonl": "3b3838c357f0d1852c6d27305425050d72bcd96bd95681206ff9991672e9c602",
+    "plans/rules-kernel-coverage/matrix.json": "8dd4cc9f4dfa425113ebf3619e39885624ee4f207f81343a86d916f4bc5fa946"
+  },
+  "counts": {
+    "totalObligations": 290,
+    "coveredStatus": 273,
+    "battleRuntimeObligations": 242,
+    "open": 10,
+    "boundaryOrUnsupported": 7
+  },
+  "actualProducerExits": [1, 0],
+  "originalCheckerSuccess": false,
+  "reviewerExecutions": [],
+  "pinWritten": false
+}

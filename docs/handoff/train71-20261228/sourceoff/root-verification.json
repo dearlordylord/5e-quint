@@ -1,0 +1,76 @@
+{
+  "sourceHead": "74287bc5f382283dcbab306c76f343d8b6d010e5",
+  "mapsEqual": true,
+  "classification": "Suggestion omission: six played failures from missing completion act plus one downstream recorder failure; ten neighboring played cases pass. Charm omission: four played failures (effect retained or no check offered) plus downstream recorder failure. Ordinary Dispel replay passes while omitted and after restoration. All complete files restored pass. Root read every name and message.",
+  "results": {
+    "dispel-mutant.actual-results.json": {
+      "passed": 0,
+      "failed": 5,
+      "sha256": "d462f51f451b6f157ab0de72a08145c5bec2d08e9025540d607dafd0608d2cb6"
+    },
+    "ordinary-dispel-control-control-restored.actual-results.json": {
+      "passed": 1,
+      "failed": 0,
+      "sha256": "506a3edffe13082e76cb726b4d0ac6e17c9d0c1d22025e20afd4fb4982d5ed84"
+    },
+    "suggestion-restored.actual-results.json": {
+      "passed": 17,
+      "failed": 0,
+      "sha256": "66488de9d41f85fde39cf0bc2ab709cb3f17a637bc43adb4d1113f1c22879146"
+    },
+    "suggestion-mutant.actual-results.json": {
+      "passed": 10,
+      "failed": 7,
+      "sha256": "3827979b1c46f57c08d2c5e8febb2bf27caddc8793a5ee3e9f22c4e1a49341fd"
+    },
+    "dispel-restored.actual-results.json": {
+      "passed": 5,
+      "failed": 0,
+      "sha256": "391fcab2bf91f70d04ca0d0010d1a46bc0e04110795da9fdd821613a3ce6a866"
+    },
+    "ordinary-dispel-control-control-mutant.actual-results.json": {
+      "passed": 1,
+      "failed": 0,
+      "sha256": "0164f6774e1e66dd79d9fd14454cfbcbb01eb0de5b23028092dcbc7637030228"
+    }
+  },
+  "files": {
+    "suggestion-restored.vitest.json": "f9f33294d007b739a683dfcac4da8d19b0676d710d555c3007ab8cc0394a5627",
+    "ordinary-dispel-control-control-mutant.vitest.json": "a3c0e4cc8488681fd8174e1e7db73cf59090dcbdccf3cb2120c11b3f7f4ec8e6",
+    "suggestion-mutant.started.json": "ba04d8dae133431125b568e0bfea34a631da7595968f0fb860c7deb6aa9bbd23",
+    "guard-after.child.json": "1733d48ffb63ab13bbca99d71976a706ff503368de2c317cd15e056bb62e2314",
+    "ordinary-dispel-control-control-restored.child.json": "b5e0811de2ab5dfab92f2367242a40fa65ffb29a8e84810ba54ddd8137e5ac83",
+    "ordinary-dispel-control-control-mutant.child.json": "501bfd2797a9e3ecb06587c52c092b7841a1f522be304073f94a97e256b3823c",
+    "binding.json": "35bfe4ec0f51e3ac93b69cc056a9010a402d4858008ef0f2064bbeb423f19be0",
+    "suggestion-restored.started.json": "0debbb1ab4fb601547b4ba5aa65f154ebefea2bf8569a72214feb1b41e5fe615",
+    "guard-before.started.json": "95c64efe13fe65817d08e190597b5bb358cedf58f720d91acbffff6b7509e1fd",
+    "dispel-mutant.vitest.json": "1858dfa8c1e89286ffcb81cc78ce3a81eb69378dca838dff99a652c367f0fb2f",
+    "suggestion-restored.child.json": "e78f85a0609a9c1f03cc5e4ff383997b64093a2faf2524700dbea18251d5978b",
+    "ordinary-dispel-control-control-mutant.started.json": "d74f89c341b66fa34374d36a048d4449ab3a47549a3fc10f6109e02b7d243f70",
+    "dispel-restored.started.json": "7871daff8080142c5a5ad0d7e7e28c59cabeb8e3eefdcc84e5e443cfc19570a9",
+    "phase.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "ordinary-dispel-control-control-restored.vitest.json": "d223d844890e14c2babf1a43bcdbd573a3aab64942493cf284bd2b1370f059e3",
+    "dispel-mutant.child.json": "21697eb930c8a0a3c9e81cb420889de1d9b80e8d61459a3af3b510918f01cce0",
+    "controller.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "hashes.json": "83accb89572c6b66f5b4829ffb08c1cce6bdb93d26c2b31b6723a3a22cbf1b59",
+    "guard-before.child.json": "0c2893fe278b616e9c11a0bb507254e2045617eb338434f33286e9d540c4fe26",
+    "capture-actual.json": "5b4961234db6e2a4df348c5cb8f3ade7f6e44bba842284e206437605fbb9351b",
+    "after-actual.json": "5b4961234db6e2a4df348c5cb8f3ade7f6e44bba842284e206437605fbb9351b",
+    "dispel-restored.vitest.json": "5b1ab5e3cdc379ad383d6f406676cadb0c4169933e7e5414d8b43d3def1c5fa8",
+    "dispel-restored.child.json": "c14eafae0e53612fa0286634c48165d0b2d80d9439f9ea5c36b891b480f60e04",
+    "suggestion-mutant.child.json": "5ea61075afcbd73e67367a81a17ff97bf994d8eb17ffeee7b7cd27d6d3ce57dd",
+    "dispel-mutant.actual-results.json": "d462f51f451b6f157ab0de72a08145c5bec2d08e9025540d607dafd0608d2cb6",
+    "ordinary-dispel-control-control-restored.actual-results.json": "506a3edffe13082e76cb726b4d0ac6e17c9d0c1d22025e20afd4fb4982d5ed84",
+    "suggestion-restored.actual-results.json": "66488de9d41f85fde39cf0bc2ab709cb3f17a637bc43adb4d1113f1c22879146",
+    "suggestion-mutant.actual-results.json": "3827979b1c46f57c08d2c5e8febb2bf27caddc8793a5ee3e9f22c4e1a49341fd",
+    "dispel-restored.actual-results.json": "391fcab2bf91f70d04ca0d0010d1a46bc0e04110795da9fdd821613a3ce6a866",
+    "suggestion-mutant.vitest.json": "335a265abceef0bbbcb7845a72059686c209ef1eb993664bd25144fcefd582ed",
+    "before-actual.json": "5b4961234db6e2a4df348c5cb8f3ade7f6e44bba842284e206437605fbb9351b",
+    "ordinary-dispel-control-control-restored.started.json": "fc549c888cb67f73b303d170c094b72e16c2417811e3f602d97ff2a13e254d27",
+    "dispel-mutant.started.json": "f2bc7e655b71b190d1bd3782e2ce1cab0a06c79596ecb34213b8533aed41b7a4",
+    "ordinary-dispel-control-control-mutant.actual-results.json": "0164f6774e1e66dd79d9fd14454cfbcbb01eb0de5b23028092dcbc7637030228",
+    "mutants.json": "1680f6af84a088712e102ee473c8844cbcbb33700e69d2b53c4f0c11be8164ee",
+    "guard-after.started.json": "b45b5f1a5525787f4cca5abc63405ecc68fe26a1f3e4bb34469f392607e47e6f"
+  },
+  "processCensus": "All8recordedPGIDs empty after controller0; live census run by root"
+}

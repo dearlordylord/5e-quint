@@ -1,0 +1,201 @@
+{
+  "actualExit": 1,
+  "numFailedTests": 7,
+  "numPassedTests": 10,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface charms the Ogre until the table reports its activity done",
+          "status": "failed",
+          "title": "charms the Ogre until the table reports its activity done",
+          "duration": 2565.7503789999973,
+          "failureMessages": [
+            "Error: Not among Take the Attack action with Greatclub (roll damage).; Take the Attack action with Greatclub (listed damage).; Take the Attack action with Javelin as a melee attack (roll damage).; Take the Attack action with Javelin as a ranged attack (roll damage).; Take the Attack action with Javelin as a melee attack (listed damage).; Take the Attack action with Javelin as a ranged attack (listed damage).; Take the Attack action with Unarmed Strike (listed damage).; Use Dash.; Use Disengage.; Use Dodge.; Use Help.; Use Unarmed Strike (Grapple).; Use Unarmed Strike (Shove).; Use Move.; Use Drop Prone.; Use Interact with an Object.; Use Ready.; Use End Turn.\n    at Table.act (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:287:13)\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:244:7\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:97:7\n    at Table.open (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (<QUALIFICATION-CHECKOUT>/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface refuses each wrong answer and lets the cast be withdrawn",
+          "status": "failed",
+          "title": "refuses each wrong answer and lets the cast be withdrawn",
+          "duration": 3474.403987999998,
+          "failureMessages": [
+            "Error: Not among Use Innate Sorcery.; Use Move.; Use Drop Prone.; Use Interact with an Object.; Use Change Grip.; Use End Concentration.; Use End Turn.\n    at Table.act (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:287:13)\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:337:7\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:97:7\n    at Table.open (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (<QUALIFICATION-CHECKOUT>/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface keeps the Ogre charmed while the caster turns a blow with Shield",
+          "status": "failed",
+          "title": "keeps the Ogre charmed while the caster turns a blow with Shield",
+          "duration": 1656.8598850000017,
+          "failureMessages": [
+            "Error: Not among Use Move.; Use Drop Prone.; Use Interact with an Object.; Use End Turn.\n    at Table.act (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:287:13)\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:356:7\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:97:7\n    at Table.open (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (<QUALIFICATION-CHECKOUT>/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface does nothing to an Ogre that saves",
+          "status": "passed",
+          "title": "does nothing to an Ogre that saves",
+          "duration": 1008.3767950000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "status": "passed",
+          "title": "ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "duration": 3578.722526999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when the caster damages the Ogre",
+          "status": "passed",
+          "title": "ends when the caster damages the Ogre",
+          "duration": 1875.7969050000029,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when Dispel Magic is cast on 'the Ogre'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the Ogre'",
+          "duration": 1670.4591400000027,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when Dispel Magic is cast on 'the spell on it'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the spell on it'",
+          "duration": 1712.9114349999945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface charms the Ogre until the table reports its activity done",
+          "status": "failed",
+          "title": "charms the Ogre until the table reports its activity done",
+          "duration": 2395.645863000005,
+          "failureMessages": [
+            "Error: Not among Take the Attack action with Greatclub (roll damage).; Take the Attack action with Greatclub (listed damage).; Take the Attack action with Javelin as a melee attack (roll damage).; Take the Attack action with Javelin as a ranged attack (roll damage).; Take the Attack action with Javelin as a melee attack (listed damage).; Take the Attack action with Javelin as a ranged attack (listed damage).; Take the Attack action with Unarmed Strike (listed damage).; Use Dash.; Use Disengage.; Use Dodge.; Use Help.; Use Unarmed Strike (Grapple).; Use Unarmed Strike (Shove).; Use Move.; Use Drop Prone.; Use Interact with an Object.; Use Ready.; Use End Turn.\n    at Table.act (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:287:13)\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:244:7\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:97:7\n    at Table.open (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (<QUALIFICATION-CHECKOUT>/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface refuses each wrong answer and lets the cast be withdrawn",
+          "status": "failed",
+          "title": "refuses each wrong answer and lets the cast be withdrawn",
+          "duration": 3870.292106000001,
+          "failureMessages": [
+            "Error: Not among Use Innate Sorcery.; Use Move.; Use Drop Prone.; Use Interact with an Object.; Use Change Grip.; Use End Concentration.; Use End Turn.\n    at Table.act (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:287:13)\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:337:7\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:97:7\n    at Table.open (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (<QUALIFICATION-CHECKOUT>/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface keeps the Ogre charmed while the caster turns a blow with Shield",
+          "status": "failed",
+          "title": "keeps the Ogre charmed while the caster turns a blow with Shield",
+          "duration": 2137.3827850000016,
+          "failureMessages": [
+            "Error: Not among Use Move.; Use Drop Prone.; Use Interact with an Object.; Use End Turn.\n    at Table.act (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:287:13)\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:356:7\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts:97:7\n    at Table.open (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:127:7)\n    at inSavedPlayDirectory (<QUALIFICATION-CHECKOUT>/packages/mcp/src/saved-play-directory.test-support.ts:11:5)\n    at Table.openSaved (<QUALIFICATION-CHECKOUT>/packages/mcp/src/damage-reaction-table.test-support.ts:112:5)\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface does nothing to an Ogre that saves",
+          "status": "passed",
+          "title": "does nothing to an Ogre that saves",
+          "duration": 1277.9826700000049,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "status": "passed",
+          "title": "ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "duration": 4484.948634,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when the caster damages the Ogre",
+          "status": "passed",
+          "title": "ends when the caster damages the Ogre",
+          "duration": 2438.5610640000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when Dispel Magic is cast on 'the Ogre'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the Ogre'",
+          "duration": 2196.076488999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when Dispel Magic is cast on 'the spell on it'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the spell on it'",
+          "duration": 2230.212757000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "failed",
+          "title": "what this file plays is on record",
+          "duration": 5.428948000000673,
+          "failureMessages": [
+            "Error: Snapshot `what this file plays is on record 1` mismatched\n    at assertMatchResult (file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3899:23\n    at <QUALIFICATION-CHECKOUT>/packages/mcp/src/table-plays.test-support.ts:350:5\n    at file://<QUALIFICATION-CHECKOUT>/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798423004834,
+      "endTime": 1798423043414.429,
+      "status": "failed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

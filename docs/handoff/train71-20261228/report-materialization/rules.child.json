@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/rules-kernel-coverage-check.cjs",
+    "--render-reports"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "exit": 1,
+  "startedEpoch": 1798422712.4637847,
+  "elapsedSeconds": 3.340054750442505
+}

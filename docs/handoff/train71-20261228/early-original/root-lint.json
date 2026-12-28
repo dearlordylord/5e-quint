@@ -1,0 +1,7 @@
+{
+  "argv": ["node", "scripts/run-oxlint.mjs"],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "exit": 0,
+  "elapsedSeconds": 15.129824161529541,
+  "startedEpoch": 1798421839.545132
+}

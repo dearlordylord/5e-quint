@@ -1,0 +1,13 @@
+--- packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts
++++ packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts
+@@ -1656,9 +1656,7 @@
+ function isSpellCharmEffect(
+   effect: BattleActiveEffect,
+ ): effect is SpellCharmEffect {
+-  return (
+-    isConditionEndedByCastersSide(effect) && givesCondition(effect, "charmed")
+-  );
++  return false;
+ }
+ 
+ function spellCharmSourceSpellLevel(

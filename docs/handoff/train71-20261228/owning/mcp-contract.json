@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/chatgpt/tool-surface.test.ts",
+    "src/http-stdio-parity.test.ts",
+    "src/hosted-protocol-host-factory.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<EVIDENCE>/train71-early-resume-v1/mcp-contract.vitest.json"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "exit": 0,
+  "elapsedSeconds": 46.98659563064575,
+  "startedEpoch": 1798422357.012723
+}

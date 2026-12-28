@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/unit-profile-admission-suggestion.test.ts",
+    "src/unit-profile-admission-dispel-magic.test.ts",
+    "src/dispel-magic-selected-identity.test.ts",
+    "src/unit-profile-admission-glyph-of-warding.test.ts",
+    "src/unit-profile-admission-save-gate-helper-boundaries.test.ts",
+    "src/sr04g-save-gate-helper-branches.test.ts",
+    "src/sr04g-save-gate-helpers-coverage.test.ts",
+    "src/battle-reducer/spells-damage-fills.test.ts",
+    "src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.test.ts",
+    "src/battle-reducer/spell-procedure-profiles/save-gate-profile-admission.test.ts",
+    "src/battle-runtime-spell-target-selection-boundaries.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<EVIDENCE>/train71-early-resume-v1/battle-neighbors.vitest.json"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "exit": 0,
+  "elapsedSeconds": 17.281777381896973,
+  "startedEpoch": 1798422404.6669817
+}

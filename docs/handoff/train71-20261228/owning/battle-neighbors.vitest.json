@@ -1,0 +1,2906 @@
+{
+  "numTotalTestSuites": 28,
+  "numPassedTestSuites": 28,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 253,
+  "numPassedTests": 253,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798422405319,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries self-targeting False Life rejects a canonical creature-target fill from another spell",
+          "status": "passed",
+          "title": "self-targeting False Life rejects a canonical creature-target fill from another spell",
+          "duration": 14.16889700000138,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries Bless rejects duplicate targets and a canonical skill choice owned by Guidance",
+          "status": "passed",
+          "title": "Bless rejects duplicate targets and a canonical skill choice owned by Guidance",
+          "duration": 12.673956000000544,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries a synthetic restricted skill choice rejects a different public skill value",
+          "status": "passed",
+          "title": "a synthetic restricted skill choice rejects a different public skill value",
+          "duration": 6.793633999999656,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries Bane reopens target selection when a replay retains only its later save fill",
+          "status": "passed",
+          "title": "Bane reopens target selection when a replay retains only its later save fill",
+          "duration": 8.879828999999518,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries Mass Cure Wounds requires exact, distinct battle members in one Sphere",
+          "status": "passed",
+          "title": "Mass Cure Wounds requires exact, distinct battle members in one Sphere",
+          "duration": 10.501427999999578,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries object-target spells reject spatial facts for a different object",
+          "status": "passed",
+          "title": "object-target spells reject spatial facts for a different object",
+          "duration": 10.91397599999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries Bless cannot target a creature inside a publicly established Antimagic Field",
+          "status": "passed",
+          "title": "Bless cannot target a creature inside a publicly established Antimagic Field",
+          "duration": 16.06235899999956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell target-selection public boundaries"],
+          "fullName": "spell target-selection public boundaries Spiritual Weapon distinguishes cast placement from later repositioning",
+          "status": "passed",
+          "title": "Spiritual Weapon distinguishes cast placement from later repositioning",
+          "duration": 16.69379900000058,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421123,
+      "endTime": 1798422421219.6938,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/battle-runtime-spell-target-selection-boundaries.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Dispel Magic selected identity replay"],
+          "fullName": "Dispel Magic selected identity replay replays selected Unit identities deterministically",
+          "status": "passed",
+          "title": "replays selected Unit identities deterministically",
+          "duration": 40.259109000000535,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421690,
+      "endTime": 1798422421730.259,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/dispel-magic-selected-identity.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["SR-04 save-gate helper branch contracts"],
+          "fullName": "SR-04 save-gate helper branch contracts materializes each contextual invocation from parsed supported facts",
+          "status": "passed",
+          "title": "materializes each contextual invocation from parsed supported facts",
+          "duration": 1.9623709999978018,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper branch contracts"],
+          "fullName": "SR-04 save-gate helper branch contracts actor-bound area projection retains the source and concentration owner",
+          "status": "passed",
+          "title": "actor-bound area projection retains the source and concentration owner",
+          "duration": 0.4929100000008475,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper branch contracts"],
+          "fullName": "SR-04 save-gate helper branch contracts public condition adapters preserve their distinct supported shapes",
+          "status": "passed",
+          "title": "public condition adapters preserve their distinct supported shapes",
+          "duration": 0.9110590000018419,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421813,
+      "endTime": 1798422421815.9111,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/sr04g-save-gate-helper-branches.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["SR-04 save-gate helper contracts"],
+          "fullName": "SR-04 save-gate helper contracts projects ordinary target attachments and rejects unsupported shapes",
+          "status": "passed",
+          "title": "projects ordinary target attachments and rejects unsupported shapes",
+          "duration": 0.7269509999987349,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper contracts"],
+          "fullName": "SR-04 save-gate helper contracts keeps range projection coupled to point and self origins",
+          "status": "passed",
+          "title": "keeps range projection coupled to point and self origins",
+          "duration": 0.1950379999998404,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper contracts"],
+          "fullName": "SR-04 save-gate helper contracts retains only supported linear target-count facts and scales them",
+          "status": "passed",
+          "title": "retains only supported linear target-count facts and scales them",
+          "duration": 0.2827639999995881,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper contracts"],
+          "fullName": "SR-04 save-gate helper contracts distinguishes repeat-save presence from psychic rider eligibility",
+          "status": "passed",
+          "title": "distinguishes repeat-save presence from psychic rider eligibility",
+          "duration": 0.3279789999996865,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper contracts"],
+          "fullName": "SR-04 save-gate helper contracts projects direct and composite failed-save effects with area ownership",
+          "status": "passed",
+          "title": "projects direct and composite failed-save effects with area ownership",
+          "duration": 0.5929770000002463,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper contracts"],
+          "fullName": "SR-04 save-gate helper contracts projects supported riders, consumed area riders, and rejects unrelated effects",
+          "status": "passed",
+          "title": "projects supported riders, consumed area riders, and rejects unrelated effects",
+          "duration": 0.6330029999990074,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SR-04 save-gate helper contracts"],
+          "fullName": "SR-04 save-gate helper contracts reports a decoded schema-valid profile mutation as unsupported",
+          "status": "passed",
+          "title": "reports a decoded schema-valid profile mutation as unsupported",
+          "duration": 0.5784810000004654,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421743,
+      "endTime": 1798422421746.5784,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/sr04g-save-gate-helpers-coverage.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission projects exact facts and complete evidence into mechanics-free execution",
+          "status": "passed",
+          "title": "projects exact facts and complete evidence into mechanics-free execution",
+          "duration": 7.439222000000882,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission renamed spell and target-hole identities preserve facts and evidence",
+          "status": "passed",
+          "title": "renamed spell and target-hole identities preserve facts and evidence",
+          "duration": 1.0633660000003147,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission accumulates exact authored ordinals for reordered and malformed phases",
+          "status": "passed",
+          "title": "accumulates exact authored ordinals for reordered and malformed phases",
+          "duration": 1.5368589999998221,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission rejects an authored direct-phase mode at the phase path",
+          "status": "passed",
+          "title": "rejects an authored direct-phase mode at the phase path",
+          "duration": 0.7770970000001398,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission attributes 'canonical first and extra later' by actual effect ordinal",
+          "status": "passed",
+          "title": "attributes 'canonical first and extra later' by actual effect ordinal",
+          "duration": 0.7195780000001832,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission attributes 'extra first and canonical later' by actual effect ordinal",
+          "status": "passed",
+          "title": "attributes 'extra first and canonical later' by actual effect ordinal",
+          "duration": 0.5975770000004559,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission attributes 'duplicate canonical effects' by actual effect ordinal",
+          "status": "passed",
+          "title": "attributes 'duplicate canonical effects' by actual effect ordinal",
+          "duration": 0.6893799999998009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission reports 'bad visibility only' without fabricated sibling issues",
+          "status": "passed",
+          "title": "reports 'bad visibility only' without fabricated sibling issues",
+          "duration": 0.7918939999999566,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission reports 'bad target kinds only' without fabricated sibling issues",
+          "status": "passed",
+          "title": "reports 'bad target kinds only' without fabricated sibling issues",
+          "duration": 0.4082699999999022,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission reports 'bad mode only' without fabricated sibling issues",
+          "status": "passed",
+          "title": "reports 'bad mode only' without fabricated sibling issues",
+          "duration": 0.4079889999993611,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission reports 'independent accumulated fields' without fabricated sibling issues",
+          "status": "passed",
+          "title": "reports 'independent accumulated fields' without fabricated sibling issues",
+          "duration": 0.6459780000004685,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["ongoingSpellEnd static admission"],
+          "fullName": "ongoingSpellEnd static admission attributes range origin independently at both authored attachments",
+          "status": "passed",
+          "title": "attributes range origin independently at both authored attachments",
+          "duration": 0.40520500000093307,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission dispel magic is admitted with an ongoing spell target choice",
+          "status": "passed",
+          "title": "dispel magic is admitted with an ongoing spell target choice",
+          "duration": 8.919835000000603,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission profile admission requires the exact shared Dispel Magic target contract",
+          "status": "passed",
+          "title": "profile admission requires the exact shared Dispel Magic target contract",
+          "duration": 1.7516749999995227,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission level 3 dispel magic automatically ends object-attached continual flame",
+          "status": "passed",
+          "title": "level 3 dispel magic automatically ends object-attached continual flame",
+          "duration": 9.962573000000702,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission selected ongoing spell target must have a matching within-range fact",
+          "status": "passed",
+          "title": "selected ongoing spell target must have a matching within-range fact",
+          "duration": 10.230016999999862,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission higher-level ongoing spells require a spellcasting ability check",
+          "status": "passed",
+          "title": "higher-level ongoing spells require a spellcasting ability check",
+          "duration": 54.03777199999968,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission duplicate higher-level ability check fills are invalid",
+          "status": "passed",
+          "title": "duplicate higher-level ability check fills are invalid",
+          "duration": 10.58769200000097,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission higher-level spell slot automatically ends a same-level ongoing spell",
+          "status": "passed",
+          "title": "higher-level spell slot automatically ends a same-level ongoing spell",
+          "duration": 7.610945999998876,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission object targeting ends tracked active-effect ongoing spells and clears concentration when no spell effects remain",
+          "status": "passed",
+          "title": "object targeting ends tracked active-effect ongoing spells and clears concentration when no spell effects remain",
+          "duration": 17.467570000000705,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission object targeting ends matching tracked active effects on the same object across multiple owners",
+          "status": "passed",
+          "title": "object targeting ends matching tracked active effects on the same object across multiple owners",
+          "duration": 19.057819999999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission higher-level tracked active-effect ongoing spells require a spellcasting ability check",
+          "status": "passed",
+          "title": "higher-level tracked active-effect ongoing spells require a spellcasting ability check",
+          "duration": 19.14980199999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission magical-effect targeting removes only the selected ongoing spell effect",
+          "status": "passed",
+          "title": "magical-effect targeting removes only the selected ongoing spell effect",
+          "duration": 8.22535599999901,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission magical-effect targeting removes only the selected tracked active effect when multiple owners share the same object",
+          "status": "passed",
+          "title": "magical-effect targeting removes only the selected tracked active effect when multiple owners share the same object",
+          "duration": 17.37984399999914,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission magical-effect targeting ends a tracked Spiritual Weapon occurrence and clears concentration",
+          "status": "passed",
+          "title": "magical-effect targeting ends a tracked Spiritual Weapon occurrence and clears concentration",
+          "duration": 18.13770199999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission magical-effect targeting leaves an Antimagic Field aura active",
+          "status": "passed",
+          "title": "magical-effect targeting leaves an Antimagic Field aura active",
+          "duration": 12.751754000000801,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission magical-effect targeting rejects a stale recast Antimagic Field aura",
+          "status": "passed",
+          "title": "magical-effect targeting rejects a stale recast Antimagic Field aura",
+          "duration": 13.58514599999944,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission Dispel Magic restores an upcast Haste check for the exact recipient occurrence",
+          "status": "passed",
+          "title": "Dispel Magic restores an upcast Haste check for the exact recipient occurrence",
+          "duration": 27.223061000000598,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission Dispel Magic aimed at 'the charmed creature' ends Suggestion, after a check for a level 5 casting",
+          "status": "passed",
+          "title": "Dispel Magic aimed at 'the charmed creature' ends Suggestion, after a check for a level 5 casting",
+          "duration": 61.69292199999836,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission Dispel Magic aimed at 'the spell itself' ends Suggestion, after a check for a level 5 casting",
+          "status": "passed",
+          "title": "Dispel Magic aimed at 'the spell itself' ends Suggestion, after a check for a level 5 casting",
+          "duration": 55.86763299999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission Dispel Magic ends 'Charm Person' on the creature it is aimed at only",
+          "status": "passed",
+          "title": "Dispel Magic ends 'Charm Person' on the creature it is aimed at only",
+          "duration": 23.962690999998813,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission Dispel Magic ends 'Charm Monster' on the creature it is aimed at only",
+          "status": "passed",
+          "title": "Dispel Magic ends 'Charm Monster' on the creature it is aimed at only",
+          "duration": 43.26492999999937,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission higher-level tracked Spiritual Weapon occurrences use the Dispel Magic ability-check gate",
+          "status": "passed",
+          "title": "higher-level tracked Spiritual Weapon occurrences use the Dispel Magic ability-check gate",
+          "duration": 27.514890000000378,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission snapshot codec rejects out-of-domain ongoing spell effect levels",
+          "status": "passed",
+          "title": "snapshot codec rejects out-of-domain ongoing spell effect levels",
+          "duration": 4.775257000001147,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission deferred support boundary: untracked combatant effects remain untouched",
+          "status": "passed",
+          "title": "deferred support boundary: untracked combatant effects remain untouched",
+          "duration": 10.426398000001427,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Dispel Magic ongoing spell ending admission"],
+          "fullName": "SRD Dispel Magic ongoing spell ending admission deferred support boundary: untracked light emitters stay outside target discovery",
+          "status": "passed",
+          "title": "deferred support boundary: untracked light emitters stay outside target discovery",
+          "duration": 6.705407999999807,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Dispel Magic's spellcasting ability check and roll modifier effects"
+          ],
+          "fullName": "Dispel Magic's spellcasting ability check and roll modifier effects the check lists a roll modifier on every ability check, a Stone of Good Luck's bonus, but not one on a skill",
+          "status": "passed",
+          "title": "the check lists a roll modifier on every ability check, a Stone of Good Luck's bonus, but not one on a skill",
+          "duration": 11.695380999999543,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Cutting Words on Dispel Magic's spellcasting ability check"
+          ],
+          "fullName": "Cutting Words on Dispel Magic's spellcasting ability check a reduction that turns the check into a failure leaves the spell",
+          "status": "passed",
+          "title": "a reduction that turns the check into a failure leaves the spell",
+          "duration": 21.945126000000528,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Cutting Words on Dispel Magic's spellcasting ability check"
+          ],
+          "fullName": "Cutting Words on Dispel Magic's spellcasting ability check a reduction on one spell's check keeps the other spell's check",
+          "status": "passed",
+          "title": "a reduction on one spell's check keeps the other spell's check",
+          "duration": 21.24293100000068,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Cutting Words on Dispel Magic's spellcasting ability check"
+          ],
+          "fullName": "Cutting Words on Dispel Magic's spellcasting ability check a range reported for a creature the check didn't ask about is refused",
+          "status": "passed",
+          "title": "a range reported for a creature the check didn't ask about is refused",
+          "duration": 14.489000999999917,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422420428,
+      "endTime": 1798422421004.489,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/unit-profile-admission-dispel-magic.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission rejects an unsupported Glyph Surface level",
+          "status": "passed",
+          "title": "rejects an unsupported Glyph Surface level",
+          "duration": 3.114564999999857,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission rejects projected-out stored spells",
+          "status": "passed",
+          "title": "rejects projected-out stored spells",
+          "duration": 73.78276199999891,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission admits the durable occurrence profile by Surface shape, not authored identity",
+          "status": "passed",
+          "title": "admits the durable occurrence profile by Surface shape, not authored identity",
+          "duration": 1.3199100000001636,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission admits the explosive-rune release profile by Surface shape, not authored identity",
+          "status": "passed",
+          "title": "admits the explosive-rune release profile by Surface shape, not authored identity",
+          "duration": 1.390402000000904,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission admits the stored-spell release profile by Surface shape, not authored identity",
+          "status": "passed",
+          "title": "admits the stored-spell release profile by Surface shape, not authored identity",
+          "duration": 0.5375530000001163,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission creates and adds a durable occurrence only from a completed inscription witness",
+          "status": "passed",
+          "title": "creates and adds a durable occurrence only from a completed inscription witness",
+          "duration": 9.423276000001351,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission reports stale release and end witnesses after their occurrence is absent",
+          "status": "passed",
+          "title": "reports stale release and end witnesses after their occurrence is absent",
+          "duration": 7.482986999999412,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stores a prepared spell invocation without applying an immediate effect",
+          "status": "passed",
+          "title": "stores a prepared spell invocation without applying an immediate effect",
+          "duration": 14.789808999999877,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission restores an unavailable spell procedure with its original ref",
+          "status": "passed",
+          "title": "restores an unavailable spell procedure with its original ref",
+          "duration": 15.53126699999848,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission preserves distinct refs for mechanically identical spell occurrences",
+          "status": "passed",
+          "title": "preserves distinct refs for mechanically identical spell occurrences",
+          "duration": 18.693294000000606,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission rejects a completed inscription witness below the admitted minimum spell level",
+          "status": "passed",
+          "title": "rejects a completed inscription witness below the admitted minimum spell level",
+          "duration": 14.970871000001353,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission does not discover the one-hour creation as a Magic Action spell invocation",
+          "status": "passed",
+          "title": "does not discover the one-hour creation as a Magic Action spell invocation",
+          "duration": 10.514764999999898,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission table-witnessed trigger occurrence cannot bypass explosive-rune release",
+          "status": "passed",
+          "title": "table-witnessed trigger occurrence cannot bypass explosive-rune release",
+          "duration": 4.212034000000131,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission table-witnessed trigger occurrence cannot bypass stored-spell release",
+          "status": "passed",
+          "title": "table-witnessed trigger occurrence cannot bypass stored-spell release",
+          "duration": 11.056828000000678,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature release retargets the triggering creature and cleans up the glyph",
+          "status": "passed",
+          "title": "stored single-creature release retargets the triggering creature and cleans up the glyph",
+          "duration": 47.31768900000134,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Ice Knife keeps its attack roll before the trigger-creature burst",
+          "status": "passed",
+          "title": "stored Ice Knife keeps its attack roll before the trigger-creature burst",
+          "duration": 37.65385900000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Ice Knife resumes its burst after a restored hit after-damage Reaction",
+          "status": "passed",
+          "title": "stored Ice Knife resumes its burst after a restored hit after-damage Reaction",
+          "duration": 46.92444699999942,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored spell glyph release retains its original ref after that procedure becomes unavailable",
+          "status": "passed",
+          "title": "stored spell glyph release retains its original ref after that procedure becomes unavailable",
+          "duration": 12.867403000000195,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature Concentration release survives a save-failed interrupt for its full duration",
+          "status": "passed",
+          "title": "stored single-creature Concentration release survives a save-failed interrupt for its full duration",
+          "duration": 26.65339800000038,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Banishment keeps its creature away for the full minute without the caster's Concentration",
+          "status": "passed",
+          "title": "stored Banishment keeps its creature away for the full minute without the caster's Concentration",
+          "duration": 36.02747099999942,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission a stored Suggestion asks that its creature hears and understands, and the table still ends it",
+          "status": "passed",
+          "title": "a stored Suggestion asks that its creature hears and understands, and the table still ends it",
+          "duration": 22.07883799999945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored readied-compatible Concentration damage release lasts full duration without replacing Concentration",
+          "status": "passed",
+          "title": "stored readied-compatible Concentration damage release lasts full duration without replacing Concentration",
+          "duration": 23.074236000000383,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored readied-compatible Concentration damage release preserves same-spell ordinary Concentration",
+          "status": "passed",
+          "title": "stored readied-compatible Concentration damage release preserves same-spell ordinary Concentration",
+          "duration": 22.48579499999869,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Phantasmal Killer lasts its full duration whatever its creator concentrates on",
+          "status": "passed",
+          "title": "stored Phantasmal Killer lasts its full duration whatever its creator concentrates on",
+          "duration": 16.88861800000086,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission rejects stored Concentration save-gated damage with area targeting outside the full-duration subset",
+          "status": "passed",
+          "title": "rejects stored Concentration save-gated damage with area targeting outside the full-duration subset",
+          "duration": 8.645959999999832,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission rejects stored roll modifiers that are not exact single-creature releases",
+          "status": "passed",
+          "title": "rejects stored roll modifiers that are not exact single-creature releases",
+          "duration": 9.925373000000036,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Shield of Faith scalar Armor Class bo…' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Shield of Faith scalar Armor Class bo…' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 15.7108360000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Enlarge creature size increase' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Enlarge creature size increase' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 20.34164100000089,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Levitate creature' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Levitate creature' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 19.290108000001055,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Invisibility direct condition' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Invisibility direct condition' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 17.56459299999915,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Greater Invisibility direct condition' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Greater Invisibility direct condition' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 13.990751999999702,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Stoneskin weapon damage Resistances' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Stoneskin weapon damage Resistances' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 13.60826999999881,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Haste positive effects' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Haste positive effects' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 15.213948000000528,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Protection from Evil and Good creatur…' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Protection from Evil and Good creatur…' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 14.01367399999981,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored single-creature active-effect Concentration release for 'Heroism condition immunity and turn-s…' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored single-creature active-effect Concentration release for 'Heroism condition immunity and turn-s…' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 16.736833000000843,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Invisibility replaces an ordinary same-procedure effect without duplication",
+          "status": "passed",
+          "title": "stored Invisibility replaces an ordinary same-procedure effect without duplication",
+          "duration": 22.868016999998872,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored self-transformation Concentration release applies the chosen mode to the triggering creature for full duration",
+          "status": "passed",
+          "title": "stored self-transformation Concentration release applies the chosen mode to the triggering creature for full duration",
+          "duration": 25.75818900000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored self-transformation Natural Weapons release consumes the procedure damage-type choice",
+          "status": "passed",
+          "title": "stored self-transformation Natural Weapons release consumes the procedure damage-type choice",
+          "duration": 10.94057900000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Web records the turn of release rather than its earlier inscription",
+          "status": "passed",
+          "title": "stored Web records the turn of release rather than its earlier inscription",
+          "duration": 23.055410000000848,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Fog Cloud' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Fog Cloud' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 16.441564999999173,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Darkness' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Darkness' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 18.681119000000763,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Flaming Sphere' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Flaming Sphere' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 18.74748499999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Spike Growth' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Spike Growth' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 19.695732000000135,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Moonbeam' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Moonbeam' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 21.61442299999908,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Web' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Web' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 11.763229000000138,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Black Tentacles' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Black Tentacles' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 14.456489000000147,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Wall of Fire' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Wall of Fire' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 11.952076000001398,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Wind Wall' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Wind Wall' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 11.637101000000257,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Gust of Wind' lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Gust of Wind' lasts full duration without slot spend or ordinary Concentration",
+          "duration": 16.372605000000476,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Fog Cloud' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Fog Cloud' rejects area fills not centered on the triggering creature",
+          "duration": 11.216457999998966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Darkness' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Darkness' rejects area fills not centered on the triggering creature",
+          "duration": 11.742200000000594,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Flaming Sphere' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Flaming Sphere' rejects area fills not centered on the triggering creature",
+          "duration": 11.00629200000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Spike Growth' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Spike Growth' rejects area fills not centered on the triggering creature",
+          "duration": 10.736962999999378,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Moonbeam' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Moonbeam' rejects area fills not centered on the triggering creature",
+          "duration": 10.60631900000044,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Web' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Web' rejects area fills not centered on the triggering creature",
+          "duration": 11.17170299999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Black Tentacles' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Black Tentacles' rejects area fills not centered on the triggering creature",
+          "duration": 10.147032000000763,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Wall of Fire' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Wall of Fire' rejects area fills not centered on the triggering creature",
+          "duration": 10.00106500000038,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area ongoing Concentration release for 'Wind Wall' rejects area fills not centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area ongoing Concentration release for 'Wind Wall' rejects area fills not centered on the triggering creature",
+          "duration": 10.667881999999736,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area control Concentration release lasts full duration without slot spend or ordinary Concentration",
+          "status": "passed",
+          "title": "stored area control Concentration release lasts full duration without slot spend or ordinary Concentration",
+          "duration": 15.393198000001576,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area control Concentration release preserves glyph replay across save-failed interrupts",
+          "status": "passed",
+          "title": "stored area control Concentration release preserves glyph replay across save-failed interrupts",
+          "duration": 18.33255199999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area damage release resumes from a save-failed interrupt into its damage roll",
+          "status": "passed",
+          "title": "stored area damage release resumes from a save-failed interrupt into its damage roll",
+          "duration": 18.579297000000224,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission a stored 'Fireball' asks an Evoker for no protected creatures as it takes effect",
+          "status": "passed",
+          "title": "a stored 'Fireball' asks an Evoker for no protected creatures as it takes effect",
+          "duration": 12.73596600000019,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission a stored 'Gust of Wind' asks an Evoker for no protected creatures as it takes effect",
+          "status": "passed",
+          "title": "a stored 'Gust of Wind' asks an Evoker for no protected creatures as it takes effect",
+          "duration": 8.417428000000655,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission rejects non-Concentration save-gated condition stored spells outside Task 29 scope",
+          "status": "passed",
+          "title": "rejects non-Concentration save-gated condition stored spells outside Task 29 scope",
+          "duration": 4.9105319999998756,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area release consumes centered save and damage fills without spending a current slot",
+          "status": "passed",
+          "title": "stored area release consumes centered save and damage fills without spending a current slot",
+          "duration": 17.10010599999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Dissonant Whispers successful save deals half damage to the triggering creature without spending a current slot or Reaction",
+          "status": "passed",
+          "title": "stored Dissonant Whispers successful save deals half damage to the triggering creature without spending a current slot or Reaction",
+          "duration": 13.110891000000265,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored self-origin area release centers on the triggering creature",
+          "status": "passed",
+          "title": "stored self-origin area release centers on the triggering creature",
+          "duration": 15.42876299999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored hostile trap release consumes close-placement witness without spending a current slot",
+          "status": "passed",
+          "title": "stored hostile trap release consumes close-placement witness without spending a current slot",
+          "duration": 12.766241000001173,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored harmful-object release keeps frontiers durable and lasts full duration",
+          "status": "passed",
+          "title": "stored harmful-object release keeps frontiers durable and lasts full duration",
+          "duration": 27.735829000001104,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Spiritual Weapon fixes the triggering-creature target after force placement",
+          "status": "passed",
+          "title": "stored Spiritual Weapon fixes the triggering-creature target after force placement",
+          "duration": 9.977671000000555,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Spiritual Weapon damage ends a relationship-gated condition",
+          "status": "passed",
+          "title": "stored Spiritual Weapon damage ends a relationship-gated condition",
+          "duration": 17.829100999999355,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Spiritual Weapon damage offers no spell damage roll modifier and refuses one",
+          "status": "passed",
+          "title": "stored Spiritual Weapon damage offers no spell damage roll modifier and refuses one",
+          "duration": 17.14071299999887,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Spiritual Weapon damage breaks target Concentration after a failed save",
+          "status": "passed",
+          "title": "stored Spiritual Weapon damage breaks target Concentration after a failed save",
+          "duration": 15.900243000000046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Spiritual Weapon damage uses and consumes a zero-HP replacement",
+          "status": "passed",
+          "title": "stored Spiritual Weapon damage uses and consumes a zero-HP replacement",
+          "duration": 21.211731999999756,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored Spiritual Weapon force damage leaves an immune target's HP unchanged",
+          "status": "passed",
+          "title": "stored Spiritual Weapon force damage leaves an immune target's HP unchanged",
+          "duration": 14.265409999999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission stored area release requires the area origin to be centered on the triggering creature",
+          "status": "passed",
+          "title": "stored area release requires the area origin to be centered on the triggering creature",
+          "duration": 10.290612000000692,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release uses area witnesses, chosen damage type, slot scaling, save half damage, and cleanup",
+          "status": "passed",
+          "title": "explosive-rune release uses area witnesses, chosen damage type, slot scaling, save half damage, and cleanup",
+          "duration": 8.450059999999212,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release requests and consumes spell damage reduction fills before damage: 'partial reduction'",
+          "status": "passed",
+          "title": "explosive-rune release requests and consumes spell damage reduction fills before damage: 'partial reduction'",
+          "duration": 5.6085800000000745,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release requests and consumes spell damage reduction fills before damage: 'zero damage after immunity'",
+          "status": "passed",
+          "title": "explosive-rune release requests and consumes spell damage reduction fills before damage: 'zero damage after immunity'",
+          "duration": 5.777899000000616,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release has no save DC when the caster has two spellcasting classes",
+          "status": "passed",
+          "title": "explosive-rune release has no save DC when the caster has two spellcasting classes",
+          "duration": 3.1575270000012097,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release validates area, saving throws, and damage roll witnesses",
+          "status": "passed",
+          "title": "explosive-rune release validates area, saving throws, and damage roll witnesses",
+          "duration": 4.0637060000008205,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release validates Saving Throw d20 fills before damage",
+          "status": "passed",
+          "title": "explosive-rune release validates Saving Throw d20 fills before damage",
+          "duration": 15.468940000000657,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release offers a failed save's choice to succeed, and spends its use",
+          "status": "passed",
+          "title": "explosive-rune release offers a failed save's choice to succeed, and spends its use",
+          "duration": 10.701466000000437,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release refuses a decision for a creature that has none, and names who has one",
+          "status": "passed",
+          "title": "explosive-rune release refuses a decision for a creature that has none, and names who has one",
+          "duration": 6.5680800000009185,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release can clean up a triggered glyph with no creatures in the area",
+          "status": "passed",
+          "title": "explosive-rune release can clean up a triggered glyph with no creatures in the area",
+          "duration": 4.66950800000086,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release requests and consumes Concentration save fills before damage",
+          "status": "passed",
+          "title": "explosive-rune release requests and consumes Concentration save fills before damage",
+          "duration": 5.310376999999789,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release offers Heroic Inspiration on a Concentration save, and a reroll that succeeds keeps Concentration",
+          "status": "passed",
+          "title": "explosive-rune release offers Heroic Inspiration on a Concentration save, and a reroll that succeeds keeps Concentration",
+          "duration": 5.742240999999922,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release offers Indomitable on a failed Concentration save, and the reroll spends the use",
+          "status": "passed",
+          "title": "explosive-rune release offers Indomitable on a failed Concentration save, and the reroll spends the use",
+          "duration": 7.157350999999835,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release offers a held Bardic Inspiration die on a failed Concentration save, and the die is expended",
+          "status": "passed",
+          "title": "explosive-rune release offers a held Bardic Inspiration die on a failed Concentration save, and the die is expended",
+          "duration": 22.25938700000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release requests and consumes zero-HP damage disposition fills",
+          "status": "passed",
+          "title": "explosive-rune release requests and consumes zero-HP damage disposition fills",
+          "duration": 16.814657000000807,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release offers it to whoever shares the damage through Warding Bond",
+          "status": "passed",
+          "title": "explosive-rune release offers it to whoever shares the damage through Warding Bond",
+          "duration": 12.134329000000434,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission explosive-rune release rejects duplicate Hideous Laughter repeat-save fills",
+          "status": "passed",
+          "title": "explosive-rune release rejects duplicate Hideous Laughter repeat-save fills",
+          "duration": 20.762243999999555,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission movement invalidation consumes cast-location and more-than-threshold witnesses",
+          "status": "passed",
+          "title": "movement invalidation consumes cast-location and more-than-threshold witnesses",
+          "duration": 5.4455710000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "SRD Glyph of Warding durable occurrence admission"
+          ],
+          "fullName": "SRD Glyph of Warding durable occurrence admission end witnesses select an exact occurrence across removal, recast, and clone",
+          "status": "passed",
+          "title": "end witnesses select an exact occurrence across removal, recast, and clone",
+          "duration": 3.954859999999826,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Glyph of Warding selected identity replay"],
+          "fullName": "Glyph of Warding selected identity replay replays selected Unit identities deterministically",
+          "status": "passed",
+          "title": "replays selected Unit identities deterministically",
+          "duration": 25.22543299999961,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers offers Elemental Affinity on a rune of the affinity's type and adds it for every creature",
+          "status": "passed",
+          "title": "offers Elemental Affinity on a rune of the affinity's type and adds it for every creature",
+          "duration": 7.073011000000406,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers adds the caster's Bestow Curse damage to each cursed creature, not halved by its save",
+          "status": "passed",
+          "title": "adds the caster's Bestow Curse damage to each cursed creature, not halved by its save",
+          "duration": 7.31482799999867,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers halves the rune's damage for an Assassin that fails its save",
+          "status": "passed",
+          "title": "halves the rune's damage for an Assassin that fails its save",
+          "duration": 9.44332299999951,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers rejects the modifier named twice on the rune's roll",
+          "status": "passed",
+          "title": "rejects the modifier named twice on the rune's roll",
+          "duration": 5.352756999998746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers offers nothing on a rune of another damage type and rejects the modifier named anyway",
+          "status": "passed",
+          "title": "offers nothing on a rune of another damage type and rejects the modifier named anyway",
+          "duration": 10.585768000000826,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers rejects an Empowered Spell reroll on the rune's roll",
+          "status": "passed",
+          "title": "rejects an Empowered Spell reroll on the rune's roll",
+          "duration": 5.523590000000695,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers offers no Empowered Evocation on the rune: Glyph of Warding is an Abjuration spell",
+          "status": "passed",
+          "title": "offers no Empowered Evocation on the rune: Glyph of Warding is an Abjuration spell",
+          "duration": 5.092166000000361,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers reads the school and the caster's class Spellcasting for Empowered Evocation's filter",
+          "status": "passed",
+          "title": "reads the school and the caster's class Spellcasting for Empowered Evocation's filter",
+          "duration": 10.666040000000066,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Glyph of Warding explosive rune: spell damage roll ability modifiers"
+          ],
+          "fullName": "Glyph of Warding explosive rune: spell damage roll ability modifiers round-trips the offered modifiers through the hole codec",
+          "status": "passed",
+          "title": "round-trips the offered modifiers through the hole codec",
+          "duration": 9.016648000000714,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "glyph stored spell attack: another spell's rider roll"
+          ],
+          "fullName": "glyph stored spell attack: another spell's rider roll offers and adds the Emanation's modifier as that casting's use",
+          "status": "passed",
+          "title": "offers and adds the Emanation's modifier as that casting's use",
+          "duration": 47.48093400000107,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "same-caster stored Glyph castings retain independent holds",
+          "status": "passed",
+          "title": "same-caster stored Glyph castings retain independent holds",
+          "duration": 102.50077700000111,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422418682,
+      "endTime": 1798422420352.5007,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries one-additional-target scaling accepts only the authored linear progression",
+          "status": "passed",
+          "title": "one-additional-target scaling accepts only the authored linear progression",
+          "duration": 0.40819999999985157,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries range-bearing targeting projections derive range only from compatible authored origins",
+          "status": "passed",
+          "title": "range-bearing targeting projections derive range only from compatible authored origins",
+          "duration": 0.7502239999994345,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries condition profiles reject target scaling and target-kind near misses",
+          "status": "passed",
+          "title": "condition profiles reject target scaling and target-kind near misses",
+          "duration": 2.3759030000001076,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries condition-immunity admission rejects non-creature and wrong-creature filters",
+          "status": "passed",
+          "title": "condition-immunity admission rejects non-creature and wrong-creature filters",
+          "duration": 0.850415000000794,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries Ray of Enfeeblement admission rejects a non-save phase and missing repeat save",
+          "status": "passed",
+          "title": "Ray of Enfeeblement admission rejects a non-save phase and missing repeat save",
+          "duration": 0.92160899999908,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries save-gated damage admission rejects dynamic damage references and amounts",
+          "status": "passed",
+          "title": "save-gated damage admission rejects dynamic damage references and amounts",
+          "duration": 1.766842999999426,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries save-gated damage admission rejects unsupported post-save and movement riders",
+          "status": "passed",
+          "title": "save-gated damage admission rejects unsupported post-save and movement riders",
+          "duration": 1.9159840000011172,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries save-gated condition support rejects unsupported Contagion riders and chosen-ability filters",
+          "status": "passed",
+          "title": "save-gated condition support rejects unsupported Contagion riders and chosen-ability filters",
+          "duration": 1.6607129999993049,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate helper admission boundaries"],
+          "fullName": "save-gate helper admission boundaries save-gated damage admission rejects an unsupported post-damage rider",
+          "status": "passed",
+          "title": "save-gated damage admission rejects an unsupported post-damage rider",
+          "duration": 0.8205879999986792,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421087,
+      "endTime": 1798422421098.8206,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/unit-profile-admission-save-gate-helper-boundaries.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion asks for one creature that the caster sees and that hears and understands it",
+          "status": "passed",
+          "title": "asks for one creature that the caster sees and that hears and understands it",
+          "duration": 15.662845000000743,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion a Deafened creature can't be told anything",
+          "status": "passed",
+          "title": "a Deafened creature can't be told anything",
+          "duration": 11.80292499999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion a level 2 slot charms the creature for up to 8 hours of Concentration",
+          "status": "passed",
+          "title": "a level 2 slot charms the creature for up to 8 hours of Concentration",
+          "duration": 12.11402199999975,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion a level 5 slot charms the creature for up to 8 hours of Concentration",
+          "status": "passed",
+          "title": "a level 5 slot charms the creature for up to 8 hours of Concentration",
+          "duration": 11.83191899999838,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion a successful save leaves the creature free and the caster not concentrating",
+          "status": "passed",
+          "title": "a successful save leaves the creature free and the caster not concentrating",
+          "duration": 20.217705999999453,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion a failed save by a creature immune to Charmed ends the spell",
+          "status": "passed",
+          "title": "a failed save by a creature immune to Charmed ends the spell",
+          "duration": 18.561021999999866,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion damage from 'an ally of the caster': charmed false",
+          "status": "passed",
+          "title": "damage from 'an ally of the caster': charmed false",
+          "duration": 62.16259499999978,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion damage from 'anybody else': charmed true",
+          "status": "passed",
+          "title": "damage from 'anybody else': charmed true",
+          "duration": 38.15258499999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion the table reports the activity done on any creature's turn, which ends the spell",
+          "status": "passed",
+          "title": "the table reports the activity done on any creature's turn, which ends the spell",
+          "duration": 89.30216800000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion the report takes no answers",
+          "status": "passed",
+          "title": "the report takes no answers",
+          "duration": 20.517823000000135,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion the table can report it on the turn of a creature that Command halts",
+          "status": "passed",
+          "title": "the table can report it on the turn of a creature that Command halts",
+          "duration": 32.95261799999935,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion the table can report it on the turn of a creature that is on another plane",
+          "status": "passed",
+          "title": "the table can report it on the turn of a creature that is on another plane",
+          "duration": 19.491785999998683,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion a creature charmed by Charm Person has no activity to complete",
+          "status": "passed",
+          "title": "a creature charmed by Charm Person has no activity to complete",
+          "duration": 17.737268000000768,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion the charm ends when the caster stops concentrating",
+          "status": "passed",
+          "title": "the charm ends when the caster stops concentrating",
+          "duration": 17.569711000000098,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion"],
+          "fullName": "Suggestion a saved battle keeps the charm and its completion act",
+          "status": "passed",
+          "title": "a saved battle keeps the charm and its completion act",
+          "duration": 17.809683999999834,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421251,
+      "endTime": 1798422421657.8096,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["spell damage fill projections"],
+          "fullName": "spell damage fill projections projects repeated Magic Missile allocation dice and its repeated flat damage",
+          "status": "passed",
+          "title": "projects repeated Magic Missile allocation dice and its repeated flat damage",
+          "duration": 7.447567999999592,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell damage fill projections"],
+          "fullName": "spell damage fill projections projects each Flame Strike damage component for failed and successful saves",
+          "status": "passed",
+          "title": "projects each Flame Strike damage component for failed and successful saves",
+          "duration": 6.111618000000817,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell damage fill projections"],
+          "fullName": "spell damage fill projections projects the attack-burst Saving Throw ability from Ice Knife",
+          "status": "passed",
+          "title": "projects the attack-burst Saving Throw ability from Ice Knife",
+          "duration": 5.298976000000039,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell damage fill projections"],
+          "fullName": "spell damage fill projections applies a resolved spell damage map supplied by a precomputed source penalty",
+          "status": "passed",
+          "title": "applies a resolved spell damage map supplied by a precomputed source penalty",
+          "duration": 6.288281999997707,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell damage fill projections"],
+          "fullName": "spell damage fill projections applies spell damage with no source combatant when the context has no source penalty",
+          "status": "passed",
+          "title": "applies spell damage with no source combatant when the context has no source penalty",
+          "duration": 5.535702000001038,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell damage fill projections"],
+          "fullName": "spell damage fill projections leaves damage unapplied while a low-level source-side penalty still needs its roll",
+          "status": "passed",
+          "title": "leaves damage unapplied while a low-level source-side penalty still needs its roll",
+          "duration": 6.644282999997813,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["spell damage fill projections"],
+          "fullName": "spell damage fill projections leaves damage unapplied while the target's resistance roll is unresolved",
+          "status": "passed",
+          "title": "leaves damage unapplied while the target's resistance roll is unresolved",
+          "duration": 5.4129699999975855,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421759,
+      "endTime": 1798422421801.413,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/battle-reducer/spells-damage-fills.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition consumes exact save-gate and repeat branches",
+          "status": "passed",
+          "title": "condition consumes exact save-gate and repeat branches",
+          "duration": 0.6776780000000144,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the animal_friendship condition variant",
+          "status": "passed",
+          "title": "supports the animal_friendship condition variant",
+          "duration": 0.40779900000052294,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the charm_person condition variant",
+          "status": "passed",
+          "title": "supports the charm_person condition variant",
+          "duration": 0.23506300000008196,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the charm_monster condition variant",
+          "status": "passed",
+          "title": "supports the charm_monster condition variant",
+          "duration": 0.2366359999996348,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the dominate_beast condition variant",
+          "status": "passed",
+          "title": "supports the dominate_beast condition variant",
+          "duration": 0.5621109999992768,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the suggestion condition variant",
+          "status": "passed",
+          "title": "supports the suggestion condition variant",
+          "duration": 0.26655200000095647,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the hold_person condition variant",
+          "status": "passed",
+          "title": "supports the hold_person condition variant",
+          "duration": 0.2422980000010284,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the hold_monster condition variant",
+          "status": "passed",
+          "title": "supports the hold_monster condition variant",
+          "duration": 0.23314899999968475,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the blindness_deafness condition variant",
+          "status": "passed",
+          "title": "supports the blindness_deafness condition variant",
+          "duration": 0.22360200000002806,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the color_spray condition variant",
+          "status": "passed",
+          "title": "supports the color_spray condition variant",
+          "duration": 0.3773409999994328,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission supports the entangle condition variant",
+          "status": "passed",
+          "title": "supports the entangle condition variant",
+          "duration": 0.37419600000066566,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission Charm Person consumes its supported duration ending",
+          "status": "passed",
+          "title": "Charm Person consumes its supported duration ending",
+          "duration": 0.37953600000037113,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission Suggestion consumes both of its early ends",
+          "status": "passed",
+          "title": "Suggestion consumes both of its early ends",
+          "duration": 0.4279880000012781,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission Dominate Beast consumes its duration tiers and its damage-triggered save",
+          "status": "passed",
+          "title": "Dominate Beast consumes its duration tiers and its damage-triggered save",
+          "duration": 0.43075300000054995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission rejects a Dominate Beast with 'another level'",
+          "status": "passed",
+          "title": "rejects a Dominate Beast with 'another level'",
+          "duration": 0.8021220000009635,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission rejects a Dominate Beast with 'another creature type'",
+          "status": "passed",
+          "title": "rejects a Dominate Beast with 'another creature type'",
+          "duration": 0.5354710000010527,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission rejects a Dominate Beast with 'no duration tiers'",
+          "status": "passed",
+          "title": "rejects a Dominate Beast with 'no duration tiers'",
+          "duration": 0.37455600000066624,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission rejects a Dominate Beast with 'other duration tiers'",
+          "status": "passed",
+          "title": "rejects a Dominate Beast with 'other duration tiers'",
+          "duration": 0.41877999999996973,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission rejects a Dominate Beast with 'a save at the end of the target\\'s tu…'",
+          "status": "passed",
+          "title": "rejects a Dominate Beast with 'a save at the end of the target\\'s tu…'",
+          "duration": 0.4921779999986029,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission rejects a Dominate Beast with 'Advantage on the save'",
+          "status": "passed",
+          "title": "rejects a Dominate Beast with 'Advantage on the save'",
+          "duration": 0.3974389999984851,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition does not claim sibling damage, immunity, or repeat roots",
+          "status": "passed",
+          "title": "condition does not claim sibling damage, immunity, or repeat roots",
+          "duration": 0.34672500000124273,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition static facts and evidence are invariant under synthetic renaming",
+          "status": "passed",
+          "title": "condition static facts and evidence are invariant under synthetic renaming",
+          "duration": 0.7642909999995027,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition facts retain no authored-targeting closure",
+          "status": "passed",
+          "title": "condition facts retain no authored-targeting closure",
+          "duration": 0.3106550000011339,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission each sibling profile owns its save-gate root",
+          "status": "passed",
+          "title": "each sibling profile owns its save-gate root",
+          "duration": 2.005523000001631,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition-immunity consumes its complete save-gate evidence",
+          "status": "passed",
+          "title": "condition-immunity consumes its complete save-gate evidence",
+          "duration": 0.37478800000099,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission attack-roll advantage consumes its complete save-gate evidence",
+          "status": "passed",
+          "title": "attack-roll advantage consumes its complete save-gate evidence",
+          "duration": 0.42518200000085926,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission ability-D20 consumes its complete save-gate evidence",
+          "status": "passed",
+          "title": "ability-D20 consumes its complete save-gate evidence",
+          "duration": 0.4047039999986737,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition-immunity facts and evidence are invariant under synthetic renaming",
+          "status": "passed",
+          "title": "condition-immunity facts and evidence are invariant under synthetic renaming",
+          "duration": 0.7975950000000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission attack-roll advantage facts and evidence are invariant under synthetic renaming",
+          "status": "passed",
+          "title": "attack-roll advantage facts and evidence are invariant under synthetic renaming",
+          "duration": 0.873477000001003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission ability-D20 facts and evidence are invariant under synthetic renaming",
+          "status": "passed",
+          "title": "ability-D20 facts and evidence are invariant under synthetic renaming",
+          "duration": 0.774040000000241,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition accumulates independent header and phase failures",
+          "status": "passed",
+          "title": "condition accumulates independent header and phase failures",
+          "duration": 0.6085070000008272,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition-immunity accumulates independent header and phase failures",
+          "status": "passed",
+          "title": "condition-immunity accumulates independent header and phase failures",
+          "duration": 0.6604349999997794,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission attack-roll advantage accumulates independent header and phase failures",
+          "status": "passed",
+          "title": "attack-roll advantage accumulates independent header and phase failures",
+          "duration": 0.6890199999998003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission ability-D20 accumulates independent header and phase failures",
+          "status": "passed",
+          "title": "ability-D20 accumulates independent header and phase failures",
+          "duration": 0.7372400000003836,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition rejects every unsupported duration child at its canonical path",
+          "status": "passed",
+          "title": "condition rejects every unsupported duration child at its canonical path",
+          "duration": 0.7260089999999764,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission condition-immunity rejects every unsupported duration child at its canonical path",
+          "status": "passed",
+          "title": "condition-immunity rejects every unsupported duration child at its canonical path",
+          "duration": 0.6113829999994778,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission attack-roll advantage rejects every unsupported duration child at its canonical path",
+          "status": "passed",
+          "title": "attack-roll advantage rejects every unsupported duration child at its canonical path",
+          "duration": 0.6143090000005031,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission ability-D20 rejects every unsupported duration child at its canonical path",
+          "status": "passed",
+          "title": "ability-D20 rejects every unsupported duration child at its canonical path",
+          "duration": 0.5291479999996227,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission slot-tiered duration reports only real tier extensions",
+          "status": "passed",
+          "title": "slot-tiered duration reports only real tier extensions",
+          "duration": 1.5336020000013377,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission dedicated roots decline save-gated-damage composite collisions",
+          "status": "passed",
+          "title": "dedicated roots decline save-gated-damage composite collisions",
+          "duration": 0.6539639999991778,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission sibling profiles retain mechanics-free correlated facts",
+          "status": "passed",
+          "title": "sibling profiles retain mechanics-free correlated facts",
+          "duration": 0.7146379999994679,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["save-gate static profile admission"],
+          "fullName": "save-gate static profile admission composite projections identify missing effect roles separately",
+          "status": "passed",
+          "title": "composite projections identify missing effect roles separately",
+          "duration": 0.7572089999994205,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421034,
+      "endTime": 1798422421057.7573,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gate-profile-admission.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns is admitted from Confusion's record",
+          "status": "passed",
+          "title": "is admitted from Confusion's record",
+          "duration": 1.1487880000022415,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns has a radius that grows by 5 feet for each slot level above 4",
+          "status": "passed",
+          "title": "has a radius that grows by 5 feet for each slot level above 4",
+          "duration": 8.988945999997668,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns is claimed by this procedure alone, which claims no other save spell",
+          "status": "passed",
+          "title": "is claimed by this procedure alone, which claims no other save spell",
+          "duration": 1.4137359999986074,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another level",
+          "status": "passed",
+          "title": "reports another level",
+          "duration": 0.44888800000262563,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another school",
+          "status": "passed",
+          "title": "reports another school",
+          "duration": 0.27517900000020745,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another casting time",
+          "status": "passed",
+          "title": "reports another casting time",
+          "duration": 0.24673500000062631,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another components",
+          "status": "passed",
+          "title": "reports another components",
+          "duration": 0.2983429999985674,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another range",
+          "status": "passed",
+          "title": "reports another range",
+          "duration": 0.32111499999882653,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another duration",
+          "status": "passed",
+          "title": "reports another duration",
+          "duration": 0.22437300000092364,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another second phase",
+          "status": "passed",
+          "title": "reports another second phase",
+          "duration": 0.230254000001878,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another save",
+          "status": "passed",
+          "title": "reports another save",
+          "duration": 0.2760710000002291,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another area",
+          "status": "passed",
+          "title": "reports another area",
+          "duration": 0.22239899999840418,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another failed save without the action limits",
+          "status": "passed",
+          "title": "reports another failed save without the action limits",
+          "duration": 0.3161069999987376,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns reports another lack of a repeat save",
+          "status": "passed",
+          "title": "reports another lack of a repeat save",
+          "duration": 0.2682779999995546,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "a spell that has its targets roll for their turns"
+          ],
+          "fullName": "a spell that has its targets roll for their turns runs only the turns its table describes",
+          "status": "passed",
+          "title": "runs only the turns its table describes",
+          "duration": 3.4848129999991215,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422421830,
+      "endTime": 1798422421847.4849,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.test.ts"
+    }
+  ]
+}

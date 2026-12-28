@@ -1,0 +1,27 @@
+{
+  "head": "a97f33c29bd8435bd6afcaa607f3bbfc67d39e25",
+  "tree": "98adfce64bcb4eac176c9608731d98571f3a17c6",
+  "fullPhysicalMapsEqual": true,
+  "physicallyHashedDeclarations": 960,
+  "ordinaryChildExit": 1,
+  "result": {
+    "status": "CANDIDATE_NOT_APPROVED",
+    "head": "a97f33c29bd8435bd6afcaa607f3bbfc67d39e25",
+    "ordinaryChildExit": 1,
+    "actual": {
+      "measure": {
+        "files": 480,
+        "bytes": 11069185
+      },
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "5d7fd35fed5b812471e24c75cf05a1b7c5cb9ec854c24524a51e7a170d415797"
+    },
+    "physicalFiles": 480,
+    "cache": "miss",
+    "artifactReviewPending": true,
+    "ledgerEdited": false
+  },
+  "comparisonSHA256": "4b9ea5a190b525cd8fd6a3f2b5fa8a07f8461da5789adbc5f94f978307065f52",
+  "diffSHA256": "9e5b4f3d492a50b0e55b893bcbf9cd33f6598956cfd742976ac57540c5d54ef7",
+  "candidateNotApproved": true
+}

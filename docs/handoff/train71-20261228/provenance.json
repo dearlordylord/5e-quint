@@ -1,0 +1,1164 @@
+[
+  {
+    "member": "source.json",
+    "originalSHA256": "eede1c0d9538bea8e584f272d35f8000cdf498bddfbcca8eec32ddb05fa1e33d",
+    "publishedSHA256": "eede1c0d9538bea8e584f272d35f8000cdf498bddfbcca8eec32ddb05fa1e33d",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1715-690-code-binding.json",
+    "originalSHA256": "dec789dba265e56ac09f48a6e4f85121765dc4d1725bd724b57e7ce811f6cca0",
+    "publishedSHA256": "dec789dba265e56ac09f48a6e4f85121765dc4d1725bd724b57e7ce811f6cca0",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1715-690-code.md",
+    "originalSHA256": "d0ac3df86e25d1ee48688f46beb74ed64ad46898707cf16ebf1021d08bda073c",
+    "publishedSHA256": "d0ac3df86e25d1ee48688f46beb74ed64ad46898707cf16ebf1021d08bda073c",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1715-690-rule.json",
+    "originalSHA256": "676bb1d3c36bea2f11fda6ccc49b3d96edfb0669b8bf6ed237f42fad0cdd5936",
+    "publishedSHA256": "676bb1d3c36bea2f11fda6ccc49b3d96edfb0669b8bf6ed237f42fad0cdd5936",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1715-690-rule.md",
+    "originalSHA256": "3fe614bc8c49b79c3e0bebade88b638b1ad5e23557e08cf9d8e0c53d0ae9ae62",
+    "publishedSHA256": "3fe614bc8c49b79c3e0bebade88b638b1ad5e23557e08cf9d8e0c53d0ae9ae62",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1673-c2db-code.binding.json",
+    "originalSHA256": "065d8b3314245c0a291b1a6ea3631f9ccf6b3e2daf1fd80ea405bb584bf196eb",
+    "publishedSHA256": "065d8b3314245c0a291b1a6ea3631f9ccf6b3e2daf1fd80ea405bb584bf196eb",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1673-c2db-code.md",
+    "originalSHA256": "89561cf6e9a09943794783a8e6436e93717103110e6bad9574a1d33b72120df1",
+    "publishedSHA256": "89561cf6e9a09943794783a8e6436e93717103110e6bad9574a1d33b72120df1",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1673-c2db-rule.binding.json",
+    "originalSHA256": "b467776ba4c86a7d4d494f84dc9d77564d7610f302135f792d2b446801a28dcd",
+    "publishedSHA256": "b467776ba4c86a7d4d494f84dc9d77564d7610f302135f792d2b446801a28dcd",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/source1673-c2db-rule.md",
+    "originalSHA256": "4a42bcaeedd74488be9792c910335fcd5fa1bf51078d8eace1fe09ae495829bd",
+    "publishedSHA256": "4a42bcaeedd74488be9792c910335fcd5fa1bf51078d8eace1fe09ae495829bd",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-api-code-review.md",
+    "originalSHA256": "3d963bb02035365ecefc60119c31d1150facd8220763e087ad5203bdf253a0a9",
+    "publishedSHA256": "3f397160449b318f54e9f6932e6fdd49e6706c202756a91f6153324f99f28fd4",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-api-rule-review.md",
+    "originalSHA256": "373f88d955d8ed3bb928145ab0db8f3346eed895eb280de64ad159efdfaa7d1f",
+    "publishedSHA256": "373f88d955d8ed3bb928145ab0db8f3346eed895eb280de64ad159efdfaa7d1f",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-api-code-binding.json",
+    "originalSHA256": "916e36d54bf446bebf30407289f68b4e55090c793688b69bf57cb5c31617f598",
+    "publishedSHA256": "916e36d54bf446bebf30407289f68b4e55090c793688b69bf57cb5c31617f598",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-api-rule-review.binding.json",
+    "originalSHA256": "1a5b6db5f9da1d65ca95cab11b242c253705cf416a1ab3ae2759219f53fcb358",
+    "publishedSHA256": "1a5b6db5f9da1d65ca95cab11b242c253705cf416a1ab3ae2759219f53fcb358",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-snapshot-code-review.md",
+    "originalSHA256": "da8cce06cae9a8f905172b361c6d7f4b35e935781ee431163aecd276dbe5b9c8",
+    "publishedSHA256": "b3d213fb1f6d832b911ad76b4301f3f56a7eae6a430e26db8d9dd95ec1050194",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-snapshot-rule-review.md",
+    "originalSHA256": "7c52714ab2a80e9fede54ce6188bfa62ebe5d7c4ca939f88e8c72a7f11833186",
+    "publishedSHA256": "4222a2b19b733505f70c5790ec5c7ca288f530f25dfb833b4b810cade440e4b6",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-snapshot-code-binding.json",
+    "originalSHA256": "2f1968cf1b57105b54f46264069136aa491c036503d401c6612c9ac881994c5f",
+    "publishedSHA256": "c0dfd5396836c9db78cec70ac809b54d2fcd3875a25e5787683ab302984b8324",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-snapshot-rule-review.binding.json",
+    "originalSHA256": "6fdf6118bfd21c4e644e1f45878076520602e7687890cb48ec80c34594b0e573",
+    "publishedSHA256": "6fdf6118bfd21c4e644e1f45878076520602e7687890cb48ec80c34594b0e573",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-report-code-review.md",
+    "originalSHA256": "75e097b529831e38636b40d619d2b1a0e59552bec5bf907905dbfcabe4d646f6",
+    "publishedSHA256": "75e097b529831e38636b40d619d2b1a0e59552bec5bf907905dbfcabe4d646f6",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-report-rule-review.md",
+    "originalSHA256": "aebf898cb2c42605d99ec3b8bdec9423ee66295549179c78274cb4b694a1ec12",
+    "publishedSHA256": "8c2623033ad27fba18d23f76f22463e143748104de770b2e670c673aa991ae60",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-report-code-binding.json",
+    "originalSHA256": "ed344383b54e65bfbf0ed51b16d665a5a9266bd18c12e00fc352521eb73eb793",
+    "publishedSHA256": "af9893214c5d691035aa3ed43dbf6325aba25beaeb12ffb9c83cb9104a7c2b4c",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-report-rule-review.binding.json",
+    "originalSHA256": "7e53314c2eaa0147632978f23e0ef32835ebcc97412c1eb3a559486c7735c9dd",
+    "publishedSHA256": "29341542c214a2abab8674c7b3c2484094743cf4e17735cdd017564e6583f488",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-generation-code-review.md",
+    "originalSHA256": "78c899d24b5c5bbd4ba3a31425839764c130d6f1d1537cb5cbe2acfd55496e4e",
+    "publishedSHA256": "78c899d24b5c5bbd4ba3a31425839764c130d6f1d1537cb5cbe2acfd55496e4e",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-generation-rule-review.md",
+    "originalSHA256": "95790f4b38a69d3749f9f1bde94eb98158c56b0d1b10e7c2ff489047f2bdb78a",
+    "publishedSHA256": "95790f4b38a69d3749f9f1bde94eb98158c56b0d1b10e7c2ff489047f2bdb78a",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-generation-code-binding.json",
+    "originalSHA256": "6ca665f30db1af23300602f1d017d51dabb429816ec91e6e3f4fdd8388b4a5a3",
+    "publishedSHA256": "6ca665f30db1af23300602f1d017d51dabb429816ec91e6e3f4fdd8388b4a5a3",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-generation-rule-review.binding.json",
+    "originalSHA256": "fd4c3051c1f8d8bd098df2acddba89f33feae52863891ea4e739026e59e29ad5",
+    "publishedSHA256": "fd4c3051c1f8d8bd098df2acddba89f33feae52863891ea4e739026e59e29ad5",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-shipping-verdict.binding.json",
+    "originalSHA256": "bb501a2ff00d77ad269d0239f8b86d4eceb6cb4d5758950ad0a47d814386e188",
+    "publishedSHA256": "b0728126cc26385e50f0bb79b4d2ceffe5338725bc9a2ccf554c375e91822a8c",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "reviews/train71-shipping-verdict.md",
+    "originalSHA256": "23d29a19a3ed0c0635342f1d3a57625e708186e5d90b9f8949dcb69f71207b56",
+    "publishedSHA256": "23d29a19a3ed0c0635342f1d3a57625e708186e5d90b9f8949dcb69f71207b56",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/mcp-contract.json",
+    "originalSHA256": "2b1f0b5d33466b0316f143c555963388442544b8e61560fd4401d7b908e8569c",
+    "publishedSHA256": "d707642dd4b08d7863f1cc1de1d56b6885bc61ee71c4e2598405d05343b555c2",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/mcp-contract.stderr",
+    "originalSHA256": "38956c956124ffa4d8204c80cd6986d6ad2a2bd4b98e38a994fa8828c4615273",
+    "publishedSHA256": "38956c956124ffa4d8204c80cd6986d6ad2a2bd4b98e38a994fa8828c4615273",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/mcp-contract.stdout",
+    "originalSHA256": "cf4fda715076130b5cc2d61adfc1303821759c26b9152b33cff7db77134a719f",
+    "publishedSHA256": "2bd170edcf543bfb5d6791de3198680c91b24bac91296e4c95faef5fade141f7",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/root-lint.json",
+    "originalSHA256": "3237d382b694cab4851facbbbb5608932a3e15382e8465deab5b4b0910c4559a",
+    "publishedSHA256": "d497b6e0cdfca355cd6f2fc73797c2647c355d4755d2a6db8ac985585b2c6722",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/root-lint.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/root-lint.stdout",
+    "originalSHA256": "6a0bb799d51e2d42d9bfc3555ac6398b1dacf7611d3f05c62bb4f4240c35bec4",
+    "publishedSHA256": "6a0bb799d51e2d42d9bfc3555ac6398b1dacf7611d3f05c62bb4f4240c35bec4",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/workspace-types.json",
+    "originalSHA256": "1b8bdc89c430c5c30b9c17e84143c70e19139d7c9d72f067756cd47918fa346a",
+    "publishedSHA256": "8d387d827f587642cbd0481bb297c3629dddba68546b585652f88d1c816515f3",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/workspace-types.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/workspace-types.stdout",
+    "originalSHA256": "2e6444ff67d396979f7f92cc99fb0ba0730b37471e4563c32a30e1b9e38e3e63",
+    "publishedSHA256": "a9d39637dfa9e1ce821950ec54bd6c605066e7386e8fca353ea2d6f6ae7033b1",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/mcp-contract.vitest.json",
+    "originalSHA256": "2d322cf600c63fa3c25f5c214d71fa04288485f896cd6c3961076436ca139825",
+    "publishedSHA256": "84704f1cb4dbc3e5be4e5fd89ded097cc987bc0e15558bde89f429c393978dfe",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/capture-summary.json",
+    "originalSHA256": "02af80ad55c7b4d0e46b3030416cf29052b9bfc880ffa9dd54f89831efbcec0e",
+    "publishedSHA256": "2ff55c739e65578799bb37f255ef27d970c010fcd90b42f288de11cf1e7c3849",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/controller.log",
+    "originalSHA256": "b2eebcb84d43d1d73b72009fa728b56c31190623ffb8b31b6fdee7c965196801",
+    "publishedSHA256": "b2eebcb84d43d1d73b72009fa728b56c31190623ffb8b31b6fdee7c965196801",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/controller.exit",
+    "originalSHA256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "publishedSHA256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "early-original/settlement.exit",
+    "originalSHA256": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "publishedSHA256": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/battle-neighbors.json",
+    "originalSHA256": "227bed81ddf94636dd9027a8da0374d1cbf9b20422903df07bc63681d5734285",
+    "publishedSHA256": "71c4424790f6808cace066c9a351ef2e80ce0d14bdf85519f905f36be5db842c",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/battle-neighbors.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/battle-neighbors.stdout",
+    "originalSHA256": "467283c17288d46e08d25d1c330bc6c48bc6fd53e6e97edd1f9e7d4b9bba3447",
+    "publishedSHA256": "bb72350a58d93780e66deb4c0dfd2c5b42f5fe1d9bbb5070f2d6ba156deb5ccf",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/complexity.json",
+    "originalSHA256": "f4dc458737ca0a38949b473ec560ec7893b095fe7542a2e653271f26b5ef9835",
+    "publishedSHA256": "c04281ef8f5bc594b24f6a8054177ae2418917be53689ef5683cfee0effffce7",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/complexity.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/complexity.stdout",
+    "originalSHA256": "83c0fdc505655ba4177183e007b60a1c9395fd64ece4e97e905b29430d8d31ec",
+    "publishedSHA256": "b59ae9b8cb7dc440abfa76402db02498d3f3a696b31e8476217e60eed22674ef",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-contract.json",
+    "originalSHA256": "c9df6dd2139667ca254528d38b1810aaed24ab529d1e8c5bd8c485c4635f4c72",
+    "publishedSHA256": "45fb69a30ff2ca20a58bbbe6d3bae507b94cf27df893a6bb9f97e59267ad2fdb",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-contract.stderr",
+    "originalSHA256": "b497f704790375423dbc0541a7610486e1776163a0abf4f531dfcf75ff2b7e5b",
+    "publishedSHA256": "b497f704790375423dbc0541a7610486e1776163a0abf4f531dfcf75ff2b7e5b",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-contract.stdout",
+    "originalSHA256": "0c06dcd48b53de59aa1ae9d45c4cf0ac2dffa3cac67053bf143ceccf37ddd883",
+    "publishedSHA256": "10e190994cd76e2981776513fcd5d57e67ff87286c6d64f63ecf20d4c0428434",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-play.json",
+    "originalSHA256": "573a931380926e66b7f555b4bb961a4d7fffc0f1ac988ff75abcb5de5a68c8c9",
+    "publishedSHA256": "a3a94c920f990175e58c955fef7177915c3d201241e17e8e98659fc4c83ad9a5",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-play.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-play.stdout",
+    "originalSHA256": "35b03860678399a4f0508e4011d1023c9c1672a4f94864e11dbb2035df60e965",
+    "publishedSHA256": "70cf11d44a57be74b1bd738ee061b1a982ee853ae9ec434fc2f3775450922974",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/surface.json",
+    "originalSHA256": "e126ec50724f51310c28ee94f6ed68bd7fb46f84e1a3dd547acd0b79215b1768",
+    "publishedSHA256": "5a9675804f9948c1b80813f2898e204c57debd751c8c14e7defa2770dba7deb3",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/surface.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/surface.stdout",
+    "originalSHA256": "5c8ec572a43803f99b8eea32ee2d7e9e93cf09b474b881352a6e7ca189188bb6",
+    "publishedSHA256": "0c5f3baa7d9830e867f226057eabc095f233795d72cc25c085dc5202af6a833d",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/battle-neighbors.vitest.json",
+    "originalSHA256": "70ea425072ecaac514fda0983cc8a36e233fff126a56dd18aae8fcf49d1dbd96",
+    "publishedSHA256": "9a53ed047b3bf22d7079e31d5f80b61cc739ecdf8e1eefa5c66ca172b821f4fd",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-contract.vitest.json",
+    "originalSHA256": "aa4bb4389a2ead9e38a8ae826f475eb9c519b933b1000b24dd6504c7456166d5",
+    "publishedSHA256": "fc513aa6dec043a6ce5a66f5d8cca0c6d1b3638fda497b321d917e504e7fc967",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/mcp-play.vitest.json",
+    "originalSHA256": "6abe2750dbb2eca22ee63af4332e796e0b8acee180fa1b349d9cfb0124195a98",
+    "publishedSHA256": "57be4b07415d709dd1365a2817a65145e7613db581d7538634c329f80544fc60",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/surface.vitest.json",
+    "originalSHA256": "2afcaf5b421e70dfe1fb8eae70a954cab2b33b967e649acfc911b89ad97e8f66",
+    "publishedSHA256": "da6fd6b0c9101002019473ed4b12c1bd111c23b6a222b156604a36403bfb86f3",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/stage-reuse.json",
+    "originalSHA256": "7f84d58b4c139d480abe19215157c713ff60c14bb1825463697455c2658cb95b",
+    "publishedSHA256": "1da0163369aacb519c2dfee95bf79e45bf085c8dec5307918b9ecb6da602c030",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/capture-summary.json",
+    "originalSHA256": "eebbd10b7a2e3fdd50036fe9392f22049d834a63df0f8a01014cd671b3238eb9",
+    "publishedSHA256": "87ad52069cf58693a4be1a5a3706064fb22011a60aaf85b2f9200d16752737a9",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/controller.log",
+    "originalSHA256": "6d4cfca3203a1954efe0cb04123b125e1a63f897e5c2e858b6ec7a3367a46573",
+    "publishedSHA256": "6d4cfca3203a1954efe0cb04123b125e1a63f897e5c2e858b6ec7a3367a46573",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/controller.exit",
+    "originalSHA256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "publishedSHA256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/settlement.exit",
+    "originalSHA256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "publishedSHA256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "owning/root-verification.json",
+    "originalSHA256": "cc6c5d39dcfaa2ceb4ab658a6cc44ecbedec4ac266fda1fe362c222066ea6857",
+    "publishedSHA256": "4c9a5b70e6e67b4c45a4df88028d9377a9665defced663b2f91baa751c1f10df",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/PLAN.md",
+    "originalSHA256": "de1fa265e5d3af3b6d5782ed4be59e643431e42effd163bb32b2208d1ef3075a",
+    "publishedSHA256": "de1fa265e5d3af3b6d5782ed4be59e643431e42effd163bb32b2208d1ef3075a",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/controller.exit",
+    "originalSHA256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "publishedSHA256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/controller.log",
+    "originalSHA256": "194f80b25d17ac0b5fcd4f56c2b9465f7f94151abf405322436b47ca65e6c73b",
+    "publishedSHA256": "194f80b25d17ac0b5fcd4f56c2b9465f7f94151abf405322436b47ca65e6c73b",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-mutant.actual-results.json",
+    "originalSHA256": "d462f51f451b6f157ab0de72a08145c5bec2d08e9025540d607dafd0608d2cb6",
+    "publishedSHA256": "6bdf0dc7ba9dc9a59b2af0e5f07951b1ef7ad3134bbe8fff609e6b2f9af19581",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-mutant.child.json",
+    "originalSHA256": "21697eb930c8a0a3c9e81cb420889de1d9b80e8d61459a3af3b510918f01cce0",
+    "publishedSHA256": "daabb24b7883cfc446949e3f29cffbf447f9a93d984110adb640d353cf01e359",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-mutant.stderr",
+    "originalSHA256": "57e6362fb63435985b53e299581516bfa7a4e2044635665238514a3ae2891fde",
+    "publishedSHA256": "57e6362fb63435985b53e299581516bfa7a4e2044635665238514a3ae2891fde",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-mutant.stdout",
+    "originalSHA256": "7f78234a5866ead6e97c7f567cc968b83b54ec9fecc881ca7ef3d2d99aa35c09",
+    "publishedSHA256": "f643c4b37ccf68ff6373e25b0d5611b04b8935ef790858bcbef868967365dea6",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-restored.actual-results.json",
+    "originalSHA256": "391fcab2bf91f70d04ca0d0010d1a46bc0e04110795da9fdd821613a3ce6a866",
+    "publishedSHA256": "08c3046172fb47954afbb4cf842fa28b66be79818fcab408d62b2643279dea40",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-restored.child.json",
+    "originalSHA256": "c14eafae0e53612fa0286634c48165d0b2d80d9439f9ea5c36b891b480f60e04",
+    "publishedSHA256": "d0d7f43acc7b6be568dd92a2c1a7ed2e877677c3a7822bdb1cdfcb30f7368e58",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-restored.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel-restored.stdout",
+    "originalSHA256": "fc20172c8bf81dbe5fe1b4d8b0221bbf4cb0a1462ef0da2610e400fc23afc6c2",
+    "publishedSHA256": "9a0648c25086e2d189baa62c3b00ffce6768e992d7f78d2760d4fcfb674353cc",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/dispel.patch",
+    "originalSHA256": "5b317bf8e8774749f4ed08cfc35cd920d289af9bc4ffca6c10266f94d190fc56",
+    "publishedSHA256": "5b317bf8e8774749f4ed08cfc35cd920d289af9bc4ffca6c10266f94d190fc56",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/guard-after.child.json",
+    "originalSHA256": "1733d48ffb63ab13bbca99d71976a706ff503368de2c317cd15e056bb62e2314",
+    "publishedSHA256": "4e0f12c27ead793c6aa2ee859f4321830a4e5df29932ba48eda7979b1fbf26c0",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/guard-after.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/guard-after.stdout",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/guard-before.child.json",
+    "originalSHA256": "0c2893fe278b616e9c11a0bb507254e2045617eb338434f33286e9d540c4fe26",
+    "publishedSHA256": "dcc5165f4f3b959201a4acb6051a3c8bd96fa599cfb04f2961cc2d3a81e74803",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/guard-before.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/guard-before.stdout",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/mutants.json",
+    "originalSHA256": "1680f6af84a088712e102ee473c8844cbcbb33700e69d2b53c4f0c11be8164ee",
+    "publishedSHA256": "1680f6af84a088712e102ee473c8844cbcbb33700e69d2b53c4f0c11be8164ee",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-mutant.actual-results.json",
+    "originalSHA256": "0164f6774e1e66dd79d9fd14454cfbcbb01eb0de5b23028092dcbc7637030228",
+    "publishedSHA256": "d8afc554cbafc9160bc1fcbc7fffe605826c74d4b42c17c04211d4a0eed1dc65",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-mutant.child.json",
+    "originalSHA256": "501bfd2797a9e3ecb06587c52c092b7841a1f522be304073f94a97e256b3823c",
+    "publishedSHA256": "522c712cf990fc66b3410b68c10288594c6cf1da6fe5efc944e998759a7c0853",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-mutant.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-mutant.stdout",
+    "originalSHA256": "ce0e34c195fbc25b3f01a4dd11e067714524b9aa1a7be2552d9796a2eaf68d29",
+    "publishedSHA256": "ad81f52f6da1a3e39a1b245838b6a0262372997ecd179fcff0aa2be19b7a0cea",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-restored.actual-results.json",
+    "originalSHA256": "506a3edffe13082e76cb726b4d0ac6e17c9d0c1d22025e20afd4fb4982d5ed84",
+    "publishedSHA256": "d67dc364eab0dcc8ebca2a7ef24baee9b447882da82c81bdccc7a98b151a84d4",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-restored.child.json",
+    "originalSHA256": "b5e0811de2ab5dfab92f2367242a40fa65ffb29a8e84810ba54ddd8137e5ac83",
+    "publishedSHA256": "0edfa09c52d70068ad29f259e4bc1b78662202c9f4fd69ded81031affb8ad2c1",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-restored.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/ordinary-dispel-control-control-restored.stdout",
+    "originalSHA256": "3aa42793bed1f84fb5ddf9265f7cfdc27db4bdf6081dece7e77c4e900ec0b2de",
+    "publishedSHA256": "0f8fc38c2eea493edd0515e7a717e46da7c808236cc088835f6eb40ddb90c10e",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-mutant.actual-results.json",
+    "originalSHA256": "3827979b1c46f57c08d2c5e8febb2bf27caddc8793a5ee3e9f22c4e1a49341fd",
+    "publishedSHA256": "149884215f381e3b3a974a5a3e298e49aee02267e0049f7d976290b9da2fc67a",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-mutant.child.json",
+    "originalSHA256": "5ea61075afcbd73e67367a81a17ff97bf994d8eb17ffeee7b7cd27d6d3ce57dd",
+    "publishedSHA256": "45100455a856fad480ba1ee47de8b36ee55096418a6ba05b8696fd2ca7537a7a",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-mutant.stderr",
+    "originalSHA256": "f25e59028b190c1da4e6f3e06d204fd28219051e772abf251b5a7e239e1248b6",
+    "publishedSHA256": "f25e59028b190c1da4e6f3e06d204fd28219051e772abf251b5a7e239e1248b6",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-mutant.stdout",
+    "originalSHA256": "adbf5d868d709a587d75d8b9204c9e4d77e8caef759b320311acde9c0dece064",
+    "publishedSHA256": "9b0a23297fc27979a30c2d86661ecc7b6cf15afcda98bb5dc784506a7cba6555",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-restored.actual-results.json",
+    "originalSHA256": "66488de9d41f85fde39cf0bc2ab709cb3f17a637bc43adb4d1113f1c22879146",
+    "publishedSHA256": "6cd56a6670aa98566706220ebcf9751844992c4c7e7f7a10b2dd776665a0bc1e",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-restored.child.json",
+    "originalSHA256": "e78f85a0609a9c1f03cc5e4ff383997b64093a2faf2524700dbea18251d5978b",
+    "publishedSHA256": "b46e92bd300c2eab83976b8023e0487abafd4e5325066bec1ca4b92fbb2b697e",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-restored.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion-restored.stdout",
+    "originalSHA256": "9756c73075b027c1ed03e6d8a9defab735623a7eb180e5d052899656ec778ee5",
+    "publishedSHA256": "2282f3e6fbf02afa06411b5797a6fd725b9f46c7f8274d742411912005d23897",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/suggestion.patch",
+    "originalSHA256": "ce7e8b3828ed8646fdff9392cd4661b97fe4a0fbcf8bdab77975cc71b408bfab",
+    "publishedSHA256": "ce7e8b3828ed8646fdff9392cd4661b97fe4a0fbcf8bdab77975cc71b408bfab",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "sourceoff/root-verification.json",
+    "originalSHA256": "fb5f0daa8dfd5d3f0671b452d718d4fe2160decbba9c483e7cb7298bdccd2439",
+    "publishedSHA256": "fb5f0daa8dfd5d3f0671b452d718d4fe2160decbba9c483e7cb7298bdccd2439",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "mbt/public.stdout",
+    "originalSHA256": "2e318105b3a05cfcc54b2118ff5124497c632e861debb1f4bb857bfb64377f43",
+    "publishedSHA256": "afb418038710e88ed96a7d7a4983f711ec0ca00c3c858b97842957f738225f17",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "mbt/public.stderr",
+    "originalSHA256": "92b64c83cfd234d8f2deff3fa313387623c806babee2fe5261ba569b84fa6fda",
+    "publishedSHA256": "98a8f08a0c2795db108b9da247703d379498fd6c1db08f80c92e5e4a44c5735a",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "mbt/settlement.exit",
+    "originalSHA256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "publishedSHA256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "mbt/root-verification.json",
+    "originalSHA256": "0ecc34fa0997b22f7244ab9f3eadcdb00f705cd108a391af8f0115780190f792",
+    "publishedSHA256": "0ecc34fa0997b22f7244ab9f3eadcdb00f705cd108a391af8f0115780190f792",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/actual-child.json",
+    "originalSHA256": "3dfe66953b000c5439ec154bc7e6dbf89a6cee83674576bdd0b5c3ac61d3063d",
+    "publishedSHA256": "da1ac2a6937febec77e2f00cf576ac90bda253b7eecf9501d109feae757ae286",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/public.child.json",
+    "originalSHA256": "8503f9fe73b1d4025d441efafbf86f816c742a014d132757a69f6d2d02b257d9",
+    "publishedSHA256": "28c7a1e64532abf75eb5157eef6724499ae5869ece26f3ea93b45c0b50d48196",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/dispatch.json",
+    "originalSHA256": "b1d250eae8c7aafe2ec1d6d6f87672d9f44b7beb308b54b0bac5921ed1fc2c79",
+    "publishedSHA256": "fbe4dc1716c39fbd4ab933e93b3b00f4fa14a3230eb2fc2f3c09681b81fcd8ba",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/report-verdict.json",
+    "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "publishedSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/result.json",
+    "originalSHA256": "411eab3ed39308f081eed02e5a254537d70dd09aeadb5900a07df01627eeb7f1",
+    "publishedSHA256": "411eab3ed39308f081eed02e5a254537d70dd09aeadb5900a07df01627eeb7f1",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/steps.json",
+    "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "publishedSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/versions.json",
+    "originalSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "publishedSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/public.stdout.log",
+    "originalSHA256": "e21a729fc577fe593fc96c818fda29eb8da66f823f506251e11c841624aa1226",
+    "publishedSHA256": "b33c106d257b7f8ae0750c9faaa4d6b5ff26373323c276467da423f4785dbd71",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/public.stderr.log",
+    "originalSHA256": "0b83d36671dec929671a6ac8cd82cbb76a6c8cdd48bcecf801640051bb495356",
+    "publishedSHA256": "0b83d36671dec929671a6ac8cd82cbb76a6c8cdd48bcecf801640051bb495356",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/wrapper.log",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/changed-paths.json",
+    "originalSHA256": "39b58c2105964b67cf08e66213320eaa041c2a45405d2043a6f93be5422ee957",
+    "publishedSHA256": "18a004d4c6788ab700196d72cc8b9732c353c532a14f9e632540a90b4c5f7fd6",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/before-reports.json",
+    "originalSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "publishedSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/first/after-reports.json",
+    "originalSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "publishedSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/actual-child.json",
+    "originalSHA256": "3d3158b25263182bcf514bbe3f115e139ed2877c92e4e509a4fc95228fc3156e",
+    "publishedSHA256": "c3c913883857f7cb65d716897f442beb46e95549db058d560c86d666588bd205",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/public.child.json",
+    "originalSHA256": "7dc18d3fe27d4f950af35933238b3ec3a7912fde4e889c1fa6d01eb761b0e1c1",
+    "publishedSHA256": "4b73be0fa07bcf72c2b9b73559a6b9737fe0f5d54c7a74b0e28e41d057702f6a",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/dispatch.json",
+    "originalSHA256": "96e57e8bf38b21f0d11460d5dab099918a3fa4c345dc4ec269c48037a8da8ca6",
+    "publishedSHA256": "554a320b9d51b9a52809d6b459fb7afdf82222bcf28a0511b03cc43220c0e1ab",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/report-verdict.json",
+    "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "publishedSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/result.json",
+    "originalSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+    "publishedSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/steps.json",
+    "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "publishedSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/versions.json",
+    "originalSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "publishedSHA256": "490ce0cb4759a8979b095c683e743eb503e9157c09dbd9b7368d7378ebc8f61f",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/public.stdout.log",
+    "originalSHA256": "e21a729fc577fe593fc96c818fda29eb8da66f823f506251e11c841624aa1226",
+    "publishedSHA256": "b33c106d257b7f8ae0750c9faaa4d6b5ff26373323c276467da423f4785dbd71",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/public.stderr.log",
+    "originalSHA256": "9b531cedd8be605ccbd0ed1c576c082b89c133382904b0b3305cdaee65e67945",
+    "publishedSHA256": "9b531cedd8be605ccbd0ed1c576c082b89c133382904b0b3305cdaee65e67945",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/wrapper.log",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/changed-paths.json",
+    "originalSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publishedSHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/before-reports.json",
+    "originalSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "publishedSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/second/after-reports.json",
+    "originalSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "publishedSHA256": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "generation/pair-verification.json",
+    "originalSHA256": "7c83ceba25f200b87a64551a407764c1a2ce74f8f709e53eb359ac7025427c09",
+    "publishedSHA256": "74a5f2dafc852b338f44942adbf6a8a7ffc7efa274f416a7f1039989ab151e39",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/child.json",
+    "originalSHA256": "467642b2e5bc3518c17e33754be48ad8e8761a0a1452c47be0d54817a52ad110",
+    "publishedSHA256": "80f26768dfb5ddc461e4566d98494d0066b48099cda6b38a8c02993376aafa2e",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/comparison.json",
+    "originalSHA256": "4b9ea5a190b525cd8fd6a3f2b5fa8a07f8461da5789adbc5f94f978307065f52",
+    "publishedSHA256": "9ee243499438ea52aba3c62c81826c6b64c64bd0f248270bed91086c5d460a4b",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/complete-declarations.diff",
+    "originalSHA256": "9e5b4f3d492a50b0e55b893bcbf9cd33f6598956cfd742976ac57540c5d54ef7",
+    "publishedSHA256": "9e5b4f3d492a50b0e55b893bcbf9cd33f6598956cfd742976ac57540c5d54ef7",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/native-version.json",
+    "originalSHA256": "014d94fc6860a444033cf8e497663c214e5c111a85d8de6aeb34be79e1527c79",
+    "publishedSHA256": "958fe090c725c7537b0c39ed38d3e87e890de489b111644c8a72741eff9dab89",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/physical-manifest.json",
+    "originalSHA256": "82a1ba3915e1ce6d53c24cb57a8e18c5dad2e7d788a0a98675b7a5281acaea25",
+    "publishedSHA256": "fa1e6d0f991014d1289d807545f6c02f324921ac41779d8686584c463cc9fd50",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/result.json",
+    "originalSHA256": "b44a9d69710908c5b4ca9f50d2bd1fa72d06f0c904cff23959a1ca00884dcbac",
+    "publishedSHA256": "0cd871702d1ed7808cf3397424716169d40a8003ab48fdc91b9db6b18acf8ae4",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/source-ledger.json",
+    "originalSHA256": "4b84492295ed035a0f2b3a4e5888bc5be6cf1f501404307e3e25926149ccf82c",
+    "publishedSHA256": "7ec77dcadfe31f481eae03386da6283ba4595893abf83dfced0a70e7b6bd9489",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/stdout",
+    "originalSHA256": "a2efae177aa337ed463782485c6c369066978314e10b9a956fbb99334c79d8f1",
+    "publishedSHA256": "9ee9ef0b09d15f6015bea5af9dc44dfa6c2c8e9f3a26e4e6ddfe621bfec1dabc",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/api-bundle/declaration-review.json",
+    "originalSHA256": "a2efae177aa337ed463782485c6c369066978314e10b9a956fbb99334c79d8f1",
+    "publishedSHA256": "9ee9ef0b09d15f6015bea5af9dc44dfa6c2c8e9f3a26e4e6ddfe621bfec1dabc",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api/root-verification.json",
+    "originalSHA256": "4485ca66769ec63e5ebf96c5156f8300221a9482dd3bb277f8c051cd18e5d47a",
+    "publishedSHA256": "4485ca66769ec63e5ebf96c5156f8300221a9482dd3bb277f8c051cd18e5d47a",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/child.json",
+    "originalSHA256": "687b491fa6f62e571e4df13bc7dc1767ad22545dce9e470bd96edc44b5babd12",
+    "publishedSHA256": "a7a42a21ec7bdfacb4360015651a02c376f420796ad7730f985980dd25197ede",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/comparison.json",
+    "originalSHA256": "23b8dc5bee09133cfcd4c51c9f769995ac79cf10cc805a9cfa2abd13546b22a2",
+    "publishedSHA256": "22bfbcb000ab4f75c0ddd39c680e3bf2b8f3db49e68a9f5e044d4a07b7c148df",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/complete-declarations.diff",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/native-version.json",
+    "originalSHA256": "014d94fc6860a444033cf8e497663c214e5c111a85d8de6aeb34be79e1527c79",
+    "publishedSHA256": "958fe090c725c7537b0c39ed38d3e87e890de489b111644c8a72741eff9dab89",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/physical-manifest.json",
+    "originalSHA256": "82a1ba3915e1ce6d53c24cb57a8e18c5dad2e7d788a0a98675b7a5281acaea25",
+    "publishedSHA256": "fa1e6d0f991014d1289d807545f6c02f324921ac41779d8686584c463cc9fd50",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/result.json",
+    "originalSHA256": "a58c7e2978ec27f1fdf9a53e43cc7fa289147bbb3173832ba5b4f4d86ec059ef",
+    "publishedSHA256": "9248f4d05bfe1222aec4843bb79c98dde739adf59cfd53994ee8cd1694be6f9c",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/source-ledger.json",
+    "originalSHA256": "0e569e3ca43148ae61975650aab6f0358bd847a6f4a496812c1ffc8e88ac9335",
+    "publishedSHA256": "c1b0b686198ce958d3007299601789db41d9b675e224421e9e86bbe6a3280f33",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/stdout",
+    "originalSHA256": "e9e846fdf5342a12fc4b2ef179945d488acf8238ad42dc2a4f03be9486f5a867",
+    "publishedSHA256": "ce1920b2be1665c9c2a931a7fa0647b255e12803a656854bf4aa5b66603a33d8",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/api-bundle/declaration-review.json",
+    "originalSHA256": "e9e846fdf5342a12fc4b2ef179945d488acf8238ad42dc2a4f03be9486f5a867",
+    "publishedSHA256": "ce1920b2be1665c9c2a931a7fa0647b255e12803a656854bf4aa5b66603a33d8",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "api-confirm/root-verification.json",
+    "originalSHA256": "88a81a171b6bfa9b4efc3cf828fff56d8b651dc296804ba580a5b0fcb85138df",
+    "publishedSHA256": "88a81a171b6bfa9b4efc3cf828fff56d8b651dc296804ba580a5b0fcb85138df",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/rules.child.json",
+    "originalSHA256": "471affd8cac09ee8b2b37b60480083983e11f25c221ff4784278583a5070a252",
+    "publishedSHA256": "a19e7b541765fe66e536e3c7a3107ba1cae751660af1f76feca9ab92cc84c828",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/rules.stdout",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/rules.stderr",
+    "originalSHA256": "cd4555ff2421654004e36e9b889120b6da97dbc08c41cbaec0c2c38ba6168447",
+    "publishedSHA256": "cd4555ff2421654004e36e9b889120b6da97dbc08c41cbaec0c2c38ba6168447",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/unit.child.json",
+    "originalSHA256": "c8c5dce8bd4ef65183d701636ae75e04629cf8bdbfd26f4fff6b8105216e5911",
+    "publishedSHA256": "d0fcbe175938583f8126a74a91785a918e6a10c5cb4f41a0f2e68198d98e1e49",
+    "privateAbsolutePathsReplaced": true,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/unit.stdout",
+    "originalSHA256": "f351a582fb65b87bba0ed0f3f2abbd5c9d6fbc2ac808fd13c3bca89e484cb963",
+    "publishedSHA256": "f351a582fb65b87bba0ed0f3f2abbd5c9d6fbc2ac808fd13c3bca89e484cb963",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/unit.stderr",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/controller.exit",
+    "originalSHA256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "publishedSHA256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/controller.log",
+    "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publishedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/settlement.exit",
+    "originalSHA256": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "publishedSHA256": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  },
+  {
+    "member": "report-materialization/result.json",
+    "originalSHA256": "f527002682aa41f52a3423842262f00bcca5eef61613857b3cfae29f4784c6b2",
+    "publishedSHA256": "0bb2cf3f0fa7a3f8d35ae119d7bf81c2a81b842c9232f97a153f1f44fa17d856",
+    "privateAbsolutePathsReplaced": false,
+    "publicationTransforms": "Private absolute paths replaced where present; ANSI stripped; JSON/Markdown normalized with project Prettier."
+  }
+]

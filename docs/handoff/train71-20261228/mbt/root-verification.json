@@ -1,0 +1,8 @@
+{
+  "head": "892c373f9619b50d86f6409245047152dd523e6f",
+  "allPhysicalMapsEqual": true,
+  "sourceFiles": 11361,
+  "moduleFiles": 52238,
+  "result": "One focused test passes; public Rust32 traces/seed0x7171/max14steps; bounded sample not exhaustive/8hour expiry/full MCP play proof",
+  "rawSHA256": "2e318105b3a05cfcc54b2118ff5124497c632e861debb1f4bb857bfb64377f43"
+}

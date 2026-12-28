@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/dispelled-charm-played.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<EVIDENCE>/train71-negative-v1/dispel-restored.vitest.json"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "startedEpoch": 1798423153.2385569,
+  "pid": 147271,
+  "pgid": 147271,
+  "exit": 0,
+  "elapsedSeconds": 40.79394602775574
+}

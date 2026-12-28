@@ -1,0 +1,19 @@
+
+> @dnd/mcp@ test <QUALIFICATION-CHECKOUT>/packages/mcp
+> vitest run src/dispelled-charm-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<EVIDENCE>/train71-negative-v1/dispel-restored.vitest.json
+
+
+ RUN  v4.1.11 <QUALIFICATION-CHECKOUT>/packages/mcp
+
+ ✓ src/dispelled-charm-played.test.ts (5 tests) 22533ms
+     ✓ ends Charm Person on the Fighter it is cast on and not on the other  4920ms
+     ✓ ends Charm Monster on the Ogre only with a check of 14  5378ms
+     ✓ ends Charm Person on the Fighter it is cast on and not on the other  5531ms
+     ✓ ends Charm Monster on the Ogre only with a check of 14  6697ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  01:59:13
+   Duration  40.04s (transform 11.27s, setup 0ms, import 17.36s, tests 22.53s, environment 0ms)
+
+JSON report written to <EVIDENCE>/train71-negative-v1/dispel-restored.vitest.json

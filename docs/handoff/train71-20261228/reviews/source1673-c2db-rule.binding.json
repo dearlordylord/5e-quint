@@ -1,0 +1,16 @@
+{
+  "verdict": "SOURCE ACCEPT",
+  "head": "c2db18bde965c26327f6aa9d4312dd5568dba273",
+  "checkpoint": "9714857",
+  "currentMasterCompared": "8d9a4a1f0699683180502cabfd43627b4623b70c",
+  "fileSha256": {
+    "CLAUDE.md": "7730a334baa693da4170d5a854b3867f46c8f1a993332704f60535a358dcc413",
+    "docs/adr/0011-battle-procedures-and-recovery.md": "c142313c8b29574163f09ccd4039d79b4426b7dcec9a57f7fa170a14ebcc2cae",
+    "docs/design/battle-execution/README.md": "831ed230661f0e7ee330e770f53851090d481475a9c39780bb30891b3fd10f14",
+    "docs/design/battle-execution/migration.md": "0a7f746a6f970c181c93c6807a22be382001703f4eaa7e14f33d82d07e6e84be",
+    "docs/design/battle-execution/procedures.md": "384c5409ea5a00454c00a3fea7c362727ece7af2252b3e28757ac112fbe5d150"
+  },
+  "productStatus": "",
+  "reportSha256": "4a42bcaeedd74488be9792c910335fcd5fa1bf51078d8eace1fe09ae495829bd",
+  "execution": "read-only source/records inspection; no tests or external calls"
+}

@@ -1,0 +1,6 @@
+{
+  "argv": ["pnpm", "regenerate"],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "elapsedSeconds": 348.44049549102783,
+  "exit": 0
+}

@@ -1,0 +1,22 @@
+--- packages/battle-runtime/src/battle-reducer/suggested-activity.ts
++++ packages/battle-runtime/src/battle-reducer/suggested-activity.ts
+@@ -23,18 +23,7 @@
+   state: BattleState,
+   actorId: CombatantId,
+ ): readonly BattleActDiscoveryCandidate[] {
+-  return [...state.combatants].flatMap(([targetId, combatant]) =>
+-    combatant.activeEffects.filter(endsWithSuggestedActivity).map((effect) => ({
+-      subject: {
+-        tag: "runtimeCommand" as const,
+-        actorId,
+-        command: "completeSuggestedActivity" as const,
+-        effectRef: effect.effectRef,
+-        targetId,
+-      },
+-      initialHoles: [],
+-    })),
+-  );
++  return [];
+ }
+ 
+ export function resolveCompleteSuggestedActivity(

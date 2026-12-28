@@ -1,0 +1,9 @@
+{
+  "head": "5d55c8a9c868da27ac11bb7e749557b09ca9d8f6",
+  "modules": 52238,
+  "note": "Actual capture only; review store/link ownership before GO. --no-cache permits NO cache writes.",
+  "rootReviewed": false,
+  "roots": 14,
+  "source": 11361,
+  "tree": "61181e40def7c854c890d96f3624ed34080c0ee8"
+}

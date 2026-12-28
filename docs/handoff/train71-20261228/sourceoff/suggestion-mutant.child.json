@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/suggestion-played.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<EVIDENCE>/train71-negative-v1/suggestion-mutant.vitest.json"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "startedEpoch": 1798422986.0085645,
+  "pid": 137920,
+  "pgid": 137920,
+  "exit": 1,
+  "elapsedSeconds": 57.58305335044861
+}

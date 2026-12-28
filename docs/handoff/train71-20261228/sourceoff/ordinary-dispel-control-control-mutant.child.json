@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "src/dispel-magic-selected-identity.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<EVIDENCE>/train71-negative-v1/ordinary-dispel-control-control-mutant.vitest.json"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "startedEpoch": 1798423139.2100236,
+  "pid": 146466,
+  "pgid": 146466,
+  "exit": 0,
+  "elapsedSeconds": 14.027528047561646
+}

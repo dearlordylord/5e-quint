@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/suggestion-played.test.ts",
+    "src/dispelled-charm-played.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<EVIDENCE>/train71-early-resume-v1/mcp-play.vitest.json"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "exit": 0,
+  "elapsedSeconds": 78.20792961120605,
+  "startedEpoch": 1798422422.6255934
+}

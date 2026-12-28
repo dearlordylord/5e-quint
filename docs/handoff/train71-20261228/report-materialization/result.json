@@ -1,0 +1,15 @@
+{
+  "status": "FAILED_CANDIDATE",
+  "producerExits": [1, 0],
+  "manifestRows": 32,
+  "mismatches": [
+    {
+      "manifest": "plans/rules-kernel-coverage/generated-reports.sha256",
+      "path": "plans/rules-kernel-coverage/REPORT.md",
+      "expected": "f6279f6a4519f925146945e9aedf83953550c410472acee5b4dd9ffc0abef589",
+      "actual": "2c80feb11f3c58b1057036326f6e72292a13989d570173d5d8aada3332a6f951"
+    }
+  ],
+  "permissionContinueGeneration": false,
+  "pinsWritten": false
+}

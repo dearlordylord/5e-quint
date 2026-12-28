@@ -1,0 +1,25 @@
+
+> @dnd/battle-runtime@0.0.0 test <QUALIFICATION-CHECKOUT>/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/unit-profile-admission-suggestion.test.ts src/unit-profile-admission-dispel-magic.test.ts src/dispel-magic-selected-identity.test.ts src/unit-profile-admission-glyph-of-warding.test.ts src/unit-profile-admission-save-gate-helper-boundaries.test.ts src/sr04g-save-gate-helper-branches.test.ts src/sr04g-save-gate-helpers-coverage.test.ts src/battle-reducer/spells-damage-fills.test.ts src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.test.ts src/battle-reducer/spell-procedure-profiles/save-gate-profile-admission.test.ts src/battle-runtime-spell-target-selection-boundaries.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<EVIDENCE>/train71-early-resume-v1/battle-neighbors.vitest.json
+
+
+ RUN  v4.1.11 <QUALIFICATION-CHECKOUT>/packages/battle-runtime
+
+ ✓ src/unit-profile-admission-glyph-of-warding.test.ts (106 tests) 1672ms
+ ✓ src/unit-profile-admission-dispel-magic.test.ts (40 tests) 577ms
+ ✓ src/battle-reducer/spell-procedure-profiles/save-gate-profile-admission.test.ts (42 tests) 24ms
+ ✓ src/unit-profile-admission-save-gate-helper-boundaries.test.ts (9 tests) 12ms
+ ✓ src/battle-runtime-spell-target-selection-boundaries.test.ts (8 tests) 97ms
+ ✓ src/unit-profile-admission-suggestion.test.ts (15 tests) 407ms
+ ✓ src/dispel-magic-selected-identity.test.ts (1 test) 40ms
+ ✓ src/sr04g-save-gate-helpers-coverage.test.ts (7 tests) 3ms
+ ✓ src/battle-reducer/spells-damage-fills.test.ts (7 tests) 43ms
+ ✓ src/sr04g-save-gate-helper-branches.test.ts (3 tests) 3ms
+ ✓ src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.test.ts (15 tests) 18ms
+
+ Test Files  11 passed (11)
+      Tests  253 passed (253)
+   Start at  01:46:45
+   Duration  16.47s (transform 9.82s, setup 0ms, import 13.41s, tests 2.90s, environment 0ms)
+
+JSON report written to <EVIDENCE>/train71-early-resume-v1/battle-neighbors.vitest.json

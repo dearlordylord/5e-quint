@@ -1,0 +1,41 @@
+{
+  "verdict": "ACCEPT exact two provenance-input SHA256 updates",
+  "head": "892c373f9619b50d86f6409245047152dd523e6f",
+  "tree": "bad716b29e92fc443881e97203940cd3325e1632",
+  "candidatePath": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+  "beforeSha256": "c6c62720667c91562b1b941f02efdb6b780ff47a002f191f5d112a68ecec65ee",
+  "afterSha256": "75256bc8e88cf4bf9b7ede96a3b563f5a304c4f86cf88fd33934546eb900cfa6",
+  "changes": [
+    {
+      "path": "plans/rules-kernel-coverage/obligations.jsonl",
+      "old": "a6161e753fd8f64e54099a73cb7f977f481062ed4dc921c5081afc2c09544eda",
+      "new": "df955d7b05fbb3538b81873e7b9d60d888cfcd5eedfee2d1abc3993fac2861f7"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+      "old": "bc07cf502215a060ca3920e4edb8d3cc4e157b5c0e6fc938a9ad0ee7353898a3",
+      "new": "409dde9ac64eb58e341105a0a57e152855fdb1620e25d211989d9f0a99148e88"
+    }
+  ],
+  "manifestExceptInputPinsEqual": true,
+  "generatorUnchangedAndHashMatches": true,
+  "allRetainedSourceBodiesIndependentlyHashed": 22722,
+  "onlyChangedSourcePath": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+  "reports32IndependentlyHashedEqualAndPinsMatch": true,
+  "actualPublicChildExit": 0,
+  "actualControllerExit": 78,
+  "artifactHashes": {
+    "result.json": "411eab3ed39308f081eed02e5a254537d70dd09aeadb5900a07df01627eeb7f1",
+    "actual-child.json": "3dfe66953b000c5439ec154bc7e6dbf89a6cee83674576bdd0b5c3ac61d3063d",
+    "public.child.json": "8503f9fe73b1d4025d441efafbf86f816c742a014d132757a69f6d2d02b257d9",
+    "after.patch": "bf9f2c3b7d5f353137522e70d9af01213f003ea7a21e7c798a6ad9cabd10fae0",
+    "report-verdict.json": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "before-source.json": "685737efe439a1f5c7f8522f031a51ca4e29e670c3cd842fcd1f48fe1c79dffe",
+    "after-source.json": "6eee617c7845b059916761ba31421e1c091eb70520cc53838e3dc21ed63f9c49",
+    "before-reports.json": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "after-reports.json": "051222a8b4c3b8097fa473a4a42a36957c2144a5c6df89fd71755119b4264655",
+    "steps.json": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9"
+  },
+  "reviewerExecutions": [],
+  "productEdits": false
+}

@@ -1,0 +1,131 @@
+{
+  "head": "74287bc5f382283dcbab306c76f343d8b6d010e5",
+  "tree": "1551f669fee795f179f526dc96ecfcf954d99c07",
+  "controllerExit": 0,
+  "finalGuardExit": 0,
+  "fullBeforeAfterMapsEqual": true,
+  "sourceFiles": 11361,
+  "moduleRecords": 52238,
+  "moduleRoots": 14,
+  "stages": [
+    {
+      "stage": "mcp-contract",
+      "files": 3,
+      "passed": 22,
+      "failed": 0,
+      "pending": 0,
+      "child": {
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/mcp",
+          "test",
+          "src/chatgpt/tool-surface.test.ts",
+          "src/http-stdio-parity.test.ts",
+          "src/hosted-protocol-host-factory.test.ts",
+          "--testTimeout=300000",
+          "--maxWorkers=1",
+          "--no-cache",
+          "--reporter=default",
+          "--reporter=json",
+          "--outputFile=<EVIDENCE>/train71-early-resume-v1/mcp-contract.vitest.json"
+        ],
+        "cwd": "<QUALIFICATION-CHECKOUT>",
+        "exit": 0,
+        "elapsedSeconds": 46.98659563064575,
+        "startedEpoch": 1798422357.012723
+      }
+    },
+    {
+      "stage": "battle-neighbors",
+      "files": 11,
+      "passed": 253,
+      "failed": 0,
+      "pending": 0,
+      "child": {
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/battle-runtime",
+          "test",
+          "src/unit-profile-admission-suggestion.test.ts",
+          "src/unit-profile-admission-dispel-magic.test.ts",
+          "src/dispel-magic-selected-identity.test.ts",
+          "src/unit-profile-admission-glyph-of-warding.test.ts",
+          "src/unit-profile-admission-save-gate-helper-boundaries.test.ts",
+          "src/sr04g-save-gate-helper-branches.test.ts",
+          "src/sr04g-save-gate-helpers-coverage.test.ts",
+          "src/battle-reducer/spells-damage-fills.test.ts",
+          "src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.test.ts",
+          "src/battle-reducer/spell-procedure-profiles/save-gate-profile-admission.test.ts",
+          "src/battle-runtime-spell-target-selection-boundaries.test.ts",
+          "--testTimeout=300000",
+          "--maxWorkers=1",
+          "--no-cache",
+          "--reporter=default",
+          "--reporter=json",
+          "--outputFile=<EVIDENCE>/train71-early-resume-v1/battle-neighbors.vitest.json"
+        ],
+        "cwd": "<QUALIFICATION-CHECKOUT>",
+        "exit": 0,
+        "elapsedSeconds": 17.281777381896973,
+        "startedEpoch": 1798422404.6669817
+      }
+    },
+    {
+      "stage": "mcp-play",
+      "files": 2,
+      "passed": 22,
+      "failed": 0,
+      "pending": 0,
+      "child": {
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/mcp",
+          "test",
+          "src/suggestion-played.test.ts",
+          "src/dispelled-charm-played.test.ts",
+          "--testTimeout=300000",
+          "--maxWorkers=1",
+          "--no-cache",
+          "--reporter=default",
+          "--reporter=json",
+          "--outputFile=<EVIDENCE>/train71-early-resume-v1/mcp-play.vitest.json"
+        ],
+        "cwd": "<QUALIFICATION-CHECKOUT>",
+        "exit": 0,
+        "elapsedSeconds": 78.20792961120605,
+        "startedEpoch": 1798422422.6255934
+      }
+    },
+    {
+      "stage": "surface",
+      "files": 2,
+      "passed": 313,
+      "failed": 0,
+      "pending": 0,
+      "child": {
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/surface",
+          "test",
+          "src/surface/unit-catalog.test.ts",
+          "src/surface/portable-surface.test.ts",
+          "--testTimeout=300000",
+          "--maxWorkers=1",
+          "--no-cache",
+          "--reporter=default",
+          "--reporter=json",
+          "--outputFile=<EVIDENCE>/train71-early-resume-v1/surface.vitest.json"
+        ],
+        "cwd": "<QUALIFICATION-CHECKOUT>",
+        "exit": 0,
+        "elapsedSeconds": 43.712937116622925,
+        "startedEpoch": 1798422501.5776596
+      }
+    }
+  ],
+  "earlierLintAndWorkspaceTypecheck": "reused actual5d55; onlyfour .snapfirstlines changed; flags+TS/config/dependencies unchanged"
+}

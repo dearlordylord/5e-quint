@@ -1,0 +1,73 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/dispelled-charm-played.test.ts > Dispel Magic on the regular surface > ends Charm Person on the Fighter it is cast on and not on the other
+ FAIL  src/dispelled-charm-played.test.ts > Dispel Magic on the chatgpt surface > ends Charm Person on the Fighter it is cast on and not on the other
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/dispelled-charm-played.test.ts:176:47
+    174|       await round(table);
+    175|       await table.act(castsSpell("Dispel Magic"), [dispelsOn(FIGHTER)]…
+    176|       expect(await isCharmed(table, FIGHTER)).toBe(false);
+       |                                               ^
+    177|       expect(await isCharmed(table, SECOND_FIGHTER)).toBe(true);
+    178|       await table.goesOn();
+ ❯ src/dispelled-charm-played.test.ts:96:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:127:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:112:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/dispelled-charm-played.test.ts > Dispel Magic on the regular surface > ends Charm Monster on the Ogre only with a check of 14
+Error: Nobody asked for answer 2 of 2, only for ongoingSpellTargetChoice
+ ❯ PreparedAnswers.expectAllAsked src/damage-reaction-prepared-answers.test-support.ts:57:13
+     55|     );
+     56|     if (unasked.length > 0)
+     57|       throw new Error(
+       |             ^
+     58|         `Nobody asked for answer ${unasked.join(", ")} of ${this.#answ…
+     59|       );
+ ❯ Table.#settle src/damage-reaction-table.test-support.ts:317:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/dispelled-charm-played.test.ts > Dispel Magic on the chatgpt surface > ends Charm Monster on the Ogre only with a check of 14
+Error: Nobody asked for answer 2 of 2, only for ongoingSpellTargetChoice
+ ❯ PreparedAnswers.expectAllAsked src/damage-reaction-prepared-answers.test-support.ts:57:13
+     55|     );
+     56|     if (unasked.length > 0)
+     57|       throw new Error(
+       |             ^
+     58|         `Nobody asked for answer ${unasked.join(", ")} of ${this.#answ…
+     59|       );
+ ❯ Table.#settle src/damage-reaction-table.test-support.ts:317:14
+ ❯ src/dispelled-charm-played.test.ts:192:7
+ ❯ src/dispelled-charm-played.test.ts:96:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:127:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:112:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/dispelled-charm-played.test.ts > what this file plays is on record
+AssertionError: expected [] to not deeply equal []
+
+Compared values have no visual difference.
+
+ ❯ src/table-plays.test-support.ts:349:23
+    347|         "A part of the file plays a part. Run the whole file, without …
+    348|       );
+    349|     expect(plays).not.toEqual([]);
+       |                       ^
+    350|     await expect(
+    351|       `${JSON.stringify({ testPath: relative(ROOT, testPath), plays },…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+

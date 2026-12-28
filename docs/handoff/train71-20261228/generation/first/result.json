@@ -1,0 +1,8 @@
+{
+  "changedPaths": [
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json"
+  ],
+  "descriptorAndAPIAndPortablePinsNotApproved": true,
+  "retainedBodies": 32,
+  "status": "FIRST_PUBLIC14_PASS_CANDIDATE_REVIEW_REQUIRED"
+}

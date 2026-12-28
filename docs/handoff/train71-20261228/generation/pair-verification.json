@@ -1,0 +1,15 @@
+{
+  "head": "a97f33c29bd8435bd6afcaa607f3bbfc67d39e25",
+  "tree": "98adfce64bcb4eac176c9608731d98571f3a17c6",
+  "first14ChildExit": 0,
+  "firstControllerExit": 78,
+  "second14ChildExit": 0,
+  "secondControllerExit": 0,
+  "seconds": [356.732253074646, 348.44049549102783],
+  "retainedReports32ByteEqual": true,
+  "sourceCopiesIndependentlyRehashed": 45444,
+  "sourceFiles": 11361,
+  "strictStableSourceBodyReportMaps": true,
+  "secondPatchEmpty": true,
+  "notAPIOrWholeCapabilityApproval": true
+}

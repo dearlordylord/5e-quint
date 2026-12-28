@@ -1,0 +1,191 @@
+
+> @ mbt <QUALIFICATION-CHECKOUT>
+> . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh pnpm run mbt:body packages/battle-runtime/src/suggested-activity.mbt.test.ts --maxWorkers=1 --no-cache
+
+
+> @ mbt:body <QUALIFICATION-CHECKOUT>
+> scripts/assert-resource-lock.sh mbt && node scripts/mbt-warm-cache.mjs && node scripts/run-mbt.mjs packages/battle-runtime/src/suggested-activity.mbt.test.ts --maxWorkers=1 --no-cache
+
+compiled packages/battle-runtime/battle-runtime-ability-check-choice-search.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-adrenaline-rush.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-acid-arrow-timing.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-ability-check-choice-search.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-adrenaline-rush.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-antimagic-field-ongoing-suppression.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-after-hit-damage-riders.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-attack-weapon-change.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-ordinary-object-attack.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-chained-attack-sequence.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-cloudkill-area-hazard.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-command-ordering.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-creature-size-change-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt {"init":"init","step":"everyFaceStep"}
+compiled packages/battle-runtime/battle-runtime-danger-sense-substrates.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt {"init":"init","step":"retryStep"}
+compiled packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-direct-condition-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-dragons-breath-initial-effect.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-dragons-breath-granted-action.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-druid-wild-shape-form-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-find-familiar-companion-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-druid-wild-shape-form-lifecycle.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-eldritch-blast.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-find-familiar-companion-lifecycle.mbt.qnt {"init":"init","step":"dismissedRecastStep"}
+compiled packages/battle-runtime/battle-runtime-find-familiar-companion-lifecycle.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt {"init":"initDamageFirst","step":"step"}
+compiled packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-hit-point-restoration-ordering.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-level1-weapon-hosted-selected-identity.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-loading-weapon.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-marked-damage-immunity-active-effects.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-blur-attack-roll-defense-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-magic-missile.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-marked-secondary-damage.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-mirror-image-hit-interception.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-object-interaction.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-moonbeam-movable-zone.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-movement-presentation.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-reaction-casting-time.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-interrupt-stack-resume.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt {"init":"init","step":"doRouteReactionArmorClassEffect"}
+compiled packages/battle-runtime/battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt {"init":"init","step":"doRouteAfterDamageSaveDamage"}
+compiled packages/battle-runtime/battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt {"init":"init","step":"doRouteSpellInterruptionEnded"}
+compiled packages/battle-runtime/battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt {"init":"init","step":"doRouteSpellInterruptionResumed"}
+compiled packages/battle-runtime/battle-runtime-magic-missile.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-weapon-attack-skeleton.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-weapon-attack-ordering.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-feature-selected-identity.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-save-gated-spell-ordering.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-chained-attack-sequence.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-eldritch-blast.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-spell-attack-ordering.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-hit-point-restoration-ordering.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-death-saving-throw.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-concentration-break-teardown.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-scalar-buff.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-reducer-spine-contract.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-roll-modifier-active-effects.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-command-ordering.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-ability-skill-command.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-roll-modifier-active-effects.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-spell-damage-reduction.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-attack-damage-disposition.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-hit-point-damage.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-attack-range.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-object-damage-transition.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-shove-outcome.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-stat-block-multiattack.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-movement.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-stat-block-spellcasting-procedure.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-sanctuary-selected-identity.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-save-gated-spell-ordering.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/rule-core-reactions.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-scalar-buff.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-see-invisibility-observer-sight.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-scalar-buff-active-effects.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-self-teleport-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-self-transformation-mode-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-sleep-repeat-save.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-sleep-repeat-save.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-species-passive-trait-substrates.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-spell-created-held-object-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/spell-long-casting.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-spell-attack-ordering.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-slow-active-penalties.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-spell-sequencing-integration.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-spiritual-weapon.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-starry-wisp-object.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-multi-damage.mbt.qnt {"init":"initRolled","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-action-ordering.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-starry-wisp-object.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-multi-damage.mbt.qnt {"init":"initStatic","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-action-ordering.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/stat-block-self-only-at-will-condition.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-multi-damage.route.mbt.qnt {"init":"initRolled","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-multi-damage.route.mbt.qnt {"init":"initStatic","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-size-gated-condition-rider.mbt.qnt {"init":"initMediumOrSmallerTarget","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-size-gated-condition-rider.mbt.qnt {"init":"initLargerTarget","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-size-gated-condition-rider.mbt.qnt {"init":"initMediumOrSmallerProneImmuneTarget","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-size-gated-condition-rider.route.mbt.qnt {"init":"initMediumOrSmallerTarget","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-size-gated-condition-rider.route.mbt.qnt {"init":"initLargerTarget","step":"step"}
+compiled packages/battle-runtime/stat-block-spell-invocation.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-stat-block-size-gated-condition-rider.route.mbt.qnt {"init":"initMediumOrSmallerProneImmuneTarget","step":"step"}
+compiled packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-triggered-damage-use-stage.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-weapon-attack-skeleton.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-weapon-attack-ordering.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt {"init":"initOwnedCopy","step":"stepOwnedCopy"}
+compiled packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-battle-runtime/character-battle-init-projection.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-battle-runtime/character-battle-settlement.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.route.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-battle-runtime/character-layer-projection-lifecycle.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-battle-runtime/character-session-sheet-derived-battle-acts.mbt.qnt {"init":"init","step":"step"}
+compiled packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-battle-runtime/character-session-sheet-derived-battle-acts.mbt.qnt {"init":"init","step":"doRejectMissingWieldedWeaponCapability"}
+compiled packages/character-battle-runtime/character-session-sheet-derived-battle-acts.mbt.qnt {"init":"init","step":"doRejectMissingSelectedSpellAttackCapability"}
+compiled packages/character-creation-runtime/character-creation-chosen-prepared-spell-access.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-creation-runtime/character-creation-class-feature-projections.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-creation-runtime/character-creation-feat-grant-occurrences.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-creation-runtime/character-creation-granted-proficiency-choice.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-creation-runtime/character-creation-wizard-spellcasting-gains.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-ability-check-proficiency-bonus.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-creation-runtime/character-creation-runtime.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-hit-point-maximum.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-find-familiar-ritual.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-prepared-spell-rest-replacement.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-hp-rest-hit-dice.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-spell-rest-benefit-application.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-use-count-resource-recovery.mbt.qnt {"init":"init","step":"step"}
+compiled packages/character-sheet-runtime/character-sheet-spell-slots-pact-slots.mbt.qnt {"init":"init","step":"step"}
+165 specs: 0 cached, 165 compiled, 0 failed, in 46475 ms.
+[mbt] Repeat the whole run: QUINT_SEED=0x7171 MBT_BACKEND=rust MBT_TRACES=32 pnpm mbt packages/battle-runtime/src/suggested-activity.mbt.test.ts --maxWorkers=1 --no-cache
+
+ RUN  v4.1.11 <QUALIFICATION-CHECKOUT>
+
+stdout | packages/battle-runtime/src/suggested-activity.mbt.test.ts > a suggestion ends as its model says
+[mbt] battle-runtime-suggested-activity.mbt.qnt: 32 traces, cache hit 12 ms, simulation 150 ms, replay 8962 ms. Repeat from the repository root: QUINT_SEED=0x7171 MBT_BACKEND=rust MBT_TRACES=32 MBT_MAX_SAMPLES=200 pnpm --dir packages/battle-runtime exec vitest run src/suggested-activity.mbt.test.ts
+
+ ✓ packages/battle-runtime/src/suggested-activity.mbt.test.ts (1 test) 9128ms
+   ✓ a suggestion ends as its model says  9126ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:06:30
+   Duration  21.31s (transform 8.82s, setup 0ms, import 12.05s, tests 9.13s, environment 0ms)
+
+
+[mbt] The model-based suite passes.

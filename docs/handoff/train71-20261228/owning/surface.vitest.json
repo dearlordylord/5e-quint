@@ -1,0 +1,3179 @@
+{
+  "numTotalTestSuites": 4,
+  "numPassedTestSuites": 4,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 313,
+  "numPassedTests": 313,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798422502208,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary portable expected outcomes contain complete typed issue data",
+          "status": "passed",
+          "title": "portable expected outcomes contain complete typed issue data",
+          "duration": 43.33293400000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary portable case decoding requires one input representation and non-empty rejection issues",
+          "status": "passed",
+          "title": "portable case decoding requires one input representation and non-empty rejection issues",
+          "duration": 1.5291200000010576,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary cross-family duplicate identity fixture duplicates the dependency-free unit",
+          "status": "passed",
+          "title": "cross-family duplicate identity fixture duplicates the dependency-free unit",
+          "duration": 10.888345000001209,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary rejects distinct Stat Block ids with the same normalized name",
+          "status": "passed",
+          "title": "rejects distinct Stat Block ids with the same normalized name",
+          "duration": 1653.2844109999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles whitespace and nested values",
+          "status": "passed",
+          "title": "JSON boundary scanner handles whitespace and nested values",
+          "duration": 1.058272999998735,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles empty object",
+          "status": "passed",
+          "title": "JSON boundary scanner handles empty object",
+          "duration": 0.2223599999997532,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles empty array",
+          "status": "passed",
+          "title": "JSON boundary scanner handles empty array",
+          "duration": 0.24878700000044773,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles primitive root",
+          "status": "passed",
+          "title": "JSON boundary scanner handles primitive root",
+          "duration": 0.18941699999959383,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles missing member name",
+          "status": "passed",
+          "title": "JSON boundary scanner handles missing member name",
+          "duration": 0.2599690000006376,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles missing member colon",
+          "status": "passed",
+          "title": "JSON boundary scanner handles missing member colon",
+          "duration": 0.2216580000003887,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles missing member value",
+          "status": "passed",
+          "title": "JSON boundary scanner handles missing member value",
+          "duration": 0.20256100000005972,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles missing member separator",
+          "status": "passed",
+          "title": "JSON boundary scanner handles missing member separator",
+          "duration": 0.1430899999995745,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles missing array value",
+          "status": "passed",
+          "title": "JSON boundary scanner handles missing array value",
+          "duration": 0.15453100000013364,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles missing array separator",
+          "status": "passed",
+          "title": "JSON boundary scanner handles missing array separator",
+          "duration": 0.1685379999998986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles unterminated array",
+          "status": "passed",
+          "title": "JSON boundary scanner handles unterminated array",
+          "duration": 0.14499400000022433,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles unterminated string",
+          "status": "passed",
+          "title": "JSON boundary scanner handles unterminated string",
+          "duration": 0.14619499999935215,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles invalid string escape",
+          "status": "passed",
+          "title": "JSON boundary scanner handles invalid string escape",
+          "duration": 0.16357799999968847,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary JSON boundary scanner handles trailing value",
+          "status": "passed",
+          "title": "JSON boundary scanner handles trailing value",
+          "duration": 0.13074699999924633,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary reports one identity issue when an exact Stat Block record repeats",
+          "status": "passed",
+          "title": "reports one identity issue when an exact Stat Block record repeats",
+          "duration": 462.8315469999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary raw boundary reports non-object and malformed collection shapes",
+          "status": "passed",
+          "title": "raw boundary reports non-object and malformed collection shapes",
+          "duration": 1.9906790000004548,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary the explicit dependency contract cross-checks the production schema walker",
+          "status": "passed",
+          "title": "the explicit dependency contract cross-checks the production schema walker",
+          "duration": 635.1783209999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary the complete published catalog satisfies the same dependency contract",
+          "status": "passed",
+          "title": "the complete published catalog satisfies the same dependency contract",
+          "duration": 586.8587149999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary the canonical dependency failure fixture proves every declared role",
+          "status": "passed",
+          "title": "the canonical dependency failure fixture proves every declared role",
+          "duration": 7.044545000000653,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'valid published aggregate' — production boundary",
+          "status": "passed",
+          "title": "'valid published aggregate' — production boundary",
+          "duration": 337.75631500000054,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'unknown field' — production boundary",
+          "status": "passed",
+          "title": "'unknown field' — production boundary",
+          "duration": 1.6133680000002641,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'non-SRD provenance' — production boundary",
+          "status": "passed",
+          "title": "'non-SRD provenance' — production boundary",
+          "duration": 0.6973830000006274,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'refinement violation' — production boundary",
+          "status": "passed",
+          "title": "'refinement violation' — production boundary",
+          "duration": 0.5928669999993872,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'condition immunity overlap' — production boundary",
+          "status": "passed",
+          "title": "'condition immunity overlap' — production boundary",
+          "duration": 0.8216859999993176,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'empty collections' — production boundary",
+          "status": "passed",
+          "title": "'empty collections' — production boundary",
+          "duration": 0.21113799999875482,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'duplicate JSON member' — production boundary",
+          "status": "passed",
+          "title": "'duplicate JSON member' — production boundary",
+          "duration": 0.42405800000051386,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'malformed JSON text' — production boundary",
+          "status": "passed",
+          "title": "'malformed JSON text' — production boundary",
+          "duration": 0.2325779999991937,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'duplicate identity within one family' — production boundary",
+          "status": "passed",
+          "title": "'duplicate identity within one family' — production boundary",
+          "duration": 1.7303280000014638,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'duplicate identity across record fami…' — production boundary",
+          "status": "passed",
+          "title": "'duplicate identity across record fami…' — production boundary",
+          "duration": 0.7113800000006449,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'dangling authored dependency' — production boundary",
+          "status": "passed",
+          "title": "'dangling authored dependency' — production boundary",
+          "duration": 3.0721850000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'schema-invalid dependency target accu…' — production boundary",
+          "status": "passed",
+          "title": "'schema-invalid dependency target accu…' — production boundary",
+          "duration": 2.9148590000004333,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'independent record failures accumulate' — production boundary",
+          "status": "passed",
+          "title": "'independent record failures accumulate' — production boundary",
+          "duration": 0.29023599999891303,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'schema and dependency failures accumu…' — production boundary",
+          "status": "passed",
+          "title": "'schema and dependency failures accumu…' — production boundary",
+          "duration": 2.7616610000004584,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'all canonical dependency fields are c…' — production boundary",
+          "status": "passed",
+          "title": "'all canonical dependency fields are c…' — production boundary",
+          "duration": 21.531984999999622,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery upgrade follows ac…' — production boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery upgrade follows ac…' — production boundary",
+          "duration": 1.180582000000868,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery upgrade equals acq…' — production boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery upgrade equals acq…' — production boundary",
+          "duration": 0.7158890000009706,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery upgrade precedes a…' — production boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery upgrade precedes a…' — production boundary",
+          "duration": 0.6671459999997751,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery without an upgrade' — production boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery without an upgrade' — production boundary",
+          "duration": 0.8219279999993887,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.featu…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.featu…' — production boundary",
+          "duration": 1.0409300000010262,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6612649999988207,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6381619999992836,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6477699999995821,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.7140540000000328,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 125.28685200000109,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 124.307988999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.9847850000005565,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.7115900000007969,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.65328000000045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6265800000001036,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.9936010000001261,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6078350000007049,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 123.94646900000043,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 1.035399000000325,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.8543379999991885,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.7126919999991514,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 1.0385439999990922,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6486609999992652,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6273019999989629,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6006710000001476,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6047689999995782,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.6345349999992322,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.5880679999991116,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.5876370000005409,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — production boundary",
+          "duration": 0.637920999999551,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.origi…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.origi…' — production boundary",
+          "duration": 0.6274420000008831,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.start…' — production boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.start…' — production boundary",
+          "duration": 0.8980709999996179,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'valid published aggregate' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'valid published aggregate' — independent Draft 2020-12 boundary",
+          "duration": 27387.193337999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'unknown field' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'unknown field' — independent Draft 2020-12 boundary",
+          "duration": 6.819536000002699,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'non-SRD provenance' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'non-SRD provenance' — independent Draft 2020-12 boundary",
+          "duration": 2.507800999999745,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'refinement violation' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'refinement violation' — independent Draft 2020-12 boundary",
+          "duration": 2.5530759999965085,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'condition immunity overlap' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'condition immunity overlap' — independent Draft 2020-12 boundary",
+          "duration": 2.3973820000028354,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'empty collections' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'empty collections' — independent Draft 2020-12 boundary",
+          "duration": 0.28606700000091223,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'duplicate JSON member' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'duplicate JSON member' — independent Draft 2020-12 boundary",
+          "duration": 0.5319810000000871,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'malformed JSON text' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'malformed JSON text' — independent Draft 2020-12 boundary",
+          "duration": 0.16846800000348594,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'duplicate identity within one family' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'duplicate identity within one family' — independent Draft 2020-12 boundary",
+          "duration": 7.010324999995646,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'duplicate identity across record fami…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'duplicate identity across record fami…' — independent Draft 2020-12 boundary",
+          "duration": 2.132974000000104,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'dangling authored dependency' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'dangling authored dependency' — independent Draft 2020-12 boundary",
+          "duration": 10.992651000000478,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'schema-invalid dependency target accu…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'schema-invalid dependency target accu…' — independent Draft 2020-12 boundary",
+          "duration": 9.645494000003964,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'independent record failures accumulate' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'independent record failures accumulate' — independent Draft 2020-12 boundary",
+          "duration": 5.2784150000006775,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'schema and dependency failures accumu…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'schema and dependency failures accumu…' — independent Draft 2020-12 boundary",
+          "duration": 11.925556000001961,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'all canonical dependency fields are c…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'all canonical dependency fields are c…' — independent Draft 2020-12 boundary",
+          "duration": 458.69208599999547,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery upgrade follows ac…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery upgrade follows ac…' — independent Draft 2020-12 boundary",
+          "duration": 3.108660999998392,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery upgrade equals acq…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery upgrade equals acq…' — independent Draft 2020-12 boundary",
+          "duration": 6.575637000001734,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery upgrade precedes a…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery upgrade precedes a…' — independent Draft 2020-12 boundary",
+          "duration": 6.390418000002683,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'Pact Slot recovery without an upgrade' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'Pact Slot recovery without an upgrade' — independent Draft 2020-12 boundary",
+          "duration": 4.096511000003375,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.featu…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.featu…' — independent Draft 2020-12 boundary",
+          "duration": 4.45691899999656,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.7624199999991106,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.7178950000015902,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.3630080000002636,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 3.4853710000024876,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 327.09593000000314,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 402.4982149999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 4.2352109999992535,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.498823000001721,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.446365000003425,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.5187999999980093,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 16.283117999999376,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.4092860000018845,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 283.733828000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 3.7001450000025216,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 22.07039000000077,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 19.235474000000977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 63.83065099999658,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.7495250000065425,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.65506699999969,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 3.295423000003211,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.116113000003679,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.5135709999958635,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.4618530000007013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.171888000004401,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.mecha…' — independent Draft 2020-12 boundary",
+          "duration": 2.5542480000003707,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.origi…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.origi…' — independent Draft 2020-12 boundary",
+          "duration": 1.5359109999990324,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary 'canonical dependency role: unit.start…' — independent Draft 2020-12 boundary",
+          "status": "passed",
+          "title": "'canonical dependency role: unit.start…' — independent Draft 2020-12 boundary",
+          "duration": 3.8360909999973956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["portable SRD Surface boundary"],
+          "fullName": "portable SRD Surface boundary independent rejection is atomic and never exposes a partial catalog",
+          "status": "passed",
+          "title": "independent rejection is atomic and never exposes a partial catalog",
+          "duration": 4.369343000005756,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422511672,
+      "endTime": 1798422544980.3694,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/surface/src/surface/portable-surface.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary projects class spell-list membership through the public catalog readers",
+          "status": "passed",
+          "title": "projects class spell-list membership through the public catalog readers",
+          "duration": 7.603399999999965,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'bard' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'bard' its level 4 and 5 spells, each one installed",
+          "duration": 2.6254149999999754,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'druid' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'druid' its level 4 and 5 spells, each one installed",
+          "duration": 1.5635540000002948,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'ranger' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'ranger' its level 4 and 5 spells, each one installed",
+          "duration": 0.6759940000001734,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'sorcerer' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'sorcerer' its level 4 and 5 spells, each one installed",
+          "duration": 1.1254079999998794,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'warlock' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'warlock' its level 4 and 5 spells, each one installed",
+          "duration": 0.7523890000002211,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary gives the 'wizard' its level 4 and 5 spells, each one installed",
+          "status": "passed",
+          "title": "gives the 'wizard' its level 4 and 5 spells, each one installed",
+          "duration": 1.5381560000000718,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs first-vertical SRD Units into a real catalog",
+          "status": "passed",
+          "title": "installs first-vertical SRD Units into a real catalog",
+          "duration": 3.206568999999945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Haste's restricted extra action and spell-end lethargy explicit",
+          "status": "passed",
+          "title": "keeps Haste's restricted extra action and spell-end lethargy explicit",
+          "duration": 1.4680640000001404,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Phantasmal Force with its target, save, illusion, and Study facts",
+          "status": "passed",
+          "title": "installs Phantasmal Force with its target, save, illusion, and Study facts",
+          "duration": 2.251811000000089,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects contradictory illusion shapes without dropping Phantasmal Force facts",
+          "status": "passed",
+          "title": "rejects contradictory illusion shapes without dropping Phantasmal Force facts",
+          "duration": 0.6970919999998841,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes camouflaged-area recognition as table-owned authored facts",
+          "status": "passed",
+          "title": "decodes camouflaged-area recognition as table-owned authored facts",
+          "duration": 0.3898340000000644,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary accepts camouflaged-area recognition skills in either authored order",
+          "status": "passed",
+          "title": "accepts camouflaged-area recognition skills in either authored order",
+          "duration": 0.26492899999993824,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects empty and duplicate camouflaged-area recognition skills",
+          "status": "passed",
+          "title": "rejects empty and duplicate camouflaged-area recognition skills",
+          "duration": 0.6797510000001239,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary strictly rejects incomplete or mixed camouflaged-area recognition shapes",
+          "status": "passed",
+          "title": "strictly rejects incomplete or mixed camouflaged-area recognition shapes",
+          "duration": 0.6585199999999531,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Shield of Faith's creature target and Armor Class bonus explicit",
+          "status": "passed",
+          "title": "keeps Shield of Faith's creature target and Armor Class bonus explicit",
+          "duration": 0.701050000000123,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Fireball's SRD object-ignition clause in the catalog projection",
+          "status": "passed",
+          "title": "keeps Fireball's SRD object-ignition clause in the catalog projection",
+          "duration": 0.5905720000000656,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Silence's coupled sound-area Surface atom in the catalog projection",
+          "status": "passed",
+          "title": "keeps Silence's coupled sound-area Surface atom in the catalog projection",
+          "duration": 0.48639600000024075,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Suggestion's table-choice Surface facts in the catalog projection",
+          "status": "passed",
+          "title": "keeps Suggestion's table-choice Surface facts in the catalog projection",
+          "duration": 0.7215300000002571,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Zone of Truth's truthfulness Surface facts in the catalog projection",
+          "status": "passed",
+          "title": "keeps Zone of Truth's truthfulness Surface facts in the catalog projection",
+          "duration": 1.0413309999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Acid Arrow with immediate, later, and miss-only damage authored from SRD",
+          "status": "passed",
+          "title": "installs Acid Arrow with immediate, later, and miss-only damage authored from SRD",
+          "duration": 0.684599000000162,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Dragon's Breath with authored SRD spell facts",
+          "status": "passed",
+          "title": "installs Dragon's Breath with authored SRD spell facts",
+          "duration": 0.6189760000002025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Protection from Energy with chosen Resistance spell facts",
+          "status": "passed",
+          "title": "installs Protection from Energy with chosen Resistance spell facts",
+          "duration": 0.5617889999998624,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ray of Enfeeblement with authored SRD spell facts",
+          "status": "passed",
+          "title": "installs Ray of Enfeeblement with authored SRD spell facts",
+          "duration": 0.6705529999999271,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Alter Self as a self option mode with lossless natural weapon growth facts",
+          "status": "passed",
+          "title": "decodes Alter Self as a self option mode with lossless natural weapon growth facts",
+          "duration": 0.611721000000216,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects lossy Alter Self Natural Weapons placeholders",
+          "status": "passed",
+          "title": "rejects lossy Alter Self Natural Weapons placeholders",
+          "duration": 0.5677380000001904,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Prayer of Healing's SRD 5.2.1 rest-healing shell in the catalog projection",
+          "status": "passed",
+          "title": "keeps Prayer of Healing's SRD 5.2.1 rest-healing shell in the catalog projection",
+          "duration": 0.5768159999997806,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Levitate's SRD suspension and altitude-control shell in the catalog projection",
+          "status": "passed",
+          "title": "keeps Levitate's SRD suspension and altitude-control shell in the catalog projection",
+          "duration": 0.5171639999998661,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Shatter's SRD save-damage clause in the catalog projection",
+          "status": "passed",
+          "title": "keeps Shatter's SRD save-damage clause in the catalog projection",
+          "duration": 0.5347980000001371,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Lightning Bolt's SRD Line save-damage clause in the catalog projection",
+          "status": "passed",
+          "title": "keeps Lightning Bolt's SRD Line save-damage clause in the catalog projection",
+          "duration": 0.5013840000001437,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Shining Smite as an after-hit Radiant damage and illumination spell",
+          "status": "passed",
+          "title": "keeps Shining Smite as an after-hit Radiant damage and illumination spell",
+          "duration": 0.5222730000000411,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps combined, bright-only, and dim-only illumination states distinct",
+          "status": "passed",
+          "title": "keeps combined, bright-only, and dim-only illumination states distinct",
+          "duration": 0.49117400000022826,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps See Invisibility as a narrow sight override, not Truesight",
+          "status": "passed",
+          "title": "keeps See Invisibility as a narrow sight override, not Truesight",
+          "duration": 0.3613510000000133,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Darkvision as a timed willing-target sense grant",
+          "status": "passed",
+          "title": "decodes Darkvision as a timed willing-target sense grant",
+          "duration": 0.5464489999999387,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Gaseous Form's mist-cloud form facts in the catalog projection",
+          "status": "passed",
+          "title": "keeps Gaseous Form's mist-cloud form facts in the catalog projection",
+          "duration": 0.5478619999998955,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Glyph of Warding with durable inscription, trigger refinement, and both release branches",
+          "status": "passed",
+          "title": "decodes Glyph of Warding with durable inscription, trigger refinement, and both release branches",
+          "duration": 1.0087390000003325,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Magic Circle with warded Cylinder, direction choice, crossing gates, and protected-target facts",
+          "status": "passed",
+          "title": "decodes Magic Circle with warded Cylinder, direction choice, crossing gates, and protected-target facts",
+          "duration": 0.7132839999999305,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Magic Circle shapes that lose fixed SRD ward facts",
+          "status": "passed",
+          "title": "rejects Magic Circle shapes that lose fixed SRD ward facts",
+          "duration": 1.187677000000349,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes Stone Shape as an instantaneous touch spell with one stone subject",
+          "status": "passed",
+          "title": "publishes Stone Shape as an instantaneous touch spell with one stone subject",
+          "duration": 0.544206000000031,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Meld into Stone with stone containment, hidden occupancy, and expulsion facts",
+          "status": "passed",
+          "title": "decodes Meld into Stone with stone containment, hidden occupancy, and expulsion facts",
+          "duration": 0.6977739999997539,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Meld into Stone shapes that lose fixed SRD stone-merge facts",
+          "status": "passed",
+          "title": "rejects Meld into Stone shapes that lose fixed SRD stone-merge facts",
+          "duration": 1.0104730000002746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Glyph of Warding shapes that lose fixed SRD branch facts",
+          "status": "passed",
+          "title": "rejects Glyph of Warding shapes that lose fixed SRD branch facts",
+          "duration": 1.1272830000002614,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Druid Wild Shape as catalog-only shape-shifting metadata",
+          "status": "passed",
+          "title": "keeps Druid Wild Shape as catalog-only shape-shifting metadata",
+          "duration": 0.7743080000000191,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Druid Wild Companion as a Find Familiar casting boundary",
+          "status": "passed",
+          "title": "keeps Druid Wild Companion as a Find Familiar casting boundary",
+          "duration": 1.0138299999998708,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps first-slice weapon mastery choices on Sap, not Vex",
+          "status": "passed",
+          "title": "keeps first-slice weapon mastery choices on Sap, not Vex",
+          "duration": 0.4388670000003003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary reports the canonical weapon mastery reference closure",
+          "status": "passed",
+          "title": "reports the canonical weapon mastery reference closure",
+          "duration": 2.248996000000261,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary returns the matched weapon with its narrowed mastery record",
+          "status": "passed",
+          "title": "returns the matched weapon with its narrowed mastery record",
+          "duration": 0.5825959999997394,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary reports a wrong-kind weapon mastery target at its rooted mechanics path",
+          "status": "passed",
+          "title": "reports a wrong-kind weapon mastery target at its rooted mechanics path",
+          "duration": 0.593949000000066,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Command as a closed next-turn option surface",
+          "status": "passed",
+          "title": "decodes Command as a closed next-turn option surface",
+          "duration": 0.9337980000000243,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Fog Cloud as a slot-scaled Heavily Obscured fog Sphere",
+          "status": "passed",
+          "title": "decodes Fog Cloud as a slot-scaled Heavily Obscured fog Sphere",
+          "duration": 0.6447930000003907,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Web's SRD area hazard shape as executable Surface facts",
+          "status": "passed",
+          "title": "keeps Web's SRD area hazard shape as executable Surface facts",
+          "duration": 0.7897480000001451,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Darkness as a Concentration point-origin magical Darkness Sphere",
+          "status": "passed",
+          "title": "decodes Darkness as a Concentration point-origin magical Darkness Sphere",
+          "duration": 0.611873000000287,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Moonbeam with lossless Dim Light source fact, shared per-turn save limiter, and conditional shape-shift rider",
+          "status": "passed",
+          "title": "decodes Moonbeam with lossless Dim Light source fact, shared per-turn save limiter, and conditional shape-shift rider",
+          "duration": 1.4342910000000302,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Guardian of Faith with its guardian, enemy triggers, shared limiter, fixed damage and total",
+          "status": "passed",
+          "title": "decodes Guardian of Faith with its guardian, enemy triggers, shared limiter, fixed damage and total",
+          "duration": 0.6691909999999552,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Conjure Animals with pack occurrence, movement, proximity, optional save, shared limiter, and slot scaling",
+          "status": "passed",
+          "title": "decodes Conjure Animals with pack occurrence, movement, proximity, optional save, shared limiter, and slot scaling",
+          "duration": 1.1482920000003105,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Gust of Wind as a line with push and directional movement cost",
+          "status": "passed",
+          "title": "decodes Gust of Wind as a line with push and directional movement cost",
+          "duration": 1.0456599999997707,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Flaming Sphere as a movable fire sphere hazard",
+          "status": "passed",
+          "title": "decodes Flaming Sphere as a movable fire sphere hazard",
+          "duration": 0.5865050000002157,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Spare the Dying as zero-HP not-dead Stable lifecycle application",
+          "status": "passed",
+          "title": "decodes Spare the Dying as zero-HP not-dead Stable lifecycle application",
+          "duration": 0.6338329999998678,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Sanctuary as warded-target targeting interdiction",
+          "status": "passed",
+          "title": "decodes Sanctuary as warded-target targeting interdiction",
+          "duration": 0.5724380000001474,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Flame Blade as a spell-created held blade lifecycle",
+          "status": "passed",
+          "title": "decodes Flame Blade as a spell-created held blade lifecycle",
+          "duration": 0.6769260000000941,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Heat Metal as object-contact damage with a drop-or-fallback save",
+          "status": "passed",
+          "title": "decodes Heat Metal as object-contact damage with a drop-or-fallback save",
+          "duration": 0.7495819999999185,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Spiritual Weapon as one later-turn move-and-attack Bonus Action",
+          "status": "passed",
+          "title": "decodes Spiritual Weapon as one later-turn move-and-attack Bonus Action",
+          "duration": 0.6986959999999272,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Shillelagh as a held-weapon attack override",
+          "status": "passed",
+          "title": "decodes Shillelagh as a held-weapon attack override",
+          "duration": 0.6192780000001221,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes creature-or-object spell attack targets for Chill Touch, Fire Bolt, and Sorcerous Burst",
+          "status": "passed",
+          "title": "decodes creature-or-object spell attack targets for Chill Touch, Fire Bolt, and Sorcerous Burst",
+          "duration": 0.8151050000001305,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Hex as a curse with retargeting, attack-hit damage, and chosen-ability check Disadvantage",
+          "status": "passed",
+          "title": "decodes Hex as a curse with retargeting, attack-hit damage, and chosen-ability check Disadvantage",
+          "duration": 0.7536999999997533,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Bestow Curse as one chosen curse occurrence with slot-tiered duration",
+          "status": "passed",
+          "title": "decodes Bestow Curse as one chosen curse occurrence with slot-tiered duration",
+          "duration": 1.4176910000001044,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Enhance Ability as chosen-ability Ability Check Advantage with slot-scaled touched targets",
+          "status": "passed",
+          "title": "decodes Enhance Ability as chosen-ability Ability Check Advantage with slot-scaled touched targets",
+          "duration": 0.7966400000000249,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Pass without Trace with its Stealth bonus and movement-trace suppression",
+          "status": "passed",
+          "title": "decodes Pass without Trace with its Stealth bonus and movement-trace suppression",
+          "duration": 0.6681900000003225,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Warding Bond as a linked caster-target bond with range-gated benefits and damage sharing",
+          "status": "passed",
+          "title": "decodes Warding Bond as a linked caster-target bond with range-gated benefits and damage sharing",
+          "duration": 0.7548719999999776,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Magic Weapon as an item-attached weapon enhancement",
+          "status": "passed",
+          "title": "decodes Magic Weapon as an item-attached weapon enhancement",
+          "duration": 0.527943999999934,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Magic Weapon enhancement bonuses outside the SRD slot tiers",
+          "status": "passed",
+          "title": "rejects Magic Weapon enhancement bonuses outside the SRD slot tiers",
+          "duration": 0.4952220000000125,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects paired worn material components with duplicated generic material-cost metadata",
+          "status": "passed",
+          "title": "rejects paired worn material components with duplicated generic material-cost metadata",
+          "duration": 0.34439900000006674,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Enthrall as save-gated Perception penalty over any-number creature targets",
+          "status": "passed",
+          "title": "decodes Enthrall as save-gated Perception penalty over any-number creature targets",
+          "duration": 0.5957419999999729,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Calm Emotions condition branch as Humanoid Sphere condition immunities",
+          "status": "passed",
+          "title": "decodes Calm Emotions condition branch as Humanoid Sphere condition immunities",
+          "duration": 0.6173629999998411,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Find Traps as instantaneous trap detection without a target save",
+          "status": "passed",
+          "title": "decodes Find Traps as instantaneous trap detection without a target save",
+          "duration": 0.5695920000002843,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Detect Thoughts as concentration thought detection",
+          "status": "passed",
+          "title": "decodes Detect Thoughts as concentration thought detection",
+          "duration": 0.5072359999999208,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Animal Messenger as a CR-gated Tiny Beast courier task",
+          "status": "passed",
+          "title": "decodes Animal Messenger as a CR-gated Tiny Beast courier task",
+          "duration": 0.622382000000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Arcanist's Magic Aura as a magical identity mask",
+          "status": "passed",
+          "title": "decodes Arcanist's Magic Aura as a magical identity mask",
+          "duration": 0.7466669999998885,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Nondetection as a divination targeting and scrying ward",
+          "status": "passed",
+          "title": "decodes Nondetection as a divination targeting and scrying ward",
+          "duration": 0.4618500000001404,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes Divination as an Action or Ritual that consumes incense",
+          "status": "passed",
+          "title": "publishes Divination as an Action or Ritual that consumes incense",
+          "duration": 0.47115700000040306,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Augury as a GM-chosen divination omen table",
+          "status": "passed",
+          "title": "decodes Augury as a GM-chosen divination omen table",
+          "duration": 0.6174129999999423,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Locate Animals or Plants as ritual nearest-kind location disclosure",
+          "status": "passed",
+          "title": "decodes Locate Animals or Plants as ritual nearest-kind location disclosure",
+          "duration": 0.5612469999996392,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Plant Growth as Overgrowth or Enrichment modal casting",
+          "status": "passed",
+          "title": "decodes Plant Growth as Overgrowth or Enrichment modal casting",
+          "duration": 0.6939970000003086,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Remove Curse as an authored Spell Definition without runtime curse cleanup admission",
+          "status": "passed",
+          "title": "decodes Remove Curse as an authored Spell Definition without runtime curse cleanup admission",
+          "duration": 0.6064309999997022,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Revivify as a death-window revival Spell Definition",
+          "status": "passed",
+          "title": "decodes Revivify as a death-window revival Spell Definition",
+          "duration": 0.6947390000000269,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Sending as table-owned mental message delivery",
+          "status": "passed",
+          "title": "decodes Sending as table-owned mental message delivery",
+          "duration": 0.7574959999997191,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Message as table-owned whispered communication",
+          "status": "passed",
+          "title": "decodes Message as table-owned whispered communication",
+          "duration": 0.464926000000105,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Sending mental message block durations other than 8 hours",
+          "status": "passed",
+          "title": "rejects Sending mental message block durations other than 8 hours",
+          "duration": 0.4062460000000101,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Speak with Dead as a table-owned corpse communication Spell Definition",
+          "status": "passed",
+          "title": "decodes Speak with Dead as a table-owned corpse communication Spell Definition",
+          "duration": 0.699757999999747,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Speak with Plants as a table-owned plant communication Spell Definition",
+          "status": "passed",
+          "title": "decodes Speak with Plants as a table-owned plant communication Spell Definition",
+          "duration": 0.6385009999999056,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Tiny Hut as a runtime-detached shelter boundary Spell Definition",
+          "status": "passed",
+          "title": "decodes Tiny Hut as a runtime-detached shelter boundary Spell Definition",
+          "duration": 0.8737059999998564,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Water Walk as a willing-target liquid traversal Spell Definition",
+          "status": "passed",
+          "title": "decodes Water Walk as a willing-target liquid traversal Spell Definition",
+          "duration": 0.7235529999998107,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Water Walk traversal facts with non-RAW surface example sequences",
+          "status": "passed",
+          "title": "rejects Water Walk traversal facts with non-RAW surface example sequences",
+          "duration": 0.3474039999996421,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Sleet Storm as an authored Cylinder hazard Spell Definition",
+          "status": "passed",
+          "title": "decodes Sleet Storm as an authored Cylinder hazard Spell Definition",
+          "duration": 0.7112000000001899,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Slow as save-gated active penalties",
+          "status": "passed",
+          "title": "decodes Slow as save-gated active penalties",
+          "duration": 0.6095980000000054,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Confusion as a save-gated turn behavior roll",
+          "status": "passed",
+          "title": "decodes Confusion as a save-gated turn behavior roll",
+          "duration": 0.7576460000000225,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects contradictory Revivify death target-state filters",
+          "status": "passed",
+          "title": "rejects contradictory Revivify death target-state filters",
+          "duration": 0.5661749999999302,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes Locate Creature with its casting requirements and SRD excerpt",
+          "status": "passed",
+          "title": "publishes Locate Creature with its casting requirements and SRD excerpt",
+          "duration": 0.6722770000001219,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Locate Object as object location and motion disclosure",
+          "status": "passed",
+          "title": "decodes Locate Object as object location and motion disclosure",
+          "duration": 0.7617339999997057,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Magic Mouth as an object-anchored spoken-message trigger",
+          "status": "passed",
+          "title": "decodes Magic Mouth as an object-anchored spoken-message trigger",
+          "duration": 0.7816539999998895,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Rope Trick as a spell-created extradimensional refuge",
+          "status": "passed",
+          "title": "decodes Rope Trick as a spell-created extradimensional refuge",
+          "duration": 0.7367970000000241,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Blink as an end-turn Ethereal phase random table",
+          "status": "passed",
+          "title": "decodes Blink as an end-turn Ethereal phase random table",
+          "duration": 0.6180939999999282,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-RAW Locate Object subject variants",
+          "status": "passed",
+          "title": "rejects non-RAW Locate Object subject variants",
+          "duration": 0.3845029999997678,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-RAW Animal Messenger courier task variants",
+          "status": "passed",
+          "title": "rejects non-RAW Animal Messenger courier task variants",
+          "duration": 2.2971080000002075,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Knock as object access release plus Arcane Lock suppression",
+          "status": "passed",
+          "title": "decodes Knock as object access release plus Arcane Lock suppression",
+          "duration": 0.7195849999998245,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-RAW Knock Arcane Lock suppression variants",
+          "status": "passed",
+          "title": "rejects non-RAW Knock Arcane Lock suppression variants",
+          "duration": 0.32800700000007055,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Enlarge/Reduce as a creature-or-object target with creature-branch size and Strength-mode facts",
+          "status": "passed",
+          "title": "decodes Enlarge/Reduce as a creature-or-object target with creature-branch size and Strength-mode facts",
+          "duration": 0.9612200000001394,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary distinguishes Hex's later-turn retargeting from Hunter's Mark transfer timing",
+          "status": "passed",
+          "title": "distinguishes Hex's later-turn retargeting from Hunter's Mark transfer timing",
+          "duration": 0.5165329999999813,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Dissonant Whispers as damage plus forced Reaction movement",
+          "status": "passed",
+          "title": "decodes Dissonant Whispers as damage plus forced Reaction movement",
+          "duration": 0.6037670000000617,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Thunderwave as save damage plus push and boom facts",
+          "status": "passed",
+          "title": "decodes Thunderwave as save damage plus push and boom facts",
+          "duration": 0.9544580000001588,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Hideous Laughter as multi-trigger repeat saves plus Prone self-end suppression",
+          "status": "passed",
+          "title": "decodes Hideous Laughter as multi-trigger repeat saves plus Prone self-end suppression",
+          "duration": 0.695318000000043,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Hypnotic Pattern as sight-gated Cube control with typed target escapes",
+          "status": "passed",
+          "title": "decodes Hypnotic Pattern as sight-gated Cube control with typed target escapes",
+          "duration": 0.8427560000000085,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Thunderwave area-only push facts outside area attachments",
+          "status": "passed",
+          "title": "rejects Thunderwave area-only push facts outside area attachments",
+          "duration": 0.4189000000001215,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects non-positive or fractional Thunderwave feet facts",
+          "status": "passed",
+          "title": "rejects non-positive or fractional Thunderwave feet facts",
+          "duration": 0.4699949999999262,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Expeditious Retreat as immediate and ongoing Dash facts",
+          "status": "passed",
+          "title": "decodes Expeditious Retreat as immediate and ongoing Dash facts",
+          "duration": 0.7311369999997623,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed Expeditious Retreat action economy facts",
+          "status": "passed",
+          "title": "rejects malformed Expeditious Retreat action economy facts",
+          "duration": 0.3198729999999159,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Jump as timed willing-target jump movement replacement",
+          "status": "passed",
+          "title": "decodes Jump as timed willing-target jump movement replacement",
+          "duration": 0.7910409999999501,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary round-trips Fly as a touched willing creature target before runtime admission",
+          "status": "passed",
+          "title": "round-trips Fly as a touched willing creature target before runtime admission",
+          "duration": 0.7129229999995914,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Feather Fall as a falling-trigger Reaction mitigation",
+          "status": "passed",
+          "title": "decodes Feather Fall as a falling-trigger Reaction mitigation",
+          "duration": 0.591816000000108,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed Feather Fall mitigation facts",
+          "status": "passed",
+          "title": "rejects malformed Feather Fall mitigation facts",
+          "duration": 0.28251300000010815,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects falling target state without creature targets",
+          "status": "passed",
+          "title": "rejects falling target state without creature targets",
+          "duration": 0.23934000000008382,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects creature size filters without creature target selections",
+          "status": "passed",
+          "title": "rejects creature size filters without creature target selections",
+          "duration": 0.3056549999996605,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed Jump movement replacement facts",
+          "status": "passed",
+          "title": "rejects malformed Jump movement replacement facts",
+          "duration": 0.3045530000003964,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects willing target disposition for non-creature target selections",
+          "status": "passed",
+          "title": "rejects willing target disposition for non-creature target selections",
+          "duration": 0.4495360000000801,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs expressible SRD level-1 class containers",
+          "status": "passed",
+          "title": "installs expressible SRD level-1 class containers",
+          "duration": 0.5202800000001844,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors level-1 Weapon Mastery as feature-owned choice grants",
+          "status": "passed",
+          "title": "authors level-1 Weapon Mastery as feature-owned choice grants",
+          "duration": 1.658773999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Monk's Focus as catalog Focus Point metadata",
+          "status": "passed",
+          "title": "keeps Monk's Focus as catalog Focus Point metadata",
+          "duration": 0.7074830000001384,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Sorcerer Font of Magic as a point pool with two resource exchanges",
+          "status": "passed",
+          "title": "keeps Sorcerer Font of Magic as a point pool with two resource exchanges",
+          "duration": 0.48718800000006013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Warlock Magical Cunning as Pact Slot recovery metadata",
+          "status": "passed",
+          "title": "installs Warlock Magical Cunning as Pact Slot recovery metadata",
+          "duration": 0.5360700000001088,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 1 with acquisition at 2",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 1 with acquisition at 2",
+          "duration": 0.5639019999998709,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 2 with acquisition at 2",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 2 with acquisition at 2",
+          "duration": 0.21462400000018533,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 21 with acquisition at 2",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 21 with acquisition at 2",
+          "duration": 0.1978030000000217,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Pact Slot recovery upgrade at 19 with acquisition at 20",
+          "status": "passed",
+          "title": "rejects Pact Slot recovery upgrade at 19 with acquisition at 20",
+          "duration": 0.20812200000000303,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Sorcerer Metamagic as shared Sorcery Point option metadata",
+          "status": "passed",
+          "title": "installs Sorcerer Metamagic as shared Sorcery Point option metadata",
+          "duration": 0.7656219999998939,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Sorcerer Sorcerous Restoration as Short Rest Sorcery Point recovery metadata",
+          "status": "passed",
+          "title": "installs Sorcerer Sorcerous Restoration as Short Rest Sorcery Point recovery metadata",
+          "duration": 0.487137999999959,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects incomplete or duplicated Sorcerer Metamagic option sets",
+          "status": "passed",
+          "title": "rejects incomplete or duplicated Sorcerer Metamagic option sets",
+          "duration": 1.972034999999778,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects Font of Magic created Spell Slot options above level 5",
+          "status": "passed",
+          "title": "rejects Font of Magic created Spell Slot options above level 5",
+          "duration": 0.6629379999999401,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Monk Unarmored Movement as catalog Speed metadata with its Monk level tiers",
+          "status": "passed",
+          "title": "keeps Monk Unarmored Movement as catalog Speed metadata with its Monk level tiers",
+          "duration": 0.5487040000002708,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Monk Uncanny Metabolism as catalog initiative recovery metadata",
+          "status": "passed",
+          "title": "keeps Monk Uncanny Metabolism as catalog initiative recovery metadata",
+          "duration": 0.4596659999997428,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs expressible SRD level-1 class feature records",
+          "status": "passed",
+          "title": "installs expressible SRD level-1 class feature records",
+          "duration": 0.6056100000000697,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Cleric Channel Divinity as a level-2 resource container",
+          "status": "passed",
+          "title": "installs Cleric Channel Divinity as a level-2 resource container",
+          "duration": 0.5228040000001783,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Paladin Channel Divinity as a level-3 resource container",
+          "status": "passed",
+          "title": "installs Paladin Channel Divinity as a level-3 resource container",
+          "duration": 0.557158999999956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Paladin Extra Attack as a level-5 class feature grant",
+          "status": "passed",
+          "title": "installs Paladin Extra Attack as a level-5 class feature grant",
+          "duration": 0.5030070000002524,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Paladin Faithful Steed as prepared Find Steed with one Long Rest free cast",
+          "status": "passed",
+          "title": "installs Paladin Faithful Steed as prepared Find Steed with one Long Rest free cast",
+          "duration": 0.629425000000083,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary publishes only Find Steed facts that the SRD states without a condition",
+          "status": "passed",
+          "title": "publishes only Find Steed facts that the SRD states without a condition",
+          "duration": 1.4192539999999099,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary scales Summon Dragon's Draconic Spirit from its values at spell level 5",
+          "status": "passed",
+          "title": "scales Summon Dragon's Draconic Spirit from its values at spell level 5",
+          "duration": 0.47056600000041726,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Rogue Fast Hands as delegated Bonus Action options",
+          "status": "passed",
+          "title": "installs Rogue Fast Hands as delegated Bonus Action options",
+          "duration": 0.4721190000000206,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger Deft Explorer as level-2 Expertise and language choices",
+          "status": "passed",
+          "title": "installs Ranger Deft Explorer as level-2 Expertise and language choices",
+          "duration": 0.376770000000306,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger Fighting Style as a feat or Druidic Warrior acquisition choice",
+          "status": "passed",
+          "title": "installs Ranger Fighting Style as a feat or Druidic Warrior acquisition choice",
+          "duration": 0.41905999999971755,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger Extra Attack as a level-5 class feature grant",
+          "status": "passed",
+          "title": "installs Ranger Extra Attack as a level-5 class feature grant",
+          "duration": 0.48743800000011106,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Find Familiar with catalog-backed familiar form references",
+          "status": "passed",
+          "title": "installs Find Familiar with catalog-backed familiar form references",
+          "duration": 0.5132659999999305,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary decodes Phantom Steed as a catalog-backed mount with a speed override",
+          "status": "passed",
+          "title": "decodes Phantom Steed as a catalog-backed mount with a speed override",
+          "duration": 0.7231220000003304,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects blank Find Familiar form catalog references",
+          "status": "passed",
+          "title": "rejects blank Find Familiar form catalog references",
+          "duration": 0.2217479999999341,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Fighter 2 grants through canonical feature Unit ids",
+          "status": "passed",
+          "title": "authors Fighter 2 grants through canonical feature Unit ids",
+          "duration": 0.6858010000000831,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Bard level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Bard level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.42024199999968914,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Druid level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Druid level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.416964999999891,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Monk level 4 Ability Score Improvement beside Slow Fall",
+          "status": "passed",
+          "title": "installs Monk level 4 Ability Score Improvement beside Slow Fall",
+          "duration": 0.4063259999998081,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Ranger level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Ranger level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.3891329999996742,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Sorcerer level 4 Ability Score Improvement as a feat-selection grant",
+          "status": "passed",
+          "title": "installs Sorcerer level 4 Ability Score Improvement as a feat-selection grant",
+          "duration": 0.40836799999988216,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Fighter Champion feature grants through canonical Unit ids",
+          "status": "passed",
+          "title": "authors Fighter Champion feature grants through canonical Unit ids",
+          "duration": 0.3166369999999006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'fighter_remarkable_athlete' mechanics when authored under 'rogue'",
+          "status": "passed",
+          "title": "rejects 'fighter_remarkable_athlete' mechanics when authored under 'rogue'",
+          "duration": 0.5579189999998562,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'monk_open_hand_technique' mechanics when authored under 'paladin'",
+          "status": "passed",
+          "title": "rejects 'monk_open_hand_technique' mechanics when authored under 'paladin'",
+          "duration": 0.4566600000002836,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'paladin_sacred_weapon' mechanics when authored under 'rogue'",
+          "status": "passed",
+          "title": "rejects 'paladin_sacred_weapon' mechanics when authored under 'rogue'",
+          "duration": 0.31324999999969805,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'ranger_hunters_prey' mechanics when authored under 'paladin'",
+          "status": "passed",
+          "title": "rejects 'ranger_hunters_prey' mechanics when authored under 'paladin'",
+          "duration": 0.30645700000013676,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'rogue_steady_aim' mechanics when authored under 'wizard'",
+          "status": "passed",
+          "title": "rejects 'rogue_steady_aim' mechanics when authored under 'wizard'",
+          "duration": 0.41133399999989706,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects 'wizard_potent_cantrip' mechanics when authored under 'paladin'",
+          "status": "passed",
+          "title": "rejects 'wizard_potent_cantrip' mechanics when authored under 'paladin'",
+          "duration": 0.3182400000000598,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps Action Surge authored through one canonical content record",
+          "status": "passed",
+          "title": "keeps Action Surge authored through one canonical content record",
+          "duration": 0.27700099999992744,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_acolyte' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_acolyte' option A free of unresolved Unit refs",
+          "duration": 0.46244200000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_criminal' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_criminal' option A free of unresolved Unit refs",
+          "duration": 0.4198599999999715,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_sage' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_sage' option A free of unresolved Unit refs",
+          "duration": 0.36464599999999336,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary keeps 'background_soldier' option A free of unresolved Unit refs",
+          "status": "passed",
+          "title": "keeps 'background_soldier' option A free of unresolved Unit refs",
+          "duration": 0.5008819999998195,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Savage Attacker as an optional weapon-hit damage-dice reroll",
+          "status": "passed",
+          "title": "authors Savage Attacker as an optional weapon-hit damage-dice reroll",
+          "duration": 3.3782830000000104,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors SRD Magic Initiate background feat specializations",
+          "status": "passed",
+          "title": "authors SRD Magic Initiate background feat specializations",
+          "duration": 0.4852840000003198,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Skilled as an Origin feat with three skill-or-tool proficiency choices",
+          "status": "passed",
+          "title": "authors Skilled as an Origin feat with three skill-or-tool proficiency choices",
+          "duration": 0.7270889999999781,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Grappler as a General feat with typed grapple benefit boundaries",
+          "status": "passed",
+          "title": "authors Grappler as a General feat with typed grapple benefit boundaries",
+          "duration": 0.42294700000002194,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Great Weapon Fighting as a Fighting Style feat with a typed damage die floor",
+          "status": "passed",
+          "title": "authors Great Weapon Fighting as a Fighting Style feat with a typed damage die floor",
+          "duration": 0.36717200000020966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Two-Weapon Fighting as a Fighting Style feat with a typed Light extra attack damage modifier fact",
+          "status": "passed",
+          "title": "authors Two-Weapon Fighting as a Fighting Style feat with a typed Light extra attack damage modifier fact",
+          "duration": 0.3588960000001862,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Criminal's SRD Alert origin feat as one catalog identity",
+          "status": "passed",
+          "title": "authors Criminal's SRD Alert origin feat as one catalog identity",
+          "duration": 0.5961229999998068,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects mismatched on-hit trigger and effect families",
+          "status": "passed",
+          "title": "rejects mismatched on-hit trigger and effect families",
+          "duration": 2.586562999999842,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Orc traits with their SRD action costs and rest resets",
+          "status": "passed",
+          "title": "authors Orc traits with their SRD action costs and rest resets",
+          "duration": 0.3984690000002047,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Gnome species and trait source facts",
+          "status": "passed",
+          "title": "authors Gnome species and trait source facts",
+          "duration": 0.6692809999999554,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Halfling species and trait source facts",
+          "status": "passed",
+          "title": "authors Halfling species and trait source facts",
+          "duration": 0.5343259999999646,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary authors Human species and trait source facts",
+          "status": "passed",
+          "title": "authors Human species and trait source facts",
+          "duration": 0.6908309999998892,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary validates installed species trait refs against the species aggregate",
+          "status": "passed",
+          "title": "validates installed species trait refs against the species aggregate",
+          "duration": 0.9684040000001914,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects duplicate Unit ids across SRD collections",
+          "status": "passed",
+          "title": "rejects duplicate Unit ids across SRD collections",
+          "duration": 0.8571329999999762,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects duplicate spellcasting class ownership",
+          "status": "passed",
+          "title": "rejects duplicate spellcasting class ownership",
+          "duration": 0.6675570000002153,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects malformed SRD collections with mixed provenance",
+          "status": "passed",
+          "title": "rejects malformed SRD collections with mixed provenance",
+          "duration": 1.0392080000001442,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects SRD collections with unresolved starting-equipment Unit refs",
+          "status": "passed",
+          "title": "rejects SRD collections with unresolved starting-equipment Unit refs",
+          "duration": 0.3420529999998507,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary allows class spell access without admitting selected Spell Units",
+          "status": "passed",
+          "title": "allows class spell access without admitting selected Spell Units",
+          "duration": 0.5847010000002228,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs Insect Plague as a level-5 ongoing area spell",
+          "status": "passed",
+          "title": "installs Insect Plague as a level-5 ongoing area spell",
+          "duration": 0.7412159999998948,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary retains authored execution facts for persistent and modal spell procedures",
+          "status": "passed",
+          "title": "retains authored execution facts for persistent and modal spell procedures",
+          "duration": 1.1132870000001276,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary rejects class subclass choices that point at a different class subclass",
+          "status": "passed",
+          "title": "rejects class subclass choices that point at a different class subclass",
+          "duration": 1.0923970000003465,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary defineSrdUnitCollection rejects non-SRD Units",
+          "status": "passed",
+          "title": "defineSrdUnitCollection rejects non-SRD Units",
+          "duration": 1.1671580000001995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary allows non-Wizard class spell access without admitting selected Spell Units",
+          "status": "passed",
+          "title": "allows non-Wizard class spell access without admitting selected Spell Units",
+          "duration": 0.6276720000000751,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["SRD Unit catalog boundary"],
+          "fullName": "SRD Unit catalog boundary installs the spell dependencies required by Gnomish Lineage",
+          "status": "passed",
+          "title": "installs the spell dependencies required by Gnomish Lineage",
+          "duration": 0.7594699999999648,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422504756,
+      "endTime": 1798422504905.7595,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/surface/src/surface/unit-catalog.test.ts"
+    }
+  ]
+}

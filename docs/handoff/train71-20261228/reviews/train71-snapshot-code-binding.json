@@ -1,0 +1,91 @@
+{
+  "verdict": "ACCEPT bounded four first-line snapshot corrections",
+  "head": "5d55c8a9c868da27ac11bb7e749557b09ca9d8f6",
+  "snapshots": [
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-regular.snap",
+      "beforeSHA256": "16c4af5816ea4ad61e1dd65ed8ac55c01726a5c85cf6838ec7f7bdf13584904f",
+      "afterSHA256": "5343564e80c6d91f5647e38a75093deb8051097a7979b12fdb9069655ed60b44",
+      "perToolRowsUnchanged": true,
+      "independentReconstruction": {
+        "toolCount": 28,
+        "totalBytes": 107933,
+        "definitionCount": 38,
+        "responseBytes": 107967
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+      "beforeSHA256": "9bb9228999d2d8bf2bb22b7fe7a64de001592bd51639e21f02e2a5639546a146",
+      "afterSHA256": "5d895f0d6f8e3e9b092179448e1d7a4bb77dece7baeb860046ba754d5d8e4e1e",
+      "perToolRowsUnchanged": true,
+      "independentReconstruction": {
+        "toolCount": 154,
+        "totalBytes": 277036,
+        "definitionCount": 168,
+        "responseBytes": 277070
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-regular.snap",
+      "beforeSHA256": "178da3ecbee98a5be19ec14e54aa3fb87f7bca7ed94b584a51ff5eeefaca2b84",
+      "afterSHA256": "8fe9e9dcf267bbac6907b34c25e6c99add8e9dc5a74a1b92b0d5925155eb1382",
+      "perToolRowsUnchanged": true,
+      "independentReconstruction": {
+        "toolCount": 26,
+        "totalBytes": 105515,
+        "definitionCount": 38,
+        "responseBytes": 105549
+      }
+    },
+    {
+      "path": "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+      "beforeSHA256": "b035ca02063398e45b15a03e415314ec0f5dc763b6810a4a72026b7dbdb76a36",
+      "afterSHA256": "f77d91c26943d71cc194f450207af0e87564b677549a6944bfc3b4632968594c",
+      "perToolRowsUnchanged": true,
+      "independentReconstruction": {
+        "toolCount": 152,
+        "totalBytes": 274888,
+        "definitionCount": 168,
+        "responseBytes": 274922
+      }
+    }
+  ],
+  "failedCases": [
+    {
+      "file": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/hosted-protocol-host-factory.test.ts",
+      "name": "hosted protocol host factory preserves exact regular wire advertisement and prepares once"
+    },
+    {
+      "file": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/hosted-protocol-host-factory.test.ts",
+      "name": "hosted protocol host factory preserves exact chatgpt wire advertisement and prepares once"
+    },
+    {
+      "file": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/http-stdio-parity.test.ts",
+      "name": "public HTTP and stdio MCP transport boundaries shares stateless tools while hosted sessions fail closed and local sessions remain ephemeral"
+    },
+    {
+      "file": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/chatgpt/tool-surface.test.ts",
+      "name": "ChatGPT tool surface routes named tools through Play Session authorization and hides generic execution tools"
+    }
+  ],
+  "actualReport": {
+    "numTotalTests": 22,
+    "numPassedTests": 18,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numRuntimeErrorTestSuites": null
+  },
+  "artifactHashes": {
+    "<PRIVATE-REVIEWS>/train71-early-prep/export/mcp-contract.vitest.json": "2d322cf600c63fa3c25f5c214d71fa04288485f896cd6c3961076436ca139825",
+    "<PRIVATE-REVIEWS>/train71-early-prep/export/stages/mcp-contract.stdout": "cf4fda715076130b5cc2d61adfc1303821759c26b9152b33cff7db77134a719f",
+    "<PRIVATE-REVIEWS>/train71-early-prep/export/stages/mcp-contract.stderr": "38956c956124ffa4d8204c80cd6986d6ad2a2bd4b98e38a994fa8828c4615273",
+    "<PRIVATE-REVIEWS>/train71-early-prep/export/stages/mcp-contract.json": "2b1f0b5d33466b0316f143c555963388442544b8e61560fd4401d7b908e8569c",
+    "<PRIVATE-REVIEWS>/train71-snapshot-composition-measurements.json": "787373140f671fbd42c08c4366f180b815f8ac458f2868928d64342a34abeb3c"
+  },
+  "metricConsumerHashes": {
+    "packages/mcp/test-support/tool-context.ts": "6b1248c3a8e81590324189bef0890cfabc65d4b1faceeb199c64696daa5f1603",
+    "packages/mcp/scripts/tool-context-metrics.ts": "60f13374f7f881d04df4fd59d76288b91ec6412b1852c2ba003120a00de32b73"
+  },
+  "rerunPerformed": false
+}

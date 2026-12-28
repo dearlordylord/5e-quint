@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/surface",
+    "test",
+    "src/surface/unit-catalog.test.ts",
+    "src/surface/portable-surface.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<EVIDENCE>/train71-early-resume-v1/surface.vitest.json"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "exit": 0,
+  "elapsedSeconds": 43.712937116622925,
+  "startedEpoch": 1798422501.5776596
+}

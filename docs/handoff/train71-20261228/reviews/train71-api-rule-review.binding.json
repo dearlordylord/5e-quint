@@ -1,0 +1,299 @@
+{
+  "verdict": "ACCEPT_EXACT_TWO_FIELDS",
+  "source": "a97f33c29bd8435bd6afcaa607f3bbfc67d39e25",
+  "tree": "98adfce64bcb4eac176c9608731d98571f3a17c6",
+  "approvedFields": {
+    "measure.bytes": 11069185,
+    "contentLedgerSha256": "5d7fd35fed5b812471e24c75cf05a1b7c5cb9ec854c24524a51e7a170d415797"
+  },
+  "physicalBundles": {
+    "BASE": {
+      "files": 480,
+      "bytes": 11014950,
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "c9b11b86a2c1b7db212667b21e584136eae89490122a4e4c6b3d35fcf4d0d864"
+    },
+    "HEAD": {
+      "files": 480,
+      "bytes": 11069185,
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "5d7fd35fed5b812471e24c75cf05a1b7c5cb9ec854c24524a51e7a170d415797"
+    }
+  },
+  "changedFiles": 63,
+  "equalFiles": 417,
+  "addedFiles": 0,
+  "removedFiles": 0,
+  "changedPathSha256": {
+    "packages/battle-runtime/src/active-effect/condition-ledger.d.ts": {
+      "base": "49c1c71a0925acf87fb7184723ef73874380b89292a403067d2907b281679533",
+      "head": "2fcccd0c9d9471320be200b639e45e676c6e7e5f082e7851dbc968f8dc5863ed"
+    },
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.d.ts": {
+      "base": "6a9fafda831b5af2c77f55d086c5dc13c106f6c1f39454017e7d1fa75caa9438",
+      "head": "987fe9bddab722de77df972779ce72fe20f3017157467b81028cc128893b16c9"
+    },
+    "packages/battle-runtime/src/active-effect/types.d.ts": {
+      "base": "b8575d4d5c3e0f5531ed43c0576c590a6b47dc011a02dd71aa00c5b29e2ccd34",
+      "head": "8b9d39c693443272ca6e3784e5b0a247161a1bc5b1f4cad6de489c4854d2e752"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.d.ts": {
+      "base": "f3af9b20bfeca304d7c64a75e2690260943fff6c10b233598df993b7a48564ca",
+      "head": "ec1eb71686d2ff1ac48d08368f1727e979de2fa09a0981a90b10a0681bdc6eea"
+    },
+    "packages/battle-runtime/src/battle-reducer/codec-building-blocks.d.ts": {
+      "base": "69497b1583cd3a88e482f0b3bd3ffc68ca1d839ee3137800ac5e331e5a57a537",
+      "head": "32b5f9d95c70fda0de51b7dc3357a42bbb5941ae81fcb91c7e429cb1ccd04490"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.d.ts": {
+      "base": "62ab96baaafa92e6fb96defaa310515316d32c3af1632f28f1a80f5dc76dfec3",
+      "head": "7faece1fe9e100371e0cab508ef58038588931678966939847241008b0c9bac9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-damage-and-illumination.d.ts": {
+      "base": "982acf862f52067b1310965773014a91504c4b9ee35b16670ff917ca9c6cab40",
+      "head": "6812facb19d38370dd65cbbe10cc3887359c7f62e7c96ad40444c04cf6923764"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-damage.d.ts": {
+      "base": "7a8ee78b505d606d9980b86d0be1a35f18adfeedd545b6a1a46be7379669d43f",
+      "head": "374dd3074e8b4d98317b5b2101efa762f15dbd08384767a6d3dd54160b9e71e0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-save-gated-condition.d.ts": {
+      "base": "44296ff0859a307b032293095bb099a9947253c5c0604323bc21f55da30eabcc",
+      "head": "46e848994e32846d35716fd9141bc513883ac2f486e26479aeecab3a73022188"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-timed-damage-and-save.d.ts": {
+      "base": "756c3b13a26e1795605262f887c1e2a919432d6348e7920697a544a4c6f56c6a",
+      "head": "016a5e3951a8308f44ca84e69118417bca65e3116ebe487e9bebc2485b4eaf89"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-control-condition.d.ts": {
+      "base": "cfdd1e50ec6317389b73c351b04eeae6222b2dea21a4ad099ddcf1d53626f252",
+      "head": "9a3e9352c57583d33a988c11bb0916a4448d7902eaec44a18e821f602eaac261"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/area-movement-distance-damage.d.ts": {
+      "base": "eacc988cb307d8003aaabc72888a2c717b0723d52fff2a4c9f3dcc3dbcf80fd5",
+      "head": "d36ed2bd0e755904f524e9a1b3edb6c553cdc48464aa053b791902be4d8c365f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/bonus-action-dash.d.ts": {
+      "base": "aa8d07f7347295f38cde45f6c0177c787a3067d84821cee0f323c9891a0884e3",
+      "head": "7a2f4db24f615e8ddd2a9b8c162d7ad70150786b506028347310e37ca526355d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.d.ts": {
+      "base": "4b6c096f5dc8e3648cba907ea7e21286c1e49399d2025cbbd1cc186a711272b9",
+      "head": "3eb3a03eb33da38ad169a831f945ec7f598bd547dcde5755cd68824e16f52795"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chosen-damage-resistance.d.ts": {
+      "base": "64e6f178927c5e9a2f1b52d048e02102ca3e63bd5679a3b89cee96308af19668",
+      "head": "a3a35f658f500a7f7330127520e9208412384000805f0cfcf2c727c78694dac1"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/collision-reposition-persistent-area-save-damage.d.ts": {
+      "base": "e58a121967e9966fe1051056976690d391e343abe518f26bb7816738c6f10293",
+      "head": "aa18f8d7f94b6e2afc6d95872878b4cf289694982e59e6ecfc4bdec78d6e8ab3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/compelled-next-turn-behavior.d.ts": {
+      "base": "56cb324b9c687d3761c27707cc308fe57e70830af0ae3ba8c0fdcd22bae4a83c",
+      "head": "0586fad412e61a0acd0e0adade08a5282d984a941a7fea6b81c0fd0f8ca525ac"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/composite-target-buff.d.ts": {
+      "base": "638afb928167a2a5fdfcab87e2398f4042c1c0af5bcc22b60ce10c14a6d2739b",
+      "head": "8e21270c52961423f8a02785727de48283531b3cf7991f3a769acf448c67480a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-reduction.d.ts": {
+      "base": "288744ccdcad8374469fe26f3d18a61c42c9d1bcef91e6dcb15cdfcf05076a53",
+      "head": "2c8cb3655d7f262ce839aa6ef9f2b736e0045dc1452cb3a1c685fe7a768e5b33"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.d.ts": {
+      "base": "6a7e1161cabca8c12c7622b17a5e0047c4bca105652d895c74751594571916cc",
+      "head": "1e910168a1bb38e279d4ceb2c5efea0a63d9da7206ce3a43ad0ddcc81b01b3b9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.d.ts": {
+      "base": "63a3a59dbaae33aea87bf72417f9bc68adde57eb875133a4e23b7f97ca1c2985",
+      "head": "4ef62ed2725f60681e7391ecb3ef83bc7cd65ac91bd8dc4bc6f9aac609dc5e3c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/directed-reposition-persistent-area-save-damage.d.ts": {
+      "base": "c3c99bb6af160b22ac7ea26f3b8d852fcc8d4b3c7c479704466f30722927f59f",
+      "head": "e6ba195cd0dee3913e8a064e3615227b87d5705eea0bb9937f4e50833e238f39"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/directional-persistent-area.d.ts": {
+      "base": "1b79df66eff1e372846f31ea0bf9f75885c0e7fb196ba888f609600f235aa8d9",
+      "head": "e39b368ddefaa05eff6ee254ceeade2d6b566414e1935b427a44ef2a3bde99ef"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/falling-creature-mitigation-reaction.d.ts": {
+      "base": "91c7975beaaeb5eb44648b4817ab9cf20bc434ad1601976d76c53b649ede5590",
+      "head": "fe1bb20bd6e1ea35befcd6bb130d51ee94ab3621103a23e0fd1c41aa0680c494"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/fixed-cost-movement-replacement.d.ts": {
+      "base": "a1ff65c35fcc329b78203d8547d06f52314a5cf969257c7254223998707023ab",
+      "head": "4f5b02746de97d900b18121939373cc984f4710ed193ae10e06e1544a67a2619"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/granted-area-save-damage.d.ts": {
+      "base": "a209941875bfeeaae6a3078e8475de8912b29d8343bb6a5d0373400151b9c473",
+      "head": "eb2fcf77c4edf919cf8f8ead76abf33a923630ead990c787e32fa6350346f5dd"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/hit-point-budget-condition-admission.d.ts": {
+      "base": "eaa929adadbe2318ceeee00af0f8f5a8e4823496da102eba03a0c7acabf96f7f",
+      "head": "628d9fe86b50fc73fe90aa5efc58309874322af3167fe8e777f6892ba3b7a769"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magic-suppression-emanation.d.ts": {
+      "base": "a6635a81eafbcc70b7596a3c389c4dd86d00a108d6aa3f4f93776cc3a7a6c6ac",
+      "head": "26b1509fc31edecdcfdee331ed88c9bf34f30db31902e539b54a4919c8caf2b3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magical-darkness-point-origin.d.ts": {
+      "base": "d424b6c07479729e90995f369070cf3dc35150ad721f9545094965d12dfec084",
+      "head": "67a0d3209888289cf5bd8198090476ca898398d322fa39bde1ede0a935b9a18a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.d.ts": {
+      "base": "d0d256dbadf26df770b2c755b300b1b4e8a0fe44e4d3dac195590506f56cc214",
+      "head": "483501c7a3625c8026e1433d5570ec0617a203b798256d86ed684effb33338cf"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-obscurement.d.ts": {
+      "base": "44dba4a866ed56d238c8071d60a7bbe4327df0d295aa7eda270f2611f903cbb2",
+      "head": "bc002e4b177b0413c952801b1bf26c6bcf6e273fe5e423654c5a083cf960aa36"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-condition-escape.d.ts": {
+      "base": "e1156592a8354d4bc16dc7f372f00873682d57d4af82f78eaf39886e1d956421",
+      "head": "ac9afbcecb55221a99db9e4cb8550fb5575945dd49fc27a2cf66e0cf000a62f1"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-condition.d.ts": {
+      "base": "66120abbbed1853cabb4ac5006023fd0280608ae8fb07e5a520377fb07ed14fc",
+      "head": "6ad9af01f0796280a1475b27841a59f9ed31a7da4d2d787ff4bd60bf08557de9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.d.ts": {
+      "base": "e558b2e6887c31e03205100454ac463c102b74317147b7da9792dbf0779e3f00",
+      "head": "b78112489b85b8c63f39054d90143d7b712f42930a303f6a0e2c17e0d1eface3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/restraining-persistent-area-save-damage.d.ts": {
+      "base": "17ab8ef51dbc01244140fcb23480e4fa88294057911c68b96d65ddb4f3826759",
+      "head": "b138f58b39a34c0b655d7366518b65432d68a7ac7a993e020ef28fefc8d46ed9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-attack-roll-advantage.d.ts": {
+      "base": "7a9b6ed591029d2affc1dfa23b58e73b5bac00970abd57e18106c91f8fec090c",
+      "head": "7c056d7627ab460c16f281538c768e11ddd34d67c7cabac37f808aba65d427cd"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition-immunity.d.ts": {
+      "base": "23eb8b6eec4db917ad85288eb0bc7ba75765a2c8ff54eb40a625a25caa527f18",
+      "head": "1f14b71de447c94835666a6d3db3695a1ca065cdd6ec970f4393e8f5eeabcc77"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.d.ts": {
+      "base": "c3fd1ea18ec9a5a62b390be030bae130e81c38e96b40d72fb3a6b9db1465da53",
+      "head": "993556378fea9c26b6d9b9c4e5bd74b26223c5f7150078193f1d058e346d809c"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.d.ts": {
+      "base": "d5243903cf92f6ce23f9fbe52ee15e834773c86a74d21ff6adc7c6e262dc9b8a",
+      "head": "15d89465dc6cba2551c0dcf32f32792d00b24c85af621e2b3e93c4583ccf7b36"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.d.ts": {
+      "base": "aa96510877b6ebcaff1b8909b892d976a2b22335ff5a79b68d788ce970bd19d6",
+      "head": "dda06fefa666220b6d0c95f704a15e9766603471a515b1d4e2cc11ff1715d8b7"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-teleport.d.ts": {
+      "base": "8ef68f5b564c6ff35e1d93796a9bd6641ad70ccb04557a4184afa64d551cea2c",
+      "head": "f994d0b284dfbc3cdd914f67e0f0f3e86b3cc6ec3fefeab03a3afab608f91cc4"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-transformation-mode.d.ts": {
+      "base": "ccfdf6ee28721597655c9a94bf269983e4f6a01ce51276b903eb7ecec0741e1e",
+      "head": "fc594f9dd814fdc36123a48ea4c428ba3a4d609fcf2e5c7044722dcb8abb7cf0"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.d.ts": {
+      "base": "e57196b0bc2a310e527ff3b6c628d750d587a98371c8f642c49de3e1534d9c04",
+      "head": "1e53993285af9ebfd5b5d44f1a14d5fc030528e612dc368df5f75e4852f34bbc"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-attack-damage.d.ts": {
+      "base": "79d06320f5c055bda4ab5b51dda075de6624b235288230ec964003d663ff2707",
+      "head": "a963844bb1367238d6362462136eb4bf325ef547f062b719a4a6cc561385ab62"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-cast-interruption-reaction.d.ts": {
+      "base": "11c80b409059292bb42ccb667ea42141186401560486e3f64ae5b68294ef4349",
+      "head": "680fbd191383b04f335ffd27e6b400f3e71e2a7eedcbeb204bcea138c7feeca5"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.d.ts": {
+      "base": "78f52ec83aa3fc8f08850a19977caa5ba0c5cd084468a4c8bae7ea5e029f14f7",
+      "head": "33ee506cbbf8411abe5e7aea046723ef2532aacc0d6c4264f8b7367b841d85b8"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/staged-save-condition.d.ts": {
+      "base": "9da085513d2742639f5fdd22e07b958c5e7af710fb9b4ee0a5efe948d2e5eb99",
+      "head": "500b85799025694267a7df3a897d347f1fa1fa2e66015b087b818e9493ddd351"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.d.ts": {
+      "base": "2e6b82887e5f8368941ed4a679235c15f522f9f2cdf5bab92bb36923e0dd2f9c",
+      "head": "053ecf38fd31badc6fdd1028a89f2e1487ef390d8a8cfa9f60a62e961237650f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.d.ts": {
+      "base": "a0a79119b5c6162bda6b85f7b028bff681e57e243429c379d6c48f4c0709788a",
+      "head": "b6cee9978e16a509b26dee2fdc672fd2fdb09f83e25ab4a2e2248905465b9f8d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/triggered-armor-defense.d.ts": {
+      "base": "a2458ac405684ffc634d17a2e7ab52efe0ac1327187b31ae5771ff746d855ee4",
+      "head": "d0a92539ac7b51d3c3c4f25cbebc1ca37be4526eb3fea4678e713cd83dd9771f"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.d.ts": {
+      "base": "34c7f7a99c0e51b010fa247b0d314bb9c87b9447abe304c0fd9009998fd681a3",
+      "head": "1851991afac884e7204b1f52a4ab04d5db4cf59aff292746b35793926f7d19aa"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.d.ts": {
+      "base": "5454ab3d2e84875c1d138435ad8cd075a8254d68c6b9fa212fe6dee88893671d",
+      "head": "1db665e2f56f4def96383a871bafd9f43ca6b46b26f5cec3f3816eef6b4e1331"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.d.ts": {
+      "base": "5401d6862532bf7e019092bb98ab999454eae51989e6346c6e1766d74a230286",
+      "head": "1bc7846c5c0f732d8d711394d280c28293d80246c07eef2aa97617e6221acacc"
+    },
+    "packages/battle-runtime/src/battle-state-execution.d.ts": {
+      "base": "ab9ec06dcf9a0679301787469cc2a9184e7c1c97eed4698e17e8f2b428b8c5b7",
+      "head": "060264c7de10aaecd0801c34d16b2a7418aee9b9ad57bb9a10e1a6a07432ddbc"
+    },
+    "packages/battle-runtime/src/battle-subjects.d.ts": {
+      "base": "14245e1da6ba89d86cb178f68022d7063b6793d44150e85648aa51af059959e2",
+      "head": "c3aea8546fbdede1c9c0d1de400024b02548a403cd19791a8c4bba6d0bba9ee9"
+    },
+    "packages/battle-runtime/src/creature-spell-procedure.d.ts": {
+      "base": "f4b09839255261a22b987b17f5eef538e7513497c501dcc309b49c8e89b7ad69",
+      "head": "26731252e363abde6365b7ceb1b354ea71d108ce00fe72f280a2d6dea8a0c9a7"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.d.ts": {
+      "base": "5b266b7137ff15319699fb0d16561c1014e9fdba6da162570900dfdc0cd45337",
+      "head": "d005247f24ce4229ed78d93ffde4ca84f2fac0aa011f499c844ef25413bed67a"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-invocation-casting-facts.d.ts": {
+      "base": "19f543022eead6d4c4045f342e10fe9280f7ea1e57057ab1043ec809618f0cd1",
+      "head": "d4961e76a58be8bd5e7c60a5650e53a725be8c8e9ce5204b46c8d8f64cfac608"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.d.ts": {
+      "base": "494e5768292239f0cbaf31ee71e78d6403b9aa5246b0fb58f70bfb95b6c8194f",
+      "head": "6c03bc776df264668ee36dd28528793d3408899170be4f92637b1f4fdca7d054"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-rule-facts.d.ts": {
+      "base": "d735191123abbbc107a38089ffbcbde43db905bdd35750429a80bc9e53ffacce",
+      "head": "5abb5b4e7fdf737117cba66f645185b092f9d6fd92f573e618ce70c920ad44ed"
+    },
+    "packages/battle-runtime/src/procedure-execution/weapon-attack-override.d.ts": {
+      "base": "d5c6039462d27d3dc3645546fcfedf488896343c8509624bbc433f20879b19d2",
+      "head": "97b378e06714dfd3bf43aee447aeb6a9b128502508eaf506740a5a6686fff633"
+    },
+    "packages/surface/src/surface/schema-nonspell.d.ts": {
+      "base": "3e9e078daa8e2c320552a22d003b1300b6591b9426b6f66f6d3090b197cc41f2",
+      "head": "f9d93a1cbda404f110165b20a3463b9cc73ca76804fbef8fa70b3d3e90083550"
+    },
+    "packages/surface/src/surface/schema-spell.d.ts": {
+      "base": "99d77d544d612f8938123724214cd0419e5637989c9c6cc0392d139b720a581c",
+      "head": "0157ef8eee4a6db039ef944934d00b480204e262ac256c301115ac59e94b4b12"
+    }
+  },
+  "receiptsSha256": {
+    "binding.json": "ef697cbce274fb0737b46f05f7ed242d492e4433e4388455f9b2236890cab1f7",
+    "api/comparison.json": "4b9ea5a190b525cd8fd6a3f2b5fa8a07f8461da5789adbc5f94f978307065f52",
+    "api/physical-manifest.json": "82a1ba3915e1ce6d53c24cb57a8e18c5dad2e7d788a0a98675b7a5281acaea25",
+    "approved-declarations.json": "cc6c7c26527b426ccef6507a0b7a66a1120b0145f3453c63258e6efea5ae4403",
+    "api/complete-declarations.diff": "9e5b4f3d492a50b0e55b893bcbf9cd33f6598956cfd742976ac57540c5d54ef7",
+    "api/child.json": "467642b2e5bc3518c17e33754be48ad8e8761a0a1452c47be0d54817a52ad110",
+    "api/native-version.json": "014d94fc6860a444033cf8e497663c214e5c111a85d8de6aeb34be79e1527c79",
+    "api/native-version.stdout": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a",
+    "api/result.json": "b44a9d69710908c5b4ca9f50d2bd1fa72d06f0c904cff23959a1ca00884dcbac",
+    "api/api-bundle/declaration-review.json": "a2efae177aa337ed463782485c6c369066978314e10b9a956fbb99334c79d8f1",
+    "before-actual.json": "df55ae2096b8a8ff3c90b13fc036c22d184185e7cc65e0748ed3b250b751ec14",
+    "after-actual.json": "df55ae2096b8a8ff3c90b13fc036c22d184185e7cc65e0748ed3b250b751ec14"
+  },
+  "fullDiffReconstructedEqual": true,
+  "actualMapsEqual": true,
+  "originalChildExit": 1,
+  "reportSha256": "373f88d955d8ed3bb928145ab0db8f3346eed895eb280de64ad159efdfaa7d1f"
+}

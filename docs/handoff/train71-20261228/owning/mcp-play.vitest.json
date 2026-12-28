@@ -1,0 +1,269 @@
+{
+  "numTotalTestSuites": 6,
+  "numPassedTestSuites": 6,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 22,
+  "numPassedTests": 22,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 2,
+    "total": 2,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798422423300,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Dispel Magic on the regular surface"],
+          "fullName": "Dispel Magic on the regular surface ends Charm Person on the Fighter it is cast on and not on the other",
+          "status": "passed",
+          "title": "ends Charm Person on the Fighter it is cast on and not on the other",
+          "duration": 3391.9439219999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Dispel Magic on the regular surface"],
+          "fullName": "Dispel Magic on the regular surface ends Charm Monster on the Ogre only with a check of 14",
+          "status": "passed",
+          "title": "ends Charm Monster on the Ogre only with a check of 14",
+          "duration": 4775.859734000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Dispel Magic on the chatgpt surface"],
+          "fullName": "Dispel Magic on the chatgpt surface ends Charm Person on the Fighter it is cast on and not on the other",
+          "status": "passed",
+          "title": "ends Charm Person on the Fighter it is cast on and not on the other",
+          "duration": 4542.280408000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Dispel Magic on the chatgpt surface"],
+          "fullName": "Dispel Magic on the chatgpt surface ends Charm Monster on the Ogre only with a check of 14",
+          "status": "passed",
+          "title": "ends Charm Monster on the Ogre only with a check of 14",
+          "duration": 6229.328435999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 0.9042730000073789,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422481727,
+      "endTime": 1798422500667.9043,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/dispelled-charm-played.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface charms the Ogre until the table reports its activity done",
+          "status": "passed",
+          "title": "charms the Ogre until the table reports its activity done",
+          "duration": 3453.7041489999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface refuses each wrong answer and lets the cast be withdrawn",
+          "status": "passed",
+          "title": "refuses each wrong answer and lets the cast be withdrawn",
+          "duration": 3634.2226470000023,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface keeps the Ogre charmed while the caster turns a blow with Shield",
+          "status": "passed",
+          "title": "keeps the Ogre charmed while the caster turns a blow with Shield",
+          "duration": 2125.3528970000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface does nothing to an Ogre that saves",
+          "status": "passed",
+          "title": "does nothing to an Ogre that saves",
+          "duration": 994.5322869999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "status": "passed",
+          "title": "ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "duration": 3518.3711890000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when the caster damages the Ogre",
+          "status": "passed",
+          "title": "ends when the caster damages the Ogre",
+          "duration": 1919.0369280000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when Dispel Magic is cast on 'the Ogre'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the Ogre'",
+          "duration": 1656.178509999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the regular surface"],
+          "fullName": "Suggestion on the regular surface ends when Dispel Magic is cast on 'the spell on it'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the spell on it'",
+          "duration": 1652.534044,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface charms the Ogre until the table reports its activity done",
+          "status": "passed",
+          "title": "charms the Ogre until the table reports its activity done",
+          "duration": 3354.2968180000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface refuses each wrong answer and lets the cast be withdrawn",
+          "status": "passed",
+          "title": "refuses each wrong answer and lets the cast be withdrawn",
+          "duration": 4116.152099999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface keeps the Ogre charmed while the caster turns a blow with Shield",
+          "status": "passed",
+          "title": "keeps the Ogre charmed while the caster turns a blow with Shield",
+          "duration": 2599.919240000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface does nothing to an Ogre that saves",
+          "status": "passed",
+          "title": "does nothing to an Ogre that saves",
+          "duration": 1256.6756810000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "status": "passed",
+          "title": "ends when an ally of the caster damages the Ogre, not when anyone else does",
+          "duration": 4431.719492000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when the caster damages the Ogre",
+          "status": "passed",
+          "title": "ends when the caster damages the Ogre",
+          "duration": 2579.431693999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when Dispel Magic is cast on 'the Ogre'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the Ogre'",
+          "duration": 2298.762616,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Suggestion on the chatgpt surface"],
+          "fullName": "Suggestion on the chatgpt surface ends when Dispel Magic is cast on 'the spell on it'",
+          "status": "passed",
+          "title": "ends when Dispel Magic is cast on 'the spell on it'",
+          "duration": 2223.7915349999967,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 2.499098000000231,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798422439895,
+      "endTime": 1798422481713.499,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/suggestion-played.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+
+> @dnd/mcp@ test <QUALIFICATION-CHECKOUT>/packages/mcp
+> vitest run src/suggestion-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<EVIDENCE>/train71-negative-v1/suggestion-mutant.vitest.json
+
+
+ RUN  v4.1.11 <QUALIFICATION-CHECKOUT>/packages/mcp
+
+ ❯ src/suggestion-played.test.ts (17 tests | 7 failed) 38584ms
+     × charms the Ogre until the table reports its activity done 2566ms
+     × refuses each wrong answer and lets the cast be withdrawn 3474ms
+     × keeps the Ogre charmed while the caster turns a blow with Shield 1657ms
+     ✓ does nothing to an Ogre that saves  1008ms
+     ✓ ends when an ally of the caster damages the Ogre, not when anyone else does  3579ms
+     ✓ ends when the caster damages the Ogre  1876ms
+     ✓ ends when Dispel Magic is cast on 'the Ogre'  1670ms
+     ✓ ends when Dispel Magic is cast on 'the spell on it'  1713ms
+     × charms the Ogre until the table reports its activity done 2396ms
+     × refuses each wrong answer and lets the cast be withdrawn 3870ms
+     × keeps the Ogre charmed while the caster turns a blow with Shield 2137ms
+     ✓ does nothing to an Ogre that saves  1278ms
+     ✓ ends when an ally of the caster damages the Ogre, not when anyone else does  4485ms
+     ✓ ends when the caster damages the Ogre  2439ms
+     ✓ ends when Dispel Magic is cast on 'the Ogre'  2196ms
+     ✓ ends when Dispel Magic is cast on 'the spell on it'  2230ms
+   × what this file plays is on record 5ms
+
+  Snapshots  1 failed
+ Test Files  1 failed (1)
+      Tests  7 failed | 10 passed (17)
+   Start at  01:56:26
+   Duration  56.72s (transform 11.77s, setup 0ms, import 18.00s, tests 38.58s, environment 0ms)
+
+JSON report written to <EVIDENCE>/train71-negative-v1/suggestion-mutant.vitest.json
+<QUALIFICATION-CHECKOUT>/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/suggestion-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<EVIDENCE>/train71-negative-v1/suggestion-mutant.vitest.json`
+Exit status 1

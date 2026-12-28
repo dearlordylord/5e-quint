@@ -1,0 +1,67 @@
+{
+  "actualExit": 0,
+  "numFailedTests": 0,
+  "numPassedTests": 5,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Dispel Magic on the regular surface"],
+          "fullName": "Dispel Magic on the regular surface ends Charm Person on the Fighter it is cast on and not on the other",
+          "status": "passed",
+          "title": "ends Charm Person on the Fighter it is cast on and not on the other",
+          "duration": 4920.1699020000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Dispel Magic on the regular surface"],
+          "fullName": "Dispel Magic on the regular surface ends Charm Monster on the Ogre only with a check of 14",
+          "status": "passed",
+          "title": "ends Charm Monster on the Ogre only with a check of 14",
+          "duration": 5377.9760080000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Dispel Magic on the chatgpt surface"],
+          "fullName": "Dispel Magic on the chatgpt surface ends Charm Person on the Fighter it is cast on and not on the other",
+          "status": "passed",
+          "title": "ends Charm Person on the Fighter it is cast on and not on the other",
+          "duration": 5531.339462,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Dispel Magic on the chatgpt surface"],
+          "fullName": "Dispel Magic on the chatgpt surface ends Charm Monster on the Ogre only with a check of 14",
+          "status": "passed",
+          "title": "ends Charm Monster on the Ogre only with a check of 14",
+          "duration": 6697.412678000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "what this file plays is on record",
+          "status": "passed",
+          "title": "what this file plays is on record",
+          "duration": 2.5316879999954836,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798423171378,
+      "endTime": 1798423193907.5317,
+      "status": "passed",
+      "message": "",
+      "name": "<QUALIFICATION-CHECKOUT>/packages/mcp/src/dispelled-charm-played.test.ts"
+    }
+  ],
+  "classification": "ROOT MUST READ names/messages/controls; no automatic intended-failure claim"
+}

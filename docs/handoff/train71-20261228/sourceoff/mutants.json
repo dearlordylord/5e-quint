@@ -1,0 +1,38 @@
+[
+  {
+    "name": "suggestion",
+    "leaf": "packages/battle-runtime/src/battle-reducer/suggested-activity.ts",
+    "currentSHA256": "95a00d5b31945877bec1d88b10ecf39c5259b801e8d265d68b86e145595ab0cd",
+    "mutantSHA256": "bf8174c107ce7db4329ee6bb17e5df2b2612b32fbb13744b3123b509acb5fe08",
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/mcp",
+      "test",
+      "src/suggestion-played.test.ts",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json"
+    ]
+  },
+  {
+    "name": "dispel",
+    "leaf": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts",
+    "currentSHA256": "95d22e256b26462db421747b72f09951afc220bafbe035bfbd8ba3ac4401fd28",
+    "mutantSHA256": "78f53e59ae1d58a4e02d19408266d1dfe4f5e337290d9d593f3bf3969ee1b3fb",
+    "argv": [
+      "pnpm",
+      "--filter",
+      "@dnd/mcp",
+      "test",
+      "src/dispelled-charm-played.test.ts",
+      "--testTimeout=300000",
+      "--maxWorkers=1",
+      "--no-cache",
+      "--reporter=default",
+      "--reporter=json"
+    ]
+  }
+]

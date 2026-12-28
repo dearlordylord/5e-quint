@@ -1,0 +1,1 @@
+rules-kernel-coverage: plans/rules-kernel-coverage/generated-reports.sha256 is missing or stale. Regenerate the report receipts with this check's --write flag.

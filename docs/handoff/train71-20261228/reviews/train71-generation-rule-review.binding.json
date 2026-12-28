@@ -1,0 +1,54 @@
+{
+  "verdict": "ACCEPT_PROVENANCE_ONLY_DELTA",
+  "source": "892c373f9619b50d86f6409245047152dd523e6f",
+  "tree": "bad716b29e92fc443881e97203940cd3325e1632",
+  "manifestPath": "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json",
+  "beforeManifestSha256": "c6c62720667c91562b1b941f02efdb6b780ff47a002f191f5d112a68ecec65ee",
+  "afterManifestSha256": "75256bc8e88cf4bf9b7ede96a3b563f5a304c4f86cf88fd33934546eb900cfa6",
+  "inputUpdates": [
+    {
+      "path": "plans/rules-kernel-coverage/obligations.jsonl",
+      "before": "a6161e753fd8f64e54099a73cb7f977f481062ed4dc921c5081afc2c09544eda",
+      "after": "df955d7b05fbb3538b81873e7b9d60d888cfcd5eedfee2d1abc3993fac2861f7"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
+      "before": "bc07cf502215a060ca3920e4edb8d3cc4e157b5c0e6fc938a9ad0ee7353898a3",
+      "after": "409dde9ac64eb58e341105a0a57e152855fdb1620e25d211989d9f0a99148e88"
+    }
+  ],
+  "semanticJsonUnchanged": true,
+  "retainedSourceBodiesVerified": {
+    "before": 11361,
+    "after": 11361
+  },
+  "reportBodiesVerified": 32,
+  "guardMapEquality": {
+    "critical": true,
+    "gitblobs": true,
+    "head": true,
+    "index": true,
+    "inodes": true,
+    "modulemap": true,
+    "shared": true,
+    "tree": true
+  },
+  "existingChildExit": 0,
+  "existingControllerExit": 78,
+  "seconds": 356.732253074646,
+  "receiptSha256": {
+    "root-first-verification.json": "0b502c19aaa35248f609e4d410c0bf7f5310f89f209b3b81fe128b08089a53cf",
+    "first-controller.exit": "b03c70ff0d641a363f1a021413a098dce02e4c68b75f3a47aa10044f42ee1784",
+    "first/public.child.json": "8503f9fe73b1d4025d441efafbf86f816c742a014d132757a69f6d2d02b257d9",
+    "first/actual-child.json": "3dfe66953b000c5439ec154bc7e6dbf89a6cee83674576bdd0b5c3ac61d3063d",
+    "first/result.json": "411eab3ed39308f081eed02e5a254537d70dd09aeadb5900a07df01627eeb7f1",
+    "first/report-verdict.json": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+    "first/before-bodymap.json": "a40a8075f86055d41d855c5d40ab2f69bf744e1160fd8ba0e784bcc2e154ce1e",
+    "first/after-bodymap.json": "f69008428217676933394757f11fab241ecdb86a848694d07657a2413c4adcaa",
+    "first/before-source.json": "685737efe439a1f5c7f8522f031a51ca4e29e670c3cd842fcd1f48fe1c79dffe",
+    "first/after-source.json": "6eee617c7845b059916761ba31421e1c091eb70520cc53838e3dc21ed63f9c49",
+    "first/public.stdout.log": "e21a729fc577fe593fc96c818fda29eb8da66f823f506251e11c841624aa1226",
+    "first/public.stderr.log": "0b83d36671dec929671a6ac8cd82cbb76a6c8cdd48bcecf801640051bb495356"
+  },
+  "reportSha256": "95790f4b38a69d3749f9f1bde94eb98158c56b0d1b10e7c2ff489047f2bdb78a"
+}

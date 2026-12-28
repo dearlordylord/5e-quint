@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/unit-profile-coverage-check.cjs",
+    "--render-reports"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "exit": 0,
+  "startedEpoch": 1798422715.8040924,
+  "elapsedSeconds": 139.54510688781738
+}

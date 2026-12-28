@@ -1,0 +1,18 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-28T02:05:42Z holder: unknown
+[mbt-proof-check] acquired: pnpm at 2026-12-28T02:05:42Z after 161ms
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/extra-attack-count.mbt.test.ts:33: cannot read extraAttackMbtInitAction(additionalAttacks)
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/extra-attack-count.mbt.test.ts:54: cannot read extraAttackMbtInitAction(additionalAttacks)
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts:344: cannot read init
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/selected-identity-witness.test-support.ts:197: cannot read witness.specFile
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/selected-identity-witness.test-support.ts:214: cannot read witness.specFile
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/sorcerer-metamagic-route.mbt.test.ts:145: cannot read replay.step
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/stat-block-attack-resolution.mbt.test.ts:686: cannot read configuration.quintInit
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/weapon-hosted-attack-and-riders.mbt.test.ts:616: cannot read specFile
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/battle-runtime/src/weapon-mastery-property-route.mbt.test.ts:71: cannot read replay.step
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/character-battle-runtime/src/reducer-route-connectors.mbt.test.ts:1961: cannot read input.specFileName
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts:2472: the options contain a spread
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/character-sheet-runtime/src/find-familiar-ritual.mbt.test.ts:418: cannot read step
+Not warmed, compiled when the test runs. <QUALIFICATION-CHECKOUT>/packages/character-sheet-runtime/src/reducer-route-connectors.mbt.test.ts:2092: cannot read input.specFileName
+stderr | packages/battle-runtime/src/suggested-activity.mbt.test.ts > a suggestion ends as its model says
+[quint-connect] seed: 0x7171 (compiled-input path)
+

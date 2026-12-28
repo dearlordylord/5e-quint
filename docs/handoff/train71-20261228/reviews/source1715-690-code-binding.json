@@ -1,0 +1,627 @@
+{
+  "verdict": "SOURCE ACCEPT",
+  "head": "69033a431e94ff16bf7091905f0b0685c72bcfe7",
+  "tree": "3a9ee611859cb6facdecb56e440bc4bebfddfea8",
+  "destinationBase": "604fa0faf8db9d58b39cdf7bbe1bf31aceb353cd",
+  "authoredMergeBase": "dd4d46a7c9a1c782af0d188bcf0ce035f95ad475",
+  "authoredChangedPathCount": 119,
+  "authoredChangedPaths": {
+    "ASSUMPTIONS.md": {
+      "sha256": "2c551cc3cd7a3897b505ebc68637000abb13c161702a991262f794fb656d5730",
+      "bytes": 32995,
+      "blob": "755a94d4eda6b114610c29339889b833f5921678"
+    },
+    "cyclomatic-complexity-baseline.json": {
+      "sha256": "b326d830085fb760e609358885d9da049c363dc26ff0dd5fe825426306778e0e",
+      "bytes": 45500,
+      "blob": "632ab162f01b07ddaface8255121876389f697ac"
+    },
+    "docs/assumptions/spells-items-weapons-and-classes.md": {
+      "sha256": "7c8b4140a6df2f86a04f6bc5e14982f0b7a889fe2977a7cb8b57702a10b9768d",
+      "bytes": 55490,
+      "blob": "9395ae02a38b7a38abde372e02d53ecc418bb24c"
+    },
+    "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt": {
+      "sha256": "5f528588fa057c4b329da23ca195a69048498621b805b5d6c383a6db78971b5a",
+      "bytes": 4791,
+      "blob": "2d1ff09e475aa81517f09877ea468d7c7f45fc69"
+    },
+    "packages/battle-runtime/package.json": {
+      "sha256": "d9349fe0a0c9c8b8eede9aafd756a803c1e51e5c032ae14d0b0e003a4cc5a0e5",
+      "bytes": 14582,
+      "blob": "d14eded7be882cfa558e11fdb61defe442784895"
+    },
+    "packages/battle-runtime/src/active-effect/condition-ledger.ts": {
+      "sha256": "4f651c33db321b4a2289cfa799c2b8f65d0425ce1a6bb6c341cd257519901561",
+      "bytes": 12951,
+      "blob": "8965be109a945d09461fc4ad5f5b302a61441627"
+    },
+    "packages/battle-runtime/src/active-effect/execution-vocabulary.ts": {
+      "sha256": "7f31a2c4492083b0b9693f9fae437492bd683fd2ded4c8c42abcace0232eba9f",
+      "bytes": 4942,
+      "blob": "481d9e518066cc08445f158e9366028525d9f13c"
+    },
+    "packages/battle-runtime/src/active-effect/types.ts": {
+      "sha256": "44846d5ebef88849d05578666cdbd23114a1dcf01f2e5dffff5f192e33ad1b91",
+      "bytes": 70139,
+      "blob": "30b8b4d9b27ae525133b4baa1a370986e942d756"
+    },
+    "packages/battle-runtime/src/battle-act-composition.ts": {
+      "sha256": "32c748aa9977f274d0a91fec17689aac27eb57a3f09e295f4c8e21af4521a0eb",
+      "bytes": 79507,
+      "blob": "9b6ec20984799d2f48bf71da84ae124d5cbf318a"
+    },
+    "packages/battle-runtime/src/battle-action-cancellation.ts": {
+      "sha256": "68ff0d58b4356b45ffed51f7e750a3e7890ae6f0d6294bcf9fbd7950ed51380a",
+      "bytes": 9360,
+      "blob": "d3ff546147fc87ed2f74432046c6d5be5e62e4fe"
+    },
+    "packages/battle-runtime/src/battle-protocol-kinds.ts": {
+      "sha256": "e59bfead1bc7d782a61e9cbd53b7c3eaa9ce521a063c50e0e0d788f74aea3860",
+      "bytes": 21867,
+      "blob": "468928770c8d0b2f8148c8ab5142a1c7cc3d72fc"
+    },
+    "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts": {
+      "sha256": "9e610bb272df77c43c7399d7e086ebb2170ba5848a4989dd4e523a0193fa2076",
+      "bytes": 9436,
+      "blob": "832d9c87a55119d8dc417aa64ca4d6e210b17356"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.ts": {
+      "sha256": "b05512cce48d57dc6a6596e0063c3f284bbb086a6c63b2fbabe59a9221a9b000",
+      "bytes": 453619,
+      "blob": "b87777dacf9073d96b013a69fc35aab4f1eadc47"
+    },
+    "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": {
+      "sha256": "ed2c69cddc43256cf9b9d3d758eeedda19bcc559e534fa418da75b86d6eaa3db",
+      "bytes": 93693,
+      "blob": "07266525f178dc17975dd6ed661ca53ff44dce68"
+    },
+    "packages/battle-runtime/src/battle-reducer/codec-building-blocks.ts": {
+      "sha256": "bc5c0824e32155a527b6b990acfcf79f625bd003da3bf0fc50edae119aa15bca",
+      "bytes": 39039,
+      "blob": "40b9596ba6f0bc874908c97af8bc0a24df1f21c3"
+    },
+    "packages/battle-runtime/src/battle-reducer/compelled-behavior-halt.ts": {
+      "sha256": "1c4598e93e849393c5f41578dcb39e8b21de498fb08e75e479833ea0d52655d8",
+      "bytes": 6673,
+      "blob": "9049349c29776fcf6d98c06b421cddea278ad762"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-apply.ts": {
+      "sha256": "c666018dd353c24eaad3772bb3840736a05865505cbf99dbf47db997ff0d1ccc",
+      "bytes": 92894,
+      "blob": "06dee46cba26379d3b6a09ae6999d1d358622eb1"
+    },
+    "packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts": {
+      "sha256": "80a6d2499ce8dfb29783656770cc2a51553cb51d44859c7bcff5b243df154968",
+      "bytes": 27801,
+      "blob": "0afabced88852a2598aea64787e7c324b96e3177"
+    },
+    "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts": {
+      "sha256": "c79e043a70db520af2eb955ccec35b3cdd926a978feefd2820e1d76a74aaa54b",
+      "bytes": 10818,
+      "blob": "bd27d96058fe5387e7ba812ddbd18aed5c9984b2"
+    },
+    "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
+      "sha256": "232b14be51ad074033c0dee43545ca6090ef786e2b50b635c006fb4c0e85dd79",
+      "bytes": 81333,
+      "blob": "ca0b0dc7144ddf50fa5503b8f222a33c7994cd5b"
+    },
+    "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts": {
+      "sha256": "759765051be1e1de6d52d44e2cebdaabdb1f7d08cd47402a03828b4f81f479fa",
+      "bytes": 119274,
+      "blob": "1d55a9d66a32d95190f11432e58777dc8982e547"
+    },
+    "packages/battle-runtime/src/battle-reducer/magic-suppression-ongoing-effect.ts": {
+      "sha256": "eb4c5281115e3446716365583dc94d71065b447a0b55d48ec000d64b4649fcc8",
+      "bytes": 4905,
+      "blob": "b13006574fb5bc7f7f5384a62246022ccb64c833"
+    },
+    "packages/battle-runtime/src/battle-reducer/reducer-route-state-query.ts": {
+      "sha256": "3c5f41ea4ff504843a7f7a6f8e5a2135ad7b03325e21c8f56505968081e8b38e",
+      "bytes": 3613,
+      "blob": "f9c9b2e3bea38a496a0b89fdd667b00e90c7079c"
+    },
+    "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts": {
+      "sha256": "7dd5cba27c279691cd8a6839bd271140750b7aaff1bf63bc406b660c1c184601",
+      "bytes": 6084,
+      "blob": "b6cb7dc065d24f09c7e2cbd1df0a0f58b3b1afa9"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts": {
+      "sha256": "e2d4454bb4801183f502a4c4128784f2df039d419f456222e3dbafdcd5631284",
+      "bytes": 224053,
+      "blob": "a159f4bcba821598862bfaadb872e7222797b55b"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts": {
+      "sha256": "95d22e256b26462db421747b72f09951afc220bafbe035bfbd8ba3ac4401fd28",
+      "bytes": 63689,
+      "blob": "c12ff0b1f0cf193b58f605935eeaa66d405cd2a2"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gate-profile-admission.test.ts": {
+      "sha256": "8f5fd5e347b95af6ea799e620d3d2c2a3009e63f3c3afc0b26f3d7cf54a49a1f",
+      "bytes": 39685,
+      "blob": "1a9ad7fbf2ca9a2f82829a854c0db9a0f97d35ba"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts": {
+      "sha256": "4b9dc9896cf6d645c64533312731dd6dab3d5d01c77df378d35be181eb832fa8",
+      "bytes": 11702,
+      "blob": "0b6b52f620aaf124c20445012993ca582db250c3"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-target-prerequisites.ts": {
+      "sha256": "d1a5c0ce5ee04e6dea0c208522a0e32ea165d446f863eea371c37d3fc327b4ff",
+      "bytes": 4232,
+      "blob": "dfa3dd4af83e2aba6a564213cbc2562d5ddcb53a"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts": {
+      "sha256": "b612faeebe9fcc4cfd596f557759a6ba01983da679a8f5923670dafb26119196",
+      "bytes": 138809,
+      "blob": "d7400b565993a47d4a26e58ccfa8d8adf3435008"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-profiles-admission-result.test.ts": {
+      "sha256": "408e41c905071b40cbb08f648f0e0d76d69e2b7fa1bc8c5ee282e371ae4b9ddd",
+      "bytes": 13398,
+      "blob": "0edb913dd01b28f9b45a0aec537dcb9db07b8b2d"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
+      "sha256": "bfe9e7d819db1e072a3f424331225a80fe621ec9485b0a140ee7e338fe764025",
+      "bytes": 64783,
+      "blob": "39ece0a786cc2b27bc32340134530ef8261d7ecd"
+    },
+    "packages/battle-runtime/src/battle-reducer/suggested-activity.ts": {
+      "sha256": "95a00d5b31945877bec1d88b10ecf39c5259b801e8d265d68b86e145595ab0cd",
+      "bytes": 2913,
+      "blob": "88f0a24c3c24e3a22e79f627c2bf860e3214283a"
+    },
+    "packages/battle-runtime/src/battle-state-execution.ts": {
+      "sha256": "de728e40b099a5ca0eab99429099d0cd23c75b6698b80496b399d3a0c1601b6c",
+      "bytes": 487467,
+      "blob": "c415b93bee3a7a696806ad1b53e8736cda36622c"
+    },
+    "packages/battle-runtime/src/battle-subjects.test.ts": {
+      "sha256": "8c55b83ee3cb448ec3fe98334bb66e266e187f124df8ca2db7faab33fcac60d8",
+      "bytes": 30857,
+      "blob": "14519f6f6e895a0334ae5cb54f3ae01958a6b95b"
+    },
+    "packages/battle-runtime/src/battle-subjects.ts": {
+      "sha256": "56551756e42934e38e000834007b2822b9d1e6585ed86e70775efb17c57f9c23",
+      "bytes": 104680,
+      "blob": "3c22b10bcb5bc6815addfe137bf15146d389f98b"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts": {
+      "sha256": "fd0a522a8be9b0653ae2e794bf442df742a1a582b5e9fb643e6d2813e3a631cd",
+      "bytes": 17270,
+      "blob": "3959643d018a603b8bdb40bff677bd55b9ce216f"
+    },
+    "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts": {
+      "sha256": "45b20c395fc1e4f3f54be460509b94b14609280d0157333798b550030ecc2f06",
+      "bytes": 98120,
+      "blob": "696bb0f3a04ee881cba9c01d314a8800f6080359"
+    },
+    "packages/battle-runtime/src/spell-procedure-execution-admission.ts": {
+      "sha256": "2c0f148a9a27e41599df028f82697043b3f8227ae72914bf2aea87bc7bb708c5",
+      "bytes": 46796,
+      "blob": "042b2b6836e3d2cbf3e0fd1ac6e497f0f9bc8464"
+    },
+    "packages/battle-runtime/src/suggested-activity.mbt.test.ts": {
+      "sha256": "42f89b7d395c98af246274cdf1ea219f4d2835224a98f956f67b7b8605ed3fda",
+      "bytes": 10898,
+      "blob": "0b7c9bee96c9a006f0e8e606425cda2c99e46f19"
+    },
+    "packages/battle-runtime/src/unit-profile-admission-catalog.test-support.ts": {
+      "sha256": "feaceb271247c5640576899fe57952c2065b35e6a52d81c23c68e3313622060a",
+      "bytes": 17693,
+      "blob": "493f5ddfe80fc97799a4e720415c4b1035ba89a7"
+    },
+    "packages/battle-runtime/src/unit-profile-admission-dispel-magic.test.ts": {
+      "sha256": "6cc91702fd0e8cd66de07036a6b32e5a6404f13510aafd8014751fe43ae53ba8",
+      "bytes": 118102,
+      "blob": "b45a8c998b3f2cdfd633f651f339dc16f45f90f1"
+    },
+    "packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts": {
+      "sha256": "65e913b413153a26e19187a27858a1123fb34f73796df39186306ff092507873",
+      "bytes": 293415,
+      "blob": "535b2519d62a93c4f934e7f60d33bfe1394997df"
+    },
+    "packages/battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts": {
+      "sha256": "bd2d0210c04460cf1436540a2488c65434d6d1e422ce400022ecc5d8a62a63e3",
+      "bytes": 76826,
+      "blob": "39d2fb086108c178152ba08092dc88997ed57e27"
+    },
+    "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts": {
+      "sha256": "8bd29921128af752098927ecc1e5da808e36c04720dca615845a65ba379e7063",
+      "bytes": 17583,
+      "blob": "7570f71f057a3aeac592ae7ee172197acd6d4115"
+    },
+    "packages/mcp/scripts/operation-accounting-decisions.ts": {
+      "sha256": "cc4255c17198ff4b7d7e5dcde27c0144759fa9a47e9db7c77c0633d4d400a93e",
+      "bytes": 187337,
+      "blob": "e6e22a447e77e6adda9ebd35417d1e3b482e39a9"
+    },
+    "packages/mcp/src/battle-table-fact-instructions.ts": {
+      "sha256": "b291b4ba624b3f084afe5b8c6b6d104de53e67ad73018c0b13077c8c24ba39bd",
+      "bytes": 26341,
+      "blob": "6e099a1fdcf9781e9a3a9a95318005bcdf3c41d3"
+    },
+    "packages/mcp/src/chatgpt/battle-subject-exposure.ts": {
+      "sha256": "2c026250498f8ee0e2fc390e1fff31c43e7a8a4eb8510d069794d8ead460ff9a",
+      "bytes": 8025,
+      "blob": "9537aa34abf665a89f91bb60b0f09dc51abd9722"
+    },
+    "packages/mcp/src/chatgpt/battle-tool-plans.ts": {
+      "sha256": "dd05ea086da5a0170f27d1c37b7c81c1ec2bca8a52de0baff4712c377d9d683d",
+      "bytes": 14449,
+      "blob": "12f6af14254a8280f57e163e5dde16fdb4732fe8"
+    },
+    "packages/mcp/src/chatgpt/battle-tool-registration.ts": {
+      "sha256": "229f96f609942a19413d2f72f7f6fd4fcf404af190e2b093b2526894be0112ed",
+      "bytes": 7146,
+      "blob": "710bdc88db095b53e169625269aaa80a25f0a817"
+    },
+    "packages/mcp/src/chatgpt/table-fact-input-instructions.ts": {
+      "sha256": "2ab96a385b50d0629793b86150e7a7d9dfa2b63bb80cf85bfd0df13beec1d7c9",
+      "bytes": 9823,
+      "blob": "094ec8a8ca9f1cde8bd94a1f3b0092b3eab726a5"
+    },
+    "packages/mcp/src/dispelled-charm-played.test.ts": {
+      "sha256": "f05db9bc297e226053cd55340cfee9a15c435b2e9bb57222d527fa0066ba0d6e",
+      "bytes": 6438,
+      "blob": "17c6b93c7355c9d90444fb7572ccd65ec7b8dce6"
+    },
+    "packages/mcp/src/play-session-continuation-descriptor.gen.ts": {
+      "sha256": "85c21b9199a91eba48c9f75da03eb6891ed7b0cf3b09edd6a7fdddc36be9d865",
+      "bytes": 2281206,
+      "blob": "2d117db824ed3f3631e2c15e8a236a833a0db4d1"
+    },
+    "packages/mcp/src/spell-dialogue/spell-targets.test-support.ts": {
+      "sha256": "1a98cfe6814cf444da7ce19bc827841b04f5b9f3e9754583651a552442c3e31d",
+      "bytes": 7357,
+      "blob": "27e3a7ee94d75cf1c64918638c2377bf32babb4f"
+    },
+    "packages/mcp/src/spell-target-answers.test-support.ts": {
+      "sha256": "cc73bc1c699f95e9238c87d0f2bb8b36f63088ba66dd0fc10c4dcb1be96fc7dc",
+      "bytes": 2613,
+      "blob": "2fd038d6ec789555bef22c7b9dbce73c7327dfe1"
+    },
+    "packages/mcp/src/suggestion-played.test.ts": {
+      "sha256": "9454b898438ecbdfd326a3e834e2fb62fee9f5c8df29e679d5b2cc2407f51f2e",
+      "bytes": 14454,
+      "blob": "004c9053451ea5eb492d1c55201fdd51e493eb32"
+    },
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap": {
+      "sha256": "b78c0837c3b9db179139eea202caba2a6437fdd2d3880fd109cf44f4d156c9bf",
+      "bytes": 31192,
+      "blob": "4abdf39a4b5d11a4e91a0be74c66a402e92749cc"
+    },
+    "packages/mcp/test-support/tool-context/hosted-regular.snap": {
+      "sha256": "c9fa0e00fc365a9441881793c5e43aa4cbae02f9e4f3e41a885c5bd5e7f0fcf6",
+      "bytes": 5708,
+      "blob": "cf2d7fa97691d48ab21ff0a61a718d30f4edb93b"
+    },
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap": {
+      "sha256": "29752941b4bbac909e3f8218c210282a0ed40ade84e9f937ad0b62653972ca62",
+      "bytes": 30782,
+      "blob": "3a6cb7255666e0efee20c3fe23e20d8af523aa64"
+    },
+    "packages/mcp/test-support/tool-context/localProcess-regular.snap": {
+      "sha256": "28102bce2d90a453bfbc536b4f51c4d22b838b70a4cb021e0dce55941f3b0b09",
+      "bytes": 5299,
+      "blob": "e6dda384dfda9d03e5a64eb88ba49f5ec6e9a8a1"
+    },
+    "packages/opaque-oracle/publication/oracle-case.schema.json": {
+      "sha256": "d978a1b0a7a4ea9d9c85c58195d8279dceffdc3c48bb5ad7cebcd984dc0abb3a",
+      "bytes": 813844,
+      "blob": "38574f2d3fa7f73b5287be3c5c60087ae5305d0e"
+    },
+    "packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json": {
+      "sha256": "87857eddc3387db8808c0108c582b56f71c893514f3581e01e8b4cee45ec5f19",
+      "bytes": 814096,
+      "blob": "f1c807e37ac632ab9e708205eec794ff48d3177a"
+    },
+    "packages/opaque-oracle/publication/oracle-trace.schema.json": {
+      "sha256": "a7df1512dcedf19f72acb80e5892bdabb1b76c6babc5de896fc354834c0761e0",
+      "bytes": 2040798,
+      "blob": "9677a479d934d501612cf893a8dce5733ac24abd"
+    },
+    "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt": {
+      "sha256": "4af3a71c24cf8644d2ffec6d266875e1f0ac1273088a9027a33c7658c2d1c420",
+      "bytes": 1931,
+      "blob": "7f9aa4d80414f7c0127a50f65270c9a5fcf428cc"
+    },
+    "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt": {
+      "sha256": "3049c2ed69dc54b335e3c7b9c1be7aef4c418e09e65b022d8346a46d50881837",
+      "bytes": 3016,
+      "blob": "7b378894e69fbd1ae71893613b3cee561d81432f"
+    },
+    "packages/surface/content/suggestion.dhall": {
+      "sha256": "8adf3c860a86cf213d01288b34a39c5d60d8f37573db142f3541e1ad9c8eb1a2",
+      "bytes": 3211,
+      "blob": "911271d8efd5a23d8070056c6b8629d2fd834163"
+    },
+    "packages/surface/content/suggestion.json": {
+      "sha256": "eac8bc9a8cf987028a2a05de0711e50d8abe17fc934174878d02cb51ca76cdd2",
+      "bytes": 1563,
+      "blob": "c0f9aa0d06d67be929ff4ae14e6b9ef508b6c594"
+    },
+    "packages/surface/portable-cases/srd-surface-cases.json": {
+      "sha256": "1bbe2fb163e26ce069077c7ae14d2c6950e089d5e93bda1ea7d17d6893099a71",
+      "bytes": 15258798,
+      "blob": "556f08b193524db8475a93245e1cec49eb7fe12b"
+    },
+    "packages/surface/portable-cases/srd-surface-independent-expectations.json": {
+      "sha256": "08bad52b475ef9bddd343824ea3754595bead8960183867a9f7e9a06dbf49cba",
+      "bytes": 134368,
+      "blob": "004ecbeee84518f9bc4e2179f5fea2e9f5b3e98a"
+    },
+    "packages/surface/publication/srd-surface.json": {
+      "sha256": "b656076813912d813ac1375c318cc20d2809446075b4eb032d7ab79de2d47a35",
+      "bytes": 2801818,
+      "blob": "845ccca239f326e5b9420c0d084d1cbf335335a1"
+    },
+    "packages/surface/publication/srd-surface.schema.json": {
+      "sha256": "2718e5443463c51d02b7a89bafbad4c0707a6c565ec7dac4a4f82c11cea407cf",
+      "bytes": 2207730,
+      "blob": "6f307cb3f3029188b262b12d5ee27cd720c9d497"
+    },
+    "packages/surface/src/interpreter/tracer-rule-labels.ts": {
+      "sha256": "76f9a3ff5b9025c1663364dd7aba00bbb34953b382ba256bcab5fc3b025c0b22",
+      "bytes": 46287,
+      "blob": "8f8d9bbbcf69517be4eaa6c5089a52fd7e31cbed"
+    },
+    "packages/surface/src/surface/schema-spell.ts": {
+      "sha256": "19d96674ba4b196f6a43b832c6a5058b725aa917ec29a2742b391cef7bf8629f",
+      "bytes": 318603,
+      "blob": "006acf30500a3e984d9400e1215ce914f5480951"
+    },
+    "packages/surface/src/surface/unit-catalog.test.ts": {
+      "sha256": "f9f793dfda75adc8c033391ea7eb48cb6faa776c3877a34a544343231b7ae7a6",
+      "bytes": 350590,
+      "blob": "77ee1ff9164aae2d860e7a2176bdb7c760b6d4fd"
+    },
+    "plans/rules-kernel-coverage/generated-reports.sha256": {
+      "sha256": "d900594a07d1693d7f73b5c53bf7c483aecb05a3a5d4d979434b3ea3e5427ddd",
+      "bytes": 104,
+      "blob": "3bb1b76218564f67eef5e995964360fe69ae8a67"
+    },
+    "plans/rules-kernel-coverage/generator-readiness.jsonl": {
+      "sha256": "0653ad0259e792d6e1f5f356f9825f6966390f7e9efc10add481d3a4d4211db7",
+      "bytes": 158717,
+      "blob": "5b06aebd1f780a1f9d8114daf847855aefc68b80"
+    },
+    "plans/rules-kernel-coverage/matrix.json": {
+      "sha256": "731d7a5c9359ba090a528ba0d52c79f4e2fa97d47800cd21aabdc17ef975c178",
+      "bytes": 1563013,
+      "blob": "450bb0d58707bb036cee7f9b2737a1cced1abe62"
+    },
+    "plans/rules-kernel-coverage/obligations.jsonl": {
+      "sha256": "63461fa8141748088c3d03acb568868c072389821e68646abacefc80bebeffd3",
+      "bytes": 518488,
+      "blob": "8e96058af15059cf6141c048c15c46735f12ab26"
+    },
+    "plans/rules-kernel-coverage/profile-obligations.jsonl": {
+      "sha256": "145ba40774105c8ea1787a9bfa0cf0f3d1a2f820350f7fb905820dd343a6074b",
+      "bytes": 37417,
+      "blob": "384e7bfa5b73773d73f1be63096c04adf99f89b3"
+    },
+    "plans/rules-kernel-coverage/qnt-owner-roles.jsonl": {
+      "sha256": "fb8c4e4297a17752b9050e8f173701edc0531af60d8629081136f0c645f06c06",
+      "bytes": 233996,
+      "blob": "efcbb5bb31acbea2437d5da01af4f141c2550bbe"
+    },
+    "plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json": {
+      "sha256": "620398f988f14455a1433a33f99412e36ae9db3cb9a69ece52fa24631f3543ae",
+      "bytes": 77914,
+      "blob": "f8a22e7760476921287b2bc2a219f0c1e296f4df"
+    },
+    "plans/sdk-raw-integration/generated-reports.sha256": {
+      "sha256": "6986ea1a8d963fb2453ff8d1eee4507530d17d1d9b24b04959c91692b7d5f741",
+      "bytes": 122,
+      "blob": "79aa37c19ed4bc0c38ce1b51200ab33cfc9fae59"
+    },
+    "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json": {
+      "sha256": "c197530110744f4e44d925a7c23d390a42ddd4c6f5cdeae4241d3c2f47393d0b",
+      "bytes": 3730675,
+      "blob": "257b2a24e979240e512ab6a3982e646fa8c51733"
+    },
+    "plans/unit-profile-coverage/generated-reports.sha256": {
+      "sha256": "2d15dac880fff3f8216b948fc2af398bf94a79c41c67b648723f5229964ce17a",
+      "bytes": 3716,
+      "blob": "af1d3c56e58479e488213a422827233d33c3fc84"
+    },
+    "plans/unit-profile-coverage/level1-10-full-support.json": {
+      "sha256": "91ee5f9c2c2b656694218ab0c9b0c5f7888ebb11198071acdd0fbd8b170bce95",
+      "bytes": 1062309,
+      "blob": "40d89b92161202b3c17acdf8c82ae3730657165b"
+    },
+    "plans/unit-profile-coverage/level1-10-mining-audit.json": {
+      "sha256": "9a1df6f4dc0f7d146d31d9a5da310035a5e0adc34a935d1a97d1064020e7b098",
+      "bytes": 2349288,
+      "blob": "cae971c0c98bd807615ca9f48b098d9cde63d1df"
+    },
+    "plans/unit-profile-coverage/level1-11-mining-audit.json": {
+      "sha256": "978f6a546316c4995a77eb41743ef10ede160b8a9ed3767dee40a3c7d5f030b5",
+      "bytes": 2549958,
+      "blob": "35ee24c06a2415e1dba80c33f99f938477ed4de1"
+    },
+    "plans/unit-profile-coverage/level1-12-mining-audit.json": {
+      "sha256": "4b78f86ad95d341869b175026d976bd502ddc6c63c9358ba0fa55e1bbe6426e2",
+      "bytes": 2595196,
+      "blob": "c39da415dbd1dab16179926d7b45d60e3cec2419"
+    },
+    "plans/unit-profile-coverage/level1-13-mining-audit.json": {
+      "sha256": "c53cde6d4a65289377309d3cb24f63d2f9dfd6093bafab9bc3f32b5a58509758",
+      "bytes": 2794539,
+      "blob": "0e343697456ffe3961b2768a74db4002c01eda99"
+    },
+    "plans/unit-profile-coverage/level1-14-mining-audit.json": {
+      "sha256": "9b682b13d4ed0ea66289ca69fdf9f67b7ca9d5217c7d0590b75cc0fad890d2af",
+      "bytes": 2836003,
+      "blob": "45f7242711769f6bf9d8a49c207f42f23bb2dff5"
+    },
+    "plans/unit-profile-coverage/level1-15-mining-audit.json": {
+      "sha256": "21b4a4f21d7816fdc3bdd6f1e902a2049b1b50e5362031727986b1109a65ef18",
+      "bytes": 2986806,
+      "blob": "af94be994763e925dfc46b474db46efb21ab0b16"
+    },
+    "plans/unit-profile-coverage/level1-16-mining-audit.json": {
+      "sha256": "771245b5f737bc4c2dd8238dc04664a767ec443dd925f384f90951e6d2c1aaa4",
+      "bytes": 3031568,
+      "blob": "a4a47bc7133e4496bc7e86138d08f808675c8356"
+    },
+    "plans/unit-profile-coverage/level1-17-mining-audit.json": {
+      "sha256": "7ba05d82d4041c0b5e834ef33477b785e2068208b84455916ea903f43e7cc1c7",
+      "bytes": 3194507,
+      "blob": "6db62e1517f651659d8d3a74f22afd9b21dc5514"
+    },
+    "plans/unit-profile-coverage/level1-18-mining-audit.json": {
+      "sha256": "8ebcd04b157d0cb64405a2b79c6af0686ad253343438b8a5ab5f374964c76c66",
+      "bytes": 3238871,
+      "blob": "e8714d969f8cc61ac720151730f2e7eada4ae0cb"
+    },
+    "plans/unit-profile-coverage/level1-19-mining-audit.json": {
+      "sha256": "a58434c99bd2d5796744de95663d3902bdbf5100aca8ea2ddd3ee736e82dddab",
+      "bytes": 3298834,
+      "blob": "63419aab81e6fbb3c3776f343ca922330981581a"
+    },
+    "plans/unit-profile-coverage/level1-20-mining-audit.json": {
+      "sha256": "086235d4c14e1877881319c48ffbb23d493ca1552025a52aefc07c782258bfc5",
+      "bytes": 3345247,
+      "blob": "ebd84d915b6f013aa647f07659195963d497b170"
+    },
+    "plans/unit-profile-coverage/level1-3-full-support.json": {
+      "sha256": "73292e994c989bbb695f35eead8306e0bc71cd184b54a5e06c272ef01724e703",
+      "bytes": 563113,
+      "blob": "f340ac65d85ed44ad2165ea765b580984d6e6417"
+    },
+    "plans/unit-profile-coverage/level1-4-full-support.json": {
+      "sha256": "8b594e0454c84cc915076ebfdbaa314b29a58360d79be6f9151f2543e713ed28",
+      "bytes": 596967,
+      "blob": "d24eb1918349857639702de555ae65a9540c771f"
+    },
+    "plans/unit-profile-coverage/level1-5-full-support.json": {
+      "sha256": "00ed2d6622edf63bbe8a9d06eab99250149f6453da6d0a7c149ba12fd02ce572",
+      "bytes": 746000,
+      "blob": "1d6ec18b38689f2ca9c4c967c50ea96a1a6df1a0"
+    },
+    "plans/unit-profile-coverage/level1-6-full-support.json": {
+      "sha256": "2bef4cf9a7a44cd45eef18080df55351a76ffc09ecb1441b626d9246f7d4a6ab",
+      "bytes": 772434,
+      "blob": "d8d6713e9495fb4cb4fb430f8919add9e6833ffc"
+    },
+    "plans/unit-profile-coverage/level1-7-full-support.json": {
+      "sha256": "a5c671c9c6bf66de8dedab35a6c1d934479feec022b2534f0015c95177733398",
+      "bytes": 905812,
+      "blob": "d605fd77aba4452b6681fd4840cbcca245e1f242"
+    },
+    "plans/unit-profile-coverage/level1-7-mining-audit.json": {
+      "sha256": "dc28f11b5c13af55a839e5db4d8e4dfdc357b78b05fccf8794a99dfaa22fb981",
+      "bytes": 1838299,
+      "blob": "b445fb2b3b3e418438e40fb0f823f7a13c35062a"
+    },
+    "plans/unit-profile-coverage/level1-8-full-support.json": {
+      "sha256": "fc41e8fa8cbee4cb7410aa295b954aadd9a369aba57a6b706ecded129551d416",
+      "bytes": 919935,
+      "blob": "27b0a1b52dab9c28cdbb1ed22d603dacb86641a9"
+    },
+    "plans/unit-profile-coverage/level1-8-mining-audit.json": {
+      "sha256": "884f2af9ce16c8fdcb8b47ef9683041703c4f1f82408c26706a6c8c936ceb847",
+      "bytes": 1893093,
+      "blob": "14570f2a77392842383a9c44c5d456bfc5237062"
+    },
+    "plans/unit-profile-coverage/level1-9-full-support.json": {
+      "sha256": "867be39a5d7cbde085a20146970bc3705813dbc48c760c93132899adad821cf4",
+      "bytes": 1042014,
+      "blob": "8ccbb08c6aa2d052786a54b4a74ccb871c6a6f0a"
+    },
+    "plans/unit-profile-coverage/level1-9-mining-audit.json": {
+      "sha256": "255ebdfc402c96ab9a857ba6632d09a9cae90eef1db2e011926e188454975ee4",
+      "bytes": 2288870,
+      "blob": "82e02c69ef991cf4cac10ca84b054e6412566d8e"
+    },
+    "plans/unit-profile-coverage/plays-owed.json": {
+      "sha256": "3b63254da4236c2d024839a4207748e18fa75fbb8e0c85a8df397472c0864ab7",
+      "bytes": 44114,
+      "blob": "895c7702176422c4a71453ab496be6c924773d77"
+    },
+    "plans/unit-profile-coverage/plays/dispelled-charm-played.json": {
+      "sha256": "ca3175b036ae1562727188b96ffcfdd63a06075629c1637ee9a793e862b2d488",
+      "bytes": 548,
+      "blob": "7bb8abdded4b2f4fa3a7f1a08fa54c560dd8d809"
+    },
+    "plans/unit-profile-coverage/plays/suggestion-played.json": {
+      "sha256": "4129023c1eb401483ee36b19c79ab0cd1969df5f6e337a2d595d044c9c7123b6",
+      "bytes": 685,
+      "blob": "f5cf9ba8bb7219137b08c6aec9743c467c25f3dd"
+    },
+    "plans/unit-profile-coverage/profiles.jsonl": {
+      "sha256": "4ce0154086b04840546bcd46ff088bbb20b42c44bb6e9e619d4e6f7d64d861ef",
+      "bytes": 523618,
+      "blob": "a48e0dd095f09b6a731d0174f033d9c1ecd94511"
+    },
+    "plans/unit-profile-coverage/srd-unit-inventory.json": {
+      "sha256": "6ffb4781c44184fa4253c772907e5e140269f6c59411055d671c8c8f8bb6f19c",
+      "bytes": 3464565,
+      "blob": "3c0cb73f7861f8752c99efe374c5bd25ae5edb84"
+    },
+    "plans/unit-profile-coverage/task-claims.jsonl": {
+      "sha256": "39a491c58f5115454bbc4c525a36aed01a2e1b4823d89a38fd12001d99e241a0",
+      "bytes": 377414,
+      "blob": "8f0b03c0e7578373d3ed4a19f8c76a386bb70305"
+    },
+    "plans/unit-profile-coverage/ultra-golden-gate.json": {
+      "sha256": "a20fceb29eaa599e5e16ab4d5b292febe3daad388b9234e62d3dccfa4d6ebb0a",
+      "bytes": 184917,
+      "blob": "06409f07d69ba6758ac6ddadde8a2bccb0a413f2"
+    },
+    "plans/unit-profile-coverage/unit-claims.jsonl": {
+      "sha256": "c3c99f3d8e12f9dfd20ab91951b1e70f8047ee52754efb21ac05c640b10b712c",
+      "bytes": 683520,
+      "blob": "5cd355c588c20897e1223988ce41b3471bd45d69"
+    },
+    "plans/unit-profile-coverage/unit-evidence.jsonl": {
+      "sha256": "e188d91c5272e4ca2e78fc1e337ee5ca4203b8da8b8786ff6989532ad96a2282",
+      "bytes": 160081,
+      "blob": "97639adc955d699836e14948ea75ed5ada9b567c"
+    },
+    "plans/unit-profile-coverage/unit-matrix.json": {
+      "sha256": "ad7282d9be94821fe0cb0ce3540860d329cecf6323cd4173e8a08d3dd5160b58",
+      "bytes": 4201554,
+      "blob": "392c514d5def6aca12342fb99f3392837036709e"
+    },
+    "scripts/authored-id-collision-sites.jsonl": {
+      "sha256": "0c01c792bf2b96727b780251353d441147ebfcccd2861087d548d55b84466b4b",
+      "bytes": 593161,
+      "blob": "116172d893d38572e7bcd4e7caf424a569b09a00"
+    },
+    "scripts/battle-subject-kind-folds.cjs": {
+      "sha256": "0506d5dabfef99127f3d8cf435ac9986b838bca61eb3c537e7918c0a6efe5901",
+      "bytes": 13384,
+      "blob": "03077e29c8e98eacd20dcf9fb0da1fc0270d91fc"
+    },
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json": {
+      "sha256": "7d656f26f13fbedd39db8b8b5727a902f054184e71b0b7d565f07c1ca219013f",
+      "bytes": 466,
+      "blob": "f0d06d412067f9d0ed4fe50b70ca2db87e6343ea"
+    }
+  },
+  "destinationOnlyPathsPreserveDuringComposition": [
+    "docs/agents/verification.md",
+    "scripts/affected-typecheck.mjs",
+    "scripts/affected-typecheck.test.mjs",
+    "scripts/plan-verification.mjs"
+  ],
+  "authoredDiffSha256": "2aa00bf09664d0bc66076b81d6935836651578720c74d17632c90f98c5bd997b",
+  "portablePinsStaticComparison": {
+    "schemaActual": "4bcf488b8e735374d6c9896d610e851ab95b3c7cee62eadd46877fa6784333d4",
+    "schemaReviewed": "4bcf488b8e735374d6c9896d610e851ab95b3c7cee62eadd46877fa6784333d4",
+    "aggregateActual": "ef6cd9a418ddb10b5c31778ac748bd21352909e1f280a1f0a8574363aa0c28fc",
+    "aggregateReviewed": "ef6cd9a418ddb10b5c31778ac748bd21352909e1f280a1f0a8574363aa0c28fc"
+  },
+  "findings": [],
+  "executionPerformed": [],
+  "coverageLimits": [
+    "No source execution, tests, compiler, install, generation, API emission or remote checks",
+    "No exact-head readiness or CI verdict",
+    "No current-composition generated artifact/API ledger approval",
+    "No new source-off or both-surface played result audit"
+  ],
+  "note": "Initial two-dot workspace deletion attribution withdrawn after merge-base inspection; these four destination-only paths are not PR-authored deletions."
+}

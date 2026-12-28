@@ -1,0 +1,31 @@
+
+> @dnd/mcp@ test <QUALIFICATION-CHECKOUT>/packages/mcp
+> vitest run src/suggestion-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<EVIDENCE>/train71-negative-v1/suggestion-restored.vitest.json
+
+
+ RUN  v4.1.11 <QUALIFICATION-CHECKOUT>/packages/mcp
+
+ ✓ src/suggestion-played.test.ts (17 tests) 41740ms
+     ✓ charms the Ogre until the table reports its activity done  3386ms
+     ✓ refuses each wrong answer and lets the cast be withdrawn  3542ms
+     ✓ keeps the Ogre charmed while the caster turns a blow with Shield  2080ms
+     ✓ does nothing to an Ogre that saves  1060ms
+     ✓ ends when an ally of the caster damages the Ogre, not when anyone else does  3428ms
+     ✓ ends when the caster damages the Ogre  1898ms
+     ✓ ends when Dispel Magic is cast on 'the Ogre'  1652ms
+     ✓ ends when Dispel Magic is cast on 'the spell on it'  1708ms
+     ✓ charms the Ogre until the table reports its activity done  3386ms
+     ✓ refuses each wrong answer and lets the cast be withdrawn  4076ms
+     ✓ keeps the Ogre charmed while the caster turns a blow with Shield  2686ms
+     ✓ does nothing to an Ogre that saves  1270ms
+     ✓ ends when an ally of the caster damages the Ogre, not when anyone else does  4502ms
+     ✓ ends when the caster damages the Ogre  2544ms
+     ✓ ends when Dispel Magic is cast on 'the Ogre'  2259ms
+     ✓ ends when Dispel Magic is cast on 'the spell on it'  2258ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  01:57:24
+   Duration  59.99s (transform 12.00s, setup 0ms, import 18.12s, tests 41.74s, environment 0ms)
+
+JSON report written to <EVIDENCE>/train71-negative-v1/suggestion-restored.vitest.json

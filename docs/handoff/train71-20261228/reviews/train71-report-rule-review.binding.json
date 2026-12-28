@@ -1,0 +1,40 @@
+{
+  "verdict": "ACCEPT_EXACT_MANUAL_HASH_LINE_ONLY",
+  "source": "74287bc5f382283dcbab306c76f343d8b6d010e5",
+  "sourceTree": "1551f669fee795f179f526dc96ecfcf954d99c07",
+  "reportPath": "plans/rules-kernel-coverage/REPORT.md",
+  "oldPin": "f6279f6a4519f925146945e9aedf83953550c410472acee5b4dd9ffc0abef589",
+  "approvedReportSha256": "2c80feb11f3c58b1057036326f6e72292a13989d570173d5d8aada3332a6f951",
+  "manifestPath": "plans/rules-kernel-coverage/generated-reports.sha256",
+  "sourceManifestSha256": "0301a69a4e6ca863d9b14f119a793594f54a959ddefa2c5baa09f04f519f3e9b",
+  "producerSourceSha256": {
+    "scripts/rules-kernel-coverage-check.cjs": "625ed4ca77957bfdb575ab329f68311b110ac20c1301ca2c74344d4ccd115f5f",
+    "scripts/unit-profile-coverage-check.cjs": "ef31a9bb0777ab35df9268ff6b2b9a7fdd69f8595addae76a16b12d71f9cbdd9"
+  },
+  "existingReceiptSha256": {
+    "binding.json": "99891269bb28c431682ad90c91072ff102a3301482e8059c73208466d118805f",
+    "result.json": "f527002682aa41f52a3423842262f00bcca5eef61613857b3cfae29f4784c6b2",
+    "after-reports.json": "e47d5e80ff85b61a56b6e9d240afd52fe040c47cc7a0e94895ab9ad1b4032512",
+    "before-reports.json": "7fe9abab44d4dd1785c417e881bf9317662c435637a7fcca447c759c1942345d",
+    "rules.child.json": "471affd8cac09ee8b2b37b60480083983e11f25c221ff4784278583a5070a252",
+    "unit.child.json": "c8c5dce8bd4ef65183d701636ae75e04629cf8bdbfd26f4fff6b8105216e5911",
+    "commands.json": "96b0f802d4f6e2388a8022b58e9844695a23181dea87d1f153c9c76477b20fea",
+    "controller.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "settlement.exit": "68912831a836dc93123158bb23e77dc7844ea93cdfef8e07b4b6a96a0a906d8b",
+    "rules.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rules.stderr": "cd4555ff2421654004e36e9b889120b6da97dbc08c41cbaec0c2c38ba6168447",
+    "unit.stdout": "f351a582fb65b87bba0ed0f3f2abbd5c9d6fbc2ac808fd13c3bca89e484cb963",
+    "unit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceCounts": {
+    "obligations": 290,
+    "coveredOwnershipRows": 273,
+    "battleObligations": 242
+  },
+  "materializedFiles": 32,
+  "matchingPins": 31,
+  "producerExits": [1, 0],
+  "controllerExit": 1,
+  "originalFailureRetained": true,
+  "reportSha256": "aebf898cb2c42605d99ec3b8bdec9423ee66295549179c78274cb4b694a1ec12"
+}

@@ -1,0 +1,78 @@
+{
+  "head": "f974381466bae492c4732f765ba78122e7829c0b",
+  "baseSHA": "abb0b82fd92e83410539a5c20b6911bfd1464fa3",
+  "baseBranch": "master",
+  "branch": "integration/own-20261228-suggestion71",
+  "tree": "ff40f47004a3af2d70ca73d9154be41e18809dca",
+  "stableGitPatchId": "1b1589a7bf472c4afc8209aff631f020419b251e",
+  "sourcePRs": {
+    "1715": "69033a431e94ff16bf7091905f0b0685c72bcfe7",
+    "1673": "c2db18bde965c26327f6aa9d4312dd5568dba273"
+  },
+  "verdict": "PASS+NOTES",
+  "inspectionOnly": true,
+  "physicalDeclarationsIndependentlyRehashed": 480,
+  "receipts": [
+    {
+      "artifact": "train71-final-source.json",
+      "sha256": "eede1c0d9538bea8e584f272d35f8000cdf498bddfbcca8eec32ddb05fa1e33d"
+    },
+    {
+      "artifact": "train71-early-resume/root-terminal-verification.json",
+      "sha256": "cc6c5d39dcfaa2ceb4ab658a6cc44ecbedec4ac266fda1fe362c222066ea6857"
+    },
+    {
+      "artifact": "train71-negative-prep/root-terminal-verification.json",
+      "sha256": "fb5f0daa8dfd5d3f0671b452d718d4fe2160decbba9c483e7cb7298bdccd2439"
+    },
+    {
+      "artifact": "train71-mbt-prep/root-terminal-verification.json",
+      "sha256": "0ecc34fa0997b22f7244ab9f3eadcdb00f705cd108a391af8f0115780190f792"
+    },
+    {
+      "artifact": "train71-generation-prep/root-pair-verification.json",
+      "sha256": "7c83ceba25f200b87a64551a407764c1a2ce74f8f709e53eb359ac7025427c09"
+    },
+    {
+      "artifact": "train71-api-confirm/root-confirm-verification.json",
+      "sha256": "88a81a171b6bfa9b4efc3cf828fff56d8b651dc296804ba580a5b0fcb85138df"
+    },
+    {
+      "artifact": "train71-api-code-review.md",
+      "sha256": "3d963bb02035365ecefc60119c31d1150facd8220763e087ad5203bdf253a0a9"
+    },
+    {
+      "artifact": "train71-api-rule-review.md",
+      "sha256": "373f88d955d8ed3bb928145ab0db8f3346eed895eb280de64ad159efdfaa7d1f"
+    },
+    {
+      "artifact": "train71-api-confirm/export/api/physical-manifest.json",
+      "sha256": "82a1ba3915e1ce6d53c24cb57a8e18c5dad2e7d788a0a98675b7a5281acaea25"
+    },
+    {
+      "artifact": "train71-negative-prep/export/dispel-mutant.actual-results.json",
+      "sha256": "d462f51f451b6f157ab0de72a08145c5bec2d08e9025540d607dafd0608d2cb6"
+    },
+    {
+      "artifact": "train71-negative-prep/export/ordinary-dispel-control-control-restored.actual-results.json",
+      "sha256": "506a3edffe13082e76cb726b4d0ac6e17c9d0c1d22025e20afd4fb4982d5ed84"
+    },
+    {
+      "artifact": "train71-negative-prep/export/suggestion-restored.actual-results.json",
+      "sha256": "66488de9d41f85fde39cf0bc2ab709cb3f17a637bc43adb4d1113f1c22879146"
+    },
+    {
+      "artifact": "train71-negative-prep/export/suggestion-mutant.actual-results.json",
+      "sha256": "3827979b1c46f57c08d2c5e8febb2bf27caddc8793a5ee3e9f22c4e1a49341fd"
+    },
+    {
+      "artifact": "train71-negative-prep/export/dispel-restored.actual-results.json",
+      "sha256": "391fcab2bf91f70d04ca0d0010d1a46bc0e04110795da9fdd821613a3ce6a866"
+    },
+    {
+      "artifact": "train71-negative-prep/export/ordinary-dispel-control-control-mutant.actual-results.json",
+      "sha256": "0164f6774e1e66dd79d9fd14454cfbcbb01eb0de5b23028092dcbc7637030228"
+    }
+  ],
+  "publicationNote": "Receipt map represented as artifact/sha256 rows; original content hash retained in provenance."
+}

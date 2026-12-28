@@ -1,0 +1,23 @@
+
+> @dnd/mcp@ test <QUALIFICATION-CHECKOUT>/packages/mcp
+> vitest run src/dispelled-charm-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<EVIDENCE>/train71-negative-v1/dispel-mutant.vitest.json
+
+
+ RUN  v4.1.11 <QUALIFICATION-CHECKOUT>/packages/mcp
+
+ ❯ src/dispelled-charm-played.test.ts (5 tests | 5 failed) 15912ms
+     × ends Charm Person on the Fighter it is cast on and not on the other 4404ms
+     × ends Charm Monster on the Ogre only with a check of 14 2736ms
+     × ends Charm Person on the Fighter it is cast on and not on the other 4954ms
+     × ends Charm Monster on the Ogre only with a check of 14 3812ms
+   × what this file plays is on record 3ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  01:58:25
+   Duration  33.56s (transform 11.42s, setup 0ms, import 17.51s, tests 15.91s, environment 0ms)
+
+JSON report written to <EVIDENCE>/train71-negative-v1/dispel-mutant.vitest.json
+<QUALIFICATION-CHECKOUT>/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/dispelled-charm-played.test.ts --testTimeout=300000 --maxWorkers=1 --no-cache --reporter=default --reporter=json --outputFile=<EVIDENCE>/train71-negative-v1/dispel-mutant.vitest.json`
+Exit status 1

@@ -1,0 +1,94 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/suggestion-played.test.ts > Suggestion on the regular surface > charms the Ogre until the table reports its activity done
+ FAIL  src/suggestion-played.test.ts > Suggestion on the chatgpt surface > charms the Ogre until the table reports its activity done
+Error: Not among Take the Attack action with Greatclub (roll damage).; Take the Attack action with Greatclub (listed damage).; Take the Attack action with Javelin as a melee attack (roll damage).; Take the Attack action with Javelin as a ranged attack (roll damage).; Take the Attack action with Javelin as a melee attack (listed damage).; Take the Attack action with Javelin as a ranged attack (listed damage).; Take the Attack action with Unarmed Strike (listed damage).; Use Dash.; Use Disengage.; Use Dodge.; Use Help.; Use Unarmed Strike (Grapple).; Use Unarmed Strike (Shove).; Use Move.; Use Drop Prone.; Use Interact with an Object.; Use Ready.; Use End Turn.
+ ❯ Table.act src/damage-reaction-table.test-support.ts:287:13
+    285|     const act = acts.find(match);
+    286|     if (act === undefined) {
+    287|       throw new Error(
+       |             ^
+    288|         `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
+    289|       );
+ ❯ src/suggestion-played.test.ts:244:7
+ ❯ src/suggestion-played.test.ts:97:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:127:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:112:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/suggestion-played.test.ts > Suggestion on the regular surface > refuses each wrong answer and lets the cast be withdrawn
+ FAIL  src/suggestion-played.test.ts > Suggestion on the chatgpt surface > refuses each wrong answer and lets the cast be withdrawn
+Error: Not among Use Innate Sorcery.; Use Move.; Use Drop Prone.; Use Interact with an Object.; Use Change Grip.; Use End Concentration.; Use End Turn.
+ ❯ Table.act src/damage-reaction-table.test-support.ts:287:13
+    285|     const act = acts.find(match);
+    286|     if (act === undefined) {
+    287|       throw new Error(
+       |             ^
+    288|         `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
+    289|       );
+ ❯ src/suggestion-played.test.ts:337:7
+ ❯ src/suggestion-played.test.ts:97:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:127:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:112:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/suggestion-played.test.ts > Suggestion on the regular surface > keeps the Ogre charmed while the caster turns a blow with Shield
+ FAIL  src/suggestion-played.test.ts > Suggestion on the chatgpt surface > keeps the Ogre charmed while the caster turns a blow with Shield
+Error: Not among Use Move.; Use Drop Prone.; Use Interact with an Object.; Use End Turn.
+ ❯ Table.act src/damage-reaction-table.test-support.ts:287:13
+    285|     const act = acts.find(match);
+    286|     if (act === undefined) {
+    287|       throw new Error(
+       |             ^
+    288|         `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
+    289|       );
+ ❯ src/suggestion-played.test.ts:356:7
+ ❯ src/suggestion-played.test.ts:97:7
+ ❯ Table.open src/damage-reaction-table.test-support.ts:127:7
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ Table.openSaved src/damage-reaction-table.test-support.ts:112:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/suggestion-played.test.ts > what this file plays is on record
+Error: Snapshot `what this file plays is on record 1` mismatched
+
+- Expected
++ Received
+
+@@ -19,19 +19,10 @@
+          "regular"
+        ]
+      },
+      {
+        "by": "act",
+-       "unitId": "shield",
+-       "place": "battle",
+-       "surfaces": [
+-         "chatgpt",
+-         "regular"
+-       ]
+-     },
+-     {
+-       "by": "act",
+        "unitId": "suggestion",
+        "place": "battle",
+        "surfaces": [
+          "chatgpt",
+          "regular"
+
+ ❯ src/table-plays.test-support.ts:350:5
+    348|       );
+    349|     expect(plays).not.toEqual([]);
+    350|     await expect(
+       |     ^
+    351|       `${JSON.stringify({ testPath: relative(ROOT, testPath), plays },…
+    352|     ).toMatchFileSnapshot(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+

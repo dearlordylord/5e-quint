@@ -1,0 +1,35 @@
+{
+  "verdict": "ACCEPT_SOURCE_ONLY",
+  "head": "c2db18bde965c26327f6aa9d4312dd5568dba273",
+  "tree": "975f40533cd435924f1138e7c8e6e726c3cd5062",
+  "incorporated_checkpoint": "9714857",
+  "comparison_master": "8d9a4a1f0699683180502cabfd43627b4623b70c",
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "7730a334baa693da4170d5a854b3867f46c8f1a993332704f60535a358dcc413",
+      "blob": "215e061331a8044ec22bad4d47fba5008e3520b2"
+    },
+    {
+      "path": "docs/adr/0011-battle-procedures-and-recovery.md",
+      "sha256": "c142313c8b29574163f09ccd4039d79b4426b7dcec9a57f7fa170a14ebcc2cae",
+      "blob": "0a4d577cde043ec729c2a59f731ccd543f12a627"
+    },
+    {
+      "path": "docs/design/battle-execution/README.md",
+      "sha256": "831ed230661f0e7ee330e770f53851090d481475a9c39780bb30891b3fd10f14",
+      "blob": "ea54aa251d3e5a1531e7f2e0788ab6e8dcc95c93"
+    },
+    {
+      "path": "docs/design/battle-execution/migration.md",
+      "sha256": "0a7f746a6f970c181c93c6807a22be382001703f4eaa7e14f33d82d07e6e84be",
+      "blob": "de6a36c33eaeec4000c71c44c6d713a67c49069d"
+    },
+    {
+      "path": "docs/design/battle-execution/procedures.md",
+      "sha256": "384c5409ea5a00454c00a3fea7c362727ece7af2252b3e28757ac112fbe5d150",
+      "blob": "a4a8552149f1fd9e2876733052eba4745b3a0ff4"
+    }
+  ],
+  "execution": "Read-only Git/source inspection; no tests or capability validation executed."
+}

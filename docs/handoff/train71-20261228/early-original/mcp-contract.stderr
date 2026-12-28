@@ -1,0 +1,111 @@
+{"timestamp":"2026-12-28T01:40:26.495Z","severity":"info","event":"public_mcp_request","service":"dnd-srd-oracle","environment":"development","release":"development","traceId":"b935767bc178a185b6969a1f0d77556f","spanId":"bb1fee42f34f694b","method":"POST","route":"/mcp","status":200,"outcome":"accepted","durationMilliseconds":10}
+{"timestamp":"2026-12-28T01:40:26.505Z","severity":"info","event":"public_mcp_request","service":"dnd-srd-oracle","environment":"development","release":"development","traceId":"2f93018c1570bb8f084220afb1b5574e","spanId":"0337397b7120725b","method":"POST","route":"/mcp","status":202,"outcome":"accepted","durationMilliseconds":2}
+{"timestamp":"2026-12-28T01:40:26.507Z","severity":"info","event":"public_mcp_request","service":"dnd-srd-oracle","environment":"development","release":"development","traceId":"1eb6250e2590fb4fd4071a4fed6fcd17","spanId":"391c296fcccd4021","method":"GET","route":"/mcp","status":405,"outcome":"rejected","durationMilliseconds":0}
+{"timestamp":"2026-12-28T01:40:43.251Z","severity":"info","event":"public_mcp_request","service":"dnd-srd-oracle","environment":"development","release":"development","traceId":"a7d5c6c9e1fa2d23d7b7cab2bb773f39","spanId":"93af1149e77fb775","method":"POST","route":"/mcp","status":200,"outcome":"accepted","durationMilliseconds":5}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hosted-protocol-host-factory.test.ts > hosted protocol host factory > preserves exact regular wire advertisement and prepares once
+Error: Snapshot `hosted protocol host factory > preserves exact regular wire advertisement and prepares once 1` mismatched
+
+- Expected
++ Received
+
+@@ -1,6 +1,6 @@
+- {"toolCount":28,"totalBytes":107425,"definitionCount":38,"responseBytes":107459}
++ {"toolCount":28,"totalBytes":107933,"definitionCount":38,"responseBytes":107967}
+  {"name":"apply_character_creation_choices","totalBytes":3642,"inputBytes":3167,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"2ebe7a4e6f0e489a30f336eead25060ff759880da64bc2cfa2b4490f19a382b6"}
+  {"name":"apply_character_session_operation","totalBytes":36354,"inputBytes":35391,"outputBytes":0,"descriptionBytes":608,"definitionCount":29,"sha256":"aa0d93f57f9aa473582ddda04a73e44a783e929c19c73e64dfcf0170b90c5ee0"}
+  {"name":"battle_lifecycle","totalBytes":8042,"inputBytes":6551,"outputBytes":0,"descriptionBytes":1155,"definitionCount":2,"sha256":"caf7bd830ef1e19e0b0c88d9a5d86d44016c44ac7ab14f7f87757cad5b556f32"}
+  {"name":"cancel_battle_action","totalBytes":1688,"inputBytes":480,"outputBytes":0,"descriptionBytes":871,"definitionCount":0,"sha256":"e1d8502b124067990ff33ca3506d3e33eb5c48fa826b542fa4405ea5bf94e929"}
+  {"name":"create_character_draft","totalBytes":1072,"inputBytes":484,"outputBytes":0,"descriptionBytes":246,"definitionCount":0,"sha256":"eaaa0f32d53a1cad30c98be5c50799643f4cf72e3a3b5a2a11f8638758970509"}
+
+ ❯ expectToolContext test-support/tool-context.ts:62:3
+     60|     "",
+     61|   ].join("\n");
+     62|   await expect(snapshot).toMatchFileSnapshot(
+       |   ^
+     63|     resolve(
+     64|       import.meta.dirname,
+ ❯ src/hosted-protocol-host-factory.test.ts:105:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/hosted-protocol-host-factory.test.ts > hosted protocol host factory > preserves exact chatgpt wire advertisement and prepares once
+Error: Snapshot `hosted protocol host factory > preserves exact chatgpt wire advertisement and prepares once 1` mismatched
+
+- Expected
++ Received
+
+@@ -1,6 +1,6 @@
+- {"toolCount":153,"totalBytes":275714,"definitionCount":168,"responseBytes":275748}
++ {"toolCount":154,"totalBytes":277036,"definitionCount":168,"responseBytes":277070}
+  {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
+  {"name":"add_combatant","totalBytes":5114,"inputBytes":4731,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"bb819f7e6b532e0a64fefdc726e2cd734a487206ffe46d727c671335d82a619d"}
+  {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
+  {"name":"advance_class_level","totalBytes":10637,"inputBytes":10257,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"cd39fd3131141550fe1d92e1e939d9b9835154700501c263e63b77303121906e"}
+  {"name":"allocate_ongoing_spell_damage","totalBytes":1320,"inputBytes":651,"outputBytes":0,"descriptionBytes":368,"definitionCount":0,"sha256":"956fe67e6cf95005f72f36a094945ae5deb39df9bae8aa1efa151068032a1ffb"}
+
+ ❯ expectToolContext test-support/tool-context.ts:62:3
+     60|     "",
+     61|   ].join("\n");
+     62|   await expect(snapshot).toMatchFileSnapshot(
+       |   ^
+     63|     resolve(
+     64|       import.meta.dirname,
+ ❯ src/hosted-protocol-host-factory.test.ts:105:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/http-stdio-parity.test.ts > public HTTP and stdio MCP transport boundaries > shares stateless tools while hosted sessions fail closed and local sessions remain ephemeral
+Error: Snapshot `public HTTP and stdio MCP transport boundaries > shares stateless tools while hosted sessions fail closed and local sessions remain ephemeral 1` mismatched
+
+- Expected
++ Received
+
+@@ -1,6 +1,6 @@
+- {"toolCount":26,"totalBytes":105007,"definitionCount":38,"responseBytes":105041}
++ {"toolCount":26,"totalBytes":105515,"definitionCount":38,"responseBytes":105549}
+  {"name":"apply_character_creation_choices","totalBytes":3588,"inputBytes":3167,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"0dca95d2fc4b1c10763299827c57aa25cf683ad02959e6ddb2895ad39808d632"}
+  {"name":"apply_character_session_operation","totalBytes":36300,"inputBytes":35391,"outputBytes":0,"descriptionBytes":608,"definitionCount":29,"sha256":"d874a1d97d905efdbc08ef1f2a167756e5213ecad1d5765d9ef36de6b009b975"}
+  {"name":"battle_lifecycle","totalBytes":7988,"inputBytes":6551,"outputBytes":0,"descriptionBytes":1155,"definitionCount":2,"sha256":"bb8460c37cd19b82604d9f3772d8f9d287a51d434492525ab1aeaf5295c2944c"}
+  {"name":"cancel_battle_action","totalBytes":1634,"inputBytes":480,"outputBytes":0,"descriptionBytes":871,"definitionCount":0,"sha256":"4d7f9ca99982cfb9c153af9ecabcea13e0e47a971897bd7d4e503440005582e4"}
+  {"name":"create_character_draft","totalBytes":1018,"inputBytes":484,"outputBytes":0,"descriptionBytes":246,"definitionCount":0,"sha256":"b3f9b5f11b653edd981b1849d3f9803ebb3cbd0f99c03cb8aaadf6d59f45b7e5"}
+
+ ❯ expectToolContext test-support/tool-context.ts:62:3
+     60|     "",
+     61|   ].join("\n");
+     62|   await expect(snapshot).toMatchFileSnapshot(
+       |   ^
+     63|     resolve(
+     64|       import.meta.dirname,
+ ❯ src/http-stdio-parity.test.ts:67:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/chatgpt/tool-surface.test.ts > ChatGPT tool surface > routes named tools through Play Session authorization and hides generic execution tools
+Error: Snapshot `ChatGPT tool surface > routes named tools through Play Session authorization and hides generic execution tools 1` mismatched
+
+- Expected
++ Received
+
+@@ -1,6 +1,6 @@
+- {"toolCount":151,"totalBytes":273566,"definitionCount":168,"responseBytes":273600}
++ {"toolCount":152,"totalBytes":274888,"definitionCount":168,"responseBytes":274922}
+  {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
+  {"name":"add_combatant","totalBytes":5114,"inputBytes":4731,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"bb819f7e6b532e0a64fefdc726e2cd734a487206ffe46d727c671335d82a619d"}
+  {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
+  {"name":"advance_class_level","totalBytes":10637,"inputBytes":10257,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"cd39fd3131141550fe1d92e1e939d9b9835154700501c263e63b77303121906e"}
+  {"name":"allocate_ongoing_spell_damage","totalBytes":1320,"inputBytes":651,"outputBytes":0,"descriptionBytes":368,"definitionCount":0,"sha256":"956fe67e6cf95005f72f36a094945ae5deb39df9bae8aa1efa151068032a1ffb"}
+
+ ❯ expectToolContext test-support/tool-context.ts:62:3
+     60|     "",
+     61|   ].join("\n");
+     62|   await expect(snapshot).toMatchFileSnapshot(
+       |   ^
+     63|     resolve(
+     64|       import.meta.dirname,
+ ❯ src/chatgpt/tool-surface.test.ts:1013:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

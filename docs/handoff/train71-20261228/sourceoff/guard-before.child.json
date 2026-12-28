@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "python3",
+    "<EVIDENCE>/train71-negative-v1/new-server-full-guard.py",
+    "before"
+  ],
+  "cwd": "<QUALIFICATION-CHECKOUT>",
+  "startedEpoch": 1798422977.4297414,
+  "pid": 137391,
+  "pgid": 137391,
+  "exit": 0,
+  "elapsedSeconds": 8.061648845672607
+}

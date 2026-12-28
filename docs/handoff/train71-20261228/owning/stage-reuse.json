@@ -1,0 +1,13 @@
+{
+  "head": "74287bc5f382283dcbab306c76f343d8b6d010e5",
+  "qualifiedEarlier": "5d55c8a9c868da27ac11bb7e749557b09ca9d8f6",
+  "onlyChangedPaths": [
+    "packages/mcp/test-support/tool-context/hosted-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/hosted-regular.snap",
+    "packages/mcp/test-support/tool-context/localProcess-chatgpt.snap",
+    "packages/mcp/test-support/tool-context/localProcess-regular.snap"
+  ],
+  "reuse": ["root-lint exit0", "workspace-types exit0"],
+  "resumeAt": "mcp-contract",
+  "reason": "Only four .snap aggregate headers changed; lint/typecheck input bodies and configuration unchanged. Original4FAIL18PASS retained; noGEN/API yet."
+}
