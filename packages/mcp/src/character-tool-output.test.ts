@@ -144,6 +144,22 @@ const malformedCharacterSheetProjections = [
     >,
   ],
   [
+    "limited recoveries",
+    {
+      ...normalCharacterSheetProjection,
+      resources: [
+        {
+          tag: "resourceRecovery",
+          unitId: "resource_synthetic",
+          count: 1,
+          expended: 2,
+        },
+      ],
+    } satisfies Schema.Codec.Encoded<
+      typeof CharacterSessionSheetProjectionSchema
+    >,
+  ],
+  [
     "free casts",
     {
       ...normalCharacterSheetProjection,

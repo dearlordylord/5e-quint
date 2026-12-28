@@ -16,6 +16,8 @@ import {
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { battleTable } from "./battle-table.test-support.ts";
+import { fallen, lands } from "./fall-damage.test-support.ts";
+import { gaseousFormUnitId } from "./gaseous-form.test-support.ts";
 import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
@@ -394,6 +396,54 @@ describe("falling off", () => {
       expect(tryAnswer(asked, fill).tag).toBe("refused");
     expect(isRiding(answered(asked, mountedAnswer(asked, hole)))).toBe(true);
   });
+
+  // "When the creature lands, it has the Prone condition unless it avoids taking
+  // any damage from the fall" (Falling).
+  test("a steed that falls and lands Prone asks for the save", () => {
+    const landed = lands(fallen(onSteed().session, steedId), 7);
+    expect(isProne(landed, steedId)).toBe(true);
+    expect([...commandsOf(landed)]).toEqual(["saveToStayMounted"]);
+  });
+
+  // "appropriate anatomy"; "the target's only method of movement is a Fly Speed
+  // of 10 feet" (Gaseous Form).
+  test.each([riderId, steedId])(
+    "a steed can't carry its rider once either is a misty cloud",
+    (id) => {
+      const foesTurn = commanded(
+        commanded(
+          onSteed({
+            targetSpellcasting: wizardSpellcasting({
+              preparedSpells: [spellRecord(gaseousFormUnitId)],
+              spellSlots: [{ spellLevel: 3, count: 1 }],
+            }),
+          }),
+          "endTurn",
+        ),
+        "endTurn",
+      );
+      const cast = playedThrough(
+        foesTurn,
+        spellAct({
+          session: foesTurn.session,
+          spellId: gaseousFormUnitId,
+          slotLevel: 3,
+        }),
+        (hole) =>
+          knownWillingSpellTargetFill(
+            requireHole([hole], "targetChoice"),
+            gaseousFormUnitId,
+            spellTargetId,
+            id,
+          ),
+      );
+      expect(isRiding(cast)).toBe(false);
+      expect(isProne(cast, riderId)).toBe(false);
+      const ridersTurn = commanded(cast, "endTurn");
+      expect(turnOf(ridersTurn)).toBe(riderId);
+      expect(commandAct(ridersTurn, "mountCreature")).toBeUndefined();
+    },
+  );
 
   const thunderwaved = (pushed: readonly CombatantId[]) => {
     const targetsTurn = commanded(

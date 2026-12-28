@@ -13,6 +13,8 @@ export const ActSchema = Schema.Struct({
   subject: Schema.optionalKey(JsonSchema),
   initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
   readyCalls: Schema.optionalKey(Schema.Array(ReadyCallSchema)),
+  // An act on ChatGPT's surface that needs a table fact gives these for it.
+  arguments: Schema.optionalKey(JsonSchema),
 });
 export const PlayedSchema = Schema.Struct({
   operation: Schema.Struct({

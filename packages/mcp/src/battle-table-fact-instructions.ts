@@ -121,13 +121,27 @@ export const SPELL_CAST_REACTION_INSTRUCTION =
 export const GRANTED_FLIGHT_END_INSTRUCTION =
   "For a grantedFlightEndDisposition hole, value is {kind: notAloft} if the creature was on the ground, {kind: canStopFall, reason: hovering or otherMeans} if the table confirms that it can stop the fall, or {kind: cannotStopFall, reactionSpellTargetFacts}. Each entry of the hole's fallingCreatureReactionRequests names a creature that could take a Reaction to the fall, such as Feather Fall: for each one that falls itself or sees the falling creature within rangeFeet, reactionSpellTargetFacts has one {kind, reactorId, sourceProcedureRef, witness}, where witness is {kind: reactorFalls} for the one that falls and otherwise {kind: visibleCreatureFalls, fallingCreatureId, distanceFeet}. Without the fact that Reaction isn't offered. Send [] when there is none.";
 
+/** SRD 5.2.1 "Falling [Hazard]" and "Slow Fall". */
+export const FALL_DAMAGE_LANDING_INSTRUCTION =
+  "For a fallDamageLanding hole, value is {kind: rawFallDamage, amount}: 1d6 for every 10 feet fallen, at most 20d6, as the table rolled it, or 0 for a shorter fall. The battle takes it off the creature's Hit Points. It applies Slow Fall, the Resistance spell, Resistance, Vulnerability, Immunity and Temporary Hit Points itself, so leave them out. It doesn't apply anything else that lowers the damage of a fall, so do that first: for example half, rounded down, after a successful check to hit water head or feet first. If the creature shares a Warding Bond and fell more than 60 feet away from the other, take the act that ends the bond first, or the two share the damage.";
+
 /** SRD 5.2.1 "Heat Metal". */
 export const OBJECT_CONTACT_INSTRUCTION =
   "When a hole has objectContact, value.targetIds lists every creature in physical contact with objectId, or none. Each fact copies sourceCombatantId, sourceProcedureRef and objectId from objectContact. Send one spellObjectPhysicalContact with targetId for each creature. requestsHoldingOrWearing: for each of them that holds or wears the object, add one spellObjectHoldingOrWearing with targetId and relation (holding or wearing); without it that creature only takes the damage and makes no save to keep hold of the object. If requiresObjectWithinRange is true, add one spellObjectWithinSpellRange with rangeFeet.";
 
+/** What a fill answers about an object that a spell touches or ignites. */
+export const OBJECT_INSTRUCTIONS = [
+  OBJECT_CONTACT_INSTRUCTION,
+  OBJECT_IGNITION_INSTRUCTION,
+] as const;
+
 /** SRD 5.2.1 "Dark One's Blessing", and conditions that end when the target takes damage from an ally. */
 export const DAMAGE_RELATIONSHIP_INSTRUCTION =
   "For a damageRelationshipDecisions hole, answers has one {questionId, answer: true or false} for each question. enemyZeroHitPointTemporaryHitPoints (such as Dark One's Blessing): the damage drops targetId to 0 Hit Points; true if targetId is an enemy of beneficiaryId and, when the question has targetWithinFeetOfBeneficiary, within that many feet of it now. targetDamagedByCasterOrAlly: true if damageSourceId is an ally of effectSourceId.";
+
+/** SRD 5.2.1 "Phantasmal Force" (ASSUMPTIONS A207). */
+export const PHANTASM_REACH_INSTRUCTION =
+  "When a hole has phantasmReachRequest, copy it into spatialFacts with two more fields: dangerous, true when the phantasm is of a dangerous creature or a hazard, and distanceFeet, the target's distance from it, 0 inside its area. A phantasm that is harmless or too far away can't deal damage: the fill is refused, and cancel_battle_action drops the act.";
 
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
@@ -161,10 +175,15 @@ export const SECONDARY_DAMAGE_TARGET_INSTRUCTION =
 export const SPHERE_TARGETS_INSTRUCTION =
   "When a spellTargetList has sphereTargetsFactRequest, include exactly one spatialFacts entry: a copy of that request with an areaId that the table gives the Sphere and targetIds, every chosen creature, all in that one Sphere, centered on a point the caster can see within the spell's range. Without it the fill is refused.";
 
-/** The facts of the creatures that an answer chooses: a second target, or the creatures in a Sphere. */
+/** SRD 5.2.1 "Suggestion" (ASSUMPTIONS A211). */
+export const SPELL_ADDRESSEE_INSTRUCTION =
+  "When a spellTargetList has targetHearingFactRequest, the caster speaks to a target it can see, which must be able to hear and understand it: beside the target's spellTarget fact, include a copy of that request with the same targetId. Without it the fill is refused. The words are the table's to judge: at most 25, and what they suggest must sound achievable and not obviously deal damage to the target or its allies. On a failed save the table plays how the creature pursues it, and reports when it is done.";
+
+/** The facts of the creatures that an answer chooses: a second target, the creatures in a Sphere, or one that hears the caster. */
 export const CHOSEN_CREATURES_INSTRUCTIONS: readonly string[] = [
   SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPHERE_TARGETS_INSTRUCTION,
+  SPELL_ADDRESSEE_INSTRUCTION,
 ];
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */
@@ -175,17 +194,31 @@ export const COMPELLED_ROUTE_INSTRUCTION =
 export const NOT_TAKEN_INSTRUCTION =
   "When hole.acceptsNotTaken is true, {kind: notTaken, holeId} is an answer too. For a movement it says that the creature has nowhere to go (a wall, a corner, already beside the creature it approaches) and stays where it is; one that can go part of the way moves that far instead. For a targetChoice it says that the spell makes no attack, because no creature is within reach or its caster doesn't want one.";
 
+/** What fill_battle_hole says about pushes and other forced moves. */
+export const FORCED_MOVEMENT_INSTRUCTIONS = [
+  FORCED_MOVEMENT_INSTRUCTION,
+  PUSH_REQUEST_INSTRUCTION,
+] as const;
+
 /** SRD 5.2.1 "Find Steed". */
 export const SUMMONED_CREATURE_INSTRUCTION =
   "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. The creature then has its own turn, directly after its caster's.";
 
-/** What fill_battle_hole says about the objects an attack or a spell reaches. */
-export const OBJECT_INSTRUCTIONS: readonly string[] = [
-  OBJECT_CONTACT_INSTRUCTION,
-  OBJECT_IGNITION_INSTRUCTION,
-];
+/** SRD 5.2.1 "Daylight" (ASSUMPTIONS A168). */
+export const SUNLIGHT_AREA_INSTRUCTION =
+  "For hole.area.kind pointOrObjectOriginSphere, send value.kind sunlightArea with origin {kind: point, areaId} or {kind: object, objectId, wornOrCarried: false}. The sunlight reaches radiusFeet from there, except where every line to it is blocked. For each entry of hole.spellCreatedDarknessOverlapChoices whose area it shares any of, put {kind: spellCreatedDarknessOverlapsArea, effectRef} in spellCreatedDarknessOverlaps; otherwise send [].";
 
-/** What fill_battle_hole says about a walk, and about a flight that ends. */
+/** SRD 5.2.1 "Darkness" and "Daylight" (ASSUMPTIONS A168). */
+export const SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION =
+  "For each entry of hole.spellCreatedLightOverlapChoices whose Bright or Dim Light (for sunlight, only its Bright Light) shares any of the new Darkness's area, put {kind: spellCreatedLightOverlapsArea, effectRef} in value.spellCreatedLightOverlaps.";
+
+/** What fill_battle_hole says about a spell's sunlight and Darkness. */
+export const SUNLIGHT_AND_DARKNESS_INSTRUCTIONS = [
+  SUNLIGHT_AREA_INSTRUCTION,
+  SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
+] as const;
+
+/** What fill_battle_hole says about a walk, a flight that ends, and a fall. */
 export const WALK_INSTRUCTIONS: readonly string[] = [
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
@@ -194,4 +227,5 @@ export const WALK_INSTRUCTIONS: readonly string[] = [
   ...Object.values(MOVEMENT_FACT_INSTRUCTIONS),
   COMPELLED_ROUTE_INSTRUCTION,
   GRANTED_FLIGHT_END_INSTRUCTION,
+  FALL_DAMAGE_LANDING_INSTRUCTION,
 ];

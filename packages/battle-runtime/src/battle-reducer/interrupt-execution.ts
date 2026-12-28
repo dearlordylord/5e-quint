@@ -2,6 +2,7 @@ import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import { battleStateBeforeHitStands } from "./attack-roll-defense.ts";
 import { interruptedActEvidence } from "./act-source.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import {
   settleDeferredMarkedSecondaryDamage,
@@ -1298,7 +1299,20 @@ function readiedAttackReleaseChoice(
   };
 }
 
+/** The choices the creature that would take each one is able to. */
 export function interruptChoices(
+  state: BattleState,
+  frame: BattleInterruptCheckpointInput,
+  battleObserverSenses: BattleObserverSenses | undefined,
+): readonly BattleInterruptProcedureChoice[] {
+  return interruptChoicesByTrigger(state, frame, battleObserverSenses).filter(
+    (choice) =>
+      choice.kind !== "nestedProcedure" ||
+      mistCloudFormSubjectIssue(state, choice.subject) === null,
+  );
+}
+
+function interruptChoicesByTrigger(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
   battleObserverSenses: BattleObserverSenses | undefined,

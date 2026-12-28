@@ -63,7 +63,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   disperse_spell_area: {
     family: "events",
     description:
-      "Use when the table reports an environmental event that ends an existing spell area. Record the offered event and update the affected game effect.",
+      "Use when the table reports an environmental event that ends an existing spell area, such as strong wind reaching fog or Daylight's sunlight reaching Darkness. Record the offered event and update the affected game effect.",
   },
   dodge: {
     family: "battleActions",
@@ -204,7 +204,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   resolve_fall_damage_landing: {
     family: "events",
     description:
-      "Use when the table confirms the falling creature has landed. The result gives the damage after mitigation and whether the creature lands Prone.",
+      "Use when the table confirms the falling creature has landed. The creature takes the damage of the fall, and the result gives the damage it took and whether it lands Prone.",
   },
   resolve_granted_flight_end: {
     family: "events",
@@ -236,6 +236,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the table reports that linked creatures have separated enough to end their shared defensive effect. Record the offered separation event.",
   },
+  report_suggested_activity_done: {
+    family: "events",
+    description:
+      "Use when the table rules that a creature has finished the activity a spell such as Suggestion told it to do. The spell ends for that creature. It costs no action.",
+  },
   report_possession_attempt: {
     family: "events",
     description:
@@ -244,7 +249,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   report_aura_members: {
     family: "events",
     description:
-      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation.",
+      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation. Also use when the creatures inside a soundless area, such as Silence's, change: report every creature entirely inside it, its caster included.",
   },
   report_light_exposure: {
     family: "events",
@@ -282,6 +287,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a burning combatant takes an action to extinguish the fire on itself by dropping Prone and rolling on the ground.",
   },
+  end_misty_form: {
+    family: "battleActions",
+    description:
+      "Use when a combatant that a spell turned into a misty cloud takes a Magic action to end the spell on itself and return to its own form.",
+  },
   detach_monster: {
     family: "battleActions",
     description:
@@ -311,6 +321,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     family: "battleActions",
     description:
       "Use when a combatant takes an action to stanch a wound that keeps losing Hit Points, its own or that of a creature within 5 feet.",
+  },
+  study_phantasm: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes the Study action to examine a phantasm that a spell put in its mind. The check that the hole names, against the caster's spell save DC, sees through it, which ends the spell.",
+  },
+  deal_phantasm_damage: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant has the phantasm of its spell deal its damage to the creature that perceives it, once on each of the caster's turns. It takes no action. The table says whether the phantasm is a dangerous creature or a hazard, and how far the target is from it.",
   },
   stand_up: {
     family: "battleActions",

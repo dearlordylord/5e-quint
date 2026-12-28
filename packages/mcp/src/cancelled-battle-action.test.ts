@@ -41,6 +41,7 @@ import {
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
 import { notTaken, placesForce } from "./nowhere-to-go-battle.test-support.ts";
+import { dispelsEffect } from "./spell-target-answers.test-support.ts";
 
 const AvailableSchema = Schema.Struct({
   kind: Schema.Literal("available"),
@@ -182,22 +183,6 @@ const listed =
           spatialFacts: spellTargets(hole, targetId, place),
         }
       : undefined;
-
-/** The caster of Dispel Magic aims at a magical effect within its range. */
-const dispelsEffect: Answer = (hole) => {
-  if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
-  const { choices, targetSpatialFactRequest } = Schema.decodeUnknownSync(
-    Schema.Struct({
-      choices: Schema.Array(JsonSchema),
-      targetSpatialFactRequest: JsonSchema,
-    }),
-  )(hole);
-  const target = choices.find(({ kind }) => kind === "magicalEffect");
-  return {
-    value: target,
-    spatialFacts: [{ ...targetSpatialFactRequest, target }],
-  };
-};
 
 /** All darts of Magic Missile at one creature. */
 const dartsAt =

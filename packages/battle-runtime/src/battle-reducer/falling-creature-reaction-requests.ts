@@ -8,7 +8,7 @@ import {
   combatantCanTakeReactions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,

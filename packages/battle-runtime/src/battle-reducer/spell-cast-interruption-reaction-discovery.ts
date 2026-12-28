@@ -15,7 +15,8 @@ import {
 } from "./battle-runtime-protocol.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { mistCloudFormForbidsSpellAct } from "./mist-cloud-form.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,
@@ -55,7 +56,10 @@ export function spellCastInterruptionReactionCapableReactors(
       }
       const invocations = supportedSpellActs(state, combatant).flatMap(
         (candidate): readonly SpellCastInterruptionInvocation[] => {
-          if (candidate.procedure !== "spellCastInterruptionReaction")
+          if (
+            candidate.procedure !== "spellCastInterruptionReaction" ||
+            mistCloudFormForbidsSpellAct(combatant, candidate)
+          )
             return [];
           const execution = candidate;
           return spellHasAvailableSpend(state, combatant, execution) &&

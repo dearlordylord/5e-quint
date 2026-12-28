@@ -82,6 +82,8 @@ import {
 } from "./index.ts";
 import {
   antimagicFieldUnitId,
+  charmMonsterUnitId,
+  charmPersonUnitId,
   continualFlameUnitId,
   dispelMagicUnitId,
   hasteUnitId,
@@ -89,16 +91,20 @@ import {
   spellCasterId,
   spellTargetId,
   spiritualWeaponUnitId,
+  suggestionUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   requireHole,
   requireCombatant,
   requireResultHole,
+  statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   knownWillingSpellTargetFill,
+  savingThrowOutcomeFill,
   spellAct,
+  spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   decodeSpellRecordForTest,
@@ -115,6 +121,7 @@ import {
   battleTablePositionId,
   canSpendAction,
   classLevel,
+  combatantId,
   DieRollResult,
   movementFeet,
   resolveBattleSubject,
@@ -123,6 +130,7 @@ import {
   type BattleFill,
   type BattleHole,
   type BattleRuntimeSession,
+  type CombatantId,
 } from "./unit-profile-admission.test-support.ts";
 
 type OngoingSpellTargetChoiceFill = Extract<
@@ -2126,6 +2134,136 @@ describe("SRD Dispel Magic ongoing spell ending admission", () => {
     }
   });
 
+  // spells.md "Dispel Magic": "Any ongoing spell of level 3 or lower on the
+  // target ends. For each ongoing spell of level 4 or higher on the target,
+  // make an ability check using your spellcasting ability (DC 10 plus that
+  // spell's level)."
+  test.each([
+    { aim: "the charmed creature", atCreature: true },
+    { aim: "the spell itself", atCreature: false },
+  ])(
+    "Dispel Magic aimed at $aim ends Suggestion, after a check for a level 5 casting",
+    ({ atCreature }) => {
+      for (const slotLevel of [2, 5] as const) {
+        const { state, act, sourceProcedureRef } = charmedThenDispelling({
+          charmId: suggestionUnitId,
+          slotLevel,
+          targetIds: [spellTargetId],
+        });
+        const [charm] = requireCombatant(state, spellTargetId).activeEffects;
+        if (charm === undefined) throw new Error("Expected the charm.");
+        const choice = requireHole(
+          act.initialHoles,
+          "ongoingSpellTargetChoice",
+        );
+        const spellItself = {
+          kind: "magicalEffect" as const,
+          effect: {
+            kind: "spellActiveEffect" as const,
+            activeEffectKind: "condition" as const,
+            effectRef: charm.effectRef,
+          },
+        };
+        expect(choice.choices).toContainEqual(spellItself);
+        const fill = ongoingSpellTargetFill({
+          hole: choice,
+          target: atCreature
+            ? { kind: "combatant", combatantId: spellTargetId }
+            : spellItself,
+        });
+        const dispel = (...fills: readonly BattleFill[]) =>
+          resolveBattleSubject({
+            state,
+            subject: act.subject,
+            fills: [fill, ...fills],
+          });
+        const expectCharm = (
+          result: ReturnType<typeof resolveBattleSubject>,
+          remains: boolean,
+        ) => {
+          const after = requireResolved(result).state;
+          expect(
+            requireCombatant(after, spellTargetId).activeEffects,
+          ).toHaveLength(remains ? 1 : 0);
+          expect(
+            requireCombatant(after, spellCasterId).concentration
+              ?.sourceProcedureRef,
+          ).toBe(remains ? sourceProcedureRef : undefined);
+        };
+        if (slotLevel === 2) {
+          expectCharm(dispel(), false);
+          continue;
+        }
+        const pending = dispel();
+        const check = requireResultHole(pending, "spellcastingAbilityCheck");
+        expect(check).toMatchObject({ dc: 15 });
+        assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest(
+          { snapshot: pending.snapshot, subject: act.subject, holes: [check] },
+        );
+        expectCharm(dispel(abilityCheckFill(check, 14)), true);
+        expectCharm(dispel(abilityCheckFill(check, 15)), false);
+      }
+    },
+  );
+
+  // A level 3 slot ends the level 2 Charm Person, and needs a check of "DC 10 plus
+  // that spell's level" for the level 5 Charm Monster.
+  test.each([
+    {
+      spell: "Charm Person",
+      charmId: charmPersonUnitId,
+      slotLevel: 2,
+      dc: null,
+    },
+    {
+      spell: "Charm Monster",
+      charmId: charmMonsterUnitId,
+      slotLevel: 5,
+      dc: 15,
+    },
+  ] as const)(
+    "Dispel Magic ends $spell on the creature it is aimed at only",
+    ({ charmId, slotLevel, dc }) => {
+      const { state, act } = charmedThenDispelling({
+        charmId,
+        slotLevel,
+        targetIds: [spellTargetId, charmedOnlookerId],
+      });
+      const dispel = (...fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            ongoingSpellTargetFill({
+              hole: requireHole(act.initialHoles, "ongoingSpellTargetChoice"),
+              target: { kind: "combatant", combatantId: spellTargetId },
+            }),
+            ...fills,
+          ],
+        });
+      const expectCharms = (
+        result: ReturnType<typeof resolveBattleSubject>,
+        expected: { readonly target: number; readonly onlooker: number },
+      ) => {
+        const { state: after } = requireResolved(result);
+        expect({
+          target: requireCombatant(after, spellTargetId).activeEffects.length,
+          onlooker: requireCombatant(after, charmedOnlookerId).activeEffects
+            .length,
+        }).toEqual(expected);
+      };
+      if (dc === null) {
+        expectCharms(dispel(), { target: 0, onlooker: 1 });
+        return;
+      }
+      const check = requireResultHole(dispel(), "spellcastingAbilityCheck");
+      expect(check).toMatchObject({ dc });
+      const checks = (total: number) => dispel(abilityCheckFill(check, total));
+      expectCharms(checks(dc - 1), { target: 1, onlooker: 1 });
+      expectCharms(checks(dc), { target: 0, onlooker: 1 });
+    },
+  );
+
   test("higher-level tracked Spiritual Weapon occurrences use the Dispel Magic ability-check gate", () => {
     const { state, effect } = stateWithBoundSpiritualWeaponEffect(4);
     const act = spellAct({
@@ -3032,6 +3170,79 @@ function testBattleSpellEffectLevel(sourceSpellLevel: number) {
     throw new Error("Expected test spell effect level to be in range.");
   }
   return parsed;
+}
+
+const charmedOnlookerId = combatantId("dispel-magic-charmed-onlooker");
+
+/** The caster charms creatures, and on its next turn may cast Dispel Magic. */
+function charmedThenDispelling(input: {
+  readonly charmId: string;
+  readonly slotLevel: 2 | 5;
+  readonly targetIds: readonly CombatantId[];
+}) {
+  const session = spellBattle({
+    preparedSpells: [
+      spellRecord(input.charmId),
+      spellRecord(dispelMagicUnitId),
+    ],
+    spellSlots: [
+      { spellLevel: input.slotLevel, count: 1 },
+      { spellLevel: 3, count: 1 },
+    ],
+    statBlockTargets: [
+      {
+        combatantId: charmedOnlookerId,
+        statBlock: statBlockWithCreatureType("humanoid"),
+        initiative: 5,
+      },
+    ],
+  });
+  const cast = spellAct({
+    session,
+    spellId: input.charmId,
+    slotLevel: input.slotLevel,
+  });
+  const resolve = (...fills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: cast.subject,
+      fills: [
+        spellTargetListFill(
+          requireHole(cast.initialHoles, "spellTargetList"),
+          spellCasterId,
+          input.charmId,
+          input.targetIds,
+        ),
+        ...fills,
+      ],
+    });
+  const save = requireResultHole(resolve(), "savingThrowOutcome");
+  const charmed = requireResolved(
+    resolve(
+      savingThrowOutcomeFill(
+        save,
+        input.targetIds.map((targetId) => ({
+          targetId,
+          succeeded: false,
+          withoutRoll: true,
+        })),
+      ),
+    ),
+  );
+  const { state } = [spellCasterId, spellTargetId, charmedOnlookerId].reduce(
+    (passed, actorId) =>
+      requireResolved(endTurn({ state: passed.state, actorId })),
+    charmed,
+  );
+  return {
+    state,
+    sourceProcedureRef: cast.subject.procedureRef,
+    act: spellAct({
+      session: battleRuntimeSessionForTest({ ...session, state }),
+      spellId: dispelMagicUnitId,
+      slotLevel: 3,
+    }),
+  };
 }
 
 function ongoingSpellTargetFill(input: {

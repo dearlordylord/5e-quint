@@ -13,6 +13,7 @@ import {
   BattleInputGuidanceSchema,
   battleInputGuidance,
 } from "./battle-input-guidance.ts";
+import { PHANTASM_REACH_INSTRUCTION } from "../battle-table-fact-instructions.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import {
   difficultyClass,
@@ -341,6 +342,49 @@ describe("Battle area input guidance", () => {
     expect(guidance.instructions.join(" ")).toContain(
       "matching meleeAttackerDistanceRequest",
     );
+  });
+
+  it("takes the damage Reactions' facts beside where the phantasm is", () => {
+    const targetId = combatantId("synthetic-phantasm-target");
+    const phantasmReachRequest = {
+      kind: "phantasmReach",
+      casterId: actorId,
+      targetId,
+      sourceProcedureRef,
+    } as const;
+    const reactionFact = {
+      kind: "damageSourceWithinReactionRange",
+      reactorId: targetId,
+      damageSourceId: actorId,
+      sourceProcedureRef,
+      rangeFeet: movementFeet(60),
+    } as const;
+    const hole = {
+      kind: "targetSpatialFacts",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Synthetic phantasm reach",
+      requiresTableSpatialFact: true,
+      phantasmReachRequest,
+      damageTakenReactionRequests: [
+        { ...reactionFact, requiresVisibleSource: true },
+      ],
+    } satisfies BattleHole;
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined) throw new Error("Expected phantasm guidance.");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "Phantasm reach fill"),
+    );
+    const accepts = (...spatialFacts: readonly unknown[]) =>
+      validate({ kind: hole.kind, holeId: hole.holeId, spatialFacts }).valid;
+    const reach = { ...phantasmReachRequest, dangerous: true, distanceFeet: 5 };
+    expect(accepts(reach)).toBe(true);
+    expect(accepts(reach, { ...reactionFact, reactorCanSeeSource: true })).toBe(
+      true,
+    );
+    expect(accepts()).toBe(false);
+    expect(accepts({ ...reach, targetId: actorId })).toBe(false);
+    expect(guidance.instructions).toContain(PHANTASM_REACH_INSTRUCTION);
   });
 
   it("requires the requested visibility witness and excludes unrelated spatial families", () => {

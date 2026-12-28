@@ -44,6 +44,7 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
   SpellCurse,
   SpellCurseExpiration,
+  SpellPhantasmFacts,
   SpellMarkedDamageRider,
   SpellObjectContactDamageActiveEffect,
   SpellTurnEndDamage,
@@ -78,11 +79,13 @@ import type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellRevival,
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
+  MistCloudFormEffectTemplates,
   UnhinderedMovementEffectTemplates,
 } from "./spell-execution-vocabulary.ts";
 import type { SpellRuleExecutionFacts } from "./spell-rule-facts.ts";
@@ -419,6 +422,19 @@ export type UnhinderedMovementSpellProcedureExecution =
     };
   };
 
+export type MistCloudFormSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "mistCloudForm";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffects: MistCloudFormEffectTemplates;
+    readonly rangeFeet: MovementFeet;
+    readonly targeting: SpellTargetListTargeting & {
+      readonly requiredTargetDisposition: "willing";
+    };
+  };
+
 export type SpellDamageZeroHitPointProtectionProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -446,6 +462,23 @@ export type SaveGatedCurseSpellProcedureExecution =
     /** The spell, since castings of one spell don't combine. */
     readonly spellCombiningKey: SpellCombiningKey;
   };
+
+export type SaveGatedPhantasmSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner &
+    SpellPhantasmFacts & {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "saveGatedPhantasm";
+      readonly actionCost: "magicAction" | "bonusAction";
+      readonly ability: Ability;
+      readonly dc: DcSource;
+      readonly targeting: { readonly kind: "singleCombatant" };
+      readonly visibility: "caster_can_see";
+      readonly rangeFeet: MovementFeet;
+      readonly durationTicks: ElapsedTimeTicks;
+      /** The spell, since castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+    };
 
 export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1192,6 +1225,34 @@ export type ControlledVerticalSuspensionSpellProcedureExecution =
     readonly targeting: SpellTargetListTargeting;
   };
 
+export type SunlightEmissionSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly dimAdditionalFeet: MovementFeet;
+    readonly dispelledSpellCreatedDarknessMaxSpellLevel: BattleSpellEffectLevel;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "sunlightEmission";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "pointOrObjectOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    };
+  };
+
+export type SoundlessAreaSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "soundlessArea";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "pointOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    };
+  };
+
 export type MagicalDarknessPointOriginSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -1470,6 +1531,7 @@ export type SaveGatedConditionSpellProcedureExecution =
     readonly dc: DcSource;
     readonly effect: SaveGatedConditionSpellEffect;
     readonly procedure: "saveGatedCondition";
+    readonly addressee?: SpellAddresseeRequirement;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
@@ -2186,7 +2248,9 @@ export interface SpellProcedureExecutionByProcedure {
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
   readonly unhinderedMovement: UnhinderedMovementSpellProcedureExecution;
+  readonly mistCloudForm: MistCloudFormSpellProcedureExecution;
   readonly saveGatedCurse: SaveGatedCurseSpellProcedureExecution;
+  readonly saveGatedPhantasm: SaveGatedPhantasmSpellProcedureExecution;
   readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;
@@ -2215,6 +2279,8 @@ export interface SpellProcedureExecutionByProcedure {
   readonly fixedCostMovementReplacement: FixedCostMovementReplacementSpellProcedureExecution;
   readonly controlledVerticalSuspension: ControlledVerticalSuspensionSpellProcedureExecution;
   readonly magicalDarknessPointOrigin: MagicalDarknessPointOriginSpellProcedureExecution;
+  readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
+  readonly soundlessArea: SoundlessAreaSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;

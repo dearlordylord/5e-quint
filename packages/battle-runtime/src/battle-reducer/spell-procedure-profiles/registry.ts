@@ -19,9 +19,12 @@ import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
+import { soundlessAreaProfile } from "./soundless-area.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
+import { mistCloudFormProfile } from "./mist-cloud-form.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
 import { saveGatedCurseProfile } from "./save-gated-curse.ts";
+import { saveGatedPhantasmProfile } from "./save-gated-phantasm.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -63,6 +66,7 @@ import { ongoingSpellEndProfile } from "./ongoing-spell-end.ts";
 import { persistentArmorEffectProfile } from "./persistent-armor-effect.ts";
 import { repeatedDamageAllocationProfile } from "./repeated-damage-allocation.ts";
 import { rollModifierProfile } from "./roll-modifier.ts";
+import { sunlightEmissionProfile } from "./sunlight-emission.ts";
 import { targetingSaveInterdictionProfile } from "./targeting-save-interdiction.ts";
 import { saveGatedAttackRollAdvantageProfile } from "./save-gated-attack-roll-advantage.ts";
 import { saveGatedConditionImmunityProfile } from "./save-gated-condition-immunity.ts";
@@ -499,12 +503,28 @@ const unhinderedMovementRegistration: UnhinderedMovementRegistration =
     unhinderedMovementProfile,
   );
 
+type MistCloudFormRegistration = RegisteredProfileDeclaration<
+  typeof mistCloudFormProfile
+>;
+const mistCloudFormRegistration: MistCloudFormRegistration =
+  registeredSpellProcedureDeclaration<typeof mistCloudFormProfile>(
+    mistCloudFormProfile,
+  );
+
 type SaveGatedCurseRegistration = RegisteredProfileDeclaration<
   typeof saveGatedCurseProfile
 >;
 const saveGatedCurseRegistration: SaveGatedCurseRegistration =
   registeredSpellProcedureDeclaration<typeof saveGatedCurseProfile>(
     saveGatedCurseProfile,
+  );
+
+type SaveGatedPhantasmRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedPhantasmProfile
+>;
+const saveGatedPhantasmRegistration: SaveGatedPhantasmRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedPhantasmProfile>(
+    saveGatedPhantasmProfile,
   );
 
 type SavingThrowAdvantageAndMaximizedHealingRegistration =
@@ -882,6 +902,22 @@ const magicalDarknessPointOriginRegistration: MagicalDarknessPointOriginRegistra
     magicalDarknessPointOriginProfile,
   );
 
+type SunlightEmissionRegistration = RegisteredProfileDeclaration<
+  typeof sunlightEmissionProfile
+>;
+const sunlightEmissionRegistration: SunlightEmissionRegistration =
+  registeredSpellProcedureDeclaration<typeof sunlightEmissionProfile>(
+    sunlightEmissionProfile,
+  );
+
+type SoundlessAreaRegistration = RegisteredProfileDeclaration<
+  typeof soundlessAreaProfile
+>;
+const soundlessAreaRegistration: SoundlessAreaRegistration =
+  registeredSpellProcedureDeclaration<typeof soundlessAreaProfile>(
+    soundlessAreaProfile,
+  );
+
 type MagicSuppressionEmanationRegistration = RegisteredProfileDeclaration<
   typeof magicSuppressionEmanationProfile
 >;
@@ -1040,7 +1076,9 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
   unhinderedMovement: unhinderedMovementRegistration,
+  mistCloudForm: mistCloudFormRegistration,
   saveGatedCurse: saveGatedCurseRegistration,
+  saveGatedPhantasm: saveGatedPhantasmRegistration,
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
@@ -1096,6 +1134,8 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     persistentAreaSaveConditionEscapeRegistration,
   persistentAreaSaveComposite: persistentAreaSaveCompositeRegistration,
   magicalDarknessPointOrigin: magicalDarknessPointOriginRegistration,
+  sunlightEmission: sunlightEmissionRegistration,
+  soundlessArea: soundlessAreaRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,
   compelledNextTurnBehavior: compelledNextTurnBehaviorRegistration,
   spellCastInterruptionReaction: spellCastInterruptionReactionRegistration,

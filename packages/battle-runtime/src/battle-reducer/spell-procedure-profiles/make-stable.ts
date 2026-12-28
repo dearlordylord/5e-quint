@@ -1,3 +1,4 @@
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { cantripSpellInvocationScalingFacts } from "./profile.ts";
 import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.ts";
 import { actionSpellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
@@ -50,7 +51,6 @@ import { selectSingleSpellTarget } from "../single-spell-target.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { ATTACK_TARGET_HOLE_ID } from "../battle-runtime-protocol.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import { spellTargetHole } from "../spells-targeting.ts";
 import type {
   SpellAdmissionContext,
@@ -727,7 +727,6 @@ function resolveMakeStable(
     input,
     [targetSelection.targetId],
     { kind: "magicAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -758,11 +757,9 @@ function resolveMakeStable(
       nextTarget,
     ),
   };
-  return spendSpellCastResources({
+  return spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
   });
 }
 

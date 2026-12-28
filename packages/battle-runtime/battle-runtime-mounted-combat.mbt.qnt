@@ -65,7 +65,7 @@ module battleRuntimeMountedCombatMbt {
   }
 
   action init = goesOn({
-    rider: { size: MEDIUM, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false },
+    rider: { size: MEDIUM, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false },
     mount: {
       size: LARGE,
       speedFeet: 60,
@@ -74,6 +74,7 @@ module battleRuntimeMountedCombatMbt {
       dodging: false,
       disengaged: false,
       compelled: false,
+      mistyCloud: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,

@@ -5,7 +5,11 @@ import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { battleStateAwaitingFallLanding } from "./environmental-fall-procedures.ts";
+import {
+  damageAmount as toDamageAmount,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import {
   type BattleSubject,
   readiedAttackWeaponChangesEqual,
@@ -22,7 +26,6 @@ import type {
   BattleActiveInterruptProcedure,
   BattleInterruptCheckpoint,
   BattleInterruptDecision,
-  BattleInterruptFrame,
   BattleInterruptProcedureChoice,
   BattleInterruptProcedureModifierChoice,
   BattleInterruptProcedureSelection,
@@ -72,6 +75,7 @@ import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.t
 import { readiedReleaseWeaponChangeEnd } from "./readied-attack-weapon-change.ts";
 import { handledInterruptRouteProjection } from "./replay-continuation.ts";
 import { battleContinuationFillEquals } from "./battle-fill-equality.ts";
+import { withoutCurrentFrame } from "./without-current-frame.ts";
 
 const admittedActiveInterruptProcedure = Symbol(
   "AdmittedActiveInterruptProcedure",
@@ -950,14 +954,10 @@ function closeInterruptCheckpoint(input: {
   readonly frame: BattleInterruptCheckpoint;
   readonly execution: InterruptLifecycleExecution;
 }): BattleResolutionResult {
-  const stackWithoutCurrent = input.state.interruptStack.slice(0, -1);
-  const closedState: BattleState = {
-    ...input.state,
-    interruptStack: interruptStackAfterInterruptCheckpointClosure(
-      stackWithoutCurrent,
-      input.frame,
-    ),
-  };
+  const closedState = stateAfterInterruptCheckpointClosure(
+    input.state,
+    input.frame,
+  );
   const continuedState = stateForContinuingInterruptCheckpoint(
     recordHandledInterruptOccurrenceForActiveInterrupt(
       closedState,
@@ -1188,27 +1188,27 @@ function interruptCheckpointAfterReactionModifierCompletion(
   }
   const completedFrame: BattleInterruptCheckpoint = {
     ...frame,
-    landingMitigations: [
-      ...frame.landingMitigations,
-      {
-        kind: "fallDamageLandingMitigation",
-        targetId: frame.fallingCreatureId,
-        reductionAmount: choice.reduction.amount,
-      },
-    ],
+    fallDamageReductionAmount: toDamageAmount(
+      Number(frame.fallDamageReductionAmount) + Number(choice.reduction.amount),
+    ),
   };
   copyInterruptCheckpointIdentity(frame, completedFrame);
   return completedFrame;
 }
 
-function interruptStackAfterInterruptCheckpointClosure(
-  stackWithoutCurrent: readonly BattleInterruptFrame[],
+/** The battle without the closed checkpoint; a fall goes on to its landing. */
+function stateAfterInterruptCheckpointClosure(
+  state: BattleState,
   frame: BattleInterruptCheckpoint,
-): readonly BattleInterruptFrame[] {
-  return frame.trigger !== "creatureFalls" ||
-    frame.landingMitigations.length === 0
-    ? stackWithoutCurrent
-    : [...stackWithoutCurrent, ...frame.landingMitigations];
+): BattleState {
+  const closed = withoutCurrentFrame(state);
+  return frame.trigger === "creatureFalls"
+    ? battleStateAwaitingFallLanding(
+        closed,
+        frame.fallingCreatureId,
+        frame.fallDamageReductionAmount,
+      )
+    : closed;
 }
 
 type ReactionModifierFrameChange<

@@ -40,7 +40,7 @@ export const FIGHTER = "fighter";
 export const SKELETON = "skeleton";
 
 /** A created Cleric 5 who has prepared Warding Bond. */
-function wardingBondCleric() {
+export function wardingBondCleric() {
   const classId = classUnitId(unitId("class_cleric"));
   const finalized = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({

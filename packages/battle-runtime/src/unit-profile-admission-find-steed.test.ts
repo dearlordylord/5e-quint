@@ -262,7 +262,7 @@ describe("Find Steed", () => {
       expect(has(dead, steedId)).toBe(false);
     });
 
-    // ASSUMPTIONS.md A211.
+    // ASSUMPTIONS.md A215.
     test("but not when the table takes its living caster out", () => {
       const session = Result.getOrThrow(
         removeBattleRuntimeCombatants({

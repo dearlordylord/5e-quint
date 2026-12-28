@@ -2,17 +2,6 @@
 
 ## 0.2.0 — unreleased
 
-- Find Steed runs in battle, with a Spell Slot or the free casting of Faithful
-  Steed, through a new spell procedure, `creatureSummoning`. The cast asks one
-  new hole, `summonedCreaturePlacement`: answer with a new `combatantId` for the
-  steed, the `formOrdinal` of its creature type from the hole's `forms`, and the
-  unoccupied space it appears in, at most `rangeFeet` from the caster. The steed
-  joins the battle as a combatant with the Otherworldly Steed's numbers for that
-  slot. Its turn comes directly after its caster's (ASSUMPTIONS A211), and its
-  snapshot names the caster as `summonerId`. It leaves the battle when it drops
-  to 0 Hit Points, when its caster dies, or when another casting replaces it.
-  Life Bond and its Bonus Action don't run yet, and it doesn't stay with the
-  character after the battle.
 - Added: mounted combat with the steed of Find Steed (ASSUMPTIONS A213). Six new
   runtime commands: `mountCreature` (with `mountId`), `dismount`, `moveMount`,
   `directMount` (with `mountAction`: `dash`, `disengage` or `dodge`),
@@ -22,12 +11,83 @@
   `move` isn't offered to it. When a rider owes the saving throw against falling
   off, `saveToStayMounted` is the only act offered, whoever's turn it is. Other
   mounts can't be ridden yet, and a Lance is still Two-Handed for a rider.
+- Fixed: Twinned Spell costs its Sorcery Point on Heroism and Freedom of
+  Movement. Before, the second target was free.
+- Daylight runs in battle, through a new spell procedure, `sunlightEmission`.
+  Its area fill, `sunlightArea`, names the point or the object that the sunlight
+  comes from and the magical Darkness of level 3 or lower that it reaches, which
+  the cast ends. The light is a `spellLightEmitter` for an hour, without
+  Concentration. Its `emission` has `sunlight: true`; its `attachment` can be the
+  new kind `area`, a point, which opaque cover doesn't block. Dispel Magic and
+  Antimagic Field work on it. Darkness of level 3 or lower cast into it names the
+  sunlight in `spellCreatedLightOverlaps` and is dispelled at once. The area
+  question lists what the answer can name: `spellCreatedDarknessOverlapChoices`
+  for Daylight, each with its `areaId`, and `spellCreatedLightOverlapChoices` for
+  Darkness, each with its light's `attachment`. When the two come to overlap
+  later, `endPersistentAreaTraitForEnvironment` ends the Darkness (ASSUMPTIONS
+  A168). A Glyph of Warding can't store Daylight yet.
+- An act that disperses a spell's area names the area in its summary, so two areas
+  of one spell can be told apart.
+- Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
+  on another spell when the area came from a Glyph of Warding.
+- Added: Silence works in battle. Its cast asks one `spellAreaChoice` for a
+  `pointOriginSphere`, answered with `kind: "soundlessArea"`, a name for the area
+  (`areaId`) and the creatures entirely inside it (`insideIds`, the caster too if
+  it is one). They take no Thunder damage, have the Deafened condition, and can't
+  cast a spell with a Verbal component. A Sorcerer who knows Subtle Spell is
+  offered its Magic action casts with Subtle Spell only. When a creature crosses
+  the edge, report who is inside with the `runtimeCommand`
+  `reportSoundlessAreaOccupants`, or `report_aura_members` in ChatGPT, on any
+  creature's turn. The snapshot lists the areas in `soundlessAreas`. A creature
+  in an Antimagic Field's aura is free of the area. Sound, objects and the
+  Sphere's place stay with the table (ASSUMPTIONS A210).
+- Fixed: a spell cast with Subtle Spell always costs its Sorcery Point. For many
+  spells, such as Blur or True Strike, it cost none.
+- Fixed: a creature that fell took no damage. The battle only reported the damage
+  after Slow Fall. The landing now takes it off the creature's Hit Points as
+  Bludgeoning damage: Temporary Hit Points, Resistance, Immunity, the saving
+  throw to keep Concentration, dropping to 0 Hit Points and Death Saving Throw
+  failures all apply. A creature that takes damage lands Prone, unless it is
+  immune to that condition. The landing refuses more than 120, the most that
+  20d6 deals. While it is owed, the table can still end a Warding Bond that the
+  fall stretched too far, and a creature that leaves the battle doesn't cancel
+  the falls of the others.
+- Breaking: every reported fall asks for its landing. After `creatureFalls`, or a
+  granted flight that ends with `cannotStopFall`, the only act is
+  `resolveFallDamageLanding`, with the hole `fallDamageLanding` for the damage the
+  table rolled. It used to be asked only after Slow Fall. A fall that Feather
+  Fall slows still asks nothing when it lands. The interrupt frame
+  `fallDamageLandingMitigation` is now `fallDamageLanding`, a `creatureFalls`
+  checkpoint has `fallDamageReductionAmount` in place of `landingMitigations`, and
+  the function `resolveFallDamageLanding` and the type
+  `BattleFallDamageLandingResult` are gone: answer the act.
+  `fallLanding.effectiveFallDamage` is what the creature took, after Resistance
+  too, and is already off its Hit Points: a host that took it off itself has to
+  stop.
+- Breaking: `characterSheetResources` lists each recovery that works once until a Long
+  Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
+  resource with its `count` and `expended`, which MCP's character output shows
+  too. Code that matches every resource `tag` needs a case for it.
+- Fixed: a Tiefling's Hellish Rebuke without a spell slot (Fiendish Legacy, the
+  Infernal legacy) was offered after damage and then refused with "Triggered
+  Reaction spell command requires a prepared slotted Reaction spell". It now
+  resolves at level 1 and spends the use, and no spell slot.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's
   damage roll", "Cast Ensnaring Strike (Level 1 Spell Slot) on the creature this
   hit struck". A `simultaneousEffectOrder` lists them by the same names. A use
   whose spell or feature has no name keeps the old text.
+- Added: Phantasmal Force runs in battle (new spell procedure `saveGatedPhantasm`, new
+  active effect `phantasm`). A target that fails its Intelligence save perceives
+  a phantasm while the caster concentrates. It can take the new action
+  `studyPhantasm` (MCP tool `study_phantasm`), whose Intelligence (Investigation)
+  check ends the spell. Once on each of its turns the caster can use the new
+  command `dealPhantasmDamage` (MCP tool `deal_phantasm_damage`) for 2d8 Psychic
+  damage, and the table says whether the phantasm is dangerous and how far the
+  target is from it. Dispel Magic can end it. The readings are in ASSUMPTIONS A207.
+- Fixed: a battle with Dispel Magic's ability check open on a creature with Death
+  Ward couldn't be saved and opened again.
 - Breaking: a table fact that the open question doesn't ask for is refused by its
   name, and the question stays open. A field that is asked for on its own counts
   too, such as `cover`, `distanceFeet` or `targetSightFacts`. In an answer about
@@ -480,6 +540,17 @@
   cantrip off the class list or one already known fails with
   `invalidListPreparedCantripGainCount`, `invalidListPreparedCantripChoice` or
   `duplicateListPreparedCantripSelection`.
+- Find Steed runs in battle, with a Spell Slot or the free casting of Faithful
+  Steed, through a new spell procedure, `creatureSummoning`. The cast asks one
+  new hole, `summonedCreaturePlacement`: answer with a new `combatantId` for the
+  steed, the `formOrdinal` of its creature type from the hole's `forms`, and the
+  unoccupied space it appears in, at most `rangeFeet` from the caster. The steed
+  joins the battle as a combatant with the Otherworldly Steed's numbers for that
+  slot. Its turn comes directly after its caster's (ASSUMPTIONS A215), and its
+  snapshot names the caster as `summonerId`. It leaves the battle when it drops
+  to 0 Hit Points, when its caster dies, or when another casting replaces it.
+  Riding it, Life Bond and its Bonus Action don't run yet, and it doesn't stay
+  with the character after the battle.
 - Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
   is always prepared, and the Character Sheet tracks one free cast of it (a
   `spellAccessFreeCast` resource) that a Long Rest restores. Outside a battle,
@@ -584,7 +655,7 @@
   Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
   Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
-  Person, Geas, Greater Restoration, Remove Curse, Silence, Suggestion or
+  Person, Geas, Greater Restoration, Remove Curse or
   Telepathic Bond prepared can enter battle. None of these spells has a battle
   procedure, so none is offered there; until now each was taken for an
   unsupported form of a spell that has one, and stopped the battle from
@@ -1310,6 +1381,17 @@
   Session continuations saved before this change no longer decode.
   Settling a battle into a Character Sheet now writes the battle's Exhaustion
   level to the sheet.
+- Gaseous Form runs in battle (new spell procedure and active effect
+  `mistCloudForm`). For up to an hour of Concentration its targets fly 10 feet
+  and move in no other way, may enter and stop in other creatures' spaces, have
+  Resistance to Bludgeoning, Piercing and Slashing damage, Immunity to Prone and
+  Advantage on Strength, Dexterity and Constitution saves, and aren't offered
+  attacks, spells or uses of objects. The form ends on a target that drops to 0
+  Hit Points, or that takes the new action `endMistCloudForm` (MCP tool
+  `end_misty_form`), or that Dispel Magic frees; when it was aloft, the table is
+  asked about the fall. The Cloud Giant, Djinni, Efreeti and Oni cast it from
+  their stat blocks. It can't be Readied or Quickened yet. The readings are in
+  ASSUMPTIONS A174.
 - Freedom of Movement runs in battle (new spell procedure
   `unhinderedMovement`, new active effect of the same kind). For an hour,
   Difficult Terrain costs its targets no extra movement, spells don't reduce
@@ -1342,6 +1424,27 @@
   save against the cast deals half the damage and the caster doesn't
   concentrate. Stored in a Glyph of Warding, it lasts its full duration.
 
+- Suggestion runs in battle, through `saveGatedCondition`: one creature within 30
+  feet that the caster sees is Charmed while the caster concentrates, up to 8
+  hours. Its `spellTargetList` question has the new `targetHearingFactRequest`:
+  answer it with that `spellTargetHearsAndUnderstandsCaster` fact beside the
+  `spellTarget` fact, or the target is refused. A Deafened creature isn't
+  offered. The table plays how the creature pursues the suggestion, and reports
+  the activity done with the new runtime command `completeSuggestedActivity`, the
+  MCP tool `report_suggested_activity_done`, on any creature's turn. That ends
+  the spell, as damage from the caster or an ally does. The condition effect's
+  `targetDamagedByCasterOrAlly` escape has a new optional `alsoEndsWhen`
+  (ASSUMPTIONS A211).
+- Fixed: when a creature's save, an immunity or damage from the caster's side
+  ends a Concentration spell whose Charmed condition such damage ends, and it has
+  no other target, the caster stops concentrating.
+- Dispel Magic ends Suggestion, Charm Person and Charm Monster: aimed at the
+  charmed creature or at the spell itself (`activeEffectKind` `condition`), with
+  the ability check for a casting of a higher level than its Spell Slot
+  (ASSUMPTIONS A212).
+- In the Surface schema a duration's `earlyEnd` can be
+  `target_completes_suggested_activity`, and a creature target selection can ask
+  for `comprehension`: `hears_and_understands_caster`.
 - Charm Monster joins the SRD unit catalog and runs in battle, through
   `saveGatedCondition` as Charm Person does: any creature within 30 feet, one
   more for each slot level above 4, Charmed for 1 hour or until the caster or
@@ -1739,6 +1842,35 @@
   Session doesn't restore. Add the missing spells to that gain's
   `preparedSpellcasting.gainedPreparedSpells` by hand. There is no automatic
   migration.
+- Breaking: gaining Paladin 2 asks for its Fighting Style, and gaining Ranger 2
+  for its Fighting Style and Deft Explorer's two languages, like creation at
+  those levels. The `gainedChoices` of the gain pick the Fighting Style feat or
+  Blessed Warrior or Druidic Warrior, then the feat or the two cantrips. A gain
+  that misses one fails with `invalidClassLevelChoices`, naming it. Before, the
+  character silently went without.
+- A level gain refused for missing or illegal `gainedChoices` lists the open ones
+  with their options, also for the first level in a new class: over MCP in
+  `details.openChoices`, each with the start of the entry that answers it, and in
+  the SDK in the issue's `openChoices`. A gain with too few or too many prepared
+  spells is told how many the level gives. What other fields of the gain choose,
+  such as spells, Metamagic or Weapon Mastery, isn't listed. An Ability Score
+  Improvement lists the feats that the character qualifies for, and then the
+  ability scores that the chosen feat can raise.
+- MCP's `start_battle` and `battle_lifecycle` take a character's
+  `armorClassBaseChoices`, as the SDK does, so a Barbarian / Monk or another mix
+  with several unarmored Armor Class formulas can enter battle. Without it, or
+  with a formula the character doesn't have, the refusal now names the formulas
+  to choose from, and says whether the choice is for a Shield or for none.
+- Creation no longer offers a feat that can be taken once when another of the
+  character's features took it, such as a Fighter's Fighting Style feat to a
+  Paladin or to Additional Fighting Style. A draft with one twice asks for both
+  choices again, where finalizing it failed with
+  `selectedFeatPrerequisitesNotMet`.
+- From character level 19, the "another feat of your choice" of a class's Ability
+  Score Improvement includes Epic Boon feats, at creation and at a level gain: a
+  Ranger 13 / Fighter 6 can take Boon of Combat Prowess at Fighter level 6. An
+  Epic Boon feat taken below character level 19 is refused. Origin and Fighting
+  Style feats, which the same words allow, are still not offered there.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still

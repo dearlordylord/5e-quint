@@ -3,11 +3,15 @@
 
 module battleRuntimeHellishRebukeTests {
   import battleRuntimeModel.* from "./battle-runtime-model"
+  import battleRuntimeSpellAccessCasting as SpellAccess from "./battle-runtime-spell-access-casting"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeHellishRebukeReaction.* from "./battle-runtime-hellish-rebuke-reaction"
   import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
   import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
+
+  pure def slot(slotLevel: int): SpellAccess::SpellAccessPayment =
+    SpellAccess::OrdinarySlotPayment({ slotLevel: slotLevel })
 
   pure def rolledHellishRebukeSave(mode: D20TestRollMode, succeeded: bool): HellishRebukeSaveOutcome =
     RolledHellishRebukeSave({
@@ -33,14 +37,15 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      1,
+      slot(1),
     )
     all {
       assert(awaiting.interruptStack.length() == 1),
       assert(pendingReactionFrame(awaiting.interruptStack[0]) == HasPendingReactionFrame({
         request: AfterDamageHellishRebukeReactionRequest({
           damaged: Fighter,
-          slotLevel: 1,
+          castLevel: 1,
+          expendsSpellSlot: true,
         }),
       })),
     }
@@ -59,12 +64,12 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      1,
+      slot(1),
     )
     val available = {
       hellishRebukeAvailable: true,
       reactionAvailable: true,
-      spellSlotAvailable: true,
+      paymentAvailable: true,
     }
     all {
       assert(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, available)),
@@ -74,13 +79,13 @@ module battleRuntimeHellishRebukeTests {
       assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamagerOutside60Feet, available))),
       assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, { ...available, hellishRebukeAvailable: false }))),
       assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, { ...available, reactionAvailable: false }))),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, { ...available, spellSlotAvailable: false }))),
-      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeNoDamageTaken, true, 1) == initialState),
-      assert(openHellishRebukeAfterDamageReactionWindow(noReaction, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 1) == noReaction),
-      assert(openHellishRebukeAfterDamageReactionWindow(noSlot, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 1) == noSlot),
-      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, false, 1) == initialState),
-      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Fighter, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 1) == initialState),
-      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 0) == initialState),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, { ...available, paymentAvailable: false }))),
+      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeNoDamageTaken, true, slot(1)) == initialState),
+      assert(openHellishRebukeAfterDamageReactionWindow(noReaction, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == noReaction),
+      assert(openHellishRebukeAfterDamageReactionWindow(noSlot, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == noSlot),
+      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, false, slot(1)) == initialState),
+      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Fighter, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == initialState),
+      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(0)) == initialState),
       assert(offTurnWindow.interruptStack.length() == 1),
     }
   }
@@ -92,7 +97,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      2,
+      slot(2),
     )
     val failedSave = resolveHellishRebukeReactionOffer(
       failedWindow,
@@ -107,7 +112,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      2,
+      slot(2),
     )
     val successfulSave = resolveHellishRebukeReactionOffer(
       successfulWindow,
@@ -123,7 +128,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      2,
+      slot(2),
     )
     val offTurnResolved = resolveHellishRebukeReactionOffer(
       offTurnWindow,
@@ -156,7 +161,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      1,
+      slot(1),
     )
     val incapacitatedTarget = {
       ...awaiting,
@@ -204,7 +209,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      1,
+      slot(1),
     )
     val cancellingSources: HellishRebukeSavingThrow = {
       hasDangerSense: true,
@@ -240,7 +245,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      1,
+      slot(1),
     )
     val resolved = resolveHellishRebukeReactionOffer(
       awaiting,
@@ -257,6 +262,49 @@ module battleRuntimeHellishRebukeTests {
     }
   }
 
+  // character-origins.md, "Fiendish Legacy": "You can cast it once without a spell
+  // slot". spells.md, "One Spell with a Spell Slot per Turn": "On a turn, you can
+  // expend only one spell slot to cast a spell."
+  run test_hellish_rebuke_free_cast_neither_needs_nor_uses_a_spell_slot = {
+    val free = SpellAccess::FreeLongRestPayment
+    val slotSpent = commitActorSpellSlotUse(initialState, Fighter)
+    val resolved = Set(initialState, slotSpent).map(state => {
+      val awaiting = openHellishRebukeAfterDamageReactionWindow(
+        state,
+        Goblin,
+        Fighter,
+        HellishRebukeDamageFromVisibleCreatureWithin60Feet,
+        true,
+        free,
+      )
+      {
+        before: state,
+        awaiting: awaiting,
+        after: resolveHellishRebukeReactionOffer(awaiting, Fighter, ordinaryFailedSave, 3, true),
+      }
+    })
+    val noReaction = {
+      ...initialState,
+      fighter: { ...initialState.fighter, reactionAvailable: false },
+    }
+    all {
+      assert(hellishRebukeContinuation(Fighter, free) == { damaged: Fighter, castLevel: 1, expendsSpellSlot: false }),
+      assert(resolved.forall(cast => all {
+        cast.awaiting.interruptStack.length() == 1,
+        cast.after.interruptStack == [],
+        cast.after.goblin.hp == 7,
+        not(cast.after.fighter.reactionAvailable),
+        cast.after.spellSlotUsesThisTurn == cast.before.spellSlotUsesThisTurn,
+        battleActorHasCastLevelOnePlusSpellThisTurn(cast.after, Fighter),
+      })),
+      assert(openHellishRebukeAfterDamageReactionWindow(noReaction, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, free) == noReaction),
+      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, false, free) == initialState),
+      assert(resolveHellishRebukeAfterDamage(noReaction, hellishRebukeContinuation(Fighter, free), ordinaryFailedSave, 3, true) == HellishRebukeRejected),
+      // A level 1 spell isn't a cantrip.
+      assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, SpellAccess::NoSlotPayment) == initialState),
+    }
+  }
+
   run test_hellish_rebuke_decline_closes_frame_without_spending_reaction_slot_or_damage = {
     val awaiting = openHellishRebukeAfterDamageReactionWindow(
       initialState,
@@ -264,7 +312,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      1,
+      slot(1),
     )
     val declined = declineHellishRebukeReactionOffer(awaiting, Fighter)
     all {
@@ -295,7 +343,7 @@ module battleRuntimeHellishRebukeTests {
       Fighter,
       HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       true,
-      1,
+      slot(1),
     )
     val incapacitatedAwaiting = {
       ...awaiting,
@@ -310,8 +358,8 @@ module battleRuntimeHellishRebukeTests {
       },
     }
     all {
-      assert(openHellishRebukeAfterDamageReactionWindow(incapacitated, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 1) == incapacitated),
-      assert(openHellishRebukeAfterDamageReactionWindow(terminal, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, 1) == terminal),
+      assert(openHellishRebukeAfterDamageReactionWindow(incapacitated, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == incapacitated),
+      assert(openHellishRebukeAfterDamageReactionWindow(terminal, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == terminal),
       assert(resolveHellishRebukeReactionOffer(incapacitatedAwaiting, Fighter, ordinaryFailedSave, 3, true) == incapacitatedAwaiting),
       assert(resolveHellishRebukeReactionOffer(terminalAwaiting, Fighter, ordinaryFailedSave, 3, true) == terminalAwaiting),
     }
@@ -323,11 +371,11 @@ module battleRuntimeHellishRebukeTests {
       fighter: { ...initialState.fighter, reactionAvailable: false },
     }
     val noSlot = commitActorSpellSlotUse(initialState, Fighter)
-    val continuation = { damaged: Fighter, slotLevel: 1 }
+    val continuation = hellishRebukeContinuation(Fighter, slot(1))
     all {
       assert(resolveHellishRebukeAfterDamage(noReaction, continuation, ordinaryFailedSave, 3, true) == HellishRebukeRejected),
       assert(resolveHellishRebukeAfterDamage(noSlot, continuation, ordinaryFailedSave, 3, true) == HellishRebukeRejected),
-      assert(resolveHellishRebukeAfterDamage(initialState, { damaged: Fighter, slotLevel: 0 }, ordinaryFailedSave, 3, true) == HellishRebukeRejected),
+      assert(resolveHellishRebukeAfterDamage(initialState, hellishRebukeContinuation(Fighter, slot(0)), ordinaryFailedSave, 3, true) == HellishRebukeRejected),
     }
   }
 

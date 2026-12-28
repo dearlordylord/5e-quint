@@ -1,7 +1,10 @@
-import { Option } from "effect";
+import { Option, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import type { ContinuationTypeDescriptor } from "./continuation-type-descriptor.ts";
-import { mismatchPath } from "./continuation-validation.ts";
+import {
+  mismatchPath,
+  parseCanonicalContinuation,
+} from "./continuation-validation.ts";
 
 type Kind = ContinuationTypeDescriptor["kind"];
 type Shape = readonly [
@@ -205,6 +208,99 @@ const CASES: Readonly<Record<Kind, Case>> = {
 };
 
 describe("the shape of a saved game", () => {
+  it("checks the same canonical object again after it changes", () => {
+    const saved = {
+      drafts: new Map(),
+      characters: [],
+      selectedStatBlockId: null,
+      selectionOrdinal: 0n,
+      battle: { tag: "none" },
+      dice: { kind: "GeneratorState", words: ["0", "0", "0", "1"] },
+    };
+    expect(Result.isSuccess(parseCanonicalContinuation(saved))).toBe(true);
+    saved.battle.tag = "missing";
+    expect(parseCanonicalContinuation(saved)).toEqual(
+      Result.fail("Saved canonical state is invalid at continuation.battle."),
+    );
+    saved.battle.tag = "none";
+    expect(Result.isSuccess(parseCanonicalContinuation(saved))).toBe(true);
+    Object.assign(saved.dice.words, { 1: Number.NaN });
+    expect(parseCanonicalContinuation(saved)).toEqual(
+      Result.fail(
+        "Saved canonical state is invalid at continuation.dice.words.1.",
+      ),
+    );
+    saved.dice.words[1] = "0";
+    expect(Result.isSuccess(parseCanonicalContinuation(saved))).toBe(true);
+  });
+
+  it("does not retain an accepted object or a refinement result between calls", () => {
+    let allowed = 2;
+    const shape = {
+      descriptors: [
+        { kind: "object", fields: { count: { type: 1, optional: false } } },
+        { kind: "schema", refinement: 0 },
+      ] satisfies ContinuationTypeDescriptor[],
+      refinements: [(value: unknown) => value === allowed],
+      root: 0,
+    };
+    const saved = { count: 2 };
+    expect(mismatchPath(shape, saved)).toBeUndefined();
+    allowed = 4;
+    expect(mismatchPath(shape, saved)).toBe(`${HERE}.count`);
+    saved.count = 4;
+    expect(mismatchPath(shape, saved)).toBeUndefined();
+    saved.count = 3;
+    expect(mismatchPath(shape, saved)).toBe(`${HERE}.count`);
+    saved.count = 4;
+    expect(mismatchPath(shape, saved)).toBeUndefined();
+  });
+
+  it("reads changed custom object fields on the next call", () => {
+    const fields: Record<string, { type: number; optional: boolean }> = {
+      name: { type: 1, optional: false },
+    };
+    const shape = {
+      descriptors: [
+        { kind: "object", fields },
+        TEXT,
+        COUNT,
+      ] satisfies ContinuationTypeDescriptor[],
+      refinements: [],
+      root: 0,
+    };
+    const saved = { name: "wolf", count: 2 };
+    expect(mismatchPath(shape, saved)).toBe(`${HERE}.count`);
+    fields.count = { type: 2, optional: false };
+    expect(mismatchPath(shape, saved)).toBeUndefined();
+    fields.count = { type: 1, optional: false };
+    expect(mismatchPath(shape, saved)).toBe(`${HERE}.count`);
+  });
+
+  it("reads changed custom template text and union tags on the next call", () => {
+    const texts = ["act.", ""];
+    const tag = { kind: "literal", value: "name" } as const;
+    const literal = { ...tag, value: "name" };
+    const descriptors: ContinuationTypeDescriptor[] = [
+      { kind: "union", types: [1] },
+      tagged(2, 3),
+      literal,
+      { kind: "template", texts, types: [4] },
+      TEXT,
+    ];
+    const shape = { descriptors, refinements: [], root: 0 };
+    const saved = { kind: "name", value: "act.wolf" };
+    expect(mismatchPath(shape, saved)).toBeUndefined();
+    texts[0] = "spell.";
+    expect(mismatchPath(shape, saved)).toBe(`${HERE}.value`);
+    saved.value = "spell.wolf";
+    expect(mismatchPath(shape, saved)).toBeUndefined();
+    literal.value = "count";
+    expect(mismatchPath(shape, saved)).toBe(HERE);
+    saved.kind = "count";
+    expect(mismatchPath(shape, saved)).toBeUndefined();
+  });
+
   describe.each(Object.entries(CASES))("%s", (_kind, { shape, ...values }) => {
     const mismatch = (value: unknown) =>
       mismatchPath(

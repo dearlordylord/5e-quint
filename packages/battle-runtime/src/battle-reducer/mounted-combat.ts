@@ -9,6 +9,7 @@
 import { movementFeet } from "@dnd/shared/types";
 
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type {
   BattleActiveEffect,
   BattleCreatureState,
@@ -72,7 +73,11 @@ function rideOnMount(
   return battleRides(state).find(({ mount }) => mount.combatantId === mountId);
 }
 
-/** SRD 5.2.1 "Mounted Combat": "at least one size larger than a rider". */
+/**
+ * SRD 5.2.1 "Mounted Combat": "at least one size larger than a rider and that
+ * has an appropriate anatomy". A misty cloud has none, and doesn't ride either:
+ * its "only method of movement" is its own Fly Speed (Gaseous Form).
+ */
 function creatureCanCarryRider(
   state: BattleState,
   mount: BattleCreatureState,
@@ -81,6 +86,8 @@ function creatureCanCarryRider(
   return (
     !combatantIsOffBattlefield(state, mount) &&
     !combatantIsAwayFromBattlefield(rider) &&
+    !creatureIsMistCloud(mount) &&
+    !creatureIsMistCloud(rider) &&
     !creatureSizeIsAtMost(
       combatantEffectiveSize(state, mount),
       combatantEffectiveSize(state, rider),

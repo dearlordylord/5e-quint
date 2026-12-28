@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 291,
-    "covered": 274,
+    "total": 295,
+    "covered": 278,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 243,
+      "battle": 247,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 274,
+      "covered": 278,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 261,
+    "total": 262,
     "bySubject": {
-      "battle-hole-family": 135,
+      "battle-hole-family": 136,
       "battle-fill-kind": 79,
       "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 191,
+      "semantic-frontier": 192,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 70,
       "unsupported-dead-branch": 0
@@ -1254,13 +1254,20 @@
           "ownerPath": "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-ongoing-spell-ending"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
         "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt"
+        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -1271,7 +1278,7 @@
         ".references/srd-5.2.1/spells.md#Dispel Magic",
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
-      "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, and Spiritual Weapon occurrences, including higher-level ability-check gating"
+      "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, Spiritual Weapon, and charm occurrences, including higher-level ability-check gating"
     },
     {
       "id": "BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR",
@@ -1846,7 +1853,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Darkness"],
@@ -2520,6 +2528,12 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -5286,6 +5300,12 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["battle.spell-access-source-scoped-casting"],
@@ -6894,6 +6914,10 @@
         },
         {
           "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/mixed-class-feats.test.ts"
+        },
+        {
+          "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts"
         },
         {
@@ -6901,6 +6925,13 @@
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-feat-grant-occurrences.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Every trace asks each of the 16 questions once: which feats creation and a level gain offer, by character level and by the feat that another grant gave. The reusable semantic core owns the rule.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts",
+          "qntSpecPath": "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -6912,6 +6943,7 @@
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-advancement.ts",
+        "packages/character-creation-runtime/src/discovery.ts",
         "packages/character-creation-runtime/src/finalization.ts"
       ],
       "status": "covered",
@@ -9681,6 +9713,43 @@
       "title": "Battle spell keeps willing creatures' movement free: Difficult Terrain costs them nothing extra, spells neither reduce their Speed nor give them the Paralyzed or Restrained condition, they swim at their Speed, and they can spend movement to escape a grapple"
     },
     {
+      "id": "BATTLE.SPELL.MIST_CLOUD_FORM",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gaseous-form.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-mist-cloud-form"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+        "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
+        "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-end.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Gaseous Form",
+        ".references/srd-5.2.1/rules-glossary.md#Speed",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell turns willing creatures into misty clouds: a Fly Speed of 10 feet is their only movement, they can't attack, cast spells or handle objects, and the form ends on a target at 0 Hit Points, by its own Magic action, by Dispel Magic or with the caster's Concentration"
+    },
+    {
       "id": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -9824,6 +9893,40 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell's failed save charms one creature while the caster concentrates, for longer with a higher slot, and each time the creature takes damage it saves again to end the spell"
+    },
+    {
+      "id": "BATTLE.SPELL.SUGGESTED_ACTIVITY",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-suggested-activity"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+        "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/suggested-activity.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Suggestion",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        ".references/srd-5.2.1/rules-glossary.md#Deafened [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save charms one creature that hears and understands the caster, while the caster concentrates, until the caster or an ally damages the creature or it completes the activity suggested to it"
     },
     {
       "id": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
@@ -10374,37 +10477,106 @@
       "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     },
     {
-      "id": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
-      "kind": "state-transition",
+      "id": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
+      "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/mounted-combat.test.ts"
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/sunlight-emission.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-sunlight-emission.mbt.qnt",
+          "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/mounted-combat.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
-          "stepAction": "step"
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"
         }
       ],
-      "profiles": ["spell.invocation-creature-summoning"],
+      "profiles": ["spell.invocation-sunlight-emission"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
-        "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/mounted-combat.ts",
-        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+        "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-area-overlap-choices.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/playing-the-game.md#Mounted Combat",
-        ".references/srd-5.2.1/spells.md#Find Steed",
-        "UBIQUITOUS_LANGUAGE.md#Mounted Combat"
+        ".references/srd-5.2.1/spells.md#Daylight",
+        ".references/srd-5.2.1/spells.md#Darkness",
+        "UBIQUITOUS_LANGUAGE.md#Vision and Light"
       ],
-      "title": "A caster rides the steed its spell summoned: mounting and dismounting for half its Speed, directing the mount's movement and its one action, whose turn the mount takes, and the saving throw against falling off"
+      "title": "Battle spell sheds sunlight from a point or an object for its duration without Concentration, and spell-created Darkness of a low enough level that the table reports in it ends, whichever came first"
+    },
+    {
+      "id": "BATTLE.SPELL.PHANTASM",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/phantasm.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-phantasm"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+        "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Phantasmal Force",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell puts an illusion on a creature that fails its save, which only that creature perceives: it can see through it with a Study action, which ends the spell, and once on each of the caster's turns a dangerous phantasm damages it from near by"
+    },
+    {
+      "id": "BATTLE.SPELL.SOUNDLESS_AREA",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-soundless-area.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-soundless-area"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-spellcasting.ts",
+        "packages/battle-runtime/src/battle-reducer/soundless-area-cast-discovery.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Silence"],
+      "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
     }
   ],
   "battleHoleFrontier": [
@@ -10746,18 +10918,6 @@
       "holeKind": "targetSpatialFacts",
       "id": "BattleAttachedMonsterReachFactsHole",
       "reason": "Whether another creature is within 5 feet of an attached monster is table spatial evidence. The battle only checks that the fact names that creature and that monster before the creature's action detaches it.",
-      "subject": "battle-hole-family"
-    },
-    {
-      "classification": "table-owned-fact",
-      "coveredByObligationIds": [
-        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
-      ],
-      "followUpTaskIds": [],
-      "holeKind": "targetSpatialFacts",
-      "id": "BattleMountReachFactsHole",
-      "reason": "Whether a rider is within 5 feet of the creature it mounts is table spatial evidence. The battle only checks that the fact names that rider and that mount before the rider gets on.",
       "subject": "battle-hole-family"
     },
     {
@@ -11462,12 +11622,13 @@
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
         "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
-        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT"
+        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
+        "BATTLE.SPELL.PHANTASM"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, seeing through a phantasm, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -12317,7 +12478,7 @@
       "followUpTaskIds": [],
       "holeKind": "fallDamageLanding",
       "id": "BattleFallDamageLandingHole",
-      "reason": "The table reports landing and supplies the raw fall damage when mitigation still requires a roll.",
+      "reason": "The table reports the landing of a fall that no spell slows and supplies the damage it rolled.",
       "subject": "battle-hole-family"
     },
     {
@@ -12326,7 +12487,7 @@
       "fillKind": "fallDamageLanding",
       "followUpTaskIds": [],
       "id": "fallDamageLanding",
-      "reason": "The fill carries the landing report or the table's raw damage roll. The reducer computes damage mitigation and Prone.",
+      "reason": "The fill carries the table's raw damage roll. The reducer lowers it by Slow Fall, applies it to the creature that fell and computes Prone.",
       "subject": "battle-fill-kind"
     },
     {
@@ -12605,7 +12766,7 @@
       ],
       "followUpTaskIds": [],
       "id": "runtimeTableDecision",
-      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or applies the landing mitigation for that creature.",
+      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or resolves the landing of that creature.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeTableDecision"
     },
@@ -13166,6 +13327,31 @@
       "holeKind": "rolledDice",
       "id": "BattleMeleeHitRetaliatoryDamageRollHole",
       "reason": "The damage a spell deals back for a melee hit is rolled once the attack is over. Shared HP damage and damage disposition own its application; the melee-hit retaliatory damage owner covers which hits cause it and when.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.PHANTASM"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattlePhantasmReachFactsHole",
+      "reason": "The table says whether a phantasm is a dangerous creature or a hazard and how far its target is from it. The battle never decides what an illusion looks like or where it stands.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.PHANTASM"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattlePhantasmDamageRollHole",
+      "reason": "The damage a phantasm deals on its caster's turn is a caller roll. Shared HP damage and damage disposition own its application; the phantasm owner covers which creature takes it and when.",
       "subject": "battle-hole-family"
     },
     {
@@ -14470,6 +14656,10 @@
       "profileId": "spell.invocation-unhindered-movement"
     },
     {
+      "obligationIds": ["BATTLE.SPELL.MIST_CLOUD_FORM"],
+      "profileId": "spell.invocation-mist-cloud-form"
+    },
+    {
       "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
       "profileId": "spell.invocation-end-turn-save-or-damage-again"
     },
@@ -14488,6 +14678,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.DOMINATION"],
       "profileId": "spell.invocation-domination"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SUGGESTED_ACTIVITY"],
+      "profileId": "spell.invocation-suggested-activity"
     },
     {
       "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
@@ -14608,11 +14802,20 @@
       "profileId": "unit-feature.giant-ancestry-damage-taken"
     },
     {
-      "obligationIds": [
-        "BATTLE.SPELL.CREATURE_SUMMONING",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
-      ],
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
       "profileId": "spell.invocation-creature-summoning"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
+      "profileId": "spell.invocation-sunlight-emission"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "profileId": "spell.invocation-phantasm"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
+      "profileId": "spell.invocation-soundless-area"
     }
   ],
   "qntOwnerRoles": [
@@ -18440,6 +18643,12 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Draws the questions; the feats offered come from the semantic core's offersFeat.",
+      "obligationIds": [],
+      "ownerPath": "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Typed Surface facts alter recovery of the existing Bardic Inspiration pool. Atomic no-action recovery spends an existing Spell Slot and reduces expended uses without storing a second pool.",
       "obligationIds": ["SHEET.FEATURE_RESOURCES.USE_COUNT_RECOVERY"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt",
@@ -19519,6 +19728,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Models which Speed changes reach a misty creature's Fly Speed, which activities the form stops, which targets a casting may have, and on whom each way back ends the form and with it the spell.",
+      "obligationIds": ["BATTLE.SPELL.MIST_CLOUD_FORM"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a Fly Speed of 10 feet whatever the creature's own Speed and armor, its changes from Haste, Slow, Exhaustion and a held Speed of 0, the stopped and the kept activities, later effects of earlier spells, the form ending on one target or with the spell, and target counts by Spell Slot level.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a caster, a dispeller and an ally: castings with each Spell Slot level on willing and unwilling creatures, each creature's own end of its form, Dispel Magic with and without the check, and the end of Concentration, checked against the mist cloud form model through the acts that the battle offers and each creature's Speed.",
+      "obligationIds": ["BATTLE.SPELL.MIST_CLOUD_FORM"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Models one casting on one target: the save against the cast, the save and damage at each end of the target's turn, how long the spell lasts, and which D20 Tests it hinders.",
       "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
@@ -19577,6 +19804,27 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models one casting on one creature: whom the caster can address, the save against the cast, and how the spell and the caster's Concentration end: damage from the caster's side, the completed activity, Dispel Magic, or time.",
+      "obligationIds": [
+        "BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING",
+        "BATTLE.SPELL.SUGGESTED_ACTIVITY"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for each addressee requirement, both outcomes of the save, an immunity to Charmed, damage from each source and of 0, the completed activity, and the spell's end with its time.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a caster, the creature it addresses and a goblin that may be its ally: castings on a creature that is seen or not and understands or not, both outcomes of the save, attacks that hit and miss, the reported activity, and the end of Concentration, checked against the suggestion model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.SUGGESTED_ACTIVITY"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+      "role": "mbt-fixture"
     },
     {
       "evidence": "Owns the bonus a weapon item's +1, +2 or +3 template adds to attack and damage rolls made with that item, the fired ammunition's bonus beside it, and Magic Weapon's refusal of a magic weapon, independently of battle or authored identity.",
@@ -20032,12 +20280,6 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "Random turns of a caster, its steed and a foe: mounting, dismounting, directing the steed, dropping Prone and standing up, an Incapacitated rider, Shoves that push either of them or knock it Prone, and the saves against falling off, checked against the mounted combat model through the acts that the battle offers.",
-      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-mounted-combat.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
@@ -20056,15 +20298,45 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models one rider and its mount: when it can mount and dismount and what that costs, the movement and the one action the mount has on its rider's turn, whether the mount still takes a turn of its own, and when a rider owes the saving throw against falling off and what it settles.",
-      "obligationIds": ["BATTLE.MOVEMENT.MOUNTED_COMBAT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
+      "evidence": "Pure rules for how far the sunlight reaches, when opaque cover blocks it, which Darkness it dispels as either is cast or as they come to overlap later, and whose Concentration ends with that Darkness.",
+      "obligationIds": ["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Run-block evidence for what mounting takes, a mount that moves and acts on the turn it is mounted, its three actions, mounting twice in a turn, which mounts have a turn of their own, an Incapacitated rider, a Prone mount, what asks for the saving throw against falling off, and both of its results.",
+      "evidence": "Executable examples check both edges of the light, cover on a point and on an object, every Darkness level, Darkness cast before and into the sunlight and released by a glyph, and the last round of the hour.",
       "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models what a casting leaves on its target, which of a creature's phantasms it perceives, the Study check that ends one, and when a phantasm can deal damage.",
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the save, a Study check at and below the save DC, the 5-foot reach of a dangerous phantasm, one damage roll on each of the caster's turns, the most recent of one spell's castings, and suppressed magic.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of two casters and their target: castings, saves, a phantasm's damage from near and too far away, and Study checks, checked against the phantasm model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Pure rules for which creatures an area silences, the Thunder damage they take, their Deafened condition, the casts they can't make, a casting, a report of who is inside, and how the area ends.",
+      "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for creatures inside and outside, Thunder and other damage, every cast with and without a Verbal component and Subtle Spell, a suppressed area, a report about one of two areas, two areas around the same creature, one area for each caster, and the last round.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
       "role": "proof-only"
     }
   ],
@@ -21931,16 +22203,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple-inductive.qnt",
       "role": "proof-only"
     },
@@ -22412,7 +22674,27 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-object-hit-point-damage-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
       "role": "semantic-core"
     },
     {
@@ -22567,6 +22849,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage-examples.qnt",
       "role": "proof-only"
     },
@@ -22578,6 +22870,26 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -25230,7 +25542,8 @@
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
         "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt"
+        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -28961,7 +29274,8 @@
       "obligationId": "CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE",
       "proofOnly": [
         "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences-examples.qnt",
-        "packages/character-creation-runtime/character-creation-feat-grant-occurrences.mbt.qnt"
+        "packages/character-creation-runtime/character-creation-feat-grant-occurrences.mbt.qnt",
+        "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences.qnt"
@@ -30967,6 +31281,37 @@
         "bool",
         "boolean-connective",
         "comparison",
+        "constant-def",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "size",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.MIST_CLOUD_FORM",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
         "if-expression",
         "int",
         "let-binding",
@@ -31076,6 +31421,29 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.SUGGESTED_ACTIVITY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -31775,23 +32143,79 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "constant-def",
+        "int",
+        "bool",
+        "list",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
         "bool",
         "boolean-connective",
         "comparison",
+        "fold",
         "if-expression",
+        "import",
         "int",
-        "all-block",
-        "pattern-match",
+        "list",
         "pure-def",
         "record",
-        "variant"
+        "record-update"
       ],
-      "obligationId": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+      "obligationId": "BATTLE.SPELL.PHANTASM",
       "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt"
       ],
       "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "membership",
+        "exists",
+        "map",
+        "filter",
+        "pure-def",
+        "constant-val",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SOUNDLESS_AREA",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
       ],
       "status": "generation-subset-clean"
     }
@@ -32124,11 +32548,13 @@
     "spell.invocation-marked-damage-rider",
     "spell.invocation-melee-hit-retaliatory-damage",
     "spell.invocation-mirror-image-hit-interception",
+    "spell.invocation-mist-cloud-form",
     "spell.invocation-moonbeam-movable-zone",
     "spell.invocation-object-contact-damage",
     "spell.invocation-object-light",
     "spell.invocation-ongoing-spell-ending",
     "spell.invocation-persistent-armor-effect",
+    "spell.invocation-phantasm",
     "spell.invocation-ray-of-enfeeblement-d20-lifecycle",
     "spell.invocation-ray-of-enfeeblement-damage-penalty",
     "spell.invocation-restraining-area-save-damage",
@@ -32146,12 +32572,15 @@
     "spell.invocation-sleep-target-admission",
     "spell.invocation-sleet-storm-area-hazard",
     "spell.invocation-slow-active-penalties",
+    "spell.invocation-soundless-area",
     "spell.invocation-spatial-manifestation-save-damage",
     "spell.invocation-spell-created-held-object",
     "spell.invocation-spell-hosted-weapon-attack",
     "spell.invocation-spike-growth-movement-hazard",
     "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
+    "spell.invocation-suggested-activity",
+    "spell.invocation-sunlight-emission",
     "spell.invocation-turn-start-poison-area",
     "spell.invocation-unhindered-movement",
     "spell.invocation-wall-area-save-damage",

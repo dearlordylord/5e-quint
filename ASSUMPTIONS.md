@@ -96,6 +96,8 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A147](docs/assumptions/space-sight-movement-and-areas.md#a147-an-area-that-saves-on-the-first-entry-on-a-turn-or-at-a-turns-start-saves-once-per-turn): An area that saves on the first entry on a turn or at a turn's start saves once per turn
 - [A150](docs/assumptions/space-sight-movement-and-areas.md#a150-conjure-animals-pack-moves-30-feet-over-its-casters-turn-once-the-caster-has-moved): Conjure Animals' pack moves 30 feet over its caster's turn, once the caster has moved
 - [A152](docs/assumptions/space-sight-movement-and-areas.md#a152-wall-of-fire-burns-a-creature-on-entering-the-wall-and-again-when-its-turn-ends-by-it): Wall of Fire burns a creature on entering the wall and again when its turn ends by it
+- [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
+- [A210](docs/assumptions/space-sight-movement-and-areas.md#a210-the-table-says-who-is-entirely-inside-silence-for-its-casting-rule-too): The table says who is entirely inside Silence, for its casting rule too
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 
@@ -111,8 +113,8 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A73](docs/assumptions/turns-conditions-and-life.md#a73-a-dead-creatures-turn-passes-without-being-taken): A dead creature's turn passes without being taken
 - [A183](docs/assumptions/turns-conditions-and-life.md#a183-the-table-can-end-a-battle-while-spells-and-features-still-last): The table can end a battle while spells and features still last
 - [A187](docs/assumptions/turns-conditions-and-life.md#a187-a-character-rights-itself-when-it-leaves-a-battle-unless-a-condition-it-keeps-holds-it): A character rights itself when it leaves a battle, unless a condition it keeps holds it
-- [A211](docs/assumptions/turns-conditions-and-life.md#a211-a-summoned-creature-takes-its-turn-directly-after-its-casters): A summoned creature takes its turn directly after its caster's
 - [A213](docs/assumptions/turns-conditions-and-life.md#a213-riding-the-steed-of-find-steed): Riding the steed of Find Steed
+- [A215](docs/assumptions/turns-conditions-and-life.md#a215-a-summoned-creature-takes-its-turn-directly-after-its-casters): A summoned creature takes its turn directly after its caster's
 
 ### Compelled Turns, Restricted Actions, and Banishment
 
@@ -171,8 +173,10 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A114](docs/assumptions/spells-items-weapons-and-classes.md#a114-phantasmal-killers-psychic-damage-again-is-a-new-full-roll-of-the-castings-dice): Phantasmal Killer's "Psychic damage again" is a new full roll of the casting's dice
 - [A130](docs/assumptions/spells-items-weapons-and-classes.md#a130-when-bestow-curse-adds-its-1d8-necrotic-damage-and-what-changes-it): When Bestow Curse adds its 1d8 Necrotic damage, and what changes it
 - [A132](docs/assumptions/spells-items-weapons-and-classes.md#a132-a-chromatic-orb-that-hits-a-mirror-image-duplicate-doesnt-leap): A Chromatic Orb that hits a Mirror Image duplicate doesn't leap
+- [A174](docs/assumptions/spells-items-weapons-and-classes.md#a174-what-a-creature-in-gaseous-form-can-still-do-and-how-its-speed-changes): What a creature in Gaseous Form can still do, and how its Speed changes
 - [A179](docs/assumptions/spells-items-weapons-and-classes.md#a179-a-chromatic-orb-doesnt-have-to-leap-to-its-caster): A Chromatic Orb doesn't have to leap to its caster
 - [A180](docs/assumptions/spells-items-weapons-and-classes.md#a180-a-ray-aimed-at-a-familiar-that-is-gone-is-lost): A ray aimed at a familiar that is gone is lost
+- [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage
 
 ### Magic Items, Potions, and Wands
 
@@ -204,3 +208,5 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A195](docs/assumptions/spells-items-weapons-and-classes.md#a195-divine-sense-names-the-creatures-and-the-table-says-which-are-within-60-feet): Divine Sense names the creatures, and the table says which are within 60 feet
 - [A197](docs/assumptions/spells-items-weapons-and-classes.md#a197-lay-on-hands-refuses-points-that-would-do-nothing): Lay On Hands refuses points that would do nothing
 - [A198](docs/assumptions/spells-items-weapons-and-classes.md#a198-a-monk-in-a-wild-shape-form-strikes-with-its-own-unarmed-strike): A Monk in a Wild Shape form strikes with its own Unarmed Strike
+- [A211](docs/assumptions/spells-items-weapons-and-classes.md#a211-the-table-judges-a-suggestion-and-says-when-it-is-done): The table judges a Suggestion and says when it is done
+- [A212](docs/assumptions/spells-items-weapons-and-classes.md#a212-dispel-magic-ends-a-charm-on-the-target-it-names-not-on-the-spells-other-targets): Dispel Magic ends a charm on the target it names, not on the spell's other targets

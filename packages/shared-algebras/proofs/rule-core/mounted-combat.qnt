@@ -19,11 +19,15 @@
 //   and acts independently".
 // - .references/srd-5.2.1/spells.md, "Command": a creature that fails its save
 //   must "follow the command on its next turn".
+// - .references/srd-5.2.1/spells.md, "Gaseous Form": the target "shape-shifts
+//   ... into a misty cloud", and "the target's only method of movement is a Fly
+//   Speed of 10 feet".
 //
 // Scope: one rider and one mount that shares its Initiative count and has its
 // own place directly after it. How a mount that has moved or acted on its
 // rider's turn has had its turn, and what is settled by a save, are readings
-// (ASSUMPTIONS.md A213). Whether the mount is willing, has the anatomy and is
+// (ASSUMPTIONS.md A213), and so is that a misty cloud neither carries a rider
+// nor rides. Whether the mount is willing, has the anatomy otherwise and is
 // within 5 feet, and where a rider lands, are the table's facts.
 
 module mountedCombat {
@@ -44,6 +48,7 @@ module mountedCombat {
     movementLeftFeet: int,
     prone: bool,
     incapacitated: bool,
+    mistyCloud: bool,
   }
 
   type Mount = {
@@ -55,6 +60,7 @@ module mountedCombat {
     disengaged: bool,
     // A spell decides what it does on its next turn.
     compelled: bool,
+    mistyCloud: bool,
     ridersTurn: RidersTurnUse,
   }
 
@@ -86,9 +92,15 @@ module mountedCombat {
     canPayHalfSpeed(rider.speedFeet, rider.movementLeftFeet),
   }
 
+  pure def mountCanCarryRider(pair: Pair): bool = and {
+    pair.mount.size > pair.rider.size,
+    not(pair.mount.mistyCloud),
+    not(pair.rider.mistyCloud),
+  }
+
   pure def canMount(pair: Pair, distanceFeet: int): bool = and {
     not(isMounted(pair)),
-    pair.mount.size > pair.rider.size,
+    mountCanCarryRider(pair),
     distanceFeet <= MOUNTING_REACH_FEET,
     riderCanChangeSeat(pair.rider),
   }
@@ -303,6 +315,16 @@ module mountedCombat {
 
   // What moves the rider alone takes it off its mount.
   pure def afterRiderMovedAlone(pair: Pair): Pair = { ...pair, seat: OnFoot }
+
+  // A ride ends without a save once the mount can't carry its rider any more.
+  pure def afterRideChecked(pair: Pair): Pair =
+    if (mountCanCarryRider(pair)) pair else { ...pair, seat: OnFoot }
+
+  pure def afterRiderBecomesMistyCloud(pair: Pair): Pair =
+    afterRideChecked({ ...pair, rider: { ...pair.rider, mistyCloud: true } })
+
+  pure def afterMountBecomesMistyCloud(pair: Pair): Pair =
+    afterRideChecked({ ...pair, mount: { ...pair.mount, mistyCloud: true } })
 
   pure def fallOffSaveIsDue(pair: Pair): bool =
     match pair.seat {

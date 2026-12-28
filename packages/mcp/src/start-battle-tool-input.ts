@@ -22,6 +22,7 @@ import {
 import { DamageTypeSchema, SizeSchema } from "@dnd/surface/surface/schema";
 import { Result, Schema } from "effect";
 
+import { ArmorClassBaseChoiceSchema } from "./character-session-query-tool-input.ts";
 import {
   decodeToolArgs,
   mcpObjectJsonSchema,
@@ -49,6 +50,17 @@ const CharacterAmmunitionStockArgsSchema = AmmunitionStockArgsSchema.pipe(
     ),
   }),
 );
+const ArmorClassBaseChoicesArgsSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("currentEquipment"),
+    choice: ArmorClassBaseChoiceSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("byShieldUse"),
+    shielded: ArmorClassBaseChoiceSchema,
+    unshielded: ArmorClassBaseChoiceSchema,
+  }),
+]);
 const CharacterSessionCombatantArgsSchema = Schema.Struct({
   kind: Schema.Literal("characterSession"),
   characterId: NonEmptyTrimmedStringSchema.pipe(
@@ -73,6 +85,14 @@ const CharacterSessionCombatantArgsSchema = Schema.Struct({
     Schema.annotate({
       description:
         "Explicit carried ammunition stock. Use an empty array when the character carries none.",
+    }),
+  ),
+  armorClassBaseChoices: Schema.optionalKey(
+    ArmorClassBaseChoicesArgsSchema,
+  ).pipe(
+    Schema.annotate({
+      description:
+        "The unarmored Armor Class formula the player picks, by class feature. Required when a character has several, such as a Barbarian and Monk; the refusal without it lists them. Use byShieldUse when there are several both with and without a Shield.",
     }),
   ),
 });
@@ -204,6 +224,7 @@ export type CharacterSessionCombatantToolInput = {
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;
   readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
+  readonly armorClassBaseChoices?: typeof ArmorClassBaseChoicesArgsSchema.Type;
 };
 
 export type StatBlockCombatantToolInput = {
@@ -287,6 +308,9 @@ export function decodeBattleCombatant(
         ...stock,
         remaining: resourceCount(stock.remaining),
       })),
+      ...(combatant.armorClassBaseChoices === undefined
+        ? {}
+        : { armorClassBaseChoices: combatant.armorClassBaseChoices }),
     };
   }
   return {

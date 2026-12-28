@@ -4,7 +4,6 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Array, Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -13,10 +12,12 @@ import {
   creationChoiceOptionId,
   restoreCharacterBuild,
   retainCharacterBuild,
-  type CharacterBuild,
 } from "./index.ts";
 import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
-import { WIZARD_SPELLBOOK_CHOICE_KEY } from "./phase1-manifest.ts";
+import {
+  CLASS_CANTRIP_CHOICE_KEY,
+  WIZARD_SPELLBOOK_CHOICE_KEY,
+} from "./phase1-manifest.ts";
 import {
   advancedTwoCasterBuild,
   casterClassId,
@@ -37,23 +38,6 @@ const spellcastingPool = (...counts: readonly number[]) => ({
   slots: counts.map((count, index) => ({ spellLevel: index + 1, count })),
 });
 const LEVEL_ONE_PACT_MAGIC = { kind: "pactMagic", slotLevel: 1, count: 1 };
-
-function withPaladinCantrips(
-  build: CharacterBuild,
-  cantrips: readonly UnitRecord["id"][],
-): CharacterBuild {
-  if (build.spellcasting === undefined) {
-    throw new Error("Expected a build with spellcasting.");
-  }
-  const [first, ...rest] = build.spellcasting.sources;
-  return {
-    ...build,
-    spellcasting: {
-      ...build.spellcasting,
-      sources: [{ ...first, cantrips }, ...rest],
-    },
-  };
-}
 
 describe("spell slots of a character with two casting classes", () => {
   test.each(casterPairs)(
@@ -170,16 +154,24 @@ describe("spell slots of a character with two casting classes", () => {
       classUnitId: paladin,
       hitPointRule: { tag: "fixedHigherLevelGain" },
       preparedSpellcasting: { gainedPreparedSpells: [secondLevelSpell] },
+      gainedChoices: [
+        {
+          kind: "unitChoice",
+          featureUnitId: unitId("paladin_fighting_style"),
+          choiceKey: "paladin_fighting_style",
+          optionIds: [creationChoiceOptionId("blessed_warrior")],
+        },
+        {
+          kind: "unitChoice",
+          featureUnitId: unitId("paladin_fighting_style"),
+          choiceKey: CLASS_CANTRIP_CHOICE_KEY,
+          optionIds: ["guidance", "sacred_flame"].map(creationChoiceOptionId),
+        },
+      ],
     });
-    // A level gain doesn't offer the Fighting Style choice, so the cantrips of
-    // Blessed Warrior go in by hand.
-    const blessedWarrior = withPaladinCantrips(
-      paladinTwo,
-      ["guidance", "sacred_flame"].map(unitId),
-    );
     const paladinThree = Result.getOrThrow(
       advanceWithRequiredClassChoices({
-        build: blessedWarrior,
+        build: paladinTwo,
         unitLibrary,
         levelGain: Result.getOrThrow(
           classLevelGainWithFightingStyleCantripReplacement({

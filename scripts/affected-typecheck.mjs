@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -8,8 +8,8 @@ import { workspaceProjectPaths } from "./workspace-projects.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
-function capture(command, args) {
-  const result = spawnSync(command, args, { cwd: ROOT, encoding: "utf8" });
+function capture(command, args, root = ROOT) {
+  const result = spawnSync(command, args, { cwd: root, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || `${command} failed`);
   return result.stdout;
 }
@@ -37,30 +37,14 @@ export function typecheckExitCode(result, inputsStable) {
   return result.status === 0 && inputsStable ? 0 : 1;
 }
 
-function main() {
-  const lock = spawnSync("bash", ["scripts/assert-resource-lock.sh", "broad"], {
-    cwd: ROOT,
-    stdio: "inherit",
-  });
-  assert.equal(
-    lock.status,
-    0,
-    "Use the public pnpm typecheck:affected command",
-  );
-  const args = process.argv.slice(2);
-  assert(
-    args.length === 0 || (args.length === 2 && args[0] === "--base"),
-    "Usage: pnpm typecheck:affected [--base <revision>]",
-  );
-  const base = capture("git", [
-    "rev-parse",
-    "--verify",
-    "--end-of-options",
-    `${args[1] ?? "HEAD"}^{commit}`,
-  ]).trim();
-  const fingerprint = verificationInputs(ROOT);
-  const packages = workspaceProjectPaths(ROOT)
-    .filter((path) => path !== ROOT)
+export function affectedWorkspace(root, revision) {
+  const base = capture(
+    "git",
+    ["rev-parse", "--verify", "--end-of-options", `${revision}^{commit}`],
+    root,
+  ).trim();
+  const packages = workspaceProjectPaths(root)
+    .filter((path) => path !== root)
     .map((path) => {
       const manifest = JSON.parse(
         readFileSync(resolve(path, "package.json"), "utf8"),
@@ -72,7 +56,8 @@ function main() {
       );
       return {
         name: manifest.name,
-        directory: relative(ROOT, path),
+        directory: relative(root, path),
+        hasTests: typeof manifest.scripts?.test === "string",
         dependencies: Object.keys({
           ...manifest.dependencies,
           ...manifest.devDependencies,
@@ -84,24 +69,155 @@ function main() {
   const paths = [
     ...new Set(
       [
-        ...capture("git", [
-          "diff",
-          "--no-renames",
-          "--name-only",
-          "-z",
-          base,
-          "--",
-        ]).split("\0"),
-        ...capture("git", [
-          "ls-files",
-          "--others",
-          "--exclude-standard",
-          "-z",
-        ]).split("\0"),
+        ...capture(
+          "git",
+          ["diff", "--no-renames", "--name-only", "-z", base, "--"],
+          root,
+        ).split("\0"),
+        ...capture(
+          "git",
+          ["ls-files", "--others", "--exclude-standard", "-z"],
+          root,
+        ).split("\0"),
       ].filter(Boolean),
     ),
   ];
   const affected = affectedPackages(packages, paths);
+  return {
+    base,
+    revision: capture("git", ["rev-parse", "HEAD"], root).trim(),
+    paths,
+    lintPaths: paths.filter(
+      (path) =>
+        /\.(?:[cm]?[jt]sx?)$/u.test(path) &&
+        !/\.gen\./u.test(path) &&
+        existsSync(resolve(root, path)),
+    ),
+    packages,
+    affected,
+  };
+}
+
+export function workspaceTypecheckCommand(root) {
+  const { scripts } = JSON.parse(
+    readFileSync(resolve(root, "package.json"), "utf8"),
+  );
+  assert.equal(
+    scripts?.typecheck,
+    ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
+    "Workspace typecheck public lock route is missing or changed",
+  );
+  assert.equal(
+    scripts?.["typecheck:turbo"],
+    "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
+    "Workspace typecheck under-broad route is missing or changed",
+  );
+  for (const file of [
+    "scripts/typecheck-workspace.mjs",
+    "tsconfig.workspace.json",
+  ])
+    assert(
+      existsSync(resolve(root, file)),
+      `Workspace typecheck requires ${file}`,
+    );
+  return {
+    cwd: ".",
+    argv: ["pnpm", "typecheck"],
+    underBroadArgv: ["pnpm", "run", "typecheck:turbo"],
+  };
+}
+
+export function verificationPlan(
+  { base, revision, paths, lintPaths, packages, affected },
+  { typechecks = "packages", workspaceCommand } = {},
+) {
+  assert(
+    ["packages", "workspace"].includes(typechecks),
+    "Unknown typecheck strategy",
+  );
+  if (typechecks === "workspace")
+    assert(workspaceCommand, "Workspace typecheck route is required");
+  const owner = (path) =>
+    packages.find((pkg) => path.startsWith(`${pkg.directory}/`));
+  const unownedPaths = paths.filter((path) => owner(path) === undefined);
+  const sharedLintInputs =
+    paths.some((path) =>
+      /(?:^|\/)package\.json$|(?:^|\/)tsconfig[^/]*\.json$|^pnpm-(?:lock|workspace)\.yaml$|^oxlint\.|^scripts\/eslint-rules\//u.test(
+        path,
+      ),
+    ) || unownedPaths.some((path) => /\.(?:[cm]?[jt]sx?)$/u.test(path));
+  const command = (pkg, script) => ({
+    package: pkg.name,
+    cwd: pkg.directory,
+    argv: ["pnpm", "--filter", pkg.name, "run", script],
+  });
+  return {
+    kind: "plan",
+    base,
+    revision,
+    changedPaths: paths,
+    unownedPaths,
+    packages: affected.map((pkg) => ({
+      name: pkg.name,
+      directory: pkg.directory,
+      reason: paths.some((path) => owner(path)?.name === pkg.name)
+        ? "changed-package"
+        : unownedPaths.length > 0
+          ? "workspace-fallback"
+          : "downstream-consumer",
+      hasTests: pkg.hasTests,
+    })),
+    typechecks: affected.map((pkg) => command(pkg, "typecheck")),
+    typecheckExecution: {
+      strategy: typechecks,
+      commands:
+        affected.length === 0
+          ? []
+          : typechecks === "workspace"
+            ? [workspaceCommand]
+            : affected.map((pkg) => command(pkg, "typecheck")),
+    },
+    lints:
+      sharedLintInputs || lintPaths.length > 0
+        ? [
+            {
+              cwd: ".",
+              underBroadArgv: [
+                "node",
+                "scripts/run-oxlint.mjs",
+                ...(sharedLintInputs ? [] : lintPaths),
+              ],
+              argv: [
+                "pnpm",
+                "lint:oxlint",
+                ...(sharedLintInputs ? [] : lintPaths),
+              ],
+            },
+          ]
+        : [],
+    tests: affected
+      .filter((pkg) => pkg.hasTests)
+      .map((pkg) => command(pkg, "test")),
+  };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  assert(
+    args.length === 0 || (args.length === 2 && args[0] === "--base"),
+    "Usage: pnpm typecheck:affected [--base <revision>]",
+  );
+  const lock = spawnSync("bash", ["scripts/assert-resource-lock.sh", "broad"], {
+    cwd: ROOT,
+    stdio: "inherit",
+  });
+  assert.equal(
+    lock.status,
+    0,
+    "Use the public pnpm typecheck:affected command",
+  );
+  const fingerprint = verificationInputs(ROOT);
+  const { base, affected } = affectedWorkspace(ROOT, args[1] ?? "HEAD");
   const startedAt = performance.now();
   const result =
     affected.length === 0

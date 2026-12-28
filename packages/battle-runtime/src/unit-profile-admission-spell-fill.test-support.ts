@@ -217,7 +217,7 @@ type TranslatingPersistentAreaSaveDamageSubject = Extract<
     readonly areaMembershipTrigger: BattleTranslatingPersistentAreaMembershipTrigger;
   }
 >;
-function spellInvocationForAvailableAct(
+export function spellInvocationForAvailableAct(
   _state: BattleState,
   act: AvailableBattleAct,
 ): SpellInvocationRef | undefined {
@@ -1122,6 +1122,7 @@ export function spellTargetListFill(
 ): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
   const sourceProcedureRef =
     battleProcedureExecutionRefForSpellHoleForTest(hole);
+  const { targetHearingFactRequest } = hole;
   const relationshipFactRequest = hole.relationshipFactRequest;
   const selectedRelationshipFacts =
     relationshipFacts ??
@@ -1181,6 +1182,12 @@ export function spellTargetListFill(
           ? { distanceFeet: TEST_SPELL_TARGET_DISTANCE_FEET }
           : {}),
       })),
+      ...(targetHearingFactRequest === undefined
+        ? []
+        : targetIds.map((targetId) => ({
+            ...targetHearingFactRequest,
+            targetId,
+          }))),
     ],
   };
 }

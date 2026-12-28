@@ -8,6 +8,7 @@ module battleRuntimeHellishRebukeReaction {
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeReactionKinds.* from "./battle-runtime-reaction-kinds"
   import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"
+  import battleRuntimeSpellAccessCasting as SpellAccess from "./battle-runtime-spell-access-casting"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeActorCombatants.* from "./battle-runtime-actor-combatants"
   import battleRuntimeSaveGatedFacts.* from "./battle-runtime-save-gated-facts"
@@ -15,6 +16,18 @@ module battleRuntimeHellishRebukeReaction {
   import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
   import unitFeatureSaveDamageCore as SaveFeatures from "../shared-algebras/proofs/rule-core/unit-feature-save-damage-core"
+
+  // spells.md, "Hellish Rebuke": "Level 1 Evocation (Warlock)".
+  pure val HELLISH_REBUKE_SPELL_LEVEL: int = 1
+
+  pure def hellishRebukeContinuation(
+    damaged: Actor,
+    payment: SpellAccess::SpellAccessPayment,
+  ): HellishRebukeAfterDamageContinuation = {
+    damaged: damaged,
+    castLevel: SpellAccess::paymentCastLevel(payment, HELLISH_REBUKE_SPELL_LEVEL),
+    expendsSpellSlot: SpellAccess::paymentExpendsSpellSlot(payment),
+  }
 
   pure def hellishRebukeAfterDamageReactionEligible(
     triggerFacts: HellishRebukeAfterDamageTrigger,
@@ -24,40 +37,54 @@ module battleRuntimeHellishRebukeReaction {
       triggerFacts == HellishRebukeDamageFromVisibleCreatureWithin60Feet,
       availability.hellishRebukeAvailable,
       availability.reactionAvailable,
-      availability.spellSlotAvailable,
+      availability.paymentAvailable,
     )
 
+  // `hellishRebukeAvailable` says that the damaged creature has the spell with this
+  // payment left. battle-runtime-spell-access-casting.qnt keeps the slots and the
+  // free cast of Fiendish Legacy.
   pure def openHellishRebukeAfterDamageReactionWindow(
     state: BattleState,
     damager: Actor,
     damaged: Actor,
     triggerFacts: HellishRebukeAfterDamageTrigger,
     hellishRebukeAvailable: bool,
-    slotLevel: int,
+    payment: SpellAccess::SpellAccessPayment,
   ): BattleState =
     if (
       damager != damaged and
-      slotLevel >= 1 and
       hellishRebukeAfterDamageReactionEligible(
         triggerFacts,
         {
           hellishRebukeAvailable: hellishRebukeAvailable,
           reactionAvailable: reactorCanReact(state, damaged),
-          spellSlotAvailable: canActorExpendSpellSlotThisTurn(state, damaged),
+          paymentAvailable: SpellAccess::paymentAllowedThisTurn(
+            payment,
+            canActorExpendSpellSlotThisTurn(state, damaged),
+          ),
         },
       )
     )
       openReactionWindow(state, {
-        request: AfterDamageHellishRebukeReactionRequest({
-          damaged: damaged,
-          slotLevel: slotLevel,
-        }),
+        request: AfterDamageHellishRebukeReactionRequest(
+          hellishRebukeContinuation(damaged, payment)
+        ),
       })
     else
       state
 
-  pure def hellishRebukeDamageDice(slotLevel: int): int =
-    afterDamageSaveReactionDamageDice(slotLevel, 2)
+  // A cast without a slot leaves the turn's one slot to spend.
+  pure def stateAfterHellishRebukePayment(
+    state: BattleState,
+    continuation: HellishRebukeAfterDamageContinuation,
+  ): BattleState =
+    if (continuation.expendsSpellSlot)
+      commitActorSpellSlotUse(state, continuation.damaged)
+    else
+      commitActorLevelOnePlusSpellCast(state, continuation.damaged)
+
+  pure def hellishRebukeDamageDice(castLevel: int): int =
+    afterDamageSaveReactionDamageDice(castLevel, 2)
 
   // The upstream saving throw procedure qualifies automatic failures before this
   // occurrence, including conditions beyond the local Unconscious state.
@@ -146,11 +173,10 @@ module battleRuntimeHellishRebukeReaction {
   ): HellishRebukeAfterDamageResolution = {
     val target = opposingActor(continuation.damaged)
     val targetCombatant = combatantForActor(state, target)
+    val frame = { request: AfterDamageHellishRebukeReactionRequest(continuation) }
     if (
-      continuation.slotLevel < 1 or
-      not(hellishRebukeSaveOutcomeMatchesTarget(targetCombatant, savingThrow)) or
-      not(reactorCanReact(state, continuation.damaged)) or
-      not(canActorExpendSpellSlotThisTurn(state, continuation.damaged))
+      not(reactionWindowCanOpen(state, frame)) or
+      not(hellishRebukeSaveOutcomeMatchesTarget(targetCombatant, savingThrow))
     )
       HellishRebukeRejected
     else {
@@ -162,9 +188,9 @@ module battleRuntimeHellishRebukeReaction {
         concentrationSaveSucceeded,
         continuation.damaged,
       )
-      HellishRebukeResolved(commitActorSpellSlotUse(
+      HellishRebukeResolved(stateAfterHellishRebukePayment(
         stateWithActorCombatant(afterReactionSpend, target, damagedTarget),
-        continuation.damaged,
+        continuation,
       ))
     }
   }
@@ -196,7 +222,7 @@ module battleRuntimeHellishRebukeReaction {
       BattleRuntimeAfterDamageSpellReactionProcedure,
       reactor == continuation.damaged and reactionFrameCanOffer(frame, reactor),
       reactorCanReact(state, reactor),
-      canActorExpendSpellSlotThisTurn(state, reactor),
+      reactionRequestProcedureCanOpen(state, frame),
     )
     match decision {
       | BattleRuntimeTookReaction(_) => {

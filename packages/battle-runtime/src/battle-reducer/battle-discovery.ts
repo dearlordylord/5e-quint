@@ -17,6 +17,8 @@ import {
   combatantIdsOnBattlefield,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { heldPotionActs } from "./held-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -150,6 +152,7 @@ import {
   hideSkillCheck,
   saveGatedAreaControlShakeAwakeTargetHole,
   stanchWoundSkillCheck,
+  studyPhantasmSkillCheck,
   searchTargetHole,
   hitPointBudgetConditionShakeAwakeTargetHole,
 } from "./hole-helpers.ts";
@@ -167,7 +170,7 @@ import { discoverSupportedSpellInvocations } from "./spells-discovery.ts";
 import type { SpellProcedureExecutionRegistry } from "./spell-procedure-profiles/execution-registry.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   statBlockBonusActionOptionBindings,
   statBlockMultiattackBindings,
@@ -254,12 +257,12 @@ import {
   isLinkedDefenseResistanceDamageShareEffect,
   linkedDefenseResistanceDamageShareSeparationFactsHole,
 } from "./linked-defense-damage-share.ts";
+import { completeSuggestedActivityActs } from "./suggested-activity.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
-import {
-  strongWindEndsPersistentArea,
-  type StrongWindEndedPersistentAreaEffect,
-} from "./spell-effect-cleanup-procedures.ts";
+import { environmentEndsPersistentArea } from "./spell-effect-cleanup-procedures.ts";
+import type { EnvironmentEndedPersistentAreaEffect } from "./sunlight-and-darkness.ts";
+import { soundlessAreas } from "./soundless-area.ts";
 import { discoverLegendaryActionActs } from "./unit-feature-discovery.ts";
 import {
   activeSelfTransformationModeEffect,
@@ -286,6 +289,11 @@ import {
   fireCanGoOutOn,
 } from "./extinguish-fire-policy.ts";
 import { stanchableWounds } from "./wounds.ts";
+import {
+  perceivedPhantasms,
+  phantasmReachFactsHole,
+  phantasmsThatCanDamage,
+} from "./phantasm.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
@@ -357,7 +365,8 @@ function discoverBattleActCandidatesInternal(
   ).filter(
     ({ subject }) =>
       awayFromBattlefieldSubjectIssue(state, subject) === null &&
-      mountedCombatSubjectIssue(state, subject) === null,
+      mountedCombatSubjectIssue(state, subject) === null &&
+      mistCloudFormSubjectIssue(state, subject) === null,
   );
   return actsWithOwedDestructionRolls(state, acts);
 }
@@ -368,7 +377,7 @@ function discoverStandaloneFrameAct(
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] | null {
   const frame = currentInterruptFrame(state);
-  if (frame?.kind === "fallDamageLandingMitigation") {
+  if (frame?.kind === "fallDamageLanding") {
     return [
       {
         subject: {
@@ -377,8 +386,11 @@ function discoverStandaloneFrameAct(
           command: "resolveFallDamageLanding",
           targetId: frame.targetId,
         },
-        initialHoles: [fallDamageLandingHole(frame)],
+        initialHoles: [fallDamageLandingHole(frame.targetId)],
       },
+      // A fall can take the two of a Warding Bond too far apart, which ends the
+      // spell before they share the damage of the landing.
+      ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
     ];
   }
   if (frame?.kind === "grantedFlightEndFallCleanup") {
@@ -563,12 +575,13 @@ function turnWithoutMoveOrActionActs(input: {
     ...movablePersistentAreaEndTurnSaveActs(input.state, input.actorId),
   );
   input.acts.push(
-    ...strongWindEndedPersistentAreaActs(input.state, input.actorId),
+    ...environmentEndedPersistentAreaActs(input.state, input.actorId),
   );
   input.acts.push(
     ...environmentEndedPersistentAreaSaveDamageActs(input.state, input.actorId),
   );
   input.acts.push(...endBurningForEnvironmentActs(input.state, input.actorId));
+  input.acts.push(...completeSuggestedActivityActs(input.state, input.actorId));
   input.acts.push(...endAttachmentActs(input.state, input.actorId));
   input.acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(
@@ -885,6 +898,7 @@ function discoverBattleActsWithoutRouteEvents(
     ...interruptTableEventActs,
     ...reportEmanationAuraMembersActs(state, actorId),
     ...reportLightExposureActs(state, actorId),
+    ...reportSoundlessAreaOccupantsActs(state, actorId),
     ...persistentAreaReportActs(state, battleObserverSenses),
   ];
   const acts: BattleActDiscoveryCandidate[] = [
@@ -909,6 +923,7 @@ function discoverBattleActsWithoutRouteEvents(
   if (!combatantInsideActiveMagicSuppressionEmanation(state, actorId)) {
     acts.push(...grantedAreaSaveDamageActionActs(state, actorId));
   }
+  acts.push(...dealPhantasmDamageActs(state, actorId));
   appendOrdinaryAttackActs(state, actorId, acts);
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
@@ -1023,8 +1038,10 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
   acts.push(...stanchWoundActs(state, actorId));
+  acts.push(...studyPhantasmActs(state, actorId));
   acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
+  acts.push(...endMistCloudFormActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
       effect.end.escape.kind === "abilityCheck" &&
@@ -1096,7 +1113,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...directionalPersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...ramMovablePersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...movablePersistentAreaEndTurnSaveActs(state, actorId));
-  acts.push(...strongWindEndedPersistentAreaActs(state, actorId));
+  acts.push(...environmentEndedPersistentAreaActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaSaveDamageActs(state, actorId));
   acts.push(...endBurningForEnvironmentActs(state, actorId));
   acts.push(...endAttachmentActs(state, actorId));
@@ -1106,6 +1123,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(
     ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
   );
+  acts.push(...completeSuggestedActivityActs(state, actorId));
   acts.push(...endConcentrationActs(state, actorId));
   acts.push(...endOngoingFeatureActs(state, actorId));
   const readyResponses = readyResponseChoices(state, actorId, acts);
@@ -1630,6 +1648,23 @@ function reportLightExposureActs(
       initialHoles: [],
     })),
   );
+}
+
+function reportSoundlessAreaOccupantsActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return soundlessAreas(state).map((area) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "reportSoundlessAreaOccupants" as const,
+      effectOwnerId: area.sourceCombatantId,
+      effectRef: area.effectRef,
+      insideIds: area.insideIds,
+    },
+    initialHoles: [],
+  }));
 }
 
 function reportReadyTriggerActs(
@@ -2214,23 +2249,23 @@ function protectionRelevantEffectSaveActs(
   });
 }
 
-function strongWindEndedPersistentAreaActs(
+function environmentEndedPersistentAreaActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
   return [...state.combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.flatMap(
       (effect): readonly BattleActDiscoveryCandidate[] =>
-        strongWindEndsPersistentArea(state, effect)
-          ? [strongWindEndedPersistentAreaAct(actorId, effect)]
+        environmentEndsPersistentArea(state, effect)
+          ? [environmentEndedPersistentAreaAct(actorId, effect)]
           : [],
     ),
   );
 }
 
-function strongWindEndedPersistentAreaAct(
+function environmentEndedPersistentAreaAct(
   actorId: CombatantId,
-  effect: StrongWindEndedPersistentAreaEffect,
+  effect: EnvironmentEndedPersistentAreaEffect,
 ): BattleActDiscoveryCandidate {
   return {
     subject: {
@@ -2629,6 +2664,25 @@ function extinguishFireActs(
     : [];
 }
 
+/** The misty actor's Magic action to end the spell on itself. */
+function endMistCloudFormActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  return creatureIsMistCloud(actor) &&
+    combatantCanTakeActions(state, actor) &&
+    !actorHasStatBlockMultiattackActionResource(state, actorId) &&
+    canSpendAction(state.currentTurnResources, "magic")
+    ? [
+        {
+          subject: { tag: "action", actorId, action: "endMistCloudForm" },
+          initialHoles: [],
+        },
+      ]
+    : [];
+}
+
 /** The table's rulings that a fire is doused, submerged, or suffocated. */
 function endBurningForEnvironmentActs(
   state: BattleState,
@@ -2740,6 +2794,46 @@ function stanchWoundActs(
       ],
     })),
   );
+}
+
+/** The actor's Study action to see through a phantasm it perceives. */
+function studyPhantasmActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  if (
+    !combatantCanTakeActions(state, actor) ||
+    actorHasStatBlockMultiattackActionResource(state, actorId) ||
+    !canSpendAction(state.currentTurnResources, "study")
+  ) {
+    return [];
+  }
+  return perceivedPhantasms(state, actor).map((phantasm) => ({
+    subject: {
+      tag: "action" as const,
+      actorId,
+      action: "studyPhantasm" as const,
+      effectRef: phantasm.effectRef,
+    },
+    initialHoles: [studyPhantasmSkillCheck(state, actorId, phantasm).hole],
+  }));
+}
+
+/** The damage the actor's phantasms can deal on its turn, which costs nothing. */
+function dealPhantasmDamageActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return phantasmsThatCanDamage(state, actorId).map((damaging) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "dealPhantasmDamage" as const,
+      targetId: damaging.targetId,
+    },
+    initialHoles: [phantasmReachFactsHole(state, damaging)],
+  }));
 }
 
 export function hasTurnActionResource(state: ActionEconomyState): boolean {

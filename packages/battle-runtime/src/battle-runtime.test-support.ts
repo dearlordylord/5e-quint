@@ -7616,6 +7616,22 @@ function testSpellSlotLevelForSpell(spell: SpellRecord): 1 | 2 | 3 | 4 | 5 {
   );
 }
 
+export function expendedSlotsForSpellLevel(
+  state: BattleState,
+  combatantId: CombatantId,
+  spellLevel: number,
+): number {
+  const combatant = state.combatants.get(combatantId);
+  if (combatant?.origin.kind !== "character") {
+    throw new Error("Expected a character spellcaster.");
+  }
+  return (
+    combatant.origin.spellcasting?.spellSlots.find(
+      (slot) => slot.spellLevel === spellLevel,
+    )?.expended ?? 0
+  );
+}
+
 export function expendedLevelOneSlots(
   result: Extract<
     ReturnType<typeof resolveBattleSubject>,

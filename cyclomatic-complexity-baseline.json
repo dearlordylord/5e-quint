@@ -123,15 +123,12 @@
       "module/binding:applyAvailableSourceDamageRollPenalty": 9
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 60
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 59
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:rollModifierRouteForResolution": 16,
       "module/binding:spellDamageReductionRouteForResolution": 10,
       "module/binding:turnBoundaryEffectLifecycleRouteForResolution": 13
-    },
-    "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.ts": {
-      "module/binding:resolveFallDamageLanding": 9
     },
     "packages/battle-runtime/src/battle-reducer/feature-action-routes.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementRouteForResolution": 11
@@ -163,9 +160,6 @@
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-stack-routes.ts": {
       "module/binding:interruptStackResumeDiscoveryRouteForResolution": 9
-    },
-    "packages/battle-runtime/src/battle-reducer/magic-suppression-action-interdiction.ts": {
-      "module/binding:magicSuppressionSubjectInterdiction": 11
     },
     "packages/battle-runtime/src/battle-reducer/marked-damage-routes.ts": {
       "module/binding:markedDamageRiderRouteForResolution": 12
@@ -202,9 +196,7 @@
       "module/binding:movementSubstrateRouteForResolution": 12
     },
     "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts": {
-      "module/binding:battleSpecialSpeedCandidates": 10,
-      "module/binding:passiveSpeedKindGrantKinds": 9,
-      "module/binding:representedMovementSpeedKinds": 9
+      "module/binding:passiveSpeedKindGrantKinds": 9
     },
     "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts": {
       "module/binding:resolveOpenHandTechniqueSaveChoice": 11
@@ -291,9 +283,6 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts": {
       "module/binding:resolveCreatureSizeChange": 11
     },
-    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts": {
-      "module/binding:resolveDirectHitPointRestoration": 9
-    },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/levitated-creature.ts": {
       "module/binding:resolveControlledVerticalSuspension": 13
     },
@@ -327,7 +316,7 @@
       "module/binding:resolveTemporaryAbilityCheckRollMode": 9
     },
     "packages/battle-runtime/src/battle-reducer/spell-target-prerequisites.ts": {
-      "module/binding:spellTargetHasNonSpatialPrerequisites": 16
+      "module/binding:spellTargetHasNonSpatialPrerequisites": 14
     },
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:spellDamageByTypeForTarget": 9,
@@ -414,8 +403,8 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
-      "module/binding:resolveBonusActionSpellAct": 26,
-      "module/binding:resolveSpellActInternal": 152,
+      "module/binding:resolveBonusActionSpellAct": 25,
+      "module/binding:resolveSpellActInternal": 151,
       "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
@@ -793,7 +782,7 @@
       "module/binding:traceDuration": 9
     },
     "packages/surface/src/interpreter/tracer-effect-attachments-areas.ts": {
-      "module/binding:traceAttachmentAndAreaEffectAtom": 82
+      "module/binding:traceAttachmentAndAreaEffectAtom": 80
     },
     "packages/surface/src/interpreter/tracer-effect-composite-countermagic.ts": {
       "module/binding:traceCompositeAndCountermagicEffectAtom": 34,

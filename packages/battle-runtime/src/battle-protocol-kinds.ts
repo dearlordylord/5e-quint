@@ -347,17 +347,16 @@ function actionSubjectKind(
     byAction("shove", () => "actionContest" as const),
     byAction("escapeGrapple", () => "actionContest" as const),
     byAction("escapeSpellRestraint", () => "actionContest" as const),
-    byAction(
-      "shakeAwakeFromStagedCondition",
+    Match.whenOr(
+      { action: "shakeAwakeFromStagedCondition" },
+      { action: "shakeAwakeFromAreaControl" },
+      { action: "stanchWound" },
+      { action: "studyPhantasm" },
+      { action: "detachCreature" },
+      { action: "extinguishFire" },
+      { action: "endMistCloudForm" },
       () => "actionConditionIntervention" as const,
     ),
-    byAction(
-      "shakeAwakeFromAreaControl",
-      () => "actionConditionIntervention" as const,
-    ),
-    byAction("stanchWound", () => "actionConditionIntervention" as const),
-    byAction("detachCreature", () => "actionConditionIntervention" as const),
-    byAction("extinguishFire", () => "actionConditionIntervention" as const),
     Match.exhaustive,
   );
 }
@@ -536,9 +535,14 @@ function runtimeCommandSubjectKind(
         () => "runtimeEffectCleanup" as const,
       ),
       byCommand(
+        "completeSuggestedActivity",
+        () => "runtimeEffectCleanup" as const,
+      ),
+      byCommand(
         "fixedCostMovementReplacement",
         () => "runtimeMovement" as const,
       ),
+      byCommand("dealPhantasmDamage", () => "runtimeEffectControl" as const),
       byCommand(
         "grantedAreaSaveDamageAction",
         () => "runtimeAreaEffect" as const,
@@ -576,6 +580,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeTableDecision" as const,
       ),
       byCommand("reportLightExposure", () => "runtimeTableDecision" as const),
+      byCommand(
+        "reportSoundlessAreaOccupants",
+        () => "runtimeTableDecision" as const,
+      ),
       byCommand("releaseReadiedAction", () => "runtimeReaction" as const),
       byCommand("releaseReadiedAttack", () => "runtimeReaction" as const),
       byCommand(

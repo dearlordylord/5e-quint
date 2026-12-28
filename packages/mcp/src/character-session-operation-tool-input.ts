@@ -165,6 +165,7 @@ const AdvanceClassLevelOperationArgsSchema = Schema.Struct({
   ),
 }).annotate({
   description: [
+    "A gain refused for its gainedChoices lists the open ones in details.openChoices: finish each gainedChoice with as many of its options as its cardinality asks and submit it in levelGain.gainedChoices, until none is left.",
     "A Bard, Cleric, Druid or Sorcerer level that raises cantripCount must name the new cantrips in levelGain.preparedSpellcasting.gainedCantrips. inspect_catalog_unit on the class Unit returns cantripCount and preparedSpellCount for each level (spellcasting.spellcastingProgression) and the cantrip list (spellcasting.cantripAccess.spellIds).",
     "A Sorcerer level that gains Metamagic options names them in levelGain.metamagic.gainedOptions.",
     "At the level gain, choose druidCircleLandChoice when Circle of the Land is gained, fiendishResilienceDamageType other than Force when Fiendish Resilience is gained, and druidWildShapeKnownFormStatBlockIds when Wild Shape is gained or its known-form count increases. These choices do not complete a rest or restore spent resources.",

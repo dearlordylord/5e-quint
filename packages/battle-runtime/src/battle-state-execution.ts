@@ -43,6 +43,7 @@ import type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellCreatureSummoning,
   SpellRevival,
@@ -51,6 +52,7 @@ import type {
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
+  MistCloudFormEffectTemplates,
   UnhinderedMovementEffectTemplates,
 } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type {
@@ -93,6 +95,7 @@ export type {
   SpellObjectHitEffect,
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
+  SpellAddresseeRequirement,
   SpellSavingThrowRollModeRule,
   SpellRevival,
   SpellTargetListTargeting,
@@ -487,6 +490,7 @@ import type {
   SpellTurnStartDodgeSave,
   SpellCurse,
   SpellCurseExpiration,
+  SpellPhantasmFacts,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
   TurnAnchoredBattleActiveEffectExpiration,
 } from "./active-effect/types.ts";
@@ -612,6 +616,7 @@ export type {
   SpellTurnStartDodgeSave,
   SpellCurse,
   SpellCurseExpiration,
+  SpellPhantasmFacts,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
 } from "./active-effect/types.ts";
 
@@ -662,6 +667,10 @@ export type BattleLightEmitterAttachment =
       readonly lightId: BattleMovableLightId;
       readonly positionId: BattleTablePositionId;
       readonly form: BattleMovableLightForm;
+    }
+  | {
+      readonly kind: "area";
+      readonly areaId: BattleAreaId;
     };
 type BattleSpellLightEmitterFacts = BattleActiveEffectSource & {
   readonly kind: "spellLightEmitter";
@@ -845,6 +854,11 @@ export type BattleLightEmitterProjectionFact =
       readonly lightId: BattleMovableLightId;
       readonly positionId: BattleTablePositionId;
       readonly form: BattleMovableLightForm;
+      readonly distanceFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "area";
+      readonly areaId: BattleAreaId;
       readonly distanceFeet: MovementFeet;
     };
 export type BattleLightEmitterProjection = {
@@ -1760,7 +1774,8 @@ export type BattleInterruptCheckpoint =
       readonly trigger: "creatureFalls";
       readonly fallingCreatureId: CombatantId;
       readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
-      readonly landingMitigations: readonly BattleFallDamageLandingMitigationFrame[];
+      /** What Reactions such as Slow Fall take off the damage of the fall. */
+      readonly fallDamageReductionAmount: DamageAmount;
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "opportunityAttack";
@@ -1804,8 +1819,12 @@ export type BattleFlySpeedGrantEndFallCleanupFrame = {
   readonly targetId: CombatantId;
   readonly endedGrant: EndedFlySpeedGrantSource;
 };
-export type BattleFallDamageLandingMitigationFrame = {
-  readonly kind: "fallDamageLandingMitigation";
+/**
+ * A reported fall that waits for its landing: the table then says what damage
+ * the fall deals, and the creature takes it.
+ */
+export type BattleFallDamageLandingFrame = {
+  readonly kind: "fallDamageLanding";
   readonly targetId: CombatantId;
   readonly reductionAmount: DamageAmount;
 };
@@ -1838,7 +1857,7 @@ export type BattleInterruptFrame =
     }
   | ((
       | BattleFlySpeedGrantEndFallCleanupFrame
-      | BattleFallDamageLandingMitigationFrame
+      | BattleFallDamageLandingFrame
       | BattleMeleeHitRetaliatoryDamageFrame
       | BattleReplayContinuationFrame
       | BattleAttackDamageContinuationConcentrationFrame
@@ -2559,6 +2578,13 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
     }
   | {
+      /** The caster's words reach the target: it hears and understands them. */
+      readonly kind: "spellTargetHearsAndUnderstandsCaster";
+      readonly casterId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    }
+  | {
       /**
        * What a dead creature's spirit answers the caster calling it back:
        * "the spirit knows who is casting it and can refuse" (SRD 5.2.1
@@ -2613,6 +2639,19 @@ export type BattleTargetSpatialFact =
       readonly kind: "meleeAttackerDistance";
       readonly attackerId: CombatantId;
       readonly targetId: CombatantId;
+      readonly distanceFeet: MovementFeet;
+    }
+  | {
+      /**
+       * The table's answer about what the target of a phantasm perceives: whether it
+       * is a dangerous creature or a hazard, and how far the target is from it,
+       * or 0 in its area.
+       */
+      readonly kind: "phantasmReach";
+      readonly casterId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly dangerous: boolean;
       readonly distanceFeet: MovementFeet;
     }
   | {
@@ -3268,6 +3307,14 @@ export type BattleSpellCreatedLightAreaOverlap = {
   readonly kind: "spellCreatedLightOverlapsArea";
   readonly effectRef: BattleEffectExecutionRef;
 };
+export type BattleSunlightAreaChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "sunlightArea" }
+>;
+export type BattleSpellCreatedDarknessAreaOverlap = {
+  readonly kind: "spellCreatedDarknessOverlapsArea";
+  readonly effectRef: BattleEffectExecutionRef;
+};
 export type BattleSpellAreaOriginAnchor =
   | {
       readonly kind: "tableSelectedPoint";
@@ -3324,6 +3371,10 @@ export type BattlePointOriginSphereAreaChoice = Extract<
       | "unanchoredPointOriginSphereArea";
   }
 >;
+export type BattleSoundlessAreaChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "soundlessArea" }
+>;
 export type BattleDirectionalPersistentAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "directionalPersistentAreaArea" }
@@ -3339,6 +3390,25 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
       readonly spellCreatedLightOverlaps: readonly BattleSpellCreatedLightAreaOverlap[];
+    }
+  | {
+      // Where the sunlight comes from, and the magical Darkness its Bright
+      // Light reaches as it appears.
+      readonly kind: "sunlightArea";
+      readonly origin:
+        | { readonly kind: "point"; readonly areaId: BattleAreaId }
+        | {
+            readonly kind: "object";
+            readonly objectId: BattleObjectId;
+            readonly wornOrCarried: false;
+          };
+      readonly spellCreatedDarknessOverlaps: readonly BattleSpellCreatedDarknessAreaOverlap[];
+    }
+  | {
+      // A soundless area, and the creatures entirely inside it as it appears.
+      readonly kind: "soundlessArea";
+      readonly areaId: BattleAreaId;
+      readonly insideIds: readonly CombatantId[];
     }
   | {
       // A self-origin Emanation and the creatures its caster designated, at
@@ -3724,6 +3794,20 @@ type UnhinderedMovementSpellInvocationShape = {
 };
 export type UnhinderedMovementSpellInvocation =
   CanonicalAuthoredSpellInvocation<UnhinderedMovementSpellInvocationShape>;
+type MistCloudFormSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "mistCloudForm";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly targeting: SpellTargetListTargeting & {
+    readonly requiredTargetDisposition: "willing";
+  };
+  readonly activeEffects: MistCloudFormEffectTemplates;
+  readonly rangeFeet: MovementFeet;
+};
+export type MistCloudFormSpellInvocation =
+  CanonicalAuthoredSpellInvocation<MistCloudFormSpellInvocationShape>;
 type SaveGatedCurseSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -3740,6 +3824,21 @@ type SaveGatedCurseSpellInvocationShape = {
 };
 export type SaveGatedCurseSpellInvocation =
   CanonicalAuthoredSpellInvocation<SaveGatedCurseSpellInvocationShape>;
+type SaveGatedPhantasmSpellInvocationShape = SpellPhantasmFacts & {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "saveGatedPhantasm";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly targeting: { readonly kind: "singleCombatant" };
+  readonly visibility: "caster_can_see";
+  readonly rangeFeet: MovementFeet;
+  readonly durationTicks: ElapsedTimeTicks;
+};
+export type SaveGatedPhantasmSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SaveGatedPhantasmSpellInvocationShape>;
 type SavingThrowAdvantageAndMaximizedHealingSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4683,6 +4782,7 @@ type SupportedSpellInvocationShape =
       readonly targetCreatureTypes: readonly CreatureType[] | null;
       readonly effect: SaveGatedConditionSpellEffect;
       readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
+      readonly addressee?: SpellAddresseeRequirement;
       readonly rangeFeet: MovementFeet;
     }
   | {
@@ -5040,6 +5140,32 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "sunlightEmission";
+      readonly spell: BattleSpellExecutionSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOrObjectOriginSphere" }
+      >;
+      readonly dimAdditionalFeet: MovementFeet;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly dispelledSpellCreatedDarknessMaxSpellLevel: BattleSpellEffectLevel;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "soundlessArea";
+      readonly spell: BattleSpellExecutionSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginSphere" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "magicSuppressionEmanation";
       readonly spell: BattleSpellExecutionSource;
       readonly targeting: Extract<
@@ -5174,7 +5300,9 @@ type SupportedSpellInvocationShape =
   | SpellDamageZeroHitPointProtectionInvocation
   | UnhinderedMovementSpellInvocation
   | SaveGatedCurseSpellInvocation
+  | SaveGatedPhantasmSpellInvocation
   | SavingThrowAdvantageAndMaximizedHealingSpellInvocation
+  | MistCloudFormSpellInvocation
   | DirectConditionRemovalSpellInvocation
   | ConditionImmunityAndTurnStartTemporaryHitPointsSpellInvocation
   | SelfTransformationModeSpellInvocation
@@ -5366,6 +5494,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "conditionRemovalProtection"
       | "spellDamageZeroHitPointProtection"
       | "unhinderedMovement"
+      | "mistCloudForm"
       | "savingThrowAdvantageAndMaximizedHealing"
       | "chosenDamageResistance"
       | "meleeHitRetaliatoryDamage"
@@ -5410,6 +5539,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "saveGatedRolledTurnBehavior"
       | "compelledNextTurnBehavior"
       | "saveGatedCurse"
+      | "saveGatedPhantasm"
       | "persistentAreaSaveCondition"
       | "persistentAreaSaveConditionEscape"
       | "persistentAreaSaveComposite"
@@ -5417,6 +5547,8 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "directionalPersistentArea"
       | "persistentAreaTrait"
       | "magicalDarknessPointOrigin"
+      | "sunlightEmission"
+      | "soundlessArea"
       | "magicSuppressionEmanation"
       | "areaMovementDistanceDamage"
       | "chainedSpellAttackDamage";
@@ -7150,6 +7282,19 @@ export type BattleMeleeAttackerDistanceFactsHole = {
     "distanceFeet"
   >;
 };
+/** Asks the table for what lets a caster's phantasm damage its target. */
+export type BattlePhantasmReachFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly phantasmReachRequest: Omit<
+    Extract<BattleTargetSpatialFact, { readonly kind: "phantasmReach" }>,
+    "dangerous" | "distanceFeet"
+  >;
+  readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
+};
 export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7230,6 +7375,7 @@ export type BattleSpellAreaChoiceHole = {
     {
       readonly kind:
         | "pointOriginSphere"
+        | "pointOrObjectOriginSphere"
         | "pointOriginSphereDiameter"
         | "pointOriginCylinder"
         | "pointOriginCube"
@@ -7240,6 +7386,16 @@ export type BattleSpellAreaChoiceHole = {
         | "unoccupiedSpaceOriginEmanation";
     }
   >;
+  // The standing areas and lights the table is asked about: those the new area
+  // would dispel, or be dispelled by, where they overlap.
+  readonly spellCreatedDarknessOverlapChoices?: ReadonlyNonEmptyArray<{
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly areaId: BattleAreaId;
+  }>;
+  readonly spellCreatedLightOverlapChoices?: ReadonlyNonEmptyArray<{
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly attachment: BattleLightEmitterAttachment;
+  }>;
 };
 export type BattleTeleportDestinationHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -7528,6 +7684,10 @@ type BattleKnownWillingSpellTargetSpatialFact = Extract<
   BattleTargetSpatialFact,
   { readonly kind: "spellTargetKnownWilling" }
 >;
+type BattleSpellAddresseeSpatialFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "spellTargetHearsAndUnderstandsCaster" }
+>;
 export type BattleSpellTargetAllocationSpatialFact = Extract<
   BattleTargetSpatialFact,
   {
@@ -7542,6 +7702,7 @@ export type BattleSpellTargetListSpatialFact =
   | BattleSpellTargetSpatialFact
   | BattlePointOriginSphereSpellTargetsSpatialFact
   | BattleKnownWillingSpellTargetSpatialFact
+  | BattleSpellAddresseeSpatialFact
   | BattleFallingCreatureTargetSpatialFact;
 export type BattleSpellTargetAllocationHole =
   BattleDamageTakenReactionRequests & {
@@ -7597,6 +7758,8 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
     readonly requiresEnemyProximityQualification?: true;
   };
   readonly requiresKnownWillingTargets?: true;
+  /** The spell speaks to its target, which must hear and understand the caster. */
+  readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"spellTargetHearsAndUnderstandsCaster">;
   /** The spell always covers its caster (Pass without Trace): the answer names it too. */
   readonly requiresCasterAmongTargets?: true;
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;
@@ -8328,6 +8491,22 @@ export type BattleMeleeHitRetaliatoryDamageRollHole = Extract<
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
   /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
+};
+export type BattlePhantasmDamageRollHole = Extract<
+  RuntimeHole & { readonly label: string },
+  { readonly kind: "rolledDice" }
+> & {
+  readonly phantasmDamage: {
+    /** The creature that perceives the phantasm, which takes the damage. */
+    readonly targetId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly sourceCombatantId: CombatantId;
+    readonly damage: SpellPhantasmFacts["damage"];
+  };
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the target. */
   readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleSpellTurnStartSavingThrowOutcomeHole = {
@@ -10685,6 +10864,7 @@ export type BattleHole =
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
   | BattleMeleeAttackerDistanceFactsHole
+  | BattlePhantasmReachFactsHole
   | BattleAreaWindStrengthHole
   | BattleObjectTargetChoiceHole
   | BattleObjectContactTargetsHole
@@ -10723,6 +10903,7 @@ export type BattleHole =
   | BattleSpellTurnEndDamageRollHole
   | BattleWoundHitPointLossRollHole
   | BattleMeleeHitRetaliatoryDamageRollHole
+  | BattlePhantasmDamageRollHole
   | BattleCollisionRepositionPersistentAreaSaveDamageRollHole
   | BattleAreaMovementDistanceDamageRollHole
   | BattleStationaryPersistentAreaSaveDamageRollHole
@@ -11803,6 +11984,13 @@ export type EscapeSpellRestraintBattleResolutionInput =
       { readonly tag: "action"; readonly action: "escapeSpellRestraint" }
     >
   >;
+export type StudyPhantasmBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "studyPhantasm" }
+    >
+  >;
 export type StanchWoundBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<
     BattleSubject,
@@ -11821,6 +12009,13 @@ export type ExtinguishFireBattleResolutionInput =
     Extract<
       BattleSubject,
       { readonly tag: "action"; readonly action: "extinguishFire" }
+    >
+  >;
+export type EndMistCloudFormBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "endMistCloudForm" }
     >
   >;
 export type ActionSpellBattleResolutionInput = BattleResolutionInputForSubject<
@@ -12044,30 +12239,13 @@ export type BattleRawFallDamage = {
   readonly kind: "rawFallDamage";
   readonly amount: DamageAmount;
 };
-export type BattleFallDamageLandingOutcome = Pick<
-  Extract<BattleFallDamageLandingResult, { readonly tag: "landed" }>,
-  "targetId" | "effectiveFallDamage" | "fallingPronePrevented"
->;
-export type BattleFallDamageLandingResult =
-  | {
-      readonly tag: "landed";
-      readonly state: BattleState;
-      readonly snapshot: BattleSnapshot;
-      readonly targetId: CombatantId;
-      readonly incomingFallDamage: DamageAmount;
-      readonly effectiveFallDamage: DamageAmount;
-      readonly fallDamagePrevented: boolean;
-      readonly fallingPronePrevented: boolean;
-      readonly fallDamageReductionAmount: DamageAmount;
-      readonly fallingCreatureMitigated: boolean;
-    }
-  | {
-      readonly tag: "invalid";
-      readonly state: BattleState;
-      readonly snapshot: BattleSnapshot;
-      readonly reason: "missingCombatant";
-      readonly message: string;
-    };
+/** What the creature that landed took from the fall. */
+export type BattleFallDamageLandingOutcome = {
+  readonly targetId: CombatantId;
+  /** After Slow Fall, Resistance and the like; 0 if it avoided all of it. */
+  readonly effectiveFallDamage: DamageAmount;
+  readonly fallingPronePrevented: boolean;
+};
 
 /**
  * Durable committed mechanical checkpoint for a Battle Runtime state.
@@ -12092,6 +12270,18 @@ export type BattleSnapshot = {
   readonly helpAttackMarkers: readonly BattleHelpAttackSnapshot[];
   readonly helpAbilityCheckMarkers: readonly BattleHelpAbilityCheckSnapshot[];
   readonly emanationAuras: readonly BattleEmanationAuraSnapshot[];
+  readonly soundlessAreas: readonly BattleSoundlessAreaSnapshot[];
+};
+
+/**
+ * One soundless area in the battle: whose spell it is, and the creatures the
+ * table last reported entirely inside it.
+ */
+export type BattleSoundlessAreaSnapshot = {
+  readonly sourceCombatantId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly areaId: BattleAreaId;
+  readonly insideIds: readonly CombatantId[];
 };
 
 /**

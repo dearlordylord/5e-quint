@@ -14,6 +14,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.escapeSpellRestraint": tool("escape_spell_restraint"),
   "action.detachCreature": tool("detach_monster"),
   "action.extinguishFire": tool("extinguish_fire"),
+  "action.endMistCloudForm": tool("end_misty_form"),
   "action.grapple": tool("grapple"),
   "action.helpAbilityCheck": tool("help_ability_check"),
   "action.helpAttack": tool("help_attack"),
@@ -25,6 +26,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.shakeAwakeFromStagedCondition": tool("shake_awake"),
   "action.shove": tool("shove"),
   "action.stanchWound": tool("stanch_wound"),
+  "action.studyPhantasm": tool("study_phantasm"),
   "actionSpell.cast": refine("spellOperations"),
   "actionSpell.ready": tool("ready_spell"),
   "actionSpell.repeatSiphon": tool("repeat_melee_spell_attack"),
@@ -94,6 +96,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.detachFromCreature": tool("detach_self"),
   "runtimeCommand.endAttachment": tool("report_monster_detached"),
   "runtimeCommand.endBurningForEnvironment": tool("report_fire_out"),
+  "runtimeCommand.dealPhantasmDamage": tool("deal_phantasm_damage"),
   "runtimeCommand.endConcentration": tool("end_concentration"),
   "runtimeCommand.endOngoingFeature": tool("end_ongoing_feature"),
   "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval": tool(
@@ -120,6 +123,9 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.linkedDefenseResistanceDamageShareSeparation": tool(
     "report_linked_defense_separation",
+  ),
+  "runtimeCommand.completeSuggestedActivity": tool(
+    "report_suggested_activity_done",
   ),
   "runtimeCommand.movableZoneRam": tool("ram_with_spell_zone"),
   "runtimeCommand.movableZoneReposition": tool("move_spell_zone"),
@@ -157,6 +163,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "change_transformation",
   ),
   "runtimeCommand.reportReadyTrigger": tool("report_ready_trigger"),
+  "runtimeCommand.reportSoundlessAreaOccupants": tool("report_aura_members"),
   "runtimeCommand.reportEmanationAuraMembers": tool("report_aura_members"),
   "runtimeCommand.reportLightExposure": tool("report_light_exposure"),
   "runtimeCommand.retaliationAttack": tool("attack"),

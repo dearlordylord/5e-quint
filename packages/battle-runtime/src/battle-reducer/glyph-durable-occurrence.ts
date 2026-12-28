@@ -2303,7 +2303,8 @@ function glyphStoredSpellTargetListSpatialFacts(input: {
   const procedureRef = glyphStoredSpellProcedureRef(input.state, input.effect);
   return input.targeting.targetSpatialFacts.filter(
     (fact): fact is BattleSpellTargetListSpatialFact =>
-      fact.kind === "spellTarget" &&
+      (fact.kind === "spellTarget" ||
+        fact.kind === "spellTargetHearsAndUnderstandsCaster") &&
       fact.casterId === input.effect.sourceCombatantId &&
       fact.targetId === input.targeting.targetId &&
       fact.sourceProcedureRef === procedureRef,
