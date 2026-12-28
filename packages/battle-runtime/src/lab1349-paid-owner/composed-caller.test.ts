@@ -1,3 +1,5 @@
+import { QUICKENED_SPELL_METAMAGIC_SELECTION } from "../battle-reducer/metamagic.ts";
+import { characterBattleResourceIsPointPool } from "../character-battle-resource-execution.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { invalidResult } from "../battle-reducer/result-helpers.ts";
 import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
@@ -10,7 +12,10 @@ import { resolveCandidateReadiedSpell } from "./candidate-ray.ts";
 import { settleBattleRuntimeTransactionWithProcedure } from "../battle-runtime-transaction.ts";
 import { expect, test } from "vitest";
 import { Hp, difficultyClass } from "@dnd/shared/types";
-import { interruptedTouchBattle } from "./parent-fixture.ts";
+import {
+  interruptedTouchBattle,
+  type TouchCastRoute,
+} from "./parent-fixture.ts";
 import { composeCaller } from "./composed-caller.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { discoverBattleActs } from "../battle-act-composition.ts";
@@ -53,6 +58,10 @@ function paid(state: BattleState) {
     con: !!c.concentration,
     slots: c.origin.spellcasting?.spellSlots,
     action: state.currentTurnResources.actionTakenThisTurn,
+    bonus: state.currentTurnResources.currentHasBonusAction,
+    points: c.origin.resources
+      .filter(characterBattleResourceIsPointPool)
+      .map((pool) => pool.pointsRemaining),
     reaction: state.combatants.get(secondWizardId)?.reactionAvailable,
     ready: state.readiedSpells.has(secondWizardId),
   };
@@ -86,8 +95,8 @@ function baseline(initial: BattleRuntimeSession) {
   };
 }
 
-function admittedTouchFixture() {
-  const prep = baseline(interruptedTouchBattle(false));
+function admittedTouchFixture(route: TouchCastRoute = "Action") {
+  const prep = baseline(interruptedTouchBattle(route));
   const ready = findAct(prep.get(), {
     tag: "actionSpell",
     actorId: secondWizardId,
@@ -114,23 +123,40 @@ function admittedTouchFixture() {
     }).tag,
   ).toBe("settled");
   const initial = prep.get();
-  const cast = findAct(initial, {
-    tag: "actionSpell",
-    actorId: wizardId,
-    procedureRef: requireCharacterSpellProcedureRefForTest(
-      initial,
-      wizardId,
-      spellSlotInvocationRef("vampiric_touch", 3, "spellAttackDamage"),
-    ),
-    mode: { tag: "cast" },
-  });
+  const procedureRef = requireCharacterSpellProcedureRefForTest(
+    initial,
+    wizardId,
+    spellSlotInvocationRef("vampiric_touch", 3, "spellAttackDamage"),
+  );
+  const cast = findAct(
+    initial,
+    route === "Quickened"
+      ? {
+          tag: "bonusActionSpell",
+          actorId: wizardId,
+          procedureRef,
+          mode: { tag: "cast" },
+          metamagic: QUICKENED_SPELL_METAMAGIC_SELECTION,
+        }
+      : {
+          tag: "actionSpell",
+          actorId: wizardId,
+          procedureRef,
+          mode: { tag: "cast" },
+        },
+  );
   return { initial, cast };
 }
 
-test.each([false, true])(
-  "admitted caller privately resumes paid Action Touch after the native Ray, maintained %s",
-  (maintained) => {
-    const { initial, cast } = admittedTouchFixture();
+test.each([
+  { maintained: false, route: "Action" as const },
+  { maintained: true, route: "Action" as const },
+  { maintained: false, route: "Quickened" as const },
+  { maintained: true, route: "Quickened" as const },
+])(
+  "admitted caller privately resumes paid Touch after the native Ray %j",
+  ({ maintained, route }) => {
+    const { initial, cast } = admittedTouchFixture(route);
     let game = startGame(initial, cast.subject, openPaidTouch);
     let view = game.view();
     const control = baseline(initial);
@@ -174,7 +200,8 @@ test.each([false, true])(
       if (
         fill.kind === "rolledDice" &&
         view.question?.frontier.kind === "holes" &&
-        view.question.frontier.replaySubject.tag === "actionSpell" &&
+        (view.question.frontier.replaySubject.tag === "actionSpell" ||
+          view.question.frontier.replaySubject.tag === "bonusActionSpell") &&
         staleFill
       ) {
         expect(
@@ -229,17 +256,20 @@ test.each([false, true])(
         },
       ]),
     );
+    const parentAttackHole = findHole(holes().holes, "attackRoll");
     send(
-      attackRollFill(findHole(holes().holes, "attackRoll"), {
+      attackRollFill(parentAttackHole, {
         naturalD20: 15,
-        total: 20,
+        total: 15 + (parentAttackHole.attackBonus ?? 0),
       }),
     );
     expect(paid(view.state)).toMatchObject({
       hp: 18,
       target: 30,
       con: true,
-      action: true,
+      action: route !== "Quickened",
+      bonus: route !== "Quickened",
+      points: route === "Quickened" ? [1] : [],
       slots: [{ expended: 1 }],
     });
     const initialConcentration = structuredClone(
@@ -290,6 +320,26 @@ test.each([false, true])(
     // Cold parent is recreated while this actual save is pending, then again at damage.
     const raySaveQuestion = view.question!;
     const completedSave = concentrationSavingThrowFill(save, maintained);
+    if (route === "Quickened") {
+      const beforeSave = game.checkpoint();
+      game = restore(structuredClone(beforeSave), openPaidTouch);
+      view = game.view();
+      const question = view.question!;
+      const state = view.state;
+      const refusedSave = game.reply({
+        id: question.id,
+        who: question.who,
+        value: { ...completedSave, holeId: parentAttackHole.holeId },
+      });
+      expect(refusedSave.rejected).toBe(true);
+      expect(refusedSave.state).toEqual(state);
+      expect(refusedSave.question).toEqual(question);
+      if (!refusedSave.retry)
+        throw Error("Expected the Ray save's returned retry");
+      game = restore(structuredClone(refusedSave.retry), openPaidTouch);
+      view = game.view();
+      expect(view.question).toEqual(question);
+    }
     send(completedSave);
     expect(holes().replaySubject).toEqual(cast.subject);
     const pending = game.checkpoint();
@@ -370,10 +420,34 @@ test.each([false, true])(
       hp: 17,
       target: 24,
       con: maintained,
-      action: true,
+      action: route !== "Quickened",
+      bonus: route !== "Quickened",
+      points: route === "Quickened" ? [1] : [],
       slots: [{ expended: 1 }],
     });
     expect(cold).toBe(8);
+    if (route === "Quickened") {
+      findAct(view.session, {
+        tag: "action",
+        actorId: wizardId,
+        action: "dodge",
+      });
+      expect(
+        discoverBattleActs(view.session).some(
+          ({ subject }) =>
+            (subject.tag === "actionSpell" ||
+              subject.tag === "bonusActionSpell") &&
+            subject.actorId === wizardId &&
+            subject.mode.tag === "cast",
+        ),
+      ).toBe(false);
+      const caster = view.state.combatants.get(wizardId);
+      if (caster?.origin.kind !== "character")
+        throw Error("Expected Quickened caster");
+      expect(caster.origin.spellcasting?.spellSlots).toMatchObject([
+        { count: 2, expended: 1 },
+      ]);
+    }
     const completedState = view.state;
     const duplicate = game.reply(damageReply);
     expect(duplicate.rejected).toBe(true);
@@ -478,7 +552,9 @@ test.each([false, true])(
           : answer === "attack"
             ? attackRollFill(findHole(frontier.holes, "attackRoll"), {
                 naturalD20: 15,
-                total: 20,
+                total:
+                  15 +
+                  (findHole(frontier.holes, "attackRoll").attackBonus ?? 0),
               })
             : damageRollFillWithGroups(findHole(frontier.holes, "rolledDice"), [
                 [1, 2, 3],
@@ -515,7 +591,7 @@ test.each([false, true])(
         }).tag,
       ).toBe("settled");
     }
-    console.info(JSON.stringify({ maintained, cold, snapshots }));
+    console.info(JSON.stringify({ maintained, route, cold, snapshots }));
   },
 );
 
@@ -528,7 +604,7 @@ import {
 } from "../battle-reducer/spells-damage-fills.ts";
 
 test("damage validator refuses a well-shaped roll carrying the attack hole identity", () => {
-  const initial = interruptedTouchBattle(false);
+  const initial = interruptedTouchBattle("Action");
   const invocation = initial.state.combatants.get(wizardId);
   if (!invocation) throw new Error("Expected Wizard");
   const procedureRef = requireCharacterSpellProcedureRefForTest(

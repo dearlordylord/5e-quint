@@ -19,6 +19,7 @@ import {
 import { BattleFillSchema } from "../battle-reducer/battle-codecs.ts";
 import {
   interruptChoiceResponderId,
+  type BattleFill,
   type BattleHole,
   type BattleState,
 } from "../battle-state-execution.ts";
@@ -50,6 +51,31 @@ type Question = {
       };
 };
 const isFill = Schema.is(BattleFillSchema);
+
+function operationForNativeReply(
+  pending: Extract<NativeFrontier, { kind: "interruptDecision" | "holes" }>,
+  fill: BattleFill,
+): Input["operation"] | undefined {
+  if (pending.kind === "interruptDecision") {
+    if (
+      fill.kind !== "interruptDecision" ||
+      fill.holeId !== pending.decisionHole.holeId
+    )
+      return;
+    return { kind: "interruptDecision", fill };
+  }
+  if (
+    !pending.holes.some(
+      (hole) => hole.kind === fill.kind && hole.holeId === fill.holeId,
+    )
+  )
+    return;
+  return {
+    kind: "ordinarySubject",
+    subject: pending.replaySubject,
+    fills: [fill],
+  };
+}
 
 export function composeCaller() {
   return (initial: BattleRuntimeSession, subject: BattleSubject) => {
@@ -90,27 +116,8 @@ export function composeCaller() {
         if (who === undefined) return yield* refuse("No native responder");
         const result = yield* ask({ who, frontier: pending }, (raw) => {
           if (!isFill(raw)) return;
-          let operation: Input["operation"];
-          if (pending.kind === "interruptDecision") {
-            if (
-              raw.kind !== "interruptDecision" ||
-              raw.holeId !== pending.decisionHole.holeId
-            )
-              return;
-            operation = { kind: "interruptDecision", fill: raw };
-          } else {
-            if (
-              !pending.holes.some(
-                (hole) => hole.kind === raw.kind && hole.holeId === raw.holeId,
-              )
-            )
-              return;
-            operation = {
-              kind: "ordinarySubject",
-              subject: pending.replaySubject,
-              fills: [raw],
-            };
-          }
+          const operation = operationForNativeReply(pending, raw);
+          if (operation === undefined) return;
           const next = stepBattleRuntimeInvocation({
             session,
             transaction,
@@ -141,8 +148,11 @@ export function composeCaller() {
     }
 
     function* rule(): Rule<{ dealt: number }, Question> {
-      if (subject.tag !== "actionSpell" || subject.mode.tag !== "cast")
-        return yield* refuse("Expected an Action cast");
+      if (
+        (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
+        subject.mode.tag !== "cast"
+      )
+        return yield* refuse("Expected an initial spell cast");
       const offered = discoverBattleActs(initial).find((act) =>
         sameBattleSubject(act.subject, subject),
       );

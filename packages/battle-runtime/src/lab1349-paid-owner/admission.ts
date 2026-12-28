@@ -13,12 +13,21 @@ import { spendSpellCastResources } from "../battle-reducer/spells-resolve-resour
 import { maybeOpenAttackHitReactionWindow } from "../battle-reducer/interrupt-execution.ts";
 import { spellAttackOutcomeFacts } from "../battle-reducer/statblock-attacks.ts";
 import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-kind.ts";
+import {
+  admitSpellMetamagicApplications,
+  metamagicActionCostOverride,
+  QUICKENED_METAMAGIC_EFFECT_KIND,
+} from "../battle-reducer/metamagic.ts";
+import { optionalProperty } from "../optional-property.ts";
 
-type BattleActionSpellSubject = Extract<BattleSubject, { tag: "actionSpell" }>;
+type InitialSpellSubject = Extract<
+  BattleSubject,
+  { tag: "actionSpell" | "bonusActionSpell" }
+>;
 
 export function siphoningInvocation(
   state: BattleState,
-  subject: BattleActionSpellSubject,
+  subject: InitialSpellSubject,
 ) {
   const actor = state.combatants.get(subject.actorId);
   const invocation =
@@ -33,14 +42,51 @@ export function siphoningInvocation(
   return { ...invocation, damage: invocation.damage };
 }
 
+function initialCastOptions(
+  state: BattleState,
+  subject: InitialSpellSubject,
+  invocation: NonNullable<ReturnType<typeof siphoningInvocation>>,
+) {
+  const actor = state.combatants.get(subject.actorId);
+  if (actor === undefined || subject.mode.tag !== "cast") return;
+  const metamagic = admitSpellMetamagicApplications({
+    state,
+    actor,
+    actorId: subject.actorId,
+    invocation,
+    subject,
+  });
+  if (
+    metamagic.tag !== "ok" ||
+    metamagic.applications.some(
+      ({ effectKind }) => effectKind !== QUICKENED_METAMAGIC_EFFECT_KIND,
+    )
+  )
+    return;
+  const actionCostOverride = metamagicActionCostOverride(
+    metamagic.applications,
+  );
+  if (
+    (subject.tag === "bonusActionSpell") !==
+    (actionCostOverride === "bonusAction")
+  )
+    return;
+  return {
+    ...optionalProperty("actionCostOverride", actionCostOverride),
+    metamagicApplications: metamagic.applications,
+  };
+}
+
 export function openPaidHit(
   state: BattleState,
-  subject: BattleActionSpellSubject,
+  subject: InitialSpellSubject,
   targetFill: Extract<BattleFill, { kind: "targetChoice" }>,
   attack: Extract<BattleFill, { kind: "attackRoll" }>,
 ) {
   const invocation = siphoningInvocation(state, subject);
   if (!invocation) return;
+  const castOptions = initialCastOptions(state, subject, invocation);
+  if (castOptions === undefined) return;
   const attackerId = subject.actorId;
   const targetId = targetFill.value;
   const target = state.combatants.get(targetId);
@@ -67,6 +113,7 @@ export function openPaidHit(
     errorState: state,
     actorId: attackerId,
     invocation,
+    ...castOptions,
   });
   if (paid.tag !== "resolved") return;
   const caster = paid.state.combatants.get(attackerId);

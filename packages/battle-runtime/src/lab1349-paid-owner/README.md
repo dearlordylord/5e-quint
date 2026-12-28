@@ -1,3 +1,20 @@
+## Quickened initial Touch through the same caller
+
+Branch `research/1349-quickened-touch` builds on `2a9d3c86c2`. The same candidate caller now accepts an offered initial Action or Quickened Bonus Action cast. Shared Metamagic admission supplies the casting-time rewrite and applications to the existing spell resource operation. No new owner, Touch payment sidecar or legacy parent interception was added. The ordinary Action cases remain controls.
+
+Both Quickened Concentration outcomes pass the full restored tail. The caster starts with 3 SP and two third-level slots. The hit uses Bonus Action, two SP and one slot, leaving the Action free and SP 1. Each accepted input's selected payment fields agree with an independent native-parent copy. Ray deals four; the restored save rejects a wrong hole, returns a retry which is restored, and then accepts the correction. Touch's damage question is restored; the completed Ray answer and malformed dice are refused, with their returned retries restored. Dice 1, 2 and 3 end at Wizard 17/Fighter 24 HP, one heal and one slot expenditure. Repeated completed damage leaves the world unchanged.
+
+Dodge remains offered after the original Quickened cast; another level-1+ cast is not offered despite one slot remaining. Actual End Turn advances to Fighter, and two more return to the caster. A repeat Touch is offered only with surviving Concentration; the test executes that native repeat to 20/18 HP with no further slot or SP. The new Action is spent by that repeat. This checks the native repeat after the candidate's initial cast, not a converted repeat procedure.
+
+```sh
+pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t Quickened
+LAB_SKIP_NATIVE_PARENT=1 pnpm --filter @dnd/battle-runtime exec vitest run src/lab1349-paid-owner/composed-caller.test.ts -t Quickened
+```
+
+Each command passes two cases and skips eleven. Independent read-only execution reproduces the two passes and confirms the shared resource boundary, returned retries and actual turn exits. The full lab passes 13 cases. With 19 native readied-transaction cases and 14 lifecycle cases, the focused run passes 46 cases. Package typecheck and type-aware lint of all four changed TypeScript files pass. Complexity remains a failing gate on experimental/integration branches; no baseline was raised. No Quint spec or production MBT driver changed, and no new mixed Quickened/Touch MBT evidence is claimed.
+
+This remains a successful-hit, in-process laboratory scene with accepted-input replay and a native child checkpoint. The comparator covers selected payment/world fields rather than complete world parity. Generic Quickened casting, miss/no-reaction paths, current-master replay, fresh-process recovery, publication and both MCP surfaces remain unqualified. Next test Seeking after a miss with the last SP spent, using the same caller and shared after-roll procedures. A new receipt replacing the old Touch record fails the migration condition.
+
 ## Recovered reverse call through End Turn
 
 Branch `research/1349-closed-answer-admission` builds on `a5cf5cc49b`, which preserves the first closed-save reply failure. The shared Runtime question check now also considers newly submitted answers without table facts. A roll with no open question for its hole is refused instead of ignored. Existing fact-bearing answer behavior, including the Opportunity Attack fact exception, is preserved. Accepted inputs used internally during restore still replay without being mistaken for new submissions.
