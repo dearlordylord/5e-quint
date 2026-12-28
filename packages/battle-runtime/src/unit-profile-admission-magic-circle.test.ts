@@ -19,6 +19,7 @@ import {
   requireResolved,
 } from "./battle-runtime.test-support.ts";
 import { resolveBattleConcentrationDamage } from "./battle-reducer/damage-apply.ts";
+import { SUBTLE_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { creatureTypeWardedAreas } from "./battle-reducer/creature-type-warded-area.ts";
 import { creatureTypeWardedAreaProfile } from "./battle-reducer/spell-procedure-profiles/creature-type-warded-area.ts";
@@ -41,6 +42,10 @@ import {
   withState,
   withWard,
 } from "./creature-type-warded-area.test-support.ts";
+import {
+  sorceryPointsLeft,
+  subtleSorcerer,
+} from "./soundless-area.test-support.ts";
 import {
   battleActSpellPresentation,
   discoverBattleActs,
@@ -336,6 +341,36 @@ describe("a character casting a spell that takes a minute", () => {
         state: { currentTurnResources: { spellSlotUsesThisTurn: [] } },
       },
     });
+  });
+
+  // Its components were all given in the ten Magic actions, so the option would
+  // take a Sorcery Point for nothing.
+  test("can't be finished with Subtle Spell", () => {
+    const ready = readyToComplete(wardBattle(subtleSorcerer(2)));
+    expect(
+      discoverBattleActs(ready).flatMap(({ subject }) =>
+        subject.tag === "actionSpell" ? [subject.metamagic] : [],
+      ),
+    ).toEqual([undefined]);
+
+    const { subject, fill } = wardFill(ready);
+    if (subject.tag !== "actionSpell") throw new Error("Expected a cast.");
+    expect(
+      resolveBattleSubject({
+        state: ready.state,
+        subject: {
+          ...subject,
+          metamagic: [{ effectKind: SUBTLE_METAMAGIC_EFFECT_KIND }],
+        },
+        fills: [fill],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Subtle Spell isn't supported for a spell that takes a minute or more to cast.",
+    });
+    const { state } = settled(completeWard(ready));
+    expect(sorceryPointsLeft(state, spellCasterId)).toBe(2);
   });
 
   test("fails without spending the slot when a turn is skipped", () => {
