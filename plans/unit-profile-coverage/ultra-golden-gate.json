@@ -1856,7 +1856,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 174,
+          "blockingCount": 173,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1865,7 +1865,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 13
+              "numerator": 14
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2005,7 +2005,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -2295,7 +2294,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 182,
+          "blockingCount": 181,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2304,7 +2303,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 14
+              "numerator": 15
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2448,7 +2447,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -2748,7 +2746,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 192,
+          "blockingCount": 191,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2757,7 +2755,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 14
+              "numerator": 15
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2906,7 +2904,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -3215,7 +3212,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 193,
+          "blockingCount": 192,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3224,7 +3221,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 14
+              "numerator": 15
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3373,7 +3370,6 @@
             "fireball",
             "flame_blade",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -3671,7 +3667,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 202,
+          "blockingCount": 201,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3680,7 +3676,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 15
+              "numerator": 16
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3834,7 +3830,6 @@
             "flame_blade",
             "flame_strike",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
@@ -4136,7 +4131,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 212,
+          "blockingCount": 211,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4145,7 +4140,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 16
+              "numerator": 17
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4303,7 +4298,6 @@
             "flame_blade",
             "flame_strike",
             "flaming_sphere",
-            "fly",
             "fog_cloud",
             "grease",
             "guidance",
