@@ -1,0 +1,828 @@
+{
+  "#meta": {
+    "format": "ITF",
+    "format-description": "https://apalache-mc.org/docs/adr/015adr-trace.html",
+    "source": "packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt",
+    "status": "observed",
+    "description": "Created by Quint on Tue Dec 29 2026 11:37:12 GMT-0500 (Eastern Standard Time)",
+    "timestamp": 1798562232522
+  },
+  "vars": [
+    "mbt::actionTaken",
+    "mbt::nondetPicks",
+    "scene",
+    "mbt::actionTaken",
+    "mbt::nondetPicks"
+  ],
+  "states": [
+    {
+      "#meta": { "index": 0 },
+      "mbt::actionTaken": "initUnopposedChild",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "DruidTurn", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Druid",
+          "childCanRelease": false,
+          "childReaction": true,
+          "druidConcentrating": false,
+          "druidSlotsSpent": { "#bigint": "0" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 1 },
+      "mbt::actionTaken": "castSpike",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "SpikeCast", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Druid",
+          "childCanRelease": false,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 2 },
+      "mbt::actionTaken": "endDruid",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "RayTurn", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Ray wizard",
+          "childCanRelease": false,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 3 },
+      "mbt::actionTaken": "readyRay",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "RayHeld", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Ray wizard",
+          "childCanRelease": false,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 4 },
+      "mbt::actionTaken": "endRay",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "ChildTurn", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Ready mover",
+          "childCanRelease": false,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 5 },
+      "mbt::actionTaken": "readyChild",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "ChildHeld", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Ready mover",
+          "childCanRelease": true,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 6 },
+      "mbt::actionTaken": "endChild",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "OgreTurn", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Ogre",
+          "childCanRelease": true,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 7 },
+      "mbt::actionTaken": "endOgre",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "MoverTurn", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": true,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 8 },
+      "mbt::actionTaken": "startFirst",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "FirstMovement", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": true,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Move",
+          "question": "movement",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 9 },
+      "mbt::actionTaken": "enterFirst",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "FirstSpike", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": true,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "22" },
+          "movementSpent": { "#bigint": "0" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Move",
+          "question": "spikeDice",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 10 },
+      "mbt::actionTaken": "rollFirstSpike",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "Some", "value": { "#bigint": "2" } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "Some", "value": { "#bigint": "2" } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "SpikeOffer", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": true,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ray wizard",
+          "question": "afterDamage",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 11 },
+      "mbt::actionTaken": "reportChild",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "ChildOffer", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": true,
+          "childReaction": true,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ready mover",
+          "question": "reportedReadyTrigger",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 12 },
+      "mbt::actionTaken": "releaseChild",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "ChildMovement", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ready movement",
+          "question": "movement",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 13 },
+      "mbt::actionTaken": "enterUnopposedChild",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "ReturnedSpikeOffer", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ray wizard",
+          "question": "afterDamage",
+          "rayCanRelease": true,
+          "rayConcentrating": true,
+          "rayReaction": true,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 14 },
+      "mbt::actionTaken": "releaseRay",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "RayTarget", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ready Ray",
+          "question": "targetChoice",
+          "rayCanRelease": false,
+          "rayConcentrating": true,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 15 },
+      "mbt::actionTaken": "targetRay",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "RayAttack", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ready Ray",
+          "question": "attackRoll",
+          "rayCanRelease": false,
+          "rayConcentrating": true,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 16 },
+      "mbt::actionTaken": "restoreRay",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "RestoredRay", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ready Ray",
+          "question": "attackRoll",
+          "rayCanRelease": false,
+          "rayConcentrating": true,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 17 },
+      "mbt::actionTaken": "rejectSeeking",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "RayRetry", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ready Ray",
+          "question": "attackRoll",
+          "rayCanRelease": false,
+          "rayConcentrating": true,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 18 },
+      "mbt::actionTaken": "correctRay",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "Some", "value": { "#bigint": "10" } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "RayDamage", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "18" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Ready Ray",
+          "question": "coldDice",
+          "rayCanRelease": false,
+          "rayConcentrating": true,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "30" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 19 },
+      "mbt::actionTaken": "rollCold",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "Some", "value": { "#bigint": "3" } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "FirstComplete", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "15" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [
+            {
+              "cost": { "#bigint": "10" },
+              "mover": "Fighter",
+              "spendsTurnMovement": true
+            },
+            {
+              "cost": { "#bigint": "5" },
+              "mover": "Ready mover",
+              "spendsTurnMovement": false
+            }
+          ],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "20" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 20 },
+      "mbt::actionTaken": "startSecond",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "SecondMovement", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "15" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Move",
+          "question": "movement",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "20" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 21 },
+      "mbt::actionTaken": "enterSecond",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "SecondSpike", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "15" },
+          "movementSpent": { "#bigint": "10" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "Move",
+          "question": "spikeDice",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "20" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 22 },
+      "mbt::actionTaken": "rollSecondSpike",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "Some", "value": { "#bigint": "2" } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "Some", "value": { "#bigint": "2" } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "SecondComplete", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Fighter",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "11" },
+          "movementSpent": { "#bigint": "20" },
+          "movements": [
+            {
+              "cost": { "#bigint": "10" },
+              "mover": "Fighter",
+              "spendsTurnMovement": true
+            }
+          ],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "20" }
+        }
+      }
+    },
+    {
+      "#meta": { "index": 23 },
+      "mbt::actionTaken": "endMover",
+      "mbt::nondetPicks": {
+        "cold": { "tag": "None", "value": { "#tup": [] } },
+        "first": { "tag": "None", "value": { "#tup": [] } },
+        "natural": { "tag": "None", "value": { "#tup": [] } },
+        "second": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "scene": {
+        "child": true,
+        "mover": "Fighter",
+        "phase": { "tag": "NextRound", "value": { "#tup": [] } },
+        "view": {
+          "actor": "Druid",
+          "childCanRelease": false,
+          "childReaction": false,
+          "druidConcentrating": true,
+          "druidSlotsSpent": { "#bigint": "1" },
+          "hp": { "#bigint": "11" },
+          "movementSpent": { "#bigint": "20" },
+          "movements": [],
+          "ogreReaction": true,
+          "owner": "",
+          "question": "acts",
+          "rayCanRelease": false,
+          "rayConcentrating": false,
+          "rayReaction": false,
+          "raySlotsSpent": { "#bigint": "0" },
+          "speed": { "#bigint": "20" }
+        }
+      }
+    }
+  ]
+}
