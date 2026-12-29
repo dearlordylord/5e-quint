@@ -244,6 +244,7 @@ async function assertPoisonedSecondCrossing(
     message: "The prepared Move damage application was refused.",
   });
   expect(envelope(refused)).toEqual(envelope(waiting));
+  return waiting;
 }
 
 async function playScopedMove(
@@ -438,71 +439,79 @@ async function playScopedMove(
           });
 
           if (mode === "poison") {
-            await assertPoisonedSecondCrossing(table, async (answer) => {
-              const beforeAnswer = recordFrom(consumerRepo, id);
-              const { sessionStore } = value(
-                decodePlaySessionContinuation(
-                  consumerServices,
-                  beforeAnswer.diceReplay.seed,
-                  beforeAnswer.continuation,
-                ),
-                "decode fresh crossing B before answering",
-              );
-              assert(sessionStore.battleSession);
-              const { sessions, pendingReplay } = value(
-                retainBattleRuntimeContinuation(
-                  sessionStore.battleSession,
-                  sessionStore.getPendingBattleTransaction(),
-                ),
-                "inspect the pending crossing B",
-              );
-              assert(pendingReplay);
-              const [move] = pendingReplay.operations;
-              expect(pendingReplay.operations).toHaveLength(1);
-              assert(move.kind === "ordinarySubject");
-              expect(move).toMatchObject({
-                kind: "ordinarySubject",
-                moveDamageImplementationId: MOVE_IMPLEMENTATION,
-                subject: {
-                  tag: "runtimeCommand",
-                  command: "move",
-                  actorId: MOVER,
-                },
-                fills: [{ kind: "movement" }],
-              });
-              const root = sessions[pendingReplay.rootSession]?.state;
-              assert(root);
-              expect(root.interruptStack).toEqual([]);
-              expect(root.combatants.get(MOVER)).toMatchObject({
-                hp: 22,
-                tempHp: 0,
-                movementSpentFeet: 10,
-              });
-
-              poison = true;
-              try {
-                const refused = await answer();
-                const afterAnswer = recordFrom(consumerRepo, id);
-                expect(afterAnswer.continuation).toEqual(
-                  beforeAnswer.continuation,
+            const waiting = await assertPoisonedSecondCrossing(
+              table,
+              async (answer) => {
+                const beforeAnswer = recordFrom(consumerRepo, id);
+                const { sessionStore } = value(
+                  decodePlaySessionContinuation(
+                    consumerServices,
+                    beforeAnswer.diceReplay.seed,
+                    beforeAnswer.continuation,
+                  ),
+                  "decode fresh crossing B before answering",
                 );
-                const archived = Schema.decodeUnknownSync(
-                  Schema.Array(JsonSchema),
+                assert(sessionStore.battleSession);
+                const { sessions, pendingReplay } = value(
+                  retainBattleRuntimeContinuation(
+                    sessionStore.battleSession,
+                    sessionStore.getPendingBattleTransaction(),
+                  ),
+                  "inspect the pending crossing B",
                 );
-                const prior = archived(
-                  JSON.parse(beforeAnswer.operations.json),
-                );
-                const later = archived(JSON.parse(afterAnswer.operations.json));
-                expect(later.slice(0, -1)).toEqual(prior);
-                expect(later.at(-1)).toMatchObject({
-                  name: "fill_battle_hole",
-                  args: { subject: move.subject, fill: { kind: "rolledDice" } },
+                assert(pendingReplay);
+                const [move] = pendingReplay.operations;
+                expect(pendingReplay.operations).toHaveLength(1);
+                assert(move.kind === "ordinarySubject");
+                expect(move).toMatchObject({
+                  kind: "ordinarySubject",
+                  moveDamageImplementationId: MOVE_IMPLEMENTATION,
+                  subject: {
+                    tag: "runtimeCommand",
+                    command: "move",
+                    actorId: MOVER,
+                  },
+                  fills: [{ kind: "movement" }],
                 });
-                return refused;
-              } finally {
-                poison = false;
-              }
-            });
+                const root = sessions[pendingReplay.rootSession]?.state;
+                assert(root);
+                expect(root.interruptStack).toEqual([]);
+                expect(root.combatants.get(MOVER)).toMatchObject({
+                  hp: 22,
+                  tempHp: 0,
+                  movementSpentFeet: 10,
+                });
+
+                poison = true;
+                try {
+                  const refused = await answer();
+                  const afterAnswer = recordFrom(consumerRepo, id);
+                  expect(afterAnswer.continuation).toEqual(
+                    beforeAnswer.continuation,
+                  );
+                  const archived = Schema.decodeUnknownSync(
+                    Schema.Array(JsonSchema),
+                  );
+                  const prior = archived(
+                    JSON.parse(beforeAnswer.operations.json),
+                  );
+                  const later = archived(
+                    JSON.parse(afterAnswer.operations.json),
+                  );
+                  expect(later.slice(0, -1)).toEqual(prior);
+                  expect(later.at(-1)).toMatchObject({
+                    name: "fill_battle_hole",
+                    args: {
+                      subject: move.subject,
+                      fill: { kind: "rolledDice" },
+                    },
+                  });
+                  return refused;
+                } finally {
+                  poison = false;
+                }
+              },
+            );
             expect(rejected).toBeGreaterThan(0);
             expect(afterLoad.every(({ hpLoss }) => hpLoss === 0)).toBe(true);
             const retained = await table.played("read_battle_state", {});
@@ -510,7 +519,12 @@ async function playScopedMove(
               hp: 22,
               movement: { spentFeet: 10 },
             });
-            expect(envelope(retained).frontier.decisionHole).toBeUndefined();
+            expect(envelope(retained).frontier).toEqual(
+              envelope(waiting).frontier,
+            );
+            expect(question(retained, "rolledDice")).toEqual(
+              question(waiting, "rolledDice"),
+            );
             return;
           }
           const second = await crossSpikes(table);
