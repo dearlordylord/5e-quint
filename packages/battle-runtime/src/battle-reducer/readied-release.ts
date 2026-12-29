@@ -20,7 +20,7 @@ import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import {
   parseBattleMovement,
   resolveMovementEffectsAfterMovement,
-  settledMoveOutcome,
+  settledMoveOutcomes,
 } from "./movement-procedures.ts";
 import {
   readiedMovementBudgetForActor,
@@ -568,7 +568,7 @@ export function resolveReleaseReadiedMovementCommand(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const outcome = settledMoveOutcome(
+  const movements = settledMoveOutcomes(
     input.state,
     movementEffects.state,
     movement.movement,
@@ -581,10 +581,7 @@ export function resolveReleaseReadiedMovementCommand(
     tag: "resolved",
     state: stateWithoutReadied,
     snapshot: snapshotBattle(stateWithoutReadied),
-    ...optionalProperty(
-      "movements",
-      outcome === undefined ? undefined : [outcome],
-    ),
+    ...optionalProperty("movements", movements),
   };
 }
 

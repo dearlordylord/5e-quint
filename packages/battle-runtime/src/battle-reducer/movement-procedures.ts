@@ -1740,17 +1740,18 @@ export function settledMoveResult(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const movement = settledMoveOutcome(
+  const movements = settledMoveOutcomes(
     input.state,
     movementEffects.state,
     input.movement,
   );
-  if (movement === undefined)
+  if (movements === undefined)
     return {
       tag: "resolved",
       state: input.state,
       snapshot: snapshotBattle(input.state),
     };
+  const [movement] = movements;
   const { subject } = input;
   const damage = ordinaryMovementDamageResponse(
     subject,
@@ -1773,7 +1774,7 @@ export function settledMoveResult(input: {
     tag: "resolved",
     state: movementEffects.state,
     snapshot: snapshotBattle(movementEffects.state),
-    movements: [movement],
+    movements,
   };
 }
 
@@ -1820,11 +1821,11 @@ function singleSourcedMovementDamageEvent(
 
 // SRD 5.2.1 classes.md, Heightened Focus: the carried creature moves with
 // the Monk and does not provoke Opportunity Attacks from that movement.
-export function settledMoveOutcome(
+export function settledMoveOutcomes(
   before: BattleState,
   after: BattleState,
   movement: BattleResolvedMovement,
-): BattleMovementOutcome | undefined {
+): readonly [BattleMovementOutcome] | undefined {
   // An interrupted move that could not complete left the battle as it was.
   if (before === after) return undefined;
   const { carriedCreaturePlacement, ...outcome } = movement;
@@ -1835,19 +1836,21 @@ export function settledMoveOutcome(
     moverId !== currentActorId(before) ||
     !ordinaryCarryRoute(movement)
   )
-    return outcome;
+    return [outcome];
   if (!spentMovementAsDeclared(before, after, moverId, movementCostFeet))
-    return outcome;
+    return [outcome];
 
   return carriedCreaturePlacement === undefined
-    ? outcome
-    : {
-        ...outcome,
-        carriedCreature: {
-          ...carriedCreaturePlacement,
-          provokesOpportunityAttacks: false,
+    ? [outcome]
+    : [
+        {
+          ...outcome,
+          carriedCreature: {
+            ...carriedCreaturePlacement,
+            provokesOpportunityAttacks: false,
+          },
         },
-      };
+      ];
 }
 
 function spentMovementAsDeclared(
