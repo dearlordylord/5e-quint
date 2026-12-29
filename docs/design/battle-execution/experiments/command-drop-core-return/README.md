@@ -28,6 +28,12 @@ has 6 HP and a Reaction, and the result contains exactly one longsword
 drop whose source is the Cleric's original Command. Initiative advances to
 the Cloudkill Wizard, whose offered End Turn advances to the Cleric.
 
+The corrected scenario starts the level-one Warlock at 10 HP with
+Constitution 14. The test records the Cleric's HP before Drop and checks
+that value at Ready, at Rebuke, after restore and refusal, and when Cloudkill
+asks for damage. It then checks that the Cloudkill answer cost 5 HP. An early
+application followed by another at settlement would fail this comparison.
+
 The Core observation checks one matching damage request during the original
 answer and one when restore reconstructs it. The restored world contains
 one application of 4 damage. A Core caller that uses `yield* child` and an
@@ -57,9 +63,15 @@ discovers the actual offered action. [Focused run](a1bc4ac806.log)
 The same three cases passed on
 `3d0f9861ca31520b40ce58edf79f0ef3b726100b` with the
 `5c282372c1876c74ac3eb4d0ae78e4056902effe` settlement refactor and the same
-one-worker filter. Targeted lint reported zero diagnostics. The full package
-type check was run on the earlier diagnostic revision.
+one-worker filter. Targeted lint reported zero diagnostics.
 [Refactored Runtime and substitution control](3d0f9861ca.log)
+
+With the earlier HP baseline and Runtime revision
+`132417bc2bfaa488ebf8f24b78f4d07a6e6dedaa`, the run on
+`bdfcbc713aee0be54414e9ee4c86634f037dfee7` passed the three focused tests,
+targeted lint and the full Battle Runtime package typecheck. Both Ray routes
+passed the same checks from before Drop to the last Cloudkill answer.
+[Corrected Runtime and HP checks](bdfcbc713a.log)
 
 ```sh
 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
