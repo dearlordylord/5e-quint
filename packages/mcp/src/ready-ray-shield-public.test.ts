@@ -75,7 +75,7 @@ const fighterWishes: CharacterWishes = {
   options: [
     "background_sage",
     "species_human",
-    "feat_skilled",
+    "feat_savage_attacker",
     "two_and_one:int:con",
     "option_c",
     "option_b",

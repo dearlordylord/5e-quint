@@ -135,6 +135,7 @@ export async function createsCharacter(
   let reply: unknown = await accepted(table, "create_character_draft", {
     draftId,
   });
+  const answeredBatches = new Set<string>();
   for (;;) {
     const { draft, holes = [] } = Schema.decodeUnknownSync(QuestionsSchema)(
       questionsFrom === "replies"
@@ -142,15 +143,24 @@ export async function createsCharacter(
         : await accepted(table, "get_character_creation_choices", { draftId }),
     );
     if (holes.length === 0) break;
+    const fills = holes
+      .filter(answersItsSlot(wishes))
+      .map((hole) => answered(hole, wishes));
+    if (questionsFrom === "replies") {
+      const batch = JSON.stringify(fills);
+      if (answeredBatches.has(batch))
+        throw new Error(
+          `Repeated creation answers for ${wishes.name}: ${batch}`,
+        );
+      answeredBatches.add(batch);
+    }
     const { result } = await accepted(
       table,
       "apply_character_creation_choices",
       {
         draftId,
         expectedRevision: draft.revision,
-        fills: holes
-          .filter(answersItsSlot(wishes))
-          .map((hole) => answered(hole, wishes)),
+        fills,
       },
     );
     if (!Schema.is(Schema.Struct({ tag: Schema.Literal("accepted") }))(result))
