@@ -112,7 +112,7 @@ describe.each(SURFACES)(
                 }),
               ),
             ]),
-            "supported range",
+            "Total Cover",
           );
           const cast = await table.settle(open, [
             castsAt(OGRE, undefined, { distanceFeet: 30 }),

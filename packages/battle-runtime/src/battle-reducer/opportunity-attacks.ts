@@ -94,6 +94,7 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
@@ -2025,7 +2026,10 @@ function resolveReactionAttackRolledDamage(
     return invalidResult(
       resolutionInput.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   if (sourcePenalty.tag === "needsHoles") {
@@ -2126,7 +2130,10 @@ function resolveReactionAttackDamageTransaction(input: {
     return invalidResult(
       resolutionInput.state,
       "invalidFill",
-      "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      damageRollAdjustmentRefusal(
+        spellReduction,
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

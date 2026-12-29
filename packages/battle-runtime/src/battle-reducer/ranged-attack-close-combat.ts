@@ -60,20 +60,16 @@ export function qualifyRangedAttackEnemyProximity(input: {
     qualifications.length !== 1 ||
     qualification === undefined ||
     qualification.attackerId !== input.scope.attackerId ||
-    qualification.procedureRef !== input.scope.procedureRef ||
-    new Set(qualification.enemies.map((enemy) => enemy.enemyId)).size !==
-      qualification.enemies.length ||
-    qualification.enemies.some(
-      (enemy) =>
-        enemy.enemyId === input.scope.attackerId ||
-        !input.state.combatants.has(enemy.enemyId),
-    )
+    qualification.procedureRef !== input.scope.procedureRef
   )
     return {
       tag: "invalid",
       message:
         "Ranged attack target requires one scoped enemy proximity qualification; supply enemies: [] only after checking no enemies qualify.",
     };
+  const enemyIds = qualification.enemies.map((enemy) => enemy.enemyId);
+  const enemyIssue = rangedEnemyIdentityIssue(input, enemyIds);
+  if (enemyIssue !== null) return enemyIssue;
   const distanceIssue = attackSpatialConsistencyIssue(
     input.scope,
     input.facts,
@@ -84,6 +80,33 @@ export function qualifyRangedAttackEnemyProximity(input: {
     tag: "qualified",
     qualification,
   };
+}
+
+function rangedEnemyIdentityIssue(
+  input: {
+    readonly state: BattleState;
+    readonly scope: RangedAttackEnemyProximityScope;
+  },
+  enemyIds: readonly CombatantId[],
+): SpatialQualificationIssue | null {
+  const repeated = enemyIds.find((id, index) => enemyIds.indexOf(id) !== index);
+  if (repeated !== undefined)
+    return {
+      tag: "invalid",
+      message: `Ranged attack enemy proximity list repeats combatant ${repeated}.`,
+    };
+  if (enemyIds.includes(input.scope.attackerId))
+    return {
+      tag: "invalid",
+      message: `Ranged attacker ${input.scope.attackerId} cannot be listed as its own nearby enemy.`,
+    };
+  const unknown = enemyIds.find((id) => !input.state.combatants.has(id));
+  if (unknown !== undefined)
+    return {
+      tag: "invalid",
+      message: `Ranged attack enemy proximity list names unknown combatant ${unknown}.`,
+    };
+  return null;
 }
 
 type AttackTargetDistance = {

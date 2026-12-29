@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
+import { spellTargetRefusal } from "./spells-targeting.ts";
 import type {
   HitPointMaximumDecrease,
   SpellFailedSavePostDamageRider,
@@ -65,6 +66,7 @@ import {
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
   spellDamageReductionRollForTarget,
@@ -1448,7 +1450,14 @@ export function resolveSaveGateDamageSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Spell target must be a combatant within the selected spell's supported range.",
+        spellTargetRefusal(
+          "Spell target must be a combatant within the selected spell's supported range.",
+          input.input.state,
+          input.actorId,
+          input.fillSet.targetId,
+          input.invocation,
+          input.fillSet.targetSpatialFacts,
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -1522,7 +1531,14 @@ export function resolveSaveGateDamageSpellAct(input: {
         return invalidResult(
           input.input.state,
           "invalidFill",
-          "attack-redirection ward replacement spell target must be legal for the selected spell.",
+          spellTargetRefusal(
+            "attack-redirection ward replacement spell target must be legal for the selected spell.",
+            input.input.state,
+            input.actorId,
+            interdictionCheck.targetId,
+            input.invocation,
+            interdictionCheck.spatialFacts,
+          ),
         );
       }
       /* v8 ignore stop -- @preserve */
@@ -1950,7 +1966,10 @@ export function resolveSaveGateDamageSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     if (check.tag === "needsHoles") {
@@ -1983,7 +2002,10 @@ export function resolveSaveGateDamageSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     if (check.tag === "needsHoles") {
@@ -2044,7 +2066,10 @@ export function resolveSaveGateDamageSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Spell damage reduction roll is only valid for an available target-side damage reduction.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Spell damage reduction roll is only valid for an available target-side damage reduction.",
+        ),
       );
     }
     if (check.tag === "needsHoles") {

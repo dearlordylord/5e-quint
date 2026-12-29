@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { attackBurstProgressIssue } from "./attack-burst-progress.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
@@ -98,6 +99,7 @@ import {
   damageRelationshipFillBelongsToEvent,
 } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -520,6 +522,22 @@ function burstHitReactionsAreDone(
   );
 }
 
+function attackBurstTargetRefusal(
+  input: Parameters<typeof resolveAttackBurstSaveDamageSpellAct>[0],
+  targetId: CombatantId,
+): string {
+  return input.release.kind === "storedGlyphRelease"
+    ? "Spell target must be a combatant within the selected spell's supported range."
+    : spellTargetRefusal(
+        "Spell target must be a combatant within the selected spell's supported range.",
+        input.input.state,
+        input.actorId,
+        targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      );
+}
+
 function resolveAttackBurstSaveDamageSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -593,7 +611,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Spell target must be a combatant within the selected spell's supported range.",
+      attackBurstTargetRefusal(input, input.fillSet.targetId),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1119,7 +1137,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        attackSourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1659,7 +1680,10 @@ function resolveAttackBurstSourcePenalty(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        burstSourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

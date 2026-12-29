@@ -356,7 +356,10 @@ describe.each(SURFACES)(
         await refusesEach(table, SPHERE, "targetChoice", [
           // The table doesn't say that the Ogre is in range and seen.
           [says("targetChoice", OGRE), NOT_IN_RANGE],
-          [castsAt(OGRE, undefined, { cover: "total" }), NOT_IN_RANGE],
+          [
+            castsAt(OGRE, undefined, { cover: "total" }),
+            "Total Cover prevents directly targeting this spell target.",
+          ],
           [castsAt("nobody"), NOT_IN_RANGE],
         ]);
         // The turn and the battle wait for the answer.
