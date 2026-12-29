@@ -1,0 +1,71 @@
+132417bc2bfaa488ebf8f24b78f4d07a6e6dedaa
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:05:47Z holder: 2026-12-29T10:02:44Z pid=451637 event=broad-workspace-check command=bash;2026-12-29T10:04:06Z pid=455953 event=broad-workspace-check command=env
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 8 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:06:07Z after 20275ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-core-live-read
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 448 existing violations across 199 files; new production functions must be at most 8.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:06:25Z holder: 2026-12-29T10:04:06Z pid=455953 event=broad-workspace-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:06:26Z after 269ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-core-live-read
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:06:32Z holder: 2026-12-29T10:04:06Z pid=455953 event=broad-workspace-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:06:32Z after 279ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:09:04Z holder: 2026-12-29T10:08:09Z pid=499713 event=broad-workspace-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:09:04Z after 283ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-readied-attack-transaction.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 8582[2mms[22m[39m
+   [33m[2m✓[22m[39m a fatal readied attack closes the dead actor's suspended procedure [33m 480[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once [33m 496[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once [33m 416[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false) [33m 981[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false) [33m 874[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false) [33m 850[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false) [33m 796[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true) [33m 880[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false) [33m 757[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true) [33m 822[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 5282[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 704[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 477[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 4155[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 443[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 386[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 403[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 957[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 564[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 746[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-unwind.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3132[2mms[22m[39m
+     [33m[2m✓[22m[39m retries rejected nested damage without rerolling the resumed outer attack [33m 577[2mms[22m[39m
+     [33m[2m✓[22m[39m unwinds Ready ordinary and nested interrupt holes to the parent frontier once [33m 523[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-reactions-ready-and-sight.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 806[2mms[22m[39m
+ [32m✓[39m src/hellish-rebuke-reaction-spell.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 691[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/interrupt-lifecycle.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 635[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-answer-ahead-of-roll.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 346[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 245[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-admission.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 223[2mms[22m[39m
+ [32m✓[39m src/interrupt-stack-resume.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-triggered-reaction-interrupt-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 192[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/replay-continuation.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m202 passed[39m[22m[90m (202)[39m
+[2m   Start at [22m 10:09:06
+[2m   Duration [22m 48.18s[2m (transform 16.95s, setup 0ms, import 23.43s, tests 24.48s, environment 0ms)[22m
+
+[offload] exit 0 after 248s on 16-core server
+exit=0

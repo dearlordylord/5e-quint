@@ -1,0 +1,7 @@
+# The next selected Core call stops before its target question
+
+On `25030013a0575522fa3d6d97df0d26ae276ba757`, the first selected Ray leaves the Fighter at 14 HP and Speed 20. Runtime offers the second Wizard’s legal held Ray; selecting it returns `foreignTransaction` before its resolver runs. The original session, token and pending response survive. [ARM log](1349-second-selected-core-25030013a0-red.log) · [Observed boundary](1349-second-selected-core-25030013a0-evidence.md)
+
+This is one failed nested-selection experiment. No second Ray target, hit, response or completed depth-two return is claimed. The [independent rules expectations](1349-two-core-ready-rays-independent-expectations.md) distinguish the two casters’ resources and the nonstacking Speed reduction.
+
+The [frozen contract](contract-2d72527d82.md), [Astra recommendation](1349-nested-core-authority-astra.md) and [independent Sol review](1349-nested-core-contract-sol-review-2d7.md) allow an isolated prototype within the existing Runtime transaction. Both reviews are static. The implementation must retain A’s own route even after a synchronous B miss and preserve the exact admitted damage-only question after a chained post-claim failure. Passing implementation, MBT and MCP evidence for this nested return remain open. Production routing is unchanged. The archived contract’s relative source links refer to its original package location.

@@ -1,0 +1,55 @@
+5cb133654af6f54a826625909919193ce7184e40
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:38:24Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:38:24Z after 250ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:41:13Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:41:14Z after 273ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 6039[2mms[22m[39m
+   [33m[2m✓[22m[39m restore failed Cunning Strike then release Ray of Frost and finish outer attack [33m 326[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 822[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 462[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 445[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-unwind.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3445[2mms[22m[39m
+     [33m[2m✓[22m[39m retries rejected nested damage without rerolling the resumed outer attack [33m 674[2mms[22m[39m
+     [33m[2m✓[22m[39m unwinds Ready ordinary and nested interrupt holes to the parent frontier once [33m 583[2mms[22m[39m
+ [32m✓[39m src/hellish-rebuke-reaction-spell.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 798[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-readied-attack-transaction.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 8437[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once [33m 432[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once [33m 424[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false) [33m 854[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false) [33m 933[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false) [33m 912[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false) [33m 898[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true) [33m 959[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false) [33m 814[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true) [33m 868[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-reactions-ready-and-sight.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 875[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 279[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2908[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 414[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 408[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 460[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 618[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 816[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/interrupt-lifecycle.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 687[2mms[22m[39m
+ [32m✓[39m src/interrupt-stack-resume.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 187[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-triggered-reaction-interrupt-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 199[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-admission.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 239[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/replay-continuation.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-answer-ahead-of-roll.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 339[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m199 passed[39m[22m[90m (199)[39m
+[2m   Start at [22m 09:41:15
+[2m   Duration [22m 48.68s[2m (transform 17.28s, setup 0ms, import 23.98s, tests 24.45s, environment 0ms)[22m
+
+[offload] exit 0 after 220s on 16-core server
+exit=0

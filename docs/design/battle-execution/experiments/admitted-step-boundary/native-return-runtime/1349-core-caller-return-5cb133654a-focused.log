@@ -1,0 +1,22 @@
+5cb133654af6f54a826625909919193ce7184e40
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:37:24Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:37:25Z after 244ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 3546[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 822[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 483[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 550[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 626[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 803[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 09:37:26
+[2m   Duration [22m 26.12s[2m (transform 15.85s, setup 0ms, import 22.38s, tests 3.55s, environment 0ms)[22m
+
+[offload] exit 0 after 28s on 16-core server
+exit=0

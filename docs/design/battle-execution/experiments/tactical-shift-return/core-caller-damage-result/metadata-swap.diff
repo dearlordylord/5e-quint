@@ -1,0 +1,13 @@
+diff --git a/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts b/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts
+index dce48a2b3..52009f861 100644
+--- a/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts
++++ b/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts
+@@ -810,7 +810,7 @@ function finishAppliedDamage(
+       damageSourceId: casterId,
+       damagedId: targetId,
+       damageAmount: damageAmount(amount),
+-      damageResult: { ...applied.damageResult, hit: release.hit },
++      damageResult: { ...applied.damageResult, sourceId: targetId, targetId: casterId, hit: release.hit },
+       reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+         facts: targetSpatialFacts,
+         damagedId: targetId,

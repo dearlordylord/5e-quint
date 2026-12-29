@@ -1,0 +1,38 @@
+abe281c7556394458eb9edcc34e2feef9e291a48
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:53:45Z holder: 2026-12-29T09:52:54Z pid=429443 event=broad-workspace-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:53:45Z after 309ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-core-live-read
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///workspace/typescript/dnd-1349-core-live-read/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-core-wait.ts :: module/binding:bindCorePause: expected absent, found 9
+packages/battle-runtime/src/battle-execution-composition.ts :: module/binding:battleResolutionWithExecutionSnapshot: expected absent, found 9
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:invalidTransactionWithRetryOwner: expected absent, found 11
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:rememberPendingProcedureRoute: expected absent, found 17
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:restoreBattleRuntimeContinuation/call:Result.gen:argument-0/binding:restoreLayerFrontier: expected absent, found 10
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:resumeSelectedCoreCall: expected absent, found 10
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:settleTransactionOperation: expected absent, found 22
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///workspace/typescript/dnd-1349-core-live-read/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///workspace/typescript/dnd-1349-core-live-read/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.
+complexity_exit=1
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:54:04Z holder: 2026-12-29T09:52:54Z pid=429443 event=broad-workspace-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:54:04Z after 281ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-core-live-read
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+table_facts_exit=0
+[offload] exit 1 after 26s on 16-core server
+exit=1
