@@ -1,0 +1,77 @@
+e5522864492a643eaa5409f99c1fc4cddf2a68f1
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:42:04Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:42:04Z after 272ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-public/packages/mcp[39m
+
+ [31m❯[39m src/ordinary-move-core-ray-public.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 26975[2mms[22m[39m
+[31m   [31m×[31m ordinary Move on regular returns from a selected Ready Ray restored in a new process[39m[33m 26965[2mms[22m[39m
+   [90m·[39m ordinary Move on chatgpt returns from a selected Ready Ray restored in a new process
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-core-ray-public.test.ts[2m > [22mordinary Move on regular returns from a selected Ready Ray restored in a new process
+[31m[1mAssertionError[22m: expected [ { reactorId: 'druid', …(2) }, …(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "factRequests": [[39m
+[31m+       {[39m
+[31m+         "field": "cover",[39m
+[31m+       },[39m
+[31m+       {[39m
+[31m+         "field": "moverSightFacts",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "reachesFeet": [[39m
+[31m+       5,[39m
+[31m+     ],[39m
+[31m+     "reactorId": "druid",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "factRequests": [[39m
+[31m+       {[39m
+[31m+         "field": "cover",[39m
+[31m+       },[39m
+[31m+       {[39m
+[31m+         "field": "moverSightFacts",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "reachesFeet": [[39m
+[31m+       5,[39m
+[31m+     ],[39m
+[31m+     "reactorId": "wizard-a",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/ordinary-move-core-ray-public.test.ts:[2m152:48[22m[39m
+    [90m150|[39m         [35mif[39m (hole[33m.[39mkind [33m!==[39m [32m"movement"[39m) [35mreturn[39m undefined[33m;[39m
+    [90m151|[39m         [34mexpect[39m(hole[33m.[39mmovementBudgetFeet)[33m.[39m[34mtoBe[39m(budgetFeet)[33m;[39m
+    [90m152|[39m         [34mexpect[39m(hole[33m.[39mopportunityAttackReactors)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m153|[39m         [35mreturn[39m [34mthroughSpikes[39m(hole)[33m;[39m
+    [90m154|[39m       }[33m,[39m
+[90m [2m❯[22m PreparedAnswers.to src/damage-reaction-prepared-answers.test-support.ts:[2m41:22[22m[39m
+[90m [2m❯[22m Table.act src/damage-reaction-table.test-support.ts:[2m354:47[22m[39m
+[90m [2m❯[22m openMoveRay src/ordinary-move-core-ray-public.test.ts:[2m213:17[22m[39m
+[90m [2m❯[22m src/ordinary-move-core-ray-public.test.ts:[2m319:24[22m[39m
+[90m [2m❯[22m inSavedPlayDirectory src/saved-play-directory.test-support.ts:[2m11:5[22m[39m
+[90m [2m❯[22m src/ordinary-move-core-ray-public.test.ts:[2m315:5[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:42:05
+[2m   Duration [22m 60.20s[2m (transform 21.34s, setup 0ms, import 33.03s, tests 26.98s, environment 0ms)[22m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[offload] exit 1 after 63s on 16-core server
+[offload] changed files brought back
