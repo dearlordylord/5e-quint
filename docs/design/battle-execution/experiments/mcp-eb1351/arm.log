@@ -1,0 +1,73 @@
+[offload] dependencies installed in 4s
+eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe
+df708aa7badfe2e6c1c61d5ee66100bda201f9cd
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:45:26Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:45:26Z after 261ms
+
+> @dnd/mcp@ typecheck /tmp/dnd-1349-mcp-eb1351/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/dnd-1349-mcp-eb1351/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13778,"refinements":65,"bytes":2390303}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:47:30Z holder: 2026-12-29T13:47:03Z pid=1409486 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:47:30Z after 254ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-1349-mcp-eb1351/packages/mcp[39m
+
+ [32m✓[39m src/tactical-shift-return-public.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 128051[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 26163[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 25568[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on regular survives reopening a selected Core Ray [33m 37925[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on chatgpt survives reopening a selected Core Ray [33m 38392[2mms[22m[39m
+ [32m✓[39m src/ready-ray-shield-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 52297[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores free Shield against a Core Ready Ray and finishes Tactical Shift [33m 24622[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt restores free Shield against a Core Ready Ray and finishes Tactical Shift [33m 27675[2mms[22m[39m
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on regular reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'regular'[39m,
+  producerPid: [33m1441535[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m1446632[39m,
+  retainedRevision: [33m72[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on chatgpt reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'chatgpt'[39m,
+  producerPid: [33m1449806[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m1460326[39m,
+  retainedRevision: [33m74[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+ [32m✓[39m src/two-core-rays-cold-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 309537[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on regular reopen the second Rebuke in a new process [33m 157675[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on chatgpt reopen the second Rebuke in a new process [33m 151861[2mms[22m[39m
+ [32m✓[39m src/two-core-rays-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 106735[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on regular restore at the second Wizard's roll [33m 52772[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on chatgpt restore at the second Wizard's roll [33m 53962[2mms[22m[39m
+ [32m✓[39m src/deflect-raging-attacker-play.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 15123[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at the attacker [33m 3234[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at another creature [33m 1678[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses the attacker's enemy fact for the redirect, and goes on [33m 2026[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at the attacker [33m 3882[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at another creature [33m 2008[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses the attacker's enemy fact for the redirect, and goes on [33m 2292[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 13:47:32
+[2m   Duration [22m 641.21s[2m (transform 18.25s, setup 0ms, import 29.25s, tests 611.74s, environment 0ms)[22m
+
+[offload] exit 0 after 768s on 16-core server
+[offload] changed files brought back
