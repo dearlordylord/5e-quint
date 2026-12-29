@@ -340,19 +340,8 @@ function stop<T>(result: BattleResolutionResult): AttackStep<T> {
 }
 
 function rollAttack(release: TargetedRelease): BattleResolutionResult {
-  const roll = prepareRoll(release);
-  if (roll.tag === "result") return roll.result;
-  const hit = assessAttack(release, roll.value);
-  if (hit.tag === "result") return hit.result;
-  const prepared = prepareAttackSettlement(
-    release,
-    hit.value,
-    hit.value.wouldHit(release.input.state),
-  );
-  if (prepared.tag === "result") return prepared.result;
-  return finishAppliedDamage(
-    prepared.value.release,
-    resolveDamageRelationshipApplication(prepared.value.damageInput),
+  return release.invalid(
+    "Causal control rejected the legacy experimental roll resolver.",
   );
 }
 
