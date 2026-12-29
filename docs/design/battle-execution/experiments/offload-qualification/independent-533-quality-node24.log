@@ -1,0 +1,49 @@
+server=bedr-offload-1 source=5332652b16eb6e90b3c9a0f6351528367042f5cb
+v24.22.3
+10.29.3
+v24.22.3
+
+STAGE runtime-typecheck
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:40:50Z holder: 2026-12-29T06:36:20Z pid=92962 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:40:50Z after 261ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/dnd-1349-tactical-public-independent/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+
+STAGE mcp-typecheck
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:43:57Z holder: 2026-12-29T06:36:20Z pid=92962 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:44:23Z after 25999ms
+
+> @dnd/mcp@ typecheck /tmp/dnd-1349-tactical-public-independent/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/dnd-1349-tactical-public-independent/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+
+STAGE complexity
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:46:28Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:46:28Z after 262ms
+
+> @ check:complexity /tmp/dnd-1349-tactical-public-independent
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///tmp/dnd-1349-tactical-public-independent/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-reducer/movement-procedures.ts :: module/binding:resolveMovementEffectsAfterMovement: expected 12, found 13
+packages/battle-runtime/src/battle-reducer/unit-features.ts :: module/binding:finishSelfBonusActionHealingUnitFeature: expected absent, found 12
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:validateRetainedDamageConsequenceCheckpoints: expected absent, found 11
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///tmp/dnd-1349-tactical-public-independent/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///tmp/dnd-1349-tactical-public-independent/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.
+[offload] exit 1 after 357s on 16-core server
