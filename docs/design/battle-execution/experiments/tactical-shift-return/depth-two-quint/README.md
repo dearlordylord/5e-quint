@@ -30,6 +30,8 @@ The identical driver and models passed on Runtime `8ad7637d240594b7d2c1fb2801e01
 
 In the hit trace, both live callers had zero reads through B's damage, the stale A attempt and restore. Declining B published the response for A's damage and produced only B's read at 10 HP and Speed 20. Declining A produced A's read at the same state before the Fighter healed. The Fighter has no damage-triggered spell in the miss trace. Its one outstanding Core caller, A, stayed paused during restore and refusal and read 14 HP and Speed 20 once on the corrected miss.
 
+The bridge's TypeScript file passed type-aware lint, and the battle-runtime package typechecked on the candidate under the broad lock. [ARM quality log](candidate-quality.log)
+
 The model covers the direct experimental depth-two Runtime route with in-process restore. The variant where B misses and A still has a Rebuke offer belongs to the separate Runtime tests. The hit trace declines both offers. A chosen Rebuke's save target, cold-process restore, MCP and production qualification are outside these traces.
 
 ## Reproduce
