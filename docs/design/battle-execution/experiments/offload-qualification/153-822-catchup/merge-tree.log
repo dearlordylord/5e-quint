@@ -1,0 +1,28 @@
+ad5353fc8f66f3a988600209697eee0be27d9fda
+packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts
+packages/mcp/src/play-session-continuation-descriptor.gen.ts
+packages/opaque-oracle/publication/oracle-trace.schema.json
+scripts/authored-id-collision-sites.jsonl
+
+Auto-merging cyclomatic-complexity-baseline.json
+Auto-merging packages/battle-runtime/package.json
+Auto-merging packages/battle-runtime/src/battle-reducer/attack-main.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/damage-apply.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/dispatcher.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts
+CONFLICT (content): Merge conflict in packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts
+Auto-merging packages/battle-runtime/src/battle-reducer/unit-features.ts
+Auto-merging packages/battle-runtime/src/battle-state-execution.ts
+Auto-merging packages/mcp/src/play-session-continuation-descriptor.gen.ts
+CONFLICT (content): Merge conflict in packages/mcp/src/play-session-continuation-descriptor.gen.ts
+Auto-merging packages/opaque-oracle/publication/oracle-trace.schema.json
+CONFLICT (content): Merge conflict in packages/opaque-oracle/publication/oracle-trace.schema.json
+Auto-merging plans/unit-profile-coverage/profiles.jsonl
+Auto-merging plans/unit-profile-coverage/unit-matrix.json
+Auto-merging scripts/authored-id-collision-sites.jsonl
+CONFLICT (content): Merge conflict in scripts/authored-id-collision-sites.jsonl
