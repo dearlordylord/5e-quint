@@ -75,6 +75,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
+import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
+import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
@@ -1712,6 +1714,7 @@ export function resolveMoveAfterMovement(input: {
     state: input.state,
     movement: input.movement,
     movementEffects,
+    subject: input.subject,
   });
 }
 
@@ -1721,6 +1724,7 @@ export function resolveMoveAfterMovement(input: {
  */
 export function settledMoveResult(input: {
   readonly state: BattleState;
+  readonly subject?: BattleSubject;
   readonly movement: BattleResolvedMovement;
   readonly movementEffects: Extract<
     MovementEffectsAfterMovementResult,
@@ -1737,22 +1741,76 @@ export function settledMoveResult(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  // A move its interruption stopped left the battle as it was.
+  if (movementEffects.state === input.state)
+    return {
+      tag: "resolved",
+      state: input.state,
+      snapshot: snapshotBattle(input.state),
+    };
+  const movement = settledMoveOutcome(
+    input.state,
+    movementEffects.state,
+    input.movement,
+  );
+  const { subject } = input;
+  const damage = ordinaryMovementDamageResponse(
+    subject,
+    movement,
+    movementEffects.damageResults,
+  );
+  if (damage !== undefined) {
+    return continueWithObjectOutcomes(
+      openAfterDamageSequenceInterruptWindow({
+        state: movementEffects.state,
+        subject: damage.subject,
+        events: [damage.event],
+        objectDamages: [],
+        objectIgnitions: [],
+        droppedObjects: [],
+        handledInterruptTrigger: undefined,
+      }),
+      { movements: [movement] },
+    );
+  }
   return {
     tag: "resolved",
     state: movementEffects.state,
     snapshot: snapshotBattle(movementEffects.state),
-    // A move its interruption stopped left the battle as it was.
-    ...(movementEffects.state === input.state
-      ? {}
-      : {
-          movements: [
-            settledMoveOutcome(
-              input.state,
-              movementEffects.state,
-              input.movement,
-            ),
-          ],
-        }),
+    movements: [movement],
+  };
+}
+
+function ordinaryMovementDamageResponse(
+  subject: BattleSubject | undefined,
+  movement: BattleMovementOutcome,
+  damageResults: readonly BattleDamageResult[],
+) {
+  if (
+    subject?.tag !== "runtimeCommand" ||
+    subject.command !== "move" ||
+    movement.carriedCreature !== undefined ||
+    !movement.spendsTurnMovement ||
+    movement.movementCostFeet <= 0 ||
+    damageResults.length !== 1
+  )
+    return undefined;
+  const [damage] = damageResults;
+  if (
+    damage?.sourceId === undefined ||
+    damage.amount <= 0 ||
+    damage.targetId !== subject.actorId
+  )
+    return undefined;
+  return {
+    subject,
+    event: {
+      damageSourceId: damage.sourceId,
+      damagedId: damage.targetId,
+      damageAmount: damage.amount,
+      damageResult: damage,
+      reactionSpellTargetFacts: [],
+    },
   };
 }
 

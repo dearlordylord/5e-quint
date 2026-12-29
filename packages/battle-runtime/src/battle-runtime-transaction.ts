@@ -1879,6 +1879,10 @@ function validateRetainedDamageConsequenceCheckpoints(
       return Result.fail(
         "Saved healing movement requires the original self-healing feature.",
       );
+    if (!retainedCompletedMovementsMatchCheckpoint(state, frame))
+      return Result.fail(
+        "Saved movement outcomes must belong to combatants and keep the original Move first.",
+      );
     if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
     const event =
       frame.continuation.continuation.damageRelationships?.damageEventHoleId ??
@@ -1928,6 +1932,43 @@ function retainedHealingMovementHasOwner(
       continuation.subject,
       continuation.completion,
     ) !== undefined
+  );
+}
+
+function retainedCompletedMovementsMatchCheckpoint(
+  state: RetainedBattleState,
+  entry: RetainedInterruptFrame,
+): boolean {
+  if (entry.kind !== "interruptCheckpoint") return true;
+  const { continuation, objectOutcomes } = entry.frame;
+  const movements = objectOutcomes?.movements;
+  if (
+    movements?.some(
+      (movement) =>
+        !state.combatants.has(movement.moverId) ||
+        !Number.isSafeInteger(movement.movementCostFeet) ||
+        movement.movementCostFeet < 0,
+    )
+  )
+    return false;
+  if (continuation.kind !== "afterDamageSequence") return true;
+  const { subject } = continuation;
+  if (subject.tag !== "runtimeCommand" || subject.command !== "move")
+    return true;
+  const movement = movements?.[0];
+  const mover = state.combatants.get(subject.actorId);
+  return (
+    movement !== undefined &&
+    mover !== undefined &&
+    currentActorId(state) === subject.actorId &&
+    movement.moverId === subject.actorId &&
+    movement.spendsTurnMovement &&
+    movement.carriedCreature === undefined &&
+    movement.movementCostFeet > 0 &&
+    movement.movementCostFeet <= mover.movementSpentFeet &&
+    continuation.completion === undefined &&
+    continuation.resumeSpellFills === undefined &&
+    continuation.resumeGlyphStoredSpellReleaseReplay === undefined
   );
 }
 

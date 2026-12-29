@@ -191,9 +191,13 @@ type InterruptLifecycleDecisionOutcome =
       readonly result: BattleResolutionResult;
     };
 
-type ResolvedObjectOutcomeSource = Pick<
+type ResolvedInterruptOutcomeSource = Pick<
   Extract<BattleResolutionResult, { readonly tag: "resolved" }>,
-  "objectDamages" | "objectIgnitions" | "droppedObjects" | "shovePushes"
+  | "objectDamages"
+  | "objectIgnitions"
+  | "droppedObjects"
+  | "shovePushes"
+  | "movements"
 >;
 
 function spendCommandedInterruptReaction(
@@ -583,6 +587,7 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
   readonly state: BattleState;
   readonly frame: InactiveBattleInterruptCheckpoint;
   readonly execution: InterruptLifecycleExecution;
+  readonly completedMovements?: ResolvedInterruptOutcomeSource["movements"];
 }): BattleInterruptCheckpointReconciliation {
   const currentFrame = currentInterruptCheckpoint(input.state);
   if (currentFrame === null) {
@@ -611,6 +616,7 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
     choices,
     eligibleResponders,
     input.frame.offeredResponders,
+    input.completedMovements,
   );
   if (choices.length === 0) {
     return {
@@ -922,7 +928,7 @@ function advanceInterruptCheckpointAfterResponder(input: {
   readonly frame: BattleInterruptCheckpoint;
   readonly responderId: CombatantId;
   readonly execution: InterruptLifecycleExecution;
-  readonly objectOutcomes?: ResolvedObjectOutcomeSource;
+  readonly objectOutcomes?: ResolvedInterruptOutcomeSource;
   /** Whether the same trigger may still draw another Reaction from it. */
   readonly responderMayReactAgain?: boolean;
 }): BattleResolutionResult {
@@ -994,14 +1000,16 @@ function completeResolvedActiveInterruptIfPending(
   }
   if (closedFrame !== undefined && frame === closedFrame) return result;
   if (!isInactiveInterruptCheckpoint(frame)) return result;
+  const { movements, ...otherOutcomes } = result;
   const reconciliation = reconcileInterruptCheckpointAfterStateChange({
     state: result.state,
     frame,
     execution,
+    ...optionalProperty("completedMovements", movements),
   });
   return Match.value(reconciliation).pipe(
     Match.when({ tag: "retained" }, ({ state }) => ({
-      ...result,
+      ...otherOutcomes,
       state,
       snapshot: snapshotBattle(state),
     })),
@@ -1139,11 +1147,19 @@ function reconciledInterruptCheckpoint(
   choices: readonly BattleInterruptProcedureChoice[],
   eligibleResponders: readonly CombatantId[],
   offeredResponders: readonly CombatantId[],
+  completedMovements: ResolvedInterruptOutcomeSource["movements"],
 ): InactiveBattleInterruptCheckpoint {
   const dynamic = {
     choices,
     eligibleResponders,
     offeredResponders,
+    ...optionalProperty(
+      "objectOutcomes",
+      appendObjectOutcomeAccumulation(
+        frame.objectOutcomes,
+        optionalProperty("movements", completedMovements),
+      ),
+    ),
   } satisfies Pick<
     BattleInterruptCheckpoint,
     "choices" | "eligibleResponders" | "offeredResponders"
@@ -1198,7 +1214,7 @@ type DamageSequenceObjectOutcomes = Pick<
 
 function appendedDamageSequenceObjectOutcomes(
   current: DamageSequenceObjectOutcomes,
-  source: ResolvedObjectOutcomeSource,
+  source: ResolvedInterruptOutcomeSource,
 ): DamageSequenceObjectOutcomes {
   return {
     objectDamages: [...current.objectDamages, ...(source.objectDamages ?? [])],
@@ -1218,21 +1234,21 @@ function appendObjectOutcomesToCheckpoint<
     BattleInterruptCheckpoint,
     { readonly trigger: "attackDamage" }
   >,
->(frame: Frame, source: ResolvedObjectOutcomeSource | undefined): Frame {
+>(frame: Frame, source: ResolvedInterruptOutcomeSource | undefined): Frame {
   return {
     ...frame,
     continuation: appendObjectOutcomesToContinuation(
       frame.continuation,
       source,
     ),
-    // Any interrupted work may resume after a push or pull, so the checkpoint
-    // keeps them, whatever its continuation.
+    // Completed movement, pushes and pulls belong to the checkpoint,
+    // regardless of how its interrupted procedure resumes.
     ...optionalProperty(
       "objectOutcomes",
-      appendObjectOutcomeAccumulation(
-        frame.objectOutcomes,
-        optionalProperty("shovePushes", source?.shovePushes),
-      ),
+      appendObjectOutcomeAccumulation(frame.objectOutcomes, {
+        ...optionalProperty("shovePushes", source?.shovePushes),
+        ...optionalProperty("movements", source?.movements),
+      }),
     ),
   };
 }
@@ -1241,13 +1257,17 @@ function appendObjectOutcomesToContinuation<
   Continuation extends BattleInterruptedProcedure,
 >(
   continuation: Continuation,
-  source: ResolvedObjectOutcomeSource | undefined,
+  source: ResolvedInterruptOutcomeSource | undefined,
 ): Continuation {
   if (source === undefined) {
     return continuation;
   }
   if (continuation.kind === "replay" || continuation.kind === "resolved") {
-    const { shovePushes: _keptByCheckpoint, ...objectSource } = source;
+    const {
+      shovePushes: _pushesKeptByCheckpoint,
+      movements: _movementsKeptByCheckpoint,
+      ...objectSource
+    } = source;
     const objectOutcomes = appendObjectOutcomeAccumulation(
       continuation.objectOutcomes,
       objectSource,
@@ -1275,7 +1295,7 @@ function appendObjectOutcomesToContinuation<
 function completeActiveInterruptProcedure(
   state: BattleState,
   execution: InterruptLifecycleExecution,
-  objectOutcomes?: ResolvedObjectOutcomeSource,
+  objectOutcomes?: ResolvedInterruptOutcomeSource,
 ): BattleResolutionResult {
   const frame = currentInterruptCheckpoint(state);
   const activeInterrupt = frame?.activeInterrupt;

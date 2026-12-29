@@ -1,0 +1,621 @@
+import { statBlockId } from "@dnd/shared/game-facts";
+import { DieRollResult, movementFeet } from "@dnd/shared/types";
+import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { Result } from "effect";
+import { expect, test, vi } from "vitest";
+import { discoverBattleActs } from "./battle-act-composition.ts";
+import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
+import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
+import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import {
+  battlePendingTransactionEnvelopeForSession,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+  type BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
+import {
+  attackExecutionSelectionForSubjectForTest,
+  attackRollFill,
+  battleId,
+  cantripSpellInvocationRef,
+  characterSeed,
+  damageRollFill,
+  damageRollFillWithGroups,
+  defaultArmorClassState,
+  findAct,
+  findHole,
+  interruptDecisionFill,
+  movementFill,
+  readyDeclarationFillForTest,
+  startBattleSessionRight,
+  statBlockAttackSubjectForTest,
+  statBlockCatalog,
+  testCharacterD20Statistics,
+  testMovementPath,
+  transactionHoleForTest,
+  transactionNextAnswerForTest,
+  unitLibrary,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import type { BattleFill, BattleState } from "./battle-state-execution.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
+import { combatantId } from "./identity.ts";
+import { initiativeScore, snapshotBattle } from "./index.ts";
+import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
+import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  movementHazardTerrainAsAsked,
+  spellAct,
+  spellTargetFill,
+  spikeGrowthAreaFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+
+const druidId = combatantId("move-druid");
+const rayWizardId = combatantId("move-ray-wizard");
+const moverId = combatantId("move-turn-owner");
+const childMoverId = combatantId("move-ready-fighter");
+const ogreId = combatantId("move-ogre");
+const implementationId = "lab1349/ordinary-move-core-ray";
+
+const resolveCoreRay: BattleProcedureRoute["resolve"] = ({
+  input,
+  interruptRouteOptions,
+}) => {
+  const { subject } = input;
+  if (
+    subject.tag !== "runtimeCommand" ||
+    subject.command !== "releaseReadiedSpell"
+  )
+    throw new Error("Expected the offered Ray release.");
+  return resolveCoreReadiedSpell({ ...input, subject }, interruptRouteOptions);
+};
+
+function requireSettled(result: BattleRuntimeTransactionResult) {
+  if (result.tag !== "settled")
+    throw new Error(
+      `Expected settlement, got ${result.tag}: ${result.resolution.tag === "invalid" ? result.resolution.message : ""}`,
+    );
+  return result;
+}
+
+function ordinary(subject: BattleSubject, ...fills: BattleFill[]) {
+  return { kind: "ordinarySubject" as const, subject, fills };
+}
+
+function act(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+  ...fills: BattleFill[]
+) {
+  return settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: ordinary(subject, ...fills),
+  });
+}
+
+function answer(
+  result: BattleRuntimeTransactionResult,
+  ...fills: BattleFill[]
+) {
+  if (
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "holes"
+  )
+    throw new Error(`Expected an ordinary question, got ${result.tag}.`);
+  return settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(result),
+    operation: ordinary(
+      result.resolution.envelope.frontier.replaySubject,
+      ...fills,
+    ),
+  });
+}
+
+function decision(result: BattleRuntimeTransactionResult, trigger: string) {
+  if (result.tag !== "needsHoles")
+    throw new Error(`Expected ${trigger} decision, got ${result.tag}.`);
+  const frontier = result.resolution.envelope.frontier;
+  if (frontier.kind !== "interruptDecision" || frontier.trigger !== trigger)
+    throw new Error(
+      `Expected ${trigger} decision, got ${frontier.kind === "interruptDecision" ? frontier.trigger : frontier.kind}.`,
+    );
+  return frontier;
+}
+
+function endTurn(session: BattleRuntimeSession, actorId: typeof moverId) {
+  const end = findAct(session, {
+    tag: "runtimeCommand",
+    command: "endTurn",
+    actorId,
+  });
+  return requireSettled(act(session, end.subject)).session;
+}
+
+function readyChild(session: BattleRuntimeSession) {
+  const ready = findAct(session, {
+    tag: "action",
+    action: "ready",
+    actorId: childMoverId,
+  });
+  const hole = findHole(ready.initialHoles, "readyDeclaration");
+  const response = hole.responseChoices.find(({ kind }) => kind === "movement");
+  if (response === undefined)
+    throw new Error("Expected a Ready Movement declaration.");
+  const declared = requireSettled(
+    act(
+      session,
+      ready.subject,
+      readyDeclarationFillForTest(
+        hole,
+        "the mover visibly recoils from the thorns",
+        response,
+      ),
+    ),
+  );
+  return endTurn(endTurn(declared.session, childMoverId), ogreId);
+}
+
+function setUpMove(withChild: boolean) {
+  const armor = defaultArmorClassState();
+  const initial = startBattleSessionRight({
+    battleId: battleId("ordinary-move-spike-core-ray"),
+    combatants: [
+      characterSeed({
+        combatantId: druidId,
+        displayName: "Druid",
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "druid", level: 3 }],
+        d20Statistics: testCharacterD20Statistics({ wis: 16 }),
+        spellcasting: wizardSpellcasting({
+          className: "druid",
+          cantrips: [],
+          preparedSpells: [spellRecord(spikeGrowthUnitId)],
+          spellSlots: [
+            { spellLevel: 1, count: 4 },
+            { spellLevel: 2, count: 2 },
+          ],
+        }),
+      }),
+      characterSeed({
+        combatantId: rayWizardId,
+        displayName: "Ray Wizard",
+        initiative: 15,
+        attack: null,
+        classLevels: [{ className: "wizard", level: 1 }],
+        d20Statistics: testCharacterD20Statistics({ int: 16 }),
+        spellcasting: wizardSpellcasting({
+          cantrips: [spellRecord("ray_of_frost")],
+          preparedSpells: [],
+          spellSlots: [{ spellLevel: 1, count: 2 }],
+        }),
+      }),
+      ...(withChild
+        ? [
+            characterSeed({
+              combatantId: childMoverId,
+              displayName: "Ready Fighter",
+              initiative: 13,
+              attack: null,
+              classLevels: [{ className: "fighter", level: 1 }],
+            }),
+            {
+              combatantId: ogreId,
+              statBlock: assertStatBlockForTest(
+                statBlockCatalog,
+                statBlockId("stat_block_ogre"),
+              ),
+              unitCatalog: unitLibrary,
+              initiative: initiativeScore(12),
+              ammunitionStocks: [],
+              conditions: [],
+            },
+          ]
+        : []),
+      characterSeed({
+        combatantId: moverId,
+        displayName: withChild ? "Fighter" : "Mover",
+        initiative: 10,
+        attack: null,
+        classLevels: [
+          { className: withChild ? "fighter" : "wizard", level: 3 },
+        ],
+        d20Statistics: testCharacterD20Statistics(
+          withChild ? { con: 10, dex: 14 } : { con: 14, dex: 16 },
+        ),
+        currentHp: 22,
+        maxHp: 22,
+        armorClass: {
+          ...armor,
+          abilityModifiers: {
+            ...armor.abilityModifiers,
+            dex: abilityModifier(withChild ? 2 : 3),
+          },
+          ...(withChild
+            ? {
+                base: {
+                  kind: "armor",
+                  category: "light",
+                  formula: { kind: "light_dex", base: 11 },
+                },
+                armorTraining: new Set(["light" as const]),
+              }
+            : {}),
+        },
+      }),
+    ],
+  });
+  const cast = spellAct({
+    session: initial,
+    spellId: spikeGrowthUnitId,
+    slotLevel: 2,
+  });
+  const grown = requireSettled(
+    act(
+      initial,
+      cast.subject,
+      spikeGrowthAreaFill(findHole(cast.initialHoles, "spellAreaChoice")),
+    ),
+  ).session;
+  const wizardTurn = endTurn(grown, druidId);
+  const ready = findAct(wizardTurn, {
+    tag: "actionSpell",
+    actorId: rayWizardId,
+    invocation: cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+    mode: { tag: "ready", trigger: "afterDamage" },
+  });
+  const readied = requireSettled(act(wizardTurn, ready.subject)).session;
+  const afterWizard = endTurn(readied, rayWizardId);
+  const session = withChild ? readyChild(afterWizard) : afterWizard;
+  expect(snapshotBattle(session.state).currentActorId).toBe(moverId);
+  expect(
+    snapshotBattle(session.state).combatants.find(
+      ({ combatantId }) => combatantId === moverId,
+    )?.armorClass,
+  ).toBe(13);
+  const spike = requireCombatant(session.state, druidId).activeEffects.find(
+    (effect) =>
+      effect.kind === "areaMovementDistanceDamage" &&
+      effect.sourceProcedureRef === cast.subject.procedureRef,
+  );
+  if (spike?.kind !== "areaMovementDistanceDamage")
+    throw new Error("Expected the Druid's live Spike Growth.");
+  return { session, areaId: spike.areaId };
+}
+
+function throughSpike(
+  session: BattleRuntimeSession,
+  areaId: ReturnType<typeof setUpMove>["areaId"],
+) {
+  const move = findAct(session, {
+    tag: "runtimeCommand",
+    command: "move",
+    actorId: moverId,
+  });
+  const hole = findHole(move.initialHoles, "movement");
+  const terrain = movementHazardTerrainAsAsked(hole, {
+    areaId,
+    damageDistanceFeet: 5,
+  });
+  const moved = act(
+    session,
+    move.subject,
+    movementFill(hole, {
+      path: testMovementPath({
+        distanceFeet: 5,
+        difficultTerrain: "areaDifficultTerrain",
+      }),
+      provokedOpportunityAttacks: [],
+      areaDifficultTerrain: terrain,
+    }),
+  );
+  const dice = transactionHoleForTest(moved, "rolledDice");
+  expect(dice).toMatchObject({
+    critical: false,
+    areaMovementDistanceDamage: {
+      targetId: moverId,
+      sourceCombatantId: druidId,
+      areaId,
+      distanceFeet: 5,
+      damage: { expr: { dice: 2, dieSize: 4 }, damageType: "piercing" },
+    },
+  });
+  const result = answer(moved, damageRollFillWithGroups(dice, [[2, 2]]));
+  return { result, subject: move.subject, terrain };
+}
+
+function rayOffer(result: BattleRuntimeTransactionResult) {
+  const frontier = decision(result, "afterDamage");
+  const option = frontier.choices.find(
+    (choice) =>
+      choice.kind === "nestedProcedure" &&
+      choice.subject.command === "releaseReadiedSpell" &&
+      choice.subject.readiedSpellCasterId === rayWizardId,
+  );
+  if (
+    option?.kind !== "nestedProcedure" ||
+    option.subject.command !== "releaseReadiedSpell"
+  )
+    throw new Error("Expected the Wizard's Ready Ray offer.");
+  return { subject: option.subject, decisionHole: frontier.decisionHole };
+}
+
+function playChildMovement(outer: BattleRuntimeTransactionResult) {
+  const parent = transactionNextAnswerForTest(outer);
+  const report = discoverBattleActs(parent.session).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "reportReadyTrigger" &&
+      subject.readiedActorId === childMoverId,
+  );
+  if (report === undefined)
+    throw new Error("Expected B's offered Ready trigger report.");
+  const reported = settleBattleRuntimeTransaction({
+    ...parent,
+    operation: ordinary(report.subject),
+  });
+  const ready = decision(reported, "reportedReadyTrigger");
+  expect(ready.choices).toContainEqual(
+    expect.objectContaining({
+      kind: "nestedProcedure",
+      subject: expect.objectContaining({ command: "releaseReadiedMovement" }),
+    }),
+  );
+  const release = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(reported),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(ready.decisionHole, {
+        kind: "resolve",
+        responderId: childMoverId,
+        choice: { kind: "releaseReadiedMovement", fills: [] },
+      }),
+    },
+  });
+  const hole = transactionHoleForTest(release, "movement");
+  const ogreAttack = statBlockAttackSubjectForTest(
+    parent.session.state,
+    ogreId,
+    "Greatclub",
+    "actions",
+  );
+  const threatened = answer(
+    release,
+    movementFill(hole, {
+      distanceFeet: 5,
+      provokedOpportunityAttacks: [
+        {
+          reactorId: ogreId,
+          distanceFeet: movementFeet(5),
+          ...attackExecutionSelectionForSubjectForTest(ogreAttack),
+        },
+      ],
+    }),
+  );
+  const opportunity = decision(threatened, "opportunityAttack");
+  expect(opportunity.decisionHole.eligibleResponders).toEqual([ogreId]);
+  const returned = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(threatened),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(opportunity.decisionHole, {
+        kind: "decline",
+        responderId: ogreId,
+      }),
+    },
+  });
+  const state = returned.resolution.session.state;
+  expect(requireCombatant(state, childMoverId)).toMatchObject({
+    reactionAvailable: false,
+    movementSpentFeet: 0,
+  });
+  expect(requireCombatant(state, ogreId).reactionAvailable).toBe(true);
+  expect(state.readiedResponses.has(childMoverId)).toBe(false);
+  return returned;
+}
+
+function correctRestoredRay(outer: BattleRuntimeTransactionResult) {
+  const ray = rayOffer(outer);
+  const resolve = vi.fn(resolveCoreRay);
+  const selectOfferedInterruptProcedure = vi.fn(() => implementationId);
+  const dependencies = new Map([[implementationId, resolve]]);
+  const release = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(outer),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(ray.decisionHole, {
+        kind: "resolve",
+        responderId: rayWizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: ray.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+    interruptProcedureDeployment: {
+      selectOfferedInterruptProcedure,
+      dependencies,
+    },
+  });
+  expect(selectOfferedInterruptProcedure).toHaveBeenCalledExactlyOnceWith(
+    ray.subject,
+  );
+  const target = transactionHoleForTest(release, "targetChoice");
+  const aimed = answer(
+    release,
+    spellTargetFill(target, "ray_of_frost", rayWizardId, moverId),
+  );
+  const attack = transactionHoleForTest(aimed, "attackRoll");
+  expect(attack.attackBonus).toBe(5);
+  const pending = transactionNextAnswerForTest(aimed);
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(pending.session, pending.transaction),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      structuredClone(retained),
+      undefined,
+      dependencies,
+    ),
+  );
+  if (restored.transaction === null)
+    throw new Error("Expected the restored Ray question.");
+  expect(restored.session.state).toEqual(pending.session.state);
+  const envelope = battlePendingTransactionEnvelopeForSession(
+    restored.transaction,
+    restored.session,
+  );
+  if (envelope.tag !== "valid" || envelope.envelope.frontier.kind !== "holes")
+    throw new Error("Expected the restored Ray roll frontier.");
+  const current = envelope.envelope.frontier;
+  expect(current.replaySubject).toEqual(ray.subject);
+  const refused = settleBattleRuntimeTransaction({
+    ...restored,
+    operation: ordinary(
+      current.replaySubject,
+      attackRollFill(findHole(current.holes, "attackRoll"), {
+        naturalD20: 2,
+        total: 7,
+        d20TestRerolls: [
+          {
+            kind: "reroll",
+            effectKind: "missed_spell_attack_reroll",
+            replacement: {
+              total: 15,
+              d20TestRoll: { tag: "single", naturalD20: DieRollResult(10) },
+            },
+          },
+        ],
+      }),
+    ),
+  });
+  if (refused.tag !== "invalid" || refused.transaction === null)
+    throw new Error(
+      `Expected an unavailable Seeking Spell to leave a retry, got ${refused.tag}.`,
+    );
+  expect(refused.resolution.session.state).toEqual(restored.session.state);
+  const retry = battlePendingTransactionEnvelopeForSession(
+    refused.transaction,
+    refused.resolution.session,
+  );
+  expect(retry).toEqual(envelope);
+  if (retry.tag !== "valid" || retry.envelope.frontier.kind !== "holes")
+    throw new Error("Expected the returned Ray roll frontier.");
+  const corrected = retry.envelope.frontier;
+  resolve.mockClear();
+  const hit = settleBattleRuntimeTransaction({
+    session: refused.resolution.session,
+    transaction: refused.transaction,
+    operation: ordinary(
+      corrected.replaySubject,
+      attackRollFill(findHole(corrected.holes, "attackRoll"), {
+        naturalD20: 10,
+        total: 15,
+      }),
+    ),
+  });
+  expect(resolve).toHaveBeenCalled();
+  expect(selectOfferedInterruptProcedure).toHaveBeenCalledTimes(1);
+  return hit;
+}
+
+function expectMover(
+  state: BattleState,
+  hp: number,
+  spent: number,
+  speed: number,
+) {
+  const mover = requireCombatant(state, moverId);
+  expect(mover).toMatchObject({ hp, movementSpentFeet: spent });
+  expect(effectiveWalkSpeed(state, mover)).toBe(speed);
+}
+
+function expectCastingCosts(state: BattleState) {
+  const druid = requireCombatant(state, druidId);
+  const wizard = requireCombatant(state, rayWizardId);
+  expect(druid.concentration).not.toBeNull();
+  expect(wizard).toMatchObject({
+    reactionAvailable: false,
+    concentration: null,
+  });
+  expect(state.readiedSpells.has(rayWizardId)).toBe(false);
+  if (druid.origin.kind !== "character" || wizard.origin.kind !== "character")
+    throw new Error("Expected the scene's two player-controlled casters.");
+  expect(druid.origin.spellcasting?.spellSlots).toEqual([
+    expect.objectContaining({ spellLevel: 1, expended: 0 }),
+    expect.objectContaining({ spellLevel: 2, expended: 1 }),
+  ]);
+  expect(wizard.origin.spellcasting?.spellSlots).toEqual([
+    expect.objectContaining({ spellLevel: 1, expended: 0 }),
+  ]);
+}
+
+test.for([
+  { label: "direct Ray", withChild: false },
+  { label: "nested Ready Move before Ray", withChild: true },
+])("returns to the original Move through $label", ({ withChild }) => {
+  const { session, areaId } = setUpMove(withChild);
+  const first = throughSpike(session, areaId);
+  const offer = rayOffer(first.result);
+  const { session: pause } = transactionNextAnswerForTest(first.result);
+  expectMover(pause.state, 18, 10, 30);
+  expect(currentInterruptCheckpoint(pause.state)).toMatchObject({
+    trigger: "afterDamage",
+    damageResult: {
+      sourceId: druidId,
+      targetId: moverId,
+      amount: 4,
+      hpLoss: 4,
+    },
+    continuation: { kind: "afterDamageSequence", subject: first.subject },
+  });
+  expect(currentInterruptCheckpoint(pause.state)).not.toHaveProperty(
+    "damageResult.hit",
+  );
+
+  const parent = withChild ? playChildMovement(first.result) : first.result;
+  expect(rayOffer(parent)).toEqual(offer);
+  expectMover(parent.resolution.session.state, 18, 10, 30);
+  const hit = correctRestoredRay(parent);
+  expectMover(hit.resolution.session.state, 18, 10, 30);
+  const cold = transactionHoleForTest(hit, "rolledDice");
+  const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
+  expectMover(returned.session.state, 15, 10, 20);
+  expectCastingCosts(returned.session.state);
+  const moverOutcome = expect.objectContaining({
+    moverId,
+    movementCostFeet: 10,
+    spendsTurnMovement: true,
+    areaDifficultTerrain: first.terrain,
+  });
+  expect(returned.resolution.movements).toEqual(
+    withChild
+      ? [
+          moverOutcome,
+          expect.objectContaining({
+            moverId: childMoverId,
+            movementCostFeet: 5,
+            spendsTurnMovement: false,
+          }),
+        ]
+      : [moverOutcome],
+  );
+
+  const second = requireSettled(throughSpike(returned.session, areaId).result);
+  expectMover(second.session.state, 11, 20, 20);
+  expect(second.resolution.movements).toEqual([moverOutcome]);
+  const ended = endTurn(second.session, moverId);
+  expect(snapshotBattle(ended.state).currentActorId).toBe(druidId);
+  expect(requireCombatant(ended.state, moverId).hp).toBe(11);
+  expect(
+    effectiveWalkSpeed(ended.state, requireCombatant(ended.state, moverId)),
+  ).toBe(20);
+  expectCastingCosts(ended.state);
+});

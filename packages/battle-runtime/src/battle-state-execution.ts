@@ -7700,8 +7700,8 @@ export type BattleObjectIgnitionOutcome = {
 };
 /**
  * What finished work did that the state does not record: damaged, ignited and
- * dropped objects, and the creatures its hits pushed or pulled. Interrupted
- * work keeps a Reaction's outcomes until it resolves.
+ * dropped objects, pushes and pulls, and completed movement. Interrupted
+ * work keeps these outcomes until it resolves.
  */
 export type BattleObjectOutcomeAccumulation =
   | {
@@ -7709,24 +7709,35 @@ export type BattleObjectOutcomeAccumulation =
       readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
       readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+      readonly movements?: ReadonlyNonEmptyArray<BattleMovementOutcome>;
     }
   | {
       readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
       readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+      readonly movements?: ReadonlyNonEmptyArray<BattleMovementOutcome>;
     }
   | {
       readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
       readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+      readonly movements?: ReadonlyNonEmptyArray<BattleMovementOutcome>;
     }
   | {
       readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
       readonly shovePushes: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+      readonly movements?: ReadonlyNonEmptyArray<BattleMovementOutcome>;
+    }
+  | {
+      readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
+      readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
+      readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+      readonly movements: ReadonlyNonEmptyArray<BattleMovementOutcome>;
     };
 export type BattleAreaDamageObjectIgnitionFact = {
   readonly objectId: BattleObjectId;
