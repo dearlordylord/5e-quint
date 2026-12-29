@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "f71de634c6ade506597e7b224167d701b8b50805d9ddffb2282d12bf47b1808c"
+        "sha256": "4fa9ef6773ca4f3baa4154356253699dd8045a7504f51f73643d3ab8320dd3f1"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -687,6 +687,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/spell-created-held-object.ts",
     "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts",
     "packages/battle-runtime/src/battle-reducer/spell-curse.ts",
     "packages/battle-runtime/src/battle-reducer/spell-effect-cleanup-procedures.ts",
     "packages/battle-runtime/src/battle-reducer/spell-end-target-state.ts",
@@ -1287,7 +1288,7 @@
   ],
   "pathCounts": {
     "obligationCount": 86,
-    "sourceOrPure": 353,
+    "sourceOrPure": 354,
     "parityOrFixture": 159,
     "qntFixtureSpec": 45,
     "deferredLaterIssue": 2
