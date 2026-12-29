@@ -61,26 +61,49 @@ the controls. [Control recipe](controls.sh)
 | Regular, shared Core forced miss and first substitution     | `85895f5caa7b9fbab7bb45308e7a9276ac87742f` | `e0da61a785e5071275aeb10fe61efc15cabd6bd3` | Forced miss passed in one game. The old resolver returned a question, which the assertion summarized without its label. The wrapper exited 1. [Log](controls-initial.log) |
 | Regular, old resolver substitution with question diagnostic | `85895f5caa7b9fbab7bb45308e7a9276ac87742f` | `dd6a4e372cce642ed5daee4f736fe2fe9da522fc` | The one game failed on the expected Cold damage question and the control wrapper exited 0. [Log](legacy-diagnostic.log)                                                   |
 
-The games ran on `bedr-offload-1` using Node 22.22.2 and pnpm 10.29.3.
+The runs in the table used `bedr-offload-1`, Node 22.22.2 and pnpm 10.29.3.
 The test filters ran one game per surface. This witness covers one Fighter
 moving through Spike Growth and one available readied Ray. It covers a new
 host in the same process. Cold process recovery and broader movement and
 Reaction combinations remain open.
 
-From the repository root on an isolated checkout, run the games and then the
-controls on the dedicated server.
+## Table-fact qualification
+
+On integrated revision `7580abf05dcc6e8de190211eaadd300697bcc291`, the
+table-fact check stopped at the Tactical Shift movement answer because it
+wrote the area fact's kind by hand. The movement question supplies both the
+kind and the candidate sources. On `7b2f4eac0e9df8998eb0d05fbbc255defc4f4f1e`
+the answer takes the kind from the question and copies the requested Spike
+Growth source for the path. The table supplies the 5 feet traveled inside
+it. [Scenario][test]
+
+On the dedicated server `bedr-offload-1` with Node 24.22.3 and pnpm 10.29.3,
+snapshot `035d180a902a6111978655a7b067e7f5b29f9a60` passed the table-fact
+check and full MCP typecheck, including its continuation descriptor check.
+Both selected public games passed, one per surface. Each game reopened SQLite
+at Ray's roll, corrected the refused answer, finished at 1 HP below maximum
+with Speed 20 and one Second Wind use spent, and advanced to the Druid's turn
+before End Battle. [Qualification log](qualification-7b2f4eac0e-node24.log)
+
+From the repository root on an isolated checkout, run this qualification on
+the dedicated server.
 
 ```sh
-OFFLOAD_TIMEOUT=600 /workspace/.bedr-offload/offload --node 22 bash -c '
+OFFLOAD_TIMEOUT=900 /workspace/.bedr-offload/offload --node 24 bash -c '
   set -eu
   export DND_VERIFICATION_BUDGET_GIB=22 DND_VERIFICATION_COMMANDS=2
   . scripts/resource-lock-owner.sh
-  for surface in regular chatgpt; do
-    with_resource_lock_owner scripts/with-broad-workspace-lock.sh \
-      pnpm --filter @dnd/mcp exec vitest run src/tactical-shift-return-public.test.ts \
-      --pool=threads --maxWorkers=1 -t "^$surface "
-  done
+  with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run check:test-table-facts
+  with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/mcp run typecheck
+  with_resource_lock_owner scripts/with-broad-workspace-lock.sh \
+    pnpm --filter @dnd/mcp exec vitest run src/tactical-shift-return-public.test.ts \
+    --pool=threads --maxWorkers=1 --bail 1
 '
+```
+
+Reproduce the earlier causal controls with the control recipe.
+
+```sh
 OFFLOAD_TIMEOUT=600 /workspace/.bedr-offload/offload --node 22 \
   env DND_VERIFICATION_BUDGET_GIB=22 DND_VERIFICATION_COMMANDS=2 bash \
   docs/design/battle-execution/experiments/tactical-shift-return/public-mcp/controls.sh
