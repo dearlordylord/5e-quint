@@ -69,6 +69,35 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
+type TacticalShiftView = {
+  readonly actor: string;
+  readonly frontier: string;
+  readonly pendingOwner: string;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly tempHp: number;
+  readonly speed: number;
+  readonly regularMovementSpent: number;
+  readonly normalMoveBudget: number;
+  readonly movementCount: number;
+  readonly movementCost: number;
+  readonly bonusAvailable: boolean;
+  readonly secondWindUses: number;
+  readonly wizardReaction: boolean;
+  readonly wizardReady: boolean;
+  readonly wizardConcentrating: boolean;
+  readonly druidConcentrating: boolean;
+  readonly druidSlotsSpent: number;
+  readonly wizardSlotsSpent: number;
+  readonly receipt: {
+    readonly source: string;
+    readonly target: string;
+    readonly amount: number;
+    readonly hpLoss: number;
+    readonly hit: boolean;
+  };
+};
+
 const actions = {
   initOrdinaryHit: {},
   initBufferedHit: {},
@@ -506,7 +535,7 @@ function driver() {
         answer(damageRollFill(roll, cold));
       },
       doFighterEndTurn: () => endTurn(F),
-      getState() {
+      getState(): TacticalShiftView {
         const state = session.state;
         const snapshot = snapshotBattle(state);
         const currentActor = snapshot.currentActorId;
@@ -522,6 +551,9 @@ function driver() {
         const secondWindUses = fighter.origin.resources.find(
           ({ resourcePoolRef }) => resourcePoolRef === pool?.resourcePoolRef,
         )?.usesRemaining;
+        if (secondWindUses === undefined) {
+          throw new Error("Expected the Fighter's Second Wind use count.");
+        }
         const slots = (actor: typeof wizard) => {
           if (actor.origin.spellcasting === undefined)
             throw new Error("Expected spell slot pools.");
@@ -605,15 +637,26 @@ function driver() {
   });
 }
 
-function decodeView(raw: unknown) {
+function stringField(
+  state: Readonly<Record<string, unknown>>,
+  field: string,
+): string {
+  const value = state[field];
+  if (typeof value !== "string") {
+    throw new Error(`Expected string Quint field ${field}.`);
+  }
+  return value;
+}
+
+function decodeView(raw: unknown): TacticalShiftView {
   const scene = quintRecordField(quintStateRecord(raw), "scene");
   const view = quintRecordField(scene, "view");
   const receipt = quintRecordField(view, "receipt");
   const count = (field: string) => numberFromQuintInt(view[field], field);
   return {
-    actor: view.actor,
-    frontier: view.frontier,
-    pendingOwner: view.pendingOwner,
+    actor: stringField(view, "actor"),
+    frontier: stringField(view, "frontier"),
+    pendingOwner: stringField(view, "pendingOwner"),
     hp: count("hp"),
     maxHp: count("maxHp"),
     tempHp: count("tempHp"),
@@ -631,8 +674,8 @@ function decodeView(raw: unknown) {
     druidSlotsSpent: count("druidSlotsSpent"),
     wizardSlotsSpent: count("wizardSlotsSpent"),
     receipt: {
-      source: receipt.source,
-      target: receipt.target,
+      source: stringField(receipt, "source"),
+      target: stringField(receipt, "target"),
       hit: booleanField(receipt, "hit"),
       amount: numberFromQuintInt(receipt.amount, "amount"),
       hpLoss: numberFromQuintInt(receipt.hpLoss, "hpLoss"),
