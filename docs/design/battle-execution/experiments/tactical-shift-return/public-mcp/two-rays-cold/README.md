@@ -36,6 +36,10 @@ OFFLOAD_TIMEOUT=900 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
 '
 ```
 
+## Shared fixture regression
+
+The existing regular and ChatGPT B-miss games passed on the same exact source after the common fixture was extracted. They ran through the existing local connection and same-process SQLite reopening at B's attack roll. The regular game took 55.820 seconds and the ChatGPT game 54.791 seconds. Offload exited 0 and returned `0c6ef86112a74d4fe69786a1f6d85c1b5136c9b6`, with the exact tested tree. Reproduce with the same locked Vitest command above using `src/two-core-rays-public.test.ts`. [B-miss ARM log](9275095857-miss-regression-arm.log)
+
 [cold]: ../../../../../../../packages/mcp/src/two-core-rays-cold-public.test.ts
 [process-harness]: ../../../../../../../packages/mcp/src/selected-ray-core-process.test-support.ts
 [lock]: ../../../../../../../pnpm-lock.yaml#L455
