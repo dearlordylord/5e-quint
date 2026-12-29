@@ -1,0 +1,9 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:18:20Z holder: 2026-12-29T13:16:02Z pid=1164151 event=broad-workspace-check command=bash
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:19:14Z after 53922ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-ready-shield-quint-unified/packages/battle-runtime
+> tsc --noEmit --singleThreaded
