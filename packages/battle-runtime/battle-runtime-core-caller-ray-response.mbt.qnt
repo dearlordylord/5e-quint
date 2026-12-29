@@ -43,10 +43,10 @@ module battleRuntimeCoreCallerRayResponse {
     },
   }
 
-  action change(from: Phase, to: Phase, next: View): bool = all {
-    phase == from,
-    phase' = to,
-    view' = next,
+  action change(fromPhase: Phase, toPhase: Phase, nextView: View): bool = all {
+    phase == fromPhase,
+    phase' = toPhase,
+    view' = nextView,
   }
 
   // The Fighter sees their attacker within 60 feet and can use Hellish
