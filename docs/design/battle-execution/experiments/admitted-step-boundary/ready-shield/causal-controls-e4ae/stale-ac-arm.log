@@ -1,0 +1,63 @@
+479ed25da54554c183347d450ce730b0b1ea2390 e4ae26e1a4c9d60fe96786b15defc03eb4c00d90 Control: use captured AC only after Core defense
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:17:44Z holder: 2026-12-29T13:16:02Z pid=1164151 event=broad-workspace-check command=bash;2026-12-29T13:17:21Z pid=1165840 event=mbt-proof-check command=env
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:18:47Z after 63376ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-defense-e4a-controls/packages/battle-runtime[39m
+
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mnative action Ray offers Shield and the same 14 misses AC 15
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mlive direct Ready Ray pays to release and offers Shield
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mrestored direct Ready Ray pays to release and offers Shield
+ [32m✓[39m src/tactical-shift-core-return.test.ts[2m > [22mnative Ready Ray offers the Fighter Shield before Cold damage[33m 553[2mms[22m[39m
+[90mstdout[2m | src/tactical-shift-core-return.test.ts[2m > [22m[2mselected Core Ready Ray offers the Fighter Shield before Cold damage
+[22m[39mpost-defense AC control { capturedAC: [33m10[39m, liveAC: [33m15[39m, total: [33m14[39m, reactionAvailable: [33mfalse[39m }
+
+ [31m×[39m src/tactical-shift-core-return.test.ts[2m > [22mselected Core Ready Ray offers the Fighter Shield before Cold damage[32m 216[2mms[22m[39m
+[31m   → Expected the act to settle, got needsHoles: [39m
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22m'native' Ready Ray keeps a 15 hit after Shield response 'accept'
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22m'Core' Ready Ray keeps a 15 hit after Shield response 'accept'
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22m'Core' Ready Ray keeps a 14 hit after Shield response 'decline'
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma second selected Ready Ray can begin while the first Core Ray waits
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected inner Ready Ray misses with outer Rebuke false
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected inner Ready Ray misses with outer Rebuke true
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mtwo selected Ready Rays wait through native reactions (decline)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mtwo selected Ready Rays wait through native reactions (rollback)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mselected Ready Ray can read the Fighter's HP after applying damage
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (miss)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (unasked damage)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Core return cannot publish a session that failed final settlement
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (decline)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (rebuke)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (throw)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mrestored Ready Ray asks for its response once and another Ready Ray applies independently
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mnative and selected Ready Ray remove actual Darkness before Tactical Shift heals
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22mselected Core Ready Ray offers the Fighter Shield before Cold damage
+[31m[1mError[22m: Expected the act to settle, got needsHoles: [39m
+[36m [2m❯[22m requireSettled src/tactical-shift-core-return.test.ts:[2m110:11[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m21 skipped[39m[90m (23)[39m
+[2m   Start at [22m 13:18:49
+[2m   Duration [22m 24.50s[2m (transform 17.01s, setup 0ms, import 23.52s, tests 771ms, environment 0ms)[22m
+
+    [90m108|[39m [35mfunction[39m [34mrequireSettled[39m(result[33m:[39m [33mBattleRuntimeTransactionResult[39m) {
+    [90m109|[39m   [35mif[39m (result[33m.[39mtag [33m!==[39m [32m"settled"[39m) {
+    [90m110|[39m     [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m111|[39m       `Expected the act to settle, got ${result.tag}: ${result.resolut…
+    [90m112|[39m     )[33m;[39m
+[90m [2m❯[22m acceptRayShield src/tactical-shift-core-return.test.ts:[2m645:20[22m[39m
+[90m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m763:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[offload] exit 1 after 90s on 16-core server
+[offload] changed files brought back
