@@ -978,17 +978,46 @@ describe("battle runtime: Concentration and readied spells", () => {
       }),
       "attackRoll",
     );
-    const damage = requireHole(
-      resolveBattleSubject({
-        state: goblinTurn.state,
-        subject: releaseSubject,
-        fills: [
-          targetFill(target, goblinId),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-        ],
+    const inspected = resolveBattleSubject({
+      state: goblinTurn.state,
+      subject: releaseSubject,
+      fills: [
+        targetFill(target, goblinId),
+        attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+      ],
+    });
+    const frame = inspected.state?.interruptStack.at(-1);
+    const frontier =
+      inspected.tag === "needsHoles" ? inspected.frontier : undefined;
+    console.info(
+      JSON.stringify({
+        test: "readied spell release uses the held spell and ends Concentration",
+        tag: inspected.tag,
+        frontier: frontier?.kind,
+        frame:
+          frame?.kind === "interruptCheckpoint"
+            ? {
+                trigger: frame.frame.trigger,
+                attacker:
+                  "attackerId" in frame.frame ? frame.frame.attackerId : null,
+                target: "targetId" in frame.frame ? frame.frame.targetId : null,
+                subject: frame.frame.continuation.subject.tag,
+                choices: frame.frame.choices.map((choice) => ({
+                  kind: choice.kind,
+                  responder:
+                    "responderId" in choice ? choice.responderId : null,
+                  command: "subject" in choice ? choice.subject.command : null,
+                  caster:
+                    "subject" in choice &&
+                    "readiedSpellCasterId" in choice.subject
+                      ? choice.subject.readiedSpellCasterId
+                      : null,
+                })),
+              }
+            : null,
       }),
-      "rolledDice",
     );
+    const damage = requireHole(inspected, "rolledDice");
 
     const released = resolveBattleSubject({
       state: goblinTurn.state,
@@ -1255,14 +1284,43 @@ describe("battle runtime: Concentration and readied spells", () => {
       naturalD20: 10,
       rollMode: attackHole.rollMode ?? "normal",
     });
-    const damageHole = requireHole(
-      resolveBattleSubject({
-        state: goblinTurn.state,
-        subject: releaseSubject,
-        fills: [targetFillValue, attackFillValue],
+    const inspected = resolveBattleSubject({
+      state: goblinTurn.state,
+      subject: releaseSubject,
+      fills: [targetFillValue, attackFillValue],
+    });
+    const frame = inspected.state?.interruptStack.at(-1);
+    const frontier =
+      inspected.tag === "needsHoles" ? inspected.frontier : undefined;
+    console.info(
+      JSON.stringify({
+        test: "readied spell release threads source penalties and damage repeat saves",
+        tag: inspected.tag,
+        frontier: frontier?.kind,
+        frame:
+          frame?.kind === "interruptCheckpoint"
+            ? {
+                trigger: frame.frame.trigger,
+                attacker:
+                  "attackerId" in frame.frame ? frame.frame.attackerId : null,
+                target: "targetId" in frame.frame ? frame.frame.targetId : null,
+                subject: frame.frame.continuation.subject.tag,
+                choices: frame.frame.choices.map((choice) => ({
+                  kind: choice.kind,
+                  responder:
+                    "responderId" in choice ? choice.responderId : null,
+                  command: "subject" in choice ? choice.subject.command : null,
+                  caster:
+                    "subject" in choice &&
+                    "readiedSpellCasterId" in choice.subject
+                      ? choice.subject.readiedSpellCasterId
+                      : null,
+                })),
+              }
+            : null,
       }),
-      "rolledDice",
     );
+    const damageHole = requireHole(inspected, "rolledDice");
     const damageFillValue = damageRollFill(damageHole, 4);
     const penaltyHole = requireHole(
       resolveBattleSubject({
