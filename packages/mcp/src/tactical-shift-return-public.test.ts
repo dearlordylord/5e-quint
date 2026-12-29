@@ -495,17 +495,21 @@ async function playTacticalShift(
           continuation: {
             completion: {
               kind: "bonusActionHealingMovement",
-              movement: {
-                moverId: FIGHTER,
-                movementCostFeet: 10,
-                spendsTurnMovement: false,
-                provokedOpportunityAttacks: [],
-              },
               healingRoll: { kind: "rolledDice", value: [{ results: [1] }] },
             },
           },
         },
       });
+      assert(suspended?.kind === "interruptCheckpoint");
+      expect(suspended.frame.objectOutcomes?.movements).toEqual([
+        expect.objectContaining({
+          moverId: FIGHTER,
+          movementCostFeet: 10,
+          spendsTurnMovement: false,
+          provokedOpportunityAttacks: [],
+        }),
+      ]);
+
       async function restoreRayAttackRoll() {
         reopened = true;
         await table.reopen();

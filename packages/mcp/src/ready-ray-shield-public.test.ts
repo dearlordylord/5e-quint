@@ -312,12 +312,6 @@ function expectSuspendedTacticalShift(session: BattleRuntimeSession) {
           kind: "afterDamageSequence",
           completion: expect.objectContaining({
             kind: "bonusActionHealingMovement",
-            movement: expect.objectContaining({
-              moverId: FIGHTER,
-              movementCostFeet: 10,
-              spendsTurnMovement: false,
-              provokedOpportunityAttacks: [],
-            }),
             healingRoll: expect.objectContaining({
               kind: "rolledDice",
               holeId: expect.any(String),
@@ -326,6 +320,16 @@ function expectSuspendedTacticalShift(session: BattleRuntimeSession) {
           }),
         }),
       }),
+    }),
+  ]);
+  const [checkpoint] = pendingDamage;
+  assert(checkpoint?.kind === "interruptCheckpoint");
+  expect(checkpoint.frame.objectOutcomes?.movements).toEqual([
+    expect.objectContaining({
+      moverId: FIGHTER,
+      movementCostFeet: 10,
+      spendsTurnMovement: false,
+      provokedOpportunityAttacks: [],
     }),
   ]);
   expect(usesLeft(session, "fighter_second_wind")).toBe(2);
