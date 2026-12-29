@@ -2408,6 +2408,8 @@ export type BattleSummonedCreaturePlacement = {
   readonly positionId: BattleTablePositionId;
   readonly distanceFeet: MovementFeet;
   readonly occupancy: "unoccupied";
+  /** The caster's view of the space, where the caster must see it. */
+  readonly casterSightFacts?: ObserverSightSpatialFacts;
 };
 
 /**
@@ -7670,6 +7672,8 @@ export type BattleSummonedCreaturePlacementHole = {
   readonly label: string;
   readonly summonerId: CombatantId;
   readonly rangeFeet: MovementFeet;
+  /** The caster must see the space: the answer takes `casterSightFacts`. */
+  readonly requiresCasterSight?: true;
   readonly forms: SpellCreatureSummoning["forms"];
   readonly requiresTableSpatialFact: true;
 };

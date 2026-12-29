@@ -1,9 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_SUMMONING
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-creature-summoning
-// RAW trace: .references/srd-5.2.1/spells.md, "Find Steed". Two casters summon
-// steeds in a fight with a monster. The model says who is in the battle and
-// whose turn it is; the driver plays each step through the acts that the battle
-// offers.
+// RAW trace: .references/srd-5.2.1/spells.md, "Find Steed" and "Giant Insect".
+// Two casters summon steeds and insects in a fight with a monster. The model
+// says who is in the battle, whose turn it is and who concentrates; the driver
+// plays each step through the acts that the battle offers.
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -28,10 +28,15 @@ import {
   mbtPickSchemas,
   quintList,
   quintRecordField,
+  quintSet,
   quintStateRecord,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
+import {
+  concentrationSavingThrowFill,
+  transactionHoleForTest,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
 import {
   attacked,
   damaged,
@@ -46,7 +51,10 @@ import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { statBlockWithCreatureType } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  requireCombatant,
+  statBlockWithCreatureType,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   spellAct,
   summonedCreaturePlacementFill,
@@ -57,32 +65,41 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 const SPELL_SLOTS = [
   { spellLevel: 2, count: 3 },
   { spellLevel: 3, count: 3 },
+  { spellLevel: 4, count: 6 },
 ] as const;
+const giantInsectUnitId = "giant_insect";
+const PREPARED_SPELLS = [
+  spellRecord(findSteedUnitId),
+  spellRecord(giantInsectUnitId),
+];
 const secondCasterId = combatantId("summoned-creatures-second-caster");
 /** The creatures by the names that the model gives them. */
 const CREATURES = {
   "first caster": spellCasterId,
   monster: spellTargetId,
   "second caster": secondCasterId,
-  steed: steedId,
-  "second steed": secondSteedId,
+  summoned: steedId,
+  "second summoned": secondSteedId,
 } as const;
 
 const driverSchema = {
   init: {},
   doCast: {
-    creature: mbtPickSchemas.stringLiteral("steed", "second steed"),
+    insect: mbtPickSchemas.bool,
+    creature: mbtPickSchemas.stringLiteral("summoned", "second summoned"),
     form: mbtPickSchemas.int,
     distanceFeet: mbtPickSchemas.int,
+    seen: mbtPickSchemas.bool,
   },
   doStrikeDead: {
     target: mbtPickSchemas.stringLiteral(
       "first caster",
       "second caster",
-      "steed",
-      "second steed",
+      "summoned",
+      "second summoned",
     ),
   },
+  doEndConcentration: {},
   doEndTurn: {},
 } as const;
 
@@ -90,6 +107,7 @@ const driverSchema = {
 const openingPlay = (): BattlePlay =>
   openedPlay(
     steedBattle({
+      preparedSpells: PREPARED_SPELLS,
       targetStatBlock: statBlockWithCreatureType("humanoid"),
       spellSlots: SPELL_SLOTS,
       casterHp: 1,
@@ -98,7 +116,7 @@ const openingPlay = (): BattlePlay =>
       extraTargetHp: 1,
       extraTargetMaxHp: 1,
       extraTargetSpellcasting: wizardSpellcasting({
-        preparedSpells: [spellRecord(findSteedUnitId)],
+        preparedSpells: PREPARED_SPELLS,
         spellSlots: SPELL_SLOTS,
       }),
     }),
@@ -120,24 +138,35 @@ const createSummoningDriver = () =>
         play = openingPlay();
         refused = false;
       },
-      doCast: ({ creature, form, distanceFeet }) => {
+      doCast: ({ insect, creature, form, distanceFeet, seen }) => {
         const asked = begun(
           play,
           spellAct({
             session: play.session,
-            spellId: findSteedUnitId,
+            spellId: insect ? giantInsectUnitId : findSteedUnitId,
           }),
         );
+        const placement = summonedCreaturePlacementFill(
+          askedHole(asked, "summonedCreaturePlacement"),
+          {
+            combatantId: CREATURES[creature],
+            formOrdinal: form,
+            distanceFeet: movementFeet(distanceFeet),
+          },
+        );
+        const { casterSightFacts } = placement.value;
         const answer = tryAnswer(
           asked,
-          summonedCreaturePlacementFill(
-            askedHole(asked, "summonedCreaturePlacement"),
-            {
-              combatantId: CREATURES[creature],
-              formOrdinal: form,
-              distanceFeet: movementFeet(distanceFeet),
-            },
-          ),
+          // Only a spell that needs it asks for the caster's view of the space.
+          casterSightFacts === undefined
+            ? placement
+            : {
+                ...placement,
+                value: {
+                  ...placement.value,
+                  casterSightFacts: { ...casterSightFacts, hasSightLine: seen },
+                },
+              },
         );
         refused = answer.tag === "refused";
         play = answer.tag === "refused" ? cancelled(answer.play) : answer.play;
@@ -151,11 +180,32 @@ const createSummoningDriver = () =>
             targetId,
             4,
             "ordinaryDamage",
+            // The save comes first, and death ends Concentration anyway.
+            requireCombatant(play.session.state, targetId).concentration ===
+              null
+              ? []
+              : [
+                  (result) =>
+                    concentrationSavingThrowFill(
+                      transactionHoleForTest(
+                        result,
+                        "concentrationSavingThrow",
+                      ),
+                      true,
+                    ),
+                ],
           ),
         );
-        // A steed that disappears on its turn hands the turn on, unstarted.
+        // A summoned creature that disappears on its turn hands the turn on, unstarted.
         const startTurn = commandAct(struck, "startTurn");
         play = startTurn === undefined ? struck : begun(struck, startTurn);
+        refused = false;
+      },
+      doEndConcentration: () => {
+        const endConcentration = commandAct(play, "endConcentration");
+        if (endConcentration === undefined)
+          throw new Error("The caster can't end its Concentration.");
+        play = begun(play, endConcentration);
         refused = false;
       },
       doEndTurn: () => {
@@ -173,6 +223,10 @@ const projection = ({ session }: BattlePlay, refused: boolean) => ({
   turnOf: currentActorId(session.state),
   acted: !canSpendAction(session.state.currentTurnResources, "magic"),
   refused,
+  concentrating: [spellCasterId, secondCasterId].filter(
+    (casterId) =>
+      requireCombatant(session.state, casterId).concentration !== null,
+  ),
 });
 
 function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
@@ -184,11 +238,16 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     turnOf: creatureNamed(state["qTurnOf"]),
     acted: booleanField(state, "qActed"),
     refused: booleanField(state, "qRefused"),
+    concentrating: [spellCasterId, secondCasterId].filter((casterId) =>
+      quintSet(state["qConcentrating"], "qConcentrating").some(
+        (name) => creatureNamed(name) === casterId,
+      ),
+    ),
   };
 }
 
 it(
-  "two casters and their steeds follow the summoning model",
+  "two casters and their steeds and insects follow the summoning model",
   async () => {
     await runMbt({
       spec: mbtSpecPath(

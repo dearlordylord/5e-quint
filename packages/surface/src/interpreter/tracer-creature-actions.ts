@@ -63,7 +63,13 @@ export function traceSpawnedCreature(
     id: createId,
     category: "effect",
     atomKind: "create_companion",
-    label: `create_companion\n${describeSpawnedCreatureDisplayName(m.creature)}`,
+    label: [
+      "create_companion",
+      describeSpawnedCreatureDisplayName(m.creature),
+      ...(m.placement === undefined
+        ? []
+        : [`placement: ${m.placement.kind} (${m.placement.chooser})`]),
+    ].join("\n"),
   });
   edges.push({ from: ctx.procId, to: createId, relation: "grants" });
   edges.push({ from: createId, to: compId, relation: "attaches_to" });

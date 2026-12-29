@@ -15,6 +15,9 @@ import {
   NEAR_FEET,
   NEARBY_FEET,
   POSITION_ID,
+  SEEN,
+  UNSEEN,
+  viewOfPoint,
   world,
   type Asked,
 } from "./facts.test-support.ts";
@@ -182,6 +185,7 @@ export function summonedCreaturePlacement(
   const appears = (
     formOrdinal: (typeof question.forms)[number]["formOrdinal"],
     distanceFeet: MovementFeet,
+    sight: typeof SEEN | typeof UNSEEN = SEEN,
   ): BattleFill => ({
     kind: "summonedCreaturePlacement",
     holeId: question.holeId,
@@ -191,12 +195,20 @@ export function summonedCreaturePlacement(
       positionId: POSITION_ID,
       distanceFeet,
       occupancy: "unoccupied",
+      ...(question.requiresCasterSight === true
+        ? { casterSightFacts: { ...viewOfPoint(sight), distanceFeet } }
+        : {}),
     },
   });
   const [{ formOrdinal: first }] = question.forms;
   return world(
     question.forms.map(({ formOrdinal }) => appears(formOrdinal, NEAR_FEET)),
-    [appears(first, beyond(question.rangeFeet))],
+    [
+      appears(first, beyond(question.rangeFeet)),
+      ...(question.requiresCasterSight === true
+        ? [appears(first, NEAR_FEET, UNSEEN)]
+        : []),
+    ],
   );
 }
 

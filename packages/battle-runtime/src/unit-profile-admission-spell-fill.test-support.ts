@@ -790,6 +790,7 @@ export function summonedCreaturePlacementFill(
   hole: Extract<BattleHole, { readonly kind: "summonedCreaturePlacement" }>,
   {
     formOrdinal = 1,
+    distanceFeet = movementFeet(5),
     ...value
   }: Partial<Omit<SummonedCreaturePlacementFill["value"], "formOrdinal">> & {
     readonly formOrdinal?: number;
@@ -802,8 +803,11 @@ export function summonedCreaturePlacementFill(
       combatantId: combatantId("summoned-creature"),
       formOrdinal: PositiveInteger(formOrdinal),
       positionId: battleTablePositionId("summoned-creature-space"),
-      distanceFeet: movementFeet(5),
+      distanceFeet,
       occupancy: "unoccupied",
+      ...(hole.requiresCasterSight === undefined
+        ? {}
+        : { casterSightFacts: { ...POINT_IN_PLAIN_VIEW, distanceFeet } }),
       ...value,
     },
   };

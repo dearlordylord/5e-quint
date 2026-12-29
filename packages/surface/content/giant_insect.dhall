@@ -135,6 +135,10 @@ let giantInsect =
               { kind = "concentration"
               , upTo = { unit = "minute", amount = 10 }
               }
+          , placement =
+              { kind = "visible_unoccupied_space_within_range"
+              , chooser = "caster"
+              }
           , creature =
               { kind = "inline"
               , statBlock =

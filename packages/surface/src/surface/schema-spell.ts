@@ -3254,13 +3254,16 @@ const SpellSpatialManifestationSchema = Schema.Union([
   }),
 ]);
 
+/** "In an unoccupied space that you can see within range." */
+const VisibleUnoccupiedSpacePlacementSchema = Schema.Struct({
+  kind: Schema.Literal("visible_unoccupied_space_within_range"),
+  chooser: Schema.Literal("caster"),
+});
+
 export const SpellSpatialManifestationAttachmentBaseSchema = Schema.Struct({
   kind: Schema.Literal("spell_spatial_manifestation"),
   manifestation: SpellSpatialManifestationSchema,
-  placement: Schema.Struct({
-    kind: Schema.Literal("visible_unoccupied_space_within_range"),
-    chooser: Schema.Literal("caster"),
-  }),
+  placement: VisibleUnoccupiedSpacePlacementSchema,
   rangeOrigin: optionalExact(AttachmentRangeOriginSchema),
 });
 
@@ -9262,6 +9265,8 @@ export const SpawnedCreatureStatBlockSchema = Schema.Union([
 
 export const SpawnedCreaturePayloadSchema = Schema.Struct({
   creature: SpawnedCreatureStatBlockSchema,
+  /** Without it, the caster needn't see the space that the creature appears in. */
+  placement: optionalExact(VisibleUnoccupiedSpacePlacementSchema),
   mode: optionalExact(CreatureModeSchema),
   mount: optionalExact(SpawnedCreatureMountSchema),
   control: optionalExact(CreatureControlSchema),

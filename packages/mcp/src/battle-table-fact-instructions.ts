@@ -38,7 +38,7 @@ export const CASTER_AMONG_TARGETS_INSTRUCTION =
 
 /** SRD 5.2.1 "Call Lightning", "Black Tentacles", "Guardian of Faith" and "Conjure Animals". */
 export const CASTER_SIGHT_INSTRUCTION =
-  "When a spellAreaChoice hole has requiresCasterSight, the caster must see the point or the space that it picks: value.casterSightFacts is the caster's view of it, {distanceFeet, cover, hasSightLine, illumination}, with obscuredBy when something there stops sight.";
+  "When a spellAreaChoice or summonedCreaturePlacement hole has requiresCasterSight, the caster must see the point or the space that it picks: value.casterSightFacts is the caster's view of it, {distanceFeet, cover, hasSightLine, illumination}, with obscuredBy when something there stops sight.";
 
 /** SRD 5.2.1 "Unseen Attackers and Targets", for an attack and a spell's attack. */
 export const ATTACK_SIGHT_INSTRUCTION =
@@ -238,7 +238,7 @@ export const SUMMONED_CREATURE_ORDERS_INSTRUCTION =
 
 /** SRD 5.2.1 "Find Steed" and "Giant Insect". */
 export const SUMMONED_CREATURE_INSTRUCTION =
-  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses; a form's optionId is the spell's name for that choice. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. The creature then has its own turn, directly after its caster's.";
+  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses; a form's optionId is the spell's name for that choice. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. With requiresCasterSight, value.casterSightFacts has the same distanceFeet. The creature then has its own turn, directly after its caster's.";
 
 /** SRD 5.2.1 "Daylight" (ASSUMPTIONS A168). */
 export const SUNLIGHT_AREA_INSTRUCTION =

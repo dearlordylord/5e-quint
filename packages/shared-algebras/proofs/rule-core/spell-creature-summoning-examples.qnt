@@ -7,6 +7,7 @@ module spellCreatureSummoningExamples {
   // One of three creature types, within 30 feet.
   pure val STEED: Summoning = {
     rangeFeet: 30,
+    needsSight: false,
     forms: 3,
     departure: {
       atZeroHitPoints: true,
@@ -25,9 +26,11 @@ module spellCreatureSummoningExamples {
       whenSpellEnds: false,
     },
   }
-  // One of three creatures within 60 feet, for as long as the spell lasts.
+  // One of three creatures in a space that the caster sees within 60 feet, for
+  // as long as the spell lasts.
   pure val INSECT: Summoning = {
     rangeFeet: 60,
+    needsSight: true,
     forms: 3,
     departure: {
       atZeroHitPoints: true,
@@ -49,6 +52,7 @@ module spellCreatureSummoningExamples {
     creature: "first",
     form: 1,
     distanceFeet: 30,
+    seen: true,
   }
 
   pure def ids(battle: Battle): List[str] =
@@ -66,6 +70,13 @@ module spellCreatureSummoningExamples {
       assert(not(castingIsLegal(BATTLE, { ...CASTING, form: 0 }, STEED))),
       assert(not(castingIsLegal(BATTLE, { ...CASTING, distanceFeet: 31 }, STEED))),
       assert(not(castingIsLegal(BATTLE, { ...CASTING, creature: "enemy" }, STEED))),
+    }
+
+  run test_creature_summoning_needs_sight_only_where_the_spell_says_so =
+    all {
+      assert(castingIsLegal(BATTLE, { ...CASTING, seen: false }, STEED)),
+      assert(castingIsLegal(BATTLE, CASTING, INSECT)),
+      assert(not(castingIsLegal(BATTLE, { ...CASTING, seen: false }, INSECT))),
     }
 
   run test_creature_summoning_acts_directly_after_its_summoner = {

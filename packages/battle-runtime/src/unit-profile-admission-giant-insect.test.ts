@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit:giant_insect
 //
 // RAW: .references/srd-5.2.1/spells.md:2735-2820, "Giant Insect".
+import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -25,6 +26,7 @@ import {
   steedBattle,
   steedId as insectId,
   turnEnded,
+  type Placement,
 } from "./find-steed.test-support.ts";
 import {
   battleActSpellPresentation,
@@ -41,18 +43,26 @@ import {
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   maybeSpellAct,
+  POINT_IN_PLAIN_VIEW,
   spellAct,
+  summonedCreaturePlacementFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const giantInsectUnitId = "giant_insect";
 const FORMS = { centipede: 1, spider: 2, wasp: 3 } as const;
 type Form = keyof typeof FORMS;
+/** The caster's view of the space 5 feet away that the tests answer with. */
+const SPACE_IN_VIEW = { ...POINT_IN_PLAIN_VIEW, distanceFeet: movementFeet(5) };
 
-const battle = () =>
+const battle = (input: Parameters<typeof steedBattle>[0] = {}) =>
   steedBattle({
+    ...input,
     preparedSpells: [spellRecord(giantInsectUnitId)],
-    spellSlots: [4, 5, 6].map((spellLevel) => ({ spellLevel, count: 1 })),
+    spellSlots: ([4, 5, 6] as const).map((spellLevel) => ({
+      spellLevel,
+      count: 1,
+    })),
   });
 
 const withInsect = (form: Form, slotLevel = 4): BattleRuntimeSession =>
@@ -160,6 +170,7 @@ describe("Giant Insect", () => {
         kind: "summonedCreaturePlacement",
         summonerId: spellCasterId,
         rangeFeet: 60,
+        requiresCasterSight: true,
         forms: (["centipede", "spider", "wasp"] as const).map((optionId) => ({
           formOrdinal: FORMS[optionId],
           optionId,
@@ -168,6 +179,83 @@ describe("Giant Insect", () => {
         })),
       }),
     ]);
+  });
+
+  // "It manifests in an unoccupied space you can see within range."
+  test.each<[string, Placement, string]>([
+    [
+      "a space 65 feet away",
+      { distanceFeet: movementFeet(65) },
+      "The summoned creature must appear within 60 feet of the caster.",
+    ],
+    [
+      "a space behind a wall",
+      { casterSightFacts: { ...SPACE_IN_VIEW, hasSightLine: false } },
+      "The caster must see the unoccupied space the summoned creature appears in.",
+    ],
+    [
+      "a space in darkness",
+      { casterSightFacts: { ...SPACE_IN_VIEW, illumination: "darkness" } },
+      "The caster must see the unoccupied space the summoned creature appears in.",
+    ],
+    [
+      "a view of a space at another distance",
+      {
+        casterSightFacts: { ...SPACE_IN_VIEW, distanceFeet: movementFeet(10) },
+      },
+      "The caster's view must be of the space the summoned creature appears in, at the same distance.",
+    ],
+  ])("refuses %s and can be answered again", (_name, placement, message) => {
+    const session = battle();
+    const refused = castSteed(session, placement, 4, giantInsectUnitId);
+    expect(refused).toMatchObject({
+      tag: "invalid",
+      resolution: { reason: "invalidFill", message },
+    });
+    expect(refused.resolution.session.state).toBe(session.state);
+    expect(
+      has(settled(castSteed(session, {}, 4, giantInsectUnitId)), insectId),
+    ).toBe(true);
+  });
+
+  test("asks for the caster's view of the space when it is left out", () => {
+    const session = battle();
+    const act = spellAct({
+      session,
+      spellId: giantInsectUnitId,
+      slotLevel: 4,
+    });
+    expect(
+      answered(session, act, [
+        (result) => {
+          const { value, ...fill } = summonedCreaturePlacementFill(
+            transactionHoleForTest(result, "summonedCreaturePlacement"),
+          );
+          const { casterSightFacts, ...withoutView } = value;
+          expect(casterSightFacts).toEqual(SPACE_IN_VIEW);
+          return { ...fill, value: withoutView };
+        },
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        reason: "invalidFill",
+        message:
+          "The summoned creature must appear in a space its caster sees: supply casterSightFacts.",
+      },
+    });
+  });
+
+  test("a Blinded caster sees no space for it", () => {
+    const blinded = battle({ casterConditions: ["blinded"] });
+    expect(castSteed(blinded, {}, 4, giantInsectUnitId)).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        reason: "invalidFill",
+        message:
+          "The caster must see the unoccupied space the summoned creature appears in.",
+      },
+    });
   });
 
   // "AC 11 + the spell's level", "HP 30 + 10 for each spell level above 4",

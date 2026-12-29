@@ -72,6 +72,8 @@ export type SummoningCast = {
 /** A spell that brings a creature with a Stat Block into the battle. */
 export type SpellCreatureSummoning = {
   readonly rangeFeet: MovementFeet;
+  /** The caster must see the space that the creature appears in. */
+  readonly requiresCasterSight?: true;
   /** The creatures the caster chooses from, in the order the spell lists them. */
   readonly forms: ReadonlyNonEmptyArray<{
     readonly formOrdinal: PositiveInteger;

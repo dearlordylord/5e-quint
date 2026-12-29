@@ -138,7 +138,7 @@ export const turnEnded = (session: BattleRuntimeSession) =>
     ),
   );
 
-/** A hit of the acting creature's first attack, for its dice of `die`. */
+/** A hit of the acting creature's first attack, with `die` for each of its dice. */
 export function attacked(
   session: BattleRuntimeSession,
   attackerId: CombatantId,
@@ -169,10 +169,15 @@ export function attacked(
           ...optionalProperty("rollMode", roll.rollMode),
         });
       },
-      (result) =>
-        damageRollFillWithGroups(transactionHoleForTest(result, "rolledDice"), [
-          [die],
-        ]),
+      (result) => {
+        const roll = transactionHoleForTest(result, "rolledDice");
+        if (!("damageDice" in roll))
+          throw new Error("Expected an attack's damage dice.");
+        return damageRollFillWithGroups(
+          roll,
+          roll.damageDice.groups.map(({ dice }) => Array(dice).fill(die)),
+        );
+      },
       ...(disposition === undefined
         ? []
         : [

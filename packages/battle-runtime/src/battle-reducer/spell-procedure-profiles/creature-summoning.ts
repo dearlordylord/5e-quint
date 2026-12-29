@@ -44,6 +44,7 @@ import type {
   SummoningCast,
 } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import { optionalProperty } from "../../optional-property.ts";
+import { casterSeesPoint } from "../caster-sight.ts";
 import { mapReadonlyNonEmptyArray } from "../../readonly-non-empty-array.ts";
 import {
   printedSummonableCreatures,
@@ -293,6 +294,9 @@ function admitMechanics(
           size,
         }),
       ),
+      ...(mechanics.placement === undefined
+        ? {}
+        : { requiresCasterSight: true as const }),
       departure: departureFacts(mechanics),
       ...optionalProperty("stay", stay),
       mountOfSummoner: mechanics.mount !== undefined,
@@ -362,6 +366,10 @@ function placementHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     summonerId,
     rangeFeet: invocation.summoning.rangeFeet,
+    ...optionalProperty(
+      "requiresCasterSight",
+      invocation.summoning.requiresCasterSight,
+    ),
     forms: invocation.summoning.forms,
     requiresTableSpatialFact: true,
   };
@@ -379,16 +387,46 @@ function discoverCastAct(
   ];
 }
 
+/** Why the space isn't one that the caster sees, if it has to be, or null. */
+function casterSightIssue(
+  { input, actorId, invocation }: ResolveInput,
+  { distanceFeet, casterSightFacts }: PlacementFill["value"],
+): string | null {
+  if (invocation.summoning.requiresCasterSight === undefined)
+    return casterSightFacts === undefined
+      ? null
+      : "Caster sight facts apply only to a creature that appears in a space its caster must see.";
+  if (casterSightFacts === undefined)
+    return "The summoned creature must appear in a space its caster sees: supply casterSightFacts.";
+  if (casterSightFacts.distanceFeet !== distanceFeet)
+    return "The caster's view must be of the space the summoned creature appears in, at the same distance.";
+  return casterSeesPoint({
+    state: input.state,
+    casterId: actorId,
+    battleObserverSenses: input.battleObserverSenses,
+    sightFacts: casterSightFacts,
+  })
+    ? null
+    : "The caster must see the unoccupied space the summoned creature appears in.";
+}
+
 /** Why the table's answer isn't a creature the spell can summon, or null. */
 function placementIssue(
-  { input: { state }, actorId, invocation }: ResolveInput,
-  { combatantId, formOrdinal, distanceFeet }: PlacementFill["value"],
+  resolution: ResolveInput,
+  placement: PlacementFill["value"],
 ): string | null {
-  const { summoning, spellCombiningKey } = invocation;
+  const {
+    input: { state },
+    actorId,
+    invocation: { summoning, spellCombiningKey },
+  } = resolution;
+  const { combatantId, formOrdinal, distanceFeet } = placement;
   if (!summoning.forms.some((form) => form.formOrdinal === formOrdinal))
     return "The summoned creature must be one of the spell's forms.";
   if (distanceFeet > summoning.rangeFeet)
     return `The summoned creature must appear within ${summoning.rangeFeet} feet of the caster.`;
+  const sightIssue = casterSightIssue(resolution, placement);
+  if (sightIssue !== null) return sightIssue;
   // The new creature may take the id of the one it replaces.
   return combatantIdIsTaken(state, combatantId) &&
     !creaturesReplacedBySummoning(state, actorId, spellCombiningKey).includes(
@@ -501,6 +539,7 @@ export const creatureSummoningProfile: SpellProcedureDeclaration<
       actionCost: Schema.Literals(["magicAction", "bonusAction"]),
       summoning: Schema.Struct({
         rangeFeet: MovementFeet,
+        requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
         forms: SpellCreatureSummoningFormsSchema,
         departure: Schema.Struct({
           atZeroHitPoints: Schema.Boolean,

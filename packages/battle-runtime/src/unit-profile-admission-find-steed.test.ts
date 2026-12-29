@@ -36,6 +36,7 @@ import {
 } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   maybeSpellAct,
+  POINT_IN_PLAIN_VIEW,
   spellAct,
   summonedCreaturePlacementFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -179,6 +180,12 @@ describe("Find Steed", () => {
       "a space 35 feet away",
       { distanceFeet: movementFeet(35) },
       "The summoned creature must appear within 30 feet of the caster.",
+    ],
+    // "an unoccupied space of your choice within range"
+    [
+      "the caster's view of a space that it needn't see",
+      { casterSightFacts: POINT_IN_PLAIN_VIEW },
+      "Caster sight facts apply only to a creature that appears in a space its caster must see.",
     ],
     [
       "the id of another creature",

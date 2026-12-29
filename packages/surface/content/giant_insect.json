@@ -387,6 +387,10 @@
         }
       ]
     },
+    "placement": {
+      "chooser": "caster",
+      "kind": "visible_unoccupied_space_within_range"
+    },
     "range": {
       "feet": 60,
       "kind": "point"

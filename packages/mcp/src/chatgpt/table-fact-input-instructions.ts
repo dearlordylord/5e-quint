@@ -113,7 +113,9 @@ const FACT_INSTRUCTIONS: readonly {
   },
   {
     applies: (hole) =>
-      hole.kind === "spellAreaChoice" && hole.requiresCasterSight === true,
+      (hole.kind === "spellAreaChoice" ||
+        hole.kind === "summonedCreaturePlacement") &&
+      hole.requiresCasterSight === true,
     instruction: CASTER_SIGHT_INSTRUCTION,
   },
   {

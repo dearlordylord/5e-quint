@@ -5048,6 +5048,7 @@ const BattleHolePayloadMembers = [
     sourceProcedureRef: BattleProcedureExecutionRef,
     summonerId: CombatantId,
     rangeFeet: MovementFeet,
+    requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
     forms: SpellCreatureSummoningFormsSchema,
     requiresTableSpatialFact: Schema.Literal(true),
   }),
@@ -7401,6 +7402,7 @@ const battleFillUnionSchema = () =>
         positionId: BattleTablePositionId,
         distanceFeet: MovementFeet,
         occupancy: Schema.Literal("unoccupied"),
+        casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
       }),
     }),
     Schema.Struct({
