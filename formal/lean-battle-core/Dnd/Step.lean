@@ -191,9 +191,15 @@ def Cost.takes (p : Cost) : Counter → Bool
   -- No price has healing in it. `Creature.unhealing` asks for it.
   | .healing => false
 
-/-- The steps that `p` takes from `c`. -/
+/-- SRD "Crawling": each foot costs one extra foot on ordinary terrain.
+Distances and prices here are in steps of 5 feet. Difficult Terrain needs its own supplied facts. -/
+def Crawling.cost (distance : Nat) : Nat := distance + distance
+
+/-- The movement spent on `p`, with Crawling applied only to traveled distance.
+Standing remains a separate fixed payment even while the creature is Prone. -/
 def Creature.stepsDue (c : Creature) (p : Cost) : Nat :=
-  p.budget.movement + if p.halfSpeed then max 1 (c.speedOf .walk / 2) else 0
+  (if p.travels && c.has .prone then Crawling.cost p.budget.movement else p.budget.movement) +
+    if p.halfSpeed then max 1 (c.speedOf .walk / 2) else 0
 
 /-- Attack number `n` of the stat block. A number that there is not is the first one. -/
 def Creature.attack (c : Creature) (n : Nat) : Weapon := (c.weapon :: c.moreAttacks).getD n c.weapon
@@ -414,7 +420,7 @@ def Amount.eval (rs : RuleSet) (c : Creature) : Amount → Nat
   | .plain n => n
   | .extraAttacks => rs.extraAttacks c
   | .multiattack => (rs.multiattack c).length
-  | .speed k => min 100 (if c.effects.any (fun e => (e.kind.barsOn c).contains .movement) then 0 else c.speedOf k)
+  | .speed k => min 100 (c.effectiveSpeed k)
   | .halfSpeed k => min 100 (c.speedOf k / 2)
 
 /-- How many of them must not be the Magic action. -/
@@ -982,10 +988,14 @@ def State.inRole (s : State) (r : CreatureId) (c : Creature) (ctx : Ctx) : Role 
 def State.holds (s : State) (x y : CreatureId) (tag : ConditionTag) : Bool :=
   (s.creature? y).any fun d => d.effects.any fun e => e.source == x && (e.kind.tagsOn d).contains tag
 
+/-- Known eligibility shared by offered target selection and its response. -/
+def State.eachCandidate (s : State) (r : CreatureId) (spec : ReactionSpec) (t : CreatureId) : Bool :=
+  t != r && (spec.forced || s.together r t) && (s.creature? t).any fun d =>
+    d.life != .dead && spec.eachRequires.all (s.meets t d)
+
 /-- The creatures that a consequence of `r` is about. The dead are nobody. -/
 def State.everybody (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec) (who : Others) : List CreatureId :=
-  let all := (List.range s.roster.length).filter fun t => t != r && (spec.forced || s.together r t) && (s.creature? t).any fun d =>
-    d.life != .dead && spec.eachRequires.all (s.meets t d) && match who with
+  let all := (List.range s.roster.length).filter fun t => s.eachCandidate r spec t && match who with
       | .told f => ctx.facts.says t f
       | .targetAnd f => t == ctx.target || ctx.facts.says t f
       | .tied tag => s.holds r t tag || s.holds t r tag
@@ -1108,7 +1118,7 @@ def eligible (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec : Rea
     Bool :=
   match s.creature? r, s.creature? ctx.source with
   | some c, some d =>
-    (c.life == .alive) != spec.posthumous && (spec.forced || s.together r ctx.source) && s.inRole r c ctx spec.role && rs.stands s ctx spec.trigger &&
+    spec.allowsResponderLife c.life && (spec.forced || s.together r ctx.source) && s.inRole r c ctx spec.role && rs.stands s ctx spec.trigger &&
       s.standing ctx r spec && (spec.forced || !ctx.facts.says r (.cannotReact spec.id)) &&
       spec.requires.all (s.meets r c) && spec.sourceRequires.all (s.meets ctx.source d) &&
       (spec.targetRequires.isEmpty ||
@@ -1189,12 +1199,131 @@ def consequences (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec) 
   | .each _, _ | _, none => [consequence s ctx r spec]
   | _, some k => if s.causers r k = [] then [consequence s ctx r spec] else (s.causers r k).map (plea s ctx r spec k)
 
+/-- The targets a body runs against. -/
+def Targeting.resolve (a : CreatureId) (targets : List CreatureId) :
+    Targeting → Except Rejection (List CreatureId)
+  | .self => if targets = [] then .ok [a] else .error .wrongTargets
+  | .creatures max _ others repeats =>
+    if targets ≠ [] ∧ targets.length ≤ max ∧ (repeats = true ∨ targets.Nodup) ∧ (others = true → a ∉ targets) then .ok targets
+    else .error .wrongTargets
+
+def Targeting.admits : Targeting → Life → Bool
+  | .self, _ => true
+  | .creatures _ dying .., life => life == .alive || (dying && life == .dying)
+
+/-- Where the target is matters for everybody but the actor itself. -/
+def Targeting.places : Targeting → Facts → CreatureId → Bool
+  | .self, _, _ => true
+  | .creatures .., facts, id => facts.reaches id
+
+/-- The selected set of a response. These are all asserted IDs, before roster
+filtering or the response's maximum is applied. Repeated facts are idempotent. -/
+structure ResponseSelection where
+  fact : Fact
+  actor : CreatureId
+  targeting : Targeting
+  allowed : List CreatureId
+  most : Option Nat
+  deriving DecidableEq, Repr
+
+def ResponseSelection.targets (selection : ResponseSelection) (facts : Facts) : List CreatureId :=
+  ((facts.said.filter (·.2 == selection.fact)).map (·.1)).eraseDups
+
+/-- A checked selected set, never filtered or truncated. -/
+def ResponseSelection.checked (selection : ResponseSelection) (facts : Facts) : Option (List CreatureId) :=
+  match selection.targeting.resolve selection.actor (selection.targets facts) with
+  | .error _ => none
+  | .ok _ => if (selection.targets facts).all selection.allowed.contains &&
+      selection.most.all (fun n => decide ((selection.targets facts).length ≤ n)) &&
+      (selection.targets facts).all (selection.targeting.places facts)
+      then some (selection.targets facts) else none
+
+def ResponseSelection.accepts (selection : ResponseSelection) (facts : Facts) : Bool :=
+  (selection.checked facts).isSome
+
+/-- The current model-known candidates. The fact supplied with the response
+still owns geometry and any history that the model does not record. Compulsory
+or other unsupported shapes have no optional selected-response contract. -/
+def State.responseSelection (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec) : Option ResponseSelection :=
+  if spec.compulsory then none else
+  match spec.responseTargeting, spec.aim with
+  | some chosen, .each (.told fact) => some {
+      fact, actor := r, targeting := chosen.targeting, most := spec.most
+      allowed := (List.range s.roster.length).filter fun t =>
+        s.eachCandidate r spec t &&
+        (s.creature? t).any (fun c => chosen.targeting.admits c.life) &&
+        chosen.except.all (fun participant => t != match participant with
+          | .source => ctx.source | .target => ctx.target) }
+  | _, _ => none
+
+
+theorem State.responseSelection_each {s : State} {ctx : Ctx} {r : CreatureId}
+    {spec : ReactionSpec} {selection : ResponseSelection}
+    (hs : s.responseSelection ctx r spec = some selection) : ∃ fact, spec.aim = .each (.told fact) := by
+  unfold State.responseSelection at hs
+  split at hs
+  · cases hs
+  · split at hs
+    · exact ⟨_, by assumption⟩
+    · cases hs
+
+private theorem selected_nodup (xs : List CreatureId) : xs.eraseDups.Nodup := by
+  match xs with
+  | [] => simp
+  | a :: rest =>
+    rw [List.eraseDups_cons, List.nodup_cons]
+    exact ⟨by simp, selected_nodup (rest.filter fun b => !b == a)⟩
+termination_by xs.length
+decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le ..)
+
+/-- Checked selection preserves every asserted ID; only validity is tested. -/
+theorem ResponseSelection.checked_spec {selection : ResponseSelection} {facts : Facts}
+    {targets : List CreatureId} (h : selection.checked facts = some targets) :
+    targets = selection.targets facts ∧ targets.Nodup ∧
+      (∀ t ∈ targets, t ∈ selection.allowed) ∧
+      ∀ n, selection.most = some n → targets.length ≤ n := by
+  unfold ResponseSelection.checked at h
+  split at h
+  · cases h
+  · split at h
+    · rename_i valid
+      cases h
+      simp only [Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem] at valid
+      refine ⟨rfl, selected_nodup _, valid.1.1, ?_⟩
+      intro n hn
+      have := valid.1.2
+      simpa [hn] using this
+    · cases h
+
+/-- Every checked response target exists, before payment or filtering. -/
+theorem State.responseSelection_sub {s : State} {ctx : Ctx} {r : CreatureId}
+    {spec : ReactionSpec} {selection : ResponseSelection} {facts : Facts} {targets : List CreatureId}
+    (hs : s.responseSelection ctx r spec = some selection)
+    (ht : selection.checked facts = some targets) :
+    targets.length ≤ s.roster.length ∧ ∀ t ∈ targets, t < s.roster.length := by
+  have hc := (ResponseSelection.checked_spec ht).2.2.1
+  unfold State.responseSelection at hs
+  split at hs
+  · cases hs
+  · split at hs
+    · cases hs
+      have sub : targets ⊆ List.range s.roster.length := fun t ht =>
+        (List.mem_filter.mp (hc t ht)).1
+      exact ⟨by simpa using (ResponseSelection.checked_spec ht).2.1.length_le_of_subset sub,
+        fun t ht => List.mem_range.mp (sub ht)⟩
+    · cases hs
+
 /-- What an answer that is taken puts on the stack. If it is about several creatures the caller says which with it. -/
 def response (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec) (facts : Facts) : Frame :=
-  match spec.aim with
-  | .each who => .volley r spec.shared (s.everybody { ctx with facts } r spec who)
-      { facts with castTargeting := none, magic := spec.magic, school := none, level := s.sprung r spec, attack := ctx.facts.attack, stake := stakes spec.body } spec.body
-  | _ => reaction s ctx r spec facts
+  match s.responseSelection ctx r spec with
+  | some selection => match selection.checked facts with
+    | some targets => .volley r spec.shared targets
+        { facts with castTargeting := none, magic := spec.magic, school := none, level := s.sprung r spec, attack := ctx.facts.attack, stake := stakes spec.body } spec.body
+    | none => .proc { source := r, target := r } []
+  | none => match spec.aim with
+    | .each who => .volley r spec.shared (s.everybody { ctx with facts } r spec who)
+        { facts with castTargeting := none, magic := spec.magic, school := none, level := s.sprung r spec, attack := ctx.facts.attack, stake := stakes spec.body } spec.body
+    | _ => reaction s ctx r spec facts
 
 /-- In roster order, but the source of what has happened comes last. So it decides about its own roll
 when the others have answered it, and a Smite is not wasted on a hit that a Shield stops. -/
@@ -1302,12 +1431,14 @@ def turnFrames (rs : RuleSet) (s : State) (t : Trigger) (facts : Facts := {}) : 
 
 /-! ## What the top frame needs -/
 
+
 inductive Need
   | d20 (mode : RollMode) (extra : Span)
   /-- The answer is one sum for each group. -/
   | dice (groups : List DiceGroup)
   /-- `attacks`: the attacks that it can be made with, if it is a weapon attack. -/
   | choice (reaction : ReactionId) (attacks : Option (List Nat) := none) (must : Bool := false)
+      (selection : Option ResponseSelection := none)
   /-- A legendary action, or `.decline`. -/
   | window
   deriving DecidableEq, Repr
@@ -1381,10 +1512,12 @@ def Need.reject : Need → Input → Option Rejection
     if (mode = .normal) ≠ (second = none) then some .wrongD20Count
     else if extra.lo ≤ n ∧ n ≤ extra.hi then none else some .diceOutOfBounds
   | .dice groups, .dice ns => if DiceTotals groups ns then none else some .diceOutOfBounds
-  | .choice id attacks _, .react id' facts =>
+  | .choice id attacks _ selection, .react id' facts =>
     if id ≠ id' then some .unexpectedInput
-    else if attacks.all (·.contains facts.attack) then none else some .featureUnavailable
-  | .choice _ _ must, .decline => if must then some .unexpectedInput else none
+    else if attacks.all (·.contains facts.attack) then
+      if selection.all (·.accepts facts) then none else some .wrongTargets
+    else some .featureUnavailable
+  | .choice _ _ must _, .decline => if must then some .unexpectedInput else none
   | .window, .decline => none
   | _, _ => some .unexpectedInput
 
@@ -1802,7 +1935,8 @@ def State.mayLegend (rs : RuleSet) (s : State) (r : CreatureId) : Bool :=
 /-- The top frame, seen as the thing to answer. -/
 def Frame.need (rs : RuleSet) (s : State) : Frame → Option Need
   | .offer r spec ctx =>
-    if eligible rs s ctx r spec then some (.choice spec.id ((s.creature? r).bind (s.choices ctx r spec)) spec.compulsory) else none
+    if eligible rs s ctx r spec then some (.choice spec.id ((s.creature? r).bind (s.choices ctx r spec)) spec.compulsory
+      (s.responseSelection ctx r spec)) else none
   | .proc _ [] => none
   | .proc ctx (i :: _) => Dnd.need rs s ctx i
   | .volley a packets .. => (s.creature? a).map fun c => .dice (packets.map (·.dice.group c 1))
@@ -1866,36 +2000,38 @@ def startFrames (rs : RuleSet) (s : State) : List Frame :=
 after its Death Saving Throw passes by itself (`settle`). -/
 def nextTurn (rs : RuleSet) (s : State) : State := unwind rs (startFrames rs s.passTurn) s.passTurn
 
+/-- SRD "Legendary Actions": "immediately after another creature's turn". Whoever has a use left is
+asked, in roster order, when everything else at the end of the turn is done. -/
+def State.windows (s : State) : List Frame :=
+  ((List.range s.roster.length).filter fun r => s.actorId? != some r &&
+    (s.creature? r).any (0 < ·.budget.legendary)).map .window
+
+/-- The turn is over, and what happens at its end is due. -/
+def endTurn (rs : RuleSet) (s : State) (facts : Facts := {}) : State :=
+  { s with stack := turnFrames rs s .turnEnds facts ++ s.windows, ending := true, heard := facts }
+
+/-- Finish the current procedures before ending a down actor's turn. Scheduling the shared
+end frames sets `ending` once; later answers resume those frames without scheduling them again. -/
+def unwindTurn (rs : RuleSet) (s : State) : State :=
+  let s := unwind rs s.stack s
+  if s.stack = [] ∧ s.ending = false ∧ s.aliveAt s.turn = false then
+    let s := endTurn rs s s.heard
+    unwind rs s.stack s
+  else s
+
 /-- Stops a decided battle. Otherwise finds the next Hole, and passes the turn if it
 was ended or if the creature whose turn it is cannot use it. -/
 def settle (rs : RuleSet) (s : State) : State :=
   match s.outcome? with
   | some w => { s with stack := [], winner := some w }
   | none =>
-    let s := unwind rs s.stack s
+    let s := unwindTurn rs s
     if s.stack = [] ∧ (s.ending = true ∨ s.aliveAt s.turn = false) then nextTurn rs s else s
 
 /-! ## Commands -/
 
 def RuleSet.action? (rs : RuleSet) (id : ActionId) : Option ActionSpec :=
   rs.actions.find? (·.id = id)
-
-/-- The targets a body runs against. -/
-def Targeting.resolve (a : CreatureId) (targets : List CreatureId) :
-    Targeting → Except Rejection (List CreatureId)
-  | .self => if targets = [] then .ok [a] else .error .wrongTargets
-  | .creatures max _ others repeats =>
-    if targets ≠ [] ∧ targets.length ≤ max ∧ (repeats = true ∨ targets.Nodup) ∧ (others = true → a ∉ targets) then .ok targets
-    else .error .wrongTargets
-
-def Targeting.admits : Targeting → Life → Bool
-  | .self, _ => true
-  | .creatures _ dying .., life => life == .alive || (dying && life == .dying)
-
-/-- Where the target is matters for everybody but the actor itself. -/
-def Targeting.places : Targeting → Facts → CreatureId → Bool
-  | .self, _, _ => true
-  | .creatures .., facts, id => facts.reaches id
 
 /-- The first target that is not allowed. -/
 def State.badTarget (s : State) (t : Targeting) (facts : Facts) : List CreatureId → Option Rejection
@@ -1996,16 +2132,6 @@ def useAction (rs : RuleSet) (s : State) (a : CreatureId) (actor : Creature) (id
         if (s.aimed a spec facts targets).all (s.suits a spec facts) = true ∧ spec.allows actor facts targets = true then
           .ok (settle rs (launch rs s a spec (s.aimed a spec facts targets) facts))
         else .error .wrongTargets
-
-/-- SRD "Legendary Actions": "immediately after another creature's turn". Whoever has a use left is
-asked, in roster order, when everything else at the end of the turn is done. -/
-def State.windows (s : State) : List Frame :=
-  ((List.range s.roster.length).filter fun r => s.actorId? != some r &&
-    (s.creature? r).any (0 < ·.budget.legendary)).map .window
-
-/-- The turn is over, and what happens at its end is due. -/
-def endTurn (rs : RuleSet) (s : State) (facts : Facts := {}) : State :=
-  { s with stack := turnFrames rs s .turnEnds facts ++ s.windows, ending := true, heard := facts }
 
 /-- A legendary action of `r`, on top of what is left of the end of the turn. -/
 def useLegendary (rs : RuleSet) (s : State) (r : CreatureId) (rest : List Frame) (id : ActionId)

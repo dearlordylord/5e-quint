@@ -8,8 +8,7 @@
 // Ray of Enfeeblement sears Undead with Turn Undead. The table answers only
 // what the tools ask, to end_battle.
 import { combatantId } from "@dnd/battle-runtime";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { Schema } from "effect";
+import { statBlockId } from "@dnd/shared/game-facts";
 import { describe, expect, it } from "vitest";
 import {
   characterSheet,
@@ -25,18 +24,11 @@ import {
   druidLevelEightKnownFormStatBlockIds,
   druidLevelPathScenario,
 } from "../../character-creation-runtime/src/druid-level-path-scenario.test-support.ts";
-import {
-  classUnitId,
-  finalizeCharacterDraft,
-} from "../../character-creation-runtime/src/index.ts";
 import { monkLevelPathScenario } from "../../character-creation-runtime/src/monk-level-path-scenario.test-support.ts";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import {
-  completeSupportedProgressionDraft,
-  manifestFixtureOptionIds,
-  testProgression,
-} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
+import { inSphere, saves } from "./area-feature-answers.test-support.ts";
+import { dragonbornFighter } from "./attack-sequence-battle.test-support.ts";
 import {
   attacksFrom,
   declines,
@@ -49,7 +41,6 @@ import {
   ogre,
 } from "./damage-reaction-battle.test-support.ts";
 import {
-  MISMATCH,
   RESISTANCE_DIE,
   WRONG_D4,
   actsUpTo,
@@ -63,13 +54,12 @@ import {
 } from "./lowering-dice-play.test-support.ts";
 import {
   castsAtOnly,
+  redirects,
   redirectsAt,
 } from "./spell-target-answers.test-support.ts";
 import {
-  type Answer,
   DRAGONBORN,
   FIGHTER,
-  type Json,
   MONK,
   OGRE,
   SURFACES,
@@ -168,101 +158,7 @@ const zombie = (id: string, initiative: number) =>
     srdStatBlock(statBlockId("stat_block_zombie")),
   );
 
-function dragonbornFighter() {
-  const finalized = finalizeCharacterDraft({
-    draft: completeSupportedProgressionDraft({
-      draftId: "draft:dragonborn-fighter",
-      unitLibrary,
-      fixtureOptionIds: manifestFixtureOptionIds,
-      progression: testProgression(
-        unitLibrary,
-        classUnitId(unitId("class_fighter")),
-        5,
-      ),
-      speciesUnitId: unitId("species_dragonborn"),
-    }),
-    unitLibrary,
-  });
-  if (finalized.tag !== "ready") throw new Error("Expected a legal Fighter.");
-  return finalized.build;
-}
-
 const RAY_DIE = "Source damage roll penalty (1d8)";
-const AreaInputSchema = Schema.Struct({
-  areaInput: Schema.Struct({ originAnchorId: Schema.String }),
-});
-const InRangeSchema = Schema.Struct({
-  targetSpatialFactRequest: Schema.Record(Schema.String, Schema.Unknown),
-});
-const RerollsSchema = Schema.Struct({
-  failedSavingThrowRerolls: Schema.Array(
-    Schema.Struct({ effectKind: Schema.String, rollerId: Schema.String }),
-  ),
-});
-/** The rerolls the question offers to this creature, all declined. */
-const declinedRerolls = (hole: Json, targetId: string) =>
-  Schema.is(RerollsSchema)(hole)
-    ? hole.failedSavingThrowRerolls
-        .filter(({ rollerId }) => rollerId === targetId)
-        .map(({ effectKind }) => ({ kind: "decline", effectKind }))
-    : [];
-
-/**
- * The creatures fail or succeed on their saves as listed, and take no reroll.
- * They are in the area or the range that the question asks about.
- */
-const saves =
-  (outcomes: Readonly<Record<string, boolean>>): Answer =>
-  (hole) => {
-    if (hole.kind !== "savingThrowOutcome") return undefined;
-    const targetIds = Object.keys(outcomes);
-    const value = {
-      outcomes: Object.entries(outcomes).map(([targetId, succeeded]) => {
-        const rerolls = declinedRerolls(hole, targetId);
-        return {
-          targetId,
-          succeeded,
-          d20TestRoll: { tag: "single", naturalD20: succeeded ? 18 : 2 },
-          ...(rerolls.length === 0 ? {} : { d20TestRerolls: rerolls }),
-        };
-      }),
-    };
-    if (Schema.is(AreaInputSchema)(hole))
-      return {
-        value: {
-          ...value,
-          area: {
-            originAnchorId: hole.areaInput.originAnchorId,
-            affectedTargetIds: targetIds,
-          },
-        },
-      };
-    if (Schema.is(InRangeSchema)(hole))
-      return {
-        value,
-        spatialFacts: targetIds.map((targetId) => ({
-          ...hole.targetSpatialFactRequest,
-          targetId,
-        })),
-      };
-    return { value };
-  };
-
-const SphereSchema = Schema.Struct({
-  sphereFactRequest: Schema.Record(Schema.String, Schema.Unknown),
-});
-/** These creatures are in the feature's Sphere. */
-const inSphere =
-  (...targetIds: readonly string[]): Answer =>
-  (hole) =>
-    Schema.is(SphereSchema)(hole)
-      ? { spatialFacts: [{ ...hole.sphereFactRequest, targetIds }] }
-      : undefined;
-
-const redirects: Answer = (hole) =>
-  hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
-    ? { value: "use" }
-    : undefined;
 const WRONG_D8 = [[9], [1, 2]] as const;
 
 describe.each(SURFACES)(
@@ -293,7 +189,10 @@ describe.each(SURFACES)(
             rollsFor("Area damage replacement (2d10)", [5, 5]),
           ]),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const breathed = await answersRest(table, [
           rollsFor(RESISTANCE_DIE, [3]),
@@ -328,7 +227,10 @@ describe.each(SURFACES)(
             rollsFor("Magic Action healing (2d6)", [1, 1]),
           ]),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const aided = await answersRest(table, [
           lowersDamageOf(CLERIC, [3]),
@@ -365,7 +267,10 @@ describe.each(SURFACES)(
             rollsFor("Failed-save radiant damage (3d8)", [2, 3, 4]),
           ]),
         ).toBe(RAY_DIE);
-        expect(await refusals(table, WRONG_D8)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D8)).toEqual([
+          "filled die roll 9 is outside d8",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const seared = await answersRest(table, [rollsFor(RAY_DIE, [4])]);
         // 9 radiant less 4, for each Zombie that fails.
@@ -426,12 +331,18 @@ describe.each(SURFACES)(
             ),
           ),
         ).toBe(RAY_DIE);
-        expect(await refusals(table, WRONG_D8)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D8)).toEqual([
+          "filled die roll 9 is outside d8",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table, "checkpointProgress");
         expect(
           await leavesOpen(table, answersRest(table, [rollsFor(RAY_DIE, [3])])),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table, "checkpointProgress");
         const deflected = await answersRest(table, [
           rollsFor(RESISTANCE_DIE, [1]),

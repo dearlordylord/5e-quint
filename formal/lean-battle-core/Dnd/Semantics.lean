@@ -180,20 +180,39 @@ private theorem unwind_due (hs : rs.SingleBlows) (fs : List Frame) (s : State)
   rw [due_zero fun f hf => (h f hf).1] at this
   exact ⟨Nat.le_zero.mp this.1, this.2⟩
 
+private theorem unwindTurn_due (hs : rs.SingleBlows) {m : State}
+    (h : ∀ f ∈ m.stack, f.single = true) :
+    due (unwindTurn rs m).stack ≤ due m.stack ∧ ∀ f ∈ (unwindTurn rs m).stack, f.single = true := by
+  have hbase := unwind_due hs m.stack m h
+  unfold unwindTurn
+  dsimp only
+  split
+  · let p := unwind rs m.stack m
+    let e := endTurn rs p p.heard
+    have hsp : ∀ f ∈ e.stack, f.due = 0 ∧ f.single = true := by
+      intro f hf
+      rcases List.mem_append.mp hf with hf | hf
+      · obtain ⟨ctx, hf⟩ := mem_turnFrames hf; exact spawn_due hs hf
+      · obtain ⟨r, _, rfl, _⟩ := mem_windows.mp hf; exact ⟨rfl, rfl⟩
+    have ht := unwind_due hs e.stack e (fun f hf => (hsp f hf).2)
+    rw [due_zero fun f hf => (hsp f hf).1] at ht
+    exact ⟨Nat.le_trans ht.1 (Nat.zero_le _), ht.2⟩
+  · exact hbase
+
 private theorem settle_due (hs : rs.SingleBlows) {m : State} (h : ∀ f ∈ m.stack, f.single = true) :
     due (settle rs m).stack ≤ due m.stack ∧ ∀ f ∈ (settle rs m).stack, f.single = true := by
   unfold settle; split
   · exact ⟨Nat.zero_le _, by simp⟩
   · dsimp only
-    obtain ⟨h₁, h₂⟩ := unwind_due hs m.stack m h
+    obtain ⟨h₁, h₂⟩ := unwindTurn_due hs h
     split
-    · have hsp : ∀ f ∈ startFrames rs (unwind rs m.stack m).passTurn,
+    · have hsp : ∀ f ∈ startFrames rs (unwindTurn rs m).passTurn,
           f.due = 0 ∧ f.single = true := fun f hf => by
         rcases mem_startFrames hf with hf | ⟨a, op, _, _, rfl, hop⟩
         · obtain ⟨_, hf⟩ := mem_turnFrames hf; exact spawn_due hs hf
         · cases op <;> first | (cases hop; done) | exact ⟨rfl, rfl⟩
       obtain ⟨k₁, k₂⟩ := unwind_due hs
-        (startFrames rs (unwind rs m.stack m).passTurn) (unwind rs m.stack m).passTurn
+        (startFrames rs (unwindTurn rs m).passTurn) (unwindTurn rs m).passTurn
         fun f hf => (hsp f hf).2
       rw [due_zero fun f hf => (hsp f hf).1] at k₁
       exact ⟨Nat.le_trans k₁ (Nat.zero_le _), k₂⟩
@@ -277,7 +296,11 @@ private theorem step_blows (hs : rs.SingleBlows) {i : Input} (h : s.Ready rs)
     refine key _ (fun f hf => ?_) ?_
     · rcases List.mem_cons.mp hf with rfl | hf
       · have := hsingle (.offer r spec ctx) (by simp)
-        unfold response; cases spec.aim <;> exact this
+        unfold response; split
+        · split
+          · exact this
+          · rfl
+        · cases spec.aim <;> exact this
       · have := alterRoll_all (φ := fun f => f.single = true) (ctx := ctx) (as := spec.alters)
           (fun _ _ => rfl) (fun _ _ _ => rfl) (fun f hf => hsingle f (List.mem_cons_of_mem _ hf))
         exact this f hf
@@ -285,7 +308,9 @@ private theorem step_blows (hs : rs.SingleBlows) {i : Input} (h : s.Ready rs)
         unfold due; rw [alterRoll_map ctx spec.alters
           (fun x _ => by simp only [Frame.due, (Ctx.alters_keep spec.alters x).2.2]) fun _ _ _ => rfl]
       have hd : (response s ctx r spec fs).due = 0 := by
-        unfold response; cases spec.aim <;> simp [Frame.due, reaction]
+        unfold response; split
+        · split <;> rfl
+        · cases spec.aim <;> simp [Frame.due, reaction]
       simp [State.asks, hole, due_cons, hd, this]
   | @decline r spec ctx rest hole _ =>
     rw [hole] at hsingle

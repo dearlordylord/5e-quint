@@ -47,24 +47,24 @@ theorem attacks_favoured (he : e ∈ c.effects) (hk : e.kind = effect) :
     rs.attackMode c d ≠ .disadvantage ∧
       ((rs.contribution c).attackModes.dis + (rs.contribution d).defenseModes.dis = 0 →
         rs.attackMode c d = .advantage) :=
-  attackMode_favoured (.inl ⟨e, counts he hk, by rw [hk]; decide⟩)
+  attackMode_favoured (.inl ⟨e, counts he hk, by rw [hk]; change 0 < 1; decide⟩)
 
 /-- The same for attacks against a reckless creature. -/
 theorem attackers_favoured (he : e ∈ d.effects) (hk : e.kind = effect) :
     rs.attackMode c d ≠ .disadvantage ∧
       ((rs.contribution c).attackModes.dis + (rs.contribution d).defenseModes.dis = 0 →
         rs.attackMode c d = .advantage) :=
-  attackMode_favoured (.inr ⟨e, counts he hk, by rw [hk]; decide⟩)
+  attackMode_favoured (.inr ⟨e, counts he hk, by rw [hk]; change 0 < 1; decide⟩)
 
-/-- Reckless against Dodge is a normal roll, whatever other sources there are. -/
+/-- Reckless against available Dodge benefits is a normal roll, whatever other sources there are. -/
 theorem reckless_vs_dodger {m : Modes} {e' : EffectInstance} (he : e ∈ c.effects) (hk : e.kind = effect)
-    (he' : e' ∈ d.effects) (hk' : e'.kind = Dodge.effect) : rs.attackMode c d m = .normal :=
-  attackMode_cancels (.inl ⟨e, counts he hk, by rw [hk]; decide⟩) (.inr ⟨e', Dodge.counts he' hk', by rw [hk']; decide⟩)
+    (he' : e' ∈ d.effects) (hk' : e'.kind = Dodge.effect) (hb : Dodge.benefits d = true) : rs.attackMode c d m = .normal :=
+  attackMode_cancels (.inl ⟨e, counts he hk, by rw [hk]; change 0 < 1; decide⟩) (.inr ⟨e', Dodge.counts he' hk', by rw [hk', Dodge.available d hb]; decide⟩)
 
-/-- Anyone attacking a creature that is both reckless and Dodging rolls normally. -/
+/-- Anyone attacking a creature that is both reckless and benefiting from Dodge rolls normally. -/
 theorem vs_reckless_dodger {e' : EffectInstance} (he : e ∈ d.effects) (hk : e.kind = effect)
-    (he' : e' ∈ d.effects) (hk' : e'.kind = Dodge.effect) : rs.attackMode c d m = .normal :=
-  attackMode_cancels (.inr ⟨e, counts he hk, by rw [hk]; decide⟩) (.inr ⟨e', Dodge.counts he' hk', by rw [hk']; decide⟩)
+    (he' : e' ∈ d.effects) (hk' : e'.kind = Dodge.effect) (hb : Dodge.benefits d = true) : rs.attackMode c d m = .normal :=
+  attackMode_cancels (.inr ⟨e, counts he hk, by rw [hk]; change 0 < 1; decide⟩) (.inr ⟨e', Dodge.counts he' hk', by rw [hk', Dodge.available d hb]; decide⟩)
 
 /-- Making or suffering attacks, damage and 0 Hit Points do not end it. -/
 theorem survives_events (he : e ∈ c.effects) (hk : e.kind = effect) (m : Moment) :

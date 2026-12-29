@@ -63,14 +63,14 @@ def Zone.words (z : Zone) (name : String) : List (String × Fact) :=
 
 variable {rs : RuleSet} {s : State} {ctx : Ctx} {r : CreatureId} {c d e : Creature} {z : Zone}
 
-/-- A zone acts on a creature exactly if its maker is up and still has it, the caller says that the
+/-- A zone acts on a creature exactly if its maker is not dead and still has it, the caller says that the
 creature is there, it is not dead, the zone affects it, and it has not had its share of this turn.
 `hno`: its body is no weapon attack of the maker. -/
 theorem zone_acts {id : Nat} {t : Trigger} {f : Fact} (hno : s.choices ctx r (z.at_ id t f) c ≠ some [])
     (ht : t = .turnEnds ∨ ∃ n, t = .announced n) (hc : s.creature? r = some c)
     (hd : s.creature? ctx.source = some d) (he : s.creature? ctx.target = some e) :
     eligible rs s ctx r (z.at_ id t f) = true ↔
-      c.life = .alive ∧ (∃ x ∈ c.effects, x.kind.id = z.effect.id) ∧
+      c.life ≠ .dead ∧ (∃ x ∈ c.effects, x.kind.id = z.effect.id) ∧
         ctx.facts.says ctx.target f = true ∧ e.life ≠ .dead ∧ z.mark ∉ e.marks ∧
         ∀ x ∈ z.affects, s.meets ctx.target e x = true := by
   rw [mayReact_iff hc hd]
@@ -84,7 +84,7 @@ theorem zone_acts {id : Nat} {t : Trigger} {f : Fact} (hno : s.choices ctx r (z.
     obtain ht | ⟨e', he', hall⟩ := h.targetRequires
     · simp [Zone.at_] at ht
     · cases he.symm.trans he'
-      refine ⟨h.alive.mpr rfl, by simpa [State.meets] using hr, ho, by simpa [State.lifeOf, he] using hv, ?_, ?_⟩
+      refine ⟨by simpa [ReactionSpec.allowsResponderLife, Zone.at_] using h.lifeAllowed, by simpa [State.meets] using hr, ho, by simpa [State.lifeOf, he] using hv, ?_, ?_⟩
       · simpa [State.meets] using hall (.unmarked z.mark) (by simp [Zone.at_])
       · exact fun x hx => hall x (by simp [Zone.at_, hx])
   · rintro ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩
@@ -96,7 +96,7 @@ theorem zone_acts {id : Nat} {t : Trigger} {f : Fact} (hno : s.choices ctx r (z.
       rcases List.mem_cons.mp hx with rfl | hx
       · simpa [State.meets] using h₅
       · exact h₆ x hx
-    exact { alive := iff_of_true h₁ rfl, role := by simp [Zone.at_, State.inRole], pays := .inl rfl
+    exact { lifeAllowed := by simpa [ReactionSpec.allowsResponderLife, Zone.at_] using h₁, role := by simp [Zone.at_, State.inRole], pays := .inl rfl
             requires := by simpa [Zone.at_, State.meets] using h₂
             hit := fun h => absurd h (hne _ (.inl rfl)), miss := fun h => absurd h (hne _ (.inr (.inl rfl)))
             failed := fun h => absurd h (hne _ (.inr (.inr (.inl rfl))))

@@ -946,10 +946,19 @@ theorem Creature.weight_pay {c : Creature} {p : Cost} (h : c.lacks p = none) :
   -- Half the Speed is at least one step.
   have e₈ : rs.worth n 0 * p.budget.movement + (if p.halfSpeed then rs.worth n 0 else 0) ≤
       rs.worth n 0 * c.stepsDue p := by
+    have travel : p.budget.movement ≤
+        (if p.travels && c.has .prone then Crawling.cost p.budget.movement else p.budget.movement) := by
+      split
+      · change p.budget.movement ≤ p.budget.movement + p.budget.movement
+        omega
+      · exact Nat.le_refl _
+    have standing : (if p.halfSpeed then rs.worth n 0 else 0) ≤
+        rs.worth n 0 * (if p.halfSpeed then max 1 (c.speedOf .walk / 2) else 0) := by
+      split
+      · exact Nat.le_mul_of_pos_right _ (by omega)
+      · simp
     unfold stepsDue; rw [Nat.mul_add]
-    split
-    · exact Nat.add_le_add_left (Nat.le_mul_of_pos_right _ (by omega)) _
-    · omega
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ travel) standing
   simp only [weight, Cost.weight, TurnBudget.weight, pay, TurnBudget.minus, Nat.mul_add] at *
   omega
 
@@ -1125,40 +1134,60 @@ theorem response_lt_price {r : ReactionSpec} (hr : r ∈ rs.reactions) (h : r.WF
     have hrank : 0 < r.cost.rank := by simpa [ReactionSpec.paid, hf] using hp
     have := Nat.mul_le_mul_right (1 + r.body.length) hk
     exact body_lt_price hrank h.gains (by omega) hG
-  unfold response; split
-  · rename_i who ha
+  have volleyBound (targets : List CreatureId) (facts : Facts) (ha : r.aim.isEach = true)
+      (hk : targets.length ≤ n) :
+      (Frame.volley x r.shared targets facts r.body).weight rs n <
+        r.cost.weight rs n + if r.paid then 1 else 2 + todoWeight rs n r.body := by
     have hz : ∀ i ∈ r.body, i.op.gainsBelow 0 = true := fun i hi => by
-      have := (h.1.1 i hi).2; simpa [ha, Aim.isEach] using this
+      have := (h.1.1 i hi).2; simpa [ha] using this
     have hp : r.paid = true := by
-      have := h.2.2.2.2.2; simp only [ReactionSpec.aimWF, ha, hf, Bool.false_or, Bool.and_eq_true] at this
-      exact this.1.1
-    generalize hk : (s.everybody { ctx with facts := fs } x r who).length = k
-    have hk' : k ≤ n := by
-      rw [← hk]
-      exact Nat.le_trans (State.everybody_sub ..).1 hn
-    have := price k (by omega) (by rw [no_gains hz]; omega) hp
-    simp only [Frame.weight, hk, hp, ite_true]
-    have h₁ : k * (1 + todoWeight rs n r.body) ≤ k * (rs.fire n + (1 + todoWeight rs n r.body)) :=
+      have hw := h.2.2.2.2.2
+      cases hh : r.aim <;> simp_all [ReactionSpec.aimWF, Aim.isEach]
+    have := price targets.length (by omega) (by rw [no_gains hz]; omega) hp
+    simp only [Frame.weight, hp, ite_true]
+    have h₁ : targets.length * (1 + todoWeight rs n r.body) ≤
+        targets.length * (rs.fire n + (1 + todoWeight rs n r.body)) :=
       Nat.mul_le_mul_left _ (by omega)
     omega
-  · simp only [reaction, Frame.weight]
+  unfold response; split
+  · rename_i selection hs
     split
-    · have := price 1 (by omega) (by
-        rw [Nat.one_mul]
-        exact Nat.le_trans (le_listMax (List.mem_map_of_mem (f := fun r => bodyGains rs r.body) hr))
-          (Nat.le_max_right ..)) ‹_›
-      omega
-    · omega
+    · rename_i targets ht
+      exact volleyBound targets _ (by obtain ⟨f, hf⟩ := State.responseSelection_each hs; simp [hf, Aim.isEach])
+        (Nat.le_trans (State.responseSelection_sub hs ht).1 hn)
+    · simp only [Frame.weight, todoWeight, List.map_nil, List.sum_nil]
+      cases hp : r.paid <;> simp only [Bool.false_eq_true, ↓reduceIte]
+      · omega
+      · have := price 0 (by omega) (by simp) hp; omega
+  · split
+    · rename_i who ha
+      exact volleyBound _ _ (by simp [ha, Aim.isEach]) (Nat.le_trans (State.everybody_sub ..).1 hn)
+    · simp only [reaction, Frame.weight]
+      split
+      · have := price 1 (by omega) (by
+          rw [Nat.one_mul]
+          exact Nat.le_trans (le_listMax (List.mem_map_of_mem (f := fun r => bodyGains rs r.body) hr))
+            (Nat.le_max_right ..)) ‹_›
+        omega
+      · omega
 
 /-- Nobody joins by an answer about several creatures. -/
 theorem response_arrivals {r : ReactionSpec} (h : r.WF) (s : State) (ctx : Ctx) (x : CreatureId) (fs : Facts) :
     (response s ctx x r fs).arrivals ≤ arrivals r.body := by
-  unfold response; split
-  · rename_i who ha
+  have volleyBound (targets : List CreatureId) (facts : Facts) (ha : r.aim.isEach = true) :
+      (Frame.volley x r.shared targets facts r.body).arrivals ≤ arrivals r.body := by
     have hz : ∀ i ∈ r.body, i.op.gainsBelow 0 = true := fun i hi => by
-      have := (h.1.1 i hi).2; simpa [ha, Aim.isEach] using this
+      have := (h.1.1 i hi).2; simpa [ha] using this
     simp [Frame.arrivals, no_arrivals hz (by omega)]
-  · exact Nat.le_refl _
+  unfold response; split
+  · rename_i selection hs
+    split
+    · exact volleyBound _ _ (by obtain ⟨f, hf⟩ := State.responseSelection_each hs; simp [hf, Aim.isEach])
+    · simp [Frame.arrivals, arrivals]
+  · split
+    · rename_i who ha
+      exact volleyBound _ _ (by simp [ha, Aim.isEach])
+    · exact Nat.le_refl _
 
 /-! ## Reactions to a trigger -/
 

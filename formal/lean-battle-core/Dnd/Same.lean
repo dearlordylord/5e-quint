@@ -405,6 +405,21 @@ theorem Shifts.undecided (h : s.Shifts t) (ho : s.outcome? = none) : t.outcome? 
   let ⟨hp, hf⟩ := outcome?_eq_none.mp ho
   outcome?_eq_none.mpr ⟨h.teams _ hp, h.teams _ hf⟩
 
+/-- Automatic operations do not revive the current actor. -/
+theorem Shifts.actor_down (h : s.Shifts t) (hwf : s.WF)
+    (hd : s.aliveAt s.turn = false) : t.aliveAt t.turn = false := by
+  rw [← Bool.not_eq_true] at hd ⊢
+  intro hup
+  obtain ⟨a, c, ha, hc⟩ := hwf.actor
+  obtain ⟨b, d, hb, hbd, hl⟩ := aliveAt_iff.mp hup
+  have hab : b = a := Option.some.inj
+    ((show t.actorId? = some b from hb).symm.trans ((h.actor hwf.turn_lt).trans ha))
+  subst b
+  obtain ⟨e, he, hce⟩ := h.creature hc
+  cases he.symm.trans hbd
+  exact hce.down (fun hcAlive => hd (aliveAt_iff.mpr ⟨a, c, ha, hc, hcAlive⟩)) hl
+
+
 theorem dropConcentration_creature? (s : State) (id j : CreatureId) :
     (s.dropConcentration id).creature? j = (s.creature? j).map fun c =>
       if s.leaves id j c then ({ c with effects := s.release id c.effects } : Creature).vanish

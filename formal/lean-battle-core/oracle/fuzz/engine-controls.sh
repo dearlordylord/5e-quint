@@ -88,6 +88,8 @@ files=(
   deadline-engine.test.mjs
   downed-source-engine.test.mjs
   opening-law-report.test.mjs
+  opening-accounting.test.mjs
+  deadline-timing-outcomes.test.mjs
   laws.test.mjs
   attack-surge-engine.test.mjs
   requested-facts-engine.test.mjs

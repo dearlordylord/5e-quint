@@ -21,6 +21,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import {
+  damageRollAdjustmentRefusal,
   addDamageAmountForType,
   applySpellDamageReductionFromRolls,
   availableSpellDamageReduction,
@@ -453,7 +454,11 @@ function spellDamageReductionStep(
     };
   return result.tag === "ok"
     ? { tag: "answered", holes: [hole] }
-    : { tag: "invalid", hole, issue: LOWERING_DIE_MISMATCH };
+    : {
+        tag: "invalid",
+        hole,
+        issue: damageRollAdjustmentRefusal(result, LOWERING_DIE_MISMATCH),
+      };
 }
 
 export function laterSpellDamageReductionStep(

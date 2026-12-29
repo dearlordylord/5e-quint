@@ -62,6 +62,16 @@ target. In an oracle case the TypeScript side ignores these words and keeps to i
 melee targets at 5 feet, targets of ranged spells at 30, everybody sees everybody. So say in a case only
 what agrees with that, such as `guiding-bolt goblin:far`. Anything else goes into `scenarios/`.
 
+For a chosen follow-up attack, `near-horde-breaker` or `near-mastery-cleave` is
+the caller's eligibility assertion for the pending original attack. It includes
+the specified distances and reach/range; Horde Breaker also entrusts the
+not-attacked-this-turn clause to the caller, since this model has no attack-target
+history ledger. The model independently checks a submitted selected response's
+nonempty/max target count, known living-or-dying identities and exclusion of the
+original target before paying for it. The offer and a decline need no target
+facts. An eligibility assertion cannot override an identity the model knows is
+forbidden, and a response cannot silently truncate an overfull selected set.
+
 ## Shapes
 
 Copy the nearest file and change the data. Every record has a doc comment that names its SRD section.

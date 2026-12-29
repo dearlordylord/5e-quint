@@ -61,10 +61,18 @@ function pendingRebuke(rangerHp = 1) {
   return { battle, records, root };
 }
 
-function takeRebuke(battle, records) {
+function acceptRebuke(battle, records, saveFace) {
   const choice = battle.pending.frontier.choices.find((offered) => offered.subject?.reactorId === "caster");
   unchangedAfterRefusal(battle, () => battle.decide({ kind: "resolve", responderId: "second", choice: { kind: "castTriggeredReactionSpell", procedureRef: choice.subject.procedureRef, fills: [] } }, battle.pending));
-  records.push(...command(battle, "hellish-rebuke"), ...command(battle, "d20 1"), ...command(battle, "dice 2 2"));
+  records.push(...command(battle, "hellish-rebuke"), ...command(battle, `d20 ${saveFace}`), ...command(battle, "dice 2 2"));
+  const accepted = records.findLast(({ input }) => input.operation.subject?.reactorId === "caster" && input.operation.fills?.some((fill) => fill.kind === "rolledDice"));
+  assert.ok(accepted);
+  assert.notEqual(accepted.result.tag, "invalid");
+  return (accepted.result.tag === "needsHoles" ? accepted.result.resolution.session : accepted.result.session).state;
+}
+
+function takeRebuke(battle, records) {
+  acceptRebuke(battle, records, 1);
   const dropped = records.find(({ input, result }) => {
     const session = result.tag === "needsHoles" ? result.resolution.session : result.session;
     return input.operation.subject?.reactorId === "caster" && session?.state.combatants.get("ranger").hp === 0;
@@ -81,8 +89,8 @@ function takeRebuke(battle, records) {
   return dropped;
 }
 
-function completeSecond(battle, records) {
-  records.push(...command(battle, "decline hellish-rebuke"));
+function finishHordeBreaker(battle, records) {
+  const rangerHp = hp(battle, "ranger");
   assert.ok(holeIs(battle, decisionId));
   records.push(...command(battle, "hunters-prey.horde @second:near-horde"));
   assert.ok(holeIs(battle, "battle:hunters-prey:horde-breaker:attack-roll"));
@@ -92,9 +100,44 @@ function completeSecond(battle, records) {
   assert.equal(battle.pending, null);
   assert.equal(hp(battle, "second"), 9);
   assert.equal(hp(battle, "caster"), 6);
+  assert.equal(hp(battle, "ranger"), rangerHp);
+}
+
+function completeSecond(battle, records) {
+  records.push(...command(battle, "decline hellish-rebuke"));
+  finishHordeBreaker(battle, records);
   assert.equal(hp(battle, "ranger"), 1);
   assert.equal(battle.session.state.combatants.get("caster").reactionAvailable, true);
   assert.deepEqual(battle.session.state.combatants.get("caster").origin.spellcasting.spellSlots, [{ slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 0 }]);
+}
+
+function rebukeMatrix() {
+  evidence.rebukeHistories = [];
+  for (const initialHp of [1, 5]) for (const saveFace of [1, 20]) {
+    const transactionStart = transactions.length;
+    const candidate = pendingRebuke(initialHp);
+    const reachedBefore = globalThis.__downedSourcePlantReached ?? 0;
+    const rebukeState = acceptRebuke(candidate.battle, candidate.records, saveFace);
+    const damage = saveFace === 20 ? 2 : 4;
+    const remainingHp = Math.max(0, initialHp - damage);
+    assert.equal(hp(candidate.battle, "ranger"), remainingHp);
+    assert.equal(hp(candidate.battle, "caster"), 6);
+    assert.equal(hp(candidate.battle, "second"), 13);
+    const caster = rebukeState.combatants.get("caster");
+    assert.equal(caster.reactionAvailable, false);
+    assert.deepEqual(caster.origin.spellcasting.spellSlots, [{ slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 1 }]);
+    checkFreshHordeBreaker(candidate.root, candidate.records);
+    if (remainingHp === 0) {
+      assert.equal(candidate.battle.session.state.combatants.get("ranger").standaloneConditions.unconscious, true);
+      assert.equal(candidate.battle.pending, null);
+      assert.equal(candidate.records.some(({ result }) => result.frontier?.holes?.some((hole) => hole.holeId === decisionId || hole.holeId === "battle:hunters-prey:horde-breaker:attack-roll")), false);
+    } else {
+      finishHordeBreaker(candidate.battle, candidate.records);
+    }
+    const plantReachedDelta = (globalThis.__downedSourcePlantReached ?? 0) - reachedBefore;
+    assert.equal(plantReachedDelta, 0);
+    evidence.rebukeHistories.push({ initialHp, saveFace, damage, remainingHp, outcome: remainingHp === 0 ? "downed-no-follow-up" : "surviving-follow-up-completed", secondTargetHp: hp(candidate.battle, "second"), settled: candidate.battle.pending === null, reactionAvailableAfterRebuke: caster.reactionAvailable, reactionAvailableAtSettlement: candidate.battle.session.state.combatants.get("caster").reactionAvailable, transactionStart, transactionEnd: transactions.length, plantReachedDelta, root: candidate.root });
+  }
 }
 
 function healthy() {
@@ -128,20 +171,17 @@ function healthy() {
   checkFreshHordeBreaker(replay.root, replay.records);
   checkFreshHordeBreaker(replay.root, replay.records);
   assert.deepEqual(br.snapshotBattle(replay.battle.session.state), br.snapshotBattle(taken.session.state), "fresh exact-prefix replay reaches the same actual terminal snapshot");
-  const spared = pendingRebuke(5);
-  command(spared.battle, "hellish-rebuke");
-  command(spared.battle, "d20 1");
-  command(spared.battle, "dice 2 2");
-  assert.equal(hp(spared.battle, "ranger"), 1);
-  assert.ok(holeIs(spared.battle, decisionId), "a Ranger whom the Rebuke leaves at 1 Hit Point is still offered Horde Breaker");
+  rebukeMatrix();
   assert.equal(globalThis.__downedSourcePlantReached ?? 0, 0);
-  evidence.controls = { declinedSiblingCompletedThenDiscarded: true, takenSiblingNoFollowUp: true, pendingSourceUnchanged: true, freshPrefixReplay: true, repeatedPureCheck: true, sparedAtOneHitPointStillOffered: true };
+  evidence.controls = { declinedSiblingCompletedThenDiscarded: true, takenSiblingNoFollowUp: true, pendingSourceUnchanged: true, freshPrefixReplay: true, repeatedPureCheck: true, survivingRebukeFollowUpsCompleted: true };
 }
 
 function planted() {
   const candidate = pendingRebuke();
+  const reachedBefore = globalThis.__downedSourcePlantReached ?? 0;
   takeRebuke(candidate.battle, candidate.records);
-  assert.ok(globalThis.__downedSourcePlantReached > 0, "the unique single-guard plant must actually reach the downed-source branch");
+  evidence.plantReachedDelta = (globalThis.__downedSourcePlantReached ?? 0) - reachedBefore;
+  assert.ok(evidence.plantReachedDelta > 0, "the unique single-guard plant must actually reach this downed-source history");
   assert.ok(holeIs(candidate.battle, decisionId), "the plant must produce the forbidden offer, not a setup failure or refused command");
   let finding;
   if (mode !== "property-off") {

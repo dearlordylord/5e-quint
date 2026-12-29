@@ -175,7 +175,9 @@ describe.each(SURFACES)(
             table.react(offered, "releaseReadiedSpell", [
               sendsDartsAt(OGRE, { cover: "total" }),
             ]),
-          ).rejects.toThrow("supported range");
+          ).rejects.toThrow(
+            "Total Cover prevents directly targeting this spell target.",
+          );
 
           const open = await table.played("read_battle_state", {});
           expect(reactionIsAvailable(open, CASTER)).toBe(false);

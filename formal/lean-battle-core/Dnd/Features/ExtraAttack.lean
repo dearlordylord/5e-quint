@@ -318,7 +318,7 @@ theorem defence_stays {ctx : Ctx} {via : AttackVia} {g : Guard} {a : Creature}
 
 /-- Dodge hampers every one of the attacks, not only the first. -/
 theorem dodge_hampers_each {a : Creature} {e : EffectInstance} (he : e ∈ d.effects)
-    (hk : e.kind = Dodge.effect) : rs.attackMode a d ≠ .advantage :=
-  (Dodge.attackers_hampered he hk).1
+    (hk : e.kind = Dodge.effect) (hb : Dodge.benefits d = true) : rs.attackMode a d ≠ .advantage :=
+  (Dodge.attackers_hampered he hk hb).1
 
 end Dnd.ExtraAttack

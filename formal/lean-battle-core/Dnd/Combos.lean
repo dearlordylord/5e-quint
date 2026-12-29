@@ -18,8 +18,10 @@ theorem blessed_and_baned {bless bane : EffectInstance} (h₁ : c.Bears bless) (
     (h₂ : (c.without bless).Bears bane) (k₂ : bane.kind = Bane.effect) :
     (allRules.contribution c).attackDice.lo = (allRules.contribution ((c.without bless).without bane)).attackDice.lo - 3 ∧
       (allRules.contribution c).attackDice.hi = (allRules.contribution ((c.without bless).without bane)).attackDice.hi + 3 := by
-  rw [contribution_erase h₁ (by rw [k₁]; rfl) (passives_without (by rw [k₁]; rfl) (by rw [k₁]; rfl) (by rw [k₁]; decide +kernel) h₁),
-    contribution_erase h₂ (by rw [k₂]; rfl) (passives_without (by rw [k₂]; rfl) (by rw [k₂]; rfl) (by rw [k₂]; decide +kernel) h₂), k₁, k₂]
+  rw [contribution_erase h₁ (by rw [k₁]; rfl) (passives_without (by rw [k₁]; rfl) (by rw [k₁]; rfl) (by rw [k₁]; decide +kernel) h₁)
+      (fun x _ => h₁.benefits_without (by rw [k₁]; rfl) (by rw [k₁]; rfl) (by rw [k₁]; rfl) (by rw [k₁]; rfl) x.kind),
+    contribution_erase h₂ (by rw [k₂]; rfl) (passives_without (by rw [k₂]; rfl) (by rw [k₂]; rfl) (by rw [k₂]; decide +kernel) h₂)
+      (fun x _ => h₂.benefits_without (by rw [k₂]; rfl) (by rw [k₂]; rfl) (by rw [k₂]; rfl) (by rw [k₂]; rfl) x.kind), k₁, k₂]
   simp only [Contribution.add_attackDice, Span.add_lo, Span.add_hi]
   have : ∀ x y, (Bless.effect.totalOn x).attackDice.lo = 1 ∧ (Bless.effect.totalOn x).attackDice.hi = 4 ∧
     (Bane.effect.totalOn y).attackDice.lo = -4 ∧ (Bane.effect.totalOn y).attackDice.hi = -1 :=
@@ -36,7 +38,7 @@ theorem four_on_one_roll {bless bane reckless dodge : EffectInstance} {via : Att
     (h₁ : c.Bears bless) (k₁ : bless.kind = Bless.effect)
     (h₂ : (c.without bless).Bears bane) (k₂ : bane.kind = Bane.effect)
     (h₃ : reckless ∈ c.effects) (k₃ : reckless.kind = Reckless.effect)
-    (h₄ : dodge ∈ d.effects) (k₄ : dodge.kind = Dodge.effect) :
+    (h₄ : dodge ∈ d.effects) (k₄ : dodge.kind = Dodge.effect) (hbenefits : Dodge.benefits d = true) :
     let rest := (allRules.contribution ((c.without bless).without bane)).attackDice
     ∃ x : Span, need allRules s ctx { op := .attackRoll via } = some (.d20 .normal x) ∧
       x.lo = rest.lo - 3 ∧ x.hi = rest.hi + 3 := by
@@ -44,7 +46,7 @@ theorem four_on_one_roll {bless bane reckless dodge : EffectInstance} {via : Att
   have hm : allRules.hitMode s ctx c d via = .normal := by
     unfold RuleSet.hitMode; split
     · rfl
-    · exact Reckless.reckless_vs_dodger h₃ k₃ h₄ k₄
+    · exact Reckless.reckless_vs_dodger h₃ k₃ h₄ k₄ hbenefits
   exact ⟨_, by rw [need_attack hc hd hl ht, hm], blessed_and_baned h₁ k₁ h₂ k₂⟩
 
 /-- "If two Clerics cast Bless on the same target, that target gains the spell's benefit only once; the target doesn't receive two bonus
@@ -54,7 +56,8 @@ theorem blessed_once {old : EffectInstance} (h : old ∈ c.effects) (hk : old.ki
     (hfree : ∀ f ∈ c.effects, f.kind.during ≠ some old.kind.id) :
     allRules.contribution c = allRules.contribution (c.without old) :=
   (contribution_outshone h hl hfree (by rw [hk]; rfl) (by rw [hk]; rfl)
-    (passives_apart (by rw [hk]; rfl) (by rw [hk]; rfl) (by rw [hk]; decide +kernel) h hfree)).symm
+    (passives_apart (by rw [hk]; rfl) (by rw [hk]; rfl) (by rw [hk]; decide +kernel) h hfree)
+    (by rw [hk]; rfl) (by rw [hk]; rfl)).symm
 
 /-- So with two Blesses the four of them still make one plain d20 roll with 3 less to 3 more. `rest` is what it has without all three spells. -/
 theorem five_on_one_roll {old bless bane reckless dodge : EffectInstance} {via : AttackVia}
@@ -65,7 +68,7 @@ theorem five_on_one_roll {old bless bane reckless dodge : EffectInstance} {via :
     (h₁ : (c.without old).Bears bless) (k₁ : bless.kind = Bless.effect)
     (h₂ : ((c.without old).without bless).Bears bane) (k₂ : bane.kind = Bane.effect)
     (h₃ : reckless ∈ c.effects) (k₃ : reckless.kind = Reckless.effect)
-    (h₄ : dodge ∈ d.effects) (k₄ : dodge.kind = Dodge.effect) :
+    (h₄ : dodge ∈ d.effects) (k₄ : dodge.kind = Dodge.effect) (hbenefits : Dodge.benefits d = true) :
     let rest := (allRules.contribution (((c.without old).without bless).without bane)).attackDice
     ∃ x : Span, need allRules s ctx { op := .attackRoll via } = some (.d20 .normal x) ∧
       x.lo = rest.lo - 3 ∧ x.hi = rest.hi + 3 := by
@@ -73,7 +76,7 @@ theorem five_on_one_roll {old bless bane reckless dodge : EffectInstance} {via :
   have hm : allRules.hitMode s ctx c d via = .normal := by
     unfold RuleSet.hitMode; split
     · rfl
-    · exact Reckless.reckless_vs_dodger h₃ k₃ h₄ k₄
+    · exact Reckless.reckless_vs_dodger h₃ k₃ h₄ k₄ hbenefits
   refine ⟨_, by rw [need_attack hc hd hl ht, hm], ?_⟩
   rw [blessed_once h₀ k₀ hold hfree]
   exact blessed_and_baned h₁ k₁ h₂ k₂

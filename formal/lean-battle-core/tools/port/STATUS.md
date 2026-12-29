@@ -5,8 +5,8 @@ Written by `tools/port/port.py`. Do not edit. `status.json` has every record.
 | Record kind | ported | partial | blocked | not battle-relevant | all |
 |---|--:|--:|--:|--:|--:|
 | statBlock | 188 | 135 | 7 | 0 | 330 |
-| spell | 141 | 45 | 69 | 35 | 290 |
-| class_feature | 48 | 31 | 18 | 69 | 166 |
+| spell | 136 | 47 | 73 | 35 | 291 |
+| class_feature | 48 | 31 | 19 | 69 | 167 |
 | magic_item | 33 | 31 | 10 | 9 | 83 |
 | weapon | 22 | 16 | 0 | 0 | 38 |
 | species_trait | 13 | 6 | 0 | 13 | 32 |
@@ -21,31 +21,34 @@ Written by `tools/port/port.py`. Do not edit. `status.json` has every record.
 | weapon_template | 1 | 1 | 1 | 0 | 3 |
 | shield_template | 0 | 2 | 0 | 0 | 2 |
 | shield | 0 | 1 | 0 | 0 | 1 |
-| **all** | **466** | **286** | **105** | **161** | **1018** |
+| **all** | **461** | **288** | **110** | **161** | **1020** |
 
-49 of the ported and partial ones are "price only": all that a battle of the model sees is the action, the slot and the
-Concentration, because the rest is a caller fact, or no part of a battle: antilife_shell, arcane_lock, arcanists_magic_aura, comprehend_languages, continual_flame, create_food_and_water, darkness, darkvision, daylight, detect_evil_and_good, detect_magic, detect_poison_and_disease, detect_thoughts, dimension_door, divination, find_traps, fog_cloud, gentle_repose, jump, knock, light, locate_animals_or_plants, locate_creature, locate_object, magic_item_folding_boat, magic_item_gem_of_seeing, magic_item_instant_fortress, magic_item_potion_of_clairvoyance, magic_item_potion_of_water_breathing, magic_item_sovereign_glue, major_image, message, misty_step, nondetection, pass_without_trace, prestidigitation, rope_trick, see_invisibility, sending, speak_with_animals, speak_with_plants, species_dwarf_stonecunning, stone_shape, thaumaturgy, tongues, true_seeing, wall_of_stone, water_breathing, water_walk.
+47 of the ported and partial ones are "price only": all that a battle of the model sees is the action, the slot and the
+Concentration, because the rest is a caller fact, or no part of a battle: antilife_shell, arcane_lock, arcanists_magic_aura, comprehend_languages, continual_flame, darkness, darkvision, detect_evil_and_good, detect_magic, detect_poison_and_disease, detect_thoughts, dimension_door, divination, find_traps, fog_cloud, gentle_repose, jump, knock, light, locate_animals_or_plants, locate_creature, locate_object, magic_item_folding_boat, magic_item_gem_of_seeing, magic_item_instant_fortress, magic_item_potion_of_clairvoyance, magic_item_potion_of_water_breathing, magic_item_sovereign_glue, major_image, message, misty_step, nondetection, pass_without_trace, prestidigitation, rope_trick, see_invisibility, sending, speak_with_animals, speak_with_plants, species_dwarf_stonecunning, stone_shape, thaumaturgy, tongues, true_seeing, wall_of_stone, water_breathing, water_walk.
 
 ## Missing words
 
-113 words block 105 records. "Alone": records that need nothing else.
+119 words block 110 records. "Alone": records that need nothing else.
 
 | Word | Needed by | Alone | Needs | Primitive |
 |---|--:|--:|---|---|
-| `content:no effects` | 20 | 18 | content | words of the SRD that the record leaves out |
+| `content:no effects` | 21 | 19 | content | words of the SRD that the record leaves out |
 | `content:left out` | 14 | 12 | content | words of the SRD that the record leaves out |
 | `effect:grant_spell_access(spells without a translation)` | 7 | 7 | other records | the spells that an item casts |
 | `feature:feature_augment` | 5 | 5 | vocabulary | one record's own rule |
 | `effect:transform_target` | 4 | 2 | vocabulary | another shape chosen from the content |
 | `spawned:inline` | 2 | 2 | vocabulary | one record's own rule |
 | `effect:grant_extra_action` | 2 | 1 | vocabulary | one record's own rule |
-| `operation:on_attached_turn_start(area)` | 2 | 1 | vocabulary | one record's own rule |
+| `later:an effect that lasts` | 2 | 1 | vocabulary | one record's own rule |
 | `trait:Regeneration` | 2 | 1 | vocabulary | damage and healing at a turn boundary |
 | `absent:node.castingTime` | 1 | 1 | content | words of the SRD that the record leaves out |
 | `amount:threshold_tiers_exploding_max_die` | 1 | 1 | vocabulary | one record's own rule |
 | `authoredConditionalMechanics:phantasm_damage` | 1 | 1 | vocabulary | one record's own rule |
+| `duration:object` | 1 | 1 | vocabulary | one record's own rule |
 | `effect:creature_type_ward` | 1 | 1 | vocabulary | one record's own rule |
+| `effect:end_overlapping_spell_created_darkness` | 1 | 1 | vocabulary | one record's own rule |
 | `effect:grant_spell_access(no record globe_of_invulnerability)` | 1 | 1 | content | words of the SRD that the record leaves out |
+| `effect:grant_spell_access(no record private_sanctum)` | 1 | 1 | content | words of the SRD that the record leaves out |
 | `effect:grant_spell_access(no record wish)` | 1 | 1 | content | words of the SRD that the record leaves out |
 | `effect:modify_max_hp(for a while)` | 1 | 1 | vocabulary | Hit Point maximum for a while |
 | `family:templated_multi_spawn` | 1 | 1 | vocabulary | a summoned creature with a sheet of its own |
@@ -66,7 +69,6 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `trait:Reflective Carapace` | 1 | 1 | vocabulary | images that take hits |
 | `content:leaves the battle` | 2 | 0 | vocabulary | leaving the battle and coming back |
 | `effect:block_magical_targeting_and_aoe` | 2 | 0 | decision | barriers and objects |
-| `later:an effect that lasts` | 2 | 0 | vocabulary | one record's own rule |
 | `operation:on_affected_creature_spends_action` | 2 | 0 | vocabulary | one record's own rule |
 | `operation:on_effect_starts` | 2 | 0 | vocabulary | lasting area |
 | `predicate:has_condition` | 2 | 0 | vocabulary | a body that depends on the target |
@@ -77,6 +79,7 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `duration:slot_tiered` | 1 | 0 | mapper | mapper only |
 | `early:caster_lets_go_of_attached_weapon` | 1 | 0 | vocabulary | one record's own rule |
 | `early:spell_has_dealt_total_damage` | 1 | 0 | vocabulary | one record's own rule |
+| `early:target_completes_suggested_activity` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:allow_designated_creatures_safe_passage` | 1 | 0 | decision | barriers and objects |
 | `effect:apply_condition_while_in_area_or_until_escape` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:area_anchor_or_layering_requirement` | 1 | 0 | vocabulary | lasting area |
@@ -93,6 +96,7 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `effect:curse_occurrence` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:damage_structure` | 1 | 0 | decision | barriers and objects |
 | `effect:effect_end_target_state` | 1 | 0 | vocabulary | one record's own rule |
+| `effect:enclose_target` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:end_if_created_in_occupied_space` | 1 | 0 | decision | barriers and objects |
 | `effect:escape_nonmagical_restraints` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:fall_when_effect_ends` | 1 | 0 | vocabulary | one record's own rule |
@@ -100,8 +104,6 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `effect:force_fall` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:grab_fixed_object` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:grant_bonus_action_attack` | 1 | 0 | vocabulary | one record's own rule |
-| `effect:grant_spell_access(no record private_sanctum)` | 1 | 0 | content | words of the SRD that the record leaves out |
-| `effect:grant_spell_access(no record resilient_sphere)` | 1 | 0 | content | words of the SRD that the record leaves out |
 | `effect:modify_damage_numeric` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:modify_roll_advantage(abilityFilter)` | 1 | 0 | vocabulary | one record's own rule |
 | `effect:modify_roll_advantage(count)` | 1 | 0 | vocabulary | one record's own rule |
@@ -119,11 +121,16 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `effect:suppress_ongoing_magic_effects` | 1 | 0 | vocabulary | ending the spells of others |
 | `effect:suspend_in_area` | 1 | 0 | vocabulary | one record's own rule |
 | `field:composite.effects` | 1 | 0 | vocabulary | one record's own rule |
+| `field:mechanics.hitLimit` | 1 | 0 | vocabulary | one record's own rule |
 | `field:multiattack.perLivingHead` | 1 | 0 | vocabulary | something happens when a creature drops to 0 |
 | `field:on_creature_enters_distance_of_spatial_manifestation.creatureDispositionFilter` | 1 | 0 | vocabulary | one record's own rule |
+| `field:selection.comprehension` | 1 | 0 | mapper | mapper only |
+| `field:selection.maxCreatureSize` | 1 | 0 | mapper | mapper only |
+| `hit:damage type` | 1 | 0 | vocabulary | the rest of the riders on a hit |
 | `later:choose_effect_mode` | 1 | 0 | vocabulary | one record's own rule |
 | `later:object_contact_damage` | 1 | 0 | vocabulary | one record's own rule |
 | `later:transform_target` | 1 | 0 | vocabulary | one record's own rule |
+| `operation:on_attached_turn_start(area)` | 1 | 0 | vocabulary | one record's own rule |
 | `operation:on_caster_turn_end(other)` | 1 | 0 | vocabulary | one record's own rule |
 | `operation:on_creature_attempts_magical_escape` | 1 | 0 | vocabulary | lasting area |
 | `operation:on_creature_moves_through_area` | 1 | 0 | vocabulary | lasting area |
@@ -142,7 +149,6 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `trait:Multiple Heads` | 1 | 0 | vocabulary | something happens when a creature drops to 0 |
 | `trait:Reactive Heads` | 1 | 0 | vocabulary | something happens when a creature drops to 0 |
 | `trigger:self_or_visible_creature_falls` | 1 | 0 | vocabulary | one record's own rule |
-| `value:linear_per_level.startingAtLevel` | 1 | 0 | content | words of the SRD that the record leaves out |
 | `value:target_effect_escape_action.actor="target_or_creature_within_reach"` | 1 | 0 | mapper | mapper only |
 | `zone:lasting effect on whoever is in the area` | 1 | 0 | vocabulary | lasting area |
 
@@ -156,19 +162,19 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `record:statBlock` | 330 | mapped |
 | `speed:walk` | 330 | mapped |
 | `procedure:attack_roll` | 321 | mapped |
-| `record:spell` | 290 | mapped |
-| `casting:action` | 228 | mapped |
-| `family:activation` | 201 | mapped |
-| `attachment:hole` | 198 | mapped |
-| `record:class_feature` | 166 | mapped |
+| `record:spell` | 291 | mapped |
+| `casting:action` | 229 | mapped |
+| `family:activation` | 202 | mapped |
+| `attachment:hole` | 199 | mapped |
+| `record:class_feature` | 167 | mapped |
 | `phase:direct` | 134 | mapped |
-| `attachment:target` | 126 | mapped |
+| `attachment:target` | 127 | mapped |
 | `feature:passive` | 123 | mapped |
-| `duration:concentration` | 116 | mapped |
+| `duration:concentration` | 117 | mapped |
 | `procedure:multiattack` | 108 | mapped |
 | `speed:fly` | 106 | mapped |
-| `phase:save_gate` | 99 | mapped |
-| `dc:caster_spell_save_dc` | 96 | mapped |
+| `phase:save_gate` | 100 | mapped |
+| `dc:caster_spell_save_dc` | 97 | mapped |
 | `duration:timed` | 88 | mapped |
 | `limit:recharge` | 86 | mapped |
 | `record:magic_item` | 83 | mapped |
@@ -180,19 +186,19 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `speed:swim` | 63 | mapped |
 | `attachment:self` | 60 | mapped |
 | `limit:daily` | 60 | mapped |
+| `operation:passive` | 54 | mapped |
 | `procedure:multiattack_with_options` | 54 | mapped |
 | `casting:bonus_action` | 53 | mapped |
-| `operation:passive` | 53 | mapped |
 | `procedure:save_with_effects` | 53 | mapped |
-| `procedure:spellcasting` | 52 | mapped |
+| `procedure:spellcasting` | 53 | mapped |
 | `speed:climb` | 51 | mapped |
-| `amount:linear_per_level` | 50 | mapped |
+| `amount:linear_per_level` | 49 | mapped |
 | `feature:activation` | 48 | mapped |
 | `procedure:save` | 48 | mapped |
 | `effect:composite` | 43 | mapped |
 | `effect:apply_condition` | 42 | mapped |
 | `record:weapon` | 38 | mapped |
-| `amount:fixed` | 36 | mapped |
+| `amount:fixed` | 37 | mapped |
 | `trait:saving_throw_advantage_against_spell_or_other_magical_effect` | 34 | mapped |
 | `effect:modify_roll_advantage` | 32 | mapped |
 | `record:species_trait` | 32 | mapped |
@@ -213,30 +219,29 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `condition:wearing_item` | 19 | mapped |
 | `phase:attack_roll` | 19 | mapped |
 | `effect:grant_resistance` | 18 | mapped |
+| `effect:none` | 18 | mapped |
 | `procedure:movement` | 18 | mapped |
 | `trait:attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target` | 18 | mapped |
-| `effect:none` | 17 | mapped |
 | `onHit:apply_condition` | 16 | mapped |
 | `onHit:straight_movement_rider` | 16 | mapped |
 | `operation:on_caster_spends_action` | 16 | mapped |
 | `effect:modify_ac` | 14 | mapped |
 | `feature:consumable_effects` | 14 | mapped |
+| `operation:on_creature_enters_area` | 14 | mapped |
 | `effect:grant_sense` | 13 | ignored: light and sight are caller facts |
-| `operation:on_creature_enters_area` | 13 | mapped |
 | `property:two_handed` | 13 | mapped |
 | `record:feat` | 13 | mapped |
+| `feature:on_hit_trigger` | 12 | mapped |
 | `record:armor` | 12 | mapped |
 | `record:class` | 12 | mapped |
 | `record:subclass` | 12 | mapped |
 | `amount:threshold_tiers` | 11 | mapped |
 | `effect:grant_speed` | 11 | mapped |
 | `feature:composite` | 11 | mapped |
-| `feature:on_hit_trigger` | 11 | mapped |
+| `operation:on_creature_ends_turn_in_area` | 11 | mapped |
 | `attachment:object` | 10 | mapped |
-| `operation:on_creature_ends_turn_in_area` | 10 | mapped |
 | `procedure:action_option` | 10 | mapped |
 | `procedure:reaction` | 10 | mapped |
-| `repeat:end_of_target_turn` | 10 | mapped |
 | `attachment:location` | 9 | mapped |
 | `effect:area_is_difficult_terrain` | 9 | ignored: the caller counts the steps of a path |
 | `effect:emit_bright_and_dim_illumination` | 9 | ignored: light and sight are caller facts |
@@ -244,6 +249,7 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `property:ammunition` | 9 | mapped |
 | `property:heavy` | 9 | mapped |
 | `record:species` | 9 | mapped |
+| `repeat:end_of_target_turn` | 9 | mapped |
 | `casting:hours` | 8 | mapped |
 | `effect:heal_hp` | 8 | mapped |
 | `effect:remove_condition` | 8 | mapped |
@@ -259,18 +265,20 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `property:thrown` | 7 | mapped |
 | `property:versatile` | 7 | mapped |
 | `trait:flying_does_not_provoke_opportunity_attacks` | 7 | mapped |
-| `effect:create_object` | 6 | mapped |
-| `effect:force_move` | 6 | ignored: places are not part of the model: the caller moves the creatures |
 | `effect:modify_speed` | 6 | mapped |
 | `feature:feature_augment` | 6 | mapped |
 | `onHit:forced_movement` | 6 | mapped |
+| `operation:on_area_moves_into_creature_space` | 6 | mapped |
 | `property:finesse` | 6 | mapped |
 | `property:loading` | 6 | mapped |
 | `casting:study` | 5 | mapped |
 | `condition:all_of` | 5 | mapped |
 | `condition:unarmored` | 5 | mapped |
 | `early:caster_recasts_spell` | 5 | mapped |
+| `effect:area_is_heavily_obscured` | 5 | ignored: light and sight are caller facts |
+| `effect:create_object` | 5 | mapped |
 | `effect:detect` | 5 | ignored: knowledge, senses and speech are not part of a battle of the model |
+| `effect:force_move` | 5 | ignored: places are not part of the model: the caller moves the creatures |
 | `effect:grant_condition_immunity` | 5 | mapped |
 | `effect:grant_expertise` | 5 | ignored: it is on the sheet before the battle |
 | `effect:grant_temp_hp` | 5 | mapped |
@@ -279,18 +287,16 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `family:spawned_creature` | 5 | mapped |
 | `feature:spellcasting_charge_pool` | 5 | mapped |
 | `feature:weapon_mastery_choice` | 5 | ignored: what it grants is a record of its own |
-| `operation:on_area_moves_into_creature_space` | 5 | mapped |
-| `operation:on_attached_turn_start` | 5 | mapped |
 | `property:reach` | 5 | mapped |
 | `trait:attack_roll_and_ability_check_disadvantage_in_sunlight` | 5 | mapped |
 | `casting:reaction` | 4 | mapped |
 | `condition:not_wearing_armor` | 4 | mapped |
 | `condition:not_wielding_shield` | 4 | mapped |
 | `duration:permanent` | 4 | mapped |
+| `early:area_dispersed_by_strong_wind` | 4 | mapped |
 | `early:target_casts_spell` | 4 | mapped |
 | `early:target_deals_damage` | 4 | mapped |
 | `early:target_makes_attack_roll` | 4 | mapped |
-| `effect:area_is_heavily_obscured` | 4 | ignored: light and sight are caller facts |
 | `effect:create_illusion` | 4 | ignored: knowledge, senses and speech are not part of a battle of the model |
 | `effect:effect_of_spell` | 4 | mapped |
 | `effect:grant_class_level_prepared_spell_access` | 4 | ignored: what it grants is a record of its own |
@@ -301,12 +307,13 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `feature:consumable_healing` | 4 | mapped |
 | `feature:reaction_roll_or_damage_reduction` | 4 | mapped |
 | `feature:resource_recovery` | 4 | mapped |
+| `hit:add_attack_damage_dice` | 4 | mapped |
 | `onHit:start_burning` | 4 | mapped |
 | `operation:attack_outcome` | 4 | mapped |
+| `operation:on_attached_turn_start` | 4 | mapped |
 | `operation:on_creature_starts_turn_in_area` | 4 | mapped |
 | `record:background` | 4 | mapped |
 | `repeat:on_target_takes_damage` | 4 | mapped |
-| `early:area_dispersed_by_strong_wind` | 3 | mapped |
 | `early:target_takes_damage` | 3 | mapped |
 | `effect:block_line_of_sight` | 3 | mapped |
 | `effect:modify_size_category` | 3 | mapped |
@@ -319,10 +326,10 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `feature:resource_container` | 3 | mapped |
 | `feature:spawned_creature` | 3 | mapped |
 | `feature:species_lineage_choice` | 3 | mapped |
-| `hit:add_attack_damage_dice` | 3 | mapped |
 | `onHit:attach_to_target` | 3 | mapped |
 | `onHit:conditional_bonus_damage` | 3 | mapped |
 | `onHit:decrease_hit_point_maximum_by_damage_taken` | 3 | mapped |
+| `operation:on_caster_turn_start` | 3 | mapped |
 | `record:armor_template` | 3 | mapped |
 | `record:weapon_template` | 3 | mapped |
 | `attachment:mark` | 2 | mapped |
@@ -364,7 +371,6 @@ Concentration, because the rest is a caller fact, or no part of a battle: antili
 | `onHit:next_attack_roll_disadvantage` | 2 | mapped |
 | `operation:on_attached_hit_by_attack_roll` | 2 | mapped |
 | `operation:on_caster_turn_end` | 2 | mapped |
-| `operation:on_caster_turn_start` | 2 | mapped |
 | `operation:on_creature_ends_turn_within_distance_of_area` | 2 | mapped |
 | `operation:on_creature_enters_distance_of_spatial_manifestation` | 2 | mapped |
 | `operation:on_creature_studies` | 2 | mapped |
@@ -577,21 +583,21 @@ Of records that are `partial`.
 
 | Facet | Records |
 |---|--:|
-| actions: an entry that is text only | 68 |
-| casting a spell that has no translation | 43 |
+| actions: an entry that is text only | 67 |
+| casting a spell that has no translation | 44 |
 | changing what it wears or holds during a battle | 41 |
-| what is left out of a spell that it casts | 29 |
+| what is left out of a spell that it casts | 30 |
 | 1 more legendary action in the lair | 26 |
 | 1 more use of Legendary Resistance in the lair | 26 |
 | bonusActions: an entry that is text only | 23 |
 | casting a spell that has changes of its own | 22 |
-| objects as targets | 12 |
+| objects as targets | 13 |
 | wearing it without training | 12 |
 | reactions: an entry that is text only | 11 |
+| casting it where nobody stands | 10 |
 | Dash with another Speed than walking | 9 |
 | Hide, which is not in the model | 9 |
 | a wielder with a score below 13, who has Disadvantage | 9 |
-| casting it where nobody stands | 9 |
 | changing between one and two hands during a battle | 7 |
 | casting it with a higher slot | 6 |
 | Multiattack: a use of mind_spike, which has no translation | 4 |

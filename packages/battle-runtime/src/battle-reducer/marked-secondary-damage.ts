@@ -52,6 +52,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
+  damageRollAdjustmentRefusal,
+  type DamageRollAdjustmentInvalid,
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,
@@ -60,7 +62,9 @@ import {
   resolveDamageRelationshipApplication,
   damageRelationshipFillBelongsToEvent,
   isDamageRelationshipAnswer,
+  type DamageRelationshipApplicationInput,
 } from "./damage-relationship-decisions.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
   currentActorId,
@@ -597,6 +601,13 @@ export function deferredMarkedDamageAnswerOffset(
     : null;
 }
 
+/** An answer that the damage itself asks for, and not a mark's extra damage. */
+export function isPrimaryDamageRelationshipAnswer(fill: BattleFill): boolean {
+  return (
+    !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill)
+  );
+}
+
 // Hosts replay from their original state until all damage consequences have been answered.
 export function settleAttributedCreatureDamage(
   primary: PrimaryDamage,
@@ -606,6 +617,7 @@ export function settleAttributedCreatureDamage(
   fills: readonly BattleFill[],
   battleObserverSenses: BattleObserverSenses | undefined,
   timing: "immediate" | "afterPrimaryReaction" = "immediate",
+  scope?: DamageRelationshipApplicationInput["scope"],
 ): AttributedDamageResult {
   const offer = markedSecondaryDamageOffer(primary);
   const prepared =
@@ -624,6 +636,7 @@ export function settleAttributedCreatureDamage(
     application: prepared.primary,
     damageEventHoleId: event,
     fills,
+    ...optionalProperty("scope", scope),
   });
   if (related.tag !== "ok") return related;
   const { state, damageResult, consumedFills: consumedRelationships } = related;
@@ -760,10 +773,7 @@ export function withMarkedAttackDamage<
   resolve: (input: Input, settle: SettleAttackDamage) => BattleResolutionResult,
 ): BattleResolutionResult {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
-  const relatedFills = input.fills.filter(
-    (fill) =>
-      !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill),
-  );
+  const relatedFills = input.fills.filter(isPrimaryDamageRelationshipAnswer);
   const consumedRelationships = new Set<BattleFill>();
   const relationshipEvents = new Set<BattleHoleId>();
   let reachedDamage = false;
@@ -1256,7 +1266,7 @@ function secondaryDamageRollAdjustment<T extends { readonly tag: "ok" }>(
   answers: SecondaryDamageAnswers,
   resolve: (roll?: Extract<BattleFill, { readonly kind: "rolledDice" }>) =>
     | T
-    | { readonly tag: "invalid" }
+    | DamageRollAdjustmentInvalid
     | {
         readonly tag: "needsHoles";
         readonly holes: readonly [BattleOrdinaryHole, ...BattleOrdinaryHole[]];
@@ -1264,10 +1274,27 @@ function secondaryDamageRollAdjustment<T extends { readonly tag: "ok" }>(
 ): T | Exclude<AttributedDamageResult, { readonly tag: "settled" }> {
   const first = resolve();
   if (first.tag === "ok") return first;
-  if (first.tag === "invalid") return invalidLifecycleAnswer();
+  if (first.tag === "invalid")
+    return {
+      tag: "invalid",
+      message: damageRollAdjustmentRefusal(
+        first,
+        invalidLifecycleAnswer().message,
+      ),
+    };
   const answer = answers.read(first.holes[0]);
   if (answer.tag !== "answered") return answer;
   if (answer.fill.kind !== "rolledDice") return invalidLifecycleAnswer();
   const resolved = resolve(answer.fill);
-  return resolved.tag === "ok" ? resolved : invalidLifecycleAnswer();
+  return resolved.tag === "ok"
+    ? resolved
+    : resolved.tag === "invalid"
+      ? {
+          tag: "invalid",
+          message: damageRollAdjustmentRefusal(
+            resolved,
+            invalidLifecycleAnswer().message,
+          ),
+        }
+      : invalidLifecycleAnswer();
 }

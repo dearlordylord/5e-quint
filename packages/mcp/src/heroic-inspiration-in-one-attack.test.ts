@@ -2,6 +2,7 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { redirectsAt } from "./attack-facts-answers.test-support.ts";
+import { redirects } from "./spell-target-answers.test-support.ts";
 import {
   attacksFrom,
   declines,
@@ -124,11 +125,6 @@ const failsItsSave = (
     };
   };
 };
-
-const redirects: Answer = (hole) =>
-  hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
-    ? { value: "use" }
-    : undefined;
 
 const rollsRedirect: Answer = (hole) =>
   hole.label === "Attack damage reduction redirected damage"

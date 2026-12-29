@@ -1,0 +1,2981 @@
+{
+  "title": "Dodge benefits at Speed0: actual F88 qualification",
+  "date": "2026-12-29",
+  "status": "PASS focused qualification; canonical integration/retirement not claimed",
+  "commit": "87fe9b5c72420dd7647fa4332633fdd3f43cac83",
+  "base": "c10a4999603213165c39738fd0282284fb4bf712",
+  "worktree": "/tmp/lean1229/dodge-tests-worktree",
+  "files": {
+    "formal/lean-battle-core/oracle/fuzz/dodge-speed-zero.test.mjs": "f110b0f04a32a41f757affc273bd4b049ee1331d4d6c9fbc6c9e5fd0a1f14188",
+    "formal/lean-battle-core/oracle/fuzz/test-support/dodge-speed-zero-cases.mjs": "6d3334da57a85fcf6e9b6ef556a9f6b6687c584d79483c8ad5103d34f6d8f5e5",
+    "formal/lean-battle-core/oracle/fuzz/test-support/dodge-speed-zero-engine.mjs": "7417def5d08ba8ac21db90b9710daba2d9f44d58f7fea9bcccd6357339c4e92f"
+  },
+  "counts": {
+    "newSdkScenarioContexts": 8,
+    "primarySdkHistories": 8,
+    "additionalSdkOldWitnessReplays": 3,
+    "unchangedSavedF88": 1,
+    "totalSdkHistoriesExecuted": 12,
+    "fullOpeningAgreements": 9,
+    "completeCandidateAgreements": 9,
+    "malformedRollRefusalsWithFullStatePreservedAndValidRetry": 8,
+    "nativeRefusalsWithUnchangedPublicState": 8,
+    "unchangedOldPositiveAgreements": 4,
+    "immutableOldNativeF88SignatureWitnesses": 3,
+    "qualifiedF88Predicates": 3,
+    "finishedBattles": 0,
+    "mcpCalls": 0,
+    "mbtCampaigns": 0,
+    "sightClaims": 0
+  },
+  "observedCounts": {
+    "primarySdkAttempts": 8,
+    "primarySdkPassed": 8,
+    "primarySdkSetupFailures": 0,
+    "candidateComparisons": 9,
+    "candidateAgreements": 9,
+    "oldSignatureWitnesses": 3
+  },
+  "inputFreeze": {
+    "count": 836,
+    "equalBeforeAfter": true
+  },
+  "sourceRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "engine": {
+    "path": "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs",
+    "sha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3"
+  },
+  "candidate": {
+    "path": "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean",
+    "sha256": "d3d4e1340299d107d00fae7a02467ff73eb2c2532e3cc344ed8f0b0795060443",
+    "qualifiedModelCommit": "f75c0824789ffb9d5cf1d09c0bc55a1eac9db2c1"
+  },
+  "old": {
+    "path": "/tmp/lean1229/native-d4fa/oracle-lean",
+    "sha256": "d4fa4ea538b801ed7ec519746cb5920de86db3e087e54d45f813a239bd8540c1"
+  },
+  "modelProvenance": "Original run HEAD marker c10 retained unchanged; all12 authored model blobs independently equal f75 commit blobs and pre/post executed source hashes (model-commit-association.json). Complete Dnd source tree frozen.",
+  "commands": [
+    "cd /tmp/lean1229/dodge-tests-worktree",
+    ". scripts/resource-lock-owner.sh",
+    "with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash /tmp/lean1229/dodge-tests/qualify-1.sh > /tmp/lean1229/dodge-tests/qualify-1.log 2>&1"
+  ],
+  "srd": [
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "lines": [
+        754,
+        756
+      ],
+      "rule": "Dodge benefits are lost while Speed is0."
+    },
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "lines": [
+        828
+      ],
+      "rule": "Grappled sets Speed0."
+    },
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "lines": [
+        1218,
+        1220,
+        1222
+      ],
+      "rule": "Restrained sets Speed0, incoming Advantage and Dexterity-save Disadvantage."
+    }
+  ],
+  "limits": [
+    "Nine complete paired command histories are not finished battles. Three additional SDK histories replay canonical old witnesses; total actual SDK histories12.",
+    "SDK malformed-roll refusal explicitly labelled adapter before transaction. Native checks cover complete public state, not internal state.",
+    "No new sight/F100/geometry claims; existing adapter facts retained. No Escape/regain or innate-condition admission claim.",
+    "No production changes/new production defects, live suppression or metadata changes; retirement belongs integration owner.",
+    "No MCP calls, MBT campaigns, or capability-readiness claim."
+  ],
+  "artifacts": {
+    "/tmp/lean1229/dodge-tests/run-1/old-witnesses.json": "505ee15c7ef88ffd0dfc3d7c2b3e24f7c47b031647dce5043df7c745dce80a06",
+    "/tmp/lean1229/dodge-tests/run-1/paired.json": "2d15ab7897bc22330a65cf9a990e2a77b88bb167211d050a34cb6dccdb2c92c1",
+    "/tmp/lean1229/dodge-tests/run-1/receipt.json": "6eddeba526e2cc2811e849d4072cd93cf198420d381228422a69d48afc04743a",
+    "/tmp/lean1229/dodge-tests/run-1/sdk.json": "a8985072de9751173d9ab460dc6077e3b7e613b2485622f6ba9f31197d80a66c",
+    "/tmp/lean1229/dodge-tests/run-1/sheets.json": "5a2eedf039d2d8f4b7e65b3bc2ab0b1c7af62bb5ce054f92a8f2a6b1489e90b0",
+    "/tmp/lean1229/dodge-tests/run-1/witness-attempts.json": "7d0a55720c07de5340b3fd358dbfea2009d7174a0c86b548dfda954d518e8a5d",
+    "/tmp/lean1229/dodge-tests/qualify-1.sh": "19768da6a5cf05932a8d9e8b9504efe140df9dbdcb913f28ab79132a8cdb2978",
+    "/tmp/lean1229/dodge-tests/qualify-1.log": "e29762b53a84936b62125d26e4f2519a04dbdabb854c9750e908d8fb49625085",
+    "/tmp/lean1229/dodge-tests/model-commit-association.json": "af4d423e2111d4e814134a6df67ea036ce25d30b4e95fba8d7da9b15b21cd36b",
+    "/tmp/lean1229/dodge-model/receipt.json": "47550ccbc28b1d2b087cf69b1440c2c51c4a0885e38e958af52dd8afd912ae88",
+    "/tmp/lean1229/dodge-model/finish-gate.sh": "ce1341ff44de2c4f069dc18bb92566750d2161604a1f39693c599c682c783ee4",
+    "/tmp/lean1229/dodge-model/gate-11.log": "e41faa4e51730270a25403e3a6d12acda57036aefa4ffb19b7eee59efd719f07",
+    "/tmp/lean1229/dodge-model/final-source-files.json": "cddd962b7ede6eb631d7c90bfe1b28ad90d6eb7602586cd44e30f41d6338f09c",
+    "/tmp/lean1229/dodge-model/cache-provenance.json": "c3426a82c9b16a3c29dd9ab6fe1ef4f9fee82f4297a8f1b7f3cf93f4b1fe03bc",
+    "/tmp/lean1229/dodge-model/generated-identity.json": "cb708d67629a1f568f53f0350d6a3632e1cb21390633ab6cb28d577842887558"
+  },
+  "modelAssociation": {
+    "runModelHead": "c10a4999603213165c39738fd0282284fb4bf712",
+    "qualifiedModelCommit": "f75c0824789ffb9d5cf1d09c0bc55a1eac9db2c1",
+    "actualBinaryHash": "d3d4e1340299d107d00fae7a02467ff73eb2c2532e3cc344ed8f0b0795060443",
+    "method": "git show final commit blobs and final-source-files manifest independently equal all corresponding pre/post executed source hashes",
+    "proofs": [
+      {
+        "file": "formal/lean-battle-core/Dnd/Combos.lean",
+        "sha256": "7de25017823d8861fe109ad07591db935ebf6fc81e9d816cc67492d922270596"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Conditions.lean",
+        "sha256": "b42eb9ea815d8f76b07f6fddc6c5d0a7fd21dea58aef92ffd41499734a837cab"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Core.lean",
+        "sha256": "7280fc7551bc70e67b1a93912f6caee6837e8f6a2876df00c7e68518ab49b96d"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Features/Dodge.lean",
+        "sha256": "0029f1d55ed9e6fc018f68c30f62edb9d0980de8cb04a245b1558ace3e589cea"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Features/ExtraAttack.lean",
+        "sha256": "31e11740ba782fdc935c6823432721be4eaff88c37ebf8137ffc4c8eb19036b8"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Features/GuidingBolt.lean",
+        "sha256": "f7b0347d8851dfe59e17126b483f1d0831dc5f4c2686332b79b20bf6d85cf977"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Features/HellishRebuke.lean",
+        "sha256": "49af6053bdbe42a6836f0619c82d3d3f87ee272e07b02bc4bc325de5eec179ba"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Features/Reckless.lean",
+        "sha256": "9738b7bc5e1584efb403873802a526d3e94bb68bd7682b434e685e936e92393d"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Library.lean",
+        "sha256": "b7f0412f9b703370891e373197e6d8b3b064a4c5cd5ee8e49962a0bde3edc200"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Modifiers.lean",
+        "sha256": "565021cfb9fc590b7dd04822cbe52cb603f9588ee51b4c96fce39814906f13f2"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Rules.lean",
+        "sha256": "aa521f347925b965d210ac53e4385da2bf2eb475b5c404795f0193c401564333"
+      },
+      {
+        "file": "formal/lean-battle-core/Dnd/Step.lean",
+        "sha256": "620a5af2a82233455c4f3f92c2bf0152bc0277e9b4de5cda5c0288a5af172c34"
+      }
+    ]
+  },
+  "modelOwnerChecks": {
+    "normalCheckSh": {
+      "exit": 0,
+      "jobs": 2456
+    },
+    "normalNativeAndPrimitives": {
+      "exit": 0,
+      "jobs": 2460
+    },
+    "portCheck": {
+      "exit": 0,
+      "staleSnapshots": 0
+    },
+    "gitDiffCheck": {
+      "exit": 0
+    },
+    "generatedContentIdentity": {
+      "modules": 751,
+      "changed": 0
+    }
+  },
+  "modelOwnerLimitations": [
+    "Current effect-based movement-bar contract; innate conditions that bar actions are outside Core.innate contract.",
+    "Dodge sight/F100 unchanged.",
+    "Walk-Speed boundary retained; fly-only interpretation not qualified.",
+    "Dynamic regained benefit matches SDK; no new permanent loss history rule.",
+    "No MCP/Quint MBT or terminal battle readiness claim."
+  ],
+  "exactInputHashesBefore": {
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/fuzz/dodge-speed-zero.test.mjs": "f110b0f04a32a41f757affc273bd4b049ee1331d4d6c9fbc6c9e5fd0a1f14188",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/fuzz/test-support/dodge-speed-zero-cases.mjs": "6d3334da57a85fcf6e9b6ef556a9f6b6687c584d79483c8ad5103d34f6d8f5e5",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/fuzz/test-support/dodge-speed-zero-engine.mjs": "7417def5d08ba8ac21db90b9710daba2d9f44d58f7fea9bcccd6357339c4e92f",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/OracleRun.lean": "652f967fb6530366cf06599e62ad74fead37ef91c8f640cc188157ce9548945a",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/adapters/ts.mjs": "22870432b2932f2c808b1716260de13f6b927a92dbb6679e33b715be0de6f42f",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/fuzz/known.mjs": "00913db07e6c2990f2916aa9342cf12ee8ef1fcdfea5dc90d66736e6bfddfc3c",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/fuzz/known.json": "cc1cdea1b0c6afa6d34dd145a4b3be521e41d8e635ee9d374bfb396cf7cdfdfe",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "/tmp/lean1229/dodge-tests-worktree/formal/lean-battle-core/oracle/fuzz/found/F88-attack-again.json": "cbd872affc19317a406f4c863666d85afaca783e75c217a2bc5b90a6ea96ee19",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd.lean": "2adb75fc3afa5a5cb8775c4ec5986fe9f3716f462adfed8a9bd192fef3dde37c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/oracle/OracleRun.lean": "652f967fb6530366cf06599e62ad74fead37ef91c8f640cc188157ce9548945a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/lakefile.toml": "eeb2c6013ce2b68dce8b53f865f06c1c72fc78b278d6a6a78705cf0eb660dd4a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/lean-toolchain": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Checks.lean": "5b90b4b6165dd5e50bcdea7511748b7f2cf959b6aa907c20662c9998909e47c0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Combos.lean": "7de25017823d8861fe109ad07591db935ebf6fc81e9d816cc67492d922270596",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Compose.lean": "c1abb0b148084d6601af921147ee1b45ef563ff2bf1dabb38d6e5770c2cd7e5c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Conditions.lean": "b42eb9ea815d8f76b07f6fddc6c5d0a7fd21dea58aef92ffd41499734a837cab",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Core.lean": "7280fc7551bc70e67b1a93912f6caee6837e8f6a2876df00c7e68518ab49b96d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Creation.lean": "4b183ddd77571c9e26e473bae1d7102834bfab27b7c55fac64c091d442de9da9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Damage.lean": "95761963b24b9e37bbd3ec6b57fa5de441192247744f8008c83649c651ead74c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Dying.lean": "377453825aac4535abeb704fe5389038137eb68a6c454a9001aa8c6a9ed46f16",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Frame.lean": "72d71746546ef917d0f72eb7379f90e750f77c638000ef468f2d0a9b5e8d46f1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Fuel.lean": "2f7f93d879a89edf982dbcef7ea4b1e983bd101a83c5bf064a16b72f1cf772da",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Holding.lean": "580cd07aa78b73776254ce720221362da9d39c5d4610efaa5467d08524ab27ba",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Invariant.lean": "82db7f73ffb97cd22a85d86a84f9f1b9ff4de88eff79c7125a7b7304d067004c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Laws.lean": "422fa8221e81d6e581a21999bdb84ffc9cd133625a6ba7c03c181d38afd061d6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Library.lean": "b7f0412f9b703370891e373197e6d8b3b064a4c5cd5ee8e49962a0bde3edc200",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Modifiers.lean": "565021cfb9fc590b7dd04822cbe52cb603f9588ee51b4c96fce39814906f13f2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Module.lean": "d597b672dce51fd661d284506d48bc45ab0b8d7ef2dfe5d6ec954e7319a7a023",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Registry.lean": "4065a3f3b51e31ee07cb9acf0e8a5cfeaf393e15b038b429a9822010831372a8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Roster.lean": "0ea8bda8c3d33a0446d41de4fe2eb73ef3cfba851cd5128b28bdf8178d013d5d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Rules.lean": "aa521f347925b965d210ac53e4385da2bf2eb475b5c404795f0193c401564333",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Run.lean": "7fa3f3745b2049aa23c960a1c55cab7c4cedff2e8690a5f949ba9833c030b46d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Same.lean": "c8178ac8264fd6dd22de754f1fc6f1cfd4e30cafdc72144c0498caf9d483a752",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Semantics.lean": "5573f7ce67fc641606e934071542e094fdc6f0da011e1e579fb5997ae1a3013e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Shape.lean": "8e541260612712d6d49bc9e70d3b45bc111c50d5395dd828488e1eec7bedec2b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Spellcasting.lean": "4dd96b9433dd8ee18d0b87abd7ed04eebd5cb005e724aadfed5bd3872ea054c2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Start.lean": "9d8248d3ea73955c5facd7d7ded7b0d887366b81d601aae1725288de54d751e8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Step.lean": "620a5af2a82233455c4f3f92c2bf0152bc0277e9b4de5cda5c0288a5af172c34",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Turn.lean": "9d833582e944dd6ff032101e30b038979ef25872359de6bbb157f6bc1cc750fb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Uses.lean": "6f2ef53e888e0f40cfdcf9c62d60bddf6d81948de5dea1879c23b79817d33eb5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/WellFormed.lean": "d37cfa2c3ed84704b9787b6fada1e6709271bd9802a8ab5390806b3c7d7d8295",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Zones.lean": "879cf4303c5fee057c0f7eb7cb2992919ccd96bc1818966c3092851e55a364c1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/AcidArrow.lean": "e2030b49274ea33facb35ae4cdc13cbb23308dce8c9275072b301d1ae83d11df",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/AcidSplash.lean": "811cc75ce4e4ea9ba438237d7f589712f50004f14820fabf85f5ebc7bf1af982",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/AnimalFriendship.lean": "a2ece6e0540eacf2cd710710a37d99b0e99ed78742d276e8b4ed542d0c9889d2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/AnimalMessenger.lean": "7914a8a75a8ea5d23f05f9085bab2e8c403755d9d3c4dfd7339c5f75b1b01d90",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/AntilifeShell.lean": "8830ba391704bd4e9e0ca6e5b3e79f1b6161417b2f4e261b76bdd4e2c8f10f7e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArcaneEye.lean": "27e4508ef975164d6d42dcbd702a12315958dfedb0d92ed59ec244092cd39670",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArcaneLock.lean": "af3f8afbbb857c89eb710a56b9c20d41f6fa6f3b946c1818e58f7263db3b161a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArcaneSword.lean": "9f6ef16c72e331107eada6d93ebd5d03974428f5547411d8cd36eee7e7f4ca2c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArcanistsMagicAura.lean": "9040e38f9445ff28e9a49b9e9010a5f1f8716c4f2500b087b3ad01ba212de122",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorBreastplate.lean": "4376088eb8305db94ae0c1967a053eb05e54e82a9d25c3cb15b8053bc8fe511e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorChainMail.lean": "c15d341b7700f38162e51d95e15f403d07e8a4fc1715cd5cfeadfa4fb96950ee",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorChainShirt.lean": "29ec42dc0e3e5a8a716180377c7fbd22f574da32f68c9854944c3eb83fc96385",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorHalfPlateArmor.lean": "23657d16e5492a9187573b2b97fd08132323842a3a3d6567d53ede94c1d8f70f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorHideArmor.lean": "ac9532e56ebcacc6f9386e62314f81ad898cb9270e2608755636c27c89471552",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorLeather.lean": "11e4934505fc61be1225411e333825c441552cfa378f609253ad1e90b4b43ef8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorPaddedArmor.lean": "3090f5b07348f82cd69424cc493ec560d8b97b1c2ad7e6ea4c14e9f8a16c433c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorPlate.lean": "ab717dd336f7565fedfb23ff4f210d3407e123f8946b7cd40dc85c9cd438fedb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorRingMail.lean": "5de6090861f3b0df873163f94f656a23caba57ec076a4dca46dc9d7dcfd8fea7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorScaleMail.lean": "0d22cd7a62308f77e654d497506b39536a306166384b7008724a113a7f4d806f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorSplintArmor.lean": "a2f99cb698038ae1c67c74467ff2873f839dd0b0e49be23f4f73fc2cb519c523",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ArmorStuddedLeatherArmor.lean": "1e2cfcbe4b064f28782e554ed58adc087b4cebe4bb73167bf1e91b5f7b6bd56c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Bane.lean": "00294f5924dfad493bf5f58536e72724c4c598a5eae477b1efbcf2d186599131",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Banishment.lean": "d6b8d717f0bcf119f1f142b7499b1560acee464706a615927c98632a4735b5fd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianBrutalStrike.lean": "936a2c2ddfc4522d1eaccfb18ea999f39a60891ac93e2bf558a674813d523d98",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianDangerSense.lean": "e87a8ac7b80ec57a75b06dc958088b9bfaba79442c8a5578f7951545f5f742bb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianExtraAttack.lean": "3a950e1ac4f166ad10a534036b7fc3da303b2c781514fb90580855e295ca3f68",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianFastMovement.lean": "d3638b7450b14f5a483bac4416a0417aecd2ab3ee707780cb757bed70dd5583f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianFrenzy.lean": "5d10f08f7382e755d615eec2ba46eddd65171f4c2ab4495553ce16124c5c7027",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianPrimalChampion.lean": "13f1e1980b6f7bf7db792f6bb81acf3ac5a4bdbc231fd3a17f3ce14774b5f4c7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianRecklessAttack.lean": "606d899fb8054a478f24b6f7f579d193333ba8549cce3e042d2368fd1aa0c34e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianRetaliation.lean": "5b9a7ac5a82bb7f2be58a28277f094c25e8be3727dc5aad81322b708fa69a134",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BarbarianUnarmoredDefense.lean": "b547359a25c2f7057f53fb8a49335ae9aa49b98683b72902bcf410c13943d1a1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BardBardicInspiration.lean": "fbe756e08c39ff170cac800a8a998934695505e500796a4894b8d9b22e44386d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BardCountercharm.lean": "91597d9abb3497b548389520d866c89fa2c8c1389814ed0237a55b86bb9845ad",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BardCuttingWords.lean": "2ef20a527f899c16ba87c58e257a656ddd97a8fb13e0c8ae896b9a0d17b85beb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BardFontOfInspiration.lean": "57b393297329a85580a54f239b9243c20f9a91e20f2e1d2f2999c70c87819ae1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Barkskin.lean": "1a267913a4f73fe19cebcddfd6361501bc1e2a576d8a504637bb725c26ac7517",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BeaconOfHope.lean": "c405b950aa0a297d2b99fea855657da8cd46a0bcbc7378e7c9eab815db7f3f43",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Bless.lean": "2420f3ba805a77f479a4a96486e18faeef86d9e2b5eae3052ad000ace7687836",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Blight.lean": "a087615056b1730c086da901dbc3ec4687f88154c22aae86dce3d0cf145eb56f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BlindnessDeafness.lean": "a36340519ad4a847f0c53b37e0fdffafdc96ea8e1847aaa244283bf6bfa95a02",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Blink.lean": "9eda4a9387df6f84400e2f1599fec388ce75358fc24e016b7161fe7703a7ea45",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/BurningHands.lean": "45fbb96490ce6218e4f89400cb413d40e5ec985aad34d62b53e1087ee121bf3f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/CallLightning.lean": "ee9b46b6ae96e0dfc1a87c44b27853beb4d4a3f0373597f61d24d224bc250c4c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/CalmEmotions.lean": "d46334ff7e16eabc489cad53f4f8cc232fe4e5454bb20268934799d1352310b0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ChainLightning.lean": "bfb15d0a4ed8089a3a847803fc3b3d11067b6e303fccdff350bd8b3dc1cb314f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ChillTouch.lean": "8fca7c346b35fa4dbb6496e7c462a9e35224e6e4d50c1e752b73e9d58ea5beff",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/CircleOfDeath.lean": "5e76e08cf0bbf147458e654fe4fffe0f601955525f2f8dd6a99416b0b808147f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ClericBlessedHealer.lean": "a90f0ca8f424142054a58925e62e7b86b943f4586657c33d5f35ab939fdd577f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ClericBlessedStrikes.lean": "d63667703949cf595bc297d9b5ee09bdc85a9f95623ec6ab8e8d84f47a1ff3d5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ClericDiscipleOfLife.lean": "4535a0bf4dcdb282a87f1c18d745ffb1f3ddfed19fd69532c01785c1f1615758",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ClericPreserveLife.lean": "9b1a0d18eedb367b5b8e24ba53a986ecabd48f19986fee95d7551b40687f3f41",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ClericTurnUndead.lean": "a8d7f131d634c826d88af069198bc6eaa63b210d1481ffe2dfb45d37ee148bc8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Cloudkill.lean": "eec7046f3dd8cdc4e1856a02d6fd1ebec77399fab06f5e3aeef02e2b49229ff9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ColorSpray.lean": "844a97de9eb1dc0c46c32aa6f11efbaf9e63bebc23f30601a4142c93e90ed9e3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Command.lean": "29ad4826334eb20576001dbc03625f59f5a6e7c60aa6051470ce0320881b5d71",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ComprehendLanguages.lean": "581132a42bae28420d11a7df3abbedc252f661aca6e64d94b94777532c3d494b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ConeOfCold.lean": "8017d36a2f20216dc4386fbc7dc72d1efb38ca3366f6ddfb289b2c9c0c50a8c8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Confusion.lean": "eac16534e4a19600b76ffbd3a0ecc47c53673a744079b3fcd78032dff2e7075b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ConjureAnimals.lean": "afd30f65a87ff512a6e689410e86714e0929c3068f92244001c5b91b8cd194c0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ConjureMinorElementals.lean": "27ca7edb3637533a194e774de5bfb3dacfcfa427bb42ca20c2d9b1d8a45f234e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ConjureWoodlandBeings.lean": "a0edea630e39008a2d64c9f59a9f241f9a790e8265bf13842d163ee9b3b7de59",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Contagion.lean": "71d792e2d63872f18847ae27fbf88b4fe0f06ae83f3446fdad5ec528990f9f4c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ContinualFlame.lean": "280ac5ebf5cc5e7a2c35b00759eb5670c0abb445741c153141b560ea2bd216af",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Counterspell.lean": "b5cd17a0a2e640f2091ecaa6148515f1696803e7d6f979a7aaf8a3d73a3fce4d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/CureWounds.lean": "5884c161c3e0c0528aad8a60cb5f29544bb41ebc5627f22d66ec8cfde7ad6d1a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DancingLights.lean": "73c018f7cdce7717d3fd9153f80c953d72eedd201d774bd95ecc4d0a5e2a76e6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Darkness.lean": "1e9ac87f80468a9804432b897e7d888a1d0b440be4c26d91e9550298cfaf4753",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Darkvision.lean": "0abb408853f1017d7910775355efb37773aa5ebac6d899650110196b4079c281",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DeathWard.lean": "70ecccd64d6ceaedaa27ad767ac709be23b7dc2129208e9ebe44c780bde7bb60",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Defense.lean": "52be4e0ac5f94cb2b8f28f771d2b87452647c66730715f67836a5601fbd6d3da",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DetectEvilAndGood.lean": "92ca11e45a31e5d32e38c89131ade899f3cd32e8feba5869d579e5cef7bf556f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DetectMagic.lean": "05ac00785eb160400958a16b18863141377fba2c68b5940d63cfde64e2133620",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DetectPoisonAndDisease.lean": "d11834ec502f9b103b7cc33c66ffce46fd2751bddf0d2988dfe058f6759c0dba",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DetectThoughts.lean": "2c95f7197925897252035cf414e361c59759d92913ee2eb7ccaf9e56f1983389",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DimensionDoor.lean": "4eca6bdede24399ce357a3ff7df72629e02569a71508595871ea498c11958fa8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DispelMagic.lean": "b3539339af52545c806fe5c7a33fb6584abb5392dfe333b21e7bea02dc610693",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DissonantWhispers.lean": "16d518f58110446e512150427e814fe8d8e590de11c60d07165881479a66b1fc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Divination.lean": "0c9abe9df132fbd073df2cc11047dd720e4c191053aac172f697c16c591e416e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DivineFavor.lean": "54956faaa8c6b6a08b702e1f3132eea0b72f7832a480fc4f051fa04f83025282",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DivineSmite.lean": "9378bf729981c8dee5aad000a1cfdac56cad83c3f49e035025387b852a4d7d12",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DragonsBreath.lean": "bd462adea727eb77be578dbddfe4f117b8ecdd4b82c911abdc64132266a80495",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DruidElementalFury.lean": "81bea8aae1f010a91ce3ac3d0c630d9d851e47e2dab0ef80f9b43de2d4f69708",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DruidLandsAid.lean": "596cda0ed35a23c768c6e43c911b3722a54d6f127bcdea1dc5d380106faaa914",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DruidNaturalRecovery.lean": "f93de12d7373bb7b772fe1ff5d0fc2af7ee1136ad74c7c912165b78cf78febb4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DruidNaturesWard.lean": "0fc536452408c6130d241c21d5a7a9305f342cc0108699374da7a81265cdcad0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DruidWildCompanion.lean": "fdeab2c6829283dbb3cc444faa1f3b311ec0faafd4de333db62a1994525f5c9f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DruidWildResurgence.lean": "79cfcacd577dc51a8728f8a63ac47374a735377994778124f651430f4fd4c201",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DwarfDwarvenResilience.lean": "3df659baade115c72ef3f069e129cfdac940dd68a6c4c2dfef92644fcc2c2bc9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/DwarfDwarvenToughness.lean": "6cf98c5f71332e8b08138dfcc0a4129971fdc92a80b8caa4860ae8f7fd54a106",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/EldritchBlast.lean": "f37102f45a8eb42e5872c8bbf31b6b41cf5c1b90a4adf46a2fc3b363f069bd6d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/EnhanceAbility.lean": "a5f9d492c8d1e0316b270d90a944897d956a366dd3feb39195f1f1060b259389",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/EnlargeReduce.lean": "db76b97c856ad9cb708d18da2444cd014323f04e36b0d4c252fcfda6adbec05d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Entangle.lean": "b5560598b043a9887452dbe4a037c27e4ddbe3bae94929a62bf7330311f747bd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Enthrall.lean": "37656e7004a60d034e58553738381598ba3faa59c2e07277792d6f5514ddb1a5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/EquipmentShield.lean": "529ef194aaea535a004cfc0d6e1a0b218685a310ef1b69153900c9b84f9cb5a1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ExpeditiousRetreat.lean": "7fe1d6633d19220ab43b55337be3de4ac36f90197b45d92494969fd95d0e149b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FaerieFire.lean": "8b4af77bbac398041e2eff91457586cf5ec51feef97a83dbd56d27cd6db6a43d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FalseLife.lean": "ab0e48ae554a4b9efc853b33511756471c9a01b18c15a304c010c5ac5ca48b19",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Fear.lean": "76d4d7cb18d3c7d62d2a82a3c682a7469a4af6b4ffbdcb8a0c6af33a14a1f998",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FeatArchery.lean": "37b4850470328a49d7e10cd1c45476f46d57a281cf5d0e7e798bd578e1d647d4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FeatBoonOfCombatProwess.lean": "2f97bbf86510054050158fa6cc49d3019bef5e1fa95b8921eaa412f7875f4d8b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FeatGrappler.lean": "ae37546751992fa55e90752f4acb14841b28d98190c11e4015b59fc47f102da0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FeatMagicInitiateCleric.lean": "9f28024cbdd152978a85ab772e7bdfe0ecf891729b03c1d5dc3e0eae754bc436",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FeatMagicInitiateDruid.lean": "cdde359b2394cc3d77be929a29202777a1d88e2f4756bec6586500f56f77ffcd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FeatMagicInitiateWizard.lean": "149948b46a22861b316ecbf9f491cd5b5bc8986e2d761c8c230e0610c22e4d09",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FeatTwoWeaponFighting.lean": "e1842a5f1f034def9f3d13ab2037b1366ad7a9505d51ed505d796659462941ed",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterActionSurge.lean": "b02b4413f856aea2a0d67fdcd403ab50c74f4a76be17545d2152b872fabc0a20",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterExtraAttack.lean": "b0e3e1cfe633972f5bb623eb15f855d08adae42a7590a8ec1a1f2fa7f5615ab0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterHeroicWarrior.lean": "2c8f7aaff14f06b6026291a28eaf02e3d10685b7be528f7230fbfc9d17a10f54",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterImprovedCritical.lean": "ed2a525f48977468c937ca80da49ea4708db0b771afe08323914c33644f275a3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterIndomitable.lean": "c3c3a7f664c6f9ee6d9242cbee3905506382e3eba6f1dd1dff042c0ecb3cfa43",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterRemarkableAthlete.lean": "d1b93e811260b0a49763d43ca5d7febafa8596f504adb3c920265afcea06b4f8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterSecondWind.lean": "370bcaf9309c454530a41bed77e6e91792d94e286b81388e611f3315afaa731b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterTacticalMaster.lean": "bda75ad9fa530c4c29bc1f62407aad28a2b2ffba4e0c8984efd4e40cfb971ff8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterTacticalMind.lean": "26a97c46162d80806c32c89493671fe2d09b6bd390b45eb0aa04f5778f2e81b3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterTacticalShift.lean": "995dce1d84a76cc6f805af66b48d83bd45572295546680e9a59c712400df85b5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterThreeExtraAttacks.lean": "f00824deb85dd902bdeafe506b4a39c8b21f288fbafa6fb1a5f92348626f02e9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FighterTwoExtraAttacks.lean": "0d6d49817b9163f120616663c13c7fd5293f27f3f1253a5d346be246928a303a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FindTraps.lean": "a07526f6935455777ec4e4cd33acb049b6ef55108fb5c8e8bcbb95493a93da55",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FingerOfDeath.lean": "117b96d4c4a57d70bb96c92c5198422c170818bbfd6b99248437bf07f64bf49b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FireBolt.lean": "c7e0789a9562fc8cd083195105eeb3ee88c2275ba33b511cb4a9298cc7f7d2b5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FireShield.lean": "7615984dddf063b91ed81e6e3b22566a5e6b35aadd11c62ba82ef7a635055e19",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FireStorm.lean": "3433341c0445c0c3182343689ecfb0deab7c97ccbf2acc4853f041c06dc64767",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Fireball.lean": "0a6e96b0a7c58ac59f40025c1d4002e10905a40e245e1c5d06e4434491a6a95b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FlameBlade.lean": "0baf23fa75a513b51f525331d0c369eba4cc2d15f88758fc04fb245762c7b2bc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FlameStrike.lean": "3d0e636e86113990612d3b6686066e05c6b4794e4f5e598196b31e4fc4b4f27a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FlamingSphere.lean": "2a231f0c253c406d12961e4880b77e7cc933a2f80ad1008461e4cfb856b52e70",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Fly.lean": "af7aa4011876ad7875e6f1ffa50784ea4f44b62c43930636fda1b527c67166b1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/FogCloud.lean": "c7c9d57b52d1ea3629e67784f3d1999b2b4972d13f4a25801ca8e8c1fa6e8d77",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/GaseousForm.lean": "6d0fa4026ff77b4426e3fd839ec7ca8ec280a27c93fbe3720462713e23d291df",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/GentleRepose.lean": "5e8a7b9b238b8081552da8cf394d01b038f17fccb6b1dafcc8a43efc5e649630",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Grease.lean": "9b7a6a7ecfa7fb8e607ae7d0117bb14e6be2555c2c9a6ad69d613d57e4d20bc0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/GreaterInvisibility.lean": "2afeb3c9ecbdca2a530e94fd214e032d4d22ab03c2e749c97182b2621bfd783d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/GreaterRestoration.lean": "91414200196739462a5f96d0857b465f11b23e2a1cbbc80a8908391912af8dcd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Guidance.lean": "f67d683ab8cfee1c17f5592a53857130fdf874315f8db2716a779cd3cacc8e67",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/GuidingBolt.lean": "e62a9fb8769430628b5d1e709573e54dedede9392598ea5377fd1aa7e04861aa",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/GustOfWind.lean": "af183873f12a73551213b0979b2416d4df274eee10f7130eb12fa4e06a9113cb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Harm.lean": "45fcd4604953bf78534cb3b78d1b87924fe5ee8f70a8940d42dbfa544e5d0c03",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Heal.lean": "3a1e7bfde16e6afd60d7cb33ec12c423b4a58474aff647ece26ffa5cbd4d9d97",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HealingWord.lean": "149f3625a4c94f3a7ff536b1331889b4a5df410637f429d96f42cf4674f6dbc5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HellishRebuke.lean": "9d584a913787a567ebe79daf341dfe6d7cbb7de7164384ef1b6531c452e18863",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Heroism.lean": "4d082c579692289e1342fb187aff7de69aaf60a387f5b6f9f5d7b0e3427fa4fb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Hex.lean": "1ca6b4c145a11dea5d2a1dfb4b9154ba424344193240ea53dbf999dcb800e529",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HideousLaughter.lean": "bbd252d853d7d4902a0e3af9d67a9c2a5e4504185f304a2900c4bfeb642cf28d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HoldMonster.lean": "f722a0e3e715a0c004a5126b7783ed3730859bcc2f0f162fac57216f17ad66c3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HoldPerson.lean": "8099e5d898ea9dbad35dccde11326ea6ae958916225768fb569484ef3be96407",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HolyAura.lean": "95ae5803b74361120e805b779797f90c0a47d4bd9c3fa3eeb63bd3d6bed4fc4f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HuntersMark.lean": "ce664493d94f20a2d54bf32eebdbbc26a328df22afc69117c142b41ac1139b4a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/HypnoticPattern.lean": "821758cc2c4aed2735b040ed9d1d6ec20de4f6b3d89eb32ec373ec8396e77ee2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/IceKnife.lean": "1dc1fc94058fd659aa2874b408c61d617863308be19cde5d0b626a58b6c21902",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/IceStorm.lean": "994d33a2a518eecf6a984471e480d4c527d85d0e8d573c70c57716c9f5c9b140",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/IncendiaryCloud.lean": "37eb8e58e5cfd5fb6ddf20d311896e568742adb394ca11977ccfa83821e32046",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/InflictWounds.lean": "6b9ce17b027e5cbf320d56e73aa9409917635c491a8a4aa3e464a5eeb6fd9a49",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/InsectPlague.lean": "2cecf4c270f61fde6e9deb8b40765a78540d7ab66a7801009e4fec94f0fb46d7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Invisibility.lean": "bf8a58b3947ff754dc09c5d48d0f0f89f18f27107772b5b668a2a082c7534227",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Jump.lean": "59dee92fe4c96459fd4fffb59a33ab61d3d0d8f12cf3e9b0e1e1d868d56ae486",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Knock.lean": "328cccbcbe7f775f13cfeb6cb2c78f4f0f3bcbd31642273ccc2ebe9d0eb805b1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/LesserRestoration.lean": "e8c82b6300090b8edb04aa2a6b1241f9cbf44aaa46976ba5e457f66395295cb7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Levitate.lean": "2d8c65d45cd364146f81f6274d308dbf1b0367e86f011d0714db57e651387f99",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Light.lean": "a10880861ccc47c4190566a5e6b919141214c3037a1366c6b8b2ebbb12c47755",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/LightningBolt.lean": "3c9645b1eee4b258a1ca61879c820b4921d2a170df2e84effc0b140a01224bf5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/LocateAnimalsOrPlants.lean": "b3e36f8a29141a5c4742789d7eb3e6f12f2f19447a6da3378265468552b4e488",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/LocateCreature.lean": "6f5f135bdd943b6e2ebd09d625418ec8158be8d3c84a00a6de11b0df3ee6ebbe",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/LocateObject.lean": "a536304dadbc88476833676a84ccbbae2e82563b393d094b5b71245821b9e247",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Longstrider.lean": "74ce3bb7f92363ff05c88c9fdb411387b50247a5467027b54a0e6808e03e649b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MageArmor.lean": "4524ce8b8419a32558042dbf8e196f9cef6d3b52da5a395c43661f135bc9e520",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemAdamantineArmor.lean": "be31cb19d68122699529d0e570bd01c422475c1ff96325f48b5802a027c45be0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemAmuletOfHealth.lean": "27320e729c2968b4c76aab2248e96a84dd5acf79ab66527113d69e54d7e9c769",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemArmor12Or3.lean": "476e9a35eaed76b831d83870d020d01e2fccc9a74a4bab0fd5d3f06965c8a9a3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemBracersOfDefense.lean": "7e567714861e7e5c98552164d86d73b674467a52d1bea6719d7783c9611b59fd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemBrazierOfCommandingFireElementals.lean": "10226794b105f3374f1919d5f794a03cdd2a7e52bd3412129169b809e6ce3a7a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemBroochOfShielding.lean": "eee2176e5bac481c989cf43abeb816303445bc647582ec4ff70b6f0cd9ec2f34",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemCenserOfControllingAirElementals.lean": "9b988df0591b8c6e07d06dc211d2cd295c08ee26e962c830d6a788143208d04d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemChimeOfOpening.lean": "55cb111af421f9145b08ecbb50004711b49cfe2da75542fc34486cb45e98850c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemCloakOfProtection.lean": "f6e730597fc76b02dfa542ac6bd75f1b915a6b1686ac0c63c4c1206fb5868a83",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemDefender.lean": "aa09253bb43550c5f885c94e6793bab456b453e116d814f951e626e62bc9a17b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemElixirOfHealth.lean": "7b933a2d1ac572d2f0232e9ef5cd235eab78a32728b289d5265f0abd65be5b51",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemFoldingBoat.lean": "970d24c8b1c07718d0aa37659ed9a0dac1cda152f177638ff555175b5946b37c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemGauntletsOfOgrePower.lean": "70cdeff2321a3601a9eee855100b4cab6e331ac36e8684b754b657ed72f77232",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemGemOfSeeing.lean": "bb3b2853e9888668f6759fdfb8cab3045a27e06af44cb713220fa6f2ee8d9890",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemHeadbandOfIntellect.lean": "d6f290b2239d21c62f729ffc1e7e87a20881798cbb3acd1703eca72338da32b9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemHelmOfComprehendingLanguages.lean": "845dfc00cbd175aaa10f80181d190047de7404879da35353770c028bd3217a7f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemInstantFortress.lean": "9f56cf980b9969385f587c0159dcdb4c43dc0c0c69acb576dc6a973a826045b7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemJavelinOfLightning.lean": "074c5018f2632fa529153af66e1eb699b5d4f4c8e31f32fe8cf0972613ff126b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemMedallionOfThoughts.lean": "cf84ed88251ddca922f9a8171195b7ca4340098e5d489b862bd4d5d33fb8e00f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemNecklaceOfFireballs.lean": "e0355ec6b0f380581a3d5b2ecb72b6de4dd35ea2615fb6f22264afe91edfd62c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPeriaptOfProofAgainstPoison.lean": "8df6ba7aecf5ece6d2002126723b86811360d467f3ea7f7e8b4e21ffca674950",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfAnimalFriendship.lean": "425cbb8a0c775b1baf0681d7c05acba1add7803586e988b14e3dd44cd21f7d76",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfClairvoyance.lean": "6b41e6d8b94d117803883230c13447a2e07419bd89a22462485c6b932744613b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfClimbing.lean": "5d7fba1c0864c613ebb903f385032e9050a6d9606b0f1b128ffcacd3f9792d43",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfDiminution.lean": "459b6e0a1dd0a308758506647febf6e249296986ebc4bf62d07e1acc20c70faf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfFlying.lean": "4f5e450580f9173c4257c4f37b83a833de795f44464757f9542291584f45fa21",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfGiantStrengthCloud.lean": "a2805c7b3ed106650ed2a6be5309b6c8e6a7289680faabe3b297ee59e0d40947",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfGiantStrengthFire.lean": "11782d04bf32016a8f112d46bfb4b57df72070da91a90b8142c9ce4d3e73cdc4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfGiantStrengthFrostOrStone.lean": "4f2f2b65ac53b35697c2c8f03c8de1097298bbc559613d06d476665a73e65263",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfGiantStrengthHill.lean": "4900a86c18e726a256c2cb853513a4e7c425ed1c73566ac9cc7ecb0b88658466",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfGiantStrengthStorm.lean": "a24124d4160bb6ac8d4c844cb0744b033522a3057dd1298d953ef32c59fe078e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfGrowth.lean": "a6a55453b112e47094655ae60af32e26cce5b391d6c5310900124e56239b6d28",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfHealingGreater.lean": "1933669e3dce1272c1e3c54797c532ded34b1326925320941aac5031426f3289",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfHealingSuperior.lean": "deb9a7d0c550dc23d2ab3b54d10e5b39f97d40bb1c76ead1a44ed5af198413dc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfHealingSupreme.lean": "18a5397be8a5c3a4fe408d4585891e587ae71c9f12b958ec6e7935323f70613f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfHeroism.lean": "af8af1c6fa9da41cdc332f25780d3ba10c2b95b1970acdc97bac7faa8f9e2921",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfInvisibility.lean": "356ad0061a9d79cd2c5d512d8ca826eec6c31e97960e1ee9b936ca464fc67fe5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfInvulnerability.lean": "18a5933840bf2bf8f00254d44d1a80112e5f96c002a2ed7567b4183d8f8a5df3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfPoison.lean": "06175da5b3b6b2a3b5049218eeca6aabe0d0a06fed608bac23f2aea64ec1516b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfResistance.lean": "716db2c005816c2c9a481cb4950e707e39c61fb4b535cfab3dbd9239f5b16c01",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfVitality.lean": "e0dcef2ad819f68fd8df848af6e2e909af0114b30ac0916482649b4c6706b2a4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemPotionOfWaterBreathing.lean": "6b4296a8dc00b042a206b2dc05d3e7d32e675b89fc008927582250637530c9f7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRingOfInvisibility.lean": "b26e964e4eac3b17c1c4cc2abe024a5f0758a25e8096b5a77854bb312078218c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRingOfJumping.lean": "c6690f324b0bd5552998dcc9925841733fb3d1e88fe51c4bcb6a831877e453a4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRingOfProtection.lean": "395aa01ac02a79014a2d0185704f4c60f25be3a9911d7a197ccfef913098996c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRingOfResistance.lean": "1501ddae44a0d80e485f30c76bec630bfac191ab399e9cfb3ed1d78b798044ff",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRingOfWarmth.lean": "e9a6d5a43a9499510904d9963e60f60a242e36bf4501dd3229243c1e8ee81288",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRingOfWaterWalking.lean": "928a49e602e539e63d8be0ae45a8071afe00764b3c989872aa053610daa1e1e8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRobeOfTheArchmagi.lean": "22f6b5b7f25bc95f99eefd3ec1aa2039664fd42fd9d75f0eaf8f7c9a4bef9996",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRodOfAlertness.lean": "91c52953f693f46b92e3941350358f7e95ae52bfee43b3f7cd72e254dd438ed6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRodOfResurrection.lean": "50ac5863949a245a4f0cb7529de96b7af58bf1322228bfd389038d18ad0c0283",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemRodOfRulership.lean": "49aa454b1632b7e6885c00490ae27fef80cf4b4181aaa3d0ec29a517dc55d67e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemSentinelShield.lean": "cd5ab200e650864ab0f9b9dd1cbef01e3061d10eed6fff3da6e7dded5f29ff4a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemShield12Or3.lean": "9c19a2c29e1ae89ccbdff7995749a9aaa2456cccde7b7d43bb7e623eb7eb907c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemSlippersOfSpiderClimbing.lean": "d4226e869a7027df442579a3a6bce455403fa4aaf4edbfc258377ad93988b871",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemSovereignGlue.lean": "0f7b9d337ea80e3b4288d9109a132903635f578d750fa5a86de9462addeef3b3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemStaffOfFire.lean": "3b6cf75a40134eeb2c8e99b961073ec6f4a95a61bc135d549e55103030d64428",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemStaffOfHealing.lean": "6c17c4c18a7d588a516bf06f17cd608e789e2d1d36fd9c4c513911dff71c5128",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemStaffOfTheWoodlands.lean": "75297370c3f979001fded191c7e070a81317a41ba4aba3108fbbdebaf49ad9a6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemStoneOfControllingEarthElementals.lean": "39a6c5f25d3aa54a67b6d61d1adfcb63045f04ae7c5d3f585ee550523973a373",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemStoneOfGoodLuckLuckstone.lean": "4533d61c252747cda8fd8b5180ef343d38112ec29b28406ba33d797ac95584cf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemWandOfFear.lean": "2369782c10df21caec9001a31d39ba84d0ea935641f0d670c3c3eac4afee4f0f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemWandOfFireballs.lean": "c535dc1ab7cd9899a849ddcebde017cc935768955cee8f0f18239575a1ed38c3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemWandOfLightningBolts.lean": "acdb3fe8f9f5bffa060e016ef0adf152487d596be452a30b7d7907968443a8ca",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemWandOfMagicDetection.lean": "f1ff2475e98add3de5869b67778f5736b462dc82e90dbd1b26eafc70c8003fb7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemWandOfMagicMissiles.lean": "d402c9fa640e40c96f7cefd898003e81fa0f4ed22976c1cd6b381e6426775547",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemWandOfParalysis.lean": "4667dd25e8668f789441db0119871df38cf4b14f566bf6d6999c8f94cbe2ee06",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicItemWeapon12Or3.lean": "409ce5efa642b51d920bd768a7d1d314820f36ab7dd5d48efeac06601e461d41",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicMissile.lean": "d13a2fb605bea714badec626eecd31b26eb84cf1b6fdcb2dd0563169802b7626",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MagicWeapon.lean": "f821bbb7f74f20379f3d94aef7c598b1831efff1c138808610bed83df21b66c8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MajorImage.lean": "dfe74c96794a5948a9311e81acd48027bc461f15c51d46ba1071c3592d249b97",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MassCureWounds.lean": "15340247bca79c65f741804a080d19e86deef48c68f9a2d9361b575dc220a529",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MassHealingWord.lean": "a17e3242365548aa4c096dd83dd84b237df3acd85aea1f04e520d6ad5c44e188",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MassSuggestion.lean": "b6cfdbf4a7e0b945eddd9518b7305a527d5b541c84eabe3832a5c7a1b04779dd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MasteryCleave.lean": "c44eb4dde58fb2603931329723e62193a93fc0a529f9960e1001ac84596c71ac",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MasteryGraze.lean": "115587cb1c3e1267757db71be3843e2126c31e73abc9153efe81b2be4a9526be",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MasteryNick.lean": "eb4bddafd70cef483e9aae228c5d62f5a7868923d4bb79b0380aea493518ef53",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MasterySap.lean": "28455a89dfdf615500c047e3007aed674a5317edc61793701421e56963b91fc8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MasterySlow.lean": "2374baa25c14d289aa8d7f42da3ecf542d9cb9258cbdc2579fc6f15997dad43c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MasteryTopple.lean": "8209d329de82fbec78cbfeac334fd923002b948b23ce33178b12c80ac1be6322",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MasteryVex.lean": "e27374967d0e5efb524fc632420d2e6ca9e8c1a7337d9e485e5981dd3a011d07",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Maze.lean": "434e57a4598c5789687189b0746243fc96c738cd167d5a24b233bfb316fb3a06",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MeldIntoStone.lean": "8cdc1ca2860c7bfb52c2d9c8c30a9b36b74c9b9184cbdaa0e61da38aeb3f0162",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Message.lean": "6813f61772e38b6cc2237b64a85aaccf162c55362eb5a993c39c784dc12b203a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MeteorSwarm.lean": "bdc0d86d57e5efb28ad2ef94775000dbfaf1f310af25bae6e69424995a845f34",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MindBlank.lean": "f27b58da464f3b91377c86e55fef101b24c59abb4979ba2ec9935397e9bcd163",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MirrorImage.lean": "32b6a93a03ee2014798426084e6ac9b948e99f7721a6c61c850226e933e36a05",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Mislead.lean": "aa08af21195c5bca6b8789bdff8999439128676f1a3493142103bb5b95072ffe",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MistyStep.lean": "f27ec57441bde3cf596ae23eb551b9acd15576d39d5833854a9e3bb4687f3590",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkBodyAndMind.lean": "1c245d2e7c28e538229e10a1eae3de55e160cf9fc024599f0e4f00739ad31049",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkDeflectAttacks.lean": "b290987ac4277d45eec9d3d01a5a4f85ff53ce47348b9c411e50134928ad4770",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkEmpoweredStrikes.lean": "a3a0b4ac6597c7063fdefdc47ad192d68fac074c3fa355c21ec8179081236bd8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkEvasion.lean": "6f09d6bf82a5f27ace04c7ccc8d17c8dba8897a4c4d11aae4818cddd6bbd8856",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkExtraAttack.lean": "df5a8836025875c79f50e5e657393c011a63a15ab18ed6e4cf4df96c73d59d20",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkMonksFocus.lean": "67d5c064c10c7705965762c36feb1950690c7a79700009daff0572124dfc681c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkSelfRestoration.lean": "231d1e6797eec24319245fc8014b9954786734ed54b18379d09dd833bdb9e607",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkStunningStrike.lean": "1ad9bc415f80c20eb7e27f6eaf6de3bae0307eafb44ababaa85fe0da5470d285",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkUnarmoredDefense.lean": "e40cdf2839c1845c2b9426d0d029852729eae87b85d0c1f3598e723f7bbd933a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkUnarmoredMovement.lean": "1c2f8f3a498fe354370da7ddc7e5108836cf1fe980eea22e5f59ae7ce475223a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/MonkWholenessOfBody.lean": "3a1c15099afad2684b779c4d6b4200539c2a4bcacf3cbcc5365b59d7a24ee3cc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Moonbeam.lean": "4b773b1db97aa0f0d0bee87d70b1af8aea31e50227f701642734ca588cbd54bc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Nondetection.lean": "db42439d4c29089e903bcb1bc98883e2888a1310d2cbe32b05f1e7a4649b079e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/OrcAdrenalineRush.lean": "dd1367fbebb436151e4ded18fa3c82af1fde09b096f938342e819e580357c8b9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/OrcRelentlessEndurance.lean": "5377162b042cb8d531ff54221750c1422971f45fc90884be4390824d6d17d76b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PaladinAbjureFoes.lean": "2a1269bfb8b7c79b68ae35eafbb3b4a8957cfd815c5ebc64d41a6a0fd3b47124",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PaladinAuraOfProtection.lean": "df37a417704b6f744a423a28459c8d2c4cef1f617ba17ac90b0d4233b00831ac",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PaladinExtraAttack.lean": "2bb0f08bf88f7fad5de402287ce2fa1a86adf491a4851c13b967c009ded60557",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PaladinLayOnHands.lean": "2938be6ba10613a53446b90a5792e41f53dc8cd1d2e5069df5fdb0565d9ad4bf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PaladinSacredWeapon.lean": "17ba78fd6545c9a8e2ee24e4bd8f24d2f73844f01622c79baf2667e6b245c3ee",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PassWithoutTrace.lean": "c68a4b2321a58047ad6d691d135d4b53112e45ad2a29407430045bd741ccda98",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PhantasmalKiller.lean": "c03fb84473f7c2994089402dd797b6ac81845378d2d65f9f917ff95baf83f4ad",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PoisonSpray.lean": "fb4796c785fde3f5f1d1b5f169ab12f88ca02bddbbd4778c40fed4bbdcc7f422",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PotionOfHealing.lean": "28af89b89fdcb1ff5d92ee54c1b34391e97fa3475fc5b701c13e1713478f4796",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PowerWordHeal.lean": "155ed69ec937c0d6ce912fe48da1f2552326f362e81256e41ec8c7c68a1909ed",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PowerWordKill.lean": "710001fc9c9d02434907224f65170457f6106fbf26b8c1581606afa28d36b901",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/PowerWordStun.lean": "14455888633ca8455150238e96e33da44dd01f2b30f53bc125306ae030d8a9fe",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Prestidigitation.lean": "b4855f5c096e972f455ba68960c78e2ca900044393d9788620711b8400b271b2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ProduceFlame.lean": "d4c6ded554d2721e7da005872095e81fef563830754764f67dd68ac24e113cc5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ProtectionFromEnergy.lean": "936a1d0b5fbd7501e978d69ebe84b147382c37ccfa05ff7f065a98d3981561a7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ProtectionFromEvilAndGood.lean": "1ca51a5f881fb367df50a039dd2c0598a6051a3352f191d8d7b7d1d0aca65175",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ProtectionFromPoison.lean": "3a02a14e6e13ad7e74eafc2cc05f1eae43fe6d50c189cc2eaa31d7e435c5b5d9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RangerDefensiveTactics.lean": "7c326ca02f4526a9d3dd89f34015bf075dfa2b76bd907906aff93682b513aa9c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RangerExtraAttack.lean": "f106986ba5b087903743b664c92e6491e62e616f861b237c414ee321dd30ee02",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RangerFavoredEnemy.lean": "4a16ffbb12f8e8ff19090057a7583c8baae41bd2c8e63f7409409d63935b6a5e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RangerHuntersPrey.lean": "cbe43f5fd90347210e4af9d294066f1c8a2353a5dad700ef9b0ab5572885ae0b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RangerRoving.lean": "9ff8dd4dbb4872379ea105d370a30f99bd740e9b823cdf946478c9642a32ebf6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RangerSuperiorHuntersPrey.lean": "41422109889ae8d568ee769d496e0061c29a6cfb92f523789c011d1411f419be",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RangerTireless.lean": "3f90e1db1f3fcdbcdc0aeec6f43df3a034ca1ad9f4af135de11d3e9f100bb147",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RayOfFrost.lean": "12fbb9b4442a3ec3eb9c1b469708a0a8c3b16d6a4f31bb1510344ffea632b820",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RayOfSickness.lean": "71eacda36b7c3ba1e60c0d0881cbe190ef9c4974ff85286a12fab9102958ff73",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Registry.lean": "eb51d47b1f7791b81265fa62c0b75dc034531541d3404cc13061825d5f052595",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Resistance.lean": "26ff4ddfbad5877a15232023feb4da810c12c1ad8f7659c0c30e09eb1082dbeb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RingOfSwimming.lean": "09adaee8234f28fe07ec36c307d8bd30181373530a7b34a3342d97f846205799",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueCunningAction.lean": "96dbb0bab6c63f2ddb336d291c75b0f8249b118139fb58673af650bf86411def",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueCunningStrike.lean": "281327aaad2c51366f7c8271de6dc9416ce5c02e6d2a0a4372a909614e10fe37",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueEvasion.lean": "dcf093b11042965b4e04b64b63b196e45c61656505d7e44bba471270d2ef78b0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueFastHands.lean": "3f6de8cb8fffeb5ec55100dcac7205fa78b17995805f2aa4112b131bafffa447",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueReliableTalent.lean": "7ce288d1786e6773ca136c36171ba5a67860e635f4241037e5569b8f03206084",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueSecondStoryWork.lean": "d9973b9ab24493be5ca329e1dccd7cc4434b04f52a02614fd5e119cb828b21ee",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueSlipperyMind.lean": "7e9f721c30c22655e886221f302152824c65159cff75df0934456426fdc5f79a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueSneakAttack.lean": "3eacce2bee1af82786b7d7e4fa44fd8d4e34dcf4b0db9e723ca156abe7357670",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueSteadyAim.lean": "9704c024638db70696dca97f5f565657cd94670e9391b2b92c722214147c8a09",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RogueUncannyDodge.lean": "3699a48684ebe58f309ed923f82060cdc6ddf38a3263388d7867a178e056cbba",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/RopeTrick.lean": "3ae164a76cf0a60d4412d09ad46d02be4d6a59f7611b0485f8d8a11f64cd2218",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SacredFlame.lean": "b760cc9f369e10d711d869ff6528877a3444f83de5374de2d34485fce59ab6ac",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ScorchingRay.lean": "9bc460a1f7f4db0fe9311f8c1566c9fdb2598e8c0cc2e345f1f4bc3836954267",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SearingSmite.lean": "e6d1f03131fbba1398b51365b9a9f130c7380127daef08ff6ca51bbc6d6ed5d7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SeeInvisibility.lean": "d2eccc5e57dd96dc11aa42297b363adef2781e2d15f5a67f31ced0674b8ff973",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Seeming.lean": "20b767a2f6a0406d2cd439e2e7f1121b06b430ab057a6cd3526ee162840fdbdd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Sending.lean": "8dd2322c7e19f09a4791fd734ef3d916efd25f02661d00a474b2089cd759b8d3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Sequester.lean": "7a7b14c4869f4728ea83b185b77e9bfbfe814b29aad98964c1c6acd6a2d8f9ff",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Shield.lean": "f1642c1e93d440c0f631f11744f31869ff701159555817948db06890aea8460d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ShieldOfFaith.lean": "c02a37278315479a011e15f9bce24f0f63ac25aca5943f7b02df5f4dc57bfdfe",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ShiningSmite.lean": "e70f3bf677838791fc309fde3e2f2287520ff32c4cb14f74bd28cd13445e60bd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ShockingGrasp.lean": "1d9336e867b9e58ad183e7121c1eaa881a454db08bf13f3b57fd8e7d5c8d440e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Silence.lean": "5975515ff3ed3fc9ef9c20e285606b0fa925db46860788828a10dafda10829b4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SilentImage.lean": "c3fc317d6785149b7a1cdb7834ba70ea5c3c5d8b8a4ee94ada6d50cbe384befb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Sleep.lean": "9da9206fd20a4cdc26ff576aedb34b494cb6c0ea6d45de9491b7e8b0a2a80ede",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SleetStorm.lean": "06d94cd021dcf51c537de0025f1d4f3609775150b05a3d2c7127fdd7ecb0af66",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SorcererDraconicResilience.lean": "54a1b2c7fd6d92f215a72bf91a734f1f6f84e3a83de6081a073ffcd315308d59",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SorcererElementalAffinity.lean": "e4c7879f16d57f9cd1643b41f8d81b46e7ad873f1cd88e4a011b5c53af6c6c1e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SorcererFontOfMagic.lean": "96ae15e6ef7d71c094929cfcc227a7db8a73c4af75cbd043c9717c2877c47383",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SorcererInnateSorcery.lean": "3c5f739c627ea08c56c386c002a86aee02a1be6403c293940c713d54d2155fe4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SorcererMetamagic.lean": "d02f513b5a9b2fe2a6537ee5f6b18ad4b53687720832185887d15a89eb877663",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpareTheDying.lean": "c535dd41caeac83eab419d6ff39cd8171fb684b0f347edbf0c65d7ba7310fac3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeakWithAnimals.lean": "9aba9bcd523b969bdb699ac9bf80a4c191a5ad51a95e53efead74064e549bded",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeakWithPlants.lean": "31cd0d2a9a8934d91a78f48ab4c2535027df1ca28632fec027854bbe9e5de367",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesDragonborn.lean": "31e47e8300ce90e2119c0620ede63bb3b2441c2874a71c845eed9add4b258bff",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesDragonbornBreathWeapon.lean": "0b9d10d747bdc70a2d20219aea66f5cb6eed47d765c3613ad4a23bd99f9a23c2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesDragonbornDamageResistance.lean": "3e5ec3c735a6eef458c16c53f685d4410114990ac05c42916953fbfb3585a878",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesDragonbornDraconicFlight.lean": "e54f718b06267dfb69a9e1a8d59a184ffda508c689072c8cea143c3a7056dfc5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesDwarf.lean": "0377f0335ae5636f90832a03d6b081e64ca3e9e599e83f622129d2fae46a6336",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesDwarfStonecunning.lean": "3a2717d1cbb3103714a86b47517feb260ec51d3bfc511628f7b8bf72b7264de3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesElf.lean": "682ffee6dcdaa15604e1bc26720ecbd60803362baf31d9f50b0312bc4b40cf30",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesElfElvenLineage.lean": "3f2048d19143456bb798133e59a05b2739d5f39906eff07e8b83934b75348b02",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesElfFeyAncestry.lean": "f874c5fa7a52ce4659cc2a7da66e24b5aaa2ba6f4c95e9fde71263a0746b06fc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesGnome.lean": "cf6665d254fbc610cba8fc4a396e2bea129709e6bc58c098d15236eb19da4095",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesGnomeGnomishCunning.lean": "969ca68020ae20a69af9e0eca18fa800159cbd67ef0d54f03a62376f0737bad1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesGnomeGnomishLineage.lean": "f6a5ca4e376e727971fbfadbc6518cc41eb1ea2b946b252ff1c4bf47768a5740",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesGoliath.lean": "61c2337826d81f34561d7f62a61c547e58b1b33374ef3a866171513bed08156d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesGoliathGiantAncestry.lean": "e3cd45a732a85726e4c02017f176572f0a296a8a87a302febf96e10544c9d49e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesGoliathLargeForm.lean": "e886de9449fdcfbe0a0e49471eaaab3fe077048f4bfa5740ff00122ecdef8211",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesGoliathPowerfulBuild.lean": "e58ccfd4db6d895617e542967c10aa9d79e03d986f04afb1a26e6ee86c5c04a3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesHalfling.lean": "e0a4297d57f6288edbe265df9b2a67ad7993d8e4d95a9dfeff6e3560fba4f46e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesHalflingBrave.lean": "8c300b5436f445da4e6564145a4f1a46577e36d4e10c9e78e23132777133a7d1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesHalflingLuck.lean": "7d4605e8df425bcadf2512e83c4eaafeedcff7bcd0886ab060e13874d143ac25",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesHuman.lean": "75f3df4a3aa95996988d8eebd1eda9f1a550ef24c9fe4b2f249537781d85812b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesHumanResourceful.lean": "461fe76521ab5b2b9d0d1d5e97acbfb5a3490661126475cad945d1197b55c583",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesOrc.lean": "8e843bdf8f5be3e304a75c551c3686becdf20ddfecd92ac6a236f9dc0b4b20c2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesTiefling.lean": "d35f8e990ebb2467efdb5b26cdfad6d509e010bebb18cc345e018d0a4140ea5b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpeciesTieflingFiendishLegacy.lean": "d5378525e7fabbfd3a7b4f0f7058b22a675745068630b6d68171263f257ebfa0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpiderClimb.lean": "94e5d8b1f737eaa61e63b099eea461a544150863050f36b7c1c716d2b97e09ad",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpikeGrowth.lean": "d6a160d62d2c05cf8e2c613d68aa03116523f64d74a1ced569fbff54c9343787",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpiritGuardians.lean": "c75249d93a2a7fbfe4eb5572cbba6b8f62d8951af73c647396d3bcf807bd5562",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/SpiritualWeapon.lean": "b3b8fc9fe8a4fb8957e0569b4a3048763197e80c80ce5fcbbbfb6c1e9cb1c263",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StarryWisp.lean": "9a97479bbf4162339b13b6b8a685698c08461f9fa08a52705ab3eb4c2dbce116",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAboleth.lean": "d957b56e6ded26a238984d1ab5193b157b91cb490d9c618a026a9cbf202861fd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultBlackDragon.lean": "b4364b4d68ea777480a91448974e407f9adfe921118d3b7d28e8ee8d5a12ee8b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultBlueDragon.lean": "576bb76eddff0d2788ecdf6f6c0c8d77f6ebae161fd5c15c99196a2d59128aaf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultBrassDragon.lean": "1c92128f86d7806390bc673fb5847783ded9b0c2eb236b3cb1175b8caf70e12d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultBronzeDragon.lean": "0624a873030ab60c783fdf9d8a45ba929f42d3c8bfb6d38af6e098ee51a6cc10",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultCopperDragon.lean": "aae7799263e52eb85f2259efbbad70dd25490652d0ffdf2969ada804b65fc71c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultGoldDragon.lean": "78200e98da637e763c13de4436fcd7433d9a180e9a9fa1b0270728a5f7b5a56a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultGreenDragon.lean": "781f053cbedb5642aa2376e26640c7110d8513950e5bab9f4bead57d2aefc541",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultRedDragon.lean": "f3ceb21d6bdf0bb53dbbe042a1fbfeb97163272643f6f51c88a7538c98988ca8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultSilverDragon.lean": "5bd98dba5a93cb879beb81ce7c184afd14b0b9a6f0bcd3d0f32cb1e6da55050f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAdultWhiteDragon.lean": "e3f5d410bb673a822e07294a35c6d6427cfbbcc23e8a3eb0d512c4fc9c4eca42",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAirElemental.lean": "2aff00f7253da5cdef4674a42298c75205f87b7802c6a117de24dee1ba4fc238",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAllosaurus.lean": "19cdc34fda701f2b105ffd14fa53d00a20eaf940b78a82c898559da0474f7e9f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientBlackDragon.lean": "3aff31a17ea20c0a4fa8f9fe9c0edcfcc416c1c33bb25c4bde4caac23724d054",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientBlueDragon.lean": "5a563f8c44a3205d1fc1d3e80b6462fff6e68250b4879161fb3729804d798e63",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientBrassDragon.lean": "e5ed3bed091752d368960b78635b297390bee006c2d561276a4653badeb9e184",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientBronzeDragon.lean": "ea4a81577c1844c28d4c0c567daf26b58b505350fcba4af96f8d73658ceb2a29",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientCopperDragon.lean": "5ba57d8c89e2f594cde9950150d1baccb2cabb97a41e241d2d68509b5a629f30",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientGoldDragon.lean": "de72718bff3e62a4b2a25f59ba3d7506c4a6652e09e4090d4f82f27d9b99947a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientGreenDragon.lean": "8b5425c49a69644c15a85cf883436f72df94ed4d3284041f05dfdab8961eead9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientRedDragon.lean": "22410e91c17cf340bec99ef9a8c4b0644dac55588e01f3fb9a98a8b7ad6b3bd3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientSilverDragon.lean": "f798a8f8a007787511a349026fe492f06ba0ec0b8531f6e49a5ab0b4ff152afd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAncientWhiteDragon.lean": "1327a4c8ead44af661699b94feda9eaf3f0c7a5a7e66398b85ae4567c7c5277c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAnimatedArmor.lean": "75186c4ff7852faabe46dbfb49c77ed90e1c64c823ec52f30e7231960fcf450c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAnimatedFlyingSword.lean": "dde57bc81c5762a5a822659a59cbbdead8dcf0887ffc38cd43834a03699c216e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAnimatedRugOfSmothering.lean": "3723f4a875a08af85b0a099e2ac124cb2ffee412670cbf255445e969b7ea8b52",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAnkheg.lean": "eca8d32db98521a170c1f388bcd267a2d419301b7a80282355a8dd2af881e1ce",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAnkylosaurus.lean": "427ff17bdc741e8e63d640dda69567c4ff4247b03537f9036f0d3dfbbfa582dd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockApe.lean": "189d0d6256aac4c2b991a944e1d0daedd98799e272c1d6cff0e47d6543f886ea",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockArchelon.lean": "4501aed30da3ff8a4bb528a98d5c1522a149a29576c802fbf7205b2a5dae8165",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockArchmage.lean": "74315122db6aaac255917788e64529ccb6ca5b6f2bf07df9c008e9e6d96a22a1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAssassin.lean": "fb1c7281ac4daa315227844200d1d5edfe3267a0b2293d43b49e0652bdb52e71",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAwakenedShrub.lean": "a8cf149a148cf6cc4e9cdc2e1f23e2f45f8a6cbe72192423e19028fedfe95f81",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAwakenedTree.lean": "1962449c01fe4165b90f220ac3f082ef27b2d0f362a5cd5288a9c84640c945f2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAxeBeak.lean": "a5bb54d9e6226aa0ebb92037d53c3f7341818c6c9b2bbfd46371c23926f574d3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockAzerSentinel.lean": "b317e1096db3a3d4dc50f774b4d45deb56192bf2d323d4f973f4610405f322a4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBaboon.lean": "7c248b8f6bc076136d5c891f19a3ffe2f3814a82e44979d47ddfa847640ba004",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBadger.lean": "d71b56196560cd4e0eee5176ee56efde7dd2b1fac907af827ebb299b974750d6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBalor.lean": "d2c222d5e442e591511a92df39ede46c01800466db5012d85706955a95babab6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBandit.lean": "1ad96c683731fedc855ddcb37175fed27860e5de967aff7e01ac4dc5075468a8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBanditCaptain.lean": "2d405996deee3878f760d25a93b06fe717c7ded8c03b4548e91e9cb8f9623af5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBarbedDevil.lean": "99ce54c76d9c5b871d51bc53efcec7d8b3c47abc24991b4a5761242e6a116d5e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBasilisk.lean": "a6520a7878b7f928710b895c26025f1d574219fcc52860274a927a555a7c86aa",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBat.lean": "70935bfe2502ab6e8eceab744a5528d85d9547d9fc56dce108645cf49ec66b55",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBehir.lean": "7b426e31deef15cd6c9242f7dcbc3e4f07a0512c8329faa2c14c6797c66fcb05",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBerserker.lean": "fe3851b8cb4279041685c32b346ec346bc203321b5347ce5cb5d89556729fe03",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBlackBear.lean": "7eb8f171ac364a4e5d5837da281c1ef6701bdd51f48ce95d4885006a675aa40d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBlackDragonWyrmling.lean": "577286c42f2046b082c481445332b653149d383fbad4b20839006e20697bc300",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBlackPudding.lean": "8bf4f3aaddefd071143d9929804caa581d9031bcc12e3abca3453c031db181d8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBlinkDog.lean": "f4d8c177b0731e31b7ed23e8af13715706e8b33abf1807aa05649feff4f3e568",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBloodHawk.lean": "9b46399f6bc7ed08e1901b3e4a94d068f44160817366be70e150d687881ae9cf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBlueDragonWyrmling.lean": "949c0abda66c24e69a79e001b9d8f6d9c4177d2a0996cd63543e313bdb2b004e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBoar.lean": "4d3d55c6cc747ee7d0e5ab99f4eba1a8687cc8ca70fb7c4d92963b5f70ff476e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBoneDevil.lean": "aa8be6a4910089e738427456fc450485df8ab4401273cc3930ac7dd0fe05f4ee",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBrassDragonWyrmling.lean": "6ccc434a2c226214905a16ef34337eb932bbf12981fdfc6bc537537bffd92b0c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBronzeDragonWyrmling.lean": "d93ef724a2874b44396dc919087d6519f715035175451615e85163989dadb809",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBrownBear.lean": "a29501642dd4bda3424d5c0901b5350af40cab53bbcc12b7c67f2abe900f68e6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBugbearStalker.lean": "f62d3f3e01b87f33c98c49b01fda51a2ce78ac05692043b4d2c263c154ed9000",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBugbearWarrior.lean": "6a58d56a12e9d1e6039064f48070a0d32ff5661615390d3d1673f851a2713bf0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockBulette.lean": "ab362a5ad32b7b85f299a0160a3180ce29b481782d939f86af7597094db6d993",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCamel.lean": "dc9b9bc89c1e6eef77d076ebf6f7059c83d0a2b836f8105df2b3550450e07609",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCat.lean": "c80253649cfdc6a9727134a5bf789fe8ba625b284fc18d05cf17d54dc614680e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCentaurTrooper.lean": "e0ececf3d56ac3bcc089ae5afe1074f19689850ed4600a87cc1356a81feae358",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockChainDevil.lean": "3092952763a890ab89c3112bf3d38c6d497927e68920832f4929625d78775e30",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockChimera.lean": "ee8b514fabb018fdec7a5625dfbd3af787fd5e3db65396decac25de6a8b7e0ca",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockChuul.lean": "5db40d07d3df122e35f21fd455626158ed79db5e87a87529cee3514641c435c4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockClayGolem.lean": "d7cd4a8c45883555e49e0695603d214ad4633dcf34ebdd044d2dbbc9b19f6c46",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCloaker.lean": "cbabf54dbfa42e8cc82df3007ea9014daafcc99f14105e1be69eaedc1177c2cc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCloudGiant.lean": "41c66a8d6dafe01c5755702ac801d1b0da7bb23e83eedf45a480dc40eaf7145b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCockatrice.lean": "7f632483c4af400965ad0bb435ef8e54131448ecb77091171feeeeed90cbbd9c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCommoner.lean": "f2dd7667382027e029485c243c801851ce4518c63f499d5d980f1b85fcbe6935",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockConstrictorSnake.lean": "ff04d2352b0da5ea96251a40e9f1e66979dcc89682e7cc23aa6d5f6a8206414a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCopperDragonWyrmling.lean": "900c20c6b9afedffb8f99b5f4d0948d5485792810c41934dfe5c553e3eef1e4a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCouatl.lean": "928493aa3f9897facfa2eb12b13aa65de8bf3e44ced3bbf5168dc943081927fa",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCrab.lean": "b7851343511f371e129f30ddb09e590619579b491d6957b3e690dd911cd4b5cf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCrocodile.lean": "25bb897a863dbd8ccc5f8ac64558649f484f7d6d51891c0d2797e488122dc97a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCultist.lean": "d0b234a20d71077bd8a73fc05a3e37acd9ba5fec2a1795fd07a6ee291f7fd93b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockCultistFanatic.lean": "8f4088216de540d838e6f85dccfd83305da528857789216b6f4f74cc25478352",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDarkmantle.lean": "aa678b9556e7afbeac5971e32465c3025db694c0347b22513a459488e0776611",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDeathDog.lean": "9f1f7d33fac024bf38426a69e26cb30413165a8ae24faf120fcb754b4b4db5d9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDeer.lean": "14c9259b55fa9982f137f39cbf163834a55d83975aa78bc8c7ddf4f13c8fad58",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDeva.lean": "fa77ec2158ed7f812e2ee5ef03f344471c9ee19481a8c587f10c82a4d42614c2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDireWolf.lean": "bf454add121f286a56ae64bb3098f42cb7a54df68b84296fe44d6d8a4ec36066",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDjinni.lean": "0afe8f64056f86851754aa1c38a08aad16b16d870d910e68b91c94d9afbb93ed",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDoppelganger.lean": "3237944e14eee0345f6ee16adb9e569cb3ccc12cfc1aa598dc599eb4e6a6c613",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDraftHorse.lean": "80b87807fb44900c120cd11b645eeec10d78eb880bdfeb06b6898180610be814",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDragonTurtle.lean": "564e2e267ae23d539c4dab48539fd2c68db021bd8de52ef1d5a33bd410a9955d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDretch.lean": "365ff56f5d48cea5b7846f3e9e556ff6be3b80ab5ad78c472275230e4a3adf83",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDrider.lean": "3fd5548720f6be90b0b31c546a027551b9e122102d7dd189e5c057062422d829",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDruid.lean": "050386f36ef7fc00a2ef7ec9a81e17f7b290b5798275fc60b06d3786f18e581e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDryad.lean": "365a5b0ee01be7d2a3198a79665dca7871efb5706028c3695a51a1d965157dcd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockDustMephit.lean": "dad1452015e1f48ca05d2ff8d962147ee06a91420179614b0ce478fe1fac3dd8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockEagle.lean": "501c4c15811db3c7cf86d6daa6a3275e87047f5bbb04d1daaa40d59988e5cb44",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockEarthElemental.lean": "b5df74fd5e425c0269716a85c424c9b5a5678c73c5fc86be8f9ca4afbd215a43",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockEfreeti.lean": "b1b35eb4a83a6cf87229d14267fb676219f37a7eb0352c4248d71e9ed164747c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockElephant.lean": "f6fa6cc2714d5aadb146860244f65845e6d8d27233cc139995b45befd46816b2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockElk.lean": "d4bdd90723433fb5b1f295bedc2817faeddad1db31da43f19f68c427c75f0561",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockErinyes.lean": "2bcbb2e909036ad298018d97b1c25cdfc77180cefdc4503d5799770170497d50",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockEttercap.lean": "1a2c38d31cd816516a849cfa69db88e9937f286fdce35931f9afcc15622749f9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockEttin.lean": "34a5d7ab70730be6335817d0db358c587a5deead700ceab4ad461c5cc3961764",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockFireElemental.lean": "87189eda0a1961c7fe41aaa89bde05c7259c5afde37a29fe411c68a9a64c8f23",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockFireGiant.lean": "2de6a6ca2916b40c6b196739038f01eeee697179cd7f795ffe73648d8d9f5a0b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockFleshGolem.lean": "2a0173c6141c2089b53ab1c54a7689bcd11840b945ef95cce69f2c2c1bd6bc41",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockFlyingSnake.lean": "ef758187e9d6e6929e6a7ac0daa1c1461f09685b2988f27086a1531da5302599",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockFrog.lean": "56b6b0a95d6b0fa6d25b34a771c73216d8c6c9f4ef4e7d3a4cfd8b1cd2348736",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockFrostGiant.lean": "ccdab9785850738ca7b0c84ea2f78c20d25ca2197583aea9706936e3a3bc61b6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGargoyle.lean": "76b2a9a16d1cfeaba781fcb7cc1ede7cdfd797dcbf75eee20cbeb366aea04be7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGhast.lean": "bb8378483b61c6c26301989b6e64ac0bb774871620be0b7b7354b58da7b2fe77",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGhost.lean": "39d34874fedcbf07a7aa7d71d22e6fd7dfefd17dc519fdb678d92d74bef5e51a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGhoul.lean": "4a6555f980ba54ab89cebbf70b20a71dc420fced34e6949477d9fb049d7257ea",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantApe.lean": "034a4c480f18dfc4413fe78e053977db130abe8a584f122450c3baa038675714",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantBadger.lean": "528718b0f5b28e21460413e6570442eb785ad1e3facf5cadaf7d060e0d5ac3f4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantBat.lean": "1cfccea03572d8e5c90f66f0f727317254de514fdaf7337f23db8e7bf5b2b7a2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantBoar.lean": "dcc197859cdecb9bb9089b07d22747fd70a0c43e16ff0a7ee2144fa46d243dfa",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantCentipede.lean": "865e2ef4c8781ac8a9b437ffd582fb5cea78d4bb2ac333041e92e5e5719a64ad",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantConstrictorSnake.lean": "5428d3df74d917bcdffef40e80dc713805f6f08e8d5f94971bee096cd213f5b9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantCrab.lean": "d686b87a66c4e883ae3a0daf9ac21d5af17a35e0842ec5056ec72a2cf707cf36",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantCrocodile.lean": "46ef3ba0fc0609f87576ae3e8e74521a38d80008291ded904e825f162061a8f9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantEagle.lean": "925dd85ec4a658acb515865b424b619cea4d52968801d7b112a7dea1057b6041",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantElk.lean": "8e0d53b4c5eef339aa097a98d3e41d04dee86cdcb714e2aef3470bb53cc56c82",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantFireBeetle.lean": "577fa8dc89a4848831b680f412eb669633224151dc439cbe85a1dce3078c6ff5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantFrog.lean": "b93fcc413c24786aca0554db806679be78ff13dd6ef5b874c168082b88a7a939",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantGoat.lean": "fcef40b70c579c30a8fe74541c955ca8eff62078c092a314435c5b7b8900574d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantHyena.lean": "cb21ae6d845cec314910050f86c5e89351ba883bd51cc8965a579c17af857347",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantLizard.lean": "39d1cdac5cabc8de876fe9956121e6e49f557d209d58396b178873816d48f917",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantOctopus.lean": "38ef9181baa2012b39ccd3c59a4a05b44823cc4ba2f715bca2162c43e8526e1b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantOwl.lean": "274248fc10467bc7f401ab6cb3c095351a3685464e4185c5088387409ed04758",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantRat.lean": "2ceed9d9a53057a6c0422f235fc4faf523e18862ac7133627095552b28617bb9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantScorpion.lean": "6047538a14053117b5b7c86661aab1783b15521b2120cf2805f1bbff683780c0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantSeahorse.lean": "20475fa91ecff6c62554f1435c5b807162bda93cebdd4506f3743b83f2d6a696",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantShark.lean": "881c2230a6c81bab32a3748301ae2c13a6187efed8ea40d29943660f1701667f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantSpider.lean": "81314f97f4ba1013c421baa6eb21bad7a14acbeff938addd4a425f5424b76528",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantToad.lean": "42952d7ca3956f1f16fa34ca6febc0f20c61739ab06c6cd2cf50f421b924e533",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantVenomousSnake.lean": "adede93908b9609bb212c682d4f939ee35a3caecfb21ea7c3fe827aa8b1fdf15",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantVulture.lean": "5061d664731f44a2170906bd757f6b90260e695b67f028021c31a0118ebbaf2d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantWasp.lean": "7446c602620fbd9f3ab3a758ab04b5b1ca09f8d2b88165935bf7b1ead3e54f10",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantWeasel.lean": "33037f730a285767712be0d4725b6617e0eeded1ea91b94bb571f89bbe4ca097",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGiantWolfSpider.lean": "685d3de4d324e5f51ac1598799f6ef9f27bfccde3392f7cdb6faa64c13945aef",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGibberingMouther.lean": "64a639c1cf35610b93994cdabe8df09230d5355e69f79e1461cfbe3baf1f53e0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGlabrezu.lean": "4672beceaa6365e58d28370d97f5d402afe1ad12e48b180bab7f96e291ad0f0d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGladiator.lean": "89bb6800ad04682ed372f7f102a80dc4652dd3cb027f92db8ffc818d661cddd5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGnollWarrior.lean": "49d7e4dc5d96b499d0ba71f6cf442d2070e257969e81cfbdf6c5225bf2b30549",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGoat.lean": "dfd72e93276c07ec18b773acc8a00e854dda3848e90cadb2275f57df93e319f6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGoblinBoss.lean": "9fa6493acb81ab8d54ff8891f55b7dfe000640f0e63b9da009950dbd926da28a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGoblinMinion.lean": "ec8b16e1828c2352aa1fc7cc1b1449af44cd347fb66d69d50ebf244b0246a43b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGoblinWarrior.lean": "7f75a03d8c279f11a872a4f7b6106a43d7c2f0ba2f833139798ca5e2e36faf56",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGoldDragonWyrmling.lean": "efd28d0489d29df34b5865848303bc589492fa5aad124ff77d1fecd183c39566",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGorgon.lean": "689705efb9c03ef49903762bcdb16a86164fdc21de112d76f75085b657ed1428",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGrayOoze.lean": "07ee3d132e5d6b61780429e4109f6a93f8de79998beae934b56aa9d92eaccb85",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGreenDragonWyrmling.lean": "5d58bc918200f1c10faf823d2283b20583c58b396f50f0cf9cbb8ae44a9cafb0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGreenHag.lean": "7327e204085dfcc16da417d77f2ece18a4a8024801e89947f29a4ee25759f65d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGrick.lean": "fb03f9ad3dea28d077e64a67703ab809155064706b37134ef3f418a6ec16e5c1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGriffon.lean": "ab52dd4d04c47075b49596b53acddae6b339edd244f28dc8674871e80fc0873e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGrimlock.lean": "2d5c10f011ed19a46b7a85683762f538f30d25c89d2560b4747ac7cc89964f99",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGuard.lean": "447c751582b602a8abde01dbfb943dee6d67de76dbe8ac89fc985ac1b6b37d00",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGuardCaptain.lean": "639e541a16e80735f5d309364a5aaf91098260d225b46237554b918e7c685b17",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockGuardianNaga.lean": "77e8f9f43e1991ed47f88063c04dfcfeda2d9c3434af182ebd58a1fd9d1ed9ce",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHalfDragon.lean": "15be7a22942904652d04adbe6fbd32f25bd33d0b15cf10f23677b3b92a9d49d7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHarpy.lean": "deba4054d808806490fd5f12143e462f9a775b170c1992611a413b8f5ade8c74",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHawk.lean": "d844b060700d2a5c1766e5fbea9ca7ab8372dd50b49d981b2a5eaba8cec63be1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHellHound.lean": "ebde1d4a9ea692aea8fd53030ec33c89648b038eaa8e3723b8be8b4fa68ac2d0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHezrou.lean": "1df81ad30f61bbd3966aa7cbfec9007f0522549cc71f81f3738dc936ea56b277",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHillGiant.lean": "1ee054748f212b5730746354215829960fcb436f946ec13cdbc490b7350a4de2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHippogriff.lean": "6c7fae6ea4a3de7535e0c2452bf532efdb02ac06131ee5da3fd06a4855e7af57",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHippopotamus.lean": "2d6087a0a14bfd7f47dd0c9c48a0a60e34a8ecb01267ee526b21e66b2ed42797",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHobgoblinCaptain.lean": "32a78513d6171b6bc345f1af089c4e8ab6daffd4add6dd237a226cbc202fd37c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHobgoblinWarrior.lean": "d907957b4156649ab436ee4f8c4d324cefb8fed1430a6bec47b82785165320f0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHomunculus.lean": "107fc402b24450c356582ee1486307682b6e541369d920fc3927264f8b0b2799",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHornedDevil.lean": "1ca9feb96630dcf6f1a5e57a9f8cc7828b0600a0a37940e6c80d097330b1f6c6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHunterShark.lean": "e075b68f6d1bb2d826e5e78a2b0b14a6bd41365fbd44d5d8c7bdceb043da947d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockHyena.lean": "655f4e78e09ce50f885dd4462c988da29d361a535c70c31a39341baeeab89ec8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockIceDevil.lean": "76b71fa3c574061d780901754cc60b8bdd8c6daaac50a902a091d42cc8689d9c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockIceMephit.lean": "4bff2cee6afebbc5a0d4653be94b8b09316c201bd29f820247401edab0a4b0cc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockImp.lean": "cdd16fd080efc63c129fa42d16ca7f2daf576c4006e8cb88d074554041bbdd4d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockIncubus.lean": "eebc673f31ee882ec93d4e63ba2cabc0957df05abdcbbab942f002fca80e9278",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockInvisibleStalker.lean": "d2c58f195726985e3933b12423c2abd79ae050031be435df8911f4a0c1b19026",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockIronGolem.lean": "392250f505ddd1d08f3ac7abbf2e1d18ad88b98d247cf891dc8fa2dd5b0e56c4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockJackal.lean": "4c41f23083bea61d077c822e50ead4a21a6e4453b739942fb079d15b2c223c6a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockKillerWhale.lean": "d3b66035907ea22ac031761fce1907d240b514f5c4daeda1115a39bcf3cbfd6b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockKnight.lean": "a88d404b9d96f1b22543781eaf465c77d2fc119a22d7845329ef4aa448434843",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockKoboldWarrior.lean": "d3566742a7be6a7fbf7e9939a2e99b6a55d4d05043f3eaf813fc1b87a618faac",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockKraken.lean": "4538ed924c7278f5ebc1bc80c07df8d03b9a53a0884e5c4dee8f56230aef8f44",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockLamia.lean": "66ec978413f9c410b3a82684519e5606b43ec317b869e9cbee9159aa88777e6f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockLemure.lean": "8db57f40a951c7daaf19e125d12878837e1659027e9b7c537d137a0e0d1caa77",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockLich.lean": "453db99f9e56903e67ceb75376dff94e068edf75d2987a80bb1f7908c713eaca",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockLion.lean": "e5304ec830a91d866bfbdbf9e79125f5d480ad8669e616f40eae83c7a5f70626",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockLizard.lean": "293586f8d24f8942a49f94af76eff933e01d3ba4dd8b98d1dafdeebfd0eadbf0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMage.lean": "6461f21325541bf7062c920315384693f1e575702acc0e4d24ef88836888437f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMagmaMephit.lean": "6f22ab18f2523adce9882eae87b49617149551ce06dc0e31cfa03bc6c96065b3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMagmin.lean": "6cfa59a9ed04e3a1b6e69053d935a19a77c7d60671c41781f44e6dda8155cfcb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMammoth.lean": "4c74a9c550a83c618576752ddaaf798581436b4031ce99e89cbd81f711c0fb6d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockManticore.lean": "7ea4703586f9f3966866ec2c7e05f8971a85b859d3d566aeea1e8578f9b325f9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMarilith.lean": "db09bfe15b0f3483d309deed8f1a4e03258de77387f79a82e6e783fd7e3b8e71",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMastiff.lean": "1be18a63549e4bba45a43cf4d63d53bc3b0a44c1d9e13bf1c677b5c99c682dce",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMedusa.lean": "24710adcfda6519b17b00512867afad1bd94d570014c58d4cf271ff0ad90d582",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMerfolkSkirmisher.lean": "f83628a231ab9edbbfe40798b35db54753e25d86a19e4557ed3e610f4b07c74a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMerrow.lean": "1a052f7297928d3b5877425fbf21308a6a5afbb6267c0ca0f37793a4036df89f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMimic.lean": "83481150863a844056750ba6abaeb023b43df627b68677be15694902982d3cce",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMinotaurOfBaphomet.lean": "b442492c5a1cc39f43707a590e2d479234a10352b0e0397f0071233304863e44",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMinotaurSkeleton.lean": "9faabc22d32cbe7cb985df326c30f4aa7e65e7c9fb1283d582c3823045c8112d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMule.lean": "9c8a782f24ede3c59d7986e5a0b21078ca1c98525f281e44e76a6b0f8562c794",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMummy.lean": "f18a46f67ca8d1ce51b763a1f3200f8565c3bf9d10e23bb36e66d60426a58be3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockMummyLord.lean": "f3df30bac79209d13957aadcee566f329758c9178411d7166491e7871da71677",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockNalfeshnee.lean": "b6fdae82581be52c81237310d1e15d1c911f6189641ec37ab2969005566a64a0",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockNightHag.lean": "e3adb31ef91d3effd0aa9fb446fa3cf85ca765281ad69a79f1d6a74354d8c4ef",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockNightmare.lean": "d87bbac42cb894071a198e3b17ab84eb53e802e0a0d4d2ca79c97a052ce1be8b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockNoble.lean": "7747a3c66677b19ff4b3d332da315bbc6fbd32629b1597528d3848f5d54bbb23",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOchreJelly.lean": "3d5858fceb637bc8c1ab5a2b24acc79d8f064619f423d060e74c724927ae1d1b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOctopus.lean": "188c3fdca26da588fa86a90d8e79c2ed9ca6008118d21a55efca7da2303054e4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOgre.lean": "06ab530aa120da334d73b1378343103e9c1310da279c6b1e812c87a130bbc051",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOgreZombie.lean": "97725d138176a550f82b2b450a98c86ab3a7274436f9dc1e4be76c2bca91a9e4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOni.lean": "0d90183df2279aeea13a8bb6bad3da0326cad42d509db4ff4b42dd9a4db82b42",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOtyugh.lean": "69539c4ecb5a10165b1b8483e5115ba5681c1af98f89059c60ea09a08cc50c1a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOwl.lean": "5fcc56d295c44c69df5179b470072b8dc8aa0a2ddd11126ad84a21667b4ccf49",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockOwlbear.lean": "e014030611d13c1f26470484b516c09e56b28160e593fe3030c301cef205f0f2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPanther.lean": "7cb13065edc235ac4b42dfe647d6fb342293375c5756650b7e589ea3c45e7558",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPegasus.lean": "7105e700a7c5b7c00861119f0b544e3fa2a1b94aa1462143cc2e3986d1cf10b2",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPhaseSpider.lean": "559b08840db8b7e8169c00250e776d2cc8c057cc8a8544182b19cfc32a8e1b11",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPiranha.lean": "12f1f343c17a47248639427bc503734b27a0e6bfe69baa6a46f9cdec276fac4d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPirate.lean": "772d5cf03c26063487f4c0b064a16b7ef5785779ab3e8c090f8e896fcbf6d999",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPirateCaptain.lean": "ee656ebbf7ebb18c8b328657d6f2cd40337bdae0a58d0104f738f9bca2e0ff75",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPitFiend.lean": "c7ff0d950289d8ac97410c6f48540d109ab55279dd6f02f084adbbb1c5079050",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPlanetar.lean": "98a875c7ed618044f19e2e470528e4cc1de8dcf0023c3832d21ec48a6828f62c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPlesiosaurus.lean": "3f5ee85bbbe01fa5c24b820c358cd3ce37b925deda88f0d7784b483cd461977c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPolarBear.lean": "d1ab05d53057374db6a922e0b26b3f293457729850bfcdfb1d7a59174ec3f78d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPony.lean": "f0be7e037216fa19963009565b331213e5fe3eb2040f588c5284f2e226c300ab",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPriest.lean": "f75b234ac7542d232b5331605be07e831dc09ed8c0e6599d9b3da97d0bd02d4c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPriestAcolyte.lean": "49c72efd18f654a62db3c01b98247f50754ba13dee1ef23613a4ef8e72006fbe",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPseudodragon.lean": "3c0070c802aa0a31cf4e8bc8f86cf0ab488610005e3071df20eca4aefa0faa42",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPteranodon.lean": "01a7266a79ab8a82536cf024d0dddddbd47323083feaf2c14f2b4d017f8cd3e9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockPurpleWorm.lean": "1e4fdd6265a520f1920d5ea0e867e0d60c019ef0e96e1df76870823b343ba08b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockQuasit.lean": "306b05180802f79eb51f8c455fc58b8d2571c18bfb64b4dd73b093216221bc1c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRakshasa.lean": "3f27acbcab15f08ea0448fc3804e0033674d8b2caef00793a67d5d1c5db6001b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRat.lean": "9da14ad5e112d0443198742c6ce6bdfd189d086872ec0d07d6e7812107b084cf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRaven.lean": "a2754b6e9ae5ca729a908fd4438de646fd153516bd7fa20abe9c1046a114f65a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRedDragonWyrmling.lean": "c157201fc828d9e41aa3c1b5099c5a9e140e14085ce84258ae82660ab53622b7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockReefShark.lean": "951b51635283f86a9bb0d6ef40f6c441e2d97c62ea4f191f38b683deefccc74b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRemorhaz.lean": "57244e967bfb372f7d07732c8075d6d63f2b70b34dd9ff8d0a18caf28c81f53b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRhinoceros.lean": "1f0ee1be0da6e9b958c03745fc682b51e7c9b1d655237b04321148c67caa0292",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRidingHorse.lean": "53c2990ee840285fb58e479220012e9a69d76ced4bd004201c4c137a37bdbd09",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRoc.lean": "39a6fa6241970da750693129de7c5db0917aa0ea51747a50adb878d356b3b6bc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRoper.lean": "f7a67fb721294d55a6d4e45ee3f09998e4cdfcb504d21345d898afc79c5c5b28",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockRustMonster.lean": "aff03476c92acc4fff039fc4b087a32afe9543e59db3fd65731eb1495908b71a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSaberToothedTiger.lean": "714c5e73974117eeb0e4f4c18db82c768414f16033366b310ea48fec45054230",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSahuaginWarrior.lean": "6243b69f0f17a143cc45c0749e1cbe9048802f26ab9bcf8407cd4cbcab339cc9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSalamander.lean": "37e75074c44f8e52abdc31d5c668092a682ddff16ef6c49e550949461be1e322",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSatyr.lean": "02846107bc1dc1b20c18f75a81a9fc34b685fb9890838e6391452caf8f764d16",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockScorpion.lean": "7edc4cd2b45aa51a8ddab6981cd116d547e75375763001d3c24ea3bca280d3bd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockScout.lean": "b71714be0da5c1a41de1d33832e82aa57b34db9cd69045fc5da44e434c31f4d4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSeaHag.lean": "9d6fffb395a878112cf10e6936c7566971f79908f57b0c8f1ba64008cd2f4b16",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSeahorse.lean": "69052e62b55d7490677a3ca6d32c1558a84b7037c1c804f191c4ee73f13166c6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockShadow.lean": "31f605c0969cc786c40c1069c07b6a168030cab4ba4bfdc35d91548a4502d2c9",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockShamblingMound.lean": "78bf4c51965f7e72ebfc5cc9f59f0171295c7a7955e20ef70ec14cea11caddbc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockShieldGuardian.lean": "e91df76f0fcdf9412936fad5875d8f908437cc609fc12b5d9aa190d2124a963f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockShriekerFungus.lean": "a365b59e7203a72718d6bb5cc847dd50dbf7254e400ff5c05c3e8a6f4930228c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSilverDragonWyrmling.lean": "6d5e63d690d8ab847d88053afb800d5801b42bfbd1925deaf19610ea174cee37",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSkeleton.lean": "015ae6f44f28341657d6038e4d467a0fee583ae5449f41e0a278f8d8c30e857d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSolar.lean": "3ee7f3f54cf3d4e9e4af0e33ba06abcb9d348e4090b48d15c3b86d37a239dc16",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSpecter.lean": "437db58e7480a4e6bf93e63733e97e3dabbdec2d55f41659b890a1e8aad23b65",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSphinxOfLore.lean": "4aaeac35a69dc3c7fcb823a83f2835925464f1ef12ab984c362cb0ef32f34fb7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSphinxOfValor.lean": "e12c86dec9b30e77d5788c0833b341728e3d9eaa0339a707510093b4c23d5160",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSphinxOfWonder.lean": "3717aff262b6262888401a47d72f3640dc8b42f1c41f33e772a06fc45038c124",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSpider.lean": "e21885785c828572965574fe7f3b9f1faf8e3115b6b80e35868b63f268183b30",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSpiritNaga.lean": "bae385f70b00511893bb5276a2ac402820e364f5c0a31422e04caf0da0de49d1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSprite.lean": "3633411abec5787683c42f9dd2b5cda386f28b954e21e3e122b1e423520697b6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSpy.lean": "75e2172f8fc19a8afc25977261a5acf8496db184767f313e8ad857a23a86e88f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSteamMephit.lean": "d272ee5a562be43ab0c4f99d637d130d7a37915a7a0b24b018f6671490b228c4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockStirge.lean": "642ae1685956242e1652388b21e2c76f83ee2f27ab4b0aa5a982f50697c4732b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockStoneGiant.lean": "55438a440efce2d61631af7d67cf8b5eeccc2201eb6b7c342af04669ae7f8455",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockStoneGolem.lean": "b2edb26216eaa1238244b78bc67a159ba2588d30e5c30c248535db62a6cfdb10",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockStormGiant.lean": "f3d58fe8df0b56aa43be60bf98c7ed5da1ee1750ae1738348dfcd70d23d86beb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSuccubus.lean": "8140a91da5fe74bd5b0c9320d56fe36d1441f61d178fa9583dd2a6091ab16764",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSwarmOfBats.lean": "e564f24546d4cf53cf6dde5d0ae004e6a2700bb1ca37a17a53a106e6703d57a4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSwarmOfCrawlingClaws.lean": "25f1646c66a04963a73458d7d860689772abc251e9f9fd19b6667971e97d4c96",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSwarmOfInsects.lean": "c2e3136e8e7f24ceb2e343ccd02e6083be9c6b57a09bce63b7d45150a7cb8dab",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSwarmOfPiranhas.lean": "6fb2e7e9ca3ed7c8b2d54613a4b1f3215df9932efbb16e9b94e9cd58a32e0685",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSwarmOfRats.lean": "966d5aadaac8d83f66ef8c9f8c623c573c8779dc047ec1e19a655f3137d53c31",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSwarmOfRavens.lean": "07e28f3cc95d1aefa3cff1761c043fee237bc13f14b8dbfee8ef0e8c2a87fef1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockSwarmOfVenomousSnakes.lean": "a704065d97b3e51cbb9cafdd5083e7951279886ae01611031ad2a39a91386850",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockTiger.lean": "aa5f040ffcb55ca4561c4c5013df4d1397979a8da4ba7e4043ef2d67fd085651",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockTough.lean": "b3bc1b622becf15f59bd5508551f7ba371569e653afd224d3f1bdbaa6a930d61",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockToughBoss.lean": "a6d977a7e1a19122f236139e3fcff657d54cfb1da561a703ff72a878a413f72a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockTreant.lean": "2d880c5112f5cf8823e52c5c8e49e02ddfa25c2e17d7a2f3990b353a6b5aadcc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockTriceratops.lean": "a7580f5556462cadae891d97b1e4ca61db10d8e7f83b9affe54724a70e73d0c7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockTyrannosaurusRex.lean": "a92614ad52c8f4d47725cbc6f715d9e8c1e45d84ceca66f56c002bb26635a942",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockUnicorn.lean": "48da6fdd78aa5b19ec6b5ccc47a02ec52d9ffe8a333d36491c5ca68514443c0c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockVampireFamiliar.lean": "452899c4b2c597d4e2cb6268bc89c070be8810a3ee8cf23164b3ea0a318b2081",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockVampireSpawn.lean": "c965997ae0fdf7017fc2bf0baa2dfe828adc103fc24d2832e8053a8af3b3b192",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockVenomousSnake.lean": "78589ec8c9dab01debfa26e476454ce000e3ffcbb9bda85eb60aa3b1b9058376",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockVioletFungus.lean": "fcfc8e30379602443f0d32b2b88ab094cd37de9c0e946b8d97030c47675fd8e6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockVrock.lean": "80ae4df1bc69af32c5df4d1c3396f31ff93e5907a0c0aaf2888a195e2c8cb87d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockVulture.lean": "11042747feb7ad2b6631c4896dfdf7e5cbe60b7949986d559a1536a18cca29d7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWarhorse.lean": "4fabc3e44c000ec7be400365d8bab1d5c99852f5df87571cdad2c2b55f7ed56f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWarhorseSkeleton.lean": "7ef13ddb4ac4d5ee777f18a052ea3e1a6327512d9a6a521c24c3449b57d9795c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWarriorInfantry.lean": "8545f2cb3a15faeb2ea10859247d54004452f62241faeb760c48ad161222ab0b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWarriorVeteran.lean": "7c71992aeebf06b659e182f6f6b8085c2df36a21e30e22ba78d29a59503b6337",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWaterElemental.lean": "a5a130372d8345b4be8634ec11d420d6ee7cdc039a541e7ec56de18f99eb20ef",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWeasel.lean": "6f9ac87ab0fb8b338f6d278c13768b678b220485c556985868b716d288365337",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWerebear.lean": "1be4c19779c3bb12fd21ffa424884b568b50ddfb2df5237b0e367023a28a3049",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWereboar.lean": "fee02da6b804be04f247f669a3c79b529a561e335f3398ec689dc3151771c82c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWererat.lean": "63a372d241f11bcd390fb82ffcf77a2ddfb3a50f4fe8c0e580f3e71c81e878d7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWeretiger.lean": "40188b5716113d24f0cdabfda6e6ed872a6e0b3913f501547f1d2f7ec09f227b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWerewolf.lean": "26a4e2615d052dab92c98b2382a1f8d27e51d846bbe9de5014ce4fb4db733d58",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWhiteDragonWyrmling.lean": "6b21eb0ebfcf362bec01f8de54d7164b46b2d5c2344466a3404fb236d3fb4900",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWight.lean": "53d4c3a08075325e6bd6a7ba43966155ca70f8a6097bafe9dccb39db4b8553bb",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWillOWisp.lean": "721174f36accc800a319a7198fd135f396fc913d4dd56af8bb61e77c1bffab04",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWinterWolf.lean": "046283936fbe0eaefb41d0e1e1e4c4d3af0523a77a82693d57fad3c55bfeb23a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWolf.lean": "705c570d4466a9c09b83bd680953b88d01d66d425f1a2dd08eafc2a9417da5f8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWorg.lean": "4c65e4593ad3a2183bc9d0f47a37a52467df194422e91250ebc961be326d98af",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWraith.lean": "5bec3597937f00c1d5a63899f96621f459fb8c97a0bb1a3dc37b6e1cd2b82ace",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockWyvern.lean": "a5f172428f5d87ac1578d6ca5fdd76193e3cebb8164f99bf26af38763781fce3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockXorn.lean": "ae9e1d0344a7ecbe5f07adae7ad88ece3a489e76a85597be42ae5d44645b265d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungBlackDragon.lean": "85a8aec22e330d775b5f1a61d9fec6140f4d68afd9b2863a5d82a6c30cab5c77",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungBlueDragon.lean": "ba8d1452522308d9ee7dad27f5ac3d26207c41fb61360a9d9cd827db141eb897",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungBrassDragon.lean": "adcfdfe1fcd43ec9af9d1189e0f3e804cf0ad01e6dfc90f974c12ddb84337e8b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungBronzeDragon.lean": "21650295e7ef4bf7bc8edef7ae13cdb12fef4da480260135f49e02fee190c8ae",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungCopperDragon.lean": "06cb6256925b92d41c44ab065b4d539f854823f0e2d37bdc118162e8e1fe957d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungGoldDragon.lean": "4960df460e8d87d67c1c04f74a1ed1c0b15fd2b94b5df07254d4dc9858f98334",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungGreenDragon.lean": "f3df377ed11a7cd75904e4ddf44ee305ef612e985969ec291f695afa379ad6ec",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungRedDragon.lean": "14a424a9c01d4eb62549bb9e56bc2f9d392753049ecff18ab471c77beed7553d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungSilverDragon.lean": "889a6181eb9534fd59f8035106272f0c1b7df2bc0713dacacdeaa0ae41b46a32",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockYoungWhiteDragon.lean": "0980b516fb84c9f8c9ec8aec46fafa03f6462bd10333a6b6b5111d1edb9dcd36",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StatBlockZombie.lean": "4e71297571703d0c3cec78067cac34b2127a79c285bb1baf689528819c967571",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StinkingCloud.lean": "dfa04f02643f8dbb260f74c744269c2d2ed4617585482fc19e10f77266a005f4",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StoneShape.lean": "1df77e4dc216d67e59f5ecf8adf3388219e0b24ea301ce29354b1702b9ec10fe",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Stoneskin.lean": "de3246b1525583468f087bf6e241f4aa1b5ecc3bf76db8164875394745d14eea",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/StormOfVengeance.lean": "a01730170d6727a2cea60f8f8e1b717413939daaa25f5f061d9a405b8869da4d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Support.lean": "57c5b7f4eafbdda5919990fe589be0591deda9b73c46287493b3bcee0e9cf4ce",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Thaumaturgy.lean": "cb8fe51dc173ebf5ade176c70ab470c5df96524b9acf94295ed1579ce33b3939",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Thunderwave.lean": "1d2c1ff622eba28aed003aa64e384f3e3c87a666f9f7f43902d479a64c122242",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Tongues.lean": "4c126da1c4cee2b6f8939117041d79d8f6d7c2cbb6edba8f7e3ff09288861956",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/TrueSeeing.lean": "0be599a87ad8deeb4862f92791885d78601354ce5321d4f5b6319a97b0d2ea57",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/TrueStrike.lean": "0689b4650bcb852fed167bf9cca3721139c99bc40bf06bda59bd6592dbdbf882",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/VampiricTouch.lean": "9365d6af5fc7d45baa1d1f0456a918526b78a79f55f44b985334d38374bab597",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ViciousMockery.lean": "a45c2952f0f1611a5e262a90ecee5a602b5db3428ac09e4dfdb583964fcd6699",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/VitriolicSphere.lean": "462f7d8d68ed173e1914ae8ac0166dce148083de6c926f5e8bb07af4e69fe2bf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WallOfFire.lean": "01b30cd19247fd8b6cef9637394d81d55aad371c4e1d16ef1b12a7545d1225d7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WallOfForce.lean": "58da54ed4701d777da061e3028be11193d21095a8a0c5e258d22174652fff280",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WallOfStone.lean": "bb08414ab66ead7ead79b7f710f9b53f6cce13fa44b6da45f9b294c148a8d597",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WardingBond.lean": "c09935a4954909a822ee736ca3d44a28857dde4a1d7d78095dfd8bf18830a743",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WarlockDarkOnesBlessing.lean": "23199eced23ec9bb862f8033a666773fe8eb322852963f3ed0db75d5d49f63da",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WarlockDarkOnesOwnLuck.lean": "3875a13fb597c2abb14c0d5e9d2547bf3412eef5079cbf3315be523fee376328",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WarlockFiendishResilience.lean": "5a2f28c52227be5181c7167d18a567900aa182ecac4473c72ab802ca82fdee66",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WaterBreathing.lean": "4887099824a78c98453a47f58f6b8f4138e52f8aee8931e0fbd6f35ba51ce22c",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WaterWalk.lean": "d5787c4068b8bd4014a7e5f1970b65d6a7b132d785657f4d7bb5c23b4fd0c390",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponBattleaxe.lean": "eb32b61506060c690894e425cbb0e6e1568320d1a25be0325148c8d28a0a3f00",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponBlowgun.lean": "286751eeef935431631ac22165368f77d207787f4e8e50f64843312d2f72b415",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponClub.lean": "de2ebb48a97d8160eb14e9bc19501314a985ec4cb0251a6c8c6824be05830f2b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponDagger.lean": "ee75ed390ceb30b5bc058d1bc84893bb2033e7d333db893513825133fd8e905e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponDart.lean": "4801ab7fd8f91ef5e949fc081c69ab8ce18f658a1e91aadd23fea222335317ea",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponFlail.lean": "65dd90c9e8f1cb4b1220f18753cff7f596f0abcbebdafceae996f1e8174c7db1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponGlaive.lean": "8f5c5198736de208b2e8be4c653f1d7002746dc42912b2e1ba11f4865feff5da",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponGreataxe.lean": "8d43e3d7168215aaf659fbce93ff41d22d5bae88323f76c3f9e682d28396b7b1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponGreatclub.lean": "aa369e2c9816da7a21e828cb3ef937173ba197275cdeffb676cfd1645de95aae",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponGreatsword.lean": "6ff1e068144ce42aed4853606c84b52c0d587c7563fbba0774ea15c59d40b5ab",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponHalberd.lean": "bd704976e63937e6a0db5dafbb40e08290de502f0f7babd6b6afba6cf03264e7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponHandCrossbow.lean": "6cb5321cbc9b1cebf355e65771b3cd052febc8329c806c1a11a713727bd846c7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponHandaxe.lean": "599d2fa53973cd06a02c3c3907298902ecf223e0d83f171d3b96de46f0ef60d6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponHeavyCrossbow.lean": "70f98ad42975b67257533ffa4e5557823e45f7749bb688cc25d731b74dc9aa39",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponJavelin.lean": "f121b4ce04016abfdc379c145df90dfeab7f0df51f4b64b6ca001daacb380852",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponLance.lean": "7c7d58bd52e157b67cff3bf0dc604ac558a0558d7535d3fdbcc3b440bbc13a36",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponLightCrossbow.lean": "c6a795a58ffb49076a9561b2ffed88d62e7d6d38f508d7e5580110544ccff51b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponLightHammer.lean": "52f5730be1ac4f172094176b0546eb08bd48931dd51d014d9c3c7d8df68718d3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponLongbow.lean": "a9bd61934c0354bc3f29e65665d65d6a283d9d385e67cbfd671c77788453d19d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponLongsword.lean": "7616d864fa23dd173c3b615f61debc1b42a4462ab819aff3aac3ab38ab1306ff",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponMace.lean": "c141ada37c51650e3eccc5755a4fcb2707636733e4db7c3bcd0052bc787bc099",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponMaul.lean": "1f8f6dd0ab75b6af0f3f426ad09eea69adc090536aa5e2a5246d9684f19d3b58",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponMorningstar.lean": "47f6f9d291ed873322ae8a53bb45fb182872b0029e50820a7c9af8b64f92dc5d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponMusket.lean": "7b71dfa5ad3c801bd0e2175519553248a8f2986f8e7da94c9654559cb38e54a7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponPike.lean": "820b11940514d0c2fbf0734de8b3a09350f8f203035d011f1eaf9c4951c4c8c1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponPistol.lean": "c1371db14e4ef073f9844322b691342c5a7baed14b9eac07231c87e06db9df01",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponQuarterstaff.lean": "3af91044d7abf70c6d97182c3321dce5e1d3232460819ea167eac8ce025bb3f8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponRapier.lean": "bf91138c6b1618a96703368f6e095ed2a41b5484321a78c4878004f4fa614706",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponScimitar.lean": "f862517df91b29896ad80a68e3a255af6266c786f5825e7afbd3ebf6397f08fe",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponShortbow.lean": "a41a6262be32a55b765cad1e4b896e8b703871222bad2fe481d71f849ff91fcf",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponShortsword.lean": "328b29a792e64792de0907e6f5986a45c644c0131581aa957979f29264d0ad4d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponSickle.lean": "ac79570a124e5cab7bebd12696dd88a6492c9e405d86a1eff1c05e8585477784",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponSling.lean": "90ff98551ecf7370e5b07648eb2f89624e76110b7cf7dc8e2a700a9a17896e74",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponSpear.lean": "11e12f218b747a2608b4bad9577f51e1aa439ffd05bff5f0f6e60cc043ea1945",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponTrident.lean": "e8ac11195a744bc9477bb772fb28e6b18d4f74a457d8dd65710950329cf9a967",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponWarPick.lean": "c29b7cfac60f54dce1d923db49bf6743c66e1738c12f185ac69c3da57d22a0d6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponWarhammer.lean": "b1137734a78806099ba5f250f015d2eeeba25cbccd40a1a8a9f41d509c20123d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WeaponWhip.lean": "b9575b87d13aef4be2a1181429f8101558c3210651bd9ef06530ef366004d0bc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/Weird.lean": "2c9b1743e7e0acfd76e7811123ca24121fad33605d32c0273109672919bd9d4a",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WindWall.lean": "b611c9ec4fb688f9d07011c9eb39ac508b21284fcc4c14f0d238c61aadc310c7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WizardEmpoweredEvocation.lean": "6f5a4044312fc5484f1d8a49fc1fc1ff2fe24e0db8fd6737f5cdac802b69a347",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/WizardPotentCantrip.lean": "e8722e488d15f0d05c3629b7cf13f13db42607ed94e6a5db972e97004028539b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Content/ZoneOfTruth.lean": "63e17f26c2840133d46a5b3707ab32d748892a06e789b5cf630c969e1cd0b299",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/ActionSurge.lean": "4a534e4fa42b5755d62fab60432f6de0ac09abacc51a941f3382b773381f29cc",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/AdultRedDragon.lean": "53b8b1c39b497faa13f3a9bfb621eac333449ae6c0807eaa26b87e515cb2ffc8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/AdultWhiteDragon.lean": "aa534c1344bfb0ce0163749e4098468af9c5ec9202f10ab6688ebba37e635832",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Ape.lean": "ed63bbf8ac8d0266303e9403f382ae5571aa10a32f4536492637957bf380ac96",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/AttackAction.lean": "4c8ab7627309bf426019bede04483a0fd624db8d8ce585a3ccfb8217a2f3f1c7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Bane.lean": "50c3e0f1db2cd272a8adaecab8d2d627a79ce35b176e08d0aaa5ec43f9d0ea61",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Basic.lean": "d0be74b644c388d05be2f0eb85307c34a5efa11e44dde60924f54ec8430f7402",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Bless.lean": "d01bbcdda73d6b5e601de2c6050e7d6564193d959c464a4ae23239614363b7d8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/BrownBear.lean": "2b9900303b30773f98d2c6008d9317bade112f570eb0618b06562233db80ad6d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Burning.lean": "0b3d569bd5ff5101e0d73b52d7d0ad28b17e29766d075cdd3c4cd33dc6025df6",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Circumstances.lean": "d23c121929d9cf004ecaf3496fef4576bb25ada3c1707695eb1cf322b798037f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Concentration.lean": "d537cb4f835be38465b99f1bb19b9e06c8f4aa5fbe5cf7de8ee737e22b112048",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Counterspell.lean": "e53444e89fb710128c2eb14c522c9eb9a9ef172e5c1a9611eb511d54dda0e52f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Dodge.lean": "0029f1d55ed9e6fc018f68c30f62edb9d0980de8cb04a245b1558ace3e589cea",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Erratic.lean": "562eb85012f2b56e55c1a1afdd6704176fc26ef3af7d8b18ca693c1d603b8ed5",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/ExtraAttack.lean": "31e11740ba782fdc935c6823432721be4eaff88c37ebf8137ffc4c8eb19036b8",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Fireball.lean": "645fd39166896d65c9fca17dad5a65a3cce7ba28c532fb2214f041ad2ae8bda3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Grapple.lean": "c74aeb3a5a7cf7ed6e8f10bcaed11067ad5ac8a06fbec694fb214b1122efcad7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/GuidingBolt.lean": "f7b0347d8851dfe59e17126b483f1d0831dc5f4c2686332b79b20bf6d85cf977",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/HealingWord.lean": "ce3ffe5d9e024a3d70fd92bdfe8d8c72905b8f43506ac4f6c28be6cd45b126db",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/HellishRebuke.lean": "49af6053bdbe42a6836f0619c82d3d3f87ee272e07b02bc4bc325de5eec179ba",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/HitChoices.lean": "8b93809c14b5cf1812a8f8f23633ca647b1ba82102b9b870fff5ac79e185c0a3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/HoldPerson.lean": "d1045f5ed5c7b7e3477fd28ab560c6eeb3d401e7a54926e3f3f9e4c10e1f4dc7",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/HuntersMark.lean": "94f0d2c1d378a2686b42e29ff1c34ec73cc320896442a9ab510cbee4d4cb2ccd",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Moonbeam.lean": "8c795ec84fdc64db79b29e30b50f7a22543d08eb89e5fbeeb51e178216859b0b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Opportunity.lean": "e038209390d0777ad496fa7f0ab0a7ad67fcf41a2d186a77b25761e400c27c38",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Rage.lean": "69d94648edb15ee32f7ab855c1858637dfa6ee846463b3c46e3338ee91a38f94",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Reckless.lean": "9738b7bc5e1584efb403873802a526d3e94bb68bd7682b434e685e936e92393d",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Regression.lean": "f6dc6523afa4eb8ce13ebfb84c3b7cfc96902988c37b71d45cce6ec457cabe9b",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Shapeshift.lean": "78b997a8db41ec3afa46af3c5dd3906a43d9f9dca265ab9fcc5a69e04794ad5e",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Shield.lean": "ff2b563a42ed185b6fe9e275accda4ef0671f24a21d856bbeff8a5ae6265fa7f",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Specter.lean": "d5a65ca2c08d4a8ea787409862d15b3111afcd096746370586eff29804cb4ad1",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/SpellMonsters.lean": "3d4b53968566f88b16125dabc864c688f5b212c02be757e469c2bb016b646717",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/Dnd/Features/Summon.lean": "f7c301878948293b3eac11d8b5433b5741da9f3450257ae880cc010fffb1d680",
+    "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/dodge-model-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "d3d4e1340299d107d00fae7a02467ff73eb2c2532e3cc344ed8f0b0795060443",
+    "/tmp/lean1229/native-d4fa/oracle-lean": "d4fa4ea538b801ed7ec519746cb5920de86db3e087e54d45f813a239bd8540c1"
+  },
+  "exactInputHashesAfterEqualBefore": true,
+  "scenarios": [
+    {
+      "name": "ordinary-attack",
+      "inputs": [
+        "dodge",
+        "end",
+        "end",
+        "attack dodger",
+        "d20 1",
+        "d20 1 1"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "attack-roll",
+        "by": "caster",
+        "against": "dodger",
+        "mode": "disadvantage",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 1",
+        "inputIndex": 4,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 20,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 12,
+            "maxHp": 12,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [],
+            "hp": 12,
+            "life": "alive",
+            "maxHp": 12,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              10
+            ],
+            "hp": 20,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      },
+      "oldPositiveComparison": "ok"
+    },
+    {
+      "name": "ordinary-save",
+      "inputs": [
+        "dodge",
+        "end",
+        "end",
+        "sacred-flame dodger",
+        "d20 20",
+        "d20 20 20"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "save",
+        "by": "dodger",
+        "ability": "dex",
+        "mode": "advantage",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 20",
+        "inputIndex": 4,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 20,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 12,
+            "maxHp": 12,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [],
+            "hp": 12,
+            "life": "alive",
+            "maxHp": 12,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              10
+            ],
+            "hp": 20,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      },
+      "oldPositiveComparison": "ok"
+    },
+    {
+      "name": "exhausted-attack",
+      "inputs": [
+        "move",
+        "move",
+        "move",
+        "move",
+        "move",
+        "move",
+        "dodge",
+        "end",
+        "end",
+        "attack dodger",
+        "d20 1",
+        "d20 1 1"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "attack-roll",
+        "by": "caster",
+        "against": "dodger",
+        "mode": "disadvantage",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 1",
+        "inputIndex": 10,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 20,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 12,
+            "maxHp": 12,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [],
+            "hp": 12,
+            "life": "alive",
+            "maxHp": 12,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              10
+            ],
+            "hp": 20,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      },
+      "oldPositiveComparison": "ok"
+    },
+    {
+      "name": "exhausted-save",
+      "inputs": [
+        "move",
+        "move",
+        "move",
+        "move",
+        "move",
+        "move",
+        "dodge",
+        "end",
+        "end",
+        "sacred-flame dodger",
+        "d20 20",
+        "d20 20 20"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "save",
+        "by": "dodger",
+        "ability": "dex",
+        "mode": "advantage",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 20",
+        "inputIndex": 10,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 20,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 12,
+            "maxHp": 12,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [],
+            "hp": 12,
+            "life": "alive",
+            "maxHp": 12,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              10
+            ],
+            "hp": 20,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      },
+      "oldPositiveComparison": "ok"
+    },
+    {
+      "name": "grappled-attack",
+      "inputs": [
+        "dodge",
+        "end",
+        "grapple dodger",
+        "d20 1",
+        "end",
+        "attack dodger",
+        "d20 1 1",
+        "d20 1"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "attack-roll",
+        "by": "caster",
+        "against": "dodger",
+        "mode": "normal",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 1 1",
+        "inputIndex": 6,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 20,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge",
+              "grappled"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 12,
+            "maxHp": 12,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [],
+            "hp": 12,
+            "life": "alive",
+            "maxHp": 12,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              360,
+              10,
+              "grappled"
+            ],
+            "hp": 20,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      }
+    },
+    {
+      "name": "grappled-save",
+      "inputs": [
+        "dodge",
+        "end",
+        "grapple dodger",
+        "d20 1",
+        "end",
+        "sacred-flame dodger",
+        "d20 20 20",
+        "d20 20"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "save",
+        "by": "dodger",
+        "ability": "dex",
+        "mode": "normal",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 20 20",
+        "inputIndex": 6,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 20,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge",
+              "grappled"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 12,
+            "maxHp": 12,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [],
+            "hp": 12,
+            "life": "alive",
+            "maxHp": 12,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "second-wind": 2
+            }
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              360,
+              10,
+              "grappled"
+            ],
+            "hp": 20,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      }
+    },
+    {
+      "name": "restrained-attack",
+      "inputs": [
+        "dodge",
+        "end",
+        "bite dodger",
+        "d20 18 18",
+        "dice 1",
+        "end",
+        "attack dodger",
+        "d20 1",
+        "d20 1 1"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "attack-roll",
+        "by": "caster",
+        "against": "dodger",
+        "mode": "advantage",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 1",
+        "inputIndex": 7,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 17,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge",
+              "grappled",
+              "restrained"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 13,
+            "maxHp": 13,
+            "tempHp": 0,
+            "ac": 12,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {}
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 12,
+            "concentrating": false,
+            "effects": [],
+            "hp": 13,
+            "life": "alive",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              74140,
+              10,
+              "grappled",
+              "restrained"
+            ],
+            "hp": 17,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      }
+    },
+    {
+      "name": "restrained-save",
+      "inputs": [
+        "dodge",
+        "end",
+        "bite dodger",
+        "d20 18 18",
+        "dice 1",
+        "end",
+        "sacred-flame dodger",
+        "d20 20",
+        "d20 20 20"
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "actualQuestion": {
+        "kind": "save",
+        "by": "dodger",
+        "ability": "dex",
+        "mode": "disadvantage",
+        "extra": [
+          0,
+          0
+        ]
+      },
+      "refusal": {
+        "input": "d20 20",
+        "inputIndex": 7,
+        "unchangedFullState": true,
+        "transactions": 0,
+        "owner": "adapter before transaction"
+      },
+      "nativeRefusalPublicStatePreserved": true,
+      "bindingStateBeforeAfterEqual": true,
+      "finalSdk": {
+        "round": 1,
+        "actor": "caster",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "dodger": {
+            "hp": 17,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge",
+              "grappled",
+              "restrained"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          },
+          "binder": {
+            "hp": 13,
+            "maxHp": 13,
+            "tempHp": 0,
+            "ac": 12,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {}
+          },
+          "caster": {
+            "hp": 24,
+            "maxHp": 24,
+            "tempHp": 0,
+            "ac": 13,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              2
+            ],
+            "uses": {
+              "channel-divinity": 2
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "binder": {
+            "ac": 12,
+            "concentrating": false,
+            "effects": [],
+            "hp": 13,
+            "life": "alive",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "caster": {
+            "ac": 13,
+            "concentrating": false,
+            "effects": [],
+            "hp": 24,
+            "life": "alive",
+            "maxHp": 24,
+            "reaction": true,
+            "slots": [
+              4,
+              2
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "dodger": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              74140,
+              10,
+              "grappled",
+              "restrained"
+            ],
+            "hp": 17,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          }
+        },
+        "movement": 30,
+        "round": 1
+      }
+    },
+    {
+      "name": "unchanged-saved-F88",
+      "inputs": [
+        "dodge",
+        "end",
+        "grapple fighter",
+        "d20 5 for=fighter.str",
+        [
+          "attack-again fighter",
+          "d20 10"
+        ]
+      ],
+      "openingAgreement": "ok",
+      "comparison": "ok",
+      "finalSdk": {
+        "round": 1,
+        "actor": "ranger",
+        "action": 0,
+        "movement": 40,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "ranger": {
+            "hp": 60,
+            "maxHp": 60,
+            "tempHp": 0,
+            "ac": 12,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              4,
+              3
+            ],
+            "uses": {
+              "favored-enemy": 3
+            }
+          },
+          "fighter": {
+            "hp": 20,
+            "maxHp": 20,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "alive",
+            "reaction": true,
+            "effects": [
+              "dodge",
+              "grappled"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 2,
+              "action-surge": 1
+            }
+          }
+        },
+        "hangs": false
+      },
+      "finalNative": {
+        "action": 0,
+        "actor": "ranger",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "fighter": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              360,
+              10,
+              "grappled"
+            ],
+            "hp": 20,
+            "life": "alive",
+            "maxHp": 20,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {
+              "action-surge": 1,
+              "second-wind": 2
+            }
+          },
+          "ranger": {
+            "ac": 12,
+            "concentrating": false,
+            "effects": [],
+            "hp": 60,
+            "life": "alive",
+            "maxHp": 60,
+            "reaction": true,
+            "slots": [
+              4,
+              3
+            ],
+            "tempHp": 0,
+            "uses": {
+              "favored-enemy": 3
+            }
+          }
+        },
+        "movement": 40,
+        "round": 1
+      }
+    }
+  ],
+  "historicalWitnesses": [
+    {
+      "name": "grappled-attack",
+      "inputs": [
+        "dodge",
+        "end",
+        "grapple dodger",
+        "d20 1",
+        "end",
+        [
+          "attack dodger",
+          "d20 1"
+        ]
+      ],
+      "actual": {
+        "status": "DIFF",
+        "text": "at input 6 \"attack dodger & d20 1\": TS [accepted; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: attack-roll by caster against dodger disadvantage]",
+        "sig": "attack: TS [accepted; asks: command; turn.action: N -> N] Lean [asks: attack-roll by X against X disadvantage; rejected: bad-roll-shape]",
+        "raw": [
+          "targetChoice",
+          "wrongD20Count"
+        ],
+        "refused": true
+      },
+      "context": "by cleric, dodge, grappled, sheet cleric3, sheet fighter1, sheet fighter2",
+      "facts": {
+        "by": "caster",
+        "hp": [],
+        "command": "attack dodger",
+        "agreed": false,
+        "features": [
+          "sacred-flame"
+        ],
+        "modifiers": {
+          "int": 0,
+          "cha": 0
+        },
+        "enlarged": [],
+        "healer": 0,
+        "saves": false,
+        "attackRoll": true,
+        "critical": false,
+        "before": [],
+        "reaction": false,
+        "winner": null
+      },
+      "actualLiveFinding": "F88",
+      "matchingExactHistoricalPredicates": [
+        {
+          "finding": "F88",
+          "match": "Lean \\[asks: attack-roll by X against X disadvantage; rejected: bad-roll-shape\\]$",
+          "on": "dodge.*(grappled|restrained)",
+          "why": "Dodge goes on helping a creature whose Speed is 0 in Lean."
+        }
+      ],
+      "finalSdk": {
+        "input": "attack dodger & d20 1",
+        "result": "accepted",
+        "tableFacts": [
+          "targetChoice"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "caster",
+          "action": 0,
+          "movement": 30,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "dodger": {
+              "hp": 20,
+              "maxHp": 20,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "dodge",
+                "grappled"
+              ],
+              "slots": [],
+              "uses": {
+                "second-wind": 2,
+                "action-surge": 1
+              }
+            },
+            "binder": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "caster": {
+              "hp": 24,
+              "maxHp": 24,
+              "tempHp": 0,
+              "ac": 13,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [
+                4,
+                2
+              ],
+              "uses": {
+                "channel-divinity": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "finalOldNative": {
+        "input": "attack dodger & d20 1",
+        "raw": "wrongD20Count",
+        "result": "rejected",
+        "state": {
+          "action": 0,
+          "actor": "caster",
+          "ask": {
+            "against": "dodger",
+            "by": "caster",
+            "extra": [
+              0,
+              0
+            ],
+            "kind": "attack-roll",
+            "mode": "disadvantage"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "binder": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "caster": {
+              "ac": 13,
+              "concentrating": false,
+              "effects": [],
+              "hp": 24,
+              "life": "alive",
+              "maxHp": 24,
+              "reaction": true,
+              "slots": [
+                4,
+                2
+              ],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "dodger": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                360,
+                10,
+                "grappled"
+              ],
+              "hp": 20,
+              "life": "alive",
+              "maxHp": 20,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "action-surge": 1,
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 30,
+          "round": 1
+        }
+      }
+    },
+    {
+      "name": "grappled-save",
+      "inputs": [
+        "dodge",
+        "end",
+        "grapple dodger",
+        "d20 1",
+        "end",
+        [
+          "sacred-flame dodger",
+          "d20 20"
+        ]
+      ],
+      "actual": {
+        "status": "DIFF",
+        "text": "at input 6 \"sacred-flame dodger & d20 20\": TS [accepted; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: save by dodger dex advantage]",
+        "sig": "sacred-flame: TS [accepted; asks: command; turn.action: N -> N] Lean [asks: save by X dex advantage; rejected: bad-roll-shape]",
+        "raw": [
+          "targetChoice",
+          "wrongD20Count"
+        ],
+        "refused": true
+      },
+      "context": "by cleric, dodge, grappled, sheet cleric3, sheet fighter1, sheet fighter2",
+      "facts": {
+        "by": "caster",
+        "hp": [],
+        "command": "sacred-flame dodger",
+        "agreed": false,
+        "features": [
+          "sacred-flame"
+        ],
+        "modifiers": {
+          "int": 0,
+          "cha": 0
+        },
+        "enlarged": [],
+        "healer": 0,
+        "saves": false,
+        "attackRoll": true,
+        "critical": true,
+        "before": [],
+        "reaction": false,
+        "winner": null
+      },
+      "actualLiveFinding": "F88",
+      "matchingExactHistoricalPredicates": [
+        {
+          "finding": "F88",
+          "match": "Lean \\[asks: save by X dex advantage; rejected: bad-roll-shape\\]$",
+          "on": "dodge.*(grappled|restrained)",
+          "why": "The same for its Dexterity saves."
+        }
+      ],
+      "finalSdk": {
+        "input": "sacred-flame dodger & d20 20",
+        "result": "accepted",
+        "tableFacts": [
+          "targetChoice"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "caster",
+          "action": 0,
+          "movement": 30,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "dodger": {
+              "hp": 20,
+              "maxHp": 20,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "dodge",
+                "grappled"
+              ],
+              "slots": [],
+              "uses": {
+                "second-wind": 2,
+                "action-surge": 1
+              }
+            },
+            "binder": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "caster": {
+              "hp": 24,
+              "maxHp": 24,
+              "tempHp": 0,
+              "ac": 13,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [
+                4,
+                2
+              ],
+              "uses": {
+                "channel-divinity": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "finalOldNative": {
+        "input": "sacred-flame dodger & d20 20",
+        "raw": "wrongD20Count",
+        "result": "rejected",
+        "state": {
+          "action": 0,
+          "actor": "caster",
+          "ask": {
+            "ability": "dex",
+            "by": "dodger",
+            "extra": [
+              0,
+              0
+            ],
+            "kind": "save",
+            "mode": "advantage"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "binder": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "caster": {
+              "ac": 13,
+              "concentrating": false,
+              "effects": [],
+              "hp": 24,
+              "life": "alive",
+              "maxHp": 24,
+              "reaction": true,
+              "slots": [
+                4,
+                2
+              ],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "dodger": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                360,
+                10,
+                "grappled"
+              ],
+              "hp": 20,
+              "life": "alive",
+              "maxHp": 20,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "action-surge": 1,
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 30,
+          "round": 1
+        }
+      }
+    },
+    {
+      "name": "restrained-attack",
+      "inputs": [
+        "dodge",
+        "end",
+        "bite dodger",
+        "d20 18 18",
+        "dice 1",
+        "end",
+        [
+          "attack dodger",
+          "d20 1 1"
+        ]
+      ],
+      "actual": {
+        "status": "DIFF",
+        "text": "at input 7 \"attack dodger & d20 1 1\": TS [accepted; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: attack-roll by caster against dodger]",
+        "sig": "attack: TS [accepted; asks: command; turn.action: N -> N] Lean [asks: attack-roll by X against X; rejected: bad-roll-shape]",
+        "raw": [
+          "targetChoice",
+          "wrongD20Count"
+        ],
+        "refused": true
+      },
+      "context": "by cleric, dodge, grappled, restrained, sheet cleric3, sheet fighter2, sheet srd-crocodile",
+      "facts": {
+        "by": "caster",
+        "hp": [],
+        "command": "attack dodger",
+        "agreed": false,
+        "features": [
+          "sacred-flame"
+        ],
+        "modifiers": {
+          "int": 0,
+          "cha": 0
+        },
+        "enlarged": [],
+        "healer": 0,
+        "saves": false,
+        "attackRoll": true,
+        "critical": false,
+        "before": [],
+        "reaction": false,
+        "winner": null
+      },
+      "actualLiveFinding": "F88",
+      "matchingExactHistoricalPredicates": [
+        {
+          "finding": "F88",
+          "match": "Lean \\[asks: attack-roll by X against X; rejected: bad-roll-shape\\]$",
+          "on": "dodge.*restrained",
+          "why": "The same against the Advantage that Restrained gives."
+        }
+      ],
+      "finalSdk": {
+        "input": "attack dodger & d20 1 1",
+        "result": "accepted",
+        "tableFacts": [
+          "targetChoice"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "caster",
+          "action": 0,
+          "movement": 30,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "dodger": {
+              "hp": 17,
+              "maxHp": 20,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "dodge",
+                "grappled",
+                "restrained"
+              ],
+              "slots": [],
+              "uses": {
+                "second-wind": 2,
+                "action-surge": 1
+              }
+            },
+            "binder": {
+              "hp": 13,
+              "maxHp": 13,
+              "tempHp": 0,
+              "ac": 12,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {}
+            },
+            "caster": {
+              "hp": 24,
+              "maxHp": 24,
+              "tempHp": 0,
+              "ac": 13,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [
+                4,
+                2
+              ],
+              "uses": {
+                "channel-divinity": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "finalOldNative": {
+        "input": "attack dodger & d20 1 1",
+        "raw": "wrongD20Count",
+        "result": "rejected",
+        "state": {
+          "action": 0,
+          "actor": "caster",
+          "ask": {
+            "against": "dodger",
+            "by": "caster",
+            "extra": [
+              0,
+              0
+            ],
+            "kind": "attack-roll",
+            "mode": "normal"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "binder": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [],
+              "hp": 13,
+              "life": "alive",
+              "maxHp": 13,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "caster": {
+              "ac": 13,
+              "concentrating": false,
+              "effects": [],
+              "hp": 24,
+              "life": "alive",
+              "maxHp": 24,
+              "reaction": true,
+              "slots": [
+                4,
+                2
+              ],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "dodger": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                74140,
+                10,
+                "grappled",
+                "restrained"
+              ],
+              "hp": 17,
+              "life": "alive",
+              "maxHp": 20,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "action-surge": 1,
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 30,
+          "round": 1
+        }
+      }
+    }
+  ]
+}
