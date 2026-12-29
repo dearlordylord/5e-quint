@@ -209,8 +209,6 @@ function spellStay({
     : null;
 }
 
-const creatureIssue = () => issue("creature", spellSpawnedCreaturePath());
-
 /** What battle can't run, apart from the range and the creatures. */
 function otherIssues(
   mechanics: SpawnedCreatureMechanics,
@@ -265,18 +263,15 @@ function admitMechanics(
     return { tag: "notRepresented" };
   }
   const stay = spellStay(mechanics);
-  if (stay === null) return { tag: "notRepresented" };
-  const rangeFeet = spellDefinitionPointRangeFeet(mechanics.range);
   const forms = summonableForms(mechanics);
+  if (stay === null || forms === null) return { tag: "notRepresented" };
+  const rangeFeet = spellDefinitionPointRangeFeet(mechanics.range);
   const others = otherIssues(mechanics, stay);
   if (rangeFeet === undefined)
     return unsupportedSpellMechanics(
       issue("range", spellMechanicsHeaderPath("range")),
-      ...(forms === null ? [creatureIssue()] : []),
       ...others,
     );
-  if (forms === null)
-    return unsupportedSpellMechanics(creatureIssue(), ...others);
   const unsupported = spellProcedureNonEmpty(others);
   if (unsupported !== undefined)
     return unsupportedSpellMechanics(...unsupported);

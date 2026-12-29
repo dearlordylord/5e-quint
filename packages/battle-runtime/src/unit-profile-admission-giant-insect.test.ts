@@ -1,5 +1,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-creature-summoning
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit:giant_insect
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_SUMMONING
+// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT
 //
 // RAW: .references/srd-5.2.1/spells.md:2735-2820, "Giant Insect".
 import { movementFeet } from "@dnd/shared/types";
@@ -334,6 +336,24 @@ describe("Giant Insect", () => {
       ),
     );
     expect(has(ended, insectId)).toBe(false);
+  });
+
+  // Summon Dragon also brings a creature for as long as its caster concentrates,
+  // but battle can't run that creature.
+  test("a caster of a spell whose creature battle can't run can fight", () => {
+    const session = steedBattle({
+      preparedSpells: [
+        spellRecord("summon_dragon"),
+        spellRecord(giantInsectUnitId),
+      ],
+      spellSlots: [{ spellLevel: 5, count: 1 }],
+    });
+    expect(
+      maybeSpellAct({ session, spellId: "summon_dragon" }),
+    ).toBeUndefined();
+    expect(
+      maybeSpellAct({ session, spellId: giantInsectUnitId, slotLevel: 5 }),
+    ).toBeDefined();
   });
 
   test("survives a save", () => {
