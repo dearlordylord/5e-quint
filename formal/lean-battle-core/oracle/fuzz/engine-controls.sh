@@ -6,6 +6,7 @@ bash scripts/assert-resource-lock.sh broad
 fuzz="$repo/formal/lean-battle-core/oracle/fuzz"
 mkdir -p "$fuzz/.work/engine-controls"
 logs=$(mktemp -d "$fuzz/.work/engine-controls/run.XXXXXXXX")
+export READY_EVIDENCE="$logs/ready"
 export SURGE_EVIDENCE="$logs/surge"
 export REQUESTED_FACTS_EVIDENCE="$logs/requested-facts.transactions.json"
 export REQUESTED_FACTS_ADAPTER="$repo/formal/lean-battle-core/oracle/adapters/ts.mjs"
@@ -98,6 +99,8 @@ files=(
   resource-ledger.test.mjs
   resource-ledger-source-plants.test.mjs
   resource-engine.test.mjs
+  ready-ledger.test.mjs
+  ready-engine.test.mjs
   cast-ledger.test.mjs
   cast-engine.test.mjs
 )
@@ -144,6 +147,17 @@ sha256sum "$REQUESTED_FACTS_ADAPTER" "$ORACLE_ENGINE" \
   "$fuzz/resource-ledger.mjs" "$fuzz/duration-ledger.mjs" \
   "$repo/packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts" \
   > "$logs/cast-inputs.sha256"
+sha256sum "$REQUESTED_FACTS_ADAPTER" "$ORACLE_ENGINE" \
+  "$fuzz/accepted-ledgers.mjs" "$fuzz/ready-ledger.mjs" \
+  "$fuzz/ready-ledger.test.mjs" "$fuzz/ready-engine.test.mjs" \
+  "$fuzz/reaction-ledger.mjs" "$fuzz/cast-accepted.mjs" \
+  "$fuzz/laws.mjs" "$fuzz/cast-ledger.mjs" \
+  "$fuzz/resource-ledger.mjs" "$fuzz/duration-ledger.mjs" \
+  "$repo/formal/lean-battle-core/oracle/sheets.generated.json" \
+  "$repo/formal/lean-battle-core/oracle/sheets.json" \
+  "$repo/formal/lean-battle-core/oracle/adapters/engine-entry.ts" \
+  "$repo/packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts" \
+  > "$logs/ready-inputs.sha256"
 # A red check does not hide the ones after it: all of them run, and the last line names the red ones.
 red=()
 for file in "${files[@]}"; do
