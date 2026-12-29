@@ -254,7 +254,11 @@ function chooseTarget(
 }
 
 type ReadyRoll = Extract<
-  ReturnType<typeof prepareAttackRollInput>,
+  ReturnType<
+    typeof prepareAttackRollInput<
+      NonNullable<ReadiedCreatureSpellFillSet["attackRoll"]>
+    >
+  >,
   { readonly tag: "ready" }
 >;
 type AttackStep<T> =
