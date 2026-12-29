@@ -1,0 +1,58 @@
+[offload] dependencies installed in 4s
+035bfccfb13aebed751fec6dc8575d8c672ef5a5
+5a9e4017eb59490611e0157c7b3c139d771e1a72
+100644 blob 78595c32487ec41c64d6c0c477b440851b1fc661	packages/battle-runtime/battle-runtime-touch-ready-ray-shield.mbt.qnt
+100644 blob 7ab6458d0e63715293a2a73ffbc6038dbf70725f	packages/battle-runtime/src/touch-ready-ray-shield.mbt.test.ts
+[mbt-proof-check] waiting: env at 2026-12-29T13:19:34Z holder: 2026-12-29T13:16:02Z pid=1164151 event=broad-workspace-check command=bash;2026-12-29T13:19:14Z pid=1193147 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 8 of 22 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: env at 2026-12-29T13:21:43Z after 129193ms
+
+ RUN  v4.1.11 /tmp/1349-ready-shield-touch-quint-control/packages/battle-runtime
+
+stderr | src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ready-ray-shield.mbt.test.ts
+
+ ❯ src/touch-ready-ray-shield.mbt.test.ts (1 test | 1 failed) 2756ms
+   × restores Shield against the selected Ready Ray and finishes the same Vampiric Touch 2753ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch
+TraceReplayError: Action handler failed: Error: Expected an accepted operation, got defect: The selected Core return failed final settlement.
+ ❯ traceReplayError ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:46:2
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:66:47
+ ❯ OnFailureImpl.~effect/Effect/failureCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:2750:61
+ ❯ ExitPrimitive.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:628:20
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:21:45
+   Duration  25.00s (transform 15.87s, setup 0ms, import 21.99s, tests 2.76s, environment 0ms)
+
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1158:13
+
+Caused by: Error: Expected an accepted operation, got defect: The selected Core return failed final settlement.
+ ❯ accept src/touch-ready-ray-shield.mbt.test.ts:297:13
+ ❯ Object.acceptFreeShield [as handler] src/touch-ready-ray-shield.mbt.test.ts:589:7
+ ❯ Object.handler ../shared/src/mbt-runner.test-support.ts:261:25
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/dist/simple.js:36:67
+ ❯ MixedScheduler.<anonymous> ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:819:3
+ ❯ AsyncImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:854:38
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:493:99
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:426:23
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:415:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+undefined
+/tmp/1349-ready-shield-touch-quint-control/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/touch-ready-ray-shield.mbt.test.ts
+[offload] exit 1 after 156s on 16-core server
+[offload] changed files brought back
