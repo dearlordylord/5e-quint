@@ -1,4 +1,7 @@
-import { resolveOrderedHit } from "../../../../../packages/battle-runtime/src/ordered-hit";
+import {
+  isOrderedHitItemOrder,
+  resolveOrderedHit,
+} from "../../../../../packages/battle-runtime/src/ordered-hit";
 
 export type Creature = Readonly<{
   hp: number;
@@ -364,7 +367,19 @@ export function* resolveAttack<A>(
       }
       return items;
     },
-    damageFirst: () => yesNo(`${attack.id} damage first?`),
+    *order(names) {
+      if (names.length === 2) {
+        return (yield* yesNo(`${attack.id} damage first?`)) ? [0, 1] : [1, 0];
+      }
+      const options = names
+        .map((name, index) => `${index}: ${name}`)
+        .join(", ");
+      return yield* ask(
+        `${attack.id} order hit consequences (${options})`,
+        (answer): answer is readonly number[] =>
+          isOrderedHitItemOrder(answer, names.length),
+      );
+    },
     *finish(hit) {
       return onHit(hit, rolled);
     },

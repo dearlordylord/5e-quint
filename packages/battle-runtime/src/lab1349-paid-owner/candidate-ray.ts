@@ -385,7 +385,7 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
         },
       ];
     },
-    *damageFirst() {
+    *order() {
       throw new Error("The fixed cantrip has only its damage to order.");
     },
     *finish() {
