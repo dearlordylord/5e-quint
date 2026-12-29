@@ -24,13 +24,18 @@ export function executeCandidateAttack(
     request: DamageApplicationRequest,
   ) => DamageRelationshipApplicationResolution,
 ): BattleResolutionResult {
+  let currentState = state;
   let step = program.next();
   while (!step.done) {
     const request = step.value;
     if (request.kind === "return") return request.result;
-    step = program.next(
-      request.kind === "read" ? request.query(state) : applyDamage(request),
-    );
+    if (request.kind === "read") {
+      step = program.next(request.query(currentState));
+      continue;
+    }
+    const result = applyDamage(request);
+    if (result.tag === "ok") currentState = result.state;
+    step = program.next(result);
   }
   return step.value;
 }
