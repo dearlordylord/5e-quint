@@ -1140,6 +1140,27 @@ function discoverLinkedDefenseResistanceDamageShareCastAct(
   );
 }
 
+function linkedDefenseTargetRefusal(
+  input: SpellProcedureProfileResolveInput<LinkedDefenseResistanceDamageShareSpellInvocation>,
+  targetId: CombatantId,
+): string {
+  return linkedDefenseResistanceDamageShareCastFactsAreSatisfied({
+    casterId: input.actorId,
+    targetId: targetId,
+    invocation: input.invocation,
+    facts: input.fillSet.targetSpatialFacts,
+  })
+    ? spellTargetRefusal(
+        "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.",
+        input.input.state,
+        input.actorId,
+        targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      )
+    : "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.";
+}
+
 function resolveLinkedDefenseResistanceDamageShare(
   input: SpellProcedureProfileResolveInput<LinkedDefenseResistanceDamageShareSpellInvocation>,
 ): BattleResolutionResult {
@@ -1191,21 +1212,7 @@ function resolveLinkedDefenseResistanceDamageShare(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      linkedDefenseResistanceDamageShareCastFactsAreSatisfied({
-        casterId: input.actorId,
-        targetId: input.fillSet.targetId,
-        invocation: input.invocation,
-        facts: input.fillSet.targetSpatialFacts,
-      })
-        ? spellTargetRefusal(
-            "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.",
-            input.input.state,
-            input.actorId,
-            input.fillSet.targetId,
-            input.invocation,
-            input.fillSet.targetSpatialFacts,
-          )
-        : "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.",
+      linkedDefenseTargetRefusal(input, input.fillSet.targetId),
     );
   }
   /* v8 ignore stop -- @preserve */
