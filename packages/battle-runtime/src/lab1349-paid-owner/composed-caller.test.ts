@@ -22,6 +22,7 @@ import {
 import { composeCaller } from "./composed-caller.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { discoverBattleActs } from "../battle-act-composition.ts";
+import { spellTargetFill } from "../unit-profile-admission-spell-fill.test-support.ts";
 
 const openPaidTouch = composeCaller();
 
@@ -250,17 +251,7 @@ test.each([
     const parentTarget = findHole(holes().holes, "targetChoice");
     const request = parentTarget.spellTargetSpatialFactRequest;
     if (!request) throw Error("fixture target request");
-    send(
-      targetFill(parentTarget, fighterId, [
-        {
-          kind: "spellTarget",
-          casterId: wizardId,
-          targetId: fighterId,
-          sourceProcedureRef: request.sourceProcedureRef,
-          distanceFeet: movementFeet(5),
-        },
-      ]),
-    );
+    send(spellTargetFill(parentTarget, "vampiric_touch", wizardId, fighterId));
     const parentAttackHole = findHole(holes().holes, "attackRoll");
     if (route === "Seeking") {
       const miss = {
@@ -589,21 +580,9 @@ test.each([
             : undefined;
         const request = targetHole?.spellTargetSpatialFactRequest;
         const fill = targetHole
-          ? targetFill(
-              targetHole,
-              fighterId,
-              request
-                ? [
-                    {
-                      kind: "spellTarget",
-                      casterId: wizardId,
-                      targetId: fighterId,
-                      sourceProcedureRef: request.sourceProcedureRef,
-                      distanceFeet: movementFeet(5),
-                    },
-                  ]
-                : [],
-            )
+          ? request
+            ? spellTargetFill(targetHole, "vampiric_touch", wizardId, fighterId)
+            : targetFill(targetHole, fighterId, [])
           : answer === "attack"
             ? attackRollFill(findHole(frontier.holes, "attackRoll"), {
                 naturalD20: 15,
@@ -685,17 +664,7 @@ test.each(["replacementMiss", "decline"] as const)(
     const target = findHole(holes().holes, "targetChoice");
     const request = target.spellTargetSpatialFactRequest;
     if (!request) throw Error("Expected Touch reach question");
-    send(
-      targetFill(target, fighterId, [
-        {
-          kind: "spellTarget",
-          casterId: wizardId,
-          targetId: fighterId,
-          sourceProcedureRef: request.sourceProcedureRef,
-          distanceFeet: movementFeet(5),
-        },
-      ]),
-    );
+    send(spellTargetFill(target, "vampiric_touch", wizardId, fighterId));
     const attack = findHole(holes().holes, "attackRoll");
     const bonus = attack.attackBonus ?? 0;
     const miss = { naturalD20: 2, total: 2 + bonus };
@@ -848,15 +817,12 @@ function invocationAtRayRelease(grapplerDrops = false) {
   const targetHole = findHole(cast.initialHoles, "targetChoice");
   const request = targetHole.spellTargetSpatialFactRequest;
   if (!request) throw Error("Expected spatial request");
-  const target = targetFill(targetHole, fighterId, [
-    {
-      kind: "spellTarget",
-      casterId: wizardId,
-      targetId: fighterId,
-      sourceProcedureRef: request.sourceProcedureRef,
-      distanceFeet: movementFeet(5),
-    },
-  ]);
+  const target = spellTargetFill(
+    targetHole,
+    "vampiric_touch",
+    wizardId,
+    fighterId,
+  );
   const spell = siphoningInvocation(initial.state, cast.subject);
   if (!spell) throw Error("Expected fixed siphoning spell");
   const attack = attackRollFill(
@@ -1086,17 +1052,7 @@ function openReverseWindow() {
   result = native.run({
     kind: "ordinarySubject",
     subject: cast.subject,
-    fills: [
-      targetFill(target, fighterId, [
-        {
-          kind: "spellTarget",
-          casterId: wizardId,
-          targetId: fighterId,
-          sourceProcedureRef: request.sourceProcedureRef,
-          distanceFeet: movementFeet(5),
-        },
-      ]),
-    ],
+    fills: [spellTargetFill(target, "vampiric_touch", wizardId, fighterId)],
   });
   if (
     result.tag !== "needsHoles" ||
