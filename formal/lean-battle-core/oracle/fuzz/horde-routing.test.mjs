@@ -106,6 +106,7 @@ try {
     assert.deepEqual(exactTS.log.at(-1).state.ask.options, ['hellish-rebuke']);
     assert.equal(exactTS.log.at(-1).state.creatures.warlock.hp, 7);
     assert.equal(exactComparison.status, 'DIFF');
+    assert.match(exactComparison.text, /the case ends at a question/);
     receipt.frontierDiagnostics.push({ name: 'seed3755-exact', status: exactComparison.status, text: exactComparison.text });
     // Routing and selected-target refusals retain the offer for a valid retry.
     for (const invalid of negatives) {
