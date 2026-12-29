@@ -41,13 +41,13 @@ Ray reactions to the original Touch. [Prior Runtime ARM run](touch-quint-prior-r
 
 ## Fixture and driver stops before the verified run
 
-| Combined commit | First stop | Repair |
-| --- | --- | --- |
-| `2130216567` | Stat block initialization required a literal size. | Chose Medium from the Bandit's two SRD sizes. |
-| `d8da846767` | Test helper defaulted the level 1 Wizard to 12 current HP against maximum 8. | Set current HP to 8. |
-| `b18ea112b4` | The driver tried to read an authored spell ID from a mechanical execution record after the Ray opened a reaction. | Read the actual offered procedure's spell and payment through Runtime's spell presentation. |
-| `13f6102475` | The no-dependency restore refused with different wording from the driver's assertion. The response with the dependency had yet to run. | Required refusal without the dependency and passed the dependency as the third restore argument for the actual recovery. |
-| `60deeb43ce` | Package typecheck required narrowing the class record before reading the Wizard spell list. | Checked the Wizard class discriminator. |
+| Combined commit | First stop                                                                                                                             | Repair                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `2130216567`    | Stat block initialization required a literal size.                                                                                     | Chose Medium from the Bandit's two SRD sizes.                                                                            |
+| `d8da846767`    | Test helper defaulted the level 1 Wizard to 12 current HP against maximum 8.                                                           | Set current HP to 8.                                                                                                     |
+| `b18ea112b4`    | The driver tried to read an authored spell ID from a mechanical execution record after the Ray opened a reaction.                      | Read the actual offered procedure's spell and payment through Runtime's spell presentation.                              |
+| `13f6102475`    | The no-dependency restore refused with different wording from the driver's assertion. The response with the dependency had yet to run. | Required refusal without the dependency and passed the dependency as the third restore argument for the actual recovery. |
+| `60deeb43ce`    | Package typecheck required narrowing the class record before reading the Wizard spell list.                                            | Checked the Wizard class discriminator.                                                                                  |
 
 The Quint model held the same expected values through these repairs. Its
 source blob stayed `78595c32487ec41c64d6c0c477b440851b1fc661`. The final
