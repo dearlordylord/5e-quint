@@ -1791,26 +1791,34 @@ function ordinaryMovementDamageResponse(
     subject.command !== "move" ||
     movement.carriedCreature !== undefined ||
     !movement.spendsTurnMovement ||
-    movement.movementCostFeet <= 0 ||
-    damageResults.length !== 1
+    movement.movementCostFeet <= 0
   )
     return undefined;
+  const event = singleSourcedMovementDamageEvent(
+    damageResults,
+    subject.actorId,
+  );
+  return event === undefined ? undefined : { subject, event };
+}
+
+function singleSourcedMovementDamageEvent(
+  damageResults: readonly BattleDamageResult[],
+  moverId: CombatantId,
+) {
   const [damage] = damageResults;
   if (
+    damageResults.length !== 1 ||
     damage?.sourceId === undefined ||
     damage.amount <= 0 ||
-    damage.targetId !== subject.actorId
+    damage.targetId !== moverId
   )
     return undefined;
   return {
-    subject,
-    event: {
-      damageSourceId: damage.sourceId,
-      damagedId: damage.targetId,
-      damageAmount: damage.amount,
-      damageResult: damage,
-      reactionSpellTargetFacts: [],
-    },
+    damageSourceId: damage.sourceId,
+    damagedId: damage.targetId,
+    damageAmount: damage.amount,
+    damageResult: damage,
+    reactionSpellTargetFacts: [],
   };
 }
 

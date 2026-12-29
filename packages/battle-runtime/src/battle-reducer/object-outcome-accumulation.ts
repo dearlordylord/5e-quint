@@ -45,20 +45,21 @@ export function appendObjectOutcomeAccumulation(
   current: BattleObjectOutcomeAccumulation | undefined,
   source: ObjectOutcomeSource,
 ): BattleObjectOutcomeAccumulation | undefined {
+  const previous: ObjectOutcomeSource = current ?? {};
   const objectDamages = appendNonEmpty(
-    current?.objectDamages,
+    previous.objectDamages,
     source.objectDamages,
   );
   const objectIgnitions = appendNonEmpty(
-    current?.objectIgnitions,
+    previous.objectIgnitions,
     source.objectIgnitions,
   );
   const droppedObjects = appendKnownCollection(
-    current?.droppedObjects,
+    previous.droppedObjects,
     source.droppedObjects,
   );
-  const shovePushes = appendNonEmpty(current?.shovePushes, source.shovePushes);
-  const movements = appendNonEmpty(current?.movements, source.movements);
+  const shovePushes = appendNonEmpty(previous.shovePushes, source.shovePushes);
+  const movements = appendNonEmpty(previous.movements, source.movements);
   const outcomes = {
     ...optionalProperty("objectDamages", objectDamages),
     ...optionalProperty("objectIgnitions", objectIgnitions),

@@ -168,6 +168,7 @@ import {
 import type {
   BattleCreatureState,
   BattleFill,
+  BattleMovementOutcome,
   BattleInterruptCheckpoint,
   BattleInterruptFrame,
   BattleSiphoningSpellCastCommitCheckpoint,
@@ -1861,6 +1862,7 @@ function validateRetainedSession(
     if (deferredMarkedIssue !== null)
       return yield* Result.fail(deferredMarkedIssue);
     yield* validateRetainedDamageConsequenceCheckpoints(retained.state);
+    yield* validateRetainedCompletedMovementCheckpoints(retained.state);
     yield* validateRetainedMartialArtsHealing(retained);
     yield* validateRetainedCreatureRevealPairs(retained);
     yield* validateRetainedSiphoningSpellAttacks(retained);
@@ -1878,10 +1880,6 @@ function validateRetainedDamageConsequenceCheckpoints(
     if (!retainedHealingMovementHasOwner(state, frame))
       return Result.fail(
         "Saved healing movement requires the original self-healing feature.",
-      );
-    if (!retainedCompletedMovementsMatchCheckpoint(state, frame))
-      return Result.fail(
-        "Saved movement outcomes must belong to combatants and keep the original Move first.",
       );
     if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
     const event =
@@ -1935,40 +1933,73 @@ function retainedHealingMovementHasOwner(
   );
 }
 
-function retainedCompletedMovementsMatchCheckpoint(
+function validateRetainedCompletedMovementCheckpoints(
   state: RetainedBattleState,
-  entry: RetainedInterruptFrame,
-): boolean {
-  if (entry.kind !== "interruptCheckpoint") return true;
-  const { continuation, objectOutcomes } = entry.frame;
-  const movements = objectOutcomes?.movements;
-  if (
-    movements?.some(
-      (movement) =>
-        !state.combatants.has(movement.moverId) ||
-        !Number.isSafeInteger(movement.movementCostFeet) ||
-        movement.movementCostFeet < 0,
+): Result.Result<void, string> {
+  for (const entry of state.interruptStack) {
+    if (entry.kind !== "interruptCheckpoint") continue;
+    const { continuation, objectOutcomes } = entry.frame;
+    const movements = objectOutcomes?.movements ?? [];
+    if (movements.some((movement) => !retainedMovementIsKnown(state, movement)))
+      return Result.fail(
+        "Saved movement outcomes require known movers and valid costs.",
+      );
+    if (
+      continuation.kind === "afterDamageSequence" &&
+      !retainedOrdinaryMoveHasOutcome(state, continuation, movements[0])
     )
-  )
-    return false;
-  if (continuation.kind !== "afterDamageSequence") return true;
+      return Result.fail(
+        "Saved movement outcomes must keep the original Move first.",
+      );
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedMovementIsKnown(
+  state: RetainedBattleState,
+  movement: BattleMovementOutcome,
+): boolean {
+  return (
+    state.combatants.has(movement.moverId) &&
+    Number.isSafeInteger(movement.movementCostFeet) &&
+    movement.movementCostFeet >= 0
+  );
+}
+
+function retainedOrdinaryMoveHasOutcome(
+  state: RetainedBattleState,
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { readonly kind: "afterDamageSequence" }
+  >,
+  movement: BattleMovementOutcome | undefined,
+): boolean {
   const { subject } = continuation;
   if (subject.tag !== "runtimeCommand" || subject.command !== "move")
     return true;
-  const movement = movements?.[0];
-  const mover = state.combatants.get(subject.actorId);
+  return (
+    continuation.completion === undefined &&
+    continuation.resumeSpellFills === undefined &&
+    continuation.resumeGlyphStoredSpellReleaseReplay === undefined &&
+    retainedOriginalMoveMatchesDebit(state, subject.actorId, movement)
+  );
+}
+
+function retainedOriginalMoveMatchesDebit(
+  state: RetainedBattleState,
+  moverId: CombatantId,
+  movement: BattleMovementOutcome | undefined,
+): boolean {
+  const mover = state.combatants.get(moverId);
   return (
     movement !== undefined &&
     mover !== undefined &&
-    currentActorId(state) === subject.actorId &&
-    movement.moverId === subject.actorId &&
+    currentActorId(state) === moverId &&
+    movement.moverId === moverId &&
     movement.spendsTurnMovement &&
     movement.carriedCreature === undefined &&
     movement.movementCostFeet > 0 &&
-    movement.movementCostFeet <= mover.movementSpentFeet &&
-    continuation.completion === undefined &&
-    continuation.resumeSpellFills === undefined &&
-    continuation.resumeGlyphStoredSpellReleaseReplay === undefined
+    movement.movementCostFeet <= mover.movementSpentFeet
   );
 }
 
