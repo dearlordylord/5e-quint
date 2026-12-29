@@ -2951,6 +2951,10 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
     "command",
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
     [
+      {
+        identifier: "BattleReactionCommand",
+        roles: ["declaration-identifier"],
+      },
       { identifier: "reactionCommandIssue", roles: ["declaration-identifier"] },
       { identifier: "commandIssue", roles: ["declaration-identifier"] },
     ],
