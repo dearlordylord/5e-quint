@@ -78165,14 +78165,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.owned-consumable-healing"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/potion-of-healing-created-play.test.ts"
+        ]
       },
       "unitId": "potion_of_healing"
     },
