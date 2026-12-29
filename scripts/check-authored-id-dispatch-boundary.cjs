@@ -2951,6 +2951,10 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
     "command",
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
     [
+      {
+        identifier: "BattleReactionCommand",
+        roles: ["declaration-identifier"],
+      },
       { identifier: "reactionCommandIssue", roles: ["declaration-identifier"] },
       { identifier: "commandIssue", roles: ["declaration-identifier"] },
     ],
@@ -5706,6 +5710,60 @@ function runExecutionIdentityCohortSelfTest() {
     launderedRuntimeCommandResult.siteEvidenceMatches,
     false,
     "cohort scanner accepted a generic command exemption copied into an unrelated production file",
+  );
+
+  const interruptLifecyclePath =
+    "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts";
+  const reactionCommandImport =
+    'import type { BattleReactionCommand } from "../battle-state-execution.ts";';
+  const reactionCommandViolations = executionIdentityViolationsForFile(
+    interruptLifecyclePath,
+    reactionCommandImport,
+    lexicon,
+  );
+  assert.equal(reactionCommandViolations.length, 1);
+  const reactionCommandExemptions =
+    EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.filter(
+      (exemption) =>
+        exemption.identifier === "BattleReactionCommand" &&
+        exemption.relativePath === interruptLifecyclePath,
+    );
+  const reactionCommandEvidence = collisionSiteCountEvidence(
+    reactionCommandViolations,
+  );
+  const reviewedReactionCommand = applyExecutionIdentityCollisionExemptions(
+    reactionCommandViolations,
+    reactionCommandExemptions,
+    reactionCommandEvidence,
+  );
+  assert.deepEqual(
+    reviewedReactionCommand.remaining,
+    [],
+    "cohort scanner rejected the reviewed Reaction authorization import",
+  );
+  assert.equal(reviewedReactionCommand.siteEvidenceMatches, true);
+  assert.equal(
+    applyExecutionIdentityCollisionExemptions(
+      executionIdentityViolationsForFile(
+        interruptLifecyclePath,
+        `${reactionCommandImport}\n${reactionCommandImport}`,
+        lexicon,
+      ),
+      reactionCommandExemptions,
+      reactionCommandEvidence,
+    ).siteEvidenceMatches,
+    false,
+    "cohort scanner accepted a copied Reaction authorization import",
+  );
+  assert.ok(
+    findViolationsForFile(
+      interruptLifecyclePath,
+      `${reactionCommandImport}\nconst castCommand = invocation.spell.id === "command";`,
+      buildAuthoredAlternation(new Set(["command"])),
+      new Set(),
+      new Map(),
+    ).some((violation) => violation.literal === "command"),
+    "primary scanner accepted literal Command spell dispatch alongside the reviewed import",
   );
 
   const surplusCollision = executionIdentityViolationsForFile(
