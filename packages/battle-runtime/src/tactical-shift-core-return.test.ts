@@ -33,6 +33,7 @@ import {
   interruptDecisionFill,
   movementFill,
   resource,
+  savingThrowOutcomeFill,
   startBattleSessionRight,
   supportedBattleUnitRef,
   testCharacterD20Statistics,
@@ -580,6 +581,16 @@ function readyRayResponse(session: BattleRuntimeSession) {
   return decision;
 }
 
+function declineRayOperation(decision: ReturnType<typeof readyRayResponse>) {
+  return {
+    kind: "interruptDecision" as const,
+    fill: interruptDecisionFill(decision.decisionHole, {
+      kind: "decline",
+      responderId: fighterId,
+    }),
+  };
+}
+
 function declineRayResponse(
   pending: ReturnType<typeof transactionNextAnswerForTest>,
   decision: ReturnType<typeof readyRayResponse>,
@@ -587,13 +598,7 @@ function declineRayResponse(
   return requireSettled(
     settleBattleRuntimeTransaction({
       ...pending,
-      operation: {
-        kind: "interruptDecision",
-        fill: interruptDecisionFill(decision.decisionHole, {
-          kind: "decline",
-          responderId: fighterId,
-        }),
-      },
+      operation: declineRayOperation(decision),
     }),
   );
 }
@@ -640,118 +645,254 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
   expect(observedHp).toEqual([14]);
 });
 
-test("a Core caller of selected Ready Ray waits for the Fighter's response", ({
-  onTestFinished,
-}) => {
-  const execute = attackExecution.executeCandidateAttack;
-  type Program = Parameters<typeof execute>[0];
-  type Stage = "damage" | "restore" | "refusal" | "decline";
-  let stage: Stage = "damage";
-  const parentSteps: { stage: Stage; world: unknown }[] = [];
-  const damageApplications: Stage[] = [];
+test.for(["decline", "rebuke", "throw"] as const)(
+  "a Core caller of selected Ready Ray waits for the Fighter's response (%s)",
+  (reply, { onTestFinished }) => {
+    const execute = attackExecution.executeCandidateAttack;
+    type Program = Parameters<typeof execute>[0];
+    type Stage = "damage" | "restore" | "refusal" | "response";
+    let stage: Stage = "damage";
+    let throwOnRead = false;
+    const attempts: Stage[] = [];
+    const parentSteps: { stage: Stage; world: unknown }[] = [];
+    const damageApplications: Stage[] = [];
 
-  function* caller(child: Program): Program {
-    const completion = yield* child;
-    const world = yield { kind: "read", query: fighterState };
-    parentSteps.push({ stage, world });
-    return completion;
-  }
+    function* caller(child: Program): Program {
+      const completion = yield* child;
+      const world = yield {
+        kind: "read",
+        query: (state) => {
+          attempts.push(stage);
+          if (throwOnRead) throw new Error("Injected Core read failure.");
+          return {
+            ...fighterState(state),
+            wizardHp: requireCombatant(state, wizardId).hp,
+          };
+        },
+      };
+      parentSteps.push({ stage, world });
+      return completion;
+    }
 
-  const host = vi
-    .spyOn(attackExecution, "executeCandidateAttack")
-    .mockImplementation((child, state, settle) =>
-      execute(caller(child), state, (request) => {
-        damageApplications.push(stage);
-        return settle(request);
+    const host = vi
+      .spyOn(attackExecution, "executeCandidateAttack")
+      .mockImplementation((child, state, settle) =>
+        execute(caller(child), state, (request) => {
+          damageApplications.push(stage);
+          return settle(request);
+        }),
+      );
+    onTestFinished(() => host.mockRestore());
+
+    const { ray, rolled, damage } = readyRayDamageRoll(
+      openSpikeRoll(startFighterTurn(true)),
+    );
+    const pending = transactionNextAnswerForTest(answer(rolled, ray, damage));
+    const response = readyRayResponse(pending.session);
+    const wizardBefore = Number(
+      requireCombatant(pending.session.state, wizardId).hp,
+    );
+    expect(response.choices).toContainEqual(
+      expect.objectContaining({
+        kind: "nestedProcedure",
+        subject: expect.objectContaining({
+          command: "castTriggeredReactionSpell",
+          reactorId: fighterId,
+        }),
       }),
     );
-  onTestFinished(() => host.mockRestore());
+    expect(fighterState(pending.session.state)).toMatchObject({
+      hp: 14,
+      speed: 20,
+    });
+    expect(secondWindUses(pending.session)).toBe(2);
+    expect(damageApplications).toEqual(["damage"]);
+    expect(parentSteps.map((step) => step.stage)).toEqual([]);
 
-  const { ray, rolled, damage } = readyRayDamageRoll(
-    openSpikeRoll(startFighterTurn(true)),
-  );
-  const pending = transactionNextAnswerForTest(answer(rolled, ray, damage));
-  const response = readyRayResponse(pending.session);
-  expect(response.choices).toContainEqual(
-    expect.objectContaining({
-      kind: "nestedProcedure",
-      subject: expect.objectContaining({
-        command: "castTriggeredReactionSpell",
-        reactorId: fighterId,
-      }),
-    }),
-  );
-  expect(fighterState(pending.session.state)).toMatchObject({
-    hp: 14,
-    speed: 20,
-  });
-  expect(secondWindUses(pending.session)).toBe(2);
-  expect(damageApplications).toEqual(["damage"]);
-  expect(parentSteps.map((step) => step.stage)).toEqual([]);
+    const retained = Result.getOrThrow(
+      retainBattleRuntimeContinuation(pending.session, pending.transaction),
+    );
+    stage = "restore";
+    const restored = Result.getOrThrow(
+      restoreBattleRuntimeContinuation(
+        structuredClone(retained),
+        undefined,
+        new Map([[rayImplementationId, coreRay]]),
+      ),
+    );
+    expect(readyRayResponse(restored.session)).toEqual(response);
+    expect(fighterState(restored.session.state)).toMatchObject({
+      hp: 14,
+      speed: 20,
+    });
+    expect(damageApplications).toEqual(["damage", "restore"]);
+    expect(parentSteps.map((step) => step.stage)).toEqual([]);
 
-  const retained = Result.getOrThrow(
-    retainBattleRuntimeContinuation(pending.session, pending.transaction),
-  );
-  stage = "restore";
-  const restored = Result.getOrThrow(
-    restoreBattleRuntimeContinuation(
-      structuredClone(retained),
-      undefined,
-      new Map([[rayImplementationId, coreRay]]),
-    ),
-  );
-  expect(readyRayResponse(restored.session)).toEqual(response);
-  expect(fighterState(restored.session.state)).toMatchObject({
-    hp: 14,
-    speed: 20,
-  });
-  expect(damageApplications).toEqual(["damage", "restore"]);
-  expect(parentSteps.map((step) => step.stage)).toEqual([]);
+    stage = "refusal";
+    const refused = settleBattleRuntimeTransaction({
+      ...restored,
+      operation: ordinary(ray, damage),
+    });
+    if (refused.tag !== "invalid" || refused.transaction === null)
+      throw new Error("Expected the stale Ray dice to leave a retry.");
+    const retrySession = refused.resolution.session;
+    expect(readyRayResponse(retrySession)).toEqual(response);
+    expect(retrySession.state).toEqual(restored.session.state);
+    expect(parentSteps.map((step) => step.stage)).toEqual([]);
 
-  stage = "refusal";
-  const refused = settleBattleRuntimeTransaction({
-    ...restored,
-    operation: ordinary(ray, damage),
-  });
-  if (refused.tag !== "invalid" || refused.transaction === null)
-    throw new Error("Expected the stale Ray dice to leave a retry.");
-  const retrySession = refused.resolution.session;
-  expect(readyRayResponse(retrySession)).toEqual(response);
-  expect(retrySession.state).toEqual(restored.session.state);
-  expect(parentSteps.map((step) => step.stage)).toEqual([]);
-
-  stage = "decline";
-  const finished = declineRayResponse(
-    { session: retrySession, transaction: refused.transaction },
-    response,
-  );
-  expect(parentSteps).toEqual([
-    { stage: "decline", world: { hp: 14, movementSpentFeet: 0, speed: 20 } },
-  ]);
-  expect(damageApplications).toEqual(["damage", "restore"]);
-  expect(fighterState(finished.session.state)).toMatchObject({
-    hp: 22,
-    speed: 20,
-  });
-  expect(secondWindUses(finished.session)).toBe(2);
-  expect(
-    snapshotBattle(finished.session.state).turn.bonusActionQuotaAvailable,
-  ).toBe(false);
-  expect(finished.resolution.movements).toEqual([
-    expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
-  ]);
-  expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
-  expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
-    reactionAvailable: false,
-    concentration: null,
-  });
-  expect(
-    requireCombatant(finished.session.state, fighterId).reactionAvailable,
-  ).toBe(true);
-  expect(
-    snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
-  ).toBe(druidId);
-});
+    const retry = { session: retrySession, transaction: refused.transaction };
+    stage = "response";
+    let finished: ReturnType<typeof requireSettled>;
+    if (reply === "rebuke") {
+      const rebuke = response.choices.find(
+        (choice) =>
+          choice.kind === "nestedProcedure" &&
+          choice.subject.command === "castTriggeredReactionSpell",
+      );
+      if (
+        rebuke?.kind !== "nestedProcedure" ||
+        rebuke.subject.command !== "castTriggeredReactionSpell"
+      )
+        throw new Error("Expected the Fighter's offered Hellish Rebuke.");
+      const selection = {
+        kind: "interruptDecision" as const,
+        fill: interruptDecisionFill(response.decisionHole, {
+          kind: "resolve",
+          responderId: fighterId,
+          choice: {
+            kind: "castTriggeredReactionSpell",
+            procedureRef: rebuke.subject.procedureRef,
+            fills: [],
+          },
+        }),
+      };
+      const rebukePending = settleBattleRuntimeTransaction({
+        ...retry,
+        operation: selection,
+      });
+      const rebukeOwner = transactionNextAnswerForTest(rebukePending);
+      expect(rebukeOwner.transaction).not.toBe(retry.transaction);
+      expect(parentSteps).toEqual([]);
+      const stale = settleBattleRuntimeTransaction({
+        ...retry,
+        operation: selection,
+      });
+      expect(stale).toMatchObject({
+        tag: "defect",
+        issue: { tag: "foreignTransaction" },
+      });
+      expect(stale.resolution.session).toBe(retrySession);
+      expect(attempts).toEqual([]);
+      const savingThrow = transactionHoleForTest(
+        rebukePending,
+        "savingThrowOutcome",
+      );
+      const saved = answer(
+        rebukePending,
+        rebuke.subject,
+        savingThrowOutcomeFill(savingThrow, [
+          { targetId: wizardId, succeeded: true, withoutRoll: true },
+        ]),
+      );
+      const fire = transactionHoleForTest(saved, "rolledDice");
+      finished = requireSettled(
+        answer(saved, rebuke.subject, damageRollFillWithGroups(fire, [[4, 6]])),
+      );
+    } else {
+      if (reply === "throw") {
+        const beforeFailure = Result.getOrThrow(
+          retainBattleRuntimeContinuation(retry.session, retry.transaction),
+        );
+        throwOnRead = true;
+        const failure = settleBattleRuntimeTransaction({
+          ...retry,
+          operation: declineRayOperation(response),
+        });
+        expect(failure).toMatchObject({
+          tag: "defect",
+          resolution: {
+            message: expect.stringContaining("Injected Core read failure"),
+          },
+        });
+        expect(failure.resolution.session).toBe(retrySession);
+        expect(parentSteps).toEqual([]);
+        expect(attempts).toEqual(["response"]);
+        const used = settleBattleRuntimeTransaction({
+          ...retry,
+          operation: declineRayOperation(response),
+        });
+        expect(used).toMatchObject({
+          tag: "defect",
+          issue: { tag: "foreignTransaction" },
+        });
+        expect(used.resolution.session).toBe(retrySession);
+        expect(attempts).toEqual(["response"]);
+        stage = "restore";
+        const recovered = Result.getOrThrow(
+          restoreBattleRuntimeContinuation(
+            structuredClone(beforeFailure),
+            undefined,
+            new Map([[rayImplementationId, coreRay]]),
+          ),
+        );
+        if (recovered.transaction === null)
+          throw new Error("Expected a fresh native-response owner.");
+        expect(readyRayResponse(recovered.session)).toEqual(response);
+        expect(parentSteps).toEqual([]);
+        expect(attempts).toEqual(["response"]);
+        stage = "response";
+        throwOnRead = false;
+        finished = declineRayResponse(
+          { session: recovered.session, transaction: recovered.transaction },
+          response,
+        );
+      } else {
+        finished = declineRayResponse(retry, response);
+      }
+    }
+    expect(parentSteps).toEqual([
+      {
+        stage: "response",
+        world: {
+          hp: 14,
+          movementSpentFeet: 0,
+          speed: 20,
+          wizardHp: reply === "rebuke" ? wizardBefore - 5 : wizardBefore,
+        },
+      },
+    ]);
+    expect(attempts).toEqual(
+      reply === "throw" ? ["response", "response"] : ["response"],
+    );
+    expect(damageApplications).toEqual(
+      reply === "throw"
+        ? ["damage", "restore", "restore"]
+        : ["damage", "restore"],
+    );
+    expect(fighterState(finished.session.state)).toMatchObject({
+      hp: 22,
+      speed: 20,
+    });
+    expect(secondWindUses(finished.session)).toBe(2);
+    expect(
+      snapshotBattle(finished.session.state).turn.bonusActionQuotaAvailable,
+    ).toBe(false);
+    expect(finished.resolution.movements).toEqual([
+      expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
+    ]);
+    expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
+    expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
+      reactionAvailable: false,
+      concentration: null,
+    });
+    expect(
+      requireCombatant(finished.session.state, fighterId).reactionAvailable,
+    ).toBe(reply !== "rebuke");
+    expect(
+      snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
+    ).toBe(druidId);
+  },
+);
 
 test("restored Ready Ray asks for its response once and another Ready Ray applies independently", ({
   onTestFinished,

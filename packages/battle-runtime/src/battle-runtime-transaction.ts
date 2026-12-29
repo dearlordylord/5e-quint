@@ -6,6 +6,11 @@ import type {
   BattleProcedureSelection,
   BattleProcedureDependencies,
 } from "./battle-procedure-route.ts";
+import {
+  coreWaitRemainsOpen,
+  matchesCoreWaitOuter,
+  type BoundCorePause,
+} from "./battle-core-wait.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
@@ -83,7 +88,9 @@ import {
 } from "./battle-mechanical-frontier.ts";
 import { discoverBattleActs } from "./battle-act-composition.ts";
 import {
-  resolveBattleRuntimeInterrupt,
+  evaluateBattleRuntimeInterrupt,
+  evaluateBattleRuntimeSubjectForReplay,
+  evaluateCompletedSelectedCoreCall,
   openCreatureFallsRuntimeInterruptWindow,
   resolveBattleSubject,
   resolveBattleRuntimeSubject,
@@ -91,6 +98,7 @@ import {
   currentBattleCheckpointFrontierEnvelope,
   type BattleCheckpointFrontierEnvelope,
   type BattleRuntimeResolutionResult,
+  type BattleOperationEvaluation,
 } from "./battle-session-execution.ts";
 import {
   battleRuntimeSessionFollows,
@@ -2085,15 +2093,18 @@ export function restoreBattleRuntimeContinuation(
       if (Result.isFailure(procedureRoute))
         return Result.fail(procedureRoute.failure);
       const envelope = currentBattleCheckpointFrontierEnvelope(currentSession);
-      const resolved =
+      const evaluated =
         retained.frontier.kind === "interruptDecision"
           ? envelope.frontier.kind === "interruptDecision"
             ? {
-                tag: "needsHoles" as const,
-                session: currentSession,
-                envelope: {
-                  checkpoint: envelope.checkpoint,
-                  frontier: envelope.frontier,
+                kind: "battleResult" as const,
+                resolution: {
+                  tag: "needsHoles" as const,
+                  session: currentSession,
+                  envelope: {
+                    checkpoint: envelope.checkpoint,
+                    frontier: envelope.frontier,
+                  },
                 },
               }
             : null
@@ -2104,7 +2115,9 @@ export function restoreBattleRuntimeContinuation(
               acceptedFills: retained.fills,
               ...optionalProperty("statBlockCatalog", statBlockCatalog),
             });
-      if (resolved === null || resolved.tag !== "needsHoles")
+      const resolved =
+        evaluated?.kind === "deferredCoreReturn" ? null : evaluated?.resolution;
+      if (resolved?.tag !== "needsHoles")
         return Result.fail(
           "The saved transaction no longer has a derivable input frontier; deployment investigation is required.",
         );
@@ -3027,9 +3040,14 @@ function appendPendingReplayOperation(
   };
 }
 
+type CoreWaitOwner = {
+  readonly control: BoundCorePause;
+  currentToken: BattlePendingTransaction | null;
+};
+
 const pendingProcedureRoutes = new WeakMap<
   BattlePendingTransaction,
-  BattleProcedureRoute
+  { readonly route: BattleProcedureRoute; readonly coreWait?: CoreWaitOwner }
 >();
 
 /** Isolated #1349 entry: choose the procedure before native child admission. */
@@ -3199,11 +3217,12 @@ function settleTransactionOperation(
   input: Omit<OperationToResolve, "pendingData">,
   invocation?: InvocationReturnOwner,
 ): BattleRuntimeInvocationResult {
-  const inheritedProcedureRoute =
-    input.procedureRoute ??
-    (input.transaction === null
+  const pendingRoute =
+    input.transaction === null
       ? undefined
-      : pendingProcedureRoutes.get(input.transaction));
+      : pendingProcedureRoutes.get(input.transaction);
+  const coreWait = pendingRoute?.coreWait;
+  const inheritedProcedureRoute = input.procedureRoute ?? pendingRoute?.route;
   const admission = admitTransactionOperationForSettlement(input);
   if (Result.isFailure(admission)) return admission.failure;
   const { operation, pendingData } = admission.success;
@@ -3215,11 +3234,32 @@ function settleTransactionOperation(
     );
   const routedInput = transactionOperationWithProcedureRoute(
     input,
-    inheritedProcedureRoute,
+    inheritedProcedureRoute === undefined || coreWait === undefined
+      ? inheritedProcedureRoute
+      : {
+          ...inheritedProcedureRoute,
+          coreWaitBinding: coreWait.control.binding,
+        },
     selected.success,
   );
+  const evaluated = resolveOperation({
+    ...routedInput,
+    operation,
+    pendingData,
+  });
+  const resuming = evaluated.kind === "deferredCoreReturn";
+  const completed = resuming
+    ? resumeSelectedCoreCall({ ...routedInput, operation }, coreWait, evaluated)
+    : evaluated;
+  if (completed === undefined || completed.kind === "deferredCoreReturn")
+    return selectedCoreWaitDefect(
+      input.session,
+      "The pending selected Core call could not return.",
+    );
+  if (resuming && completed.resolution.tag === "invalid")
+    return selectedCoreWaitDefect(input.session, completed.resolution.message);
   const resolution = rebaseResolutionToSession(
-    resolveOperation({ ...routedInput, operation, pendingData }),
+    completed.resolution,
     input.session,
   );
   if (
@@ -3237,8 +3277,64 @@ function settleTransactionOperation(
       pendingData,
     }),
   );
-  rememberPendingProcedureRoute(routedInput, result);
-  return result;
+  return rememberPendingProcedureRoute(
+    routedInput,
+    result,
+    resuming ? undefined : coreWait,
+    completed.kind === "corePause" ? completed.control : undefined,
+  );
+}
+
+function resumeSelectedCoreCall(
+  input: Pick<
+    OperationToResolve,
+    "session" | "transaction" | "operation" | "procedureRoute"
+  >,
+  owner: CoreWaitOwner | undefined,
+  evaluated: Extract<BattleOperationEvaluation, { kind: "deferredCoreReturn" }>,
+): BattleOperationEvaluation | undefined {
+  const { session, transaction, procedureRoute } = input;
+  if (
+    transaction === null ||
+    owner?.currentToken !== transaction ||
+    owner.control.binding !== evaluated.binding ||
+    procedureRoute === undefined ||
+    !matchesCoreWaitOuter(
+      currentInterruptCheckpoint(evaluated.nativeResult.state),
+      evaluated.binding,
+    )
+  )
+    return undefined;
+  owner.currentToken = null;
+  const { coreWaitBinding: _accepted, ...route } = procedureRoute;
+  try {
+    return evaluateCompletedSelectedCoreCall({
+      session,
+      result: owner.control.pause.resume(evaluated.nativeResult),
+      route,
+      checkpointMode:
+        input.operation.kind === "interruptDecision" ? "interrupt" : "ordinary",
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      kind: "battleResult",
+      resolution: invalidTransactionResolution(
+        session,
+        `Selected Core return failed: ${message}`,
+      ),
+    };
+  }
+}
+
+function selectedCoreWaitDefect(
+  session: BattleRuntimeSession,
+  message: string,
+): BattleRuntimeTransactionResult {
+  return transactionDefectResult(
+    invalidTransactionResolution(session, message),
+    { tag: "foreignTransaction" },
+  );
 }
 
 function admitTransactionOperationForSettlement(
@@ -3339,18 +3435,61 @@ function settleInvocationReturn(
 }
 
 function rememberPendingProcedureRoute(
-  input: Pick<OperationToResolve, "transaction" | "procedureRoute">,
+  input: Pick<OperationToResolve, "session" | "transaction" | "procedureRoute">,
   result: BattleRuntimeTransactionResult,
-): void {
-  const route = input.procedureRoute;
-  if (route === undefined) return;
-  if (input.transaction !== null)
-    pendingProcedureRoutes.set(input.transaction, route);
+  owner?: CoreWaitOwner,
+  pause?: BoundCorePause,
+): BattleRuntimeTransactionResult {
+  if (input.procedureRoute === undefined) return result;
+  const { coreWaitBinding: _evaluationBinding, ...route } =
+    input.procedureRoute;
+  const next =
+    result.tag === "needsHoles" || result.tag === "invalid"
+      ? result.transaction
+      : null;
+  if (owner !== undefined) {
+    if (
+      owner.currentToken !== input.transaction ||
+      next === null ||
+      !coreWaitRemainsOpen(
+        result.resolution.session.state,
+        owner.control.binding,
+      )
+    ) {
+      return selectedCoreWaitDefect(
+        input.session,
+        "The pending selected Core call did not keep its native response window.",
+      );
+    }
+    owner.currentToken = next;
+    pendingProcedureRoutes.set(next, { route, coreWait: owner });
+    return result;
+  }
+  if (pause !== undefined) {
+    if (
+      result.tag !== "needsHoles" ||
+      next === null ||
+      !coreWaitRemainsOpen(result.resolution.session.state, pause.binding)
+    ) {
+      return selectedCoreWaitDefect(
+        input.session,
+        "The selected Core pause did not settle at its native response window.",
+      );
+    }
+    pendingProcedureRoutes.set(next, {
+      route,
+      coreWait: { control: pause, currentToken: next },
+    });
+    return result;
+  }
   if (
-    (result.tag === "needsHoles" || result.tag === "invalid") &&
-    result.transaction !== null
+    input.transaction !== null &&
+    !pendingProcedureRoutes.has(input.transaction)
   )
-    pendingProcedureRoutes.set(result.transaction, route);
+    pendingProcedureRoutes.set(input.transaction, { route });
+  if (next !== null && !pendingProcedureRoutes.get(next)?.coreWait)
+    pendingProcedureRoutes.set(next, { route });
+  return result;
 }
 
 function selectInterruptProcedure(
@@ -3446,6 +3585,7 @@ function settleValidatedBattleRuntimeResolution(input: {
   readonly resolution: BattleRuntimeResolutionResult;
   readonly pendingData: BattlePendingTransactionData | null;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
+  readonly procedureRoute?: BattleProcedureRoute;
 }): BattleRuntimeTransactionResult {
   const operationAdmission = admitBattleRuntimeTransactionOperation(input);
   if (operationAdmission.tag === "rejected") {
@@ -3495,12 +3635,15 @@ function invalidTransactionWithRetryOwner(
     readonly pendingData: BattlePendingTransactionData | null;
     readonly operation: BattleRuntimeTransactionOperation;
     readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
+    readonly procedureRoute?: BattleProcedureRoute;
   },
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
-  const acceptedOperation = acceptedOperationBeforeInvalid(input);
+  const accepted = acceptedOperationBeforeInvalid(input);
+  const acceptedOperation = accepted?.operation;
   if (
-    acceptedOperation === null ||
+    acceptedOperation === undefined ||
+    accepted?.evaluation.kind !== "battleResult" ||
     resolution.envelope.frontier.kind !== "holes" ||
     !sameBattleSubject(
       acceptedOperation.subject,
@@ -3551,12 +3694,13 @@ function invalidTransactionWithRetryOwner(
       );
 }
 
-function acceptedOperationBeforeInvalid(
-  input: OperationToResolve,
-): Extract<
-  BattleRuntimeTransactionOperation,
-  { readonly kind: "ordinarySubject" }
-> | null {
+function acceptedOperationBeforeInvalid(input: OperationToResolve): {
+  readonly operation: Extract<
+    BattleRuntimeTransactionOperation,
+    { readonly kind: "ordinarySubject" }
+  >;
+  readonly evaluation: BattleOperationEvaluation;
+} | null {
   if (
     input.operation.kind !== "ordinarySubject" ||
     input.operation.fills.length === 0
@@ -3572,23 +3716,21 @@ function acceptedOperationBeforeInvalid(
       ...input.operation,
       fills: input.operation.fills.slice(0, fillCount),
     };
-    const prefix = rebaseResolutionToSession(
-      resolveOperation({ ...input, operation }),
-      input.session,
-    );
-    if (prefix.tag === "invalid") return null;
-    if (prefix.tag === "resolved") continue;
-    const next = rebaseResolutionToSession(
-      resolveOperation({
-        ...input,
-        operation: {
-          ...input.operation,
-          fills: input.operation.fills.slice(0, fillCount + 1),
-        },
-      }),
-      input.session,
-    );
-    if (next.tag === "invalid") return operation;
+    const evaluation = resolveOperation({ ...input, operation });
+    if (evaluationIsInvalid(evaluation)) return null;
+    if (
+      evaluation.kind === "deferredCoreReturn" ||
+      evaluation.resolution.tag === "resolved"
+    )
+      continue;
+    const next = resolveOperation({
+      ...input,
+      operation: {
+        ...input.operation,
+        fills: input.operation.fills.slice(0, fillCount + 1),
+      },
+    });
+    if (evaluationIsInvalid(next)) return { operation, evaluation };
   }
   return null;
 }
@@ -3611,16 +3753,28 @@ export const ANSWER_AHEAD_OF_ROLL_MESSAGE =
 
 function resolveOperation(
   input: OperationToResolve,
-): BattleRuntimeResolutionResult {
-  const resolution = resolveOperationAnswers(input);
-  if (sendsAnswerAheadOfRoll(input, resolution))
-    return invalidTransactionRetryResolution(input.session, input.transaction, {
-      reason: "invalidFill",
-      message: ANSWER_AHEAD_OF_ROLL_MESSAGE,
-    });
-  return input.isReplay === true
-    ? resolution
-    : (unaskedReplyRefusal(input, resolution) ?? resolution);
+): BattleOperationEvaluation {
+  const evaluated = resolveOperationAnswers(input);
+  if (
+    evaluated.kind !== "deferredCoreReturn" &&
+    sendsAnswerAheadOfRoll(input, evaluated.resolution)
+  )
+    return {
+      kind: "battleResult",
+      resolution: invalidTransactionRetryResolution(
+        input.session,
+        input.transaction,
+        {
+          reason: "invalidFill",
+          message: ANSWER_AHEAD_OF_ROLL_MESSAGE,
+        },
+      ),
+    };
+  const refusal =
+    input.isReplay === true ? null : unaskedReplyRefusal(input, evaluated);
+  return refusal === null
+    ? evaluated
+    : { kind: "battleResult", resolution: refusal };
 }
 
 /**
@@ -3631,18 +3785,21 @@ function resolveOperation(
  */
 function unaskedReplyRefusal(
   input: OperationToResolve,
-  resolution: BattleRuntimeResolutionResult,
+  evaluated: BattleOperationEvaluation,
 ): InvalidResolution | null {
   for (const [index, fill] of answersOf(input.operation).entries()) {
     const asked = questionsForAnswer(input, index);
     // After a Reaction window that the answers before it open, nobody has asked yet.
     if (asked === null) return null;
     if (
-      resolution.tag === "invalid" &&
-      resolveOperationAnswers({
-        ...input,
-        operation: operationUpToAnswer(input.operation, index + 1),
-      }).tag === "invalid"
+      evaluated.kind === "battleResult" &&
+      evaluated.resolution.tag === "invalid" &&
+      evaluationIsInvalid(
+        resolveOperationAnswers({
+          ...input,
+          operation: operationUpToAnswer(input.operation, index + 1),
+        }),
+      )
     )
       return null;
     const message = unaskedFactIssue(input, asked.holes, fill);
@@ -3656,6 +3813,13 @@ function unaskedReplyRefusal(
       };
   }
   return null;
+}
+
+function evaluationIsInvalid(evaluation: BattleOperationEvaluation): boolean {
+  return (
+    evaluation.kind === "battleResult" &&
+    evaluation.resolution.tag === "invalid"
+  );
 }
 
 function unaskedFactIssue(
@@ -3712,12 +3876,14 @@ function questionsAfterAnswers(
   index: number,
 ): QuestionsForAnswer | null {
   const { operation } = input;
-  const before = resolveOperationAnswers({
+  const evaluated = resolveOperationAnswers({
     ...input,
     operation: operationUpToAnswer(operation, index),
   });
+  const before =
+    evaluated.kind === "deferredCoreReturn" ? undefined : evaluated.resolution;
   // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
-  if (before.tag !== "needsHoles" || before.envelope.frontier.kind !== "holes")
+  if (before?.tag !== "needsHoles" || before.envelope.frontier.kind !== "holes")
     return index === 0 ? { holes: questionsOffered(input) } : null;
   const { session, envelope } = before;
   const { holes } = before.envelope.frontier;
@@ -3841,10 +4007,10 @@ function answersGivenTo(
 
 function resolveOperationAnswers(
   input: OperationToResolve,
-): BattleRuntimeResolutionResult {
+): BattleOperationEvaluation {
   return Match.value(input.operation).pipe(
     Match.when({ kind: "interruptDecision" }, ({ fill }) =>
-      resolveBattleRuntimeInterrupt({
+      evaluateBattleRuntimeInterrupt({
         session: input.session,
         fill,
         ...optionalProperty("procedureRoute", input.procedureRoute),
@@ -3852,22 +4018,27 @@ function resolveOperationAnswers(
     ),
     Match.when({ kind: "ordinarySubject" }, ({ subject, fills }) => {
       if (input.transaction === null) {
-        return resolveBattleRuntimeSubject({
-          session: input.session,
-          subject,
-          fills,
-          ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
-        });
+        return {
+          kind: "battleResult" as const,
+          resolution: resolveBattleRuntimeSubject({
+            session: input.session,
+            subject,
+            fills,
+            ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
+          }),
+        };
       }
       // Operation admission proves that a non-null transaction is owned by
       // this runtime. Keep the data refinement typed anyway so a forged token
       // cannot turn a caller-visible domain failure into an exception.
       return Option.match(Option.fromNullishOr(input.pendingData), {
-        onNone: () =>
-          invalidTransactionResolution(
+        onNone: () => ({
+          kind: "battleResult" as const,
+          resolution: invalidTransactionResolution(
             input.session,
             "The pending battle transaction is not owned by this runtime.",
           ),
+        }),
         onSome: (pending) => {
           if (sameBattleSubject(pending.subject, subject)) {
             const resubmissionIssue = pendingFrontierResubmissionIssue(
@@ -3876,11 +4047,14 @@ function resolveOperationAnswers(
               pending.frontier,
             );
             if (resubmissionIssue !== null) {
-              return invalidTransactionRetryResolution(
-                input.session,
-                input.transaction,
-                { reason: "invalidFill", message: resubmissionIssue },
-              );
+              return {
+                kind: "battleResult" as const,
+                resolution: invalidTransactionRetryResolution(
+                  input.session,
+                  input.transaction,
+                  { reason: "invalidFill", message: resubmissionIssue },
+                ),
+              };
             }
             return resolvePendingTransactionSubject({
               transaction: pending,
@@ -3894,12 +4068,15 @@ function resolveOperationAnswers(
           // The remaining admitted ordinary operation is the one-shot Ready
           // trigger overlay; all other different-subject operations are
           // rejected before reaching this resolver.
-          return resolveBattleRuntimeSubject({
-            session: input.session,
-            subject,
-            fills,
-            ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
-          });
+          return {
+            kind: "battleResult" as const,
+            resolution: resolveBattleRuntimeSubject({
+              session: input.session,
+              subject,
+              fills,
+              ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
+            }),
+          };
         },
       });
     }),
@@ -3931,7 +4108,7 @@ function resolvePendingTransactionSubject(input: {
           submitted,
           input.answer.frontier,
         );
-  return resolveBattleRuntimeSubjectForReplay({
+  return evaluateBattleRuntimeSubjectForReplay({
     session,
     ...optionalProperty("procedureRoute", input.procedureRoute),
     subject: input.subject,
@@ -4004,6 +4181,9 @@ function validateTransaction(input: {
   }
   const data = lookupBattleRuntimeTransaction(input.transaction);
   if (Option.isNone(data)) return Result.fail({ tag: "foreignTransaction" });
+  const coreWait = pendingProcedureRoutes.get(input.transaction)?.coreWait;
+  if (coreWait !== undefined && coreWait.currentToken !== input.transaction)
+    return Result.fail({ tag: "foreignTransaction" });
   return data.value.currentSession === input.session
     ? Result.succeed(data.value)
     : Result.fail({ tag: "transactionSessionMismatch" });
@@ -4866,7 +5046,7 @@ function resumePendingLayer(input: {
           session: input.resolution.session,
           ...optionalProperty(
             "procedureRoute",
-            pendingProcedureRoutes.get(data.transaction),
+            pendingProcedureRoutes.get(data.transaction)?.route,
           ),
           subject: data.subject,
           fills,
@@ -4876,7 +5056,7 @@ function resumePendingLayer(input: {
           session: input.resolution.session,
           ...optionalProperty(
             "procedureRoute",
-            pendingProcedureRoutes.get(data.transaction),
+            pendingProcedureRoutes.get(data.transaction)?.route,
           ),
           subject: data.subject,
           fills,
@@ -4896,7 +5076,7 @@ function resumePendingLayer(input: {
           session: input.resolution.session,
           ...optionalProperty(
             "procedureRoute",
-            pendingProcedureRoutes.get(data.transaction),
+            pendingProcedureRoutes.get(data.transaction)?.route,
           ),
           transaction: data.transaction,
           pendingData: data,

@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-fly-speed-grant
+import { isDeferredCoreReturn } from "../battle-core-wait.ts";
 import type {
   BattleResolutionResult,
   BattleState,
@@ -25,7 +26,7 @@ export function withEndedOngoingFeatureFlightFallCleanup(
     result.tag === "resolved" ||
     (result.tag === "needsHoles" &&
       needsHolesResultCommitsState(prior, result));
-  if (!committed) return result;
+  if (!committed || isDeferredCoreReturn(result)) return result;
   const frames = grantedFlightEndFallCleanupFramesForEndedOngoingFeatures(
     prior,
     result.state,
