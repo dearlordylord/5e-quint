@@ -155,7 +155,7 @@ describe("direct targeting refusal reasons", () => {
     },
   );
 
-  test("identical weapon-distance reports retain the Total Cover reason", () => {
+  test("identical weapon-distance reports retain the duplicate-fact refusal", () => {
     const attack = swing();
     const target = attack.target("total");
     const facts = target.spatialFacts ?? [];
@@ -169,7 +169,8 @@ describe("direct targeting refusal reasons", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: expect.stringContaining("Total Cover"),
+      message:
+        "Attack target distance facts must contain at most one distance for each actor, target, and attack.",
       snapshot: attack.initial.snapshot,
     });
   });
@@ -188,7 +189,8 @@ describe("direct targeting refusal reasons", () => {
     expect(refused).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: expect.stringMatching(/range|constraint/),
+      message:
+        "Attack target distance facts must contain at most one distance for each actor, target, and attack.",
       snapshot: attack.initial.snapshot,
     });
     if (refused.tag !== "invalid") throw new Error("Expected a refusal.");
