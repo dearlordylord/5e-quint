@@ -1,0 +1,69 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-grease-independent/packages/battle-runtime
+
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeGreaseSlottedShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeGreaseSlottedShield)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/suspended-grease-shield.mbt.test.ts
+
+ ❯ src/suspended-grease-shield.mbt.test.ts (6 tests | 1 failed | 5 skipped) 1429ms
+   × matches Quint for Shield during suspended Grease (initFreeGreaseSlottedShield) 1285ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeGreaseSlottedShield)
+AssertionError: expected { actor: 'A', …(17) } to deeply equal { actor: 'A', …(17) }
+
+- Expected
++ Received
+
+@@ -1,19 +1,19 @@
+  {
+    "actionSpent": false,
+    "actor": "A",
+    "canReleaseOrb": false,
+-   "frontier": "attackHit",
++   "frontier": "rolledDice",
+    "greaseAreas": 0,
+    "hpA": 24,
+    "hpC": 24,
+    "magicInitiateUses": 1,
+    "proneB": false,
+    "reactionA": true,
+    "reactionB": false,
+    "reactionC": true,
+-   "shieldPayments": "spellSlot",
++   "shieldPayments": "",
+    "shieldsA": 0,
+    "shieldsC": 0,
+    "slotsA": 0,
+    "slotsB": 1,
+    "slotsC": 0,
+
+ ❯ Object.compareState src/suspended-grease-shield.mbt.test.ts:123:24
+    121|       needsAllSteps: true,
+    122|       stateCheck: stateCheck(decodeView, (expected, actual) => {
+    123|         expect(actual).toEqual(expected);
+       |                        ^
+    124|         return true;
+    125|       }),
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/state-check.ts:47:25
+ ❯ IteratorImpl.~effect/Effect/successCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ PrimitiveImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1041:30
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  18:09:37
+   Duration  89.09s (transform 71.96s, setup 0ms, import 87.20s, tests 1.43s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-grease-independent/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/suspended-grease-shield.mbt.test.ts -t initFreeGreaseSlottedShield --bail=1

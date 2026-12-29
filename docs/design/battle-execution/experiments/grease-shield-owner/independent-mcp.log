@@ -1,0 +1,21 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T02:03:37Z holder: 2026-12-29T02:03:31Z pid=3896490 event=mbt-proof-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 44 of 44 GiB and 1 of 2 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T02:04:22Z after 44159ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-grease-independent/packages/mcp
+
+(node:3963582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during slotted Grease 23829ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster decline Shield during slotted Grease 20585ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets other-shield-caster accept Shield during slotted Grease 20300ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during free Grease 16947ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during slotted Grease 29995ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster decline Shield during slotted Grease 43216ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets other-shield-caster accept Shield during slotted Grease 17835ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during free Grease 20953ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:04:23
+   Duration  222.60s (transform 20.62s, setup 0ms, import 28.80s, tests 193.66s, environment 0ms)

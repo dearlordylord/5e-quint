@@ -1,0 +1,40 @@
+{
+  "revision": "21007664957141e214338dcf2c7b58a9ef2080f9",
+  "mbt": {
+    "passed": 6,
+    "skipped": 0,
+    "seed": 1349,
+    "backend": "rust",
+    "traces_per_case": 1,
+    "fixed_walks": true
+  },
+  "mcp": {
+    "passed": 8,
+    "surfaces": {
+      "regular": 4,
+      "chatgpt": 4
+    }
+  },
+  "controls": {
+    "no_suspended_payer": {
+      "exit": 1,
+      "failed": 1,
+      "skipped": 5
+    },
+    "wrong_grease_binding": {
+      "exit": 1,
+      "failed": 1,
+      "skipped": 5
+    },
+    "stop_before_answer": true,
+    "runner_exit": 0,
+    "restored_clean": true
+  },
+  "sha256": {
+    "README.md": "8ab646fc5cb6d5123e781fd70cef8d27e19b7c1986eec698ee29c295ea58311c",
+    "independent-mbt.log": "2c81d54c78c967ece9899e69b454b8bc4d0245a391a2d84305ab243e12af3aba",
+    "independent-mcp.log": "722116f4167621b0e7c18c15a3145b9a0716ce89306807f7c615f5c0b82e7bc3",
+    "no-suspended-payer.log": "8ec6e2efc9fba4ab9d6716f5b46d32acaf104571fa0368e1caf64afd8b246461",
+    "wrong-grease-binding.log": "d4b5724a6a57444b2091565b8ecb5bb3c40311701410599581b9bf7b588016c1"
+  }
+}
