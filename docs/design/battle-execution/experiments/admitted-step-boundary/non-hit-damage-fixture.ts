@@ -50,58 +50,66 @@ function play() {
 
   const zero = { sourceId: "druid", targetId: "mover", amount: 0 };
   const spike = { ...zero, amount: 4 };
-  const zeroResult = resolveNonHitDamage(zero, prepare(zero));
-  const zeroNotifications = observed.slice();
+  const zeroReceipt = { ...zero, hpLoss: 0 };
+  const absorbed = { ...spike, hpLoss: 0 };
+  const unabsorbed = { ...spike, hpLoss: 4 };
+
+  function checkApplication(
+    stage: string,
+    result: ReturnType<
+      typeof resolveNonHitDamage<string, number, Target, Applied>
+    >,
+    expectedApplied: Applied,
+    expectedNotifications: readonly Applied["receipt"][],
+    expectedWrites: number,
+    missingNotificationMessage?: string,
+  ) {
+    console.log(
+      JSON.stringify({ stage, result, notifications: observed, writes }),
+    );
+    assert.deepEqual(state, expectedApplied.state);
+    assert.deepEqual(result, { tag: "resolved", result: expectedApplied });
+    assert.equal(writes, expectedWrites);
+    assert.deepEqual(
+      observed,
+      expectedNotifications,
+      missingNotificationMessage,
+    );
+  }
+
+  checkApplication(
+    "zero",
+    resolveNonHitDamage(zero, prepare(zero)),
+    { state: { hp: 22, tempHp: 4 }, receipt: zeroReceipt },
+    [],
+    1,
+  );
 
   const firstAdmission = prepare(spike);
-  const firstResult = resolveNonHitDamage(spike, firstAdmission);
-  const firstNotifications = observed.slice();
+  checkApplication(
+    "absorbed",
+    resolveNonHitDamage(spike, firstAdmission),
+    { state: { hp: 22, tempHp: 0 }, receipt: absorbed },
+    [absorbed],
+    2,
+    "A positive amount must notify after Temporary HP absorbs it",
+  );
+
   const beforeRepeat = { state, writes, notifications: observed.length };
   const repeated = resolveNonHitDamage(spike, firstAdmission);
+  console.log(JSON.stringify({ stage: "repeat", result: repeated, writes }));
   assert.deepEqual(repeated, { tag: "rejected" });
   assert.equal(state, beforeRepeat.state);
   assert.equal(writes, beforeRepeat.writes);
   assert.equal(observed.length, beforeRepeat.notifications);
 
-  const secondResult = resolveNonHitDamage(spike, prepare(spike));
-  const secondNotifications = observed.slice(beforeRepeat.notifications);
-
-  return {
-    zero: { result: zeroResult, notifications: zeroNotifications },
-    first: { result: firstResult, notifications: firstNotifications },
-    repeated: { result: repeated, writes: beforeRepeat.writes },
-    fresh: { result: secondResult, notifications: secondNotifications },
-    totalWrites: writes,
-  };
+  checkApplication(
+    "fresh",
+    resolveNonHitDamage(spike, prepare(spike)),
+    { state: { hp: 18, tempHp: 0 }, receipt: unabsorbed },
+    [absorbed, unabsorbed],
+    3,
+  );
 }
 
-const observed = play();
-console.log(JSON.stringify(observed));
-const zero = { sourceId: "druid", targetId: "mover", amount: 0, hpLoss: 0 };
-const absorbed = { ...zero, amount: 4 };
-const unabsorbed = { ...absorbed, hpLoss: 4 };
-
-assert.deepEqual(observed.zero, {
-  result: {
-    tag: "resolved",
-    result: { state: { hp: 22, tempHp: 4 }, receipt: zero },
-  },
-  notifications: [],
-});
-assert.deepEqual(observed.fresh, {
-  result: {
-    tag: "resolved",
-    result: { state: { hp: 18, tempHp: 0 }, receipt: unabsorbed },
-  },
-  notifications: [unabsorbed],
-});
-assert.equal(observed.totalWrites, 3);
-assert.deepEqual(observed.first.result, {
-  tag: "resolved",
-  result: { state: { hp: 22, tempHp: 0 }, receipt: absorbed },
-});
-assert.deepEqual(
-  observed.first.notifications,
-  [absorbed],
-  "A positive amount must notify after Temporary HP absorbs it",
-);
+play();
