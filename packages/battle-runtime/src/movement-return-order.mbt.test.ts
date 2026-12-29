@@ -282,12 +282,12 @@ function createDriver() {
       ?.resourceOwnership.find(({ unit }) => unit.id === "fighter_second_wind");
     if (origin.kind !== "character" || pool === undefined)
       throw Error("Expected the Fighter's canonical Second Wind pool.");
-    const uses = origin.resources.find(
+    const remaining = origin.resources.find(
       ({ resourcePoolRef }) => resourcePoolRef === pool.resourcePoolRef,
-    );
-    if (uses === undefined)
-      throw Error("Expected the Fighter's Second Wind ledger.");
-    return uses.usesRemaining;
+    )?.usesRemaining;
+    if (remaining === undefined)
+      throw Error("Expected the Fighter's finite Second Wind ledger.");
+    return remaining;
   }
 
   const resolveRay: BattleProcedureRoute["resolve"] = ({
