@@ -330,13 +330,18 @@ test(
               holeId: decisionHole.holeId,
               value: { kind: "decline", responderId: WIZARD_A },
             };
+            const beforeRefusal = recordFrom(consumerRepo, id);
+            expect(beforeRefusal.continuation).toEqual(
+              paused.record.continuation,
+            );
+            expect(beforeRefusal.operations).toEqual(paused.record.operations);
             const refusal = await table.call("fill_battle_hole", {
               subject: offeredRay,
               fill: decline,
             });
             expect(refusal.refused).toBe(true);
             expect(refusal.text).toContain("BATTLE_FILL_SUBJECT_MISMATCH");
-            expect(recordFrom(consumerRepo, id)).toEqual(paused.record);
+            expect(recordFrom(consumerRepo, id)).toEqual(beforeRefusal);
             const { pendingSubject } = Schema.decodeUnknownSync(
               OtherSubjectPendingSchema,
             )(refusal.json).operation.result.details;
