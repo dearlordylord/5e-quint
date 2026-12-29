@@ -172,6 +172,13 @@ function setUpMove(
   {
     withTacticalShift = false,
     childTrigger = "the mover visibly recoils from the thorns",
+    beforeChildReady,
+  }: {
+    readonly withTacticalShift?: boolean;
+    readonly childTrigger?: string;
+    readonly beforeChildReady?: (
+      session: BattleRuntimeSession,
+    ) => BattleRuntimeSession;
   } = {},
 ) {
   const armor = defaultArmorClassState();
@@ -298,7 +305,7 @@ function setUpMove(
   const readied = requireSettled(act(wizardTurn, ready.subject)).session;
   const afterWizard = endTurn(readied, rayWizardId);
   const session = withChild
-    ? readyChild(afterWizard, childTrigger)
+    ? readyChild(beforeChildReady?.(afterWizard) ?? afterWizard, childTrigger)
     : afterWizard;
   expect(snapshotBattle(session.state).currentActorId).toBe(moverId);
   expect(
@@ -390,6 +397,7 @@ function rayOffer(result: BattleRuntimeTransactionResult) {
 function playChildMovement(
   outer: BattleRuntimeTransactionResult,
   leavesOgreReach = true,
+  childTurnMovementSpent = 0,
 ) {
   const parent = transactionNextAnswerForTest(outer);
   const report = discoverBattleActs(parent.session).find(
@@ -440,7 +448,7 @@ function playChildMovement(
   const state = returned.resolution.session.state;
   expect(requireCombatant(state, childMoverId)).toMatchObject({
     reactionAvailable: false,
-    movementSpentFeet: 0,
+    movementSpentFeet: childTurnMovementSpent,
     hp: requireCombatant(parent.session.state, childMoverId).hp,
   });
   expect(requireCombatant(state, ogreId).reactionAvailable).toBe(true);
@@ -946,12 +954,15 @@ test("restores ordinary Move ownership with an earlier Ready movement in the res
   ).toBe(druidId);
 });
 
-test("reports a nested Ready Move without an Opportunity Attack", () => {
-  const { session, areaId } = setUpMove(true);
+function completeMoveWithUnopposedReadyMovement(
+  session: BattleRuntimeSession,
+  areaId: ReturnType<typeof setUpMove>["areaId"],
+  childTurnMovementSpent = 0,
+) {
   const first = throughSpike(session, areaId).result;
   const offer = rayOffer(first);
   // B's whole path is on clear ground and outside the Ogre's reach.
-  const parent = playChildMovement(first, false);
+  const parent = playChildMovement(first, false, childTurnMovementSpent);
   expect(rayOffer(parent)).toEqual(offer);
   expectMover(parent.resolution.session.state, 18, 10, 30);
   const hit = correctRestoredRay(parent);
@@ -971,4 +982,42 @@ test("reports a nested Ready Move without an Opportunity Attack", () => {
       spendsTurnMovement: false,
     }),
   ]);
+  return returned.session;
+}
+
+test("reports a nested Ready Move without an Opportunity Attack", () => {
+  const { session, areaId } = setUpMove(true);
+  completeMoveWithUnopposedReadyMovement(session, areaId);
+});
+
+test("reports only the Ready Move when B already moved on their turn", () => {
+  const { session, areaId } = setUpMove(true, {
+    beforeChildReady(childTurn) {
+      const move = findAct(childTurn, {
+        tag: "runtimeCommand",
+        command: "move",
+        actorId: childMoverId,
+      });
+      const path = movementFill(findHole(move.initialHoles, "movement"), {
+        distanceFeet: 5,
+        provokedOpportunityAttacks: [],
+      });
+      const moved = requireSettled(act(childTurn, move.subject, path));
+      expect(moved.resolution.movements).toEqual([
+        expect.objectContaining({
+          moverId: childMoverId,
+          movementCostFeet: 5,
+          spendsTurnMovement: true,
+        }),
+      ]);
+      return moved.session;
+    },
+  });
+  expect(requireCombatant(session.state, childMoverId).movementSpentFeet).toBe(
+    5,
+  );
+  const returned = completeMoveWithUnopposedReadyMovement(session, areaId, 5);
+  const ended = endTurn(returned, moverId);
+  expect(snapshotBattle(ended.state).currentActorId).toBe(druidId);
+  expect(requireCombatant(ended.state, childMoverId).movementSpentFeet).toBe(5);
 });
