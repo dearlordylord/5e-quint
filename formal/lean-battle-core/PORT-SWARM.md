@@ -93,6 +93,8 @@ the mapper for its words, run `port.py`, and take the rule out of `tools/port/mi
 | Word | Needed by | Alone | Records |
 |---|--:|--:|---|
 | `duration:slot_tiered` | 1 | 0 | bestow_curse |
+| `field:selection.comprehension` | 1 | 0 | suggestion |
+| `field:selection.maxCreatureSize` | 1 | 0 | resilient_sphere |
 | `value:target_effect_escape_action.actor="target_or_creature_within_reach"` | 1 | 0 | ensnaring_strike |
 
 All of them together open 0 records.
@@ -108,7 +110,7 @@ are done. "Needed by" counts all blocked records that wait for it, also those th
 | 2 | damage and healing at a turn boundary | 2 | 4 | 2 | the Troll and its limbs: at 0 Hit Points they are not dead and make no Death Saving Throws, and a battle in which one could still get up is not over | start or end of a turn of the bearer or the source | `trait:Regeneration` |
 | 3 | another shape chosen from the content | 2 | 6 | 4 | a table of shapes in the `RuleSet` and `Op.transform` with a number that the player says, for a target too. One action for each Beast, ability and slot would be some 1,500 actions | an operation of a body | `effect:transform_target` |
 | 4 | a second set of targets | 2 | 8 | 2 | `Deed.announce` with `Others.targetAnd` is there. Chromatic Orb leaps if two of its dice show the same number: the caller gives sums only | after the first body | `field:attack_roll.continue`, `phase:second target set` |
-| 5 | the rest of the riders on a hit | 1 | 9 | 1 | Open Hand Technique waits for Flurry of Blows: owed attacks that have to be Unarmed Strikes | after the attack roll | `feature:open_hand_technique` |
+| 5 | the rest of the riders on a hit | 1 | 9 | 2 | Open Hand Technique waits for Flurry of Blows: owed attacks that have to be Unarmed Strikes | after the attack roll | `feature:open_hand_technique`, `hit:damage type` |
 | 6 | save that some creatures fail or make by themselves | 1 | 10 | 1 | `Deed.settle` is there. Animal Messenger asks for the Challenge Rating, and no sheet has it | instead of the d20 | `feature:spell_save_protected_creatures` |
 | 7 | reviving and stabilizing | 1 | 11 | 1 | `Deed.stabilize` is there. The frame admits reviving (`Evolves`), and `Op.revives` waits for it. Left: the turn on which each creature died (A126), a dead target, the spirit's answer | an operation of a body | `target:dead`, `effect:revive_dead_creature` |
 | 8 | images that take hits | 1 | 12 | 1 | `Deed.divert` is there. The Tarrasque is about being targeted, before any roll | after a hit | `trait:Reflective Carapace` |
@@ -126,7 +128,7 @@ are done. "Needed by" counts all blocked records that wait for it, also those th
 | the spells that an item casts | 7 | nothing: it opens with the spells |
 | words of the SRD that the record leaves out | 40 | the record has to be completed in production first (`gaps.json` quotes the text) |
 | barriers and objects | 8 | nothing, if the caller can say it with `out-of-range`, `total-cover` and `move`; a table of objects with Hit Points if not |
-| one record's own rule | 39 | used by one record: look at the record first |
+| one record's own rule | 43 | used by one record: look at the record first |
 <!-- end -->
 
 ## When the content moves
