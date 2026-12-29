@@ -412,8 +412,8 @@
       "numerator": 128,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 78,
-        "accepted-no-battle-effect": 50
+        "accepted": 81,
+        "accepted-no-battle-effect": 47
       }
     },
     "levelFourSpellBattleReadiness": {
@@ -546,11 +546,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 798,
+      "catalog-installed-owner-evidence-present": 801,
       "non-runtime": 240,
       "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
-      "catalog-only/dead-for-now": 237,
+      "catalog-only/dead-for-now": 234,
       "missing-authored-runtime-closed": 8,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -560,12 +560,12 @@
       "catalog-only/dead-for-now": 110
     },
     "levelThreeSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 78,
-      "catalog-only/dead-for-now": 50
+      "catalog-installed-owner-evidence-present": 81,
+      "catalog-only/dead-for-now": 47
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 78,
-      "catalog-only/dead-for-now": 49
+      "catalog-installed-owner-evidence-present": 81,
+      "catalog-only/dead-for-now": 46
     },
     "levelFourSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 61,
@@ -54909,7 +54909,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -54920,13 +54920,13 @@
         "state": "installed",
         "unitId": "plant_growth"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-runtime-presentation-exploration",
-        "owner": "runtime-detached table/spatial/exploration/economy owner",
-        "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+        "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one."
       },
       "ownerEvidence": [
         {
@@ -54935,12 +54935,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "evidence": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-PLANT-GROWTH at packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_sending",
@@ -56683,7 +56683,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -56694,13 +56694,13 @@
         "state": "installed",
         "unitId": "plant_growth"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-runtime-presentation-exploration",
-        "owner": "runtime-detached table/spatial/exploration/economy owner",
-        "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+        "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one."
       },
       "ownerEvidence": [
         {
@@ -56709,12 +56709,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "evidence": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-PLANT-GROWTH at packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_protection_from_energy",
@@ -57741,7 +57741,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -57752,13 +57752,13 @@
         "state": "installed",
         "unitId": "plant_growth"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-runtime-presentation-exploration",
-        "owner": "runtime-detached table/spatial/exploration/economy owner",
-        "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+        "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one."
       },
       "ownerEvidence": [
         {
@@ -57767,12 +57767,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "evidence": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-PLANT-GROWTH at packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:ranger_spell_list_protection_from_energy",

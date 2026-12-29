@@ -20,8 +20,8 @@
       "spell-level-5": 88
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 86,
-      "catalog-only/dead-for-now": 23,
+      "catalog-installed-owner-evidence-present": 87,
+      "catalog-only/dead-for-now": 22,
       "missing-authored-runtime-closed": 5
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -36,8 +36,8 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 765,
-      "accepted-no-battle-effect": 311,
+      "accepted": 768,
+      "accepted-no-battle-effect": 308,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
@@ -56,9 +56,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 769,
+      "catalog-installed-owner-evidence-present": 772,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 179,
+      "catalog-only/dead-for-now": 176,
       "missing-authored-runtime-closed": 8,
       "non-runtime": 120
     },
@@ -96,9 +96,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 243,
+      "profile-subset-supported": 246,
       "supported-profile": 395,
-      "unsupported-profile": 430
+      "unsupported-profile": 427
     }
   },
   "rows": [
@@ -39881,22 +39881,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "plant_growth"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -41629,22 +41629,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "plant_growth"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42670,22 +42670,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "plant_growth"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -57536,22 +57536,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "plant_growth"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

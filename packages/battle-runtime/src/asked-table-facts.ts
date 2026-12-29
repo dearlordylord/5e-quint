@@ -254,6 +254,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "choices",
     "acceptsDecline",
     "acceptsNotTaken",
+    "casterMayExcludeAreas",
     "procedureRef",
     "sourceProcedureRef",
     "helperId",

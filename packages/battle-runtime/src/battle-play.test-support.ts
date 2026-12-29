@@ -157,6 +157,13 @@ export function commandAct(
   );
 }
 
+/** The acting creature ends its turn. A question at the turn's end stays open. */
+export function turnEnded(play: BattlePlay): BattlePlay {
+  const act = commandAct(play, "endTurn");
+  if (act === undefined) throw new Error("Expected to end the turn.");
+  return begun(play, act);
+}
+
 const settledPlay = (session: BattleRuntimeSession): BattlePlay => ({
   session,
   pending: null,

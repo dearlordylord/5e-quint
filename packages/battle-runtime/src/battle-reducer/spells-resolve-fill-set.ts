@@ -447,6 +447,7 @@ const SPELL_AREA_CHOICE_PROCEDURES = [
   "creatureTypeWardedArea",
   "sunlightEmission",
   "soundlessArea",
+  "movementCostArea",
   "magicSuppressionEmanation",
   "persistentAreaSaveDamage",
   "areaMovementDistanceDamage",

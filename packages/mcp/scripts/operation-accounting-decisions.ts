@@ -3288,6 +3288,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    movementCostArea: account(
+      "dispatch",
+      "movementCostArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     makeStable: account(
       "dispatch",
       "makeStable",
@@ -4112,6 +4121,15 @@ export const OPERATION_ACCOUNTING = {
     soundlessArea: account(
       "operation",
       "cast:soundlessArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    movementCostArea: account(
+      "operation",
+      "cast:movementCostArea",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

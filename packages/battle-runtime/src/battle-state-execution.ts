@@ -2175,6 +2175,7 @@ export type BattleMovementFillValueCommon = {
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
+  readonly movementCostArea?: BattleMovementCostAreaMovementFact;
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
   /** Required for each of the movement hole's `frightenedSourceIds`. */
   readonly frightenedSourceApproaches?: readonly BattleFrightenedSourceApproachFact[];
@@ -2290,6 +2291,17 @@ export type BattleDirectionalPersistentAreaMovementFact = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly areaId: BattleAreaId;
   readonly directionId: BattleLineDirectionId;
+};
+/**
+ * How much of the route is inside areas where each foot costs more. A foot
+ * inside two of them counts in one.
+ */
+export type BattleMovementCostAreaMovementFact = {
+  readonly kind: "movementCostArea";
+  readonly crossings: ReadonlyNonEmptyArray<{
+    readonly areaId: BattleAreaId;
+    readonly distanceFeet: MovementFeet;
+  }>;
 };
 export type BattleCreatureSpaceTraversalMovementFact = {
   readonly kind: "occupiedCreatureSpaceTraversal";
@@ -3478,6 +3490,12 @@ export type BattleSpellAreaIdentityChoice =
       readonly kind: "soundlessArea";
       readonly areaId: BattleAreaId;
       readonly insideIds: readonly CombatantId[];
+    }
+  | {
+      // The part of the spell's area that slows movement, without the areas
+      // that the caster excluded.
+      readonly kind: "movementCostArea";
+      readonly areaId: BattleAreaId;
     }
   | {
       // A self-origin Emanation and the creatures its caster designated, at
@@ -5290,6 +5308,18 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "movementCostArea";
+      readonly spell: BattleSpellExecutionSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginSphere" }
+      >;
+      readonly feetPerFoot: PositiveIntegerType;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "magicSuppressionEmanation";
       readonly spell: BattleSpellExecutionSource;
       readonly targeting: Extract<
@@ -5678,6 +5708,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "creatureTypeWardedArea"
       | "sunlightEmission"
       | "soundlessArea"
+      | "movementCostArea"
       | "magicSuppressionEmanation"
       | "areaMovementDistanceDamage"
       | "chainedSpellAttackDamage";
@@ -6445,6 +6476,11 @@ export type BattleState = {
    * per aura. An aura with no entry has only its origin in it.
    */
   readonly emanationAuraMembers: readonly BattleEmanationAuraMembers[];
+  /**
+   * The areas that each cost a creature extra feet to move through, for good:
+   * the spells that made them were instantaneous.
+   */
+  readonly movementCostAreas: readonly BattleMovementCostArea[];
   readonly interruptStack: readonly BattleInterruptFrame[];
   /**
    * The damage spells deal back for hits of an attack that isn't over yet.
@@ -6452,6 +6488,12 @@ export type BattleState = {
    */
   readonly pendingMeleeHitRetaliatoryDamage: readonly BattleMeleeHitRetaliatoryDamageFrame[];
   readonly legendaryActionWindow: LegendaryActionWindow | null;
+};
+
+/** An area where each foot of any movement costs `feetPerFoot` feet. */
+export type BattleMovementCostArea = {
+  readonly areaId: BattleAreaId;
+  readonly feetPerFoot: PositiveIntegerType;
 };
 
 export type BattleStateInitIssueFacts =
@@ -7501,6 +7543,8 @@ export type BattleSpellAreaChoiceHole = {
   readonly label: string;
   /** The caster must see the point or the space: the area takes `casterSightFacts`. */
   readonly requiresCasterSight?: true;
+  /** The caster can leave parts of the area out: the answer is what remains. */
+  readonly casterMayExcludeAreas?: true;
   readonly area: BattleSpellAreaChoiceArea;
   // The standing areas and lights the table is asked about: those the new area
   // would dispel, or be dispelled by, where they overlap.
@@ -10689,6 +10733,10 @@ export type BattleMovementFactRequest = MovementValueRequest<
       readonly areas: ReadonlyNonEmptyArray<BattleDirectionalPersistentAreaMovementFact>;
     }
   | {
+      readonly kind: "movementCostArea";
+      readonly areas: ReadonlyNonEmptyArray<BattleMovementCostArea>;
+    }
+  | {
       /** Surface climbing, or the caster's offered own-turn vertical movement. */
       readonly kind: "controlledVerticalSuspensionMovement";
       readonly required: true;
@@ -12509,6 +12557,7 @@ export type BattleSnapshot = {
   readonly emanationAuras: readonly BattleEmanationAuraSnapshot[];
   readonly creatureTypeWardedAreas: readonly BattleCreatureTypeWardedAreaSnapshot[];
   readonly soundlessAreas: readonly BattleSoundlessAreaSnapshot[];
+  readonly movementCostAreas: readonly BattleMovementCostArea[];
 };
 
 /**

@@ -223,6 +223,13 @@ export function spellActivationEffectPath(
   );
 }
 
+/** One mode of a modal activation, with its casting time, area and effects. */
+export function spellModalActivationModePath(
+  modeOrdinal: PositiveInteger,
+): SpellMechanicsBranchPath {
+  return spellMechanicsPath(occurrence("procedure", modeOrdinal));
+}
+
 export function spellOngoingAttachmentPath(): SpellMechanicsBranchPath {
   const attachment = SPELL_ONGOING_BRANCH_COORDINATES.attachment;
   return spellMechanicsPath(occurrence(attachment.role, attachment.ordinal));

@@ -100,6 +100,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A167](docs/assumptions/space-sight-movement-and-areas.md#a167-magic-circle-hampers-each-creature-of-its-types-and-in-reverse-only-those-it-holds): Magic Circle hampers each creature of its types, and in reverse only those it holds
 - [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
 - [A210](docs/assumptions/space-sight-movement-and-areas.md#a210-the-table-says-who-is-entirely-inside-silence-for-its-casting-rule-too): The table says who is entirely inside Silence, for its casting rule too
+- [A217](docs/assumptions/space-sight-movement-and-areas.md#a217-each-foot-through-plant-growths-plants-costs-4-feet-and-any-other-extra-feet-are-added): Each foot through Plant Growth's plants costs 4 feet, and any other extra feet are added
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 

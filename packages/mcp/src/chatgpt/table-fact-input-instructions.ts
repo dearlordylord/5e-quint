@@ -22,6 +22,7 @@ import {
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   KNOWN_WILLING_INSTRUCTION,
   LINKED_EFFECT_INSTRUCTION,
+  MOVEMENT_COST_AREA_INSTRUCTION,
   MOVEMENT_FACT_INSTRUCTIONS,
   MOVEMENT_TERRAIN_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
@@ -180,6 +181,11 @@ const FACT_INSTRUCTIONS: readonly {
       hole.kind === "spellAreaChoice" &&
       hole.area.kind === "pointOrObjectOriginSphere",
     instruction: SUNLIGHT_AREA_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellAreaChoice" && hole.casterMayExcludeAreas === true,
+    instruction: MOVEMENT_COST_AREA_INSTRUCTION,
   },
   {
     applies: (hole) =>

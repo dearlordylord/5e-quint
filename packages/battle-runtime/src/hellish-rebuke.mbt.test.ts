@@ -13,10 +13,9 @@ import {
   answered,
   askedHole,
   begun,
-  commandAct,
   openedPlay,
   submitToBattle,
-  type BattlePlay,
+  turnEnded,
 } from "./battle-play.test-support.ts";
 import {
   booleanField,
@@ -273,12 +272,6 @@ function afterSubmission(result: ReturnType<typeof submitToBattle>): Table {
 /** The damager's turn ends, then the Tiefling's, which only rests. */
 function afterRound(session: BattleRuntimeSession): BattleRuntimeSession {
   return turnEnded(turnEnded(openedPlay(session))).session;
-}
-
-function turnEnded(play: BattlePlay): BattlePlay {
-  const act = commandAct(play, "endTurn");
-  if (act === undefined) throw new Error("Expected the end of a turn.");
-  return begun(play, act);
 }
 
 function openDecision(state: BattleState) {

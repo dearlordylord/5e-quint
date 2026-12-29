@@ -1,3 +1,4 @@
+import { thicketId, walkFill } from "./movement-cost-area.test-support.ts";
 import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { PRONE_MOVEMENT_PATH_MESSAGE } from "./battle-reducer/movement-path.ts";
@@ -1004,6 +1005,49 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
         ]),
       },
     });
+  });
+
+  test("walking against the Line through overgrown plants costs 5 feet for each foot", () => {
+    // ASSUMPTIONS A217.
+    const { state } = castGustOfWind([]);
+    const targetTurn = endTurn({
+      state: {
+        ...state,
+        movementCostAreas: [
+          { areaId: thicketId, feetPerFoot: PositiveInteger(4) },
+        ],
+      },
+      actorId: spellCasterId,
+    });
+    if (targetTurn.tag !== "resolved")
+      throw new Error("Expected caster End Turn to resolve.");
+    const act = moveAct(targetTurn.state);
+    const movement = requireHole(act.initialHoles, "movement");
+    const line = movement.factRequests.find(
+      (request) => request.kind === "directionalPersistentAreaMovement",
+    );
+    if (line === undefined) throw new Error("Expected to be asked about it.");
+    const walk = walkFill(movement, {
+      path: [{ distanceFeet: 5, movesCloserThroughDirectionalArea: true }],
+      inside: [[thicketId, 5]],
+    });
+    const resolved = resolveBattleSubject({
+      state: targetTurn.state,
+      subject: act.subject,
+      fills: [
+        {
+          ...walk,
+          value: {
+            ...walk.value,
+            directionalPersistentAreaMovement: line.areas[0],
+          },
+        },
+      ],
+    });
+    if (resolved.tag !== "resolved") throw new Error(JSON.stringify(resolved));
+    expect(
+      requireCombatant(resolved.state, spellTargetId).movementSpentFeet,
+    ).toBe(movementFeet(25));
   });
 
   test("movement through a recast Line requires the current occurrence reference", () => {

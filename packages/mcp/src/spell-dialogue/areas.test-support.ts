@@ -65,6 +65,7 @@ const spheres = (): readonly BattleSpellAreaIdentityChoice[] => [
   { kind: "unanchoredPointOriginSphereArea", areaId: AREA_ID },
   { kind: "anchoredPointOriginSphereArea", ...placed },
   { kind: "soundlessArea", areaId: AREA_ID, insideIds: [PICKED] },
+  { kind: "movementCostArea", areaId: AREA_ID },
 ];
 const sunlight = (): readonly BattleSpellAreaIdentityChoice[] => [
   {

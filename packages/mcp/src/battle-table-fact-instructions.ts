@@ -83,6 +83,9 @@ export const MOVEMENT_FACT_INSTRUCTIONS = {
   // SRD 5.2.1 "Gust of Wind".
   directionalPersistentAreaMovement:
     "factRequests directionalPersistentAreaMovement: if the route moves closer to the caster inside one of its areas (a Line of wind), give those feet a path segment with movesCloserThroughDirectionalArea true, and value.directionalPersistentAreaMovement is a copy of that entry of areas.",
+  // SRD 5.2.1 "Plant Growth" (ASSUMPTIONS A217).
+  movementCostArea:
+    "factRequests movementCostArea: each foot of the route inside one of its areas costs feetPerFoot feet, on foot or in the air. The battle adds that cost. If the route goes through any, value.movementCostArea is {kind: movementCostArea, crossings: one {areaId, distanceFeet} for each such area}, where distanceFeet is the feet moved inside it. Count a foot inside two areas in one of them. Undergrowth inside such an area doesn't make a segment Difficult Terrain, but anything else there, such as rubble, still does.",
   // SRD 5.2.1 "Levitate": the self-caster can move up or down as part of its move.
   controlledVerticalSuspensionMovement:
     "factRequests controlledVerticalSuspensionMovement: copy kind, effectRef, sourceCombatantId and sourceProcedureRef into value.controlledVerticalSuspensionMovement. Choose one route. When selfAltitude is offered, the caster can rise or sink without a surface as part of ordinary movement: add movementMode: selfAltitude and altitudeChange {direction: up or down, distanceFeet: positive whole feet no greater than selfAltitude.remainingFeet}; omit fixedObjectOrSurfaceWithinReach. Every segment has activity ordinary, and their total distance equals altitudeChange.distanceFeet. A descent cannot exceed selfAltitude.altitudeFeet. Both directions together spend the remaining vertical allowance this turn, as well as ordinary movement; recasting doesn't renew that allowance. This route supplies no horizontal flight. Alternatively, a fixed object or surface within reach permits climbing: omit movementMode, add fixedObjectOrSurfaceWithinReach: true, and every segment has activity climbing. When climbing changes altitude, add altitudeChange {direction: up or down, distanceFeet: at most maxAltitudeChangeFeet and no more than the feet climbed}. With no offered selfAltitude and no surface, the mover cannot move.",
@@ -233,12 +236,17 @@ export const SUMMONED_CREATURE_INSTRUCTION =
 export const SUNLIGHT_AREA_INSTRUCTION =
   "For hole.area.kind pointOrObjectOriginSphere, send value.kind sunlightArea with origin {kind: point, areaId} or {kind: object, objectId, wornOrCarried: false}. The sunlight reaches radiusFeet from there, except where every line to it is blocked. For each entry of hole.spellCreatedDarknessOverlapChoices whose area it shares any of, put {kind: spellCreatedDarknessOverlapsArea, effectRef} in spellCreatedDarknessOverlaps; otherwise send [].";
 
+/** SRD 5.2.1 "Plant Growth" (ASSUMPTIONS A217). */
+export const MOVEMENT_COST_AREA_INSTRUCTION =
+  "When a spellAreaChoice hole has casterMayExcludeAreas, send value.kind movementCostArea with a new areaId for the area. The caster can exclude one or more parts of any size, such as a path for its allies: those parts are not in the named area, and nor is what an Antimagic Field's aura covers.";
+
 /** SRD 5.2.1 "Darkness" and "Daylight" (ASSUMPTIONS A168). */
 export const SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION =
   "For each entry of hole.spellCreatedLightOverlapChoices whose Bright or Dim Light (for sunlight, only its Bright Light) shares any of the new Darkness's area, put {kind: spellCreatedLightOverlapsArea, effectRef} in value.spellCreatedLightOverlaps.";
 
-/** What fill_battle_hole says about a spell's sunlight and Darkness. */
-export const SUNLIGHT_AND_DARKNESS_INSTRUCTIONS = [
+/** What fill_battle_hole says about spell areas that ask for more than a place. */
+export const SPELL_AREA_INSTRUCTIONS = [
+  MOVEMENT_COST_AREA_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
   SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
 ] as const;

@@ -7187,26 +7187,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-runtime-presentation-exploration"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy.",
+      "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Plant Growth admission owner",
+        "reason": "Plant Growth is a spell-slot casting with table-supplied area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/plant_growth.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Plant Growth",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_plant_growth",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -7215,14 +7216,14 @@
             "lineStart": 1311,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Plant Growth",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_plant_growth",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -7231,14 +7232,14 @@
             "lineStart": 3972,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Plant Growth",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:ranger_spell_list_plant_growth",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -7247,10 +7248,10 @@
             "lineStart": 6701,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-runtime-detached-table-adjudication",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "plant_growth"
     },
@@ -10508,7 +10509,7 @@
       ]
     },
     {
-      "count": 96,
+      "count": 95,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10580,7 +10581,6 @@
         "pass_without_trace",
         "passwall",
         "phantasmal_force",
-        "plant_growth",
         "prestidigitation",
         "rope_trick",
         "scrying",
@@ -10611,7 +10611,7 @@
       ]
     },
     {
-      "count": 47,
+      "count": 48,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10644,6 +10644,7 @@
         "magic_circle",
         "moonbeam",
         "phantasmal_killer",
+        "plant_growth",
         "polymorph",
         "prayer_of_healing",
         "raise_dead",
@@ -10716,8 +10717,8 @@
       "numerator": 1067,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 766,
-        "accepted-no-battle-effect": 301,
+        "accepted": 769,
+        "accepted-no-battle-effect": 298,
         "owner-evidence-required": 3
       }
     },
@@ -21877,17 +21878,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 321,
-      "numerator": 321,
+      "denominator": 322,
+      "numerator": 322,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 73,
+      "not-applicable": 74,
       "witness-present": 248
     },
     "rowsByStatus": {
-      "not-applicable": 73,
-      "not-required": 56,
+      "not-applicable": 74,
+      "not-required": 55,
       "witness-present": 248
     }
   },
@@ -24112,17 +24113,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 104,
+      "profile-subset-supported": 105,
       "supported-profile": 217,
-      "unsupported-profile": 56
+      "unsupported-profile": 55
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 5,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 47,
-      "closed-runtime-detached-table-adjudication": 96,
+      "closed-outside-battle-runtime-boundary": 48,
+      "closed-runtime-detached-table-adjudication": 95,
       "supported-profile": 217
     },
     "nonSupportedFrontier": 160,

@@ -130,7 +130,6 @@ const tableOnlySpellClosureKinds = new Set([
 const reviewedPresentationExplorationFutureSpellUnitIds = new Set([
   "major_image",
   "nondetection",
-  "plant_growth",
   "speak_with_plants",
   "tiny_hut",
   "water_breathing",

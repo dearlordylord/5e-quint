@@ -25,6 +25,7 @@ import {
   spellMaterialComponentPath,
   spellMechanicsHeaderPath,
   spellMechanicsRootPath,
+  spellModalActivationModePath,
   spellOngoingAttachmentPath,
   spellOngoingAuthoredConditionalMechanicPath,
   spellOngoingConcurrentEffectLimitPath,
@@ -125,6 +126,10 @@ describe("spell mechanics paths", () => {
       [
         spellActivationEffectPath(PositiveInteger(2), PositiveInteger(4)),
         "recordMechanics/procedure:2/effect:4",
+      ],
+      [
+        spellModalActivationModePath(PositiveInteger(2)),
+        "recordMechanics/procedure:2",
       ],
       [spellOngoingAttachmentPath(), "recordMechanics/effect:1"],
       [spellOngoingConcurrentEffectLimitPath(), "recordMechanics/resource"],
