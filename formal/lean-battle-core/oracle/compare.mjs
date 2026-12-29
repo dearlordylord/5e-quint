@@ -93,15 +93,40 @@ const sheets = { ...table("sheets.generated.json"), ...table("sheets.json") };
 
 /** The verdict about one case from the documents of both sides: `t` of the engine, `l` of Lean or undefined. `oracle/fuzz` asks this too. */
 export function compareCase(testCase, t, l) {
+  const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const number = (value) => typeof value === "number" && Number.isFinite(value);
+  const inputs = testCase.inputs.map((input) => [input].flat().join(" & "));
+  const creatureIds = testCase.roster.map((entry) => entry.id).sort();
   const incomplete = (record, engine) => {
     if (!record) return `${engine} printed nothing`;
+    if (!Array.isArray(record.log)) return `${engine} printed no replay log`;
+    if (record.error !== undefined && typeof record.error !== "string") return `${engine} printed a malformed error`;
+    if (record.log.length > inputs.length + 1) return `${engine} printed more rows than requested`;
+    for (const [index, line] of record.log.entries()) {
+      if (!object(line) || !object(line.state)) return `${engine} printed a malformed row at ${index}`;
+      if (index === 0 ? line.input !== null || line.result !== "start"
+        : line.input !== inputs[index - 1] || !["accepted", "rejected"].includes(line.result))
+        return `${engine} row ${index} does not match the requested input`;
+      const state = line.state;
+      if (!object(state.ask) || typeof state.ask.kind !== "string" || !object(state.creatures)
+        || typeof state.actor !== "string" || !["round", "action", "attacks", "bonusAction", "movement"].every((key) => number(state[key]))
+        || state.ask.options !== undefined && (!Array.isArray(state.ask.options) || !state.ask.options.every((option) => typeof option === "string")))
+        return `${engine} printed a malformed state at ${index}`;
+      if (JSON.stringify(Object.keys(state.creatures).sort()) !== JSON.stringify(creatureIds))
+        return `${engine} row ${index} does not report the requested roster`;
+      for (const creature of Object.values(state.creatures)) {
+        if (!object(creature) || !["hp", "maxHp", "tempHp", "ac"].every((key) => number(creature[key]))
+          || !["alive", "dying", "stable", "dead"].includes(creature.life) || typeof creature.reaction !== "boolean"
+          || !Array.isArray(creature.effects) || !creature.effects.every((effect) => typeof effect === "string" || number(effect))
+          || !Array.isArray(creature.slots) || !creature.slots.every(number) || !object(creature.uses) || !Object.values(creature.uses).every(number))
+          return `${engine} printed a malformed creature at ${index}`;
+      }
+    }
     if (record.error) return null;
-    if (!Array.isArray(record.log) || !record.log.length) return `${engine} printed no opening state`;
-    if (record.log[0]?.input != null) return `${engine} printed no opening state`;
-    if (record.log.some((line) => !line?.state?.ask || !line.state.creatures)) return `${engine} printed a malformed state`;
-    const finished = record.log.findIndex((line) => line.state?.ask?.kind === "finished");
-    if (record.log.length < testCase.inputs.length + 1 && finished < 0)
-      return `${engine} replay stopped after ${record.log.length - 1} of ${testCase.inputs.length} inputs`;
+    if (!record.log.length) return `${engine} printed no opening state`;
+    const finished = record.log.some((line) => line.state.ask.kind === "finished");
+    if (record.log.length < inputs.length + 1 && !finished)
+      return `${engine} replay stopped after ${record.log.length - 1} of ${inputs.length} inputs`;
     return null;
   };
   const infrastructure = incomplete(t, "TS") ?? incomplete(l, "Lean");
@@ -176,8 +201,13 @@ function main([tsFile, leanFile, casesDir, ...flags]) {
       lean.duplicates.has(name) && "duplicate Lean output", ...ts.errors.map((error) => `TS ${error}`),
       ...lean.errors.map((error) => `Lean ${error}`), !t && "TS printed nothing", !l && "Lean printed nothing"].filter(Boolean);
     names.add(name);
-    let result = faults.length ? { status: "SKIP", error: faults.join("; "), infrastructure: true, blocks: { ts: [], lean: [] } }
-      : compareCase(testCase, t, l);
+    let result;
+    try {
+      result = faults.length ? { status: "SKIP", error: faults.join("; "), infrastructure: true, blocks: { ts: [], lean: [] } }
+        : compareCase(testCase, t, l);
+    } catch (error) {
+      result = { status: "SKIP", error: `comparison failed: ${error.message}`, infrastructure: true, blocks: { ts: [], lean: [] } };
+    }
     let { status, verdict, text, error, blocks } = result, note = text ?? error ?? "";
     const actualStatus = status;
     const infrastructure = result.infrastructure || Boolean(t?.error?.startsWith("crash:") || l?.error?.startsWith("crash:"));

@@ -12,18 +12,39 @@ try {
   const { compareCase } = await import(pathToFileURL(path.join(temporary, 'compare.mjs')));
   const testCase = { roster: [], inputs: ['end'] };
   const line = (kind = 'command') => ({ result: 'accepted', state: { creatures: {}, action: 1, attacks: 0, bonusAction: 1, movement: 30, actor: 'a', round: 1, ask: { kind } } });
-  const full = { log: [line(), { ...line(), input: 'end' }] };
+  const opening = (kind = 'command') => ({ ...line(kind), input: null, result: 'start' });
+  const full = { log: [opening(), { ...line(), input: 'end' }] };
   assert.equal(compareCase(testCase, full, full).status, 'ok');
-  for (const [ts, lean] of [[{ log: [] }, { log: [] }], [full, { log: [] }], [{ log: [] }, full], [full, { log: [line()] }], [{ log: [line()] }, full], [{ log: [line()] }, { log: [line()] }]]) {
+  for (const [name, ts, lean] of [
+    ['extra TS row', { log: [...full.log, { ...line(), input: 'unexpected' }] }, full],
+    ['extra Lean row', full, { log: [...full.log, { ...line(), input: 'unexpected' }] }],
+    ['wrong labels in both engines', { log: [opening(), { ...line(), input: 'wrong' }] }, { log: [opening(), { ...line(), input: 'wrong' }] }],
+    ['malformed error record', { log: [null], error: 'crash: bad' }, full],
+    ['missing result and scalars', { log: [{ state: { ask: { kind: 'command' }, creatures: {} } }] }, full],
+  ]) assert.notEqual(compareCase(testCase, ts, lean).status, 'ok', name);
+
+  for (const [ts, lean] of [[{ log: [] }, { log: [] }], [full, { log: [] }], [{ log: [] }, full], [full, { log: [opening()] }], [{ log: [opening()] }, full], [{ log: [opening()] }, { log: [opening()] }]]) {
     assert.notEqual(compareCase(testCase, ts, lean).status, 'ok', 'empty or truncated replay must not establish agreement');
   }
-  assert.equal(compareCase({ roster: [], inputs: [] }, { log: [line()] }, { log: [line()] }).status, 'ok', 'fuzz opening prefix is complete with no declared inputs');
+  assert.equal(compareCase({ roster: [], inputs: [] }, { log: [opening()] }, { log: [opening()] }).status, 'ok', 'fuzz opening prefix is complete with no declared inputs');
   assert.notEqual(compareCase(testCase, { log: [{ ...line('finished'), input: 'end' }] }, full).status, 'ok', 'a finished tail cannot replace the opening state');
-  const finished = { log: [{ ...line('finished'), input: null }] };
+  const finished = { log: [opening('finished')] };
   assert.equal(compareCase(testCase, finished, finished).status, 'ok', 'legitimate early battle finish remains comparable');
+  const blockCase = { roster: [], inputs: [['attack foe', '?decline shield', 'd20 7']] };
+  const block = { log: [opening(), { ...line(), input: 'attack foe & ?decline shield & d20 7' }] };
+  assert.equal(compareCase(blockCase, block, block).status, 'ok', 'raw block labels retain optional answers exactly');
+  const repeatedCase = { roster: [], inputs: ['dash', 'end'] };
+  const repeated = { log: [opening(), { ...line(), input: 'dash' }, { ...line(), input: 'dash' }] };
+  assert.notEqual(compareCase(repeatedCase, repeated, repeated).status, 'ok', 'repeating a prior command cannot replace the next input');
+  const missingScalars = { log: [{ ...opening(), state: { ask: { kind: 'command' }, creatures: {} } }] };
+  assert.notEqual(compareCase({ roster: [], inputs: [] }, missingScalars, missingScalars).status, 'ok', 'valid opening labels still require complete state scalars');
+  const terminalCase = { roster: [], inputs: ['attack foe', 'dice 4', 'end'] };
+  const terminalTs = { log: [opening(), { ...line('dice'), input: 'attack foe' }, { ...line(), input: 'dice 4' }, { ...line(), input: 'end' }] };
+  const terminalLean = { log: [opening(), { ...line('finished'), input: 'attack foe' }] };
+  assert.equal(compareCase(terminalCase, terminalTs, terminalLean).status, 'ok', 'N5 can complete pending TS answers after a legitimate Lean finish');
   const cases = path.join(temporary, 'cases'); fs.mkdirSync(cases);
   for (const name of ['a', 'b']) fs.writeFileSync(path.join(cases, `${name}.json`), JSON.stringify(testCase));
-  assert.equal(compareCase(testCase, { log: [line(), line()] }, { log: [line(), line('finished')] }).status, 'ok', 'N5 ignores only post-victory turn and question differences');
+  assert.equal(compareCase(testCase, { log: [opening(), { ...line(), input: 'end' }] }, { log: [opening(), { ...line('finished'), input: 'end' }] }).status, 'ok', 'N5 ignores only post-victory turn and question differences');
   const tsFile = path.join(temporary, 'ts.ndjson'), leanFile = path.join(temporary, 'lean.ndjson');
   const ledger = path.join(temporary, 'ledger.ndjson'), manifest = path.join(temporary, 'manifest.json');
   fs.writeFileSync(manifest, JSON.stringify(['a', 'b'].map(name => path.join(cases, `${name}.json`))));
@@ -52,6 +73,9 @@ try {
   assert.notEqual(result.status, 0); assert.ok(result.rows.every(x => x.classification === 'infrastructure-failure'));
   result = run([{ case: 'a', log: [null] }], [{ case: 'a', ...full }]);
   assert.equal(result.rows.find(x => x.case === 'a').classification, 'infrastructure-failure');
+  result = run([{ case: 'a', log: [null], error: 'crash: bad' }, { case: 'b', ...full }], [{ case: 'a', ...full }, { case: 'b', ...full }]);
+  assert.notEqual(result.status, 0); assert.equal(result.rows.find(x => x.case === 'a').classification, 'infrastructure-failure');
+  assert.equal(result.rows.find(x => x.case === 'b').classification, 'actual-agreement', 'malformed case does not prevent the next ledger row');
   const knownCase = { ...testCase, known: { finding: 'F999', says: 'historical disagreement' } };
   fs.writeFileSync(path.join(cases, 'a.json'), JSON.stringify(knownCase));
   result = run([{ case: 'a', ...full }, { case: 'b', ...full }], [{ case: 'a', ...full }, { case: 'b', ...full }]);
@@ -59,7 +83,7 @@ try {
   assert.equal(stale.classification, 'actual-agreement'); assert.equal(stale.staleKnown, true); assert.equal(stale.revision, 'test-revision');
   result = run([{ case: 'a', log: [], error: 'crash: setup failed' }], [{ case: 'a', ...full }]);
   assert.equal(result.rows.find(x => x.case === 'a').classification, 'infrastructure-failure');
-  const different = { log: [line(), { ...line(), input: 'end', state: { ...line().state, action: 0 } }] };
+  const different = { log: [opening(), { ...line(), input: 'end', state: { ...line().state, action: 0 } }] };
   fs.writeFileSync(path.join(cases, 'a.json'), JSON.stringify(testCase));
   result = run([{ case: 'a', ...full }, { case: 'b', ...full }], [{ case: 'a', ...different }, { case: 'b', ...full }]);
   assert.equal(result.rows.find(x => x.case === 'a').classification, 'new-divergence');
