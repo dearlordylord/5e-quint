@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/mcp/src/precise-damage-refusals-played.test.ts"
+  ],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 0,
+  "elapsedSeconds": 5.040158748626709,
+  "startedEpoch": 1798531602.2875302
+}

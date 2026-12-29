@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/battle-runtime/src/later-damage-resistance-die.test.ts"
+  ],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 0,
+  "elapsedSeconds": 5.221023082733154,
+  "startedEpoch": 1798529928.7584388
+}

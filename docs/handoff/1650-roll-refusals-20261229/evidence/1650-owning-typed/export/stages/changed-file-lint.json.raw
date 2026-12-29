@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/battle-runtime/src/battle-reducer/replay-continuation.ts"
+  ],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 0,
+  "elapsedSeconds": 5.01375937461853,
+  "startedEpoch": 1798529142.1279263
+}

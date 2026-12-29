@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "pnpm",
+    "check:complexity"
+  ],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 0,
+  "elapsedSeconds": 12.97122859954834,
+  "startedEpoch": 1798528631.5742896
+}

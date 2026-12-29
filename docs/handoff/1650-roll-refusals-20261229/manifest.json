@@ -23,10 +23,11 @@
       "bytes": 540
     },
     {
-      "path": "evidence/1650-causal/export/stages/old-runtime.vitest.json",
+      "path": "evidence/1650-causal/export/stages/old-runtime.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-causal/export/stages/old-runtime.vitest.json",
       "sha256": "8eddf982a27b3911cfa1f251ec6e786e2d0c4623dff3fbe06a55c393d95aa19f",
-      "bytes": 17990
+      "bytes": 17990,
+      "formattedPath": "evidence/1650-causal/export/stages/old-runtime.vitest.json"
     },
     {
       "path": "evidence/1650-causal/export/supervisor-receipt.json",
@@ -35,16 +36,18 @@
       "bytes": 249
     },
     {
-      "path": "evidence/1650-causal-restored/export/stages/restored-runtime.json",
+      "path": "evidence/1650-causal-restored/export/stages/restored-runtime.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-causal-restored/export/stages/restored-runtime.json",
       "sha256": "023310df7af391c06c0d44f7f5cfc087ecc8ddd3bb51d78a64b674ec8c8d86d8",
-      "bytes": 553
+      "bytes": 553,
+      "formattedPath": "evidence/1650-causal-restored/export/stages/restored-runtime.json"
     },
     {
-      "path": "evidence/1650-causal-restored/export/stages/restored-runtime.vitest.json",
+      "path": "evidence/1650-causal-restored/export/stages/restored-runtime.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-causal-restored/export/stages/restored-runtime.vitest.json",
       "sha256": "22cdbfd1b690959e919ef2438ac87a5157c1b93d6794fe28234971a8e25ad4fb",
-      "bytes": 8814
+      "bytes": 8814,
+      "formattedPath": "evidence/1650-causal-restored/export/stages/restored-runtime.vitest.json"
     },
     {
       "path": "evidence/1650-causal-restored/export/supervisor-receipt.json",
@@ -65,10 +68,11 @@
       "bytes": 19386
     },
     {
-      "path": "evidence/1650-contract-review.md",
+      "path": "evidence/1650-contract-review.md.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-contract-review.md",
       "sha256": "1d70060fdd27b3aea71b34f65867a2b5409ea2c5d827dbd27afcda0825c7b9da",
-      "bytes": 18324
+      "bytes": 18324,
+      "formattedPath": "evidence/1650-contract-review.md"
     },
     {
       "path": "evidence/1650-generation-prep/first-supervisor-receipt.json",
@@ -89,16 +93,18 @@
       "bytes": 665
     },
     {
-      "path": "evidence/1650-models/export/stages/diagnostic-neighbor-mbt.json",
+      "path": "evidence/1650-models/export/stages/diagnostic-neighbor-mbt.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-models/export/stages/diagnostic-neighbor-mbt.json",
       "sha256": "720576405d309a82d761ca98e9b05178fced236eaea2e334cd1caabfeed8549b",
-      "bytes": 753
+      "bytes": 753,
+      "formattedPath": "evidence/1650-models/export/stages/diagnostic-neighbor-mbt.json"
     },
     {
-      "path": "evidence/1650-models/export/stages/diagnostic-neighbor-mbt.vitest.json",
+      "path": "evidence/1650-models/export/stages/diagnostic-neighbor-mbt.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-models/export/stages/diagnostic-neighbor-mbt.vitest.json",
       "sha256": "2404b28d73a7b67bf52fa944a8dcb57be8539a9b6fe5400df9f787a3499093bc",
-      "bytes": 2902
+      "bytes": 2902,
+      "formattedPath": "evidence/1650-models/export/stages/diagnostic-neighbor-mbt.vitest.json"
     },
     {
       "path": "evidence/1650-models/export/supervisor-receipt.json",
@@ -113,16 +119,18 @@
       "bytes": 581
     },
     {
-      "path": "evidence/1650-owning/export/stages/complexity.json",
+      "path": "evidence/1650-owning/export/stages/complexity.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning/export/stages/complexity.json",
       "sha256": "b2100cca6f2b79931f137d4e97bef7e01e38d7c5763c0b6427a46250c7822109",
-      "bytes": 177
+      "bytes": 177,
+      "formattedPath": "evidence/1650-owning/export/stages/complexity.json"
     },
     {
-      "path": "evidence/1650-owning/export/stages/early-lint.json",
+      "path": "evidence/1650-owning/export/stages/early-lint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning/export/stages/early-lint.json",
       "sha256": "72210bbbc0a00a4d18ebea904cf1391126f0a9f6cdaeb52f462e4933a664a896",
-      "bytes": 2409
+      "bytes": 2409,
+      "formattedPath": "evidence/1650-owning/export/stages/early-lint.json"
     },
     {
       "path": "evidence/1650-owning/export/supervisor-receipt.json",
@@ -137,22 +145,25 @@
       "bytes": 550
     },
     {
-      "path": "evidence/1650-owning-mcp-resume/export/stages/changed-file-lint.json",
+      "path": "evidence/1650-owning-mcp-resume/export/stages/changed-file-lint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-mcp-resume/export/stages/changed-file-lint.json",
       "sha256": "2d0c805fefe73e4a8a930c16cacb17636afb141fe37827bd3c40515fe80befc4",
-      "bytes": 307
+      "bytes": 307,
+      "formattedPath": "evidence/1650-owning-mcp-resume/export/stages/changed-file-lint.json"
     },
     {
-      "path": "evidence/1650-owning-mcp-resume/export/stages/mcp-refusals.json",
+      "path": "evidence/1650-owning-mcp-resume/export/stages/mcp-refusals.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-mcp-resume/export/stages/mcp-refusals.json",
       "sha256": "8eb4b67cf9d5c3882f5b519550352103e1d89d18feb8ebac57b0225d9da24bf1",
-      "bytes": 530
+      "bytes": 530,
+      "formattedPath": "evidence/1650-owning-mcp-resume/export/stages/mcp-refusals.json"
     },
     {
-      "path": "evidence/1650-owning-mcp-resume/export/stages/mcp-refusals.vitest.json",
+      "path": "evidence/1650-owning-mcp-resume/export/stages/mcp-refusals.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-mcp-resume/export/stages/mcp-refusals.vitest.json",
       "sha256": "bb787ca6a54ed398144288b2741848c51243fccf6ca46ade427d6b067e7db4de",
-      "bytes": 117525
+      "bytes": 117525,
+      "formattedPath": "evidence/1650-owning-mcp-resume/export/stages/mcp-refusals.vitest.json"
     },
     {
       "path": "evidence/1650-owning-mcp-resume/export/supervisor-receipt.json",
@@ -167,22 +178,25 @@
       "bytes": 460
     },
     {
-      "path": "evidence/1650-owning-ray-answer-resume/export/stages/changed-file-lint.json",
+      "path": "evidence/1650-owning-ray-answer-resume/export/stages/changed-file-lint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-ray-answer-resume/export/stages/changed-file-lint.json",
       "sha256": "41a8afed5ae2c489335aae852359ad329ecb3a54d81fc06d0b75d530ed950cce",
-      "bytes": 246
+      "bytes": 246,
+      "formattedPath": "evidence/1650-owning-ray-answer-resume/export/stages/changed-file-lint.json"
     },
     {
-      "path": "evidence/1650-owning-ray-answer-resume/export/stages/mcp-refusals.json",
+      "path": "evidence/1650-owning-ray-answer-resume/export/stages/mcp-refusals.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-ray-answer-resume/export/stages/mcp-refusals.json",
       "sha256": "3d6b3333028914cca0170aed82b0f37c0a8ef71df526c3ee7308d27c5b5f64f9",
-      "bytes": 482
+      "bytes": 482,
+      "formattedPath": "evidence/1650-owning-ray-answer-resume/export/stages/mcp-refusals.json"
     },
     {
-      "path": "evidence/1650-owning-ray-answer-resume/export/stages/mcp-refusals.vitest.json",
+      "path": "evidence/1650-owning-ray-answer-resume/export/stages/mcp-refusals.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-ray-answer-resume/export/stages/mcp-refusals.vitest.json",
       "sha256": "88b348a1bd128aacf21cbaca3d140db6df3623cf6206d8f06ec166fdcb583ca1",
-      "bytes": 2858
+      "bytes": 2858,
+      "formattedPath": "evidence/1650-owning-ray-answer-resume/export/stages/mcp-refusals.vitest.json"
     },
     {
       "path": "evidence/1650-owning-ray-answer-resume/export/supervisor-receipt.json",
@@ -197,22 +211,25 @@
       "bytes": 456
     },
     {
-      "path": "evidence/1650-owning-ray-resume/export/stages/changed-file-lint.json",
+      "path": "evidence/1650-owning-ray-resume/export/stages/changed-file-lint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-ray-resume/export/stages/changed-file-lint.json",
       "sha256": "f9996f96a769e134617ccbb8358c1e4b3bac9dd001cfb340330ae83735092f41",
-      "bytes": 184
+      "bytes": 184,
+      "formattedPath": "evidence/1650-owning-ray-resume/export/stages/changed-file-lint.json"
     },
     {
-      "path": "evidence/1650-owning-ray-resume/export/stages/mcp-refusals.json",
+      "path": "evidence/1650-owning-ray-resume/export/stages/mcp-refusals.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-ray-resume/export/stages/mcp-refusals.json",
       "sha256": "09af07f359c5dadc260d00cd629fdd8d3cc69010315b95cf4e044a2d143cc428",
-      "bytes": 483
+      "bytes": 483,
+      "formattedPath": "evidence/1650-owning-ray-resume/export/stages/mcp-refusals.json"
     },
     {
-      "path": "evidence/1650-owning-ray-resume/export/stages/mcp-refusals.vitest.json",
+      "path": "evidence/1650-owning-ray-resume/export/stages/mcp-refusals.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-ray-resume/export/stages/mcp-refusals.vitest.json",
       "sha256": "39ac134cff0faee8f0a5e5cdd6cfa754354d88b41e54eee8e563c055ffb4d981",
-      "bytes": 5120
+      "bytes": 5120,
+      "formattedPath": "evidence/1650-owning-ray-resume/export/stages/mcp-refusals.vitest.json"
     },
     {
       "path": "evidence/1650-owning-ray-resume/export/supervisor-receipt.json",
@@ -227,34 +244,39 @@
       "bytes": 459
     },
     {
-      "path": "evidence/1650-owning-remaining/export/stages/changed-file-lint.json",
+      "path": "evidence/1650-owning-remaining/export/stages/changed-file-lint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-remaining/export/stages/changed-file-lint.json",
       "sha256": "1a4bc14bdf548592ecb6477ee442fafae11fda52c9e732d82891db372ea3ce56",
-      "bytes": 254
+      "bytes": 254,
+      "formattedPath": "evidence/1650-owning-remaining/export/stages/changed-file-lint.json"
     },
     {
-      "path": "evidence/1650-owning-remaining/export/stages/mcp-refusals.json",
+      "path": "evidence/1650-owning-remaining/export/stages/mcp-refusals.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-remaining/export/stages/mcp-refusals.json",
       "sha256": "5a3eeb058e5e9317be95b2f54ad621556373721135d7474c28b71580cdcc3090",
-      "bytes": 579
+      "bytes": 579,
+      "formattedPath": "evidence/1650-owning-remaining/export/stages/mcp-refusals.json"
     },
     {
-      "path": "evidence/1650-owning-remaining/export/stages/mcp-refusals.vitest.json",
+      "path": "evidence/1650-owning-remaining/export/stages/mcp-refusals.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-remaining/export/stages/mcp-refusals.vitest.json",
       "sha256": "e9b6b24c955061f0430349b0e59366554182133720f482182a3bd8fa5d00c03f",
-      "bytes": 21410
+      "bytes": 21410,
+      "formattedPath": "evidence/1650-owning-remaining/export/stages/mcp-refusals.vitest.json"
     },
     {
-      "path": "evidence/1650-owning-remaining/export/stages/runtime-refusals.json",
+      "path": "evidence/1650-owning-remaining/export/stages/runtime-refusals.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-remaining/export/stages/runtime-refusals.json",
       "sha256": "1bb4f97245a5c1f558a9b8333c299851369125c3a1bc739051211291b50f71b3",
-      "bytes": 494
+      "bytes": 494,
+      "formattedPath": "evidence/1650-owning-remaining/export/stages/runtime-refusals.json"
     },
     {
-      "path": "evidence/1650-owning-remaining/export/stages/runtime-refusals.vitest.json",
+      "path": "evidence/1650-owning-remaining/export/stages/runtime-refusals.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-remaining/export/stages/runtime-refusals.vitest.json",
       "sha256": "1a1455a911a1152b53e8ff5d69e65a16eaa0f945a5500f506da5863843c7cb15",
-      "bytes": 6074
+      "bytes": 6074,
+      "formattedPath": "evidence/1650-owning-remaining/export/stages/runtime-refusals.vitest.json"
     },
     {
       "path": "evidence/1650-owning-remaining/export/supervisor-receipt.json",
@@ -269,28 +291,32 @@
       "bytes": 492
     },
     {
-      "path": "evidence/1650-owning-resume/export/stages/complexity.json",
+      "path": "evidence/1650-owning-resume/export/stages/complexity.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-resume/export/stages/complexity.json",
       "sha256": "dfc5fb88d9116a3a460baf1877b9cfb14f736cc50a05689b1ccccc99e24713b7",
-      "bytes": 177
+      "bytes": 177,
+      "formattedPath": "evidence/1650-owning-resume/export/stages/complexity.json"
     },
     {
-      "path": "evidence/1650-owning-resume/export/stages/early-lint.json",
+      "path": "evidence/1650-owning-resume/export/stages/early-lint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-resume/export/stages/early-lint.json",
       "sha256": "f610d5e65bd8fc7181c199ee0baf4693ae88879e4a5a8b3e4ee1e4ba7262e48d",
-      "bytes": 3164
+      "bytes": 3164,
+      "formattedPath": "evidence/1650-owning-resume/export/stages/early-lint.json"
     },
     {
-      "path": "evidence/1650-owning-resume/export/stages/test-table-facts.json",
+      "path": "evidence/1650-owning-resume/export/stages/test-table-facts.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-resume/export/stages/test-table-facts.json",
       "sha256": "dc8303f16ab3c5b459a1ac5fa0dbb0f77dab78e3b825e7492f16525dd9c230f2",
-      "bytes": 184
+      "bytes": 184,
+      "formattedPath": "evidence/1650-owning-resume/export/stages/test-table-facts.json"
     },
     {
-      "path": "evidence/1650-owning-resume/export/stages/workspace-types.json",
+      "path": "evidence/1650-owning-resume/export/stages/workspace-types.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-resume/export/stages/workspace-types.json",
       "sha256": "5f0369ecf092f733426be1a0837a1a0f8a6a2ef466b39f354d68d62f412c2c4c",
-      "bytes": 187
+      "bytes": 187,
+      "formattedPath": "evidence/1650-owning-resume/export/stages/workspace-types.json"
     },
     {
       "path": "evidence/1650-owning-resume/export/supervisor-receipt.json",
@@ -305,28 +331,32 @@
       "bytes": 524
     },
     {
-      "path": "evidence/1650-owning-typed/export/stages/changed-file-lint.json",
+      "path": "evidence/1650-owning-typed/export/stages/changed-file-lint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-typed/export/stages/changed-file-lint.json",
       "sha256": "b6969e02c53b6de5b6bcf0b3e58c759455be4dd45b8665a3a2af4f44188543fd",
-      "bytes": 255
+      "bytes": 255,
+      "formattedPath": "evidence/1650-owning-typed/export/stages/changed-file-lint.json"
     },
     {
-      "path": "evidence/1650-owning-typed/export/stages/runtime-refusals.json",
+      "path": "evidence/1650-owning-typed/export/stages/runtime-refusals.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-typed/export/stages/runtime-refusals.json",
       "sha256": "d48379d85bd1ba356b782a091520fb853b0709c67b0309221be381c0f8191964",
-      "bytes": 814
+      "bytes": 814,
+      "formattedPath": "evidence/1650-owning-typed/export/stages/runtime-refusals.json"
     },
     {
-      "path": "evidence/1650-owning-typed/export/stages/runtime-refusals.vitest.json",
+      "path": "evidence/1650-owning-typed/export/stages/runtime-refusals.vitest.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-typed/export/stages/runtime-refusals.vitest.json",
       "sha256": "e67374480ea36b6a6252fc08731137ae4614c2858101e730f8c6658f0cf6b302",
-      "bytes": 90586
+      "bytes": 90586,
+      "formattedPath": "evidence/1650-owning-typed/export/stages/runtime-refusals.vitest.json"
     },
     {
-      "path": "evidence/1650-owning-typed/export/stages/workspace-types.json",
+      "path": "evidence/1650-owning-typed/export/stages/workspace-types.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-typed/export/stages/workspace-types.json",
       "sha256": "e6cd13a5d7a3370dfa6d2e6afb7a5ab2bbd1ab54f50ac9b8f80999d5f996be09",
-      "bytes": 188
+      "bytes": 188,
+      "formattedPath": "evidence/1650-owning-typed/export/stages/workspace-types.json"
     },
     {
       "path": "evidence/1650-owning-typed/export/supervisor-receipt.json",
@@ -335,10 +365,11 @@
       "bytes": 226
     },
     {
-      "path": "evidence/1650-owning-typed/root-original-verification.json",
+      "path": "evidence/1650-owning-typed/root-original-verification.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-owning-typed/root-original-verification.json",
       "sha256": "ebaccf8c2f74cd7f9863079714cca1d779d979d057a82089a7fd5cab12d59372",
-      "bytes": 808
+      "bytes": 808,
+      "formattedPath": "evidence/1650-owning-typed/root-original-verification.json"
     },
     {
       "path": "evidence/1650-ray-answer-repair-checkpoint.json",
@@ -419,10 +450,11 @@
       "bytes": 5212
     },
     {
-      "path": "evidence/1650-api-ledger-checkpoint.json",
+      "path": "evidence/1650-api-ledger-checkpoint.json.raw",
       "original": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1650-api-ledger-checkpoint.json",
       "sha256": "53b99bbf2af39df5e411a3a3070da1fefcf1148419e53339a04752311fb82202",
-      "bytes": 795
+      "bytes": 795,
+      "formattedPath": "evidence/1650-api-ledger-checkpoint.json"
     }
   ]
 }
