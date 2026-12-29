@@ -1,0 +1,41 @@
+c1d5fd0c9a1c58cf865ef636879404710787fc1a
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T14:34:10Z holder: 2026-12-29T14:33:20Z pid=1597354 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T14:34:10Z after 252ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-spike-ray/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 11674[2mms[22m[39m
+   [33m[2m✓[22m[39m native action Ray offers Shield and the same 14 misses AC 15 [33m 452[2mms[22m[39m
+   [33m[2m✓[22m[39m restored direct Ready Ray pays to release and offers Shield [33m 346[2mms[22m[39m
+   [33m[2m✓[22m[39m 'Core' Ready Ray keeps a 15 hit after Shield response 'accept' [33m 708[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 393[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 900[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 1020[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 734[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1571[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 370[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 386[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 879[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 536[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 709[2mms[22m[39m
+   [33m[2m✓[22m[39m native and selected Ready Ray remove actual Darkness before Tactical Shift heals [33m 591[2mms[22m[39m
+ [32m✓[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1627[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'direct Ray' [33m 325[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'nested Ready Move before Ray' [33m 661[2mms[22m[39m
+   [33m[2m✓[22m[39m returns Tactical Shift's earlier movement before the nested Ready Move [33m 641[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m26 passed[39m[22m[90m (26)[39m
+[2m   Start at [22m 14:34:11
+[2m   Duration [22m 35.91s[2m (transform 16.10s, setup 0ms, import 22.41s, tests 13.30s, environment 0ms)[22m
+
+
+> @ check:complexity /workspace/typescript/dnd-1349-ordinary-move-spike-ray
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.
+[offload] exit 0 after 204s on 16-core server
+[offload] changed files brought back

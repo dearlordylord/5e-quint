@@ -1,0 +1,89 @@
+466af8dba1e4025aa9f6454120a38b0582dec9ec
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:32:37Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:32:38Z after 267ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-spike-ray/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2331[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'direct Ray' [33m 783[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'nested Ready Move before Ray' [33m 781[2mms[22m[39m
+[31m   [31m×[31m returns Tactical Shift's earlier movement before the nested Ready Move[39m[33m 764[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mreturns Tactical Shift's earlier movement before the nested Ready Move
+[31m[1mAssertionError[22m: expected [ { …(5) }, { …(6) } ] to deeply equal [ ObjectContaining{…}, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "movementCostFeet": 10,[39m
+[32m-     "moverId": "move-turn-owner",[39m
+[31m+     "movementCostFeet": 5,[39m
+[31m+     "moverId": "move-ready-fighter",[39m
+[31m+     "provokedOpportunityAttacks": [[39m
+[31m+       {[39m
+[31m+         "distanceFeet": 5,[39m
+[31m+         "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ogre\\\",\\\"kind\\\":\\\"statBlockExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+         "reactorId": "move-ogre",[39m
+[31m+         "statBlockDamageSelection": [[39m
+[31m+           {[39m
+[31m+             "componentRef": {[39m
+[31m+               "kind": "baseDamageComponent",[39m
+[31m+               "ordinal": 1,[39m
+[31m+             },[39m
+[31m+             "notation": "rolled",[39m
+[31m+           },[39m
+[31m+         ],[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "speedKind": "walk",[39m
+[2m      "spendsTurnMovement": false,[22m
+[2m    },[22m
+[2m    {[22m
+[32m-     "movementCostFeet": 5,[39m
+[32m-     "moverId": "move-ready-fighter",[39m
+[31m+     "areaDifficultTerrain": {[39m
+[31m+       "kind": "areaDifficultTerrain",[39m
+[31m+       "sources": [[39m
+[31m+         {[39m
+[31m+           "areaId": "unit-profile-spike-growth-area",[39m
+[31m+           "damageDistanceFeet": 5,[39m
+[31m+           "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}",[39m
+[31m+           "kind": "areaMovementDistanceDamage",[39m
+[31m+           "sourceCombatantId": "move-druid",[39m
+[31m+           "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+         },[39m
+[31m+       ],[39m
+[31m+     },[39m
+[31m+     "movementCostFeet": 10,[39m
+[31m+     "moverId": "move-turn-owner",[39m
+[31m+     "provokedOpportunityAttacks": [],[39m
+[31m+     "speedKind": "walk",[39m
+[2m      "spendsTurnMovement": false,[22m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m733:41[22m[39m
+
+    [90m731|[39m   [34mexpectSecondWindCost[39m(returned[33m.[39msession)[33m;[39m
+    [90m732|[39m   [34mexpectCastingCosts[39m(returned[33m.[39msession[33m.[39mstate)[33m;[39m
+    [90m733|[39m   [34mexpect[39m(returned[33m.[39mresolution[33m.[39mmovements)[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                         [31m^[39m
+    [90m734|[39m     expect[33m.[39m[34mobjectContaining[39m({
+    [90m735|[39m       moverId[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 14:32:39
+[2m   Duration [22m 25.02s[2m (transform 15.95s, setup 0ms, import 22.48s, tests 2.33s, environment 0ms)[22m
+
+[offload] exit 1 after 27s on 16-core server
+[offload] changed files brought back
