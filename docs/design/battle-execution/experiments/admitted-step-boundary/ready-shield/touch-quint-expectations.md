@@ -1,15 +1,17 @@
 # Ready Ray and Shield during Vampiric Touch
 
-These expectations were written from SRD 5.2.1 before reading any candidate
-result or opening the existing fixtures for their Runtime inputs.
+The rules expectations were frozen from SRD 5.2.1 before inspecting candidate
+results. The existing Ready entry confirmed Ray of Frost during fixture mapping,
+before the Quint model and driver were written.
 
 A level 5 Wizard with the Sage background has Dexterity 10, base AC 10 and
 Vampiric Touch prepared. Magic Initiate (Wizard) grants Shield with its free
-cast unused. The wizard has unspent level 1 and level 3 slots. An opposing
-level 1 Wizard with Intelligence 14 knows Ray of Frost. A Bandit within
-the Touch wizard's reach has AC 12 and 11 HP. The Ray wizard acts first, the
-Touch wizard next, then the Bandit. The Ray wizard is within 60 feet of the
-Touch wizard and has no enemy within 5 feet. The creatures can see one another
+cast unused. The wizard has 16 of 28 HP and unspent level 1 and level 3 slots.
+An opposing level 1 Wizard with Intelligence 14 knows Ray of Frost and has
+8 of 8 HP. A Medium Bandit within the Touch wizard's reach has AC 12 and
+11 HP. The Ray wizard acts first, the Touch wizard next, then the Bandit.
+The Ray wizard is within 60 feet of the Touch wizard and has no enemy within
+5 feet. The creatures can see one another
 and the attacks have no cover. [Sage, character-origins.md:49–55](../../../../../../.references/srd-5.2.1/character-origins.md#L49)
 · [Wizard levels and spell slots, classes.md:9886–9898 and 9950–9962](../../../../../../.references/srd-5.2.1/classes.md#L9886)
 · [Bandit, monsters-A-Z.md:944–950](../../../../../../.references/srd-5.2.1/monsters-A-Z.md#L944)
