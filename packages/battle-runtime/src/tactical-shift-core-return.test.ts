@@ -599,7 +599,12 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
     beforeHp: number;
   })[] = [];
   let invalidRequest = false;
-  let appliedHp: BattleCreatureState["hp"] | undefined;
+  let appliedHp:
+    | Extract<
+        BattleCreatureState,
+        { readonly positiveHpUnconscious: null }
+      >["hp"]
+    | undefined;
   let damagedFromPostApplicationHp: number | undefined;
   const host = vi
     .spyOn(attackExecution, "executeCandidateAttack")
@@ -626,6 +631,10 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
       )
         return apply(input);
       const { application } = input;
+      if (application.target.positiveHpUnconscious !== null)
+        throw new Error(
+          "Expected a conscious Ray target for the recovery control.",
+        );
       const target = { ...application.target, hp: appliedHp };
       const combatants = new Map(application.state.combatants).set(
         target.combatantId,
@@ -684,7 +693,10 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
       undefined,
       new Map([[rayImplementationId, coreRay]]),
     );
-  appliedHp = requireCombatant(pending.session.state, fighterId).hp;
+  const alreadyDamaged = requireCombatant(pending.session.state, fighterId);
+  if (alreadyDamaged.positiveHpUnconscious !== null)
+    throw new Error("Expected the Fighter to remain conscious after the Ray.");
+  appliedHp = alreadyDamaged.hp;
   expect(Result.isFailure(restore())).toBe(true);
   expect(damagedFromPostApplicationHp).toBe(10);
   appliedHp = undefined;
