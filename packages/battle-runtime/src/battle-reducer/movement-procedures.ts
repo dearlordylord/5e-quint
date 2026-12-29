@@ -1994,7 +1994,7 @@ function singleSourcedMovementDamageEvent(
   if (
     damageResults.length !== 1 ||
     damage?.sourceId === undefined ||
-    damage.amount <= 0 ||
+    damage.hpLoss <= 0 ||
     damage.targetId !== moverId
   )
     return undefined;
