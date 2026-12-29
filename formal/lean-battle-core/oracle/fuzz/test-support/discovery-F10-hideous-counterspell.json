@@ -1,0 +1,120 @@
+{
+  "about": "Discovery seed 10: exact retained F10 finding prefix (not eventual adopted case).",
+  "leanDeclines": [
+    69059,
+    128340,
+    128341,
+    70540,
+    72940,
+    73359,
+    76340,
+    80740,
+    84740,
+    122340,
+    122341,
+    123140,
+    123141,
+    86040,
+    87440,
+    92940,
+    93640,
+    96740
+  ],
+  "roster": [
+    {
+      "id": "warlock",
+      "sheet": "caster-warlock",
+      "with": {
+        "content": true,
+        "class": "warlock",
+        "level": 1,
+        "abilities": [
+          10,
+          14,
+          14,
+          16,
+          16,
+          16
+        ],
+        "saves": [
+          "wis",
+          "cha"
+        ],
+        "ac": 12,
+        "uses": {
+          "wand-of-fear": 7
+        },
+        "speed": 30,
+        "maxHp": 10,
+        "features": [],
+        "spells": [
+          "hellish-rebuke",
+          "expeditious-retreat",
+          "bane",
+          "hideous-laughter"
+        ],
+        "cantrips": [
+          "eldritch-blast",
+          "true-strike"
+        ],
+        "slots": [
+          1
+        ],
+        "answers": [],
+        "weaponUse": "dex",
+        "without": [
+          "stunning-strike",
+          "divine-smite",
+          "deflect-attacks",
+          "uncanny-dodge",
+          "cutting-words",
+          "cutting-words.damage",
+          "sneak-attack"
+        ],
+        "items": [
+          "periapt-of-proof-against-poison",
+          "wand-of-fear"
+        ]
+      },
+      "init": 10,
+      "team": "party",
+      "hp": 8
+    },
+    {
+      "id": "magmamephit",
+      "sheet": "srd-magma-mephit",
+      "init": 15,
+      "team": "party",
+      "hp": 14
+    },
+    {
+      "id": "wizard",
+      "sheet": "wizard5",
+      "init": 20,
+      "team": "foes"
+    },
+    {
+      "id": "lion",
+      "sheet": "srd-lion",
+      "init": 25,
+      "team": "foes"
+    }
+  ],
+  "inputs": [
+    "dodge",
+    "end",
+    [
+      "fireball lion",
+      "d20 11 11 for=lion.dex",
+      "dice 5 1 1 1 1 6 6 1"
+    ],
+    "end",
+    "shove-prone wizard",
+    "d20 20 for=wizard.str",
+    "end",
+    [
+      "hideous-laughter wizard",
+      "d20 9 for=wizard.wis"
+    ]
+  ]
+}

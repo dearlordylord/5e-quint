@@ -268,14 +268,20 @@ def areas : List (String × Fact) :=
 def d20? (n : String) : Option D20 :=
   n.toNat?.bind fun n => if h : 1 ≤ n ∧ n ≤ 20 then some ⟨n, h⟩ else none
 
-/-- The faces of a case, one after the other, as one sum for each group of dice that is asked for.
-The last group gets what is left over. -/
-def sums : List DiceGroup → List Nat → List Nat
-  | [], faces => [faces.sum]
-  | [_], faces => [faces.sum]
+/-- Admit the requested faces before replacing each group by its total. Fixed groups roll
+nothing. Bonus dice retain only a span, so their individual sizes are not inferred. -/
+def diceGroupTotals : List DiceGroup → List Nat → Option (List Nat)
+  | [], [] => some []
+  | [], _ => none
   | g :: gs, faces =>
-    let n := g.count + g.extra.lo.toNat
-    (faces.take n).sum :: sums gs (faces.drop n)
+    if g.fixed then (g.least :: ·) <$> diceGroupTotals gs faces else
+    let count := g.count + g.extra.lo.toNat
+    let own := faces.take count
+    let base := own.take g.count
+    let extra := own.drop g.count
+    let valid := own.length == count && base.all (fun n => 1 ≤ n && n ≤ g.sides) &&
+      extra.all (1 ≤ ·) && decide (g.extra.lo ≤ (extra.sum : Int) ∧ (extra.sum : Int) ≤ g.extra.hi)
+    if valid then (own.sum :: ·) <$> diceGroupTotals gs (faces.drop count) else none
 
 def parseInput (named : List Named) (who : Option CreatureId) (groups : List DiceGroup) (line : String) : Result Input :=
   match (line.splitOn " ").filter (· ≠ "") with
@@ -294,7 +300,11 @@ def parseInput (named : List Named) (who : Option CreatureId) (groups : List Dic
     | _ => .error s!"bad d20 line {line}"
   | "dice" :: faces =>
     let faces := faces.filter (!·.startsWith "for=")
-    .ok (.dice (sums groups (faces.filterMap (·.toNat?))))
+    match faces.mapM (·.toNat?) with
+    | some faces => match diceGroupTotals groups faces with
+      | some totals => .ok (.dice totals)
+      | none => .error s!"bad dice line {line}"
+    | none => .error s!"bad dice line {line}"
   | word :: args =>
     let names := named.map (·.name)
     let (word, more) := match who.bind (named[·]?) |>.bind (·.speaker) with
@@ -326,10 +336,27 @@ def showLife : Life → String
 
 def showSpan (e : Span) : Json := .arr #[int e.lo, int e.hi]
 
+/-- One public decision, split into hit and miss timings by the generated model.
+Colossus Slayer is a different selected option and is deliberately not an alias. -/
+def publicReactionWord (id : ReactionId) : Option String :=
+  if id == Content.RangerHuntersPrey.horde.id || id == Content.RangerHuntersPrey.hordeAfterMiss.id then
+    some "hunters-prey.horde"
+  else none
+
 def reactionWord (id : ReactionId) : String :=
-  ((modules.flatMap (·.verbs)).findSome? fun
+  (publicReactionWord id).getD (((modules.flatMap (·.verbs)).findSome? fun
     | (word, .reaction id') => if id = id' then some word else none
-    | _ => none).map plain |>.getD s!"reaction-{id.id}"
+    | _ => none).map plain |>.getD s!"reaction-{id.id}")
+
+/-- Route a declared public decision only to its currently offered timing.
+Keep the caller's facts, and leave unrelated or absent offers to reject normally. -/
+def publicReactionInput (s : State) : Input → Input
+  | .react id facts =>
+    match s.stack.head?.bind (·.need allRules s), publicReactionWord id with
+    | some (.choice offered ..), some word =>
+      .react (if publicReactionWord offered == some word then offered else id) facts
+    | _, _ => .react id facts
+  | input => input
 
 def ask (names : List String) (s : State) : Json :=
   let name (id : CreatureId) : Json := text (names.getD id "?")
@@ -530,8 +557,13 @@ def advance (automatic : List String) (named : List Named) (unasked : Option (Li
       | _, _ => (line, [])
     let input := parseInput named who groups line
     -- The answer to another question, in the words of somebody else.
-    if let .error _ := input then if !opening || !s.stack.isEmpty then return (s, some .unexpectedInput)
-    match step allRules s ((← input).meant (modules.flatMap (·.verbs)) s) with
+    if let .error _ := input then
+      if ((line.splitOn " ").filter (· ≠ "")).headD "" == "dice" then
+        if let some (.dice _) := s.stack.head?.bind (·.need allRules s) then
+          return (s, some .diceOutOfBounds)
+        return (s, some .unexpectedInput)
+      if !opening || !s.stack.isEmpty then return (s, some .unexpectedInput)
+    match step allRules s (publicReactionInput s ((← input).meant (modules.flatMap (·.verbs)) s)) with
     | .error e => return (s, some e)
     | .ok s' =>
       let s' := eachDie others s'

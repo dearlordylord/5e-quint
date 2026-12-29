@@ -691,7 +691,8 @@ inductive Accepts (rs : RuleSet) (s : State) : Input → State → Prop
       (valid : ts = s.aimed a spec fs chosen) (few : spec.allows actor fs chosen = true) :
       Accepts rs s (.command (.use id targets fs)) (settle rs (launch rs s a spec ts fs))
   | react {r spec ctx rest fs} (hole : s.stack = .offer r spec ctx :: rest)
-      (he : eligible rs s ctx r spec = true) (wields : s.wields ctx r spec fs = true) :
+      (he : eligible rs s ctx r spec = true) (wields : s.wields ctx r spec fs = true)
+      (selected : (s.responseSelection ctx r spec).all (·.accepts fs) = true) :
       Accepts rs s (.react spec.id fs)
         (settle rs { s.updateCreature r (Creature.pay spec.price) with
           stack := response s ctx r spec fs :: alterRoll ctx spec.alters rest })
@@ -793,7 +794,9 @@ theorem step_ok_iff {rs : RuleSet} {s : State} {i : Input} {s' : State} (hw : s.
                 · cases hr
                 · rename_i heq
                   split at hr
-                  · cases Classical.not_not.mp heq; exact .react hstack ‹_› ‹_›
+                  · split at hr
+                    · cases Classical.not_not.mp heq; exact .react hstack ‹_› ‹_› ‹_›
+                    · cases hr
                   · cases hr
               · split at hr
                 · cases hr
@@ -825,9 +828,9 @@ theorem step_ok_iff {rs : RuleSet} {s : State} {i : Input} {s' : State} (hw : s.
       subst valid
       simp only [step, hw, hole, ha, hc, useAction, hspec, meets, pays, aim, ok, suits, few, and_self, Option.isSome_none,
         Bool.false_eq_true, ite_false, ite_true, Bool.true_eq_false]
-    | react hole he fits =>
+    | react hole he fits selected =>
       unfold State.wields at fits
-      simp only [step, hw, hole, Frame.need, he, Need.reject, answer, fits, Option.isSome_none, Bool.false_eq_true,
+      simp only [step, hw, hole, Frame.need, he, Need.reject, answer, fits, selected, Option.isSome_none, Bool.false_eq_true,
         ite_false, ite_true, ne_eq, not_true_eq_false]
     | decline hole he free => simp [step, hw, hole, Frame.need, he, Need.reject, answer, free]
     | legend hole may hc hspec leg meets pays aim ok suits valid few =>
@@ -1099,8 +1102,15 @@ theorem accepts_settle {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input}
     · simp only [State.updateCreature_length, List.mem_cons]
       rintro f (rfl | hf)
       · unfold response; split
-        · exact ⟨hr, (State.everybody_sub ..).2, fun i hi => (hwf.1.1 i hi).1⟩
-        · exact ⟨s.causer_lt hr _, by cases spec.aim <;> first | assumption | exact s.bearer_lt hr _, fun i hi => (hwf.1.1 i hi).1⟩
+        · rename_i selection hsel
+          split
+          · rename_i targets htargets
+            exact ⟨hr, (State.responseSelection_sub hsel htargets).2,
+              fun i hi => (hwf.1.1 i hi).1⟩
+          · exact ⟨hr, hr, by simp⟩
+        · split
+          · exact ⟨hr, (State.everybody_sub ..).2, fun i hi => (hwf.1.1 i hi).1⟩
+          · exact ⟨s.causer_lt hr _, by cases spec.aim <;> first | assumption | exact s.bearer_lt hr _, fun i hi => (hwf.1.1 i hi).1⟩
       · exact alterRoll_ok (fun f hf => h.frames f (by simp [hole, hf])) f hf
     · obtain ⟨c, hc, hpay⟩ : ∃ c, s.creature? r = some c ∧ c.lacks spec.price = none := by
         unfold eligible at he; split at he
@@ -1332,43 +1342,77 @@ theorem Frame.sides_pos {rs : RuleSet} {s : State} {f : Frame} {gs : List DiceGr
             | cases hn
       · cases hn
 
+private theorem compulsory_selection_none {rs : RuleSet} {s : State} {f : Frame}
+    {id : ReactionId} {attacks : Option (List Nat)} {selection : Option ResponseSelection}
+    (hn : f.need rs s = some (.choice id attacks true selection)) : selection = none := by
+  cases f with
+  | offer r spec ctx =>
+    simp only [Frame.need] at hn
+    split at hn
+    · simp only [Option.some.injEq, Need.choice.injEq] at hn
+      obtain ⟨_, _, hm, hs⟩ := hn
+      rw [State.responseSelection, hm] at hs
+      exact hs.symm
+    · cases hn
+  | proc ctx todo =>
+    cases todo with
+    | nil => cases hn
+    | cons i todo =>
+      simp only [Frame.need, Dnd.need] at hn
+      repeat' split at hn
+      all_goals first
+        | (cases hn; done)
+        | (rw [Option.bind_eq_some_iff] at hn
+           obtain ⟨t, _, hn⟩ := hn
+           repeat' split at hn
+           all_goals cases hn)
+  | volley => obtain ⟨_, _, he⟩ := Option.map_eq_some_iff.mp hn; cases he
+  | cast => cases hn
+  | window => simp only [Frame.need] at hn; split at hn <;> cases hn
+
 /-- Whatever a frame needs, there is an input that fits. -/
 theorem Need.exists_answer {rs : RuleSet} {s : State} {f : Frame} {n : Need}
     (hn : f.need rs s = some n) : ∃ i, n.reject i = none := by
   cases n with
   | window => exact ⟨.decline, rfl⟩
-  | choice id attacks must =>
-    match attacks with
-    | none => exact ⟨.react id, by simp [reject]⟩
-    | some (k :: l) => exact ⟨.react id { attack := k }, by simp [reject]⟩
-    | some [] =>
-      -- Whoever is offered an attack has one that suits.
-      exfalso
-      cases f with
-      | offer r spec ctx =>
-        simp only [Frame.need] at hn; split at hn
-        · rename_i he
-          unfold eligible at he; split at he
-          · rename_i hc _
-            simp only [hc, Option.bind_some, Option.some.injEq, choice.injEq] at hn
-            simp [hn.2.1] at he
-          · cases he
-        · cases hn
-      | proc ctx todo =>
-        cases todo with
-        | nil => cases hn
-        | cons i todo =>
-          simp only [Frame.need, Dnd.need] at hn
-          repeat' split at hn
-          all_goals first
-            | (cases hn; done)
-            | (rw [Option.bind_eq_some_iff] at hn
-               obtain ⟨t, _, hn⟩ := hn
-               repeat' split at hn
-               all_goals cases hn)
-      | volley => obtain ⟨_, _, he⟩ := Option.map_eq_some_iff.mp hn; cases he
-      | cast => cases hn
-      | window => simp only [Frame.need] at hn; split at hn <;> cases hn
+  | choice id attacks must selection =>
+    by_cases free : must = false
+    · exact ⟨.decline, by simp [reject, free]⟩
+    · have hm : must = true := by cases must <;> simp_all
+      subst must
+      have hs := compulsory_selection_none hn
+      subst selection
+      match attacks with
+      | none => exact ⟨.react id, by simp [reject]⟩
+      | some (k :: l) => exact ⟨.react id { attack := k }, by simp [reject]⟩
+      | some [] =>
+        -- Whoever is offered an attack has one that suits.
+        exfalso
+        cases f with
+        | offer r spec ctx =>
+          simp only [Frame.need] at hn; split at hn
+          · rename_i he
+            unfold eligible at he; split at he
+            · rename_i hc _
+              simp only [hc, Option.bind_some, Option.some.injEq, choice.injEq] at hn
+              simp [hn.2.1] at he
+            · cases he
+          · cases hn
+        | proc ctx todo =>
+          cases todo with
+          | nil => cases hn
+          | cons i todo =>
+            simp only [Frame.need, Dnd.need] at hn
+            repeat' split at hn
+            all_goals first
+              | (cases hn; done)
+              | (rw [Option.bind_eq_some_iff] at hn
+                 obtain ⟨t, _, hn⟩ := hn
+                 repeat' split at hn
+                 all_goals cases hn)
+        | volley => obtain ⟨_, _, he⟩ := Option.map_eq_some_iff.mp hn; cases he
+        | cast => cases hn
+        | window => simp only [Frame.need] at hn; split at hn <;> cases hn
   | d20 mode extra =>
     have := extra.lo_le_hi
     by_cases hm : mode = .normal

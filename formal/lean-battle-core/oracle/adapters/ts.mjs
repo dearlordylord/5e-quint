@@ -854,25 +854,27 @@ class Battle {
   dice(faces) {
     this.settleSure();
     const hole = this.hole;
+    const validFaces = faces.every((n) => Number.isInteger(n) && n > 0);
     if (this.pending?.after) {
       const { after, rolled } = this.pending;
       if (after.kind === "reduce") {
-        if (faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
+        if (!validFaces || faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
         const { responderId, modifier } = after, p = { ...this.pending, after: undefined };
         return this.decide({ kind: "resolve", responderId, choice: { kind: "reactionRollOrDamageReduction", procedureRef: modifier.procedureRef,
           modifierKind: modifier.kind, fills: [sdk.damageRollFillWithGroups({ kind: "rolledDice", holeId: "battle:reaction:modifier-roll" }, [faces])] } }, p);
       }
       if (after.kind !== "addDie") throw new Rejected("unexpected-input", "adapter: a d20 is awaited");
-      if (faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
+      if (!validFaces || faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
       const succeeded = rolled.face + rolled.extra + rolled.bonus + faces[0] >= rolled.dc;
       return this.decideRoll({ kind: "addDie", dieRoll: types.DieRollResult(faces[0]), succeeded }, succeeded);
     }
     if (hole?.kind === "statBlockRechargeRoll") {
-      if (faces.length !== hole.rechargeTargets.length || faces.some((n) => n < 1 || n > 6))
+      if (!validFaces || faces.length !== hole.rechargeTargets.length || faces.some((n) => n < 1 || n > 6))
         throw new Rejected("bad-dice", `adapter: ${hole.rechargeTargets.length} d6 asked`);
       return this.answer({ kind: hole.kind, holeId: hole.holeId, value: hole.rechargeTargets.map((target, i) => ({ target, roll: faces[i] })) });
     }
     if (hole?.kind !== "rolledDice") throw new Rejected("unexpected-input", `adapter: awaiting ${hole?.kind ?? "a command"}`);
+    if (!faces.length || !validFaces) throw new Rejected("bad-dice", "adapter: positive whole-number die faces asked");
     const groups = this.diceGroups(hole);
     // Inside a block Lean may roll one after the other what the engine wants at once: the darts of Magic Missile, in the order of the targets of the
     // case and not sorted by target, or the d4 that Reduce takes away. What is there is kept until all of it is.
@@ -1188,8 +1190,10 @@ class Battle {
         ])].sort(),
         slots: slotsOf(c.origin.spellcasting?.spellSlots ?? []),
         uses: Object.fromEntries([
-          ...(live.origin.resources ?? []).map((r) => [this.resourceName(id, r),
-            br.characterBattleResourceIsPointPool(r) ? r.pointsRemaining : r.usesRemaining]),
+          // This numeric projection reports finite counts only. Unlimited use-count resources have no remaining count;
+          // their usedThisTurn flag and native marks are outside this observation schema.
+          ...(live.origin.resources ?? []).filter(({ resource }) => resource.kind !== "use_count" || resource.cap.kind !== "unlimited")
+            .map((r) => [this.resourceName(id, r), br.characterBattleResourceIsPointPool(r) ? r.pointsRemaining : r.usesRemaining]),
           ...(live.origin.execution?.resourcePools ?? []).filter((r) => r.kind === "failedSavingThrowSuccess")
             .map((r) => ["legendary-resistance", Number(r.usesRemaining)]),
           // N4: only if the sheet lists it.
@@ -1291,7 +1295,18 @@ class Battle {
     const { mode, lo, hi } = this.rollShape(hole);
     const test = this.strikeTest(hole);
     if (test) return { kind: test.kind, by: test.by, ability: test.ability, mode, extra: [lo, hi] };
-    if (hole.kind === "attackRoll") return { kind: "attack-roll", by: rollerOf(p), against: hole.targetId ?? p.targets[rayOf(hole) ?? 0], mode, extra: [lo, hi] };
+    if (hole.kind === "attackRoll") {
+      let against = hole.targetId;
+      const followUp = /^battle:(hunters-prey:horde-breaker|weapon-mastery-cleave):attack-roll$/.test(hole.holeId);
+      if (against === undefined && followUp) {
+        // This accepted target belongs to the additional attack; the replay subject still names the original attack.
+        const targetHole = hole.holeId.replace(/:attack-roll$/, ":target");
+        const targets = p.frontier.acceptedFills.filter((fill) => fill.kind === "targetChoice" && fill.holeId === targetHole);
+        if (targets.length !== 1) throw new Unsupported("follow-up attack roll without one accepted target");
+        against = targets[0].value;
+      }
+      return { kind: "attack-roll", by: rollerOf(p), against: against ?? p.targets[rayOf(hole) ?? 0], mode, extra: [lo, hi] };
+    }
     if (hole.kind === "spellcastingAbilityCheck") return { kind: "check", by: rollerOf(p), ability: this.castingAbility(), mode, extra: [lo, hi] };
     if (hole.kind === "deathSavingThrow") return { kind: "death-save", by: hole.combatantId ?? hole.actorId, mode, extra: [lo, hi] };
     return { kind: "save", by: this.saver(hole), ability: hole.kind === "concentrationSavingThrow" ? "con" : hole.ability ?? hole.kind, mode, extra: [lo, hi],
@@ -1425,7 +1440,8 @@ const TABLE_FACTS = {
         { ...sdk.attackTargetFill({ ...hole, attack: hole.attack ?? battle.lastAttack }, actorId, second, (hole.attack ?? battle.lastAttack).selection, []).spatialFacts[0] },
         hole.holeId.includes("cleave")
           ? { kind: "cleaveSecondTargetWithin5FeetOfFirstTarget", attackerId: actorId, firstTargetId, secondTargetId: second }
-          : { kind: "hordeBreakerSecondTargetEligible", attackerId: actorId, sourceProcedureRef: hole.procedureRef, originalTargetId: firstTargetId, secondTargetId: second }] };
+          : { kind: "hordeBreakerSecondTargetEligible", attackerId: actorId, sourceProcedureRef: hole.procedureRef, originalTargetId: firstTargetId, secondTargetId: second },
+        ...battle.damageFacts(hole)] };
     }
     const targetId = br.combatantId(p.targets[ray ?? 0]);
     if (hole.attack) {
@@ -1687,7 +1703,14 @@ const SAVES = {
 
 function apply(battle, text, index = null) {
   battle.onLine?.("begin", index, text);
-  const result = applyInput(battle, text);
+  const second = battle.second;
+  let result;
+  try {
+    result = applyInput(battle, text);
+  } catch (error) {
+    if (error instanceof Rejected) battle.second = second;
+    throw error;
+  }
   battle.onLine?.("end", index, text);
   return result;
 }
@@ -1716,7 +1739,11 @@ function applyInput(battle, text) {
     battle.zoneDone = false;
   }
   if (word === "end") return battle.command("end", []);
-  if (word === "decline") return battle.decline();
+  if (word === "decline") {
+    if (!answers(battle.ask(), [word, ...args].join(" ")))
+      throw new Rejected("unexpected-input", `adapter: awaiting ${battle.ask().kind}, not ${text}`);
+    return battle.decline();
+  }
   // `dice 3 for=ogre`: the dart that hits the ogre. The engine has all darts at once, in the order of the targets of the case.
   if (word === "dice") return battle.dice(args.filter((a) => !a.startsWith("for=")).map(Number));
   if (word === "d20") {
@@ -1759,7 +1786,7 @@ const whoseSave = (ask) => `for=${ask.by}.${ask.concentration ? "concentration" 
 /** Whether a line answers what is asked. `decline shield` declines that one offer, and `d20 7 for=ogre.dex` is a saving throw of the ogre,
 `for=ogre.concentration` the one for its Concentration. */
 function answers(ask, line) {
-  const [word, ...rest] = line.split(" "), whose = rest.find((x) => x.startsWith("for="));
+  const [word, ...rest] = line.trim().split(/\s+/), whose = rest.find((x) => x.startsWith("for="));
   if (!ANSWERS[ask.kind]?.(word)) return false;
   if (whose) return ask.kind === "dice" || ask.kind === "save" && whose === whoseSave(ask);
   return word !== "decline" || !rest.length || ask.options.includes(rest[0]);

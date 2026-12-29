@@ -9,7 +9,6 @@ import unittest
 class AutomaticInputs(unittest.TestCase):
     def play(self, inputs, injured=False, expect_error=False):
         case = json.loads(Path('oracle/fuzz/found/F86-cure-wounds.json').read_text())
-        case.pop('known')
         case['inputs'] = inputs
         if injured:
             case['roster'][1]['hp'] = 60

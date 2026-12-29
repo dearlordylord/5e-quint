@@ -44,14 +44,18 @@ def hunters_prey(node, out):
             if (f.kind, t.kind) != ("follow_up_attack", "attack_outcome"):
                 raise Missing("hunters_prey:follow up")
             f.want("attackRange", "any"), f.want("damageAbilityModifier", "added"), f.want("weapon", "same_weapon"), t.want("on", "attack_made")
-            [f["target"][x] for x in ("kind", "alsoWithin", "notAttackedThisTurn", "withinFeetOfFirstTarget")]
+            target = f["target"]
+            if target.kind != "different_creature_near_first_target":
+                raise Missing("hunters_prey:target")
+            target.want("alsoWithin", "weapon_range"), target.want("notAttackedThisTurn", True), target.want("withinFeetOfFirstTarget", 5)
             for one in t["filter"]["anyOf"]:
                 one.want("attackSource", "weapon"), one.want("turn", "your_turn")
-            record.ignored["follow_up_attack.target"] = "which creatures are near and in reach is a caller fact"
+            record.ignored["follow_up_attack.target"] = "geometry and not-attacked-this-turn are caller eligibility facts; the model validates selected count, identities and life"
             out.words.append(("near-horde-breaker", f".inside ⟨{base + 90}⟩"))
             for j, (name, trigger) in enumerate((("horde", ".struck"), ("hordeAfterMiss", ".attackMissed"))):
                 answer(out, 20 * k + j, name, trigger, ".source", [], f"{{ budget := {{ extras := 1 }}, marks := [{{ id := {ident} }}] }}",
-                       own + [".ownTurn"], "[[.weapon]]", aim=f".each (.told (.inside ⟨{base + 90}⟩))", most="some 1", body_term="followUp")
+                       own + [".ownTurn"], "[[.weapon]]", aim=f".each (.told (.inside ⟨{base + 90}⟩))", most="some 1", body_term="followUp",
+                       responseTargeting="some { targeting := .creatures 1 (others := true), except := [.target] }")
         else:
             raise Missing(f"hunters_prey:{o['id']}")
         out.grants.append((f"srd-{record.word}/{o['id'].replace('_', '-')}", f"fun c => c.learn ⟨{ident}⟩"))
