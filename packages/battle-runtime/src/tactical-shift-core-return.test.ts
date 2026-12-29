@@ -555,6 +555,7 @@ function readyRayResponse(session: BattleRuntimeSession) {
   const decision = battleFrontierInterruptDecisionForState(session.state);
   if (decision?.trigger !== "afterDamage")
     throw new Error("Expected Ray's after-damage response.");
+  expect(decision.decisionHole.eligibleResponders).toEqual([fighterId]);
   expect(decision.choices).toContainEqual(
     expect.objectContaining({ kind: "nestedProcedure" }),
   );
@@ -564,7 +565,7 @@ function readyRayResponse(session: BattleRuntimeSession) {
       targetId: fighterId,
       amount: 4,
       hpLoss: 4,
-      hit: expect.objectContaining({ naturalD20: 15 }),
+      hit: { total: 20, d20TestRoll: { tag: "single", naturalD20: 15 } },
     },
   });
   return decision;
@@ -599,6 +600,7 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
   })[] = [];
   let invalidRequest = false;
   let appliedHp: BattleCreatureState["hp"] | undefined;
+  let damagedFromPostApplicationHp: number | undefined;
   const host = vi
     .spyOn(attackExecution, "executeCandidateAttack")
     .mockImplementation((program, state, settle) =>
@@ -629,7 +631,7 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
         target.combatantId,
         target,
       );
-      return apply({
+      const result = apply({
         ...input,
         application: {
           ...application,
@@ -637,6 +639,12 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
           target,
         },
       });
+      if (result.tag === "ok")
+        damagedFromPostApplicationHp = requireCombatant(
+          result.state,
+          fighterId,
+        ).hp;
+      return result;
     });
   onTestFinished(() => {
     host.mockRestore();
@@ -679,6 +687,7 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
     );
   appliedHp = requireCombatant(pending.session.state, fighterId).hp;
   expect(Result.isFailure(restore())).toBe(true);
+  expect(damagedFromPostApplicationHp).toBe(10);
   appliedHp = undefined;
   requests.length = 0;
   const restored = Result.getOrThrow(restore());
