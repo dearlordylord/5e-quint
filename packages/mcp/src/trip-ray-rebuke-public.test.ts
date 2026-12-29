@@ -376,9 +376,28 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
     expect(retained.continuation).toEqual(savedRay.continuation);
     expect(retained.operations).toEqual(savedRay.operations);
     const correctedRoll = rayRoll(ask(rejected, "attackRoll"), 15);
-    const rayDice = await reply(rejected, "attackRoll", () => ({
+    const rayHit = await reply(rejected, "attackRoll", () => ({
       value: correctedRoll,
     }));
+    const uncannyDodge = envelope(rayHit).frontier;
+    expect(uncannyDodge.decisionHole?.trigger).toBe("attackHit");
+    expect(uncannyDodge.choices).toMatchObject([
+      {
+        choice: {
+          modifier: {
+            kind: "attackDamageReduction",
+            reduction: { kind: "halfDamage" },
+          },
+        },
+      },
+    ]);
+    expect(creature(rayHit, ROGUE).reactionAvailable).toBe(true);
+    const rayDice = await decline(
+      rayHit,
+      ROGUE,
+      envelope(rayAttack).frontier.replaySubject,
+    );
+    expect(creature(rayDice, ROGUE).reactionAvailable).toBe(true);
     const rayResponse = await reply(rayDice, "rolledDice", (hole) => {
       expect(hole.label).toBe("Spell damage (2d8-cold)");
       return { value: [{ results: [2, 2] }] };
