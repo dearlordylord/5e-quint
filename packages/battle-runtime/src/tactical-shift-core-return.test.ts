@@ -879,6 +879,38 @@ function nestedRayResponse(
   return decision;
 }
 
+function chooseNestedRebuke(
+  pending: ReturnType<typeof transactionNextAnswerForTest>,
+  decision: ReturnType<typeof nestedRayResponse>,
+) {
+  const rebuke = decision.choices.find(
+    (choice) =>
+      choice.kind === "nestedProcedure" &&
+      choice.subject.command === "castTriggeredReactionSpell",
+  );
+  if (
+    rebuke?.kind !== "nestedProcedure" ||
+    rebuke.subject.command !== "castTriggeredReactionSpell"
+  )
+    throw new Error("Expected the Fighter's offered Rebuke.");
+  const result = settleBattleRuntimeTransaction({
+    ...pending,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(decision.decisionHole, {
+        kind: "resolve",
+        responderId: fighterId,
+        choice: {
+          kind: "castTriggeredReactionSpell",
+          procedureRef: rebuke.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+  });
+  return { rebuke, result };
+}
+
 test.for([false, true])(
   "a selected inner Ready Ray misses with outer Rebuke %s",
   (outerRebuke, { onTestFinished }) => {
@@ -938,6 +970,35 @@ test.for([false, true])(
     if (outerRebuke) {
       const pending = transactionNextAnswerForTest(missed);
       expect(returns.map(({ caster }) => caster)).toEqual([secondWizardId]);
+      const decision = nestedRayResponse(pending.session, wizardId);
+      expect(missed.resolution.envelope.frontier).toEqual(decision);
+      const comparison = restoreNestedRay(pending, resolveRay);
+      const { rebuke, result } = chooseNestedRebuke(comparison, decision);
+      const save = transactionHoleForTest(result, "savingThrowOutcome");
+      const wrongCaster = answer(
+        result,
+        rebuke.subject,
+        savingThrowOutcomeFill(save, [
+          { targetId: secondWizardId, succeeded: true, withoutRoll: true },
+        ]),
+      );
+      if (wrongCaster.tag !== "invalid" || wrongCaster.transaction === null)
+        throw new Error("Expected Rebuke to refuse the second Wizard's save.");
+      const rightCaster = settleBattleRuntimeTransaction({
+        session: wrongCaster.resolution.session,
+        transaction: wrongCaster.transaction,
+        operation: ordinary(
+          rebuke.subject,
+          savingThrowOutcomeFill(save, [
+            { targetId: wizardId, succeeded: true, withoutRoll: true },
+          ]),
+        ),
+      });
+      transactionHoleForTest(rightCaster, "rolledDice");
+      expect(returns.slice(1).map(({ caster }) => caster)).toEqual([
+        secondWizardId,
+      ]);
+      returns.length = 1;
       const old = settleBattleRuntimeTransaction({
         ...rolled,
         operation: ordinary(secondRay, miss),
@@ -949,9 +1010,7 @@ test.for([false, true])(
       nestedRayFinished(
         settleBattleRuntimeTransaction({
           ...pending,
-          operation: declineRayOperation(
-            nestedRayResponse(pending.session, wizardId),
-          ),
+          operation: declineRayOperation(decision),
         }),
         22,
       );
@@ -1041,48 +1100,26 @@ test.for(["decline", "rollback"] as const)(
       requireCombatant(retry.session.state, secondWizardId).hp,
     );
     if (reply === "decline") {
-      const pastB = transactionNextAnswerForTest(
-        settleBattleRuntimeTransaction({
-          ...retry,
-          operation: declineRayOperation(source),
-        }),
-      );
+      const returned = settleBattleRuntimeTransaction({
+        ...retry,
+        operation: declineRayOperation(source),
+      });
+      const pastB = transactionNextAnswerForTest(returned);
+      const decision = nestedRayResponse(pastB.session, wizardId);
+      expect(returned.resolution.envelope.frontier).toEqual(decision);
       expect(returns.map(({ caster }) => caster)).toEqual([secondWizardId]);
       nestedRayFinished(
         settleBattleRuntimeTransaction({
           ...pastB,
-          operation: declineRayOperation(
-            nestedRayResponse(pastB.session, wizardId),
-          ),
+          operation: declineRayOperation(decision),
         }),
         18,
       );
     } else {
-      const rebuke = source.choices.find(
-        (choice) =>
-          choice.kind === "nestedProcedure" &&
-          choice.subject.command === "castTriggeredReactionSpell",
+      const { rebuke, result: rebukePending } = chooseNestedRebuke(
+        retry,
+        source,
       );
-      if (
-        rebuke?.kind !== "nestedProcedure" ||
-        rebuke.subject.command !== "castTriggeredReactionSpell"
-      )
-        throw new Error("Expected the Fighter's offered Rebuke on Wizard B.");
-      const rebukePending = settleBattleRuntimeTransaction({
-        ...retry,
-        operation: {
-          kind: "interruptDecision",
-          fill: interruptDecisionFill(source.decisionHole, {
-            kind: "resolve",
-            responderId: fighterId,
-            choice: {
-              kind: "castTriggeredReactionSpell",
-              procedureRef: rebuke.subject.procedureRef,
-              fills: [],
-            },
-          }),
-        },
-      });
       const save = savingThrowOutcomeFill(
         transactionHoleForTest(rebukePending, "savingThrowOutcome"),
         [{ targetId: secondWizardId, succeeded: true, withoutRoll: true }],
@@ -1132,10 +1169,10 @@ test.for(["decline", "rollback"] as const)(
         tag: "defect",
         resolution: {
           message: expect.stringContaining("Injected outer Core read failure."),
-          envelope: before.envelope,
         },
       });
       expect(failed.resolution.session).toBe(fireRetry.session);
+      expect(failed.resolution.envelope).toEqual(before.envelope);
       expect(returns).toEqual([
         {
           caster: secondWizardId,
