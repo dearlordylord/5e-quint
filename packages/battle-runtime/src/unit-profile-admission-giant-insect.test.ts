@@ -1,5 +1,5 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L4-GIANT-INSECT giant_insect
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-creature-summoning
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit:giant_insect
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_SUMMONING
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT
 //

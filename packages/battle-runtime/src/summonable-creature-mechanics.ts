@@ -104,28 +104,31 @@ function settledCreature(
   cast: SummoningCast,
   overrides: CreatureStatBlockOverrides,
 ): SettledCreature | null {
+  const statBlock: CreatureStatBlock = {
+    ...mechanics.creature.statBlock,
+    ...overrides,
+  };
   const {
     displayName,
-    size,
-    creatureType,
+    size: _size,
+    creatureType: _creatureType,
+    languages: _languages,
     ac,
     hp,
     speeds: printedSpeeds,
     abilityScores,
     traits,
     senses,
-    languages,
     actions: printedActions,
     ...unsupportedFacts
-  }: CreatureStatBlock = { ...mechanics.creature.statBlock, ...overrides };
+  } = statBlock;
+  const kind = settledKind(statBlock);
   const armorClass = settledValue(ac, cast);
   const hitPoints = settledValue(hp, cast);
   const speeds = settledSpeeds(printedSpeeds, cast);
   const actions = settledActions(printedActions, cast);
   return Object.keys(unsupportedFacts).length > 0 ||
-    typeof size !== "string" ||
-    typeof creatureType !== "string" ||
-    !(languages === undefined || languages === "caster_languages") ||
+    kind === null ||
     armorClass === null ||
     hitPoints === null ||
     speeds === null ||
@@ -133,17 +136,28 @@ function settledCreature(
     ? null
     : {
         displayName,
-        size,
-        creatureType,
+        ...kind,
         ac: armorClass,
         hp: hitPoints,
         speeds,
         abilityScores,
         ...optionalProperty("traits", traits),
         ...optionalProperty("senses", senses),
-        ...optionalProperty("languages", languages),
         ...actions,
       };
+}
+
+/** One size, one creature type, and no languages but those its caster knows. */
+function settledKind({
+  size,
+  creatureType,
+  languages,
+}: Pick<CreatureStatBlock, "size" | "creatureType" | "languages">) {
+  return typeof size !== "string" ||
+    typeof creatureType !== "string" ||
+    !(languages === undefined || languages === "caster_languages")
+    ? null
+    : { size, creatureType, ...optionalProperty("languages", languages) };
 }
 
 function settledSpeeds(

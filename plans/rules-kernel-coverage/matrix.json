@@ -7320,13 +7320,17 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/statblock-attack-limit-support.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt"
       ],
-      "reason": "The QNT owner covers that only a hit gives the effect, that an object hit gives only the attacker's Advantage, which attack rolls have the Advantage and use it up, the turn boundary that ends each effect, that a Reaction to the hit's damage roll comes before the target loses its Reactions and a Reaction to the damage dealt after, and that two hits' Speed decreases add up. statblock-attack-limit-support reads the authored limits, stat-block-next-attack-roll gives the Advantage, stat-block-attack-limit gives the limits, and damage-apply applies them with the hit's damage. The runtime contract covers the SRD's attacks, misses, the turn each effect ends, object hits, Opportunity Attacks made and refused, readied attacks, Reactions to the damage roll and the damage, Multiattacks and the snapshot; it does not claim model-based sequencing parity.",
+      "reason": "The QNT owner covers that only a hit gives the effect, that an object hit gives only the attacker's Advantage, which attack rolls have the Advantage and use it up, the turn boundary that ends each effect, that a Reaction to the hit's damage roll comes before the target loses its Reactions and a Reaction to the damage dealt after, and that two hits' Speed decreases add up, and that a Speed reduced to 0 stays 0 beside them. statblock-attack-limit-support reads the authored limits, stat-block-next-attack-roll gives the Advantage, stat-block-attack-limit gives the limits, and damage-apply applies them with the hit's damage. The runtime contract covers the SRD's attacks, misses, the turn each effect ends, object hits, Opportunity Attacks made and refused, readied attacks, Reactions to the damage roll and the damage, Multiattacks and the snapshot; it does not claim model-based sequencing parity.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
@@ -7341,10 +7345,11 @@
         ".references/srd-5.2.1/monsters-A-Z.md#Balor",
         ".references/srd-5.2.1/monsters-A-Z.md#Frost Giant",
         ".references/srd-5.2.1/monsters-A-Z.md#Merfolk Skirmisher",
+        ".references/srd-5.2.1/spells.md#Giant Insect",
         "ASSUMPTIONS.md#A129",
         "ASSUMPTIONS.md#A137"
       ],
-      "title": "A Stat Block attack that hits gives the next attack roll against its target or by its attacker Advantage, keeps its target from taking Reactions, or decreases its target's Speed, until the turn its text names"
+      "title": "A Stat Block attack that hits gives the next attack roll against its target or by its attacker Advantage, keeps its target from taking Reactions, or decreases its target's Speed or reduces it to 0, until the turn its text names"
     },
     {
       "id": "BATTLE.ATTACK.THROWN_WEAPON_ATTACK",
@@ -10449,6 +10454,14 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
         },
         {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
+        },
+        {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-find-steed.mbt.qnt",
@@ -10476,9 +10489,10 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/spells.md#Giant Insect",
         ".references/srd-5.2.1/playing-the-game.md#Initiative"
       ],
-      "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
+      "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies or when the spell ends"
     },
     {
       "id": "BATTLE.SPELL.CREATURE_REANIMATION",

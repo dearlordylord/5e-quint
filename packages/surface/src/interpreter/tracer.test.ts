@@ -21,6 +21,7 @@ import enlargeReduceInput from "../../content/enlarge_reduce.json";
 import flameBladeInput from "../../content/flame_blade.json";
 import fighterWeaponMasteryInput from "../../content/fighter_weapon_mastery.json";
 import fighterTacticalShiftInput from "../../content/fighter_tactical_shift.json";
+import giantInsectInput from "../../content/giant_insect.json";
 import hasteInput from "../../content/haste.json";
 import heatMetalInput from "../../content/heat_metal.json";
 import huntersMarkInput from "../../content/hunters_mark.json";
@@ -2776,6 +2777,35 @@ describe("Surface trace interpreter", () => {
           to === "guardian_of_faith_save" && relation === "limits",
       ),
     ).toHaveLength(2);
+  });
+
+  test("renders the insects that Giant Insect can bring and where they appear", () => {
+    const labels = traceUnit(decodeUnitRecordSync(giantInsectInput)).nodes.map(
+      ({ label }) => label,
+    );
+    expect(labels).toContain(
+      "create_companion\nGiant Insect\nplacement: visible_unoccupied_space_within_range (caster)",
+    );
+    expect(
+      labels.filter((label) => label.startsWith("companion form")),
+    ).toEqual(
+      ["Centipede", "Spider", "Wasp"].map(
+        (insect) => `companion form\nGiant ${insect}`,
+      ),
+    );
+    const multiattack = (attacks: string) =>
+      `direct_apply [action 1: Multiattack]\nmultiattack: half the spell's level (round down)× ${attacks}`;
+    expect(
+      labels.filter((label) => label.includes("[action 1: Multiattack]")),
+    ).toEqual(
+      ["Poison Jab", "Poison Jab or Web Bolt", "Poison Jab"].map(multiattack),
+    );
+    expect(
+      labels.filter((label) => label.includes("Web Bolt]\nranged")),
+    ).toHaveLength(1);
+    expect(labels).toContain(
+      "reduce_speed_to_zero\nuntil source_next_turn_start",
+    );
   });
 
   test("renders Conjure Animals pack occurrence, caster movement, visible-creature triggers, and shared per-turn fence", () => {

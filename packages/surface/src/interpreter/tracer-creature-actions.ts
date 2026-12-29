@@ -74,17 +74,14 @@ export function traceSpawnedCreature(
   edges.push({ from: ctx.procId, to: createId, relation: "grants" });
   edges.push({ from: createId, to: compId, relation: "attaches_to" });
 
-  if (m.mode !== undefined) {
-    const modeId = ids("chz");
-    nodes.push({
-      id: modeId,
-      category: "procedure",
-      atomKind: "choose",
-      label: `choose\n${m.mode.label}\n${m.mode.options.map((o) => o.displayName).join(" | ")}`,
-    });
-    edges.push({ from: ctx.procId, to: modeId, relation: "prompts" });
-    edges.push({ from: modeId, to: compId, relation: "modifies" });
-  }
+  const creatureCtx = {
+    procId: ctx.procId,
+    slotId: ctx.slotId,
+    nodes,
+    edges,
+    ids,
+  };
+  if (m.mode !== undefined) traceCreatureMode(creatureCtx, compId, m.mode);
 
   if (m.control !== undefined) {
     const cmdId = ids("eff");
@@ -109,26 +106,57 @@ export function traceSpawnedCreature(
     edges.push({ from: compId, to: damageEndId, relation: "triggers" });
   }
 
-  if (m.creature.kind === "inline") {
-    for (const [slot, kind] of [
-      [m.creature.statBlock.actions, "action"],
-      [m.creature.statBlock.bonusActions, "bonus_action"],
-      [m.creature.statBlock.reactions, "reaction"],
-    ] as const) {
-      if (slot === undefined) continue;
-      traceCreatureActions(
-        {
-          procId: ctx.procId,
-          compId,
-          slotId: ctx.slotId,
-          kind,
-          nodes,
-          edges,
-          ids,
-        },
-        slot,
-      );
-    }
+  if (m.creature.kind === "inline")
+    traceEveryActionKind({ ...creatureCtx, compId }, m.creature.statBlock);
+}
+
+/** The forms to choose from, and the actions that only one of them has. */
+function traceCreatureMode(
+  ctx: Omit<CreatureCtx, "compId" | "kind">,
+  compId: TraceNodeId,
+  { label, options }: NonNullable<SpawnedCreaturePayload["mode"]>,
+): void {
+  const modeId = ctx.ids("chz");
+  ctx.nodes.push({
+    id: modeId,
+    category: "procedure",
+    atomKind: "choose",
+    label: `choose\n${label}\n${options.map((o) => o.displayName).join(" | ")}`,
+  });
+  ctx.edges.push({ from: ctx.procId, to: modeId, relation: "prompts" });
+  ctx.edges.push({ from: modeId, to: compId, relation: "modifies" });
+  for (const { displayName, overrides } of options) {
+    if (!hasActions(overrides)) continue;
+    const formId = ctx.ids("cmp");
+    ctx.nodes.push({
+      id: formId,
+      category: "attachment",
+      atomKind: "companion",
+      label: `companion form\n${displayName}`,
+    });
+    ctx.edges.push({ from: modeId, to: formId, relation: "modifies" });
+    traceEveryActionKind({ ...ctx, compId: formId }, overrides);
+  }
+}
+
+type ActionsByKind = Pick<
+  CreatureStatBlock,
+  "actions" | "bonusActions" | "reactions"
+>;
+
+const hasActions = ({ actions, bonusActions, reactions }: ActionsByKind) =>
+  [actions, bonusActions, reactions].some((slot) => slot !== undefined);
+
+function traceEveryActionKind(
+  ctx: Omit<CreatureCtx, "kind">,
+  { actions, bonusActions, reactions }: ActionsByKind,
+): void {
+  for (const [slot, kind] of [
+    [actions, "action"],
+    [bonusActions, "bonus_action"],
+    [reactions, "reaction"],
+  ] as const) {
+    if (slot !== undefined) traceCreatureActions({ ...ctx, kind }, slot);
   }
 }
 

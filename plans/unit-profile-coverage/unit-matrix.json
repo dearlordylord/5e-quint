@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 602,
-      "numerator": 511,
+      "denominator": 603,
+      "numerator": 512,
       "percent": "84.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 690,
-      "numerator": 598,
+      "denominator": 691,
+      "numerator": 599,
       "percent": "86.7%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 599
+      "value": 600
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 319,
@@ -143,8 +143,8 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 599,
-      "numerator": 599,
+      "denominator": 600,
+      "numerator": 600,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 512,
+      "denominator": 513,
       "numerator": 319,
-      "percent": "62.3%"
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -11480,10 +11480,12 @@
         "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell, or one that lasts while its caster concentrates, with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance, also when the spell ends (ASSUMPTIONS A222), and whether the caster sees the space if the spell says so. The table gives the creature's id, its unoccupied space and distance and the caster's view of it, and decides what it does.",
       "taskRefs": [
         "SPELLS-L2-FIND-STEED-QNT",
-        "SPELLS-L2-FIND-STEED"
+        "SPELLS-L2-FIND-STEED",
+        "SPELLS-L4-GIANT-INSECT-QNT",
+        "SPELLS-L4-GIANT-INSECT"
       ],
       "title": "Spell invocation brings one creature with an inline Stat Block into the battle, in one of the forms the spell lists",
       "verificationOwners": [
@@ -11494,6 +11496,14 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
         },
         {
           "kind": "focused-mbt",
@@ -16957,7 +16967,7 @@
             "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
+            "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies or when the spell ends"
           }
         ],
         "profileId": "spell.invocation-creature-summoning",
@@ -33659,6 +33669,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The summoning model also needs the caster to see the space if the spell says so, and takes a creature away when the spell that brought it ends if the spell says so.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L4-GIANT-INSECT-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Giant Insect from its Surface record; bring in each form with the Armor Class, Hit Points, Speeds, senses and attacks of its slot level; refuse a space past 60 feet, one that the caster doesn't see and one whose view is left out; make half the spell's level attacks with Multiattack, in any mix; keep Web Bolt's target at Speed 0 until the insect's next turn; and take the insect away when Concentration ends.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L4-GIANT-INSECT"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The enclosing barrier model encloses a creature that fits and is willing or fails its save, lets nothing get between it and another creature, gives it half its Speed to roll and none to move, and ends the spell on a recast, for another barrier, with Concentration and by teleportation.",
       "profileIds": [
         "spell.invocation-enclosing-barrier"
@@ -33799,12 +33825,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 257,
-        "installedUnitDenominator": 257,
+        "executableUnitDenominator": 258,
+        "installedUnitDenominator": 258,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 256,
-        "profileSubsetSupportedUnits": 94,
+        "profileFactDenominator": 257,
+        "profileSubsetSupportedUnits": 95,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
@@ -64968,10 +64994,12 @@
             "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell, or one that lasts while its caster concentrates, with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance, also when the spell ends (ASSUMPTIONS A222), and whether the caster sees the space if the spell says so. The table gives the creature's id, its unoccupied space and distance and the caster's view of it, and decides what it does.",
           "taskRefs": [
             "SPELLS-L2-FIND-STEED-QNT",
-            "SPELLS-L2-FIND-STEED"
+            "SPELLS-L2-FIND-STEED",
+            "SPELLS-L4-GIANT-INSECT-QNT",
+            "SPELLS-L4-GIANT-INSECT"
           ],
           "title": "Spell invocation brings one creature with an inline Stat Block into the battle, in one of the forms the spell lists",
           "verificationOwners": [
@@ -64982,6 +65010,14 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -73752,6 +73788,7 @@
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
+          "packages/mcp/src/giant-insect-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
@@ -83812,6 +83849,153 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/fabricate.json",
       "unitId": "fabricate"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "companion-control-boundary",
+          "owner": "battle-runtime creature summoning owner plus table and controller of the insect",
+          "reason": "The runtime owns spell admission, resource spend, the caster's sight of the space, the insect's Stat Block, turn, attacks and disappearance. The insect's space and id, the caster's view of that space, and what the insect does on its turn are the table's."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future owner of summoned creatures' Bonus Actions",
+              "reason": "The Surface record leaves this action out, so the centipede's Stat Block doesn't offer it."
+            },
+            "mechanic": "the centipede's Venomous Spew, a Bonus Action whose failed save gives the Poisoned condition"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table and controller of the insect",
+              "reason": "The caster's commands cost no action, so whoever plays the insect takes the Dodge action and moves it when the caster gives none."
+            },
+            "mechanic": "the Dodge action and the movement to avoid danger of an insect that gets no command"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table spatial owner",
+              "reason": "The table knows the surfaces, and the battle asks for no check to climb them."
+            },
+            "mechanic": "Spider Climb, which lets the insect climb difficult surfaces and ceilings without an ability check"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future readied summoning spell owner",
+              "reason": "The Ready action offers only the spell procedures it can release, and a summoning isn't among them."
+            },
+            "mechanic": "casting the spell as a Readied spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table spatial owner",
+              "reason": "The battle doesn't know which creatures that a spell made stand inside the aura. The table does, and leaves such an insect out of play."
+            },
+            "mechanic": "suppressing the insect inside an Antimagic Field's aura"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-creature-summoning"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Giant Insect admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting with a level-4-or-higher Spell Slot from the authored SRD Giant Insect Unit, with Concentration for up to 10 minutes",
+          "the caster's choice of a centipede, spider or wasp in an unoccupied space within 60 feet that the caster sees",
+          "the insect's Armor Class and Hit Points for the level of the slot, its Speeds (Fly for the wasp only), Darkvision 60 feet, Passive Perception 12, and its caster's languages, which it understands",
+          "the insect's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A215)",
+          "Multiattack: attacks equal to half the spell's level, rounded down, with Poison Jab and, for the spider, Web Bolt in any mix",
+          "Poison Jab and Web Bolt with the caster's spell attack modifier and the spell's level in their damage",
+          "Web Bolt reduces its target's Speed to 0 until the start of the insect's next turn",
+          "the insect disappears when it drops to 0 Hit Points or when the spell ends, as another casting or lost Concentration ends it (ASSUMPTIONS A222)"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-GIANT-INSECT"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-summoning",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell, or one that lasts while its caster concentrates, with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance, also when the spell ends (ASSUMPTIONS A222), and whether the caster sees the space if the spell says so. The table gives the creature's id, its unoccupied space and distance and the caster's view of it, and decides what it does.",
+          "taskRefs": [
+            "SPELLS-L2-FIND-STEED-QNT",
+            "SPELLS-L2-FIND-STEED",
+            "SPELLS-L4-GIANT-INSECT-QNT",
+            "SPELLS-L4-GIANT-INSECT"
+          ],
+          "title": "Spell invocation brings one creature with an inline Stat Block into the battle, in one of the forms the spell lists",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/giant_insect.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/giant-insect-played.test.ts"
+        ]
+      },
+      "unitId": "giant_insect"
     },
     {
       "catalogAdmission": {
