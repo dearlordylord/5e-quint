@@ -1,7 +1,8 @@
 # Ordinary Move through Spike Growth, Ready Ray and return
 
-The tested Runtime source is `44f6a85b54a3c6c813eaeeb9ec4ba6193e11982b`
-on `exp/1349-ordinary-move-spike-ray`. It starts from the checked
+The initial Runtime games and causal controls use
+`44f6a85b54a3c6c813eaeeb9ec4ba6193e11982b` on
+`exp/1349-ordinary-move-spike-ray`. The branch starts from the checked
 `eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe` checkpoint. The older
 [`eff41dd235` evidence][earlier] already established the missing damage
 response after an ordinary Move. The new checks play the
@@ -38,6 +39,21 @@ Node 24.22.3 and pnpm 10.29.3. [Raw log][positive]
   applies the second Spike roll to reach 11 HP, and reports its own
   result. The offered End Turn changes the active participant to the
   Druid while the Ray's Speed reduction remains.
+
+## Static quality
+
+The first complexity run on `b9ea7e9665` reported four new functions over
+the limit. The subsequent change isolates movement admission, child
+movement accumulation and retained-owner validation without changing the
+checkpoint merge or the two fixtures. That change passed complexity and
+exposed an annotation that widened the retained nonempty outcome arrays.
+The final source keeps those types through the accumulator.
+[First complexity log][complexity-first] [First requalification][types-first]
+
+The qualification source `5917906941d71d24d51e5d3d4b51bb1e36375b77`
+passes the full Runtime TypeScript check and both games again. It meets
+the exact complexity baseline of 447 violations in 198 files. The baseline and configuration match the base. The two control
+patches also apply cleanly to this source. [Qualification log][qualification]
 
 ## Causal controls
 
@@ -78,8 +94,13 @@ positive source for reproduction.
 The mutation runs use the same lock and omit the Runtime typecheck. This
 qualification covers the in-memory retained Runtime transaction. The new
 movement outcomes still need codec regeneration and persistence checks on MCP,
-and the new composition still needs independent Quint MBT. Default Core
-route selection and the checked unified checkpoint remain as they were.
+and the new composition still needs independent Quint MBT. The nested
+fixture covers a parent with an already collected movement. A separately
+reported movement under a Tactical Shift healing completion has a different
+ordering boundary. Tactical Shift publishes its own movement at its
+completion, so a generic prefix from a child could put the child's movement
+first. This is a source concern with no executed case in this receipt.
+The receipt qualifies the isolated Runtime candidate.
 
 [earlier]: ../../spike-runtime-admission/README.md
 [direct]: ../ordinary-move-spike-ray-expectations.md
@@ -89,3 +110,6 @@ route selection and the checked unified checkpoint remain as they were.
 [drop-log]: drop-child-3181-arm.log
 [miss-patch]: core-forced-miss.patch
 [miss-log]: core-miss-aae3-arm.log
+[complexity-first]: complexity-first-b9ea-arm.log
+[types-first]: type-first-19e8-arm.log
+[qualification]: qualification-5917-arm.log

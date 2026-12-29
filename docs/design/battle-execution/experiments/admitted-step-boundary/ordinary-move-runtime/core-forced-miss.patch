@@ -12,7 +12,7 @@ index e47a79aa56..4ef68abc8d 100644
 +    return yield* operations.miss(roll);
    yield* operations.defend(roll);
    if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
- 
+
 diff --git a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
 index a3fca4c4ad..273f335661 100644
 --- a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
