@@ -24,7 +24,10 @@ import {
   type McpPlaySessionRoot,
 } from "./composition-root.ts";
 import { castsAt } from "./damage-reaction-answers.test-support.ts";
-import { JsonSchema } from "./damage-reaction-played.test-support.ts";
+import {
+  JsonSchema,
+  OtherSubjectPendingSchema,
+} from "./damage-reaction-played.test-support.ts";
 import { Table } from "./damage-reaction-table.test-support.ts";
 import { generatedDiceSeed } from "./dice-sampling-service.ts";
 import { movesBy } from "./movement-answers.test-support.ts";
@@ -313,7 +316,36 @@ test(
           async (table) => {
             const restored = await table.played("read_battle_state", {});
             expect(envelope(restored)).toEqual(envelope(paused.played));
-            const declined = await table.declinesFor(restored, WIZARD_A);
+            const { choices, decisionHole } = envelope(restored).frontier;
+            const offeredRay = choices
+              ?.map(({ choice }) => choice?.subject)
+              .find(
+                (subject) =>
+                  subject?.command === "releaseReadiedSpell" &&
+                  subject.readiedSpellCasterId === WIZARD_A,
+              );
+            assert(decisionHole && offeredRay);
+            const decline = {
+              kind: "interruptDecision",
+              holeId: decisionHole.holeId,
+              value: { kind: "decline", responderId: WIZARD_A },
+            };
+            const refusal = await table.call("fill_battle_hole", {
+              subject: offeredRay,
+              fill: decline,
+            });
+            expect(refusal.refused).toBe(true);
+            expect(refusal.text).toContain("BATTLE_FILL_SUBJECT_MISMATCH");
+            expect(recordFrom(consumerRepo, id)).toEqual(paused.record);
+            const { pendingSubject } = Schema.decodeUnknownSync(
+              OtherSubjectPendingSchema,
+            )(refusal.json).operation.result.details;
+            expect(pendingSubject).toMatchObject({
+              tag: "runtimeCommand",
+              command: "move",
+              actorId: MOVER,
+            });
+            const declined = await table.answer(pendingSubject, decline);
             expect(creature(declined, WIZARD_A).reactionAvailable).toBe(true);
             expect(creature(declined, MOVER)).toMatchObject({
               hp: 22,
