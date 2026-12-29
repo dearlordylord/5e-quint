@@ -62,3 +62,15 @@ also attaches synthetic member provenance before production Runtime replay.
 That parity evidence comes from the checked-in publication. This probe
 establishes fresh Dhall publication and its first native boundary. It adds
 no Core, Quint, or MCP play result.
+
+## What should the repository's SRD entry do?
+
+The SRD experiment renames the member ID and display name, replaces the ID in
+the publication membership, and points the level-1 Rogue grant and Cunning
+Strike trigger at it. The source retains its genuine per-member SRD citation.
+Publication must install that member in the ordinary catalog. The level-5
+Rogue must receive the renamed 3d6 rider, pay one of its dice for Trip and
+roll the remaining 2d6. With weapon and damage dice showing 2, Dexterity +3
+gives 9 damage. The Ogre fails its one Trip save and becomes Prone. End Turn
+must hand initiative to the ally, then End Battle must succeed. The experiment
+uses the production MCP catalog without a test-host grant override.
