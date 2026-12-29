@@ -12,6 +12,7 @@ import {
 import * as battleActs from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
+import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import * as damageRelationships from "./battle-reducer/damage-relationship-decisions.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
@@ -2190,10 +2191,10 @@ test("native and selected Ready Ray remove actual Darkness before Tactical Shift
     expect(darkness.concentration?.sourceProcedureRef, name).toBe(
       darkness.effect?.sourceProcedureRef,
     );
-    const initialConditions = requireCombatant(
+    const initialConditions = combatantConditions(
       session.state,
-      fighterId,
-    ).conditions;
+      requireCombatant(session.state, fighterId),
+    );
 
     const spikeDamage = answerFighterConcentration(
       openSpikeRoll({ ...setup, session }),
@@ -2211,8 +2212,30 @@ test("native and selected Ready Ray remove actual Darkness before Tactical Shift
     const rayDamage = answer(rolled, ray, damage);
     const response = answerFighterConcentration(rayDamage, false);
     const waiting = response.resolution.session.state;
-    const decision = readyRayResponse(response.resolution.session);
-    expect(response.resolution.envelope.frontier, name).toEqual(decision);
+    const decision = response.resolution.envelope.frontier;
+    if (
+      decision.kind !== "interruptDecision" ||
+      decision.trigger !== "afterDamage"
+    )
+      throw new Error(
+        `Expected ${name} Ray to offer the Fighter a response before healing.`,
+      );
+    expect(decision.decisionHole.eligibleResponders, name).toEqual([fighterId]);
+    expect(decision.choices, name).toMatchObject([
+      {
+        kind: "nestedProcedure",
+        subject: {
+          command: "castTriggeredReactionSpell",
+          reactorId: fighterId,
+        },
+      },
+    ]);
+    expect(currentInterruptCheckpoint(waiting), name).toMatchObject({
+      trigger: "afterDamage",
+      damageSourceId: wizardId,
+      damagedId: fighterId,
+      damageAmount: 4,
+    });
     expect(fighterState(waiting), name).toEqual({
       hp: 14,
       speed: 20,
@@ -2220,9 +2243,10 @@ test("native and selected Ready Ray remove actual Darkness before Tactical Shift
     });
     const ended = { concentration: null, effect: undefined, zones: [] };
     expect(fighterDarkness(waiting), name).toEqual(ended);
-    expect(requireCombatant(waiting, fighterId).conditions, name).toEqual(
-      initialConditions,
-    );
+    expect(
+      combatantConditions(waiting, requireCombatant(waiting, fighterId)),
+      name,
+    ).toEqual(initialConditions);
 
     const healed = declineRayResponse(
       transactionNextAnswerForTest(response),
