@@ -1,0 +1,51 @@
+Scope: all 15 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +775
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 775, reused 361, downloaded 0, added 0
+Progress: resolved 775, reused 772, downloaded 0, added 773
+Progress: resolved 775, reused 772, downloaded 0, added 775, done
+
+devDependencies:
++ @dnd/battle-runtime 0.0.0 <- packages/battle-runtime
++ @dnd/character-creation-runtime 0.0.0 <- packages/character-creation-runtime
++ @dnd/character-sheet-runtime 0.0.0 <- packages/character-sheet-runtime
++ @effect/ai-typesafe 4.1.4
++ @effect/platform-node 4.1.4
++ @informalsystems/quint 0.35.1
++ @modelcontextprotocol/sdk 1.29.0
++ @types/node 22.19.15
++ @typescript/native <- typescript 7.1.2
++ @typescript/native-7.0 <- typescript 7.0.2
++ @vitest/coverage-v8 4.1.11
++ effect 4.1.4
++ esbuild 0.27.4
++ fast-check 3.23.2
++ globals 16.5.0
++ husky 9.1.7
++ jscpd 4.0.8
++ lint-staged 16.4.0
++ madge 8.0.0
++ oxlint 1.99.0
++ oxlint-tsgolint 7.1.2000
++ prettier 3.8.1
++ redis 6.2.1
++ traits 0.5.16
++ tsx 4.21.0
++ turbo 2.9.5
++ typescript 5.9.3
++ vitest 4.1.11
+
+. preinstall$ node scripts/package-manager-policy.mjs
+. preinstall: Done
+. prepare$ husky
+. prepare: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: protobufjs@7.6.5.                                   │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 4.5s using pnpm v10.29.3

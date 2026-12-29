@@ -1,0 +1,16 @@
+Scope: all 15 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+. preinstall$ node scripts/package-manager-policy.mjs
+. preinstall: Done
+. prepare$ husky
+. prepare: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: protobufjs@7.6.5.                                   │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 2.3s using pnpm v10.29.3
