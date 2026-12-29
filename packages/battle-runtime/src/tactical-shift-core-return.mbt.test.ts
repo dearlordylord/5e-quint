@@ -7,6 +7,7 @@ import {
   characterLevel,
   proficiencyBonusForCharacterLevel,
 } from "@dnd/shared/types";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { expect, it, vi } from "vitest";
 import {
@@ -42,6 +43,7 @@ import {
   battleId,
   cantripSpellInvocationRef,
   characterSeed,
+  characterSpellInvocationRefForProcedureRefForTest,
   damageRollFill,
   damageRollFillWithGroups,
   findAct,
@@ -70,7 +72,11 @@ import { combatantId, type CombatantId } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
 import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
-import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  hellishRebukeUnitId,
+  shieldUnitId,
+  spikeGrowthUnitId,
+} from "./unit-profile-admission-catalog.test-support.ts";
 import {
   movementHazardTerrainAsAsked,
   spellAct,
@@ -160,12 +166,53 @@ function damageReceipt(damage: BattleDamageResult | undefined) {
       };
 }
 
+function shieldFromMagicInitiate() {
+  const wizard = unitLibrary.requireUnit("class_wizard");
+  const feat = unitLibrary.requireUnit("feat_magic_initiate_wizard");
+  if (
+    wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
+    wizard.spellcasting?.kind !== "wizard_spellcasting_creation" ||
+    feat.kind !== "feat"
+  )
+    throw new Error("Expected canonical Wizard and Magic Initiate.");
+
+  const shield = spellRecord(shieldUnitId);
+  const cantrips = [spellRecord("ray_of_frost"), spellRecord("acid_splash")];
+  return {
+    access: {
+      source: {
+        tag: "feat",
+        sourceUnit: feat,
+        spellList: {
+          className: "wizard",
+          ...classSpellListForSpellcastingClassRecord(wizard),
+        },
+      },
+      spellcastingAbilityModifier: 3,
+      cantrips,
+      levelOneSpell: shield,
+    },
+    references: [feat, shield, ...cantrips].map((unit) => ({
+      unit,
+      supportProfiles: [],
+    })),
+    resource: {
+      unit: feat,
+      spellAccessFreeCast: { spellId: shield.id, count: 1 },
+      usesRemaining: 1,
+    },
+  } as const;
+}
+
 function initialBattle(
   maxHp: number,
   tempHp: number,
   withDamageReaction = false,
   twoWizards = false,
+  withShield = false,
 ) {
+  const shield = withShield ? shieldFromMagicInitiate() : undefined;
   const wizard = (id: CombatantId, initiative: number) =>
     characterSeed({
       combatantId: id,
@@ -225,14 +272,19 @@ function initialBattle(
                 proficiencyBonus: proficiencyBonusForCharacterLevel(
                   characterLevel(6),
                 ),
+                spellAccesses: shield === undefined ? [] : [shield.access],
               },
             }
           : { d20Statistics: testCharacterD20Statistics({ dex: 16 }) }),
         currentHp: 22,
         maxHp,
         tempHp,
-        resources: [resource()],
+        resources: [
+          resource(),
+          ...(shield === undefined ? [] : [shield.resource]),
+        ],
         characterUnitRefs: [
+          ...(shield?.references ?? []),
           supportedBattleUnitRef(
             unitLibrary.requireUnit("fighter_tactical_shift"),
           ),
@@ -267,6 +319,7 @@ function tacticalShiftFixture(
   withDamageReaction = false,
   twoWizards = false,
   resolveSelectedRay = resolveRay,
+  withShield = false,
 ) {
   return () => {
     let session: BattleRuntimeSession;
@@ -287,6 +340,7 @@ function tacticalShiftFixture(
     > | null = null;
     let rayResolverCalls = 0;
     let rayDamage: BattleFill | undefined;
+    let rayAttack: BattleFill | undefined;
     let firstResponse:
       | {
           session: BattleRuntimeSession;
@@ -331,7 +385,7 @@ function tacticalShiftFixture(
       }
       session = result.resolution.session;
       transaction = result.tag === "settled" ? null : result.transaction;
-      if (twoWizards) {
+      if (twoWizards || withShield) {
         publishedFrontier =
           result.tag === "needsHoles"
             ? result.resolution.envelope.frontier
@@ -420,9 +474,43 @@ function tacticalShiftFixture(
       return next;
     }
 
+    function shieldDecision() {
+      const next = frontier();
+      if (next?.kind !== "interruptDecision" || next.trigger !== "attackHit")
+        throw new Error("Expected the Fighter's Shield decision.");
+      return next;
+    }
+
+    function offeredReaction(
+      decision: ReturnType<typeof shieldDecision>,
+      spellId: typeof shieldUnitId | typeof hellishRebukeUnitId,
+    ) {
+      for (const choice of decision.choices) {
+        if (
+          choice.kind !== "nestedProcedure" ||
+          choice.subject.command !== "castTriggeredReactionSpell" ||
+          choice.subject.reactorId !== F
+        )
+          continue;
+        const invocation = characterSpellInvocationRefForProcedureRefForTest(
+          session,
+          F,
+          choice.subject.procedureRef,
+        );
+        if (invocation.spellId === spellId) return { choice, invocation };
+      }
+      throw new Error(`Expected an actual offer of ${spellId}.`);
+    }
+
     const fixture = {
       initOrdinaryHit: () => {
-        session = initialBattle(40, 0, withDamageReaction, twoWizards);
+        session = initialBattle(
+          40,
+          0,
+          withDamageReaction,
+          twoWizards,
+          withShield,
+        );
       },
       initBufferedHit: () => {
         session = initialBattle(25, 2);
@@ -804,9 +892,11 @@ function tacticalShiftFixture(
         const attack = hole("attackRoll");
         expect(attack.attackBonus).toBe(5);
         const before = rayResolverCalls;
-        answer(
-          attackRollFill(attack, { naturalD20: natural, total: natural + 5 }),
-        );
+        rayAttack = attackRollFill(attack, {
+          naturalD20: natural,
+          total: natural + 5,
+        });
+        answer(rayAttack);
         expect(rayResolverCalls).toBeGreaterThan(before);
       },
       doRollRayDamage({ cold }: { readonly cold: number }) {
@@ -858,6 +948,123 @@ function tacticalShiftFixture(
             responderId: F,
           }),
         });
+      },
+      restoreShield() {
+        const decision = shieldDecision();
+        const state = session.state;
+        const retained = Result.getOrThrow(
+          retainBattleRuntimeContinuation(session, transaction),
+        );
+        ({ session, transaction } = Result.getOrThrow(
+          restoreBattleRuntimeContinuation(
+            structuredClone(retained),
+            undefined,
+            new Map([[implementationId, selectedRay]]),
+          ),
+        ));
+        expect(session.state).toEqual(state);
+        expect(shieldDecision()).toEqual(decision);
+      },
+      rejectStaleShieldAttack() {
+        const decision = shieldDecision();
+        const state = session.state;
+        if (ray === null || rayAttack === undefined)
+          throw new Error("Expected the accepted Ready Ray attack answer.");
+        const refused = settleBattleRuntimeTransaction({
+          session,
+          transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: ray,
+            fills: [rayAttack],
+          },
+        });
+        if (refused.tag !== "invalid" || refused.transaction === null)
+          throw new Error(
+            `Expected a refusal with the Shield offer outstanding; got ${refused.tag}.`,
+          );
+        session = refused.resolution.session;
+        transaction = refused.transaction;
+        expect(session.state).toEqual(state);
+        expect(shieldDecision()).toEqual(decision);
+      },
+      answerShield(use: boolean) {
+        const decision = shieldDecision();
+        const { choice, invocation } = offeredReaction(decision, shieldUnitId);
+        expect(invocation.tag).toBe("spellAccessFreeCast");
+        submit({
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(
+            decision.decisionHole,
+            use
+              ? {
+                  kind: "resolve",
+                  responderId: F,
+                  choice: {
+                    kind: "castTriggeredReactionSpell",
+                    procedureRef: choice.subject.procedureRef,
+                    fills: [],
+                  },
+                }
+              : { kind: "decline", responderId: F },
+          ),
+        });
+      },
+      getShieldView() {
+        expect(frontier()).toEqual(publishedFrontier);
+        const next = publishedFrontier;
+        const fighter = creature(session, F);
+        const fighterSnapshot = snapshotBattle(session.state).combatants.find(
+          ({ combatantId }) => combatantId === F,
+        );
+        const pool = session.context.characters
+          .get(F)
+          ?.resourceOwnership.find(
+            ({ purpose }) =>
+              purpose.tag === "spellAccessFreeCast" &&
+              purpose.spellId === shieldUnitId,
+          );
+        const uses = fighter.origin.resources.find(
+          ({ resourcePoolRef }) => resourcePoolRef === pool?.resourcePoolRef,
+        )?.usesRemaining;
+        const pactSlot = fighter.origin.spellcasting?.spellSlots.find(
+          ({ slotPool }) => slotPool === "pactMagic",
+        );
+        if (
+          fighterSnapshot === undefined ||
+          uses === undefined ||
+          pactSlot === undefined
+        )
+          throw new Error(
+            "Expected the Fighter's AC, Shield free cast and Pact slot.",
+          );
+        const checkpoint = currentInterruptCheckpoint(session.state);
+        const acceptedRoll =
+          checkpoint?.trigger === "attackHit"
+            ? checkpoint.attackRoll
+            : undefined;
+        const isShield =
+          next?.kind === "interruptDecision" && next.trigger === "attackHit";
+        const isRebuke =
+          next?.kind === "interruptDecision" && next.trigger === "afterDamage";
+        const reaction = isShield
+          ? offeredReaction(next, shieldUnitId).invocation
+          : isRebuke
+            ? offeredReaction(next, hellishRebukeUnitId).invocation
+            : undefined;
+        return {
+          armorClass: fighterSnapshot.armorClass,
+          shieldUses: uses,
+          pactSpent: pactSlot.expended,
+          fighterReaction: fighter.reactionAvailable,
+          acceptedTotal: acceptedRoll?.total ?? 0,
+          acceptedNatural:
+            acceptedRoll?.d20TestRoll.tag === "single"
+              ? acceptedRoll.d20TestRoll.naturalD20
+              : 0,
+          offeredSpell: reaction?.spellId ?? "",
+          offeredPayment: reaction?.tag ?? "",
+        };
       },
       doFighterEndTurn: () => endTurn(F),
       getCurrentDamageReceipt() {
@@ -1391,6 +1598,133 @@ for (const { init, maxSteps } of [
         maxSteps,
         needsAllSteps: true,
         stateCheck: stateCheck(decodeNestedView, (expected, actual) => {
+          expect(actual).toEqual(expected);
+          return true;
+        }),
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+}
+
+const shieldActions = {
+  initAcceptShield: {},
+  initDeclineShield: {},
+  doAnswerAttack: { natural: mbtPickSchemas.int },
+  doRestoreShield: {},
+  doRefuseStaleAttack: {},
+  doAcceptShield: {},
+  doDeclineShield: {},
+  doAnswerCold: { cold: mbtPickSchemas.int },
+  doDeclineRebuke: {},
+  doFighterEndTurn: {},
+} as const;
+
+function decodeShieldView(raw: unknown) {
+  const view = quintRecordField(quintStateRecord(raw), "view");
+  const count = (field: string) => numberFromQuintInt(view[field], field);
+  return {
+    actor: stringField(view, "actor"),
+    frontier: stringField(view, "frontier"),
+    hp: count("hp"),
+    speed: count("speed"),
+    armorClass: count("armorClass"),
+    shieldUses: count("shieldUses"),
+    pactSpent: count("pactSpent"),
+    fighterReaction: booleanField(view, "fighterReaction"),
+    wizardReaction: booleanField(view, "wizardReaction"),
+    druidConcentrating: booleanField(view, "druidConcentrating"),
+    acceptedNatural: count("acceptedNatural"),
+    acceptedTotal: count("acceptedTotal"),
+    offeredSpell: stringField(view, "offeredSpell"),
+    offeredPayment: stringField(view, "offeredPayment"),
+    bonusAvailable: booleanField(view, "bonusAvailable"),
+    secondWindUses: count("secondWindUses"),
+    movementCount: count("movementCount"),
+    movementCost: count("movementCost"),
+    normalMoveBudget: count("normalMoveBudget"),
+    regularMovementSpent: count("regularMovementSpent"),
+  };
+}
+
+for (const { init, maxSteps } of [
+  { init: "initAcceptShield", maxSteps: 5 },
+  { init: "initDeclineShield", maxSteps: 7 },
+] as const) {
+  it(
+    `matches Quint for Shield against the same selected Ready Ray roll (${init})`,
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-ready-ray-shield.mbt.qnt",
+        ),
+        init,
+        step: "step",
+        driver: defineDriver(shieldActions, () => {
+          const fixture = tacticalShiftFixture(true, false, resolveRay, true)();
+          function start() {
+            fixture.initOrdinaryHit();
+            fixture.doCastSpikeGrowth();
+            fixture.doDruidEndTurn();
+            fixture.doReadyRay();
+            fixture.doWizardEndTurn();
+            fixture.doOfferSecondWind();
+            fixture.doRollHealing({ healingDie: 3 });
+            fixture.doUseSecondWind();
+            fixture.doChooseMoveFirst();
+            fixture.doMoveThroughSpikes();
+            fixture.doRollSpikeDamage({ firstSpikeDie: 2, secondSpikeDie: 2 });
+            fixture.doReleaseRay();
+            fixture.doTargetRay();
+          }
+          return {
+            initAcceptShield: start,
+            initDeclineShield: start,
+            doAnswerAttack: fixture.doCorrectRayAttack,
+            doRestoreShield: fixture.restoreShield,
+            doRefuseStaleAttack: fixture.rejectStaleShieldAttack,
+            doAcceptShield: () => fixture.answerShield(true),
+            doDeclineShield: () => fixture.answerShield(false),
+            doAnswerCold: fixture.doRollRayDamage,
+            doDeclineRebuke: fixture.declineRebuke,
+            doFighterEndTurn: fixture.doFighterEndTurn,
+            getState() {
+              const {
+                actor,
+                frontier,
+                hp,
+                speed,
+                wizardReaction,
+                druidConcentrating,
+                bonusAvailable,
+                secondWindUses,
+                movementCount,
+                movementCost,
+                normalMoveBudget,
+                regularMovementSpent,
+              } = fixture.getState();
+              return {
+                actor,
+                frontier,
+                hp,
+                speed,
+                ...fixture.getShieldView(),
+                wizardReaction,
+                druidConcentrating,
+                bonusAvailable,
+                secondWindUses,
+                movementCount,
+                movementCost,
+                normalMoveBudget,
+                regularMovementSpent,
+              };
+            },
+          };
+        }),
+        maxSteps,
+        needsAllSteps: true,
+        stateCheck: stateCheck(decodeShieldView, (expected, actual) => {
           expect(actual).toEqual(expected);
           return true;
         }),
