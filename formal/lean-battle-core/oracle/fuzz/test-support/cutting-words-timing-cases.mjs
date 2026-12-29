@@ -15,7 +15,7 @@ function fixture(defense) {
   delete testCase.known;
   testCase.about = "Cutting Words rechecks the reduced hit before Shield or Uncanny Dodge.";
   testCase.inputs = [];
-  testCase.roster[0].with = { ...testCase.roster[0].with, level: 5, slots: [4, 3, 2] };
+  testCase.roster[0].with = { ...testCase.roster[0].with, level: 5, maxHp: 38, slots: [4, 3, 2] };
   testCase.roster[2] = { id: "defender", sheet: defense === "shield" ? "wizard5" : "rogue5", init: 20, team: "party",
     with: defense === "shield" ? { spells: ["shield"], features: [], cantrips: [] } : {} };
   return testCase;
@@ -27,6 +27,9 @@ function run(scenario) {
   const battle = new Battle(testCase);
   assert.deepEqual(battle.lacking, {}, "fixture must not discard an unsupported monster action");
   const observation = { scenario, fixture: testCase, before: opening(battle).state, rows: [], failures: [], faultHitsBefore };
+  assert.equal(observation.before.creatures.bard.maxHp, testCase.roster[0].with.maxHp,
+    "the exported sheet's explicit maximum must match the Bard's derived maximum");
+  assert.equal(observation.before.creatures.bard.hp, testCase.roster[0].with.maxHp);
   evidence.scenarios.push(observation);
   const input = (text) => {
     testCase.inputs.push(text);
