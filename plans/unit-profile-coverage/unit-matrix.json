@@ -82677,6 +82677,14 @@
               "reason": "Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them."
             },
             "mechanic": "Casting it with the Ready action, from a Stat Block or from a Wand of Polymorph"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "form anatomy and earlier-spell action owners",
+              "reason": "Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and an earlier spell's actions belong to the statistics that the form replaces (ASSUMPTIONS A219). The table settles both."
+            },
+            "mechanic": "A grapple with a hand by the Beast, and a later action of a spell the creature cast before"
           }
         ],
         "profileIds": [

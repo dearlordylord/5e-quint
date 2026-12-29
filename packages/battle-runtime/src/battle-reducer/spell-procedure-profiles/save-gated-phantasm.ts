@@ -7,7 +7,6 @@
 // the caster with it, is in study-phantasm.ts and phantasm.ts.
 
 import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { movementFeet, PositiveInteger } from "@dnd/shared/types";
 import { AbilitySchema } from "@dnd/surface/surface/schema";
 import {
@@ -77,12 +76,12 @@ import {
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import {
-  admitSpellTargetAttachment,
-  isSpellCanonicalDurationValue,
+  sameStructure,
+  spellAdmissionIssueUnless,
+  spellConcentrationDurationTicks,
+  targetsOneSeenCreature,
   spellDefinitionPointRangeFeet,
-  spellDurationChildCoordinates,
   spellDurationEvidencePaths,
-  spellDurationTicksFromCanonicalValue,
   spellProcedureNonEmpty,
   type SpellMechanicsAdmissionSource,
   type SpellOngoingMechanics,
@@ -112,27 +111,7 @@ type ConditionalMechanic = NonNullable<
 
 const FIRST = PositiveInteger(1);
 
-function issueUnless(
-  supported: boolean,
-  failedFact: string,
-  mechanicsPath: Issue["mechanicsPath"],
-): readonly Issue[] {
-  return supported
-    ? []
-    : [
-        {
-          tag: "spellProcedureAdmissionIssue",
-          procedure: PROCEDURE,
-          failedFact,
-          mechanicsPath,
-          message: `Unsupported phantasm fact: ${failedFact}.`,
-        },
-      ];
-}
-
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
-}
+const issueUnless = spellAdmissionIssueUnless(PROCEDURE, "phantasm");
 
 function phantasmPhase(
   mechanics: SpellOngoingMechanics,
@@ -142,24 +121,6 @@ function phantasmPhase(
     phase.onFail.kind === "create_phantasmal_illusion"
     ? { ...phase, onFail: phase.onFail }
     : undefined;
-}
-
-function targetsOneSeenCreature(
-  attachment: SpellOngoingMechanics["attachment"],
-): boolean {
-  const result = admitSpellTargetAttachment(attachment, [
-    "mode",
-    "targetKinds",
-    "visibility",
-  ]);
-  return (
-    result.tag === "admitted" &&
-    sameStructure(result.attachment.value.selection, {
-      mode: "one",
-      targetKinds: ["creature"],
-      visibility: "caster_can_see",
-    })
-  );
 }
 
 /** The save, except for its ability, which any phantasm spell can pick. */
@@ -244,16 +205,6 @@ function unmodifiedDice({
     : undefined;
 }
 
-function phantasmDurationTicks(
-  duration: SpellOngoingMechanics["duration"],
-): Invocation["durationTicks"] | undefined {
-  return duration.kind === "concentration" &&
-    spellDurationChildCoordinates(duration).length === 0 &&
-    isSpellCanonicalDurationValue(duration.upTo)
-    ? spellDurationTicksFromCanonicalValue(duration.upTo)
-    : undefined;
-}
-
 type PhantasmMechanics = SpellPhantasmFacts &
   Pick<Invocation, "ability" | "dc" | "durationTicks" | "rangeFeet">;
 
@@ -268,7 +219,7 @@ function admitPhantasm(
       readonly issues: readonly [Issue, ...(readonly Issue[])];
     } {
   const rangeFeet = spellDefinitionPointRangeFeet(mechanics.range);
-  const durationTicks = phantasmDurationTicks(mechanics.duration);
+  const durationTicks = spellConcentrationDurationTicks(mechanics.duration);
   const check = disbeliefCheck(mechanics.operations);
   const damage = phantasmDamage(mechanics.authoredConditionalMechanics);
   const { attachment } = mechanics;

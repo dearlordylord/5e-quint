@@ -68,28 +68,3 @@ export function spellShapeShiftedFormEffect(
       effect.kind === "spellShapeShiftedForm",
   );
 }
-
-/**
- * The creature that this damage reaches. Damage that takes the last of its
- * Temporary Hit Points ends its form, so what is left of the damage falls on
- * the creature in its true form (ASSUMPTIONS.md A219).
- */
-export function creatureTakingDamage(
-  creature: BattleCreatureState,
-  damageAmount: number,
-): BattleCreatureState {
-  const damage = Math.floor(damageAmount);
-  if (
-    creature.trueForm === undefined ||
-    damage <= 0 ||
-    damage < Number(creature.tempHp)
-  )
-    return creature;
-  const returned = creatureInTrueForm(creature);
-  return {
-    ...returned,
-    activeEffects: returned.activeEffects.filter(
-      ({ kind }) => kind !== "spellShapeShiftedForm",
-    ),
-  };
-}

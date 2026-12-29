@@ -6,7 +6,6 @@
 // decides how long the curse lasts and whether it needs Concentration.
 
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { AbilitySchema } from "@dnd/surface/surface/schema";
 import {
@@ -87,6 +86,7 @@ import {
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import {
+  sameStructure,
   admitSpellTargetAttachment,
   isSpellCanonicalDurationValue,
   spellDurationChildCoordinates,
@@ -145,10 +145,6 @@ function issue(
     mechanicsPath,
     message: `Unsupported spell curse fact: ${failedFact}.`,
   };
-}
-
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
 }
 
 function headerIssues(mechanics: ActivationMechanics): readonly Issue[] {

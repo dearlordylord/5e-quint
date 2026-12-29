@@ -4,10 +4,11 @@
 // RAW: .references/srd-5.2.1/spells.md, "Polymorph".
 import { statBlockId } from "@dnd/shared/game-facts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { Hp } from "@dnd/shared/types";
+import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import { addMovablePersistentAreaShapeShiftSuppression } from "./battle-reducer/spells-active-effects.ts";
+import { admittedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import {
   answered,
@@ -97,6 +98,41 @@ describe("casting Polymorph", () => {
   test("needs the Stat Blocks of the Beasts", () => {
     const session = polymorphBattle({ casterShapeShiftStatBlocks: [] });
     expect(maybeSpellAct({ session, spellId: POLYMORPH })).toBeUndefined();
+  });
+
+  test("isn't offered from a held item yet, whatever else its holder prepares", () => {
+    const session = polymorphBattle();
+    const spellcasting =
+      session.context.characters.get(
+        spellCasterId,
+      )?.spellcastingPresentationSource;
+    if (spellcasting === undefined) throw new Error("Expected the wizard.");
+    const castings = (heldItem: boolean) => {
+      const acts = admittedSpellActs(
+        creatureOf(session, spellCasterId),
+        session.state,
+        {
+          ...spellcasting,
+          preparedSpells: spellcasting.preparedSpells.map((spell) => ({
+            ...spell,
+            ...(heldItem
+              ? {
+                  heldItemCastOptions: [
+                    {
+                      castLevel: spellSlotLevel(4),
+                      chargeCost: resourceCount(1),
+                    },
+                  ],
+                }
+              : {}),
+          })),
+        },
+        true,
+      );
+      return acts.tag === "admitted" ? acts.invocations.length : "rejected";
+    };
+    expect(castings(false)).toBe(1);
+    expect(castings(true)).toBe(0);
   });
 
   test("asks for a creature the caster can see within 60 feet, then for its Wisdom save", () => {

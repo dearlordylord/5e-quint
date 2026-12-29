@@ -37,7 +37,6 @@ type PreparedForm = {
 
 /** Any creature can take the form, so nothing here depends on who does. */
 const FORM_TAKER_ID = combatantId("shape-shift-form");
-const preparedForms = new WeakMap<StatBlockRecord, PreparedForm | null>();
 
 /** The forms battle can run; a Beast it can't run is no choice of the spell. */
 export function characterShapeShiftForms(
@@ -65,20 +64,12 @@ export function characterShapeShiftForms(
 }
 
 function preparedForm(record: StatBlockRecord): PreparedForm | null {
-  const known = preparedForms.get(record);
-  if (known !== undefined) return known;
-  const form = prepareForm(record);
-  preparedForms.set(record, form);
-  return form;
-}
-
-function prepareForm(record: StatBlockRecord): PreparedForm | null {
+  if (record.statBlock.creatureType !== "beast") return null;
   const projection = projectAuthoredStatBlock(record);
   if (Result.isFailure(projection)) return null;
   const { runtime, presentation } = projection.success;
   const { challengeRating } = runtime;
   if (typeof challengeRating !== "number") return null;
-  if (runtime.statBlock.creatureType !== "beast") return null;
   const template = admitStatBlockCombatantTemplate(runtime, FORM_TAKER_ID);
   return Result.isFailure(template)
     ? null

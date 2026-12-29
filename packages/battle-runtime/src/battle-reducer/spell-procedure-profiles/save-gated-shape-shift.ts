@@ -9,7 +9,6 @@
 
 import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { StatBlockId } from "@dnd/shared/game-facts";
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { PositiveInteger } from "@dnd/shared/types";
 import { AbilitySchema } from "@dnd/surface/surface/schema";
 import {
@@ -87,12 +86,12 @@ import {
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import {
-  admitSpellTargetAttachment,
-  isSpellCanonicalDurationValue,
+  sameStructure,
+  spellAdmissionIssueUnless,
+  spellConcentrationDurationTicks,
+  targetsOneSeenCreature,
   spellDefinitionPointRangeFeet,
-  spellDurationChildCoordinates,
   spellDurationEvidencePaths,
-  spellDurationTicksFromCanonicalValue,
   spellProcedureNonEmpty,
   type SpellMechanicsAdmissionSource,
   type SpellProcedureAdmissionIssue,
@@ -122,27 +121,7 @@ type ShapeShiftPhase = SaveGatePhase & {
 const PHASE = PositiveInteger(1);
 const EFFECT = PositiveInteger(1);
 
-function issueUnless(
-  supported: boolean,
-  failedFact: string,
-  mechanicsPath: Issue["mechanicsPath"],
-): readonly Issue[] {
-  return supported
-    ? []
-    : [
-        {
-          tag: "spellProcedureAdmissionIssue",
-          procedure: PROCEDURE,
-          failedFact,
-          mechanicsPath,
-          message: `Unsupported spell shape-shift fact: ${failedFact}.`,
-        },
-      ];
-}
-
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
-}
+const issueUnless = spellAdmissionIssueUnless(PROCEDURE, "spell shape-shift");
 
 function shapeShiftPhase(
   mechanics: ActivationMechanics,
@@ -150,24 +129,6 @@ function shapeShiftPhase(
   return mechanics.phases.find(
     (phase): phase is ShapeShiftPhase =>
       phase.kind === "save_gate" && phase.onFail.kind === "transform_target",
-  );
-}
-
-function targetsOneSeenCreature(
-  attachment: ShapeShiftPhase["attachment"],
-): boolean {
-  const result = admitSpellTargetAttachment(attachment, [
-    "mode",
-    "targetKinds",
-    "visibility",
-  ]);
-  return (
-    result.tag === "admitted" &&
-    sameStructure(result.attachment.value.selection, {
-      mode: "one",
-      targetKinds: ["creature"],
-      visibility: "caster_can_see",
-    })
   );
 }
 
@@ -206,16 +167,6 @@ function transformationIsSupported(onFail: ShapeShiftPhase["onFail"]): boolean {
   });
 }
 
-function shapeShiftDurationTicks(
-  duration: SpellMechanics["duration"],
-): Invocation["durationTicks"] | undefined {
-  return duration.kind === "concentration" &&
-    spellDurationChildCoordinates(duration).length === 0 &&
-    isSpellCanonicalDurationValue(duration.upTo)
-    ? spellDurationTicksFromCanonicalValue(duration.upTo)
-    : undefined;
-}
-
 type ShapeShiftMechanics = Pick<
   Invocation,
   "ability" | "dc" | "durationTicks" | "rangeFeet"
@@ -232,7 +183,7 @@ function admitShapeShift(
       readonly issues: readonly [Issue, ...(readonly Issue[])];
     } {
   const rangeFeet = spellDefinitionPointRangeFeet(mechanics.range);
-  const durationTicks = shapeShiftDurationTicks(mechanics.duration);
+  const durationTicks = spellConcentrationDurationTicks(mechanics.duration);
   const issues = spellProcedureNonEmpty([
     ...issueUnless(
       sameStructure(mechanics.castingTime, { kind: "action" }),

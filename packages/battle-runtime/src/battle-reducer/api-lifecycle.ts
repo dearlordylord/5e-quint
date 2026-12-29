@@ -95,11 +95,13 @@ import { creatureWithinHitPointMaximum } from "./damage-apply.ts";
 import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-lapse.ts";
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
+import { battleWithoutEndedShapeShifts } from "./spell-shape-shift.ts";
 
 /**
  * The battle without these combatants. Removing an aura's Paladin ends its
  * cover of the creatures it shielded, so a stored Incapacitated it suppressed
- * ends their Concentration and grapples. The removal ends any open procedure,
+ * ends their Concentration and grapples. A creature that a removed caster's
+ * spell put in another form turns back. The removal ends any open procedure,
  * so damage its hits noted between the remaining creatures is due.
  */
 export function removeBattleCombatants(
@@ -109,7 +111,7 @@ export function removeBattleCombatants(
     stateWithDueMeleeHitRetaliatoryDamage(
       battleAfterEmanationAuraSuppressionLapses(
         input.state,
-        battleWithinHitPointMaximums(state),
+        battleWithinHitPointMaximums(battleWithoutEndedShapeShifts(state)),
       ),
     ),
   );
@@ -1618,10 +1620,12 @@ function admitCharacterSpellExecution(input: {
     input.combatant,
     input.runtimeContext,
   );
+  const shapeShift = characterShapeShiftForms(spellcastingSource);
   const admitted = admittedSpellActs(
     input.combatant,
     input.state,
     spellcastingSource,
+    shapeShift.forms.length > 0,
   );
   if (admitted.tag === "rejected") return admitted;
   const spellBindings = admitCharacterSpellInvocationBindings(
@@ -1651,7 +1655,6 @@ function admitCharacterSpellExecution(input: {
     spells: spellBindings.spellPresentationSources,
     spellcasting: spellcastingSource,
   });
-  const shapeShift = characterShapeShiftForms(spellcastingSource);
   const {
     attunementEndSpellcastingPresentationSource: _consumed,
     ...runtimeContext

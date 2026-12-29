@@ -15,6 +15,7 @@
 // most potent applies, and the creature saves against them once per turn.
 import { Match } from "effect";
 import type { MovementFeet } from "@dnd/shared/types";
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
   casterSightOfTarget,
@@ -192,11 +193,11 @@ function endedCastingRef(
     !combatants.some(({ activeEffects }) =>
       activeEffects.some((effect) => effect.effectRef === effectRef),
     ) &&
-    combatants.some(({ origin, nextEffectOrdinal }) =>
+    combatants.some((combatant) =>
       battleEffectExecutionRefOrdinalIsBefore(
         effectRef,
-        origin.execution.scopeRef,
-        nextEffectOrdinal,
+        trueFormOrigin(combatant).execution.scopeRef,
+        combatant.nextEffectOrdinal,
       ),
     )
   );

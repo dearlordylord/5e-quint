@@ -1755,7 +1755,7 @@ function matchingTrackedOngoingSpellOccurrences(
       ? [...state.combatants.values()].flatMap((combatant) =>
           battleEffectExecutionRefBelongsToScope(
             emitter.effectRef,
-            combatant.origin.execution.scopeRef,
+            trueFormOrigin(combatant).execution.scopeRef,
           )
             ? [
                 {

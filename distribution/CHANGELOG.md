@@ -14,7 +14,9 @@
   ASSUMPTIONS A219. A character needs the Stat Blocks to choose from: pass
   `statBlockCatalog` with its sheet, or `shapeShiftStatBlocks` with its battle
   entry, or the spell isn't offered. Not covered yet: Readying it, casting it from
-  a Wand of Polymorph, and Antimagic Field, which the table settles.
+  a Stat Block or a Wand of Polymorph, a grapple by the Beast, a later action of a
+  spell that the creature cast before, and Antimagic Field, which the table
+  settles.
 - Breaking: `BattleState` can hold `shapeShiftForms`, a creature can hold
   `trueForm`, and a Stat Block creature's `mechanics` gains `challengeRating`, so
   battles saved before this change no longer open.

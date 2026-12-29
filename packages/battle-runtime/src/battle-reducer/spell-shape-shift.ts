@@ -10,7 +10,6 @@
 // your true form if you die.").
 import type { RuntimeActionResource } from "@dnd/shared-algebras/action-economy-algebra";
 import { statBlockArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
-import { Hp } from "@dnd/shared/types";
 import { Match } from "effect";
 
 import { spellShapeShiftedFormEffect } from "../active-effect/assumed-form.ts";
@@ -29,6 +28,7 @@ import type {
   BattleState,
   BattleTurnResources,
 } from "../battle-state-execution.ts";
+import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   battleExecutionScopeCursor,
@@ -45,7 +45,9 @@ import {
 } from "../stat-block-execution-state.ts";
 import { statBlockCombatantFromTemplate } from "../stat-block-combatant-template.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { applyTemporaryHitPoints } from "./damage-apply.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 import { battleWithoutMistCloudForms } from "./mist-cloud-form-end.ts";
 import { combatantsAfterConcentrationSpellEffectsEndedIfNoEffects } from "./spell-condition-effects-helpers.ts";
@@ -102,8 +104,7 @@ export function battleWithShapeShiftedCreature(input: {
     size: initialization.size,
     ammunitionStocks: [],
     activeOngoingFeatureOccurrences: new Map(),
-    // It has more already: Temporary Hit Points don't add together.
-    tempHp: Hp(Math.max(target.tempHp, formHitPoints)),
+    tempHp: applyTemporaryHitPoints(target, formHitPoints).tempHp,
     trueForm: {
       origin: owner.origin,
       armorClass: owner.armorClass,
@@ -119,7 +120,9 @@ export function battleWithShapeShiftedCreature(input: {
     combatants: new Map(state.combatants).set(
       targetId,
       battleCreatureWithSpellActiveEffects(shifted, [
-        ...activeEffectsWithoutShapeShiftOwner(owner.activeEffects),
+        ...activeEffectsWithoutShapeShiftOwner(
+          activeEffectsWithoutOwnFeatures(owner),
+        ),
         effect,
       ]),
     ),
@@ -130,6 +133,26 @@ export function battleWithShapeShiftedCreature(input: {
       ),
     }),
   });
+}
+
+/** What is on the creature without what its own features keep running. */
+function activeEffectsWithoutOwnFeatures({
+  combatantId,
+  origin,
+  activeEffects,
+}: BattleCreatureState): BattleCreatureState["activeEffects"] {
+  if (origin.kind !== "character") return activeEffects;
+  const featureRefs = new Set(
+    characterUnitProcedureBindings(origin.execution).map(
+      ({ procedureRef }) => procedureRef,
+    ),
+  );
+  return activeEffects.filter(
+    (effect) =>
+      effect.sourceCombatantId !== combatantId ||
+      !("sourceProcedureRef" in effect) ||
+      !featureRefs.has(effect.sourceProcedureRef),
+  );
 }
 
 /** The battle with the creature back in its true form, and the casting over. */
@@ -222,7 +245,7 @@ function battleWithSettledShapeShift(
   const creature = state.combatants.get(creatureId);
   if (creature?.trueForm === undefined) return state;
   if (spellShapeShiftedFormEffect(creature) === undefined) {
-    return withCreature(
+    return battleWithCreature(
       state,
       battleCreatureWithSpellActiveEffects(creature, creature.activeEffects),
     );
@@ -248,7 +271,7 @@ function battleWithFormTemporaryHitPointsLeft(
   )
     return state;
   // Temporary Hit Points only go up when others replace them.
-  return withCreature(state, {
+  return battleWithCreature(state, {
     ...creature,
     trueForm: {
       ...trueForm,
@@ -256,16 +279,6 @@ function battleWithFormTemporaryHitPointsLeft(
         creature.tempHp > formTemporaryHitPoints ? null : creature.tempHp,
     },
   });
-}
-
-function withCreature(
-  state: BattleState,
-  creature: BattleCreatureState,
-): BattleState {
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(creature.combatantId, creature),
-  };
 }
 
 /**

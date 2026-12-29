@@ -60263,8 +60263,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
-          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell action owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and an earlier spell's actions belong to the statistics that the form replaces (ASSUMPTIONS A219). The table settles both.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -61579,8 +61579,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
-          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell action owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and an earlier spell's actions belong to the statistics that the form replaces (ASSUMPTIONS A219). The table settles both.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -62789,8 +62789,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
-          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell action owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and an earlier spell's actions belong to the statistics that the form replaces (ASSUMPTIONS A219). The table settles both.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -64268,8 +64268,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
-          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell action owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and an earlier spell's actions belong to the statistics that the form replaces (ASSUMPTIONS A219). The table settles both.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -84548,8 +84548,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
-          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell action owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and an earlier spell's actions belong to the statistics that the form replaces (ASSUMPTIONS A219). The table settles both.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

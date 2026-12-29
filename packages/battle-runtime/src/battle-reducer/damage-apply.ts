@@ -36,10 +36,8 @@
 
 import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type { DamageType } from "@dnd/surface/surface/types";
-import {
-  creatureTakingDamage,
-  spellShapeShiftedFormEffect,
-} from "../active-effect/assumed-form.ts";
+import { spellShapeShiftedFormEffect } from "../active-effect/assumed-form.ts";
+import { creatureTakingDamage } from "../active-effect/lifecycle.ts";
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type {
   SettledHitPointMaximumDecrease,
@@ -2581,10 +2579,12 @@ function concentrationEndsAfterDamage(
 
 export function concentrationSavingThrowHole(
   state: BattleState,
-  combatant: BattleCreatureState,
+  damaged: BattleCreatureState,
   damageAmount: number,
 ): BattleConcentrationSavingThrowHole | null {
   const effectiveDamage = Math.max(0, Math.floor(damageAmount));
+  // Damage that ends its form asks the creature in its true form.
+  const combatant = creatureTakingDamage(damaged, effectiveDamage);
   if (
     combatant.concentration === null ||
     effectiveDamage <= 0 ||

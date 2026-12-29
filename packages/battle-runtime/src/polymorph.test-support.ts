@@ -65,6 +65,7 @@ export function polymorphBattle(
 export function polymorphCast(
   session: BattleRuntimeSession,
   targetId: CombatantId = spellTargetId,
+  casterId: CombatantId = spellCasterId,
 ): BattlePlay {
   const asked = begun(
     openedPlay(session),
@@ -75,7 +76,7 @@ export function polymorphCast(
     spellTargetFill(
       askedHole(asked, "targetChoice"),
       POLYMORPH,
-      spellCasterId,
+      casterId,
       targetId,
     ),
   );
@@ -104,8 +105,9 @@ export function polymorphed(
   session: BattleRuntimeSession,
   statBlockId: string,
   targetId: CombatantId = spellTargetId,
+  casterId: CombatantId = spellCasterId,
 ): BattleRuntimeSession {
-  const cast = polymorphCast(session, targetId);
+  const cast = polymorphCast(session, targetId, casterId);
   const failed = answered(cast, polymorphSave(cast, false, targetId));
   return settled(answered(failed, formChoice(failed, statBlockId)));
 }

@@ -3,6 +3,7 @@
 
 import { type Round as RoundType } from "@dnd/shared/types";
 
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { givesSameConditions } from "../active-effect/condition-ledger.ts";
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
@@ -160,7 +161,7 @@ export function spellEndTargetStateLethargyOwnershipIsValid(
 ): boolean {
   return holder.activeEffects.every((effect) => {
     if (!isSpellLethargySpeedModifier(effect)) return true;
-    const { scopeRef } = holder.origin.execution;
+    const { scopeRef } = trueFormOrigin(holder).execution;
     if (
       effect.expiresAt.combatantId !== holder.combatantId ||
       !battleEffectExecutionRefOrdinalIsBefore(

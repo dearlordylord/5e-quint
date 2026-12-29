@@ -703,7 +703,10 @@ export function grappleHoldForTarget(
       message: GRAPPLE_TARGET_REJECTION_MESSAGES[targetRejection],
     };
   }
-  if (activeDruidWildShapeForm(state, grappler) !== null) {
+  if (
+    grappler.trueForm !== undefined ||
+    activeDruidWildShapeForm(state, grappler) !== null
+  ) {
     return {
       tag: "rejected",
       rejection: "grapplerInBeastForm",

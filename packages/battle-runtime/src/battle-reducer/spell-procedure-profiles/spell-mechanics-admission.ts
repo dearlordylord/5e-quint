@@ -15,6 +15,7 @@ import {
   type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
 import {
   spellDurationEndingPath,
@@ -124,6 +125,11 @@ export function spellDefinitionPointRangeFeet(
 export type SpellCanonicalDurationValue = Omit<DurationValue, "amount"> & {
   readonly amount: PositiveInteger;
 };
+
+/** Whether two authored values say the same, whatever the order of their keys. */
+export function sameStructure(left: unknown, right: unknown): boolean {
+  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
+}
 
 export function isSpellCanonicalDurationValue(
   value: DurationValue,
@@ -1639,4 +1645,56 @@ export function admitBattleSpellMechanicsFrom(
   return admittedProcedures === undefined
     ? { tag: "notBattleOwned", reason: { kind: "noMatchingBattleProcedure" } }
     : { tag: "admitted", procedures: admittedProcedures };
+}
+
+/** Reports each part of a record that this procedure can't run. */
+export function spellAdmissionIssueUnless<
+  const Procedure extends BattleSpellProcedureKey,
+>(procedure: Procedure, subject: string) {
+  return (
+    supported: boolean,
+    failedFact: string,
+    mechanicsPath: UnitMechanicsPath,
+  ): readonly SpellProcedureAdmissionIssue<Procedure>[] =>
+    supported
+      ? []
+      : [
+          {
+            tag: "spellProcedureAdmissionIssue",
+            procedure,
+            failedFact,
+            mechanicsPath,
+            message: `Unsupported ${subject} fact: ${failedFact}.`,
+          },
+        ];
+}
+
+/** Whether the spell is on one creature that its caster can see. */
+export function targetsOneSeenCreature(
+  attachment: Parameters<typeof admitSpellTargetAttachment>[0],
+): boolean {
+  const result = admitSpellTargetAttachment(attachment, [
+    "mode",
+    "targetKinds",
+    "visibility",
+  ]);
+  return (
+    result.tag === "admitted" &&
+    sameStructure(result.attachment.value.selection, {
+      mode: "one",
+      targetKinds: ["creature"],
+      visibility: "caster_can_see",
+    })
+  );
+}
+
+/** How long a spell lasts whose only end of its own is its Concentration's. */
+export function spellConcentrationDurationTicks(
+  duration: SpellMechanics["duration"],
+): ElapsedTimeTicks | undefined {
+  return duration.kind === "concentration" &&
+    spellDurationChildCoordinates(duration).length === 0 &&
+    isSpellCanonicalDurationValue(duration.upTo)
+    ? spellDurationTicksFromCanonicalValue(duration.upTo)
+    : undefined;
 }

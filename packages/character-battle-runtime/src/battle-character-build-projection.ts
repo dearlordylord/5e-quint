@@ -2171,7 +2171,7 @@ export function characterSpellcasting(input: {
   });
 }
 
-/** The Stat Blocks of the creature types that these spells turn a creature into. */
+/** The Stat Blocks that a spell among these takes its forms from, if any does. */
 function shapeShiftStatBlockFields(
   classes: readonly CharacterBattleClassSpellcastingInit[],
   additional: Pick<
@@ -2190,26 +2190,20 @@ function shapeShiftStatBlockFields(
     ...(additional.featurePreparedSpells ?? []).map(({ spell }) => spell),
     ...(additional.circleSpellcasting.druidCircleLandSpells?.spells ?? []),
   ];
-  const creatureTypes = new Set(spells.flatMap(shapeShiftFormCreatureTypes));
-  if (statBlockCatalog === undefined || creatureTypes.size === 0) return {};
-  return {
-    shapeShiftStatBlocks: statBlockCatalog
-      .listStatBlocks()
-      .filter(
-        ({ statBlock: { creatureType } }) =>
-          typeof creatureType === "string" && creatureTypes.has(creatureType),
-      ),
-  };
+  return statBlockCatalog !== undefined && spells.some(givesFormFromCatalog)
+    ? { shapeShiftStatBlocks: statBlockCatalog.listStatBlocks() }
+    : {};
 }
 
-function shapeShiftFormCreatureTypes({ mechanics }: SpellRecord) {
-  if (mechanics.family !== "activation") return [];
-  return mechanics.phases.flatMap((phase) =>
-    phase.kind === "save_gate" &&
-    phase.onFail.kind === "transform_target" &&
-    phase.onFail.newForm.kind === "catalog_ref"
-      ? [phase.onFail.newForm.creatureType]
-      : [],
+function givesFormFromCatalog({ mechanics }: SpellRecord): boolean {
+  return (
+    mechanics.family === "activation" &&
+    mechanics.phases.some(
+      (phase) =>
+        phase.kind === "save_gate" &&
+        phase.onFail.kind === "transform_target" &&
+        phase.onFail.newForm.kind === "catalog_ref",
+    )
   );
 }
 

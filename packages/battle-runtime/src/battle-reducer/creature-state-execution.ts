@@ -446,7 +446,7 @@ export function combatantSnapshot(
     combatantId: combatant.combatantId,
     ...(combatant.trueForm === undefined
       ? {}
-      : { trueFormOrigin: battleCreatureOriginSnapshot(combatant.trueForm) }),
+      : { trueFormOrigin: combatantOriginSnapshot(combatant.trueForm) }),
     ...optionalProperty("summonerId", combatant.summoning?.summonerId),
     initiative: combatant.initiative,
     hp: combatant.hp,
@@ -496,13 +496,7 @@ type BattleCreatureOriginProjection =
   | Extract<BattleCreatureOriginSnapshot, { readonly kind: "character" }>
   | Extract<BattleCreatureOriginSnapshot, { readonly kind: "statBlock" }>;
 
-export function combatantOriginSnapshot(
-  combatant: BattleCreatureState,
-): BattleCreatureOriginProjection {
-  return battleCreatureOriginSnapshot(combatant);
-}
-
-function battleCreatureOriginSnapshot(source: {
+export function combatantOriginSnapshot(source: {
   readonly origin: BattleCreatureState["origin"];
 }): BattleCreatureOriginProjection {
   return Match.value(source.origin).pipe(

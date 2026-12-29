@@ -57,7 +57,7 @@ describe("Polymorph's target", () => {
     spellTargetId,
   );
 
-  test("is one the table reports within 60 feet, seen, and not behind Total Cover", () => {
+  test("is one the table reports within 60 feet and not behind Total Cover", () => {
     const [seen] = chosen.spatialFacts ?? [];
     expect(tryAnswer(asked, chosen).tag).toBe("accepted");
     for (const spatialFacts of [
