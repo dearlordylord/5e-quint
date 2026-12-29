@@ -196,6 +196,8 @@ describe.each(SURFACES)("Plant Growth on the %s tools", (surface) => {
       await castsPlantGrowth(table, overgrown(THICKET));
       await table.endTurn();
       await table.endTurn();
+      // The saved game keeps the thicket.
+      await table.reopen();
       await refuses(
         table,
         castsPlantGrowth(table, overgrown(THICKET)),

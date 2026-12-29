@@ -11,6 +11,13 @@
 // neutral) or 3d8 Necrotic damage (if you are evil). On a successful save,
 // the creature takes half as much damage. A creature makes this save only
 // once per turn."
+import { PositiveInteger } from "@dnd/shared/types";
+import { openedPlay, turnEnded } from "./battle-play.test-support.ts";
+import {
+  feetSpent,
+  thicketId,
+  walks,
+} from "./movement-cost-area.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -639,6 +646,30 @@ describe("Spirit Guardians halves the Speed of the creatures in it", () => {
     expect(
       targetMoveCost(reported(state, [spellTargetId]), 5, "tableTerrain"),
     ).toBe(movementFeet(20));
+  });
+
+  test("overgrown plants inside cost 8 feet per foot", () => {
+    // ASSUMPTIONS A217: 4 feet, twice.
+    const { session, state } = castSpiritGuardians();
+    const inPlants = openedPlay(
+      battleRuntimeSessionForTest({
+        ...session,
+        state: {
+          ...reported(state, [spellTargetId]),
+          movementCostAreas: [
+            { areaId: thicketId, feetPerFoot: PositiveInteger(4) },
+          ],
+        },
+      }),
+    );
+    expect(
+      feetSpent(
+        walks(turnEnded(inPlants), {
+          path: [{ distanceFeet: 2 }],
+          inside: [[thicketId, 2]],
+        }),
+      ),
+    ).toBe(16);
   });
 
   test("a creature under Freedom of Movement keeps its Speed inside", () => {

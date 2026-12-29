@@ -8,7 +8,8 @@
   for the rest of the battle, in the snapshot's `movementCostAreas`. While there
   is one, the `movement` hole asks for `movementCostArea`: state the feet of the
   path inside each area, and each of them costs 4 feet of movement, plus the
-  extra feet of Difficult Terrain, crawling and the like (ASSUMPTIONS A217).
+  extra feet of Difficult Terrain, crawling and the like (ASSUMPTIONS A217). A
+  jump of the Jump spell doesn't ask for it, since it keeps its own price.
   Enrichment takes 8 hours to cast and stays outside battle.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the

@@ -46153,8 +46153,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner",
-          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47901,8 +47901,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner",
-          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48942,8 +48942,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner",
-          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -72267,8 +72267,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner",
-          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.",
+          "owner": "downtime agriculture owner; table spatial owner; future readied movement cost area owner; future battle setup movement cost area owner",
+          "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle.; The battle keeps no map and no plants. The table says where the plants grow before it names the area.; The Ready action offers only the spell procedures it can release, and this one isn't among them.; The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it.; The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

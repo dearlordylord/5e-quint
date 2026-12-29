@@ -33673,7 +33673,7 @@
     },
     {
       "claimKind": "runtime-evidence",
-      "note": "Battle tests admit Plant Growth from its Surface record and refuse records of another shape. They cast it, walk through one and two areas, crawl, cross Difficult Terrain with and without Freedom of Movement, refuse reports that don't fit and walks that cost too much, and keep the area when its caster is dead and against Dispel Magic. The focused MBT replays two casters who grow areas and walk in turns.",
+      "note": "Battle tests admit Plant Growth from its Surface record and refuse records of another shape. They cast it, walk through one and two areas, crawl, cross Difficult Terrain with and without Freedom of Movement, walk against a Gust of Wind and in a Spirit Guardians Emanation, jump with the Jump spell, refuse reports that don't fit and walks that cost too much, and keep the area when its caster is dead and against Dispel Magic. The focused MBT replays two casters who grow areas and walk in turns.",
       "profileIds": [
         "spell.invocation-movement-cost-area"
       ],
@@ -68559,6 +68559,14 @@
               "reason": "The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it."
             },
             "mechanic": "a Resilient Sphere rolled through the plants"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future battle setup movement cost area owner",
+              "reason": "The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one."
+            },
+            "mechanic": "plants overgrown before the battle"
           }
         ],
         "profileIds": [

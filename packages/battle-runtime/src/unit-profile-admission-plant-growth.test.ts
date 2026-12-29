@@ -13,10 +13,13 @@ import {
   askedHole,
   begun,
   cancelled,
+  commandAct,
   playedThrough,
   tryAnswer,
+  turnEnded,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
+import { discoverBattleActs } from "./battle-act-composition.ts";
 import { battleSnapshotProjection } from "./battle-execution-composition.ts";
 import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
 import { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
@@ -32,24 +35,28 @@ import {
   brambleId,
   feetSpent,
   overgrows,
+  PLANT_GROWTH_SLOTS,
   overgrownArea,
   plantGrowthAct,
   plantGrowthBattle,
   plantGrowthUnitId,
   thicketId,
-  turnEnded,
   walkFill,
   walks,
   type Walk,
 } from "./movement-cost-area.test-support.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
+import { jumpUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import {
+  bonusSpellAct,
+  jumpSpellTargetListFill,
   knownWillingSpellTargetFill,
   spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   movementFeet,
   requireCombatant,
+  requireHole,
   spellCasterId,
   spellHoleInvocation,
   spellRecord,
@@ -199,6 +206,23 @@ describe("casting Plant Growth", () => {
     assertBattleSnapshotCodecRoundTripForTest(snapshot);
   });
 
+  test("can't be Readied, unlike a spell with an attack roll", () => {
+    const { session } = plantGrowthBattle(["guiding_bolt"]);
+    const spellActs = (tag: "cast" | "ready") =>
+      discoverBattleActs(session).flatMap(({ subject }) =>
+        subject.tag === "actionSpell" && subject.mode.tag === tag
+          ? [subject.procedureRef]
+          : [],
+      );
+    const bolts = PLANT_GROWTH_SLOTS.map(
+      ({ spellLevel: slotLevel }) =>
+        spellAct({ session, spellId: "guiding_bolt", slotLevel }).subject
+          .procedureRef,
+    );
+    expect(spellActs("cast")).toHaveLength(4);
+    expect(new Set(spellActs("ready"))).toEqual(new Set(bolts));
+  });
+
   test("refuses another kind of area, and a name that is taken", () => {
     const again = turnEnded(intoThicket());
     const asking = begun(again, plantGrowthAct(again));
@@ -212,7 +236,7 @@ describe("casting Plant Growth", () => {
     ).toMatchObject({
       tag: "refused",
       message:
-        "The spell's area is a movementCostArea with its areaId: the plants in the Sphere, without the areas the caster excludes.",
+        "The spell's area is a movementCostArea with its areaId: the Sphere, without the areas the caster excludes.",
     });
     expect(tryAnswer(asking, overgrownArea(hole))).toMatchObject({
       tag: "refused",
@@ -320,6 +344,37 @@ describe("moving through overgrown plants", () => {
     ).toBe(20);
   });
 
+  test("isn't asked about, or paid for, by a jump of the Jump spell", () => {
+    const grown = plantGrowthBattle([jumpUnitId]);
+    const jumper = turnEnded(turnEnded(overgrows(grown)));
+    const jumping = playedThrough(
+      jumper,
+      bonusSpellAct({
+        session: jumper.session,
+        spellId: jumpUnitId,
+        slotLevel: 3,
+      }),
+      (hole) => {
+        if (hole.kind !== "spellTargetList")
+          throw new Error(`Unexpected question: ${hole.kind}.`);
+        return jumpSpellTargetListFill(hole, spellCasterId, jumpUnitId, [
+          spellCasterId,
+        ]);
+      },
+    );
+    const jump = commandAct(jumping, "fixedCostMovementReplacement");
+    if (jump === undefined) throw new Error("Expected to jump.");
+    const asking = begun(jumping, jump);
+    expect(
+      askedHole(asking, "movement").factRequests.map(({ kind }) => kind),
+    ).toEqual(["fixedCostMovementReplacement"]);
+    expect(
+      askedHole(asksToMove(jumping), "movement").factRequests.map(
+        ({ kind }) => kind,
+      ),
+    ).toEqual(["movementCostArea"]);
+  });
+
   const sameArea =
     "Each movementCostArea crossing names a different area from the movement question.";
   const wholeFeet =
@@ -335,6 +390,7 @@ describe("moving through overgrown plants", () => {
       sameArea,
     ],
     ["no feet", [[thicketId, 0]], wholeFeet],
+    ["half a foot", [[thicketId, 0.5]], wholeFeet],
     [
       "more feet than the route has",
       [[thicketId, 6]],
@@ -400,7 +456,13 @@ describe("moving through overgrown plants", () => {
       spellId: "dispel_magic",
       slotLevel: 3,
     });
-    const [hole] = act.initialHoles;
-    expect(JSON.stringify(hole)).not.toContain(thicketId);
+    expect(
+      requireHole(act.initialHoles, "ongoingSpellTargetChoice").choices,
+    ).toEqual(
+      [spellCasterId, spellTargetId].map((targetId) => ({
+        kind: "combatant",
+        combatantId: targetId,
+      })),
+    );
   });
 });

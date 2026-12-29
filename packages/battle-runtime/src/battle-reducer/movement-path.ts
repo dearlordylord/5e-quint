@@ -53,6 +53,7 @@ import {
   areaDifficultTerrainAreas,
   directionalPersistentAreaForMovementFact,
   movementCostAreasPrice,
+  movementDistanceIsValid,
   sameDifficultTerrainArea,
 } from "./movement-areas.ts";
 import type { BoundDirectionalPersistentAreaEffect } from "./persistent-spell-area-binding.ts";
@@ -76,7 +77,7 @@ export type BattleMovementPathCostResult =
 export function carriedMovementPathCost(
   path: BattleMovementPath,
 ): BattleMovementPathCostResult {
-  return path.every(segmentDistanceIsValid)
+  return path.every(movementDistanceIsValid)
     ? {
         tag: "ok",
         distanceFeet: sumFeet(path, (segment) => segment.distanceFeet),
@@ -315,18 +316,12 @@ function movementPathActivity(
 const SEGMENT_DISTANCE_MESSAGE =
   "Movement path segment distance must be a positive integer.";
 
-function segmentDistanceIsValid({
-  distanceFeet,
-}: BattleMovementPathSegment): boolean {
-  return Number.isInteger(distanceFeet) && Number(distanceFeet) > 0;
-}
-
 function movementPathSegmentIssue(
   state: CombatantConditionsBattle,
   mover: BattleCreatureState,
   segment: BattleMovementPathSegment,
 ): string | null {
-  if (!segmentDistanceIsValid(segment)) return SEGMENT_DISTANCE_MESSAGE;
+  if (!movementDistanceIsValid(segment)) return SEGMENT_DISTANCE_MESSAGE;
   if (
     plainStepMovementActivity(state, mover) === "crawling" &&
     segment.activity !== "crawling"

@@ -132,12 +132,6 @@ export function walks(play: BattlePlay, walk: Walk): BattlePlay {
   return answered(asking, walkFill(askedHole(asking, "movement"), walk));
 }
 
-export function turnEnded(play: BattlePlay): BattlePlay {
-  const act = commandAct(play, "endTurn");
-  if (act === undefined) throw new Error("Expected to end the turn.");
-  return begun(play, act);
-}
-
 /** The feet the acting creature has spent of its movement this turn. */
 export const feetSpent = ({ session }: BattlePlay): number =>
   Number(

@@ -76,7 +76,11 @@ function withoutSelfAltitude(
   });
 }
 
-/** The question of the Jump spell's jump also asks how the jumper lands. */
+/**
+ * The question of the Jump spell's jump also asks how the jumper lands. It asks
+ * for no area that prices each foot, since the jump has a price of its own
+ * (ASSUMPTIONS A62).
+ */
 export function fixedCostMovementReplacementHole(
   state: BattleState,
   hole: OrdinaryMovementHole,
@@ -85,7 +89,9 @@ export function fixedCostMovementReplacementHole(
   return {
     ...hole,
     factRequests: [
-      ...withoutSelfAltitude(hole.factRequests),
+      ...withoutSelfAltitude(hole.factRequests).filter(
+        ({ kind }) => kind !== "movementCostArea",
+      ),
       {
         kind: "fixedCostMovementReplacement",
         required: true,

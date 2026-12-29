@@ -6,6 +6,7 @@
 // ground that costs more to move through at all (Plant Growth).
 // The movement question names them, and the path's price checks the table's fact
 // against the same list.
+import { movementCost } from "@dnd/shared-algebras/movement-cost-algebra";
 import type { MovementFeet } from "@dnd/shared/types";
 import type {
   BattleActiveEffect,
@@ -147,6 +148,15 @@ export function directionalPersistentAreaForMovementFact(
   );
 }
 
+/** Whether a reported distance is a whole number of feet, and at least one. */
+export function movementDistanceIsValid({
+  distanceFeet,
+}: {
+  readonly distanceFeet: MovementFeet;
+}): boolean {
+  return Number.isInteger(distanceFeet) && Number(distanceFeet) > 0;
+}
+
 type MovementCostAreasPrice =
   | { readonly tag: "ok"; readonly extraCostFeet: number }
   | { readonly tag: "invalid"; readonly message: string };
@@ -163,7 +173,8 @@ export function movementCostAreasPrice(
   );
   let crossedFeet = 0;
   let extraCostFeet = 0;
-  for (const { areaId, distanceFeet } of fact.crossings) {
+  for (const crossing of fact.crossings) {
+    const { areaId, distanceFeet } = crossing;
     const price = feetPerFoot.get(areaId);
     if (price === undefined) {
       return {
@@ -173,7 +184,7 @@ export function movementCostAreasPrice(
       };
     }
     feetPerFoot.delete(areaId);
-    if (!Number.isInteger(distanceFeet) || Number(distanceFeet) <= 0) {
+    if (!movementDistanceIsValid(crossing)) {
       return {
         tag: "invalid",
         message:
@@ -181,7 +192,13 @@ export function movementCostAreasPrice(
       };
     }
     crossedFeet += Number(distanceFeet);
-    extraCostFeet += Number(distanceFeet) * (price - 1);
+    const { costFeet } = movementCost({
+      distanceFeet,
+      activity: { kind: "ordinary", speedType: "walk" },
+      difficultTerrain: false,
+      effectExtraCostPerFoot: price - 1,
+    });
+    extraCostFeet += Number(costFeet) - Number(distanceFeet);
   }
   return crossedFeet > Number(routeFeet)
     ? {

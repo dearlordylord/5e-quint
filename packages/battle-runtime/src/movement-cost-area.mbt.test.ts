@@ -14,6 +14,7 @@ import {
   askedHole,
   commandAct,
   tryAnswer,
+  turnEnded,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -35,7 +36,6 @@ import {
   overgrows,
   plantGrowthBattle,
   thicketId,
-  turnEnded,
   walkFill,
   type Walk,
 } from "./movement-cost-area.test-support.ts";

@@ -9,6 +9,7 @@
 // RAW: .references/srd-5.2.1/spells.md, "Plant Growth" ("A creature moving
 // through that area must spend 4 feet of movement for every 1 foot it moves.").
 
+import { isLongCastingTime } from "../../procedure-execution/spell-rule-facts.ts";
 import { movementFeet, PositiveInteger } from "@dnd/shared/types";
 import {
   spellDurationValuePath,
@@ -119,11 +120,6 @@ function modeRadiusFeet({ attachment }: Mode): number | undefined {
     : undefined;
 }
 
-/** A mode that takes too long to cast in a battle. */
-function isLongerThanBattle({ castingTime }: Mode): boolean {
-  return castingTime.kind === "minutes" || castingTime.kind === "hours";
-}
-
 /** The slower modes, which no battle can cast, stay unowned. */
 function modeEvidence(
   modes: readonly Mode[],
@@ -190,7 +186,7 @@ function admitMovementCostAreaMechanics(
     ...failureUnless(feetPerFoot !== undefined, "effects", modePath(modeIndex)),
     ...modes.flatMap((other, index) =>
       failureUnless(
-        other === mode || isLongerThanBattle(other),
+        other === mode || isLongCastingTime(other.castingTime),
         "otherMode",
         modePath(index),
       ),
@@ -267,7 +263,7 @@ function resolveMovementCostArea(
     return invalidResult(
       state,
       "invalidFill",
-      "The spell's area is a movementCostArea with its areaId: the plants in the Sphere, without the areas the caster excludes.",
+      "The spell's area is a movementCostArea with its areaId: the Sphere, without the areas the caster excludes.",
     );
   }
   const { areaId } = areaChoice;
