@@ -1,0 +1,32 @@
+# Reaction damage, Temporary HP and Concentration
+
+Goal: test whether actual damaging Reactions preserve, end or unnecessarily question Concentration across Temporary HP and zero-HP boundaries. No production behavior changed. The six surviving/zero/declined histories agree in both engines. Two dropping histories reproduce existing [#507 item 7](https://github.com/dearlordylord/5e-quint/issues/507), not a new defect.
+
+Checkout `dc9cce40888f3d3f8bc0b52fb84399249461cc22`; reused production engine built at `8158f86cc8788d4a13c3598961eedd832304cf08`, SHA256 `65a8e9eb93ebbea8f88319033e0ee3a96b636596620844ae055465c422f26c26`. All production package/SRD/lockfile bytes are unchanged between those revisions and the working tree is clean for those paths. Native `cfc406afc4e60ac249a70579d0fb5a3e1a9d126ef330bf3630ca24d52d64e061` and all 816 inputs named in its published provenance match. This is input-checked reuse, not a fresh Lean build or proof check.
+
+Each history actually casts False Life for 6 Temporary HP, pays its slot, advances one round, then casts and pays Expeditious Retreat. A dagger hit then exposes the damaged Warlock's actual Hellish Rebuke choice. The test records and matches the exact requested visible-source/range fact, uses the real Reaction and slot, and tracks the actual Concentration procedure/effect occurrence. Fire Resistance comes from the red Dragonborn species, not an injected combatant effect. The native sheet explicitly carries the matching Fire Resistance and uses existing strict translated content for this Wizard.
+
+| History | Effective Fire damage | Caster HP | Temporary HP | Concentration/effect | Result |
+|---|---:|---|---|---|---|
+| Absorbed, Con success |1|20→20|6→5|retained|complete agreement|
+| Absorbed, Con failure |1|20→20|6→5|ended|complete agreement|
+| Actual zero damage |0|20→20|6→6|retained; no Con save|complete agreement|
+| Decline Rebuke |0|20→20|6→6|retained; Reaction/slot unspent|complete agreement|
+| Survive, Con success |10|5→1|6→0|retained|complete agreement|
+| Survive, Con failure |10|5→1|6→0|ended|complete agreement|
+| Drop, redundant Con success |10|2→0|6→0|ends automatically|known extra question|
+| Drop, redundant Con failure |10|2→0|6→0|ends automatically|known extra question|
+
+The low-roll pair uses legal dice. Hellish Rebuke's successful Dexterity save halves 4 to 2, then Resistance halves 2 to 1. The matched 2 total halves to 1, then rounds down to 0 under Resistance. No zero-faced die is supplied. With 20 rolled and a failed Dexterity save, Resistance leaves 10 damage: Temporary HP absorb 6 and 4 reach HP. Grounding is SRD `spells.md:2252,2175–2177,3129–3134`, `character-origins.md:134,156`, `playing-the-game.md:113,1174,1183,1191,1255` and `rules-glossary.md:457`.
+
+At drop to 0, Unconscious grants Incapacitated and Concentration ends automatically (`playing-the-game.md:1229`; `rules-glossary.md:1507,459`). Both engines agree through the first 11 shared inputs. At input 12, `dice 10 10`, production asks a DC 10 Concentration save for damage 10 while its pending transaction has not yet committed the HP/Temporary HP reduction. Native applies the damage, ends Concentration and its actual effect, and advances to the Warlock's command without that save. Production answers its extra question with 20 or 1, then reaches 0 HP and removes the same effect. The Reaction was spent before the Warlock's later own-turn reset. These are shared-prefix divergences followed by separately checked completions, not two complete paired agreements or a repaired bug.
+
+Three isolated source faults are reached and detected by the same behavior assertions: omitting saves when Temporary HP absorb damage, inventing a save for zero damage, and retaining the actual effect after a failed save. Their branch counters are 3, 3 and 1 invocations respectively, not extra histories or defects. Each fault is an esbuild in-memory source substitution; production files and the healthy bundle remain unchanged. No observation is replaced. A wrong `dice` answer at the genuine Con-save frontier is refused in both engines, preserves the production state/pending token/resources, and the valid retry succeeds.
+
+The eight healthy histories contain 107 external production inputs and 105 native inputs, including one deliberately refused answer per engine. Existing accepted-state assertions run after every production input, including that refusal. Reaction and duration checks apply; resource and Cast ledgers explicitly exclude this profile (`opening:unique-offer-required`, `opening:unique-cleric3-bless-required`). Direct assertions additionally check actual HP, Temporary HP, slot payments, Reaction spend/reset and the sourced effect occurrence. Eight histories and three planted-fault executions do not establish completed battles, general conservation, full character creation, MCP readiness, or Quint MBT.
+
+Existing Hellish Rebuke MBT explicitly omits Concentration; Concentration teardown MBT covers other damage sources and zero HP without this Reaction/Temporary HP pair. Existing Opportunity Attack and ordinary Concentration tests are not counted as new coverage. Feature-damage [#1427](https://github.com/dearlordylord/5e-quint/issues/1427) and replacement-timing [#1454](https://github.com/dearlordylord/5e-quint/issues/1454) remain separate; this lane neither traverses their blocked routes nor closes them. Prepared spell selections and native `content:true` define the supported subset. No broad translation, suppression change, production fix, fresh proof/gate/scenario run, seed batch or full collection rerun was performed.
+
+Rerun `oracle/fuzz/concentration-reaction.test.mjs` with `ORACLE_ENGINE`, `ORACLE_LEAN`, `DND_REPO` and optional `CONCENTRATION_REACTION_EVIDENCE`, under `scripts/with-resource-lock.sh broad` using `source scripts/resource-lock-owner.sh; with_resource_lock_owner ...`. It requires installed pnpm dependencies for isolated fault bundles. Final guarded command `/tmp/lean-day29/wave2/concentration/run.sh`, successful run7 raw cases/frontiers/transitions and child receipts, and provenance/coverage/manifest files live in `/tmp/lean-day29/wave2/concentration/`. Source freeze `4ca27673078b0f5a0683e813c1b1e104028eb8566647573b4ffe4ea9db559233`. [Machine-readable summary](2026-12-29-concentration-reaction.json).
+
+The useful next check is a distinct interruption that exposes a new decision or resource boundary. Repeating seeds or another ordinary Con-save survival case would add little evidence.
