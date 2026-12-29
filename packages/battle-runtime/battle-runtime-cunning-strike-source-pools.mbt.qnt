@@ -1,5 +1,4 @@
 // -*- mode: Bluespec; -*-
-// UNIT-PROFILE-COVERAGE: parity-witness unit-feature.cunning-strike
 
 module battleRuntimeCunningStrikeSourcePools {
   import unitFeatureCunningStrikeCore.* from "../shared-algebras/proofs/rule-core/unit-feature-cunning-strike-core"
