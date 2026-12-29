@@ -42,6 +42,7 @@ class WorldChange {
 type Operation =
   | { kind: "read"; query: Query<World, unknown> }
   | WorldChange
+  | DamageApplication
   | { kind: "ask"; prompt: string };
 export type Procedure<A> = Generator<Operation, A, unknown>;
 
@@ -87,41 +88,60 @@ export function roundDown(value: number) {
   return Math.floor(value);
 }
 
+type FixtureOptions = Readonly<{
+  rules?: readonly Rules[];
+  observeQuestion?: (prompt: string, world: World, index: number) => void;
+}>;
+
 export function run<A>(
   procedure: Procedure<A>,
   initial: World,
   answers: readonly unknown[],
-  observeQuestion?: (prompt: string, world: World, index: number) => void,
+  { rules = [], observeQuestion }: FixtureOptions = {},
 ) {
   let world = structuredClone(initial);
-  const questions = [];
-  let step = procedure.next();
-  while (!step.done) {
-    const operation = step.value;
-    switch (operation.kind) {
-      case "read":
-        step = procedure.next(operation.query(structuredClone(world)));
-        break;
-      case "apply": {
-        const [next, value] = WorldChange.apply(operation, world);
-        world = next;
-        step = procedure.next(value);
-        break;
-      }
-      case "ask": {
-        const index = questions.length;
-        observeQuestion?.(operation.prompt, structuredClone(world), index);
-        questions.push(operation.prompt);
-        if (index >= answers.length)
-          throw new Error(`Missing answer: ${operation.prompt}`);
-        step = procedure.next(answers[index]);
-        break;
+  const questions: string[] = [];
+  const damageResponses = rules.flatMap(({ damageTaken }) =>
+    damageTaken ? [damageTaken] : [],
+  );
+
+  function execute<T>(body: Procedure<T>): T {
+    let step = body.next();
+    while (!step.done) {
+      const operation = step.value;
+      switch (operation.kind) {
+        case "read":
+          step = body.next(operation.query(structuredClone(world)));
+          break;
+        case "apply": {
+          const [next, value] = WorldChange.apply(operation, world);
+          world = next;
+          step = body.next(value);
+          break;
+        }
+        case "damage":
+          step = body.next(
+            execute(DamageApplication.resolve(operation, damageResponses)),
+          );
+          break;
+        case "ask": {
+          const index = questions.length;
+          observeQuestion?.(operation.prompt, structuredClone(world), index);
+          questions.push(operation.prompt);
+          if (index >= answers.length)
+            throw new Error(`Missing answer: ${operation.prompt}`);
+          step = body.next(answers[index]);
+          break;
+        }
       }
     }
+    return step.value;
   }
+
+  const result = execute(procedure);
   if (questions.length !== answers.length)
     throw new Error("Unused fixture answers");
-  return { world, questions, result: step.value };
+  return { world, questions, result };
 }
 
 export function changeCreature(
@@ -197,6 +217,7 @@ export type RolledSource = Pick<DamageSource, "name" | "poolGrant"> &
   Readonly<{ dice: readonly number[] }>;
 type Item = { name: string; resolve: () => Procedure<void> };
 type DamageConsequence = (loss: number) => Procedure<void>;
+type DamageResponse = (damage: DamageResult) => Procedure<void>;
 type DamageRule = (hit: Hit) => Procedure<
   | {
       source: DamageSource;
@@ -217,7 +238,7 @@ export type Rules = Readonly<{
   offer?: (hit: Hit) => Procedure<Item | undefined>;
   damage?: DamageRule;
   damageDieCost?: DamageDieCost;
-  damageTaken?: (hit: Hit, loss: number) => Procedure<void>;
+  damageTaken?: DamageResponse;
 }>;
 
 export type DamageOccurrence = Readonly<{
@@ -227,6 +248,9 @@ export type DamageOccurrence = Readonly<{
   amount: number;
 }>;
 
+export type DamageResult = DamageOccurrence &
+  Readonly<{ hpLoss: number; hit?: Hit }>;
+
 function damageMeetsHitPointMaximumDeathTest(
   { hp, maxHp }: Creature,
   amount: number,
@@ -235,27 +259,69 @@ function damageMeetsHitPointMaximumDeathTest(
   return remainingDamage > 0 && remainingDamage >= maxHp;
 }
 
-export function applyDamage({ id, target, amount }: DamageOccurrence) {
-  return apply((world) => {
-    checkHitPointAmount(amount);
-    if (Object.hasOwn(world.losses, id))
-      throw new Error(`Repeated damage: ${id}`);
-    const creature = world.creatures[target];
-    const loss = Math.min(creature.hp, amount);
-    const dead =
-      creature.dead || damageMeetsHitPointMaximumDeathTest(creature, amount);
-    return [
-      {
-        ...changeCreature(world, target, {
-          ...creature,
-          hp: creature.hp - loss,
-          dead,
+class DamageApplication {
+  readonly kind = "damage";
+  readonly #occurrence: DamageOccurrence;
+  readonly #hit: Hit | undefined;
+  readonly #consequences: readonly DamageConsequence[];
+
+  constructor(
+    occurrence: DamageOccurrence,
+    hit?: Hit,
+    consequences: readonly DamageConsequence[] = [],
+  ) {
+    this.#occurrence = occurrence;
+    this.#hit = hit;
+    this.#consequences = consequences;
+  }
+
+  static *resolve(
+    application: DamageApplication,
+    responses: readonly DamageResponse[],
+  ): Procedure<DamageResult> {
+    const { id, source, target, amount } = application.#occurrence;
+    const hit = application.#hit;
+    const result = yield* apply<DamageResult>((world) => {
+      checkHitPointAmount(amount);
+      if (Object.hasOwn(world.losses, id))
+        throw new Error(`Repeated damage: ${id}`);
+      const creature = world.creatures[target];
+      const hpLoss = Math.min(creature.hp, amount);
+      const dead =
+        creature.dead || damageMeetsHitPointMaximumDeathTest(creature, amount);
+      return [
+        {
+          ...changeCreature(world, target, {
+            ...creature,
+            hp: creature.hp - hpLoss,
+            dead,
+          }),
+          losses: { ...world.losses, [id]: hpLoss },
+        },
+        Object.freeze({
+          id,
+          source,
+          target,
+          amount,
+          hpLoss,
+          ...(hit && { hit }),
         }),
-        losses: { ...world.losses, [id]: loss },
-      },
-      loss,
-    ];
-  });
+      ];
+    });
+    for (const consequence of application.#consequences) {
+      yield* consequence(result.hpLoss);
+    }
+    for (const response of responses) yield* response(result);
+    return result;
+  }
+}
+
+function* dealDamage(application: DamageApplication): Procedure<DamageResult> {
+  return (yield application) as DamageResult;
+}
+
+export function applyDamage(occurrence: DamageOccurrence) {
+  return dealDamage(new DamageApplication(occurrence));
 }
 
 export function* resolveAttack<A>(
@@ -323,16 +389,18 @@ export function* resolveAttack<A>(
           rolled.push({ ...source, dice });
           amount += dice.reduce((sum, die) => sum + die, 0);
         }
-        const loss = yield* applyDamage({
-          id: attack.id,
-          source: attack.attacker,
-          target: attack.target,
-          amount,
-        });
-        for (const consequence of consequences) yield* consequence(loss);
-        for (const rule of rules) {
-          if (rule.damageTaken) yield* rule.damageTaken(hit, loss);
-        }
+        yield* dealDamage(
+          new DamageApplication(
+            {
+              id: attack.id,
+              source: attack.attacker,
+              target: attack.target,
+              amount,
+            },
+            hit,
+            consequences,
+          ),
+        );
       },
     };
     return damage;

@@ -38,9 +38,12 @@ function play(
     ),
     world,
     dialogue.map(([, answer]) => answer),
-    (question, world, index) => {
-      assert.equal(question, dialogue[index]?.[0], `Question ${index + 1}`);
-      observe?.(world, index);
+    {
+      rules,
+      observeQuestion(question, world, index) {
+        assert.equal(question, dialogue[index]?.[0], `Question ${index + 1}`);
+        observe?.(world, index);
+      },
     },
   );
 }
@@ -207,7 +210,7 @@ const shotRules = {
     holder: "ally",
     targetIsLargeOrSmaller: true,
   }),
-  "Hellish Rebuke": hellishRebuke,
+  "Hellish Rebuke": hellishRebuke("b"),
   Shield: shield,
 };
 type ShotRule = keyof typeof shotRules;

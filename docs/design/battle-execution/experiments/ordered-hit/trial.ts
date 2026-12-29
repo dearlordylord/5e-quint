@@ -14,6 +14,7 @@ import type {
   Attack,
   Creature,
   DamageOccurrence,
+  DamageResult,
   RolledSource,
   Rules,
   World,
@@ -54,9 +55,17 @@ const maul: Attack = {
 const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
 const barRules = [brutalStrike, shield, topple("ally")];
 const collect = (_hit: unknown, sources: unknown) => sources;
-const barbarian = (rules = barRules) => resolveAttack(maul, rules, collect);
+const rebuke = hellishRebuke("target");
+const barbarian = (initial: World, answers: unknown[], rules = barRules) =>
+  run(resolveAttack(maul, rules, collect), initial, answers, { rules });
+const playAttack = (
+  attack: Attack,
+  rules: Rules[],
+  initial: World,
+  answers: unknown[],
+) => run(resolveAttack(attack, rules, collect), initial, answers, { rules });
 
-const blocked = run(barbarian(), world(wizard), [true, [8], true]);
+const blocked = barbarian(world(wizard), [true, [8], true]);
 assert.deepEqual(blocked.questions, [
   "maul forgo Advantage for Brutal Strike (Hamstring Blow)?",
   "maul attack",
@@ -70,22 +79,26 @@ assert.deepEqual(blocked.world.creatures.target, {
 });
 assert.deepEqual(blocked.world.losses, {});
 
-const reactionRules = [...barRules, hellishRebuke];
-const toppleFirst = run(barbarian(reactionRules), world(wizard), [
-  true,
-  [8],
-  false,
-  false,
-  true,
-  true,
-  true,
-  [3],
-  [3, 4],
-  [6],
-  true,
-  true,
-  [4, 6],
-]);
+const reactionRules = [...barRules, rebuke];
+const toppleFirst = barbarian(
+  world(wizard),
+  [
+    true,
+    [8],
+    false,
+    false,
+    true,
+    true,
+    true,
+    [3],
+    [3, 4],
+    [6],
+    true,
+    true,
+    [4, 6],
+  ],
+  reactionRules,
+);
 assert.deepEqual(toppleFirst.questions.slice(3), [
   "maul damage first?",
   "maul Topple?",
@@ -113,21 +126,25 @@ assert.deepEqual(toppleFirst.result, [
   { name: "Brutal Strike", dice: [6] },
 ]);
 
-const damageFirst = run(barbarian(reactionRules), world(wizard), [
-  true,
-  [8],
-  false,
-  true,
-  [3, 4],
-  [6],
-  true,
-  true,
-  [4, 6],
-  true,
-  true,
-  true,
-  [3],
-]);
+const damageFirst = barbarian(
+  world(wizard),
+  [
+    true,
+    [8],
+    false,
+    true,
+    [3, 4],
+    [6],
+    true,
+    true,
+    [4, 6],
+    true,
+    true,
+    true,
+    [3],
+  ],
+  reactionRules,
+);
 assert.deepEqual(damageFirst.questions.slice(3), [
   "maul damage first?",
   "maul damage weapon",
@@ -155,15 +172,12 @@ const lowHpStriker = changeCreature(world(wizard), "striker", {
   maxHp: 8,
   ac: 15,
 });
-const retaliationRules = [topple("ally"), hellishRebuke];
-const lethalRebuke = run(barbarian(retaliationRules), lowHpStriker, [
-  [8],
-  true,
-  [3, 4],
-  true,
-  true,
-  [10, 10],
-]);
+const retaliationRules = [topple("ally"), rebuke];
+const lethalRebuke = barbarian(
+  lowHpStriker,
+  [[8], true, [3, 4], true, true, [10, 10]],
+  retaliationRules,
+);
 assert.deepEqual(lethalRebuke.questions, [
   "maul attack",
   "maul damage first?",
@@ -181,17 +195,11 @@ assert.deepEqual(lethalRebuke.world.losses, {
   "maul Hellish Rebuke": 2,
 });
 
-const survivedRebuke = run(barbarian(retaliationRules), lowHpStriker, [
-  [8],
-  true,
-  [3, 4],
-  true,
-  true,
-  [1, 2],
-  true,
-  true,
-  false,
-]);
+const survivedRebuke = barbarian(
+  lowHpStriker,
+  [[8], true, [3, 4], true, true, [1, 2], true, true, false],
+  retaliationRules,
+);
 assert.deepEqual(survivedRebuke.questions, [
   ...lethalRebuke.questions,
   "maul Topple?",
@@ -208,7 +216,7 @@ assert.deepEqual(survivedRebuke.world.losses, {
   "maul Hellish Rebuke": 1,
 });
 
-const dead = run(barbarian(), world({ ...wizard, hp: 5, maxHp: 12 }), [
+const dead = barbarian(world({ ...wizard, hp: 5, maxHp: 12 }), [
   true,
   [8],
   false,
@@ -216,7 +224,7 @@ const dead = run(barbarian(), world({ ...wizard, hp: 5, maxHp: 12 }), [
   [3, 4],
   [6],
 ]);
-const dying = run(barbarian(), world({ ...wizard, hp: 5 }), [
+const dying = barbarian(world({ ...wizard, hp: 5 }), [
   true,
   [8],
   false,
@@ -246,16 +254,12 @@ const trip = cunningStrikeTrip(sneakGrant, {
   dc: 15,
   targetIsLargeOrSmaller: true,
 });
-const rogueRules = [shield, sneak, trip, hellishRebuke];
+const rogueRules = [shield, sneak, trip, rebuke];
 const guard = { hp: 30, maxHp: 30, ac: 15, reaction: true, slot: true };
-const shotBlocked = run(
-  resolveAttack(shot, rogueRules, collect),
-  world(guard),
-  [[9, 2], true],
-);
+const shotBlocked = playAttack(shot, rogueRules, world(guard), [[9, 2], true]);
 assert.equal(shotBlocked.result, undefined);
 assert.deepEqual(shotBlocked.world.losses, {});
-const declined = run(resolveAttack(shot, rogueRules, collect), world(guard), [
+const declined = playAttack(shot, rogueRules, world(guard), [
   [9, 2],
   false,
   false,
@@ -264,7 +268,7 @@ const declined = run(resolveAttack(shot, rogueRules, collect), world(guard), [
 ]);
 assert.deepEqual(declined.world.losses, { shot: 8 });
 assert.equal(declined.world.sneakUsed, undefined);
-const tripped = run(resolveAttack(shot, rogueRules, collect), world(guard), [
+const tripped = playAttack(shot, rogueRules, world(guard), [
   [9, 2],
   false,
   true,
@@ -299,15 +303,110 @@ assert.equal(tripped.world.creatures.striker.hp, 20);
 assert.equal(tripped.world.creatures.ally.reaction, false);
 assert.equal(tripped.world.creatures.target.reaction, false);
 assert.equal(tripped.world.creatures.target.slot, false);
-const secondShot = { ...shot, id: "second shot" };
-const sameTurn = run(
-  resolveAttack(secondShot, rogueRules, collect),
-  tripped.world,
-  [[9, 2], [4]],
+
+const damageSeenDuringTrip: DamageResult[] = [];
+const tripObserver: Rules = {
+  *damageTaken(result) {
+    damageSeenDuringTrip.push(result);
+  },
+};
+const tripWithHit = run(
+  resolveAttack(shot, rogueRules, collect),
+  world(guard),
+  [
+    [9, 2],
+    false,
+    true,
+    true,
+    [4],
+    [5, 3],
+    true,
+    true,
+    [17],
+    [5],
+    true,
+    true,
+    [4, 6],
+  ],
+  {
+    rules: [tripObserver, ...rogueRules],
+    observeQuestion(prompt, state) {
+      if (prompt === "shot Trip Dexterity DC 15 fails?") {
+        assert.deepEqual(state.losses, { shot: 16 });
+        assert.deepEqual(damageSeenDuringTrip, []);
+      }
+      if (prompt === "shot Hellish Rebuke?") {
+        assert.equal(state.creatures.target.prone, true);
+        assert.equal(state.creatures.ally.reaction, false);
+        assert.deepEqual(state.losses, { shot: 16, "shot Ray": 5 });
+        assert.deepEqual(
+          damageSeenDuringTrip.map(({ id }) => id),
+          ["shot Ray", "shot"],
+        );
+      }
+    },
+  },
 );
+assert.deepEqual(
+  tripWithHit.questions,
+  tripped.questions.flatMap((prompt) =>
+    prompt === "shot Ray attack"
+      ? [prompt, "shot Ray damage Ray of Frost"]
+      : [prompt],
+  ),
+);
+assert.deepEqual(
+  damageSeenDuringTrip.map(({ id, source, target, hit, hpLoss }) => ({
+    id,
+    source,
+    target,
+    hit: hit?.attack.id,
+    hpLoss,
+  })),
+  [
+    {
+      id: "shot Ray",
+      source: "ally",
+      target: "striker",
+      hit: "shot Ray",
+      hpLoss: 5,
+    },
+    {
+      id: "shot",
+      source: "striker",
+      target: "target",
+      hit: "shot",
+      hpLoss: 16,
+    },
+    {
+      id: "shot Hellish Rebuke",
+      source: "target",
+      target: "striker",
+      hit: undefined,
+      hpLoss: 5,
+    },
+  ],
+);
+assert.deepEqual(tripWithHit.world.losses, {
+  shot: 16,
+  "shot Ray": 5,
+  "shot Hellish Rebuke": 5,
+});
+
+console.log(
+  "Trip answered before the hit's damage responses",
+  tripWithHit.questions,
+);
+
+const secondShot = { ...shot, id: "second shot" };
+const sameTurn = playAttack(secondShot, rogueRules, tripped.world, [
+  [9, 2],
+  [4],
+]);
 assert.deepEqual(sameTurn.result, [{ name: "weapon", dice: [4] }]);
-const nextTurn = run(
-  resolveAttack(secondShot, rogueRules, collect),
+const nextTurn = playAttack(
+  secondShot,
+  rogueRules,
   { ...tripped.world, turn: 2 },
   [[9, 2], true, false, [4], [5, 3, 1]],
 );
@@ -316,11 +415,15 @@ assert.deepEqual(nextTurn.result, [
   { name: "Sneak Attack", poolGrant: sneakGrant, dice: [5, 3, 1] },
 ]);
 
-const afterDecline = run(
-  resolveAttack(secondShot, rogueRules, collect),
-  declined.world,
-  [[9, 2], false, true, false, [4], [5, 3, 1], false],
-);
+const afterDecline = playAttack(secondShot, rogueRules, declined.world, [
+  [9, 2],
+  false,
+  true,
+  false,
+  [4],
+  [5, 3, 1],
+  false,
+]);
 assert.deepEqual(afterDecline.world.losses, { shot: 8, "second shot": 17 });
 assert.equal(afterDecline.world.sneakUsed, 1);
 
@@ -346,17 +449,21 @@ function playGoliathShot(
   script: readonly ShotAnswer[],
   observe?: (prompt: string, state: World) => void,
 ) {
+  const registered = [shield, ...rules, rebuke];
   return run(
-    resolveAttack(goliathShot, [shield, ...rules, hellishRebuke], collect),
+    resolveAttack(goliathShot, registered, collect),
     goliath,
     script.map(([, answer]) => answer),
-    (prompt, state, index) => {
-      assert.equal(
-        prompt,
-        script[index]?.[0],
-        `Unexpected question ${index + 1}`,
-      );
-      observe?.(prompt, state);
+    {
+      rules: registered,
+      observeQuestion(prompt, state, index) {
+        assert.equal(
+          prompt,
+          script[index]?.[0],
+          `Unexpected question ${index + 1}`,
+        );
+        observe?.(prompt, state);
+      },
     },
   );
 }
@@ -515,7 +622,7 @@ const protectedCleric = world({
   ac: 15,
   aura: { id: "E1", dc: 17 },
 });
-const aura = run(resolveAttack(fiend, [holyAura], collect), protectedCleric, [
+const aura = playAttack(fiend, [holyAura], protectedCleric, [
   [10, 8],
   true,
   [4, 4],

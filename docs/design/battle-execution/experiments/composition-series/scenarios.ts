@@ -9,7 +9,13 @@ import {
   update,
   yesNo,
 } from "../ordered-hit/core";
-import type { Attack, Procedure, Rules, World } from "../ordered-hit/core";
+import type {
+  Attack,
+  DamageResult,
+  Procedure,
+  Rules,
+  World,
+} from "../ordered-hit/core";
 import { cunningStrikeTrip } from "../ordered-hit/cunning-strike-trip";
 import { firesBurn } from "../ordered-hit/fires-burn";
 import {
@@ -53,6 +59,7 @@ export type Scenario = {
   depth?: number;
   world: World;
   questions: readonly Question[];
+  rules?: readonly Rules[];
   execute: () => Procedure<unknown>;
   verify: (world: World, result: unknown, equal: Equal) => void;
   known?: string;
@@ -86,7 +93,7 @@ const attackRules = {
   brutal: brutalStrike,
   shield,
   topple: topple("ally"),
-  rebuke: hellishRebuke,
+  rebuke: hellishRebuke("target"),
   aura: holyAura,
   sneak: sneakAttack(sneakPool, 3),
   trip: cunningStrikeTrip(sneakPool, {
@@ -123,6 +130,7 @@ export type Scene = {
 
 export function attackCase(scene: Scene): Scenario {
   const { registration } = scene;
+  const rules = registration.map((id) => attackRules[id]);
   const has = (rule: AttackRule) => registration.includes(rule);
   const aura = has("aura") ? { id: "Aura I", dc: 17 } : undefined;
   const initial: World = {
@@ -301,12 +309,10 @@ export function attackCase(scene: Scene): Scenario {
     registration,
     world: initial,
     questions,
+    rules,
     execute: () =>
-      resolveAttack(
-        swing,
-        registration.map((id) => attackRules[id]),
-        (_hit, rolled) =>
-          Object.fromEntries(rolled.map(({ name, dice }) => [name, dice])),
+      resolveAttack(swing, rules, (_hit, rolled) =>
+        Object.fromEntries(rolled.map(({ name, dice }) => [name, dice])),
       ),
     known: "three orderable consequences",
     verify(after, result, equal) {
@@ -394,7 +400,8 @@ export function primitiveCase(
         ? yield* roll(damageQuestion[0], 2, 4)
         : [0, 0];
       const actualLoss = withSpikes
-        ? yield* applyDamage({ ...spike, amount: piercing1 + piercing2 })
+        ? (yield* applyDamage({ ...spike, amount: piercing1 + piercing2 }))
+            .hpLoss
         : 0;
       const [healing1, healing2] = withHealing
         ? yield* roll(healQuestion[0], 2, 8)
@@ -527,16 +534,17 @@ export function replacementCase(replace: boolean): Scenario {
 export function observerCase(withRebuke: boolean, accept: boolean): Scenario {
   const seen: unknown[] = [];
   const observer: Rules = {
-    *damageTaken(hit, loss) {
+    *damageTaken({ source, target, amount, hpLoss, hit }) {
       seen.push({
-        source: hit.attack.attacker,
-        target: hit.attack.target,
-        loss,
-        hit: hit.attack.id,
+        source,
+        target,
+        amount,
+        hpLoss,
+        hit: hit?.attack.id,
       });
     },
   };
-  const active = withRebuke ? [observer, hellishRebuke] : [observer];
+  const rules = withRebuke ? [observer, attackRules.rebuke] : [observer];
   const expected: Question[] = [
     ["swing attack", [8]],
     ["swing damage weapon", [4]],
@@ -560,10 +568,10 @@ export function observerCase(withRebuke: boolean, accept: boolean): Scenario {
     registration: withRebuke ? ["observer", "rebuke"] : ["observer"],
     world: world(),
     questions: expected,
-    known: "observer misses non-hit damage",
+    rules,
     execute: () => {
       seen.length = 0;
-      return resolveAttack(attack, active, () => undefined);
+      return resolveAttack(attack, [], () => undefined);
     },
     verify(after, _result, equal) {
       const didRebuke = withRebuke && accept;
@@ -573,15 +581,27 @@ export function observerCase(withRebuke: boolean, accept: boolean): Scenario {
         didRebuke ? { swing: 4, "swing Hellish Rebuke": 10 } : { swing: 4 },
       );
       const expectedObservations = [
-        { source: "striker", target: "target", loss: 4, hit: "swing" },
+        {
+          source: "striker",
+          target: "target",
+          amount: 4,
+          hpLoss: 4,
+          hit: "swing",
+        },
       ];
       equal(
-        "observer misses non-hit damage",
+        "damage observed",
         seen,
         didRebuke
           ? [
               ...expectedObservations,
-              { source: "target", target: "striker", loss: 10, hit: undefined },
+              {
+                source: "target",
+                target: "striker",
+                amount: 10,
+                hpLoss: 10,
+                hit: undefined,
+              },
             ]
           : expectedObservations,
       );
@@ -644,12 +664,18 @@ export function replayedSpark(distinct: boolean): Scenario {
 export function spikeReceiptCase(): Scenario {
   const initial = world();
   const active: Mechanic[] = ["spikeDamage", "observer"];
+  const seen: DamageResult[] = [];
+  const observer: Rules = {
+    *damageTaken(result) {
+      seen.push(result);
+    },
+  };
   return {
     id: active.toSorted().join("+"),
     owner: "fixture primitives",
     mechanics: active,
-    engaged: ["spikeDamage"],
-    registration: [],
+    engaged: active,
+    registration: ["observer"],
     world: {
       ...initial,
       creatures: {
@@ -658,7 +684,9 @@ export function spikeReceiptCase(): Scenario {
       },
     },
     questions: [damageQuestion],
+    rules: [observer],
     *execute() {
+      seen.length = 0;
       const [first, second] = yield* roll(damageQuestion[0], 2, 4);
       return yield* applyDamage({ ...spike, amount: first + second });
     },
@@ -671,13 +699,12 @@ export function spikeReceiptCase(): Scenario {
         after.creatures.target.hp,
         0,
       );
-      equal("no general damage receipt", result, {
-        source: spike.source,
-        target: spike.target,
+      equal("Spike Growth damage result", result, {
+        ...spike,
         amount: 4,
-        loss: 3,
+        hpLoss: 3,
       });
+      equal("Spike Growth damage observed", seen, [result]);
     },
-    known: "no general damage receipt",
   };
 }

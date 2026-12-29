@@ -105,37 +105,43 @@ export function topple(holder: string): Rules {
   };
 }
 
-export const hellishRebuke: Rules = {
-  *damageTaken({ attack: { id, attacker, target } }, loss) {
-    if (loss === 0) return;
-    const available = yield* read(
-      ({ creatures }) =>
-        !creatures[target].dead &&
-        creatures[target].hp > 0 &&
-        creatures[target].reaction &&
-        creatures[target].slot,
-    );
-    // Sight and range are supplied true in the fixture. The save succeeds.
-    if (available && (yield* yesNo(`${id} Hellish Rebuke?`))) {
-      yield* update(target, (creature) => ({
-        ...creature,
-        reaction: false,
-        slot: false,
-      }));
-      yield* ask(
-        `${id} Hellish Rebuke save succeeds`,
-        (answer): answer is true => answer === true,
+export function hellishRebuke(holder: string): Rules {
+  return {
+    *damageTaken({ id, source, target, amount }) {
+      if (target !== holder || amount === 0) return;
+      const available = yield* read(
+        ({ creatures }) =>
+          !creatures[holder].dead &&
+          creatures[holder].hp > 0 &&
+          creatures[holder].reaction &&
+          creatures[holder].slot,
       );
-      const [first, second] = yield* roll(`${id} Hellish Rebuke damage`, 2, 10);
-      yield* applyDamage({
-        id: `${id} Hellish Rebuke`,
-        source: target,
-        target: attacker,
-        amount: roundDown((first + second) / 2),
-      });
-    }
-  },
-};
+      // Sight and range are supplied true in the fixture. The save succeeds.
+      if (available && (yield* yesNo(`${id} Hellish Rebuke?`))) {
+        yield* update(holder, (creature) => ({
+          ...creature,
+          reaction: false,
+          slot: false,
+        }));
+        yield* ask(
+          `${id} Hellish Rebuke save succeeds`,
+          (answer): answer is true => answer === true,
+        );
+        const [first, second] = yield* roll(
+          `${id} Hellish Rebuke damage`,
+          2,
+          10,
+        );
+        yield* applyDamage({
+          id: `${id} Hellish Rebuke`,
+          source: holder,
+          target: source,
+          amount: roundDown((first + second) / 2),
+        });
+      }
+    },
+  };
+}
 
 export const holyAura: Rules = {
   *offer(hit) {
@@ -155,7 +161,7 @@ export const holyAura: Rules = {
       },
     };
   },
-  *damageTaken({ attack: { id, target } }) {
+  *damageTaken({ id, target }) {
     const auraId = yield* read(({ creatures }) => creatures[target].aura?.id);
     if (
       auraId &&

@@ -35,10 +35,12 @@ function execute(scenario: Scenario, questions = scenario.questions) {
       scenario.execute(),
       scenario.world,
       questions.map(([, answer]) => answer),
-      (prompt, _world, index) => {
-        // run calls this before it hands the answer to the generator.
-        equal("question before answer", prompt, questions[index]?.[0]);
-        dialogue.push([prompt, questions[index][1]]);
+      {
+        rules: scenario.rules,
+        observeQuestion(prompt, _world, index) {
+          equal("question before answer", prompt, questions[index]?.[0]);
+          dialogue.push([prompt, questions[index][1]]);
+        },
       },
     );
     scenario.verify(result.world, result.result, equal);
@@ -65,17 +67,6 @@ function knownDivergence(scenario: Scenario, failure: Divergence) {
       typeof failure.expected === "string" &&
       failure.expected.startsWith("swing order hit consequences")
     );
-  }
-  if (scenario.known === "observer misses non-hit damage") {
-    return (
-      failure.label === scenario.known &&
-      isDeepStrictEqual(failure.actual, [
-        { source: "striker", target: "target", loss: 4, hit: "swing" },
-      ])
-    );
-  }
-  if (scenario.known === "no general damage receipt") {
-    return failure.label === scenario.known && failure.actual === 3;
   }
   return (
     failure.label === "author rename repeats damage after reload" &&
