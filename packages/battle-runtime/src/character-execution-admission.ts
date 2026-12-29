@@ -661,6 +661,41 @@ function featureFailedSaveDamageRollAdmissionIssue(
       };
 }
 
+function sneakAttackDamagePoolDieSize(
+  source: UnitFeatureProcedureExecution | undefined,
+): number | undefined {
+  return source?.kind === "attackDamageRider" &&
+    source.optional &&
+    source.eligibility ===
+      "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage" &&
+    source.damageType.kind === "sameAsAttack"
+    ? source.dice.dieSize
+    : undefined;
+}
+
+function cunningStrikeSourceAdmissionIssue(
+  profile: BattleUnitSupportProfile,
+  unitProceduresByUnitId: ReadonlyMap<
+    AuthoredUnitSource["id"],
+    UnitFeatureProcedureExecution
+  >,
+): BattleUnitSupportProfileIssue | undefined {
+  if (typeof profile !== "object" || profile.kind !== "cunningStrike") {
+    return undefined;
+  }
+  const { trigger, options } = profile.cunningStrike;
+  const dieSize = sneakAttackDamagePoolDieSize(
+    unitProceduresByUnitId.get(trigger.sourceUnitId),
+  );
+  return dieSize !== undefined &&
+    options.every(({ cost }) => cost.dieSize === dieSize)
+    ? undefined
+    : {
+        tag: "battleUnitSupportProfileIssue",
+        message: `Cunning Strike source ${trigger.sourceUnitId} must provide admissible Sneak Attack damage dice.`,
+      };
+}
+
 export function characterExecutionFromUnits(input: {
   readonly battleId: BattleId;
   readonly combatantId: CombatantId;
@@ -793,6 +828,9 @@ export function characterExecutionFromUnits(input: {
         [unitId, binding.procedureRef] as const,
     ),
   );
+  const unitProceduresByUnitId = new Map(
+    unitProcedures.map(({ unitId, execution }) => [unitId, execution] as const),
+  );
   const unitSupportExecutionContext: UnitSupportProcedureExecutionContext = {
     resourcePoolRefsByUnitId,
     unitFeatureProcedureRefsByUnitId,
@@ -837,7 +875,8 @@ export function characterExecutionFromUnits(input: {
             profile,
             input.classLevels,
             unitFeatureProcedures,
-          );
+          ) ??
+          cunningStrikeSourceAdmissionIssue(profile, unitProceduresByUnitId);
         if (issue !== undefined) {
           supportProfileIssues.push(issue);
           return [];

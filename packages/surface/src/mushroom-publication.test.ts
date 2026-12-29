@@ -46,6 +46,27 @@ function fixtureCollections(directory = fixtures) {
 }
 
 describe("Mushroom Surface publication", () => {
+  it("publishes a second author's follow-up and its exact damage dice source", () => {
+    const source = fileURLToPath(
+      new URL("../fixtures/hit-dice-relation/", import.meta.url),
+    );
+    const output = fileURLToPath(
+      new URL("../fixtures/hit-dice-relation.surface.json", import.meta.url),
+    );
+    expect(checkMushroomPublication(source, output)).toBe(true);
+    expect(fixtureCollections(source).unitCollection.units).toContainEqual(
+      expect.objectContaining({
+        id: "synthetic_reef_followup",
+        mechanics: expect.objectContaining({
+          trigger: {
+            kind: "deal_sneak_attack_damage",
+            sourceUnitId: "synthetic_reef_edge",
+          },
+        }),
+      }),
+    );
+  });
+
   it("compiles both Dhall families and derives the manifests, catalogs and counts", () => {
     const collections = fixtureCollections();
     const facts = mushroomCollectionFacts(collections);

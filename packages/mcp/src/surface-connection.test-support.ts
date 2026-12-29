@@ -18,10 +18,13 @@ const SAVED_HOST = {
 } as const;
 
 /** A server of this surface and its client, which saves games in a database. */
-export async function connected(surface: Surface, databasePath?: string) {
+export async function connected(
+  surface: Surface,
+  databasePath?: string,
+  services = createMcpApplicationServices(),
+) {
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
-  const services = createMcpApplicationServices();
   const repository =
     databasePath === undefined
       ? undefined

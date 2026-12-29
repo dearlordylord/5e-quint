@@ -155,12 +155,12 @@ describe("battle runtime: Cunning Strike", () => {
     expect(() =>
       decodeUnitRecordSync({
         ...cunningStrike,
-        id: "synthetic_cunning_strike_wrong_sneak_attack_source",
+        id: "synthetic_cunning_strike_empty_sneak_attack_source",
         mechanics: {
           ...cunningStrikeMechanics,
           trigger: {
             ...cunningStrikeMechanics.trigger,
-            sourceUnitId: cunningStrike.id,
+            sourceUnitId: "",
           },
         },
       }),

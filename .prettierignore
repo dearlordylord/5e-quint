@@ -1,6 +1,7 @@
 # Generated publication bytes are owned by their source generators.
 packages/surface/content/*.json
 packages/surface/publication/*.json
+packages/surface/fixtures/hit-dice-relation.surface.json
 packages/opaque-oracle/publication/*.json
 packages/opaque-oracle/corpus/*.json
 

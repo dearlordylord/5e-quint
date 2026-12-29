@@ -1,0 +1,188 @@
+{
+  "unitCollection": {
+    "provenance": "mushroom-playbook",
+    "units": [
+      {
+        "id": "synthetic_plain_edge",
+        "name": "Synthetic Plain Edge",
+        "kind": "class_feature",
+        "acquiredAtLevel": 5,
+        "className": "rogue",
+        "mechanics": {
+          "family": "on_hit_trigger",
+          "optional": true,
+          "trigger": {
+            "kind": "attack_outcome",
+            "on": "attack_hit",
+            "filter": {
+              "anyOf": [
+                {
+                  "target": "creature",
+                  "turn": "your_turn",
+                  "attackSource": "weapon"
+                }
+              ]
+            }
+          },
+          "effect": {
+            "kind": "add_attack_damage_dice",
+            "dice": {
+              "kind": "class_level_table",
+              "dieSize": 6,
+              "dice": [
+                {
+                  "atLevel": 5,
+                  "count": 3
+                }
+              ]
+            },
+            "damageType": "same_as_attack"
+          },
+          "usageLimit": {
+            "kind": "once_per_turn"
+          }
+        }
+      },
+      {
+        "id": "synthetic_reef_edge",
+        "name": "Synthetic Reef Edge",
+        "kind": "class_feature",
+        "acquiredAtLevel": 1,
+        "className": "rogue",
+        "mechanics": {
+          "family": "on_hit_trigger",
+          "optional": true,
+          "trigger": {
+            "kind": "attack_outcome",
+            "on": "attack_hit",
+            "filter": {
+              "anyOf": [
+                {
+                  "target": "creature",
+                  "attackSource": "weapon",
+                  "weaponProperties": [
+                    "finesse"
+                  ]
+                }
+              ]
+            }
+          },
+          "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+          "effect": {
+            "kind": "add_attack_damage_dice",
+            "dice": {
+              "kind": "class_level_table",
+              "dieSize": 6,
+              "dice": [
+                {
+                  "atLevel": 1,
+                  "count": 1
+                },
+                {
+                  "atLevel": 5,
+                  "count": 3
+                }
+              ]
+            },
+            "damageType": "same_as_attack"
+          },
+          "usageLimit": {
+            "kind": "once_per_turn"
+          }
+        }
+      },
+      {
+        "id": "synthetic_reef_followup",
+        "name": "Synthetic Reef Follow-up",
+        "kind": "class_feature",
+        "acquiredAtLevel": 5,
+        "className": "rogue",
+        "mechanics": {
+          "family": "cunning_strike",
+          "trigger": {
+            "kind": "deal_sneak_attack_damage",
+            "sourceUnitId": "synthetic_reef_edge"
+          },
+          "choice": {
+            "kind": "choose_one",
+            "maxOptions": 1
+          },
+          "effectSaveDc": {
+            "kind": "class_feature_ability_save_dc",
+            "base": 8,
+            "ability": "dex"
+          },
+          "options": [
+            {
+              "id": "poison",
+              "cost": {
+                "kind": "sneak_attack_damage_dice",
+                "dice": 1,
+                "dieSize": 6
+              },
+              "requires": {
+                "kind": "equipment_on_person",
+                "equipment": {
+                  "kind": "tool",
+                  "toolId": "poisoners_kit"
+                }
+              },
+              "save": {
+                "ability": "con"
+              },
+              "onFail": {
+                "kind": "apply_condition",
+                "condition": "poisoned",
+                "duration": {
+                  "amount": 1,
+                  "unit": "minute"
+                },
+                "repeatSave": {
+                  "cadence": "end_of_target_turn",
+                  "onSuccess": "end_condition"
+                }
+              }
+            },
+            {
+              "id": "trip",
+              "cost": {
+                "kind": "sneak_attack_damage_dice",
+                "dice": 1,
+                "dieSize": 6
+              },
+              "target": {
+                "maxSize": "large"
+              },
+              "save": {
+                "ability": "dex"
+              },
+              "onFail": {
+                "kind": "apply_condition",
+                "condition": "prone"
+              }
+            },
+            {
+              "id": "withdraw",
+              "cost": {
+                "kind": "sneak_attack_damage_dice",
+                "dice": 1,
+                "dieSize": 6
+              },
+              "movement": {
+                "timing": "immediately_after_attack",
+                "distance": {
+                  "kind": "half_speed"
+                },
+                "opportunityAttacks": "does_not_provoke"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "statBlockCollection": {
+    "provenance": "mushroom-playbook",
+    "statBlocks": []
+  }
+}

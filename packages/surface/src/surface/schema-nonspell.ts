@@ -1899,10 +1899,7 @@ const cunningStrikeMechanicsFields = codecFields({
   family: Schema.Literal("cunning_strike"),
   trigger: Schema.Struct({
     kind: Schema.Literal("deal_sneak_attack_damage"),
-    sourceUnitId: surfaceExactDependency(
-      "rogue_sneak_attack",
-      "unit-reference",
-    ),
+    sourceUnitId: surfaceDependency(NonEmptyStringSchema, "unit-reference"),
   }),
   choice: Schema.Struct({
     kind: Schema.Literal("choose_one"),
