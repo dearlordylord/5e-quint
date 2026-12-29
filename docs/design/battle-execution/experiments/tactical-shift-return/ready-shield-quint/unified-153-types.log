@@ -1,0 +1,7 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:33:16Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:33:16Z after 237ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-ready-shield-quint-unified-final/packages/battle-runtime
+> tsc --noEmit --singleThreaded

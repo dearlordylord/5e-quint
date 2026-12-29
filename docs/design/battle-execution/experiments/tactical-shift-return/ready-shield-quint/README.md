@@ -4,9 +4,9 @@ The [Quint model](../../../../../../packages/battle-runtime/battle-runtime-ready
 
 A Fighter with Second Wind pending has 18 HP, Speed 30 and AC 10 after Spike Growth. A level-1 Wizard releases a held Ray. The accepted natural 9 totals 14. The Fighter has Magic Initiate (Wizard) for free Shield and a separate Warlock Pact slot for Hellish Rebuke. Under SRD 5.2.1, Shield raises AC by 5 against this very attack. Shield and the Wizard's Ready use different creatures' Reactions. [SRD spell rules](../../../../../../.references/srd-5.2.1/spells.md)
 
-| Trace | Required outcome after restore and refusal |
-| --- | --- |
-| Accept Shield | AC 15 and one free cast and Reaction spent. The same Ray misses. There is no damage or Slow. The Fighter heals once to 26 HP at Speed 30 and End Turn advances to the Druid. |
+| Trace          | Required outcome after restore and refusal                                                                                                                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accept Shield  | AC 15 and one free cast and Reaction spent. The same Ray misses. There is no damage or Slow. The Fighter heals once to 26 HP at Speed 30 and End Turn advances to the Druid.                                   |
 | Decline Shield | AC 10 and Shield still available. The Ray deals 4 Cold and slows the Fighter to Speed 20. The native Hellish Rebuke offer is declined and healing brings the Fighter to 22 HP. End Turn advances to the Druid. |
 
 ## Baseline
@@ -68,3 +68,21 @@ Battle Runtime package typecheck passed on the same combined tree under the ARM 
 All eight model traces passed directly on the clean merged tree `c9158d5670fce044e6c3f40aeaaaa260b817fff6`. The driver and model match the blobs recorded for the final Ready defense candidate. The six earlier tests reached 70 operations after initialization and the two Shield traces reached 12. All eight reached Fighter End Turn. The Shield traces cover restore, refused obsolete attack answer and then either free Shield or decline. Each transfers the turn to the Druid. [Locked ARM Rust log](unified-c915-arm.log) and [reach rows](unified-c915-reach.jsonl)
 
 Battle Runtime package typecheck passed on that same tree. ARM used Node 24.22.3, and the Rust run used seed 1349 with one trace and one sample per test. [Locked ARM typecheck](unified-c915-types.log)
+
+## Unified Tactical Shift and Touch Shield on 153
+
+Exact tree `1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82` passed nine Quint traces against Battle Runtime. The eight Tactical Shift traces retained their original model and driver blobs. The new Touch model blob is `78595c32487ec41c64d6c0c477b440851b1fc661` and its driver is `7ab6458d0e63715293a2a73ffbc6038dbf70725f`. The reach rows record 95 operations after initialization, comprising 70 across the six earlier Tactical Shift cases, 12 across the two Tactical Shield cases, and 13 on Vampiric Touch. All nine reached End Turn. [Locked ARM Rust log](unified-153-arm.log) and [reach rows](unified-153-reach.jsonl)
+
+The Touch wizard had already spent a third-level slot on Vampiric Touch when the selected Ready Ray rolled 14. The Runtime offered free Shield alone. The trace restored that decision and rejected an obsolete Ray roll, then spent the free Shield and Reaction. At AC 15, the same Ray missed. The original Touch then dealt 6 to the Bandit, healed the wizard for 3, and End Turn advanced to the Bandit. The Tactical Shift fixture still tested both available payments and the free-cast and decline outcomes. Each fixed trace used one sample.
+
+ARM Node 24.22.3 under the normal locks used Rust seed 1349 and one trace per test. Battle Runtime package types passed on the same exact source. The separate historical run passed 39 more model comparisons on that source. [ARM types](unified-153-types.log) and [historical comparisons](../../offload-qualification/1535726f2a-broader-mbt/README.md)
+
+```sh
+. scripts/resource-lock-owner.sh
+with_resource_lock_owner scripts/with-mbt-lock.sh env CI=1 NO_COLOR=1 \
+  QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 \
+  pnpm --dir packages/battle-runtime exec vitest run \
+  src/tactical-shift-core-return.mbt.test.ts src/touch-ready-ray-shield.mbt.test.ts \
+  --maxWorkers=1 --bail=1
+with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --dir packages/battle-runtime typecheck
+```
