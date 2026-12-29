@@ -1190,8 +1190,10 @@ class Battle {
         ])].sort(),
         slots: slotsOf(c.origin.spellcasting?.spellSlots ?? []),
         uses: Object.fromEntries([
-          ...(live.origin.resources ?? []).map((r) => [this.resourceName(id, r),
-            br.characterBattleResourceIsPointPool(r) ? r.pointsRemaining : r.usesRemaining]),
+          // This numeric projection reports finite counts only. Unlimited use-count resources have no remaining count;
+          // their usedThisTurn flag and native marks are outside this observation schema.
+          ...(live.origin.resources ?? []).filter(({ resource }) => resource.kind !== "use_count" || resource.cap.kind !== "unlimited")
+            .map((r) => [this.resourceName(id, r), br.characterBattleResourceIsPointPool(r) ? r.pointsRemaining : r.usesRemaining]),
           ...(live.origin.execution?.resourcePools ?? []).filter((r) => r.kind === "failedSavingThrowSuccess")
             .map((r) => ["legendary-resistance", Number(r.usesRemaining)]),
           // N4: only if the sheet lists it.
@@ -1293,7 +1295,16 @@ class Battle {
     const { mode, lo, hi } = this.rollShape(hole);
     const test = this.strikeTest(hole);
     if (test) return { kind: test.kind, by: test.by, ability: test.ability, mode, extra: [lo, hi] };
-    if (hole.kind === "attackRoll") return { kind: "attack-roll", by: rollerOf(p), against: hole.targetId ?? p.targets[rayOf(hole) ?? 0], mode, extra: [lo, hi] };
+    if (hole.kind === "attackRoll") {
+      let against = hole.targetId;
+      if (against === undefined && hole.holeId === "battle:hunters-prey:horde-breaker:attack-roll") {
+        // This accepted target belongs to the additional attack; the replay subject still names the original attack.
+        const targets = p.frontier.acceptedFills.filter((fill) => fill.kind === "targetChoice" && fill.holeId === "battle:hunters-prey:horde-breaker:target");
+        if (targets.length !== 1) throw new Unsupported("Horde Breaker attack roll without one accepted target");
+        against = targets[0].value;
+      }
+      return { kind: "attack-roll", by: rollerOf(p), against: against ?? p.targets[rayOf(hole) ?? 0], mode, extra: [lo, hi] };
+    }
     if (hole.kind === "spellcastingAbilityCheck") return { kind: "check", by: rollerOf(p), ability: this.castingAbility(), mode, extra: [lo, hi] };
     if (hole.kind === "deathSavingThrow") return { kind: "death-save", by: hole.combatantId ?? hole.actorId, mode, extra: [lo, hi] };
     return { kind: "save", by: this.saver(hole), ability: hole.kind === "concentrationSavingThrow" ? "con" : hole.ability ?? hole.kind, mode, extra: [lo, hi],
@@ -1718,7 +1729,11 @@ function applyInput(battle, text) {
     battle.zoneDone = false;
   }
   if (word === "end") return battle.command("end", []);
-  if (word === "decline") return battle.decline();
+  if (word === "decline") {
+    if (!answers(battle.ask(), [word, ...args].join(" ")))
+      throw new Rejected("unexpected-input", `adapter: awaiting ${battle.ask().kind}, not ${text}`);
+    return battle.decline();
+  }
   // `dice 3 for=ogre`: the dart that hits the ogre. The engine has all darts at once, in the order of the targets of the case.
   if (word === "dice") return battle.dice(args.filter((a) => !a.startsWith("for=")).map(Number));
   if (word === "d20") {
@@ -1761,7 +1776,7 @@ const whoseSave = (ask) => `for=${ask.by}.${ask.concentration ? "concentration" 
 /** Whether a line answers what is asked. `decline shield` declines that one offer, and `d20 7 for=ogre.dex` is a saving throw of the ogre,
 `for=ogre.concentration` the one for its Concentration. */
 function answers(ask, line) {
-  const [word, ...rest] = line.split(" "), whose = rest.find((x) => x.startsWith("for="));
+  const [word, ...rest] = line.trim().split(/\s+/), whose = rest.find((x) => x.startsWith("for="));
   if (!ANSWERS[ask.kind]?.(word)) return false;
   if (whose) return ask.kind === "dice" || ask.kind === "save" && whose === whoseSave(ask);
   return word !== "decline" || !rest.length || ask.options.includes(rest[0]);

@@ -4,7 +4,7 @@
 #   oracle/fuzz/run.sh 17         one seed
 #   FUZZ_KEEP=1                   write the new cases to oracle/fuzz/found/ and not to oracle/fuzz/.work/new/
 #   FUZZ_JOBS=3                   processes
-# Exit status 0 if nothing is new, 1 if something is, or if fewer than 95% of the battles reach their last step. The summary is the last line.
+# Exit status 0 if nothing is new, 1 if something is, or if fewer than 95% of requested seeds reach a winner or command horizon. The summary is the last line.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 export PATH="$HOME/.elan/bin:$PATH"

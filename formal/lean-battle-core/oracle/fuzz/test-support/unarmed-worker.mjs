@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Checkpoint } from "../checkpoint.mjs";
+import { Checkpoint, seedResult } from "../checkpoint.mjs";
 
 let waiting;
 process.on("message", async (job) => {
@@ -9,7 +9,7 @@ process.on("message", async (job) => {
   if (job.seed === 2) return process.send({ type: "result", id: job.id, value: { recovered: true } });
   const checkpoint = new Checkpoint(job.checkpointDir, job.id, job.seed);
   const setup = { roster: [{ id: "fighter", sheet: "fighter1" }] };
-  const output = { seed: job.seed, failures: [], found: [], contents: [] };
+  const output = seedResult(job.seed);
   const boundary = (type, attempt) => new Promise((resolve) => { waiting = resolve; process.send({ type, id: job.id, attempt }); });
   checkpoint.begin({ setup, priorResult: output });
   checkpoint.attempt = 1;

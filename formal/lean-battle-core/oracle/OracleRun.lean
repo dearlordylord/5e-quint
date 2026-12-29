@@ -336,10 +336,27 @@ def showLife : Life → String
 
 def showSpan (e : Span) : Json := .arr #[int e.lo, int e.hi]
 
+/-- One public decision, split into hit and miss timings by the generated model.
+Colossus Slayer is a different selected option and is deliberately not an alias. -/
+def publicReactionWord (id : ReactionId) : Option String :=
+  if id == Content.RangerHuntersPrey.horde.id || id == Content.RangerHuntersPrey.hordeAfterMiss.id then
+    some "hunters-prey.horde"
+  else none
+
 def reactionWord (id : ReactionId) : String :=
-  ((modules.flatMap (·.verbs)).findSome? fun
+  (publicReactionWord id).getD (((modules.flatMap (·.verbs)).findSome? fun
     | (word, .reaction id') => if id = id' then some word else none
-    | _ => none).map plain |>.getD s!"reaction-{id.id}"
+    | _ => none).map plain |>.getD s!"reaction-{id.id}")
+
+/-- Route a declared public decision only to its currently offered timing.
+Keep the caller's facts, and leave unrelated or absent offers to reject normally. -/
+def publicReactionInput (s : State) : Input → Input
+  | .react id facts =>
+    match s.stack.head?.bind (·.need allRules s), publicReactionWord id with
+    | some (.choice offered ..), some word =>
+      .react (if publicReactionWord offered == some word then offered else id) facts
+    | _, _ => .react id facts
+  | input => input
 
 def ask (names : List String) (s : State) : Json :=
   let name (id : CreatureId) : Json := text (names.getD id "?")
@@ -546,7 +563,7 @@ def advance (automatic : List String) (named : List Named) (unasked : Option (Li
           return (s, some .diceOutOfBounds)
         return (s, some .unexpectedInput)
       if !opening || !s.stack.isEmpty then return (s, some .unexpectedInput)
-    match step allRules s ((← input).meant (modules.flatMap (·.verbs)) s) with
+    match step allRules s (publicReactionInput s ((← input).meant (modules.flatMap (·.verbs)) s)) with
     | .error e => return (s, some e)
     | .ok s' =>
       let s' := eachDie others s'
