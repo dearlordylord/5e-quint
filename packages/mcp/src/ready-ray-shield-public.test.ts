@@ -358,6 +358,7 @@ async function playShield(surface: Surface, path: string) {
   await Table.open(
     surface,
     async (table) => {
+      table.waitsForRequestWindow();
       const { armorClass, fighterId, maxHp } = await startGame(table, surface);
       const playSessionId = Schema.decodeUnknownSync(PlaySessionIdSchema)(
         table.connection.playSessionId,
