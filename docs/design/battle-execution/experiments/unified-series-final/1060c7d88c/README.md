@@ -65,3 +65,9 @@ invocation takes the broad lock inside its existing wrapper.
 
 This receipt covers the stated Runtime and fixture comparisons. The
 production switch remains open.
+
+## Full Runtime and MCP qualification
+
+On exact `1060c7d88c958a893cdf0d9f97eb68177c01c4d5`, ARM passes full Runtime and MCP types, the codec, 253 Runtime cases in fourteen files and six public games in two files. Exit zero after 606 seconds includes setup and lock waiting. [Raw log](runtime-mcp-types-public-arm.log).
+
+Runtime selects the previous thirteen-file 207-case receipt plus all 46 Cloudkill turn-boundary cases. MCP selects `tactical-shift-return-public.test.ts` (four games) and `two-core-rays-public.test.ts` (two). Both use one worker and the normal broad lock inside offload. These are case counts, not distinct mechanics. All six games reach End Battle; reconstruction remains in the same process. Cold two-wait recovery, regeneration and production qualification are separate gates.
