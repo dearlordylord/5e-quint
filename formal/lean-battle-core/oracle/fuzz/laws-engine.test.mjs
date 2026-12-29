@@ -29,8 +29,17 @@ faulty.onAccepted = (before, after, operation, oldSnap, newSnap) => {
 assert.throws(() => play(faulty, fixture.inputs[0]), (error) => error instanceof LawViolation && error.law === "hp-bounds");
 assert.equal(reached, true);
 
+function syntheticLeanEcho(log) {
+  return { log: log.map((line) => ({ ...line, state: { ...line.state,
+    creatures: Object.fromEntries(Object.entries(line.state.creatures).map(([id, creature]) => [id, {
+      ...creature, concentrating: creature.effects.includes("concentrating"),
+      effects: creature.effects.filter((effect) => effect !== "concentrating"),
+    }])),
+  } })) };
+}
+
 let duel;
-const agreeing = { ask: async () => ({ log: duel.log }) };
+const agreeing = { ask: async () => syntheticLeanEcho(duel.log) };
 duel = new Duel(agreeing, fixture, {});
 assert.equal((await duel.open()).status, "ok");
 duel.battle.onAccepted = faulty.onAccepted;
@@ -41,7 +50,7 @@ assert.deepEqual(failure.diffs[0].lines, [fixture.inputs[0]], "law finding retai
 
 // The hooks that `Duel` sets itself: a fault that is already in the engine's state, with nothing overridden.
 let wired;
-wired = new Duel({ ask: async () => ({ log: wired.log }) }, fixture, {});
+wired = new Duel({ ask: async () => syntheticLeanEcho(wired.log) }, fixture, {});
 await wired.open();
 const { state } = wired.battle.session, victim = fixture.roster[1].id, broken = state.combatants.get(victim);
 wired.battle.session = { ...wired.battle.session, state: { ...state, combatants: new Map(state.combatants).set(victim, { ...broken, hp: Number(broken.maxHp) + 1 }) } };
