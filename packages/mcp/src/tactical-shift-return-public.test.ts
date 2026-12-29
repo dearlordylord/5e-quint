@@ -204,7 +204,7 @@ const throughSpikes: Answer = (hole) => {
       ],
       provokedOpportunityAttacks: [],
       areaDifficultTerrain: {
-        kind: "areaDifficultTerrain",
+        kind: area.kind,
         sources: [{ ...spikes, damageDistanceFeet: 5 }],
       },
     },
