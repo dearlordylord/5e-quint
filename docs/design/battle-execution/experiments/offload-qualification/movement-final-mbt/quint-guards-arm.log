@@ -1,0 +1,217 @@
+Before the Quint guards
+e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+b2463575679eca9f573af5e4ab6ab10ddd6df86b
+Linux 6.1.0-59-arm64 aarch64
+v24.22.3
+[offload] dependencies installed in 4s
+10.29.3
+Git status
+[broad-workspace-check] waiting: bash at 2026-12-29T15:35:24Z holder: 2026-12-29T15:35:02Z pid=1875200 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: bash at 2026-12-29T15:35:24Z after 252ms
+
+RUN check:qnt-inventory
+
+> @ check:qnt-inventory /tmp/1349-movement-final-quint-guards
+> node scripts/check-qnt-inventory.cjs
+
+QNT inventory check passed.
+- 1090 QNT files
+- 1090 files reachable from executable QNT roots
+- 1 battle-inductive-proof
+- 13 package-or-source-referenced-qnt
+- 209 referenced-mbt-driver
+- 361 run-block-proof
+- 20 shared-inductive-proof
+RESULT check:qnt-inventory exit 0
+
+RUN check:mbt-driver-closure
+
+> @ check:mbt-driver-closure /tmp/1349-movement-final-quint-guards
+> node scripts/check-mbt-driver-closure.cjs --self-test && node scripts/check-mbt-driver-closure.cjs
+
+MBT driver closure, import purity, and forbidden witness storage self-test OK.
+MBT driver closure gate FAILED:
+  - battle-runtime-ready-movement-unopposed.mbt.qnt: forbidden import: packages/battle-runtime/battle-runtime-ordinary-move-spike-ray.mbt.qnt has var, action (path: packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt -> packages/battle-runtime/battle-runtime-ordinary-move-spike-ray.mbt.qnt). A driver may import a module only if nothing it reaches has var, action or run, or is battle-runtime-model.qnt. Move the rule you need into a module that meets this, and import it from both sides.
+ ELIFECYCLE  Command failed with exit code 1.
+RESULT check:mbt-driver-closure exit 1
+FIRST_FAILURE check:mbt-driver-closure exit 1
+
+RUN check:qnt-proof-closure
+
+> @ check:qnt-proof-closure /tmp/1349-movement-final-quint-guards
+> node scripts/check-qnt-proof-closure.cjs --self-test && node scripts/check-qnt-proof-closure.cjs
+
+QNT proof closure self-test OK.
+Stateless rule-core declarations: 245 roots, 245 imported files checked.
+packages/battle-runtime/battle-runtime-ability-check-search-tests.qnt: 2 counted files + 0 vocabulary leaves, 76 lines
+packages/battle-runtime/battle-runtime-acid-arrow-tests.qnt: 2 counted files + 0 vocabulary leaves, 85 lines
+packages/battle-runtime/battle-runtime-after-hit-spell-tests.qnt: 42 counted files + 6 vocabulary leaves, 8447 lines
+packages/battle-runtime/battle-runtime-antimagic-suppression-tests.qnt: 21 counted files + 4 vocabulary leaves, 4566 lines
+packages/battle-runtime/battle-runtime-area-trigger-timing-tests.qnt: 2 counted files + 0 vocabulary leaves, 138 lines
+packages/battle-runtime/battle-runtime-armor-spell-tests.qnt: 33 counted files + 6 vocabulary leaves, 6711 lines
+packages/battle-runtime/battle-runtime-attack-damage-concentration-reaction-tests.qnt: 27 counted files + 6 vocabulary leaves, 5582 lines
+packages/battle-runtime/battle-runtime-attack-roll-defense-tests.qnt: 3 counted files + 0 vocabulary leaves, 78 lines
+packages/battle-runtime/battle-runtime-bardic-inspiration-tests.qnt: 22 counted files + 3 vocabulary leaves, 5903 lines
+packages/battle-runtime/battle-runtime-brutal-strike-bridge-examples.qnt: 5 counted files + 1 vocabulary leaves, 755 lines
+packages/battle-runtime/battle-runtime-call-lightning-tests.qnt: 2 counted files + 1 vocabulary leaves, 176 lines
+packages/battle-runtime/battle-runtime-chained-spell-attack-tests.qnt: 27 counted files + 4 vocabulary leaves, 5407 lines
+packages/battle-runtime/battle-runtime-chosen-damage-resistance-tests.qnt: 4 counted files + 0 vocabulary leaves, 592 lines
+packages/battle-runtime/battle-runtime-cloudkill-area-hazard-tests.qnt: 5 counted files + 1 vocabulary leaves, 1347 lines
+packages/battle-runtime/battle-runtime-combat-procedure-frontier-tests.qnt: 47 counted files + 7 vocabulary leaves, 9469 lines
+packages/battle-runtime/battle-runtime-command-approach-next-turn-tests.qnt: 49 counted files + 7 vocabulary leaves, 10988 lines
+packages/battle-runtime/battle-runtime-command-control-next-turn-tests.qnt: 49 counted files + 7 vocabulary leaves, 11024 lines
+packages/battle-runtime/battle-runtime-command-flee-next-turn-tests.qnt: 49 counted files + 7 vocabulary leaves, 11043 lines
+packages/battle-runtime/battle-runtime-command-ordering.mbt.qnt: 5 counted files + 1 vocabulary leaves, 1197 lines
+packages/battle-runtime/battle-runtime-command-ordering.route.mbt.qnt: 7 counted files + 1 vocabulary leaves, 1625 lines
+packages/battle-runtime/battle-runtime-composite-enhancement-aftermath-tests.qnt: 2 counted files + 0 vocabulary leaves, 62 lines
+packages/battle-runtime/battle-runtime-concentration-attack-tests.qnt: 59 counted files + 7 vocabulary leaves, 12328 lines
+packages/battle-runtime/battle-runtime-concentration-lifecycle-tests.qnt: 4 counted files + 0 vocabulary leaves, 771 lines
+packages/battle-runtime/battle-runtime-concentration-tests.qnt: 33 counted files + 6 vocabulary leaves, 7003 lines
+packages/battle-runtime/battle-runtime-cunning-strike-tests.qnt: 2 counted files + 1 vocabulary leaves, 401 lines
+packages/battle-runtime/battle-runtime-damage-adjustment-tests.qnt: 22 counted files + 4 vocabulary leaves, 4528 lines
+packages/battle-runtime/battle-runtime-dancing-lights-tests.qnt: 40 counted files + 6 vocabulary leaves, 8079 lines
+packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt: 5 counted files + 0 vocabulary leaves, 748 lines
+packages/battle-runtime/battle-runtime-direct-condition-removal-tests.qnt: 23 counted files + 5 vocabulary leaves, 4914 lines
+packages/battle-runtime/battle-runtime-dissonant-whispers-tests.qnt: 55 counted files + 8 vocabulary leaves, 11697 lines
+packages/battle-runtime/battle-runtime-dragons-breath-tests.qnt: 33 counted files + 7 vocabulary leaves, 7052 lines
+packages/battle-runtime/battle-runtime-druid-wild-shape-tests.qnt: 3 counted files + 0 vocabulary leaves, 878 lines
+packages/battle-runtime/battle-runtime-faerie-fire-visibility-tests.qnt: 47 counted files + 6 vocabulary leaves, 8142 lines
+packages/battle-runtime/battle-runtime-feature-bridge-examples.qnt: 18 counted files + 4 vocabulary leaves, 5127 lines
+packages/battle-runtime/battle-runtime-fighter-action-resource-tests.qnt: 33 counted files + 6 vocabulary leaves, 7376 lines
+packages/battle-runtime/battle-runtime-fighter-ongoing-features-tests.qnt: 34 counted files + 7 vocabulary leaves, 7523 lines
+packages/battle-runtime/battle-runtime-find-familiar-lifecycle-tests.qnt: 6 counted files + 1 vocabulary leaves, 1812 lines
+packages/battle-runtime/battle-runtime-flame-blade-attack-tests.qnt: 58 counted files + 7 vocabulary leaves, 11780 lines
+packages/battle-runtime/battle-runtime-flame-blade-lifecycle-tests.qnt: 41 counted files + 6 vocabulary leaves, 8216 lines
+packages/battle-runtime/battle-runtime-flaming-sphere-lifecycle-tests.qnt: 32 counted files + 6 vocabulary leaves, 5602 lines
+packages/battle-runtime/battle-runtime-flaming-sphere-ram-damage-tests.qnt: 28 counted files + 5 vocabulary leaves, 4941 lines
+packages/battle-runtime/battle-runtime-flaming-sphere-turn-end-tests.qnt: 37 counted files + 6 vocabulary leaves, 6898 lines
+packages/battle-runtime/battle-runtime-glyph-durable-occurrence-tests.qnt: 2 counted files + 0 vocabulary leaves, 1495 lines
+packages/battle-runtime/battle-runtime-grease-ground-hazard-tests.qnt: 51 counted files + 6 vocabulary leaves, 10954 lines
+packages/battle-runtime/battle-runtime-gust-of-wind-tests.qnt: 34 counted files + 6 vocabulary leaves, 6993 lines
+packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt: 3 counted files + 0 vocabulary leaves, 219 lines
+packages/battle-runtime/battle-runtime-held-light-duration-tests.qnt: 40 counted files + 6 vocabulary leaves, 8037 lines
+packages/battle-runtime/battle-runtime-held-light-emitter-tests.qnt: 58 counted files + 7 vocabulary leaves, 11094 lines
+packages/battle-runtime/battle-runtime-held-weapon-override-tests.qnt: 15 counted files + 2 vocabulary leaves, 3181 lines
+packages/battle-runtime/battle-runtime-hellish-rebuke-tests.qnt: 46 counted files + 7 vocabulary leaves, 9221 lines
+packages/battle-runtime/battle-runtime-hide-search-combat-tests.qnt: 60 counted files + 7 vocabulary leaves, 12341 lines
+packages/battle-runtime/battle-runtime-hideous-laughter-tests.qnt: 53 counted files + 7 vocabulary leaves, 11514 lines
+packages/battle-runtime/battle-runtime-hit-point-lifecycle-tests.qnt: 55 counted files + 7 vocabulary leaves, 11554 lines
+packages/battle-runtime/battle-runtime-hunters-prey-tests.qnt: 2 counted files + 0 vocabulary leaves, 132 lines
+packages/battle-runtime/battle-runtime-hypnotic-pattern-tests.qnt: 39 counted files + 8 vocabulary leaves, 8297 lines
+packages/battle-runtime/battle-runtime-insect-plague-area-hazard-tests.qnt: 7 counted files + 1 vocabulary leaves, 932 lines
+packages/battle-runtime/battle-runtime-interrupt-bridge-tests.qnt: 11 counted files + 3 vocabulary leaves, 2773 lines
+packages/battle-runtime/battle-runtime-invisibility-tests.qnt: 38 counted files + 6 vocabulary leaves, 8302 lines
+packages/battle-runtime/battle-runtime-levitate-creature-tests.qnt: 27 counted files + 7 vocabulary leaves, 5963 lines
+packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt: 2 counted files + 1 vocabulary leaves, 579 lines
+packages/battle-runtime/battle-runtime-light-emitter-tests.qnt: 40 counted files + 6 vocabulary leaves, 8275 lines
+packages/battle-runtime/battle-runtime-light-shield-reaction-resolution-tests.qnt: 60 counted files + 7 vocabulary leaves, 12016 lines
+packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt: 2 counted files + 0 vocabulary leaves, 83 lines
+packages/battle-runtime/battle-runtime-marked-secondary-damage-examples.qnt: 3 counted files + 0 vocabulary leaves, 173 lines
+packages/battle-runtime/battle-runtime-metamagic-options-and-quickened-restoration-tests.qnt: 56 counted files + 7 vocabulary leaves, 10377 lines
+packages/battle-runtime/battle-runtime-metamagic-quickened-save-condition-tests.qnt: 49 counted files + 7 vocabulary leaves, 7380 lines
+packages/battle-runtime/battle-runtime-mirror-image-attack-tests.qnt: 60 counted files + 7 vocabulary leaves, 12400 lines
+packages/battle-runtime/battle-runtime-mirror-image-duration-tests.qnt: 26 counted files + 5 vocabulary leaves, 5074 lines
+packages/battle-runtime/battle-runtime-mirror-image-tests.qnt: 56 counted files + 7 vocabulary leaves, 10760 lines
+packages/battle-runtime/battle-runtime-monk-focus-tests.qnt: 43 counted files + 6 vocabulary leaves, 9829 lines
+packages/battle-runtime/battle-runtime-moonbeam-lifecycle-tests.qnt: 37 counted files + 6 vocabulary leaves, 6960 lines
+packages/battle-runtime/battle-runtime-moonbeam-save-damage-tests.qnt: 28 counted files + 5 vocabulary leaves, 4995 lines
+packages/battle-runtime/battle-runtime-moonbeam-shape-shift-rider-tests.qnt: 31 counted files + 5 vocabulary leaves, 5162 lines
+packages/battle-runtime/battle-runtime-moonbeam-turn-end-tests.qnt: 38 counted files + 6 vocabulary leaves, 6986 lines
+packages/battle-runtime/battle-runtime-movement-bridge-examples.qnt: 15 counted files + 3 vocabulary leaves, 3920 lines
+packages/battle-runtime/battle-runtime-movement-tests.qnt: 53 counted files + 7 vocabulary leaves, 11599 lines
+packages/battle-runtime/battle-runtime-object-contact-damage-tests.qnt: 37 counted files + 6 vocabulary leaves, 7580 lines
+packages/battle-runtime/battle-runtime-obscuring-area-effects-tests.qnt: 37 counted files + 6 vocabulary leaves, 7328 lines
+packages/battle-runtime/battle-runtime-open-hand-technique-tests.qnt: 2 counted files + 0 vocabulary leaves, 139 lines
+packages/battle-runtime/battle-runtime-paladin-divine-sense-tests.qnt: 2 counted files + 0 vocabulary leaves, 98 lines
+packages/battle-runtime/battle-runtime-paladin-sacred-weapon-activation-tests.qnt: 2 counted files + 0 vocabulary leaves, 181 lines
+packages/battle-runtime/battle-runtime-persistent-area-core-tests.qnt: 3 counted files + 1 vocabulary leaves, 298 lines
+packages/battle-runtime/battle-runtime-persistent-area-identity-inductive.qnt: 3 counted files + 1 vocabulary leaves, 336 lines
+packages/battle-runtime/battle-runtime-protection-from-poison-tests.qnt: 46 counted files + 6 vocabulary leaves, 10326 lines
+packages/battle-runtime/battle-runtime-public-trace-contract.qnt: 1 counted files + 0 vocabulary leaves, 48 lines
+packages/battle-runtime/battle-runtime-rage-lifecycle-tests.qnt: 60 counted files + 7 vocabulary leaves, 12394 lines
+packages/battle-runtime/battle-runtime-rage-spell-restriction-tests.qnt: 44 counted files + 7 vocabulary leaves, 9137 lines
+packages/battle-runtime/battle-runtime-reaction-continuation-tests.qnt: 55 counted files + 8 vocabulary leaves, 11661 lines
+packages/battle-runtime/battle-runtime-reaction-damage-reduction-tests.qnt: 55 counted files + 7 vocabulary leaves, 11565 lines
+packages/battle-runtime/battle-runtime-reaction-spell-resolution-tests.qnt: 47 counted files + 8 vocabulary leaves, 9835 lines
+packages/battle-runtime/battle-runtime-reaction-window-tests.qnt: 26 counted files + 6 vocabulary leaves, 5636 lines
+packages/battle-runtime/battle-runtime-relationship-discovery-tests.qnt: 2 counted files + 0 vocabulary leaves, 57 lines
+packages/battle-runtime/battle-runtime-remarkable-athlete-critical-movement-tests.qnt: 2 counted files + 0 vocabulary leaves, 101 lines
+packages/battle-runtime/battle-runtime-remarkable-athlete-roll-modes-tests.qnt: 2 counted files + 0 vocabulary leaves, 94 lines
+packages/battle-runtime/battle-runtime-replay-equivalence-tests.qnt: 4 counted files + 0 vocabulary leaves, 277 lines
+packages/battle-runtime/battle-runtime-resistance-spell-reduction-tests.qnt: 31 counted files + 6 vocabulary leaves, 6532 lines
+packages/battle-runtime/battle-runtime-restoration-tests.qnt: 46 counted files + 7 vocabulary leaves, 9269 lines
+packages/battle-runtime/battle-runtime-retaliation-tests.qnt: 2 counted files + 0 vocabulary leaves, 123 lines
+packages/battle-runtime/battle-runtime-roll-modifier-choice-tests.qnt: 20 counted files + 4 vocabulary leaves, 4669 lines
+packages/battle-runtime/battle-runtime-sanctuary-tests.qnt: 39 counted files + 7 vocabulary leaves, 8413 lines
+packages/battle-runtime/battle-runtime-save-condition-blindness-tests.qnt: 43 counted files + 6 vocabulary leaves, 7924 lines
+packages/battle-runtime/battle-runtime-save-condition-calm-emotions-tests.qnt: 20 counted files + 5 vocabulary leaves, 4564 lines
+packages/battle-runtime/battle-runtime-save-condition-color-spray-tests.qnt: 44 counted files + 6 vocabulary leaves, 7860 lines
+packages/battle-runtime/battle-runtime-save-condition-entangle-tests.qnt: 37 counted files + 6 vocabulary leaves, 6369 lines
+packages/battle-runtime/battle-runtime-save-condition-hold-tests.qnt: 44 counted files + 6 vocabulary leaves, 8367 lines
+packages/battle-runtime/battle-runtime-save-condition-target-list-tests.qnt: 45 counted files + 6 vocabulary leaves, 8123 lines
+packages/battle-runtime/battle-runtime-save-damage-replacement-tests.qnt: 56 counted files + 7 vocabulary leaves, 10734 lines
+packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt: 2 counted files + 0 vocabulary leaves, 91 lines
+packages/battle-runtime/battle-runtime-save-gated-counterspell-resolution-tests.qnt: 58 counted files + 8 vocabulary leaves, 11177 lines
+packages/battle-runtime/battle-runtime-save-gated-damage-resolution-tests.qnt: 59 counted files + 7 vocabulary leaves, 11834 lines
+packages/battle-runtime/battle-runtime-save-gated-shield-reaction-resolution-tests.qnt: 58 counted files + 7 vocabulary leaves, 10983 lines
+packages/battle-runtime/battle-runtime-save-gated-spell-replay-tests.qnt: 38 counted files + 6 vocabulary leaves, 7003 lines
+packages/battle-runtime/battle-runtime-save-gated-turn-constraint-bundle-tests.qnt: 2 counted files + 0 vocabulary leaves, 72 lines
+packages/battle-runtime/battle-runtime-scalar-buff-tests.qnt: 46 counted files + 7 vocabulary leaves, 9320 lines
+packages/battle-runtime/battle-runtime-see-invisibility-tests.qnt: 31 counted files + 7 vocabulary leaves, 5978 lines
+packages/battle-runtime/battle-runtime-self-restoration-tests.qnt: 2 counted files + 0 vocabulary leaves, 67 lines
+packages/battle-runtime/battle-runtime-self-transformation-tests.qnt: 46 counted files + 6 vocabulary leaves, 10483 lines
+packages/battle-runtime/battle-runtime-shape-shifting-tests.qnt: 2 counted files + 0 vocabulary leaves, 123 lines
+packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt: 3 counted files + 0 vocabulary leaves, 195 lines
+packages/battle-runtime/battle-runtime-sleep-tests.qnt: 36 counted files + 7 vocabulary leaves, 7643 lines
+packages/battle-runtime/battle-runtime-sleet-storm-area-hazard-tests.qnt: 35 counted files + 6 vocabulary leaves, 7085 lines
+packages/battle-runtime/battle-runtime-slow-fall-tests.qnt: 10 counted files + 0 vocabulary leaves, 2131 lines
+packages/battle-runtime/battle-runtime-spatial-movement-spell-tests.qnt: 52 counted files + 9 vocabulary leaves, 11322 lines
+packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt: 2 counted files + 0 vocabulary leaves, 686 lines
+packages/battle-runtime/battle-runtime-spell-attack-procedure-tests.qnt: 59 counted files + 7 vocabulary leaves, 10935 lines
+packages/battle-runtime/battle-runtime-spell-attack-reckless-boundary-tests.qnt: 43 counted files + 7 vocabulary leaves, 9094 lines
+packages/battle-runtime/battle-runtime-spell-bridge-examples.qnt: 38 counted files + 4 vocabulary leaves, 5668 lines
+packages/battle-runtime/battle-runtime-spell-facts-blindness-effect-tests.qnt: 6 counted files + 0 vocabulary leaves, 984 lines
+packages/battle-runtime/battle-runtime-spell-facts-concentration-cleanup-tests.qnt: 13 counted files + 2 vocabulary leaves, 3067 lines
+packages/battle-runtime/battle-runtime-spell-facts-sap-expiry-tests.qnt: 21 counted files + 4 vocabulary leaves, 4443 lines
+packages/battle-runtime/battle-runtime-spell-hosted-weapon-attack-tests.qnt: 55 counted files + 7 vocabulary leaves, 11502 lines
+packages/battle-runtime/battle-runtime-spell-invocation-resource-tests.qnt: 10 counted files + 1 vocabulary leaves, 1856 lines
+packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt: 52 counted files + 6 vocabulary leaves, 8658 lines
+packages/battle-runtime/battle-runtime-spellcasting-and-utility-facts-tests.qnt: 55 counted files + 11 vocabulary leaves, 11288 lines
+packages/battle-runtime/battle-runtime-spike-growth-movement-hazard-tests.qnt: 48 counted files + 6 vocabulary leaves, 10593 lines
+packages/battle-runtime/battle-runtime-spiritual-weapon-tests.qnt: 38 counted files + 7 vocabulary leaves, 8380 lines
+packages/battle-runtime/battle-runtime-standing-area-turn-tests.qnt: 5 counted files + 1 vocabulary leaves, 961 lines
+packages/battle-runtime/battle-runtime-stat-block-attack-tests.qnt: 59 counted files + 7 vocabulary leaves, 12342 lines
+packages/battle-runtime/battle-runtime-stat-block-legendary-action-bridge-examples.qnt: 3 counted files + 0 vocabulary leaves, 126 lines
+packages/battle-runtime/battle-runtime-stat-block-multiattack-bridge-examples.qnt: 3 counted files + 0 vocabulary leaves, 300 lines
+packages/battle-runtime/battle-runtime-stat-block-recharge-bridge-examples.qnt: 3 counted files + 0 vocabulary leaves, 194 lines
+packages/battle-runtime/battle-runtime-studied-attacks-target-choice-tests.qnt: 58 counted files + 7 vocabulary leaves, 11715 lines
+packages/battle-runtime/battle-runtime-studied-attacks-tests.qnt: 60 counted files + 7 vocabulary leaves, 12407 lines
+packages/battle-runtime/battle-runtime-turn-advancement-death-save-tests.qnt: 41 counted files + 6 vocabulary leaves, 8956 lines
+packages/battle-runtime/battle-runtime-turn-advancement-recharge-tests.qnt: 33 counted files + 6 vocabulary leaves, 6583 lines
+packages/battle-runtime/battle-runtime-turn-order-tests.qnt: 30 counted files + 6 vocabulary leaves, 6548 lines
+packages/battle-runtime/battle-runtime-warding-bond-tests.qnt: 6 counted files + 0 vocabulary leaves, 1207 lines
+packages/battle-runtime/battle-runtime-weapon-attack-and-mastery-tests.qnt: 60 counted files + 7 vocabulary leaves, 12499 lines
+packages/battle-runtime/battle-runtime-weapon-attack-procedure-tests.qnt: 59 counted files + 7 vocabulary leaves, 12392 lines
+packages/battle-runtime/battle-runtime-weapon-counterspell-resolution-tests.qnt: 56 counted files + 8 vocabulary leaves, 11721 lines
+packages/battle-runtime/battle-runtime-weapon-enhancement-tests.qnt: 60 counted files + 7 vocabulary leaves, 12500 lines
+packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt: 9 counted files + 1 vocabulary leaves, 1924 lines
+packages/battle-runtime/battle-runtime-weapon-reckless-attack-tests.qnt: 59 counted files + 7 vocabulary leaves, 12280 lines
+packages/battle-runtime/battle-runtime-weapon-shield-reaction-resolution-tests.qnt: 56 counted files + 7 vocabulary leaves, 11603 lines
+packages/battle-runtime/battle-runtime-web-restraint-lifecycle-tests.qnt: 35 counted files + 6 vocabulary leaves, 7037 lines
+packages/battle-runtime/battle-runtime-web-restraint-recurring-save-tests.qnt: 35 counted files + 6 vocabulary leaves, 7067 lines
+packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution-tests.qnt: 26 counted files + 6 vocabulary leaves, 5432 lines
+packages/battle-runtime/rule-core-movement-grapple-owner-tests.qnt: 6 counted files + 3 vocabulary leaves, 1684 lines
+packages/battle-runtime/rule-core-reactions.mbt.qnt: 5 counted files + 2 vocabulary leaves, 1903 lines
+QNT proof closure gate passed (60 files/12500 lines).
+RESULT check:qnt-proof-closure exit 0
+
+BATCH_EXIT 1
+After the Quint guards
+e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+b2463575679eca9f573af5e4ab6ab10ddd6df86b
+Linux 6.1.0-59-arm64 aarch64
+v24.22.3
+10.29.3
+Git status
+[offload] exit 1 after 14s on 16-core server
+[offload] changed files brought back

@@ -21,6 +21,10 @@ All three series exited zero. Their reached action sequences matched
 the earlier receipts, including all five movement scenarios. This
 run covers the selected scenarios with one sample each.
 
+A separate static check on the same revision rejected the fifth
+model's import of the stateful ordinary Move model.
+[Quint inventory and closure checks](quint-guards.md)
+
 ## Reproduce
 
 From a clean checkout of the tested revision, run the
