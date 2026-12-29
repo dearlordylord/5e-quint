@@ -21,3 +21,13 @@ The [early read control](../core-caller-baseline/README.md) and
 their first divergences on their own source revisions. These four paths
 qualify the selected experimental Runtime scenario. Wider model sampling,
 MCP play and the production switch remain open.
+
+## The explicit driver types
+
+The replay also passed all four comparisons at
+`435cb376430443608d610e6296cb8ec23c65894b` after annotating the fixture's four
+generated inputs. The package typecheck separately found that a Runtime
+interrupt can have a trigger other than after-damage and carries no
+`damageResult` in that case. The driver now narrows the actual interrupt
+before reading its result. The model still compares the same damage values
+and phases. [ARM replay](typed-arm.log) · [Reach](typed-reach.jsonl) · [Typecheck log](typecheck-arm.log)

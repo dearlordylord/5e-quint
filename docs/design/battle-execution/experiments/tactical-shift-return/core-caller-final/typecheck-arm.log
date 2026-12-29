@@ -1,0 +1,14 @@
+435cb376430443608d610e6296cb8ec23c65894b
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: env at 2026-12-29T09:52:54Z holder: 2026-12-29T09:52:21Z pid=425717 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: env at 2026-12-29T09:52:54Z after 295ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/tactical-shift-core-return.mbt.test.ts(666,54): error TS2339: Property 'damageResult' does not exist on type 'BattleInterruptCheckpoint'.
+  Property 'damageResult' does not exist on type 'BattleInterruptCheckpointBase & { readonly trigger: "attackDamage"; readonly continuation: BattleAcceptedSubjectReplayEvidence & BattleAttackDamageInterruptionFrame; }'.
+/workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2

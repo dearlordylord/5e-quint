@@ -662,8 +662,11 @@ function tacticalShiftFixture(withDamageReaction = false) {
       },
       doFighterEndTurn: () => endTurn(F),
       getCurrentDamageReceipt() {
+        const checkpoint = currentInterruptCheckpoint(session.state);
         return damageReceipt(
-          currentInterruptCheckpoint(session.state)?.damageResult,
+          checkpoint?.trigger === "afterDamage"
+            ? checkpoint.damageResult
+            : undefined,
         );
       },
       getState(): TacticalShiftView {
