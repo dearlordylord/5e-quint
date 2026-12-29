@@ -1,0 +1,93 @@
+[offload] dependencies installed in 4s
+aarch64
+v24.22.3
+[mbt-proof-check] waiting: env at 2026-12-29T12:27:19Z holder: 2026-12-29T12:26:42Z pid=927524 event=broad-workspace-check command=bash;2026-12-29T12:27:06Z pid=929181 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: env at 2026-12-29T12:27:32Z after 13819ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-ready-shield-quint-baseline-payments/packages/battle-runtime
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ❯ src/tactical-shift-core-return.mbt.test.ts (8 tests | 2 failed | 6 skipped) 7095ms
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+   ↓ matches Quint when a Core caller waits for the Ready Ray response
+   ↓ matches Quint when two selected Core Ready Rays nest (initMiss)
+   ↓ matches Quint when two selected Core Ready Rays nest (initHit)
+   × matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield) 3709ms
+   × matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield) 3382ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)
+ FAIL  src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)
+AssertionError: expected { actor: 'Fighter', …(18) } to deeply equal { actor: 'Fighter', …(18) }
+
+- Expected
++ Received
+
+@@ -1,22 +1,19 @@
+  {
+-   "acceptedNatural": 9,
+-   "acceptedTotal": 14,
++   "acceptedNatural": 0,
++   "acceptedTotal": 0,
+    "actor": "Fighter",
+    "armorClass": 10,
+    "bonusAvailable": false,
+    "druidConcentrating": true,
+    "fighterReaction": true,
+-   "frontier": "attackHit:Fighter:castTriggeredReactionSpell:Fighter:castTriggeredReactionSpell",
++   "frontier": "rolledDice",
+    "hp": 18,
+    "movementCost": 0,
+    "movementCount": 0,
+    "normalMoveBudget": 0,
+-   "offeredReactions": [
+-     "shield:spellAccessFreeCast",
+-     "shield:spellSlot",
+-   ],
++   "offeredReactions": [],
+    "pactSpent": 0,
+    "regularMovementSpent": 0,
+    "secondWindUses": 2,
+    "shieldUses": 1,
+    "speed": 30,
+
+ ❯ Object.compareState src/tactical-shift-core-return.mbt.test.ts:1736:26
+    1734|         needsAllSteps: true,
+    1735|         stateCheck: stateCheck(decodeShieldView, (expected, actual) =>…
+    1736|           expect(actual).toEqual(expected);
+       |                          ^
+    1737|           return true;
+    1738|         }),
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/state-check.ts:47:25
+ ❯ IteratorImpl.~effect/Effect/successCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ PrimitiveImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1041:30
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 skipped (8)
+   Start at  12:27:34
+   Duration  29.94s (transform 16.29s, setup 0ms, import 22.62s, tests 7.09s, environment 0ms)
+
+[offload] exit 1 after 46s on 16-core server
+[offload] changed files brought back
