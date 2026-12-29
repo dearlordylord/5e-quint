@@ -99,10 +99,17 @@ module mountedCombat {
     movementLeftFeet >= halfSpeedCostFeet(speedFeet),
   }
 
+  // Changing seat needs positive Speed, even when its rounded half costs 0.
+  // Standing retains its separate nonzero-price admission above.
+  pure def canPaySeatChange(speedFeet: int, movementLeftFeet: int): bool = and {
+    speedFeet > 0,
+    movementLeftFeet >= halfSpeedCostFeet(speedFeet),
+  }
+
   // A Prone creature's only movement options are to crawl and to stand.
   pure def riderCanChangeSeat(rider: Rider): bool = and {
     not(rider.prone),
-    canPayHalfSpeed(rider.speedFeet, rider.movementLeftFeet),
+    canPaySeatChange(rider.speedFeet, rider.movementLeftFeet),
   }
 
   pure def mountCanCarryRider(pair: Pair): bool = and {
@@ -345,7 +352,7 @@ module mountedCombat {
   pure def movementAfterDismounting(pair: Pair, budgetFeet: int): int = {
     val speedFeet = pair.rider.speedFeet
     if (not(isMounted(pair))) budgetFeet
-    else if (pair.rider.prone or not(canPayHalfSpeed(speedFeet, budgetFeet))) 0
+    else if (pair.rider.prone or not(canPaySeatChange(speedFeet, budgetFeet))) 0
     else budgetFeet - halfSpeedCostFeet(speedFeet)
   }
 

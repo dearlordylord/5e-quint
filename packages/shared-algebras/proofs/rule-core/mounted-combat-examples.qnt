@@ -42,6 +42,27 @@ module mountedCombatExamples {
       assert(RIDING.rider.movementLeftFeet == 15),
     }
 
+  run test_positive_speed_one_can_change_seat_without_spending_movement = {
+    val slow = ON_FOOT.withRider({ ...ON_FOOT.rider, speedFeet: 1, movementLeftFeet: 1 })
+    val mounted = afterMounting(slow)
+    val dismounted = afterDismounting(mounted)
+    val speedTwo = ON_FOOT.withRider({ ...ON_FOOT.rider, speedFeet: 2, movementLeftFeet: 2 })
+    val mountedTwo = afterMounting(speedTwo)
+    all {
+      assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, speedFeet: 0, movementLeftFeet: 0 }), 5))),
+      assert(canMount(slow, 5)),
+      assert(isMounted(mounted)),
+      assert(mounted.rider.movementLeftFeet == 1),
+      assert(canDismount(mounted)),
+      assert(not(isMounted(dismounted))),
+      assert(dismounted.rider.movementLeftFeet == 1),
+      assert(canMount(speedTwo, 5)),
+      assert(mountedTwo.rider.movementLeftFeet == 1),
+      assert(afterDismounting(mountedTwo).rider.movementLeftFeet == 0),
+      assert(not(canPayHalfSpeed(1, 1))),
+    }
+  }
+
   run test_a_misty_cloud_neither_carries_a_rider_nor_rides = {
     val mistyMount = afterMountBecomesMistyCloud(RIDING)
     val mistyRider = afterRiderBecomesMistyCloud(RIDING)

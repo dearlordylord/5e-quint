@@ -43,6 +43,8 @@ import {
   has,
   snapshotOf,
   steedId,
+  secondSteedId,
+  withSteed,
 } from "./find-steed.test-support.ts";
 import {
   battleTablePositionId,
@@ -129,6 +131,35 @@ describe("mounting and dismounting", () => {
     expect(remaining(onFoot, riderId)).toBe(0);
     expect(commandAct(onFoot, "mountCreature")).toBeUndefined();
   });
+
+  test.each([0, 1, 2])(
+    "seat changes distinguish Speed %i from its rounded half price",
+    (speed) => {
+      const beside = withCreature(besideSteed(), riderId, (rider) => {
+        if (rider.origin.kind !== "character")
+          throw new Error("Expected the character rider.");
+        return {
+          ...rider,
+          origin: {
+            ...rider.origin,
+            speed: { ...rider.origin.speed, walkFeet: movementFeet(speed) },
+          },
+        };
+      });
+      if (speed === 0) {
+        expect(commandAct(beside, "mountCreature")).toBeUndefined();
+        return;
+      }
+      const mounted = commanded(beside, "mountCreature");
+      expect(isRiding(mounted)).toBe(true);
+      expect(remaining(mounted, riderId)).toBe(speed - Math.floor(speed / 2));
+      const dismounted = commanded(mounted, "dismount");
+      expect(isRiding(dismounted)).toBe(false);
+      expect(remaining(dismounted, riderId)).toBe(
+        speed - 2 * Math.floor(speed / 2),
+      );
+    },
+  );
 
   test("asks whether the steed is within 5 feet, and refuses another creature", () => {
     const play = besideSteed();
@@ -378,6 +409,54 @@ describe("falling off", () => {
       expect(isProne(fell, riderId)).toBe(true);
     },
   );
+
+  test("two riders have distinct saving-throw summaries and correctly bound targets", () => {
+    const first = onSteed({
+      targetSpellcasting: wizardSpellcasting({
+        preparedSpells: [spellRecord(findSteedUnitId)],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+    });
+    const secondTurn = commanded(commanded(first, "endTurn"), "endTurn");
+    expect(turnOf(secondTurn)).toBe(spellTargetId);
+    const second = commanded(
+      openedPlay(
+        withSteed(secondTurn.session, {
+          combatantId: secondSteedId,
+          positionId: battleTablePositionId("second-steed-space"),
+        }),
+      ),
+      "mountCreature",
+    );
+    expect(creature(second, riderId).riding?.mountId).toBe(steedId);
+    expect(creature(second, spellTargetId).riding?.mountId).toBe(secondSteedId);
+    const bothProne = withCondition(
+      withCondition(second, steedId, "prone"),
+      secondSteedId,
+      "prone",
+    );
+    const acts = discoverBattleActs(bothProne.session);
+    expect(acts).toHaveLength(2);
+    expect(new Set(acts.map(({ subject }) => subject.actorId))).toEqual(
+      new Set([riderId, spellTargetId]),
+    );
+    expect(
+      new Set(acts.map(({ label, summary }) => `${label}\n${summary}`)).size,
+    ).toBe(2);
+    for (const act of acts) {
+      expect(act.subject).toMatchObject({
+        tag: "runtimeCommand",
+        command: "saveToStayMounted",
+      });
+      expect(act.label).toBe("Stay Mounted Saving Throw");
+      expect(act.summary).toBe(
+        `Resolve ${act.subject.actorId}'s Dexterity saving throw to stay mounted.`,
+      );
+      expect(act.initialHoles).toMatchObject([
+        { kind: "savingThrowOutcome", targetIds: [act.subject.actorId] },
+      ]);
+    }
+  });
 
   test("a rider that drops Prone by itself makes no save", () => {
     const dropped = commanded(onSteed(), "dropProne");
