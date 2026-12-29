@@ -677,9 +677,14 @@ interface AssignFieldsPreservingChecks<NewFields extends Schema.Struct.Fields>
   extends Struct.Lambda {
   <Fields extends Schema.Struct.Fields>(
     struct: Schema.Struct<Fields>,
-  ): Schema.Struct<Struct.Assign<Fields, NewFields>>;
+  ): Schema.Struct<Struct.Assign<Omit<Fields, "provenance">, NewFields>>;
   readonly "~lambda.out": this["~lambda.in"] extends Schema.Struct<Schema.Struct.Fields>
-    ? Schema.Struct<Struct.Assign<this["~lambda.in"]["fields"], NewFields>>
+    ? Schema.Struct<
+        Struct.Assign<
+          Omit<this["~lambda.in"]["fields"], "provenance">,
+          NewFields
+        >
+      >
     : "Error: schema not eligible for field assignment";
 }
 
