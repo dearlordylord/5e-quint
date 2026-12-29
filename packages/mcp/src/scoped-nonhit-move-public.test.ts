@@ -1,0 +1,375 @@
+import assert from "node:assert/strict";
+import { combatantId } from "@dnd/battle-runtime";
+import { rebuildCharacterSheet } from "@dnd/character-sheet-runtime";
+import { unitId } from "@dnd/shared/game-facts";
+import { Hp } from "@dnd/shared/types";
+import { Result, Schema } from "effect";
+import { expect, test } from "vitest";
+import { resolveCoreReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
+import { resolveNonHitDamage } from "../../battle-runtime/src/non-hit-damage.ts";
+import {
+  characterSheet as preparedSheet,
+  levelFiveWizardBuild,
+} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
+import {
+  accepted,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
+import {
+  createMcpApplicationServices,
+  createMcpPlaySessionRoot,
+  type McpPlaySessionRoot,
+} from "./composition-root.ts";
+import { castsAt } from "./damage-reaction-answers.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
+import { Table } from "./damage-reaction-table.test-support.ts";
+import { generatedDiceSeed } from "./dice-sampling-service.ts";
+import { movesBy } from "./movement-answers.test-support.ts";
+import { decodePlaySessionContinuation } from "./play-session-continuation-codec.ts";
+import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
+import {
+  connect,
+  CORE_RAY_IMPLEMENTATION,
+  rayResolver,
+  recordFrom,
+  value,
+} from "./selected-ray-mcp.test-support.ts";
+import {
+  createRow,
+  savedSceneRecord,
+} from "./selected-ray-publication.test-support.ts";
+import { openSqlitePlaySessionRepository } from "./sqlite-play-session-repository.ts";
+import {
+  DRUID,
+  WIZARD_A,
+  characterSheet,
+  creature,
+  dice,
+  envelope,
+  openRay,
+  placesSpikes,
+  question,
+  rayRoll,
+  rayWizard,
+  reply,
+  spikeDruid,
+} from "./two-core-rays-public.test-support.ts";
+
+const MOVER = combatantId("scoped-move-mover");
+const MOVE_IMPLEMENTATION = "lab1349/scoped-non-hit-move/v1";
+const SURFACE = "regular";
+
+type MoveDamageDeployment = NonNullable<
+  McpPlaySessionRoot["moveDamageDeployment"]
+>;
+
+function servicesFor(moveDamageDeployment?: MoveDamageDeployment) {
+  return createMcpApplicationServices({
+    ...(moveDamageDeployment === undefined ? {} : { moveDamageDeployment }),
+    selectOfferedInterruptProcedure(subject) {
+      return subject.tag === "runtimeCommand" &&
+        subject.command === "releaseReadiedSpell" &&
+        subject.readiedSpellCasterId === WIZARD_A
+        ? CORE_RAY_IMPLEMENTATION
+        : undefined;
+    },
+    battleProcedureDependencies: new Map([
+      [
+        CORE_RAY_IMPLEMENTATION,
+        rayResolver(() => false, resolveCoreReadiedSpell),
+      ],
+    ]),
+  });
+}
+
+function observedServices(receipts: { amount: number; hpLoss: number }[]) {
+  return servicesFor({
+    implementationId: MOVE_IMPLEMENTATION,
+    dependencies: new Map([
+      [
+        MOVE_IMPLEMENTATION,
+        (request, host) =>
+          resolveNonHitDamage(request, {
+            ...host,
+            respondToDamage(applied) {
+              receipts.push(applied.receipt);
+              return host.respondToDamage(applied);
+            },
+          }),
+      ],
+    ]),
+  });
+}
+
+function installPreparedMover(root: McpPlaySessionRoot) {
+  const { unitLibrary } = root;
+  const mover = preparedSheet({
+    characterIdText: "character:scoped-move-mover",
+    combatantId: MOVER,
+    initiative: 10,
+    unitLibrary,
+    build: levelFiveWizardBuild({ preparedSpells: [unitId("magic_missile")] }),
+  });
+  const moverSheet = value(
+    rebuildCharacterSheet({
+      characterId: mover.sheet.characterId,
+      build: mover.sheet.build,
+      currentHp: Hp(22),
+      hitPointMaximumReduction: Hp(0),
+      tempHp: Hp(4),
+      conditions: [],
+      companion: { tag: "none" },
+      unitLibrary,
+    }),
+    "prepare mover at 22 HP and 4 Temporary HP",
+  );
+  assert(moverSheet.build.development !== undefined);
+  root.sessionStore.characters.set(moverSheet);
+  return moverSheet.characterId;
+}
+
+const throughSpikes = movesBy(
+  "areaDifficultTerrain",
+  { distanceFeet: 5, difficultTerrain: "areaDifficultTerrain" },
+  ({ kind, sources }) => {
+    const [spikes] = Schema.decodeUnknownSync(Schema.Array(JsonSchema))(
+      sources,
+    );
+    assert(spikes?.areaId === "spikes");
+    return { kind, sources: [{ ...spikes, damageDistanceFeet: 5 }] };
+  },
+);
+
+function crossSpikes(table: Table) {
+  return table.act(
+    ({ label }) => label === "Move",
+    [
+      throughSpikes,
+      (hole) => {
+        if (hole.kind !== "rolledDice") return undefined;
+        expect(hole.areaMovementDistanceDamage).toMatchObject({
+          sourceCombatantId: DRUID,
+          targetId: MOVER,
+          areaId: "spikes",
+          distanceFeet: 5,
+          damage: { expr: { dice: 2, dieSize: 4 }, damageType: "piercing" },
+        });
+        return dice([2, 2]);
+      },
+    ],
+  );
+}
+
+test(
+  "public Move restores selected Spike Growth damage with the same SQLite deployment",
+  { timeout: 200_000 },
+  async () => {
+    await inSavedPlayDirectory(async (path) => {
+      const beforeLoad: { amount: number; hpLoss: number }[] = [];
+      const producerServices = observedServices(beforeLoad);
+      const producerRepo = value(
+        openSqlitePlaySessionRepository(path, producerServices),
+        "open producer",
+      );
+      const producer = await connect(SURFACE, producerServices, producerRepo);
+      const seed = generatedDiceSeed();
+      const root = createMcpPlaySessionRoot(producerServices, undefined, seed);
+      const moverId = installPreparedMover(root);
+      const seedRecord = savedSceneRecord(root, seed);
+      const id = seedRecord.playSessionId;
+      const paused = await (async () => {
+        try {
+          createRow(producerRepo, seedRecord);
+          return await Table.throughClient(
+            SURFACE,
+            producer.client,
+            async (table) => {
+              const druidId = await createsCharacter(table, spikeDruid);
+              const wizardId = await createsCharacter(table, rayWizard);
+              await table.played("start_battle", {
+                battleId: "battle:scoped-nonhit-move-public",
+                initiativeMode: "direct",
+                companionAdmissions: [],
+                initialCombatants: [
+                  { characterId: druidId, combatantId: DRUID, initiative: 20 },
+                  {
+                    characterId: wizardId,
+                    combatantId: WIZARD_A,
+                    initiative: 15,
+                  },
+                  { characterId: moverId, combatantId: MOVER, initiative: 10 },
+                ].map((combatant) => ({
+                  ...combatant,
+                  kind: "characterSession",
+                  ammunitionStocks: [],
+                })),
+              });
+              await table.act(
+                ({ label }) => label === "Spike Growth",
+                [placesSpikes],
+              );
+              await table.endTurn();
+              await table.act(
+                ({ summary }) => summary === "Ready Ray of Frost for damage.",
+                [],
+              );
+              await table.endTurn();
+              const played = await crossSpikes(table);
+              expect(creature(played, MOVER)).toMatchObject({
+                hp: 22,
+                movement: { spentFeet: 10 },
+              });
+              expect(
+                envelope(played).frontier.decisionHole?.eligibleResponders,
+              ).toEqual([WIZARD_A]);
+              const record = recordFrom(producerRepo, id);
+              expect(record.continuation.nodes).toContainEqual({
+                kind: "scalar",
+                value: MOVE_IMPLEMENTATION,
+              });
+              const state = value(
+                decodePlaySessionContinuation(
+                  producerServices,
+                  record.diceReplay.seed,
+                  record.continuation,
+                ),
+                "decode paused Move",
+              ).sessionStore.battleSession?.state;
+              assert(state);
+              expect(state.combatants.get(MOVER)).toMatchObject({
+                hp: 22,
+                tempHp: 0,
+              });
+              const response = state.interruptStack.at(-1);
+              expect(response).toMatchObject({
+                frame: {
+                  trigger: "afterDamage",
+                  damageResult: {
+                    sourceId: DRUID,
+                    targetId: MOVER,
+                    amount: 4,
+                    hpLoss: 0,
+                  },
+                  continuation: {
+                    subject: {
+                      tag: "runtimeCommand",
+                      command: "move",
+                      actorId: MOVER,
+                    },
+                  },
+                },
+              });
+              expect(response).not.toHaveProperty("frame.damageResult.hit");
+              expect(beforeLoad).toContainEqual({
+                sourceId: DRUID,
+                targetId: MOVER,
+                amount: 4,
+                hpLoss: 0,
+              });
+              return { record, played, druidId, wizardId };
+            },
+            id,
+          );
+        } finally {
+          await producer.close();
+          producerRepo.close();
+        }
+      })();
+
+      const missing = openSqlitePlaySessionRepository(path, servicesFor());
+      if (Result.isSuccess(missing)) missing.success.close();
+      assert(Result.isFailure(missing));
+      expect(JSON.stringify(missing.failure)).toContain(
+        "The selected Move damage dependency is unavailable",
+      );
+
+      const afterLoad: { amount: number; hpLoss: number }[] = [];
+      const consumerServices = observedServices(afterLoad);
+      const consumerRepo = value(
+        openSqlitePlaySessionRepository(path, consumerServices),
+        "open consumer",
+      );
+      const consumer = await connect(SURFACE, consumerServices, consumerRepo);
+      try {
+        expect(recordFrom(consumerRepo, id)).toEqual(paused.record);
+        expect(afterLoad).toContainEqual({
+          sourceId: DRUID,
+          targetId: MOVER,
+          amount: 4,
+          hpLoss: 0,
+        });
+        await Table.throughClient(
+          SURFACE,
+          consumer.client,
+          async (table) => {
+            const restored = await table.played("read_battle_state", {});
+            expect(envelope(restored)).toEqual(envelope(paused.played));
+            const declined = await table.declinesFor(restored, WIZARD_A);
+            expect(creature(declined, WIZARD_A).reactionAvailable).toBe(true);
+            expect(creature(declined, MOVER)).toMatchObject({
+              hp: 22,
+              movement: { spentFeet: 10 },
+            });
+
+            const second = await crossSpikes(table);
+            expect(creature(second, MOVER)).toMatchObject({
+              hp: 18,
+              movement: { spentFeet: 20 },
+            });
+            expect(afterLoad).toContainEqual({
+              sourceId: DRUID,
+              targetId: MOVER,
+              amount: 4,
+              hpLoss: 4,
+            });
+            const ray = await openRay(table, SURFACE, second, WIZARD_A);
+            const attack = await reply(
+              table,
+              ray,
+              "targetChoice",
+              castsAt(MOVER, undefined, { distanceFeet: 30 }),
+            );
+            const pendingRay = recordFrom(consumerRepo, id);
+            expect(pendingRay.continuation.nodes).toContainEqual({
+              kind: "scalar",
+              value: CORE_RAY_IMPLEMENTATION,
+            });
+            const cold = await reply(table, attack, "attackRoll", (hole) =>
+              rayRoll(hole, 15),
+            );
+            expect(question(cold, "rolledDice").label).toBe(
+              "Spell damage (1d8-cold)",
+            );
+            const returned = await reply(table, cold, "rolledDice", () =>
+              dice([2, 2]),
+            );
+            expect(returned.operation.result.result?.tag).toBe("resolved");
+            expect(creature(returned, MOVER)).toMatchObject({
+              hp: 14,
+              movement: { speedFeet: 20, spentFeet: 20 },
+            });
+            expect(creature(returned, WIZARD_A).reactionAvailable).toBe(false);
+
+            await table.endTurn();
+            const next = await table.played("read_battle_state", {});
+            expect(envelope(next).checkpoint.currentActorId).toBe(DRUID);
+            await accepted(table, "end_battle", {});
+            expect((await characterSheet(table, moverId)).currentHp).toBe(14);
+            expect(
+              (await characterSheet(table, paused.druidId)).spellSlots,
+            ).toContainEqual({ spellLevel: 2, count: 2, expended: 1 });
+            expect(
+              (await characterSheet(table, paused.wizardId)).spellSlots.every(
+                (slot) => slot.expended === 0,
+              ),
+            ).toBe(true);
+          },
+          id,
+        );
+      } finally {
+        await consumer.close();
+        consumerRepo.close();
+      }
+    });
+  },
+);

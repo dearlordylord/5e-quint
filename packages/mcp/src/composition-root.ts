@@ -2,6 +2,7 @@ import type {
   BattleInterruptProcedureDeployment,
   BattleProcedureDependencies,
   SelectOfferedInterruptProcedure,
+  settleBattleRuntimeTransaction,
 } from "@dnd/battle-runtime";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import type { SrdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
@@ -41,11 +42,16 @@ import {
   type McpBattleStatBlockExecutionCatalog,
 } from "./battle-stat-block-execution-catalog.ts";
 
+type MoveDamageDeployment = NonNullable<
+  Parameters<typeof settleBattleRuntimeTransaction>[0]["moveDamageDeployment"]
+>;
+
 export type McpApplicationServices = {
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog: SrdStatBlockCatalog;
   readonly battleStatBlockExecutionCatalog: McpBattleStatBlockExecutionCatalog;
   readonly battleProcedureDependencies: BattleProcedureDependencies;
+  readonly moveDamageDeployment?: MoveDamageDeployment;
   readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
   readonly createAdminMirrorPublication: (
     mirrorSessionId: AdminMirrorSessionId,
@@ -64,6 +70,7 @@ export function createMcpApplicationServices(
   input: {
     readonly characterCreationSupportProfile?: CharacterCreationSupportProfile;
     readonly battleProcedureDependencies?: BattleProcedureDependencies;
+    readonly moveDamageDeployment?: MoveDamageDeployment;
     readonly selectOfferedInterruptProcedure?: SelectOfferedInterruptProcedure;
   } = {},
 ): McpApplicationServices {
@@ -80,13 +87,21 @@ export function createMcpApplicationServices(
 
   const adminMirror = adminMirrorConfigurationFromEnv();
   const dependencies = new Map(input.battleProcedureDependencies);
-  const { selectOfferedInterruptProcedure } = input;
+  const { moveDamageDeployment, selectOfferedInterruptProcedure } = input;
   return {
     unitLibrary: unitCatalog.catalog,
     statBlockCatalog: srdStatBlockCatalog,
     battleStatBlockExecutionCatalog:
       battleStatBlockExecutionCatalog(srdStatBlockCatalog),
     battleProcedureDependencies: dependencies,
+    ...(moveDamageDeployment === undefined
+      ? {}
+      : {
+          moveDamageDeployment: {
+            ...moveDamageDeployment,
+            dependencies: new Map(moveDamageDeployment.dependencies),
+          },
+        }),
     ...(selectOfferedInterruptProcedure === undefined
       ? {}
       : {

@@ -72,6 +72,9 @@ export function handleFillBattleHoleToolCall(
     transaction: previous,
     operation: admission.operation,
     statBlockCatalog: root.battleStatBlockExecutionCatalog,
+    ...(root.moveDamageDeployment === undefined
+      ? {}
+      : { moveDamageDeployment: root.moveDamageDeployment }),
     ...(root.interruptProcedureDeployment === undefined
       ? {}
       : { interruptProcedureDeployment: root.interruptProcedureDeployment }),
