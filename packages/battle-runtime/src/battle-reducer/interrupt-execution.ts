@@ -15,6 +15,7 @@ import {
   type BattleAfterDamageSequence,
   type BattleAttackHitUsesAfterDamage,
   type BattleMarkedSecondaryAfterPrimaryFrame,
+  type BattleMovementOutcome,
   type BattlePrimaryAttackFollowUp,
 } from "../battle-state-execution.ts";
 import { isReadiedWeaponChangeActionSubject } from "../battle-subjects.ts";
@@ -310,6 +311,8 @@ const byAfterDamageSequenceContinuationKind = Match.discriminator("kind");
 export function openAfterDamageSequenceInterruptWindow(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
+  /** An outcome whose movement was applied before opening this response. */
+  readonly completedMovement?: BattleMovementOutcome;
   readonly completion?: BattleAfterDamageCompletion;
   readonly resumeSpellFills?: readonly BattleFill[];
   readonly resumeGlyphStoredSpellReleaseReplay?: import("../battle-state-execution.ts").GlyphStoredSpellReleaseReplayContext;
@@ -321,7 +324,7 @@ export function openAfterDamageSequenceInterruptWindow(input: {
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
 }): BattleResolutionResult {
-  return openAfterDamageSequenceInterruptWindowInternal({
+  const result = openAfterDamageSequenceInterruptWindowInternal({
     state: input.state,
     events: input.events,
     ...optionalProperty(
@@ -347,6 +350,11 @@ export function openAfterDamageSequenceInterruptWindow(input: {
       ),
     },
   });
+  return input.completedMovement === undefined
+    ? result
+    : continueWithObjectOutcomes(result, {
+        movements: [input.completedMovement],
+      });
 }
 
 /**

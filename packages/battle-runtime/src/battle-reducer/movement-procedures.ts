@@ -76,7 +76,6 @@ import {
 } from "./attack-damage-apply.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
-import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
@@ -1760,18 +1759,16 @@ export function settledMoveResult(input: {
     movementEffects.damageResults,
   );
   if (damage !== undefined) {
-    return continueWithObjectOutcomes(
-      openAfterDamageSequenceInterruptWindow({
-        state: movementEffects.state,
-        subject: damage.subject,
-        events: [damage.event],
-        objectDamages: [],
-        objectIgnitions: [],
-        droppedObjects: [],
-        handledInterruptTrigger: undefined,
-      }),
-      { movements: [movement] },
-    );
+    return openAfterDamageSequenceInterruptWindow({
+      state: movementEffects.state,
+      subject: damage.subject,
+      completedMovement: movement,
+      events: [damage.event],
+      objectDamages: [],
+      objectIgnitions: [],
+      droppedObjects: [],
+      handledInterruptTrigger: undefined,
+    });
   }
   return {
     tag: "resolved",

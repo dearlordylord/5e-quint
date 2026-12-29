@@ -1477,7 +1477,6 @@ export type BattleDamageResult = {
 
 export type BattleAfterDamageCompletion = {
   readonly kind: "bonusActionHealingMovement";
-  readonly movement: BattleMovementOutcome;
   readonly healingRoll?: BattleRolledDiceFill;
 };
 

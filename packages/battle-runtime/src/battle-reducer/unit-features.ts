@@ -3881,9 +3881,9 @@ function finishSelfBonusActionHealingUnitFeature(
     return openAfterDamageSequenceInterruptWindow({
       state: activated,
       subject: input.subject,
+      completedMovement: response.movement,
       completion: {
         kind: "bonusActionHealingMovement",
-        movement: response.movement,
         ...(healingRemains ? { healingRoll } : {}),
       },
       events: [

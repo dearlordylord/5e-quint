@@ -1,4 +1,4 @@
-import { bonusActionHealingMovementOwner } from "./battle-reducer/self-bonus-action-healing.ts";
+import { selfBonusActionHealingOwner } from "./battle-reducer/self-bonus-action-healing.ts";
 import { randomUUID } from "node:crypto";
 import type {
   BattleProcedureRoute,
@@ -1918,18 +1918,19 @@ function retainedHealingMovementHasOwner(
   frame: RetainedInterruptFrame,
 ): boolean {
   if (frame.kind !== "interruptCheckpoint") return true;
-  const { continuation } = frame.frame;
+  const { continuation, objectOutcomes } = frame.frame;
   if (
     continuation.kind !== "afterDamageSequence" ||
     continuation.completion === undefined
   )
     return true;
+  const movements = objectOutcomes?.movements ?? [];
   return (
-    bonusActionHealingMovementOwner(
-      state,
-      continuation.subject,
-      continuation.completion,
-    ) !== undefined
+    movements.some(
+      (movement) =>
+        movement.moverId === continuation.subject.actorId &&
+        !movement.spendsTurnMovement,
+    ) && selfBonusActionHealingOwner(state, continuation.subject) !== undefined
   );
 }
 
