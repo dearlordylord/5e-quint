@@ -2003,8 +2003,7 @@ describe("SRD Dispel Magic ongoing spell ending admission", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message:
-        "Ongoing-spell ending suppression target must reference an active aura.",
+      message: "Ongoing spell target must be one of the offered targets.",
     });
   });
 

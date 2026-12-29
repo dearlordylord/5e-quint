@@ -68,7 +68,7 @@ theorem repeats_save (hr : repeatSave ∈ rs.reactions) (ha : s.actorId? = some 
     .proc { source := e.source, target := a, about := some (e.source, none), facts := { magic := .effect, level := e.level, answers := some .turnEnds, stake := stakes repeatSave.body } } repeatSave.body ∈ turnFrames rs s .turnEnds := by
   have hb : repeatSave.onBehalf = some e.kind.id := by rw [hk]; rfl
   refine turnFrames_mem (rs := rs) ha hr rfl (State.lt_of_creature hc) ((mayReact_iff hc hc).mpr
-    { alive := iff_of_true hl rfl, role := by simp [repeatSave, State.inRole], pays := .inl rfl
+    { lifeAllowed := by simp [ReactionSpec.allowsResponderLife, repeatSave, hl], role := by simp [repeatSave, State.inRole], pays := .inl rfl
       requires := by simpa [repeatSave, State.meets] using ⟨e, he, by rw [hk]⟩ }) ?_
   have h := asked_for_each (ctx := { source := a, target := a, facts := {} }) hc he hb rfl hsrc
   have hf : c.effects.find? (fun f => f.kind.id == e.kind.id && f.source == e.source) = some e := find_own he huniq

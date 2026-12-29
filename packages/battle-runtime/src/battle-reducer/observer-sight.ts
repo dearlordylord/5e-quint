@@ -42,6 +42,7 @@ import type {
   ObserverSightSpatialFactsSchema,
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
+import { combatantIsOnEtherealPlane } from "./away-from-battlefield.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -428,6 +429,19 @@ export function resolveObserverSight(
   return resolveObserverSightBy(facts, OBSERVER_SIGHT_MEANS);
 }
 
+/** Whether the observer's senses reach from its plane to the Ethereal Plane. */
+export function seesIntoEtherealPlane(
+  facts: Pick<
+    ObserverSightFacts,
+    "observerSeesInvisibleAndEthereal" | "senses"
+  >,
+): boolean {
+  return (
+    facts.observerSeesInvisibleAndEthereal ||
+    observerSenseRangeFeet(facts.senses, "truesight") !== undefined
+  );
+}
+
 /**
  * Whether the target is within the observer's line of sight: an open line with
  * no Darkness its senses can't see through. Neither Blinded nor an Invisible
@@ -566,8 +580,7 @@ export function gatherObserverSightFacts(input: {
     targetInvisible:
       hasCondition(combatantConditions(input.state, target), "invisible") &&
       !benefitDenied,
-    // No effect puts a combatant on the Ethereal Plane yet.
-    targetEthereal: false,
+    targetEthereal: combatantIsOnEtherealPlane(target),
     spatial: input.spatial,
   };
 }

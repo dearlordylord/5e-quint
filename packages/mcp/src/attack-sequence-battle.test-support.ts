@@ -167,6 +167,14 @@ export const monkAndHillGiant = () =>
     ],
   });
 
+/** A Barbarian 10 on its turn beside a Monk 10, and an Ogre. */
+export const barbarianMonkAndOgre = () =>
+  battleOf({
+    battleIdText: "battle:raging-redirect",
+    characters: [greataxeBarbarian(), monk(10)],
+    monsters: [ogre(OGRE, 5)],
+  });
+
 /** A Fighter 10 with Heroic Inspiration, on its turn beside a Monk 10. */
 export const inspiredFighterAndMonk = () =>
   battleOf({
@@ -189,7 +197,8 @@ export const inspiredFighterAndMonk = () =>
     monsters: [],
   });
 
-function dragonbornFighter() {
+/** The build of a Dragonborn Fighter 5. */
+export function dragonbornFighter() {
   const fighter = classUnitId(unitId("class_fighter"));
   const finalized = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({

@@ -73,10 +73,20 @@ export const battleOf = (
 });
 
 /** The battle with this creature down to so many Hit Points. */
-export function withHitPoints(
-  { session, sheets }: Battle,
+export const withHitPoints = (battle: Battle, id: string, hitPoints: number) =>
+  withCreatureAt(battle, id, { hp: Hp(hitPoints) });
+
+/** The battle with this creature on so many Temporary Hit Points. */
+export const withTemporaryHitPoints = (
+  battle: Battle,
   id: string,
   hitPoints: number,
+) => withCreatureAt(battle, id, { tempHp: Hp(hitPoints) });
+
+function withCreatureAt(
+  { session, sheets }: Battle,
+  id: string,
+  hitPoints: { readonly hp: Hp } | { readonly tempHp: Hp },
 ): Battle {
   const creature = session.state.combatants.get(combatantId(id));
   if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
@@ -87,7 +97,7 @@ export function withHitPoints(
         ...session.state,
         combatants: new Map(session.state.combatants).set(
           combatantId(id),
-          Object.assign({ ...creature }, { hp: Hp(hitPoints) }),
+          Object.assign({ ...creature }, hitPoints),
         ),
       },
     }),

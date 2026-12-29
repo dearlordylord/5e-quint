@@ -459,7 +459,7 @@ theorem answer_armed (hw : s.winner = none) {r : CreatureId} {spec : ReactionSpe
       (spec.melee = true → .ranged ∉ (c.attack fs.attack).tags) ∧ (∀ n, spec.attack = some n → fs.attack = n) ∧
       (spec.aim = .source → s.aims r fs.attack ctx.source = true) ∧ (spec.aim = .target → s.aims r fs.attack ctx.target = true) := by
   cases (step_ok_iff hw).mp h with
-  | react hs' _ fits =>
+  | react hs' _ fits _ =>
     cases hs.symm.trans hs'
     simp only [State.wields, hc, Option.bind_some, State.choices, Creature.choices, hb, ite_true, Option.map_some, Option.all_some,
       List.contains_iff_mem, List.mem_filter, Bool.and_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff] at fits
@@ -585,6 +585,37 @@ theorem stake_of_rule (spec : ActionSpec) (fs : Facts) (r : CreatureId) (x : Rea
     (spec.told fs).stake = stakes spec.body ∧ ∃ c, reaction s ctx r x fs = .proc c x.body ∧ c.facts.stake = stakes x.body :=
   ⟨rfl, _, rfl, rfl⟩
 
+/-- A valid declared response attacks exactly the selected set. There is no roster
+filter or maximum truncation after the check. -/
+theorem selected_response_exact {r : CreatureId} {spec : ReactionSpec}
+    {selection : ResponseSelection} {fs : Facts} {targets : List CreatureId}
+    (hs : s.responseSelection ctx r spec = some selection)
+    (ht : selection.checked fs = some targets) :
+    response s ctx r spec fs = .volley r spec.shared (selection.targets fs)
+      { fs with castTargeting := none, magic := spec.magic, school := none, level := s.sprung r spec, attack := ctx.facts.attack, stake := stakes spec.body } spec.body := by
+  simp only [response, hs, ht]
+  rw [(ResponseSelection.checked_spec ht).1]
+
+/-- Invalid declared targets have no actionable response. The normal input check
+rejects them before the interpreter pays the response's price. -/
+theorem selected_response_invalid_no_need {r : CreatureId} {spec : ReactionSpec}
+    {selection : ResponseSelection} {fs : Facts}
+    (hs : s.responseSelection ctx r spec = some selection)
+    (ht : selection.checked fs = none) (u : State) :
+    (response s ctx r spec fs).need rs u = none := by
+  simp [response, hs, ht, Frame.need]
+
+/-- Target refusal returns no new state: neither payment nor pending work changes. -/
+theorem selected_response_refused {r : CreatureId} {spec : ReactionSpec}
+    {selection : ResponseSelection} {fs : Facts} {rest : List Frame}
+    (hw : s.winner = none) (hole : s.stack = .offer r spec ctx :: rest)
+    (he : eligible rs s ctx r spec = true) (fits : s.wields ctx r spec fs = true)
+    (hs : s.responseSelection ctx r spec = some selection) (ht : selection.checked fs = none) :
+    step rs s (.react spec.id fs) = .error .wrongTargets := by
+  simp [step, hw, hole, Frame.need, he, Need.reject, hs, ResponseSelection.accepts, ht,
+    State.wields] at *
+  simp_all
+
 /-! ## Consequences for several creatures, and the start of a turn -/
 
 /-- What a storm does in its third turn it does in no other: with ten turn boundaries at the start, `n` have passed exactly
@@ -602,11 +633,11 @@ there and it is what the rule asks for. -/
 theorem everybody_iff {r t : CreatureId} {spec : ReactionSpec} {f : Fact} (hm : spec.most = none) :
     t ∈ s.everybody ctx r spec (.told f) ↔ t ≠ r ∧ (spec.forced = true ∨ s.together r t = true) ∧ ctx.facts.says t f = true ∧
       ∃ d, s.creature? t = some d ∧ d.life ≠ .dead ∧ ∀ x ∈ spec.eachRequires, s.meets t d x = true := by
-  simp only [State.everybody, hm, List.mem_filter, List.mem_range, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, Option.any_eq_true,
+  simp only [State.everybody, State.eachCandidate, hm, List.mem_filter, List.mem_range, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, Option.any_eq_true,
     List.all_eq_true]
   constructor
-  · rintro ⟨_, ⟨hne, hn⟩, d, hd, ⟨hl, ha⟩, hs⟩; exact ⟨hne, hn, hs, d, hd, hl, ha⟩
-  · rintro ⟨hne, hn, hs, d, hd, hl, ha⟩; exact ⟨State.lt_of_creature hd, ⟨hne, hn⟩, d, hd, ⟨hl, ha⟩, hs⟩
+  · rintro ⟨_, ⟨⟨hne, hn⟩, d, hd, hl, ha⟩, hs⟩; exact ⟨hne, hn, hs, d, hd, hl, ha⟩
+  · rintro ⟨hne, hn, hs, d, hd, hl, ha⟩; exact ⟨State.lt_of_creature hd, ⟨⟨hne, hn⟩, d, hd, hl, ha⟩, hs⟩
 
 /-- "A second creature": no more than the rule says, whoever else is named. -/
 theorem everybody_most {r : CreatureId} {spec : ReactionSpec} {who : Others} {n : Nat} (hm : spec.most = some n) :
@@ -1671,7 +1702,7 @@ theorem steps_paid {p : Cost} (h : c.lacks p = none) (k : SpeedKind) :
 any movement left stays down. -/
 theorem half_speed (p : Cost) (hp : p.halfSpeed = true) (hb : p.budget.movement = 0) :
     c.stepsDue p = max 1 (c.speedOf .walk / 2) ∧ (c.budget.movement = 0 → c.lacks p ≠ none) := by
-  have hd : c.stepsDue p = max 1 (c.speedOf .walk / 2) := by simp [Creature.stepsDue, hp, hb]
+  have hd : c.stepsDue p = max 1 (c.speedOf .walk / 2) := by simp [Creature.stepsDue, Crawling.cost, hp, hb]
   refine ⟨hd, fun h0 h => ?_⟩
   have := (canPay_iff.mp h).credit
   omega
@@ -2107,7 +2138,7 @@ theorem target_among {r : CreatureId} {spec : ReactionSpec} {f : Fact} (hf : spe
     (hd : s.creature? ctx.target = some d) (hl : d.life ≠ .dead) (he : spec.eachRequires = []) (hm : spec.most = none) :
     ctx.target ∈ s.everybody ctx r spec (.targetAnd f) := by
   simp only [State.everybody, hm]
-  exact List.mem_filter.mpr ⟨List.mem_range.mpr (State.lt_of_creature hd), by simp [hr, hd, hl, he, hf]⟩
+  exact List.mem_filter.mpr ⟨List.mem_range.mpr (State.lt_of_creature hd), by simp [State.eachCandidate, hr, hd, hl, he, hf]⟩
 
 /-- "A number of creatures equal to your Charisma modifier", at least one. -/
 theorem most_limits {spec : ActionSpec} {fs : Facts} {ts : List CreatureId} {p : Bonus} (hp : spec.most = some p)

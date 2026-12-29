@@ -99,6 +99,7 @@ const EFFECT_WORDS: Readonly<
   spellWeaponDamageRider: "extra weapon damage",
   targetingSaveInterdiction: "protection from attacks",
   temporaryAbilityCheckRollMode: "advantage on some ability checks",
+  turnEndEtherealPhase: "trips to the Ethereal Plane",
   turnStartTemporaryHitPoints: "Temporary Hit Points on each of its turns",
   unhinderedMovement: "free movement",
   vexNextAttackRoll: "Vex",

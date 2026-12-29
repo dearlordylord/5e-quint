@@ -803,9 +803,17 @@ structure SpeedShift where
   only : Option (SpeedKind × Nat) := none
   deriving DecidableEq, Repr
 
+/-- A condition for an effect's own numerical contribution, not for its membership or conditions. -/
+inductive ContributionRequirement
+  | positiveSpeed (kind : SpeedKind)
+  | withoutCondition (condition : ConditionTag)
+  deriving DecidableEq, Repr
+
 structure EffectKind where
   id : EffectId
   contribution : Contribution := {}
+  /-- All must hold for its own contribution; its conditions still contribute independently. -/
+  contributionRequires : List ContributionRequirement := []
   /-- SRD "Grappling", "Escape DC". `none`: no test ends it. -/
   escape : Option Escape := none
   expiry : Expiry
@@ -971,7 +979,8 @@ structure TurnBudget where
   /-- As a price: steps of 5 feet. As a budget: how many more it could make at all in this turn. That is more than its
   Speeds allow, which is `Creature.stepsLeft`, because a Speed may rise in the middle of a turn. -/
   movement : Nat := 0
-  /-- The steps that it has made in this turn, and those that Dash has added. -/
+  /-- Movement spent this turn, and movement Dash has added, in steps of 5 feet.
+  The spent amount includes surcharges; it is not physical distance traveled. -/
   moved : Nat := 0
   dashed : Nat := 0
   /-- SRD "Multiattack": each owed attack may have to be one of these attacks of the stat block.
@@ -1186,6 +1195,9 @@ that needs dice stops the battle at a Hole until the dice arrive.
 
 structure Cost where
   budget : TurnBudget := {}
+  /-- The movement price is distance traveled, so Crawling can increase it.
+  Fixed movement payments, such as standing or detaching a creature, are not travel. -/
+  travels : Bool := false
   resource : Option (Resource × Nat) := none
   /-- `[{ id := 60 }]` is "only once on a turn", `[{ id := 60, scope := .recharge 5 }]` is
   "Recharge 5–6". -/
@@ -1522,7 +1534,8 @@ inductive Others
 /-- Whom the reaction's body targets. Its source is the reactor. -/
 inductive Aim
   | self | source | target
-  /-- The body runs against each of them. Only for forced consequences. -/
+  /-- The body runs against each of them, either a forced consequence or a paid
+  response whose targets the caller names. -/
   | each (who : Others)
   /-- Whoever bears this effect from the reactor, such as the creature that it hangs on. There is one at most (`Weapon.grips`). -/
   | bearer (effect : EffectId)
@@ -1600,6 +1613,14 @@ inductive Occasion
   | notOutright
   deriving DecidableEq, Repr
 
+/-- Targets chosen when an optional response is submitted. Spatial eligibility
+is still a caller fact; these restrictions concern count and known identities. -/
+structure ResponseTargeting where
+  targeting : Targeting
+  /-- Participants of the triggering procedure that cannot be chosen. -/
+  except : List Subject := []
+  deriving DecidableEq, Repr
+
 /-- An answer to something that has just happened: a Reaction, a free consequence, or a choice of the
 roller about its own roll. The price tells them apart. -/
 structure ReactionSpec where
@@ -1625,6 +1646,9 @@ structure ReactionSpec where
   /-- `[[a, b], [c]]`: `a` and `b`, or `c`. `[]` asks for nothing. -/
   occasions : List (List Occasion) := []
   aim : Aim
+  /-- Validate the selected set before paying, without requiring target facts
+  to offer the optional response or to decline it. -/
+  responseTargeting : Option ResponseTargeting := none
   /-- What each of them must satisfy, if it is about several. -/
   eachRequires : List Requirement := []
   /-- Rolled once for all of them, before the first body. -/
@@ -1643,8 +1667,8 @@ structure ReactionSpec where
   /-- It is offered, but it cannot be declined: something that has to happen, with a price that keeps it from
   happening for ever, or with facts that the caller has to give. -/
   compulsory : Bool := false
-  /-- The reactor is dead or down by now. Everybody else has to be up. Something that happens to it whether it survives or not
-  is two records. -/
+  /-- This response applies only after the reactor is down or dead. Ordinary responses require it to be
+  alive; forced consequences without this flag also apply while it is dying, but not dead. -/
   posthumous : Bool := false
   /-- The one that it happened to is an enemy of the reactor. -/
   foe : Bool := false
@@ -1657,6 +1681,14 @@ structure ReactionSpec where
   alters : List Alteration := []
   body : List Instr
   deriving DecidableEq, Repr
+
+/-- Whether this response can happen at the bearer's current life state. A forced consequence
+is not an action by its bearer: being unconscious does not stop an ongoing effect. Explicit
+posthumous responses keep their separate restriction to a bearer that is down or dead. -/
+def ReactionSpec.allowsResponderLife (spec : ReactionSpec) (life : Life) : Bool :=
+  if spec.posthumous then life != .alive
+  else if spec.forced then life != .dead
+  else life == .alive
 
 /-- Permanent benefits of a feature. -/
 structure Passive where

@@ -34,6 +34,7 @@ import type { CombatantId } from "../identity.ts";
 import { appliedDamage } from "./applied-damage.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import {
+  damageRollAdjustmentRefusal,
   applySpellDamageReductionFromRolls,
   damageAmountByTypeEntriesToMap,
   damageTakenByTarget,
@@ -553,7 +554,17 @@ function fallDamageTaken(
       result: needsHolesResult(state, subject, reduced.holes),
     };
   if (reduced.tag === "invalid")
-    return { tag: "result", result: unexpectedLandingFill(state) };
+    return {
+      tag: "result",
+      result: invalidResult(
+        state,
+        "invalidFill",
+        damageRollAdjustmentRefusal(
+          reduced,
+          "Fills must answer the questions of the damage of the fall.",
+        ),
+      ),
+    };
   return {
     tag: "ok",
     target: reduced.target,

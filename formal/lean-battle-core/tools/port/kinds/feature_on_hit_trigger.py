@@ -34,6 +34,7 @@ def on_hit_trigger(node, out):
         out.defs.append(where(f"{name} : ReactionSpec", {
             "id": f"⟨{base + i}⟩", "magic": ".mundane", "trigger": ".struck" if late else text.get("trigger", ".attackHit"), "role": ".source",
             "requires": f"[.hasFeature ⟨{base + (0 if fields.get('free') else i)}⟩" + (", .ownTurn" if getattr(trigger, "own_turn", False) else "") + "]", "occasions": lean(occasion), "aim": text.get("aim", ".target"), "most": text.get("most"),
+            "responseTargeting": text.get("responseTargeting"),
             "forced": None if optional else "true", "cost": text["cost"].replace("§marks§", f"[{{ id := {base} }}]") if "cost" in text else limit, "alters": text.get("alters"), "body": text["body"]}))
         out.reactions.append(name)
         full = f"srd-{record.word}" + (f"/{word}" if word else "")
@@ -117,11 +118,12 @@ def follow_up_attack(node, out):
     target = node["target"]
     if target.kind != "different_creature_near_first_target":
         raise Missing("hit:follow_up_attack(target)")
-    [target[k] for k in ("alsoWithin", "notAttackedThisTurn", "withinFeetOfFirstTarget")]
-    out.record.ignored["follow_up_attack.target"] = "which creatures are near and in reach is a caller fact"
+    target.want("alsoWithin", "your_reach"), target.want("notAttackedThisTurn", False), target.want("withinFeetOfFirstTarget", 5)
+    out.record.ignored["follow_up_attack.target"] = "geometry is a caller eligibility fact; the model validates selected count, identities and life"
     n = out.record.base + 90
     out.words.append((f"near-{out.record.word}", f".inside ⟨{n}⟩"))
     return {"trigger": ".struck", "aim": f".each (.told (.inside ⟨{n}⟩))", "most": "some 1", "body": f"followUp {bonus}",
+            "responseTargeting": "some { targeting := .creatures 1 (others := true), except := [.target] }",
             "cost": "{ budget := { extras := 1 }, marks := §marks§ }"}
 
 

@@ -59,6 +59,38 @@ describe("battle reducer route connector MBT", () => {
     MBT_TEST_TIMEOUT_MS,
   );
 
+  it.each(["doFillDamageLow", "doFillDamageLowSneakAttack"] as const)(
+    "records the Sneak Attack decision before damage for %s",
+    async (damageAction) => {
+      const driver = createBattleRuntimeRouteDriver()();
+      await driver.actions.doFillTarget.handler({});
+      await driver.actions.doFillAttackRollHit.handler({});
+      expect(driver.getState?.().route.at(-1)).toMatchObject({
+        subject: "weaponAttack",
+        fill: "attackRoll",
+        holes: ["triggeredUseDecision"],
+        owner: "battleFeatureResource",
+      });
+      await driver.actions[damageAction].handler({});
+      expect(driver.getState?.().route.slice(-2)).toEqual([
+        {
+          kind: "resolveBattleSubject",
+          subject: "weaponAttack",
+          fill: "triggeredUseDecision",
+          holes: ["rolledDice"],
+          owner: "battleFeatureResource",
+        },
+        {
+          kind: "resolveBattleSubject",
+          subject: "weaponAttack",
+          fill: "rolledDice",
+          holes: [],
+          owner: "battleHitPoint",
+        },
+      ]);
+    },
+  );
+
   it(
     "routes weapon Attack skeleton replay through the shared reducer surface",
     async () => {

@@ -3,7 +3,11 @@
 import { Schema } from "effect";
 import { expect } from "vitest";
 import { castsAtWilling } from "./damage-reaction-answers.test-support.ts";
-import type { Answer, Table } from "./damage-reaction-table.test-support.ts";
+import type {
+  Answer,
+  Json,
+  Table,
+} from "./damage-reaction-table.test-support.ts";
 
 /** Casts Resistance on the willing creature, against this damage type. */
 export const wards = (
@@ -95,26 +99,24 @@ export const actsUpTo = (
   answers: readonly Answer[],
 ) => leavesOpen(table, table.act(match, answers));
 
+/** Gives this wrong answer to the open question. It stays open. */
+export async function refusal(table: Table, wrong: Json): Promise<string> {
+  const { kind, holeId } = await openQuestion(table);
+  const { json } = await table.tries({ kind, holeId, ...wrong });
+  const refused =
+    Schema.decodeUnknownSync(RefusedSchema)(json).operation.result;
+  expect((await openQuestion(table)).holeId).toBe(holeId);
+  return "result" in refused ? refused.result.message : refused.details.message;
+}
+
 /** Gives each wrong dice roll to the open question. It stays open. */
 export async function refusals(
   table: Table,
   wrong: readonly (readonly number[])[],
 ): Promise<readonly string[]> {
   const messages: string[] = [];
-  for (const results of wrong) {
-    const { kind, holeId } = await openQuestion(table);
-    const { json } = await table.tries({
-      kind,
-      holeId,
-      value: [{ results }],
-    });
-    const refused =
-      Schema.decodeUnknownSync(RefusedSchema)(json).operation.result;
-    messages.push(
-      "result" in refused ? refused.result.message : refused.details.message,
-    );
-    expect((await openQuestion(table)).holeId).toBe(holeId);
-  }
+  for (const results of wrong)
+    messages.push(await refusal(table, { value: [{ results }] }));
   return messages;
 }
 

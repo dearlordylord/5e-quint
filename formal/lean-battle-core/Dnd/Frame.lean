@@ -118,7 +118,7 @@ theorem settle_creature {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
     (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length)
     {j : CreatureId} {c : Creature} (hc : s.creature? j = some c) :
     ∃ d, (settle rs s).creature? j = some d ∧ c.Fades d := by
-  obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hf <;> rw [he]
+  obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
   · exact ⟨c, hc, (Creature.SameBody.refl c).fades⟩
   · exact hm.creature hc
   · obtain ⟨d, hd, hb⟩ := hm.creature hc
@@ -131,12 +131,12 @@ theorem settle_evolves {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
     (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
     s.Evolves (settle rs s) where
   length := by
-    obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hf <;> rw [he]
+    obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
     · exact Nat.le_refl _
     · exact hm.length
     · rw [(nextTurn_same hrs m).length, State.passTurn_length]; exact hm.length
   order := by
-    obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hf <;> rw [he]
+    obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
     · exact .refl _
     · exact hm.order
     · rw [(nextTurn_same hrs m).order, State.passTurn_order]; exact hm.order

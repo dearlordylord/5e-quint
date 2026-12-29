@@ -7,7 +7,10 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 
-type TargetChoiceFill = Extract<BattleFill, { readonly kind: "targetChoice" }>;
+export type TargetChoiceFill = Extract<
+  BattleFill,
+  { readonly kind: "targetChoice" }
+>;
 export type BattleAttackTargetChoiceFill = Omit<
   TargetChoiceFill,
   "relationshipFacts"

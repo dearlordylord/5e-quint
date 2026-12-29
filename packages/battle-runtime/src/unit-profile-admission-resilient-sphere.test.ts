@@ -1203,8 +1203,7 @@ test("Dispel Magic from inside one sphere doesn't end another", () => {
     }),
   ).toMatchObject({
     tag: "refused",
-    message:
-      "Nothing passes the barrier around a creature to end a spell on it.",
+    message: "Ongoing spell target must be one of the offered targets.",
   });
 });
 

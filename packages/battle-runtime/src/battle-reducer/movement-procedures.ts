@@ -736,6 +736,7 @@ export function parseBattleMovement(
       fact: fill.value.controlledVerticalSuspensionMovement,
       path: fill.value.path,
       pathCost,
+      ordinaryTurnMovement: isOrdinaryTurnMovement(mode),
     });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (controlledVerticalSuspensionMovementValidation !== null) {
@@ -840,6 +841,13 @@ export function parseBattleMovement(
       ),
     },
   };
+}
+
+function isOrdinaryTurnMovement(mode: BattleMovementParseMode): boolean {
+  return (
+    mode.kind === "turnMovement" ||
+    (mode.kind === "budgetedMovement" && mode.spendsTurnMovement)
+  );
 }
 
 function movementSpendsTurnMovement(mode: BattleMovementParseMode): boolean {

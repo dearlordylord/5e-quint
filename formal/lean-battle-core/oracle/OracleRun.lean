@@ -64,6 +64,11 @@ def field (α : Type) [Lean.FromJson α] (j : Json) (key : String) (default : α
 
 def strings (j : Json) (key : String) : Result (List String) := field (List String) j key []
 
+/-- A case may override either profile's default team; invalid labels refuse setup. -/
+def readTeam (entry : Json) (default : Team) : Result Team := do
+  let fallback := match default with | .party => "party" | .foes => "foes"
+  look "team" [("party", Team.party), ("foes", Team.foes)] (← field String entry "team" fallback)
+
 /-! ## Roster -/
 
 /-- What a feature or spell on the sheet does to the creature. -/
@@ -146,7 +151,7 @@ def readStatBlock (name monster : String) (sheet entry : Json) : Result (Named �
   let variant := match sheet.getObjValAs? String "choice" with | .ok c => "/" ++ c | .error _ => ""
   let some become := modules.findSome? (·.grants.lookup (srd monster ++ variant))
     | throw s!"unsupported: the translator has no {monster}{variant}"
-  let c := become { team := if (← field String entry "team" "foes") == "party" then .party else .foes, type := .ooze, level := 1, abilities := ⟨1, 1, 1, 1, 1, 1⟩, maxHp := 1, hp := 1
+  let c := become { team := ← readTeam entry .foes, type := .ooze, level := 1, abilities := ⟨1, 1, 1, 1, 1, 1⟩, maxHp := 1, hp := 1
                     armorClass := 1, weapon := weapon 1 1 .str .acid }
   let hp ← field Nat entry "hp" c.maxHp
   let numbers ← field (Lean.Json) sheet "attacks" (.mkObj [])
@@ -183,7 +188,7 @@ def readCreature (content : Bool) (sheet entry : Json) : Result (Named × Creatu
   let maxHp ← sheet.getObjValAs? Nat "maxHp"
   let hp ← field Nat entry "hp" maxHp
   let base : Creature :=
-    { team := if monster || (← field String entry "team" "party") == "foes" then .foes else .party
+    { team := ← readTeam entry (if monster then .foes else .party)
       speed := (← field Nat sheet "speed" 30) / 5
       speeds := ← [("fly", SpeedKind.fly), ("swim", .swim), ("climb", .climb), ("burrow", .burrow)].filterMapM
         fun (word, kind) => do
@@ -268,14 +273,20 @@ def areas : List (String × Fact) :=
 def d20? (n : String) : Option D20 :=
   n.toNat?.bind fun n => if h : 1 ≤ n ∧ n ≤ 20 then some ⟨n, h⟩ else none
 
-/-- The faces of a case, one after the other, as one sum for each group of dice that is asked for.
-The last group gets what is left over. -/
-def sums : List DiceGroup → List Nat → List Nat
-  | [], faces => [faces.sum]
-  | [_], faces => [faces.sum]
+/-- Admit the requested faces before replacing each group by its total. Fixed groups roll
+nothing. Bonus dice retain only a span, so their individual sizes are not inferred. -/
+def diceGroupTotals : List DiceGroup → List Nat → Option (List Nat)
+  | [], [] => some []
+  | [], _ => none
   | g :: gs, faces =>
-    let n := g.count + g.extra.lo.toNat
-    (faces.take n).sum :: sums gs (faces.drop n)
+    if g.fixed then (g.least :: ·) <$> diceGroupTotals gs faces else
+    let count := g.count + g.extra.lo.toNat
+    let own := faces.take count
+    let base := own.take g.count
+    let extra := own.drop g.count
+    let valid := own.length == count && base.all (fun n => 1 ≤ n && n ≤ g.sides) &&
+      extra.all (1 ≤ ·) && decide (g.extra.lo ≤ (extra.sum : Int) ∧ (extra.sum : Int) ≤ g.extra.hi)
+    if valid then (own.sum :: ·) <$> diceGroupTotals gs (faces.drop count) else none
 
 def parseInput (named : List Named) (who : Option CreatureId) (groups : List DiceGroup) (line : String) : Result Input :=
   match (line.splitOn " ").filter (· ≠ "") with
@@ -294,7 +305,11 @@ def parseInput (named : List Named) (who : Option CreatureId) (groups : List Dic
     | _ => .error s!"bad d20 line {line}"
   | "dice" :: faces =>
     let faces := faces.filter (!·.startsWith "for=")
-    .ok (.dice (sums groups (faces.filterMap (·.toNat?))))
+    match faces.mapM (·.toNat?) with
+    | some faces => match diceGroupTotals groups faces with
+      | some totals => .ok (.dice totals)
+      | none => .error s!"bad dice line {line}"
+    | none => .error s!"bad dice line {line}"
   | word :: args =>
     let names := named.map (·.name)
     let (word, more) := match who.bind (named[·]?) |>.bind (·.speaker) with
@@ -326,10 +341,27 @@ def showLife : Life → String
 
 def showSpan (e : Span) : Json := .arr #[int e.lo, int e.hi]
 
+/-- One public decision, split into hit and miss timings by the generated model.
+Colossus Slayer is a different selected option and is deliberately not an alias. -/
+def publicReactionWord (id : ReactionId) : Option String :=
+  if id == Content.RangerHuntersPrey.horde.id || id == Content.RangerHuntersPrey.hordeAfterMiss.id then
+    some "hunters-prey.horde"
+  else none
+
 def reactionWord (id : ReactionId) : String :=
-  ((modules.flatMap (·.verbs)).findSome? fun
+  (publicReactionWord id).getD (((modules.flatMap (·.verbs)).findSome? fun
     | (word, .reaction id') => if id = id' then some word else none
-    | _ => none).map plain |>.getD s!"reaction-{id.id}"
+    | _ => none).map plain |>.getD s!"reaction-{id.id}")
+
+/-- Route a declared public decision only to its currently offered timing.
+Keep the caller's facts, and leave unrelated or absent offers to reject normally. -/
+def publicReactionInput (s : State) : Input → Input
+  | .react id facts =>
+    match s.stack.head?.bind (·.need allRules s), publicReactionWord id with
+    | some (.choice offered ..), some word =>
+      .react (if publicReactionWord offered == some word then offered else id) facts
+    | _, _ => .react id facts
+  | input => input
 
 def ask (names : List String) (s : State) : Json :=
   let name (id : CreatureId) : Json := text (names.getD id "?")
@@ -478,13 +510,34 @@ def eachDie : List String → State → State
       | .error _ => s
     | _, _ => s
 
-/-- The shared protocol lists commands that TS performs without a question. Only an
-exact listed word is automatic; aliases and voluntary reactions are not inferred. -/
-def automaticWithoutOffer (automatic : List String) (s : State) (line : String) : Bool :=
-  let word := (((line.splitOn " ").headD "").splitOn "/").headD ""
-  automatic.contains word && !(match s.stack.head?.bind (·.need allRules s) with
-    | some (.choice id ..) => word == reactionWord id
-    | _ => false)
+/-- Listed helpers are silent only when they answer no current choice and are not
+an explicit action at a command frontier. Resolve the speaker's generated verb,
+not its shortened observation label: `share` and `warding-bond.suffer` name real
+choices even though the log calls them `cloaker` and `warding-bond`. -/
+def automaticWithoutOffer (automatic : List String) (named : List Named) (s : State) (line : String) : Bool :=
+  let raw := (line.splitOn " ").headD ""
+  let word := (raw.splitOn "/").headD ""
+  let who := match s.stack with
+    | .offer r _ _ :: _ => some r
+    | _ => s.actorId?
+  let speaker := who.bind (named[·]?) |>.bind (·.speaker)
+  let resolved := match speaker with
+    | some sp => (sp.word raw).1
+    | none => raw
+  -- Keep malformed slot/option arguments for the parser to refuse, too.
+  let families := match speaker with
+    | some sp => (sp.word word).1 :: sp.names word
+    | none => [word]
+  let offered := match s.stack.head?.bind (·.need allRules s) with
+    | some (.choice id ..) => modules.any fun m => m.verbs.any fun
+      | (w, .reaction id') => id' == id &&
+          (w == resolved || families.contains ((w.splitOn "/").headD ""))
+      | _ => false
+    | _ => false
+  let action := s.stack.isEmpty && modules.any fun m => m.verbs.any fun
+    | (w, .action _) => w == resolved || families.contains ((w.splitOn "/").headD "")
+    | _ => false
+  automatic.contains word && !offered && !action
 
 /-- The inputs of one line of the case. In a block the answers go to whatever is asked, in the
 model's own order. A refusal ends the block. -/
@@ -495,7 +548,7 @@ def advance (automatic : List String) (named : List Named) (unasked : Option (Li
     -- Only what fits nowhere else comes here with a `?`.
     if line.startsWith "?" && !answers names s line then return ← advance automatic named unasked false fuel rest s
     let line := plainLine line
-    if automaticWithoutOffer automatic s line then
+    if automaticWithoutOffer automatic named s line then
       return ← advance automatic named unasked false fuel rest s
     if (line.startsWith "decline " || (line.splitOn " for=").length > 1) && !answers names s line then return (s, some .unexpectedInput)
     let groups := match s.stack.head?.bind (·.need allRules s) with
@@ -509,8 +562,13 @@ def advance (automatic : List String) (named : List Named) (unasked : Option (Li
       | _, _ => (line, [])
     let input := parseInput named who groups line
     -- The answer to another question, in the words of somebody else.
-    if let .error _ := input then if !opening || !s.stack.isEmpty then return (s, some .unexpectedInput)
-    match step allRules s ((← input).meant (modules.flatMap (·.verbs)) s) with
+    if let .error _ := input then
+      if ((line.splitOn " ").filter (· ≠ "")).headD "" == "dice" then
+        if let some (.dice _) := s.stack.head?.bind (·.need allRules s) then
+          return (s, some .diceOutOfBounds)
+        return (s, some .unexpectedInput)
+      if !opening || !s.stack.isEmpty then return (s, some .unexpectedInput)
+    match step allRules s (publicReactionInput s ((← input).meant (modules.flatMap (·.verbs)) s)) with
     | .error e => return (s, some e)
     | .ok s' =>
       let s' := eachDie others s'

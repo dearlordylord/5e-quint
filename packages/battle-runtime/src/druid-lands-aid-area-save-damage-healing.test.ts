@@ -244,15 +244,27 @@ describe("Druid Land's Aid area save damage and healing", () => {
       throw new Error("Expected two Resistance dice.");
     const dice = [ray, rolledDiceFill(failed, [2]), rolledDiceFill(saved, [1])];
 
-    for (const wrong of [
-      [...dice, ray],
-      [...dice, rolledDiceFill(failed, [2])],
-      [ray, rolledDiceFill(failed, [5]), rolledDiceFill(saved, [1])],
-      [rolledDiceFill(penalty, [9]), ...dice.slice(1)],
-    ]) {
-      expect(resolveLandsAid(state, play, wrong)).toMatchObject({
-        tag: "invalid",
+    for (const { fills, message } of [
+      {
+        fills: [...dice, ray],
         message: "A die that lowers the damage doesn't match its question.",
+      },
+      {
+        fills: [...dice, rolledDiceFill(failed, [2])],
+        message: "A die that lowers the damage doesn't match its question.",
+      },
+      {
+        fills: [ray, rolledDiceFill(failed, [5]), rolledDiceFill(saved, [1])],
+        message: "filled die roll 5 is outside d4",
+      },
+      {
+        fills: [rolledDiceFill(penalty, [9]), ...dice.slice(1)],
+        message: "filled die roll 9 is outside d8",
+      },
+    ]) {
+      expect(resolveLandsAid(state, play, fills)).toMatchObject({
+        tag: "invalid",
+        message,
       });
     }
     // 8 less 3 is 5: the failed save takes 5 less 2, the successful one 2

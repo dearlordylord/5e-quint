@@ -1,3 +1,4 @@
+import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -8,6 +9,7 @@ import {
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { DieRollResult } from "@dnd/shared/types";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import type { CharacterBattleClassLevelInits } from "./character-class-level.ts";
@@ -211,7 +213,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
       resolve([save, roll, ray, rolledDiceFill(reduction, [5])]),
     ).toMatchObject({
       tag: "invalid",
-      message: "A die that lowers the damage doesn't match its question.",
+      message: "filled die roll 5 is outside d4",
     });
 
     // 10 less 4 is 6, halved by Evasion to 3, less 2.
@@ -229,6 +231,48 @@ describe("Dragonborn Breath Weapon runtime", () => {
     expect(resolve([missesAll, ray])).toMatchObject({
       tag: "invalid",
       message: "No target took the triggering damage.",
+    });
+  });
+
+  test("refuses an answer about a drop to 0 Hit Points that the breath didn't cause", () => {
+    const { state } = breathWeaponBattle({ includeStatBlockTarget: true });
+    const act = breathWeaponAct(state);
+    const save = breathWeaponSavingThrowFill(
+      requireHole(act.initialHoles, "savingThrowOutcome"),
+      [{ targetId: goblinId, succeeded: false, withoutRoll: true }],
+      [goblinId],
+    );
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject: act.subject, fills });
+    const needsDamage = resolve([save]);
+    if (needsDamage.tag !== "needsHoles") throw new Error(needsDamage.tag);
+    const roll = rolledDiceFill(
+      requireHole(battleResolutionHolesForTest(needsDamage), "rolledDice"),
+      [1, 1],
+    );
+
+    expect(currentHp(resolvedState(resolve([save, roll])), goblinId)).toBe(
+      currentHp(state, goblinId) - 2,
+    );
+    expect(
+      resolve([
+        save,
+        roll,
+        {
+          kind: "damageRelationshipDecisions",
+          holeId: holeId("another damage's question"),
+          answers: [
+            {
+              questionId: damageRelationshipQuestionId(["another question"]),
+              answer: true,
+            },
+          ],
+        },
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Damage relationship answers require their completed damage occurrence.",
     });
   });
 

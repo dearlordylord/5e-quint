@@ -2,6 +2,20 @@
 
 module battleRuntimeLevitatedCreatureLifecycleMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
+  import battleRuntimeControlledVerticalSuspension.* from "./battle-runtime-controlled-vertical-suspension"
+
+  type SelfSuspensionScenario = {
+    movement: SelfSuspensionMovement,
+    turns: int,
+    recasts: int,
+    actionAvailable: bool,
+    lastResult: str,
+  }
+
+  pure def initialSelfScenario: SelfSuspensionScenario = {
+    movement: selfSuspensionMovementInitial, turns: 0, recasts: 0,
+    actionAvailable: false, lastResult: "init",
+  }
 
   type LevitatedCreatureLifecycleScenarioOutcome = | Init | NeedsSave | UnwillingSaveSucceeded | NeedsWillingInitialRise | WillingLevitated | UnwillingSaveFailed | NeedsTargetMovement | TargetMoved | NeedsCasterControl | CasterControlled | MissingWitnessRejected | OutOfRangeRejected | ConcentrationBroken | DurationExpired
 
@@ -13,6 +27,7 @@ module battleRuntimeLevitatedCreatureLifecycleMbt {
     qAltitudeFeet: int,
     qScenarioOutcome: LevitatedCreatureLifecycleScenarioOutcome,
     protocol: WitnessProtocol[str],
+    selfScenario: SelfSuspensionScenario,
   }
 
   var qState: LevitatedCreatureLifecycleWitnessState
@@ -81,6 +96,7 @@ module battleRuntimeLevitatedCreatureLifecycleMbt {
       qAltitudeFeet: altitudeFeet,
       qScenarioOutcome: lastResult,
       protocol: levitatedCreatureLifecycleProtocolForProjection(holes, lastResult),
+      selfScenario: initialSelfScenario,
     },
   }
 
@@ -270,5 +286,134 @@ module battleRuntimeLevitatedCreatureLifecycleMbt {
     doBreakConcentration,
     doExpireDuration,
     doStutter,
+  }
+
+  action initSelf = init
+
+  action recordSelfMovement(directionUp: bool, distanceFeet: int): bool = {
+    val current = qState.selfScenario
+    val legal = selfSuspensionMovementIsLegal(current.movement, directionUp, distanceFeet)
+    qState' = { ...qState, selfScenario: {
+      ...current,
+      movement: selfSuspensionMovementAfter(current.movement, directionUp, distanceFeet),
+      lastResult: if (legal) "accepted" else "refused",
+    } }
+  }
+
+  action doSelfMove = {
+    nondet directionUp = Set(true, false).oneOf()
+    nondet distanceFeet = Set(5, 10, 15, 20, 25).oneOf()
+    recordSelfMovement(directionUp, distanceFeet)
+  }
+
+  action doSelfClimb = {
+    nondet distanceFeet = Set(5, 10).oneOf()
+    val current = qState.selfScenario
+    val moved = selfSuspensionClimbingAfter(current.movement, distanceFeet)
+    qState' = { ...qState, selfScenario: {
+      ...current, movement: moved,
+      lastResult: if (moved == current.movement) "refused" else "climbed",
+    } }
+  }
+
+  action doSelfNextTurn = all {
+    qState.selfScenario.turns < 2,
+    qState' = { ...qState, selfScenario: {
+      ...qState.selfScenario,
+      movement: selfSuspensionNextTurn(qState.selfScenario.movement),
+      turns: qState.selfScenario.turns + 1,
+      actionAvailable: true,
+      lastResult: "turn",
+    } },
+  }
+
+  action doSelfRecast = all {
+    qState.selfScenario.actionAvailable,
+    qState.selfScenario.recasts == 0,
+    qState' = { ...qState, selfScenario: {
+      ...qState.selfScenario,
+      movement: selfSuspensionRecast(qState.selfScenario.movement),
+      recasts: 1, actionAvailable: false, lastResult: "recast",
+    } },
+  }
+
+  action stepSelf = any { doSelfMove, doSelfClimb, doSelfNextTurn, doSelfRecast }
+
+  action doSelfBoundaryUp15 = all {
+    qState.selfScenario.lastResult == "init",
+    recordSelfMovement(true, 15),
+  }
+
+  action doSelfBoundaryReject10 = all {
+    qState.selfScenario.lastResult == "accepted",
+    qState.selfScenario.movement.verticalPathFeet == 15,
+    recordSelfMovement(false, 10),
+  }
+
+  action doSelfBoundaryDown5 = all {
+    qState.selfScenario.lastResult == "refused",
+    recordSelfMovement(false, 5),
+  }
+
+  action doSelfBoundaryNextTurn = all {
+    qState.selfScenario.movement.verticalPathFeet == 20,
+    qState.selfScenario.turns == 0,
+    doSelfNextTurn,
+  }
+
+  action doSelfBoundaryUp20 = all {
+    qState.selfScenario.lastResult == "turn",
+    recordSelfMovement(true, 20),
+  }
+
+  action doSelfBoundaryStutter = all {
+    qState.selfScenario.movement.verticalPathFeet == 20,
+    qState.selfScenario.turns == 1,
+    qState' = qState,
+  }
+
+  action stepSelfBoundary = any {
+    doSelfBoundaryUp15, doSelfBoundaryReject10, doSelfBoundaryDown5,
+    doSelfBoundaryNextTurn, doSelfBoundaryUp20, doSelfBoundaryStutter,
+  }
+
+  run test_self_absolute_vertical_allowance = {
+    val up = selfSuspensionMovementAfter(selfSuspensionMovementInitial, true, 15)
+    val refused = selfSuspensionMovementAfter(up, false, 10)
+    val down = selfSuspensionMovementAfter(up, false, 5)
+    assert(and {
+      up.altitudeFeet == 35,
+      refused == up,
+      down.altitudeFeet == 30,
+      down.verticalPathFeet == 20,
+      down.ordinaryMovementFeet == 20,
+    })
+  }
+
+  run test_self_turn_and_recast_boundaries = {
+    val up = selfSuspensionMovementAfter(selfSuspensionMovementInitial, true, 15)
+    val recast = selfSuspensionRecast(up)
+    val nextTurn = selfSuspensionNextTurn(up)
+    assert(and {
+      recast.altitudeFeet == 20,
+      recast.verticalPathFeet == 15,
+      recast.ordinaryMovementFeet == 15,
+      selfSuspensionMovementAfter(recast, false, 10) == recast,
+      selfSuspensionMovementAfter(recast, false, 5).verticalPathFeet == 20,
+      nextTurn.verticalPathFeet == 0,
+      nextTurn.ordinaryMovementFeet == 0,
+      selfSuspensionMovementAfter(nextTurn, true, 20).verticalPathFeet == 20,
+    })
+  }
+
+  run test_self_ordinary_speed_is_separate = {
+    val climbed = selfSuspensionClimbingAfter(selfSuspensionMovementInitial, 10)
+    assert(and {
+      climbed.verticalPathFeet == 0,
+      climbed.ordinaryMovementFeet == 20,
+      selfSuspensionMovementAfter(climbed, true, 15) == climbed,
+      selfSuspensionMovementAfter(climbed, true, 10).verticalPathFeet == 10,
+      selfSuspensionMovementAfter(climbed, true, 10).ordinaryMovementFeet == 30,
+    })
   }
 }

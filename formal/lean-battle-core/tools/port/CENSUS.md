@@ -2,13 +2,13 @@
 
 Written by `tools/port/port.py`. Do not edit.
 
-1018 different records in 17 record kinds: statBlock 330, spell 290, class_feature 166, magic_item 83, weapon 38, species_trait 32, feat 13, armor 12, class 12, subclass 12, species 9, mastery 8, background 4, armor_template 3, weapon_template 3, shield_template 2, shield 1.
+1020 different records in 17 record kinds: statBlock 330, spell 291, class_feature 167, magic_item 83, weapon 38, species_trait 32, feat 13, armor 12, class 12, subclass 12, species 9, mastery 8, background 4, armor_template 3, weapon_template 3, shield_template 2, shield 1.
 
-* 864 different strings stand in a field called `kind`.
+* 871 different strings stand in a field called `kind`.
 * 17 of them are record kinds, 1 is a provenance (`srd-5.2.1`).
-* 847 are node kinds, words of the rule language, in 299 positions. None is an id. Ids stand in `id`, `unitId`, `spellId`, `holeId` and the like.
-* 498 node kinds are used by one record only, 634 by three or fewer.
-* `census.tsv` has every path with every field: 5856 lines.
+* 854 are node kinds, words of the rule language, in 301 positions. None is an id. Ids stand in `id`, `unitId`, `spellId`, `holeId` and the like.
+* 502 node kinds are used by one record only, 638 by three or fewer.
+* `census.tsv` has every path with every field: 5913 lines.
 
 ## Monster entries
 
@@ -17,8 +17,8 @@ Written by `tools/port/port.py`. Do not edit.
 | actions | attack_roll | 406 |
 | actions | multiattack | 106 |
 | actions | save | 48 |
-| actions | spellcasting | 49 |
-| actions | textOnly | 199 |
+| actions | spellcasting | 51 |
+| actions | textOnly | 197 |
 | bonusActions | action_option | 8 |
 | bonusActions | spellcasting | 9 |
 | bonusActions | textOnly | 58 |
@@ -27,7 +27,7 @@ Written by `tools/port/port.py`. Do not edit.
 | traits | textOnly | 225 |
 | traits | typed | 112 |
 
-363 of 989 procedures are `textOnly`, in 164 of 330 stat blocks. Traits: 225 text, 112 typed.
+361 of 989 procedures are `textOnly`, in 163 of 330 stat blocks. Traits: 225 text, 112 typed.
 
 ## Node kinds
 
@@ -35,26 +35,26 @@ Records that use the word, and the fields it stands in.
 
 | Kind | Records | Positions |
 |---|--:|---|
-| `none` | 503 | `resourceRefs` 330, `communication` 130, `onSuccess` 64, `magic_item:destruction` 46, `effects[]` 28, `onMiss[]` 18, `class:toolProficiencies` 8, `destruction` 7, … (12) |
-| `fixed` | 443 | `amount` 369, `resistances` 69, `dc` 56, `spellSaveDc` 48, `cap` 42, `regain` 17, `vulnerabilities` 14, `skillFilter` 12, … (19) |
-| `damage` | 398 | `onHit[]` 331, `onFail` 88, `effects[]` 23, `effect` 10, `onFailAgain` 1, `otherwise` 1 |
-| `attack_roll` | 338 | `procedure` 319, `phases[]` 15, `effect` 3, `initialPhase` 2, `effects[]` 1, `next[]` 1 |
+| `none` | 505 | `resourceRefs` 330, `communication` 130, `onSuccess` 65, `magic_item:destruction` 46, `effects[]` 29, `onMiss[]` 18, `class:toolProficiencies` 8, `destruction` 7, … (12) |
+| `fixed` | 444 | `amount` 370, `resistances` 69, `dc` 56, `spellSaveDc` 49, `cap` 41, `regain` 17, `vulnerabilities` 14, `skillFilter` 12, … (20) |
+| `damage` | 398 | `onHit[]` 331, `onFail` 88, `effects[]` 23, `effect` 9, `onFailAgain` 1, `otherwise` 1 |
+| `attack_roll` | 338 | `procedure` 319, `phases[]` 15, `effect` 2, `effects[]` 2, `initialPhase` 2, `next[]` 1 |
 | `literal` | 334 | `feet` 334, `hp` 331, `value` 330, `attackBonus` 319, `count` 106, `spellAttackBonus` 13, `ac` 1 |
 | `walk` | 334 | `speeds[]` 334 |
 | `executable` | 321 | `actions[]` 321, `bonusActions[]` 17 |
-| `action` | 229 | `castingTime` 229, `cost` 2 |
-| `hole` | 218 | `attachment` 210, `damageType` 12, `abilityFilter` 2, `saveAbilityFilter` 1, `target` 1 |
+| `action` | 230 | `castingTime` 230, `cost` 2 |
+| `hole` | 219 | `attachment` 211, `damageType` 12, `abilityFilter` 2, `saveAbilityFilter` 1, `target` 1 |
 | `darkvision` | 203 | `senses[]` 202, `sensorSenses[]` 1 |
 | `spoken_and_understood` | 180 | `communication` 180 |
-| `point` | 175 | `range` 175 |
-| `textOnly` | 164 | `actions[]` 122, `bonusActions[]` 55, `entries[]` 30, `reactions[]` 24 |
+| `point` | 176 | `range` 176 |
 | `named` | 163 | `languages` 163, `additionallyUnderstoodButCannotSpeak` 4, `requiresLanguageUnderstanding` 1 |
+| `textOnly` | 163 | `actions[]` 120, `bonusActions[]` 55, `entries[]` 30, `reactions[]` 24 |
 | `direct` | 162 | `phases[]` 152, `initialPhase` 10 |
-| `target` | 135 | `value` 134, `attachment` 1 |
+| `target` | 136 | `value` 135, `attachment` 1 |
+| `concentration` | 122 | `duration` 122, `base` 1 |
 | `some` | 122 | `resourceRefs` 122 |
-| `concentration` | 121 | `duration` 121, `base` 1 |
-| `caster_spell_save_dc` | 113 | `dc` 113 |
-| `save_gate` | 113 | `phases[]` 74, `effect` 31, `initialPhase` 20, `effects[]` 2, `phase` 1 |
+| `caster_spell_save_dc` | 114 | `dc` 114 |
+| `save_gate` | 114 | `phases[]` 75, `effect` 32, `initialPhase` 20, `effects[]` 2, `phase` 1 |
 | `fly` | 109 | `speeds[]` 108, `alternatives[]` 1 |
 | `self` | 109 | `attachment` 78, `range` 63, `origin` 21 |
 | `multiattack` | 106 | `procedure` 106 |
@@ -66,19 +66,19 @@ Records that use the word, and the fields it stands in.
 | `blindsight` | 82 | `senses[]` 82 |
 | `apply_condition` | 72 | `onFail` 29, `effects[]` 26, `onHit[]` 17, `onFailureCount` 2, `onFailAgain` 1 |
 | `bonus_action` | 68 | `activationCost` 35, `castingTime` 22, `cost` 11, `commandCost` 3, `to` 2 |
-| `linear_per_level` | 65 | `amount` 56, `cap` 3, `delta` 3, `ac` 2, `hp` 2, `radiusFeet` 2, `count` 1, `slamDamage` 1 |
+| `linear_per_level` | 64 | `amount` 55, `cap` 3, `delta` 3, `ac` 2, `hp` 2, `radiusFeet` 2, `count` 1, `slamDamage` 1 |
 | `swim` | 64 | `speeds[]` 64 |
-| `point_within_range` | 61 | `origin` 61 |
+| `passive` | 61 | `trigger` 61 |
 | `daily` | 60 | `limit` 60 |
-| `passive` | 60 | `trigger` 60 |
+| `point_within_range` | 60 | `origin` 60 |
 | `touch` | 57 | `range` 57 |
 | `climb` | 53 | `speeds[]` 51, `abilityCheckTrigger` 1, `alternatives[]` 1 |
-| `spellcasting` | 51 | `procedure` 51 |
+| `spellcasting` | 53 | `procedure` 53 |
+| `limited` | 50 | `groups[]` 50 |
+| `at_will` | 49 | `groups[]` 49 |
 | `composite` | 48 | `onFail` 37, `effects[]` 8, `effect` 3, `onFailure` 1, `onHit[]` 1, `onMatch` 1 |
-| `limited` | 48 | `groups[]` 48 |
 | `save` | 48 | `procedure` 48 |
 | `standard_action` | 48 | `activationCost` 36, `cost` 10, `from` 2 |
-| `at_will` | 47 | `groups[]` 47 |
 | `use_count` | 40 | `resource` 40 |
 | `dice` | 39 | `weapon:damage` 37, `damage` 7, `bonus` 2 |
 | `modify_roll_advantage` | 38 | `effects[]` 15, `grants[]` 11, `effect` 10, `fallback` 1, `onHit[]` 1, `onSuccess` 1 |
@@ -90,16 +90,16 @@ Records that use the word, and the fields it stands in.
 | `choose_success_on_failed_saving_throw` | 32 | `effect` 32 |
 | `named_plus_other_languages` | 32 | `languages` 32 |
 | `long_rest` | 31 | `resetCadence` 24, `changeOn` 10, `createdSlotExpiry` 2, `knownFormChange` 1 |
-| `line` | 30 | `area` 22, `shape` 5, `options[]` 3 |
 | `grant_spell_access` | 29 | `grants[]` 17, `effects[]` 12 |
-| `attack_outcome` | 27 | `trigger` 27 |
+| `line` | 29 | `area` 22, `shape` 5, `options[]` 2 |
+| `attack_outcome` | 28 | `trigger` 28 |
+| `once_per_turn` | 28 | `usageLimit` 28 |
 | `grapple_target` | 27 | `onHit[]` 27 |
 | `lair_bonus` | 27 | `uses` 27 |
 | `minutes` | 27 | `castingTime` 27 |
 | `permanent_on_empty` | 27 | `magic_item:destruction` 27 |
+| `threshold_tiers` | 27 | `amount` 14, `cap` 7, `die` 2, `bonus` 1, `count` 1, `damageDie` 1, `delta` 1, `feet` 1, … (9) |
 | `grant_feat` | 26 | `grants[]` 26 |
-| `once_per_turn` | 26 | `usageLimit` 26 |
-| `threshold_tiers` | 26 | `amount` 14, `cap` 6, `die` 2, `bonus` 1, `count` 1, `damageDie` 1, `delta` 1, `feet` 1, … (9) |
 | `fixed_dice` | 25 | `delta` 25 |
 | `dawn` | 23 | `resetCadence` 17, `recharge` 6 |
 | `linear` | 23 | `count` 23 |
@@ -121,12 +121,13 @@ Records that use the word, and the fields it stands in.
 | `item_bundle` | 16 | `class:startingEquipment[]` 12, `background:startingEquipment[]` 4 |
 | `straight_movement_rider` | 16 | `onHit[]` 16 |
 | `truesight` | 16 | `senses[]` 16 |
+| `unit_ref` | 15 | `items[]` 15 |
 | `weapon_category` | 15 | `class:weaponProficiencies[]` 12, `proficiencies[]` 5, `fixed[]` 1, `weaponFilter` 1 |
+| `on_creature_enters_area` | 14 | `trigger` 14 |
 | `grant_sense` | 13 | `grants[]` 9, `effects[]` 4 |
 | `grant_speed` | 13 | `effects[]` 8, `grants[]` 5 |
 | `modify_ac` | 13 | `grants[]` 7, `effects[]` 5, `effect` 1 |
 | `object` | 13 | `value` 11, `anchor` 1, `target` 1 |
-| `on_creature_enters_area` | 13 | `trigger` 13 |
 | `source_next_turn_start` | 13 | `expiresAt` 13 |
 | `two_handed` | 13 | `weapon:properties[]` 13 |
 | `concentration_requirement` | 12 | `deltas[]` 12 |
@@ -139,39 +140,39 @@ Records that use the word, and the fields it stands in.
 | `charge_cast` | 11 | `mode` 11 |
 | `damage_with_alternative` | 11 | `onHit[]` 11 |
 | `emanation` | 11 | `shape` 11 |
+| `on_creature_ends_turn_in_area` | 11 | `trigger` 11 |
 | `remove_condition` | 11 | `effects[]` 9, `onPass` 2, `onSuccess` 1 |
-| `unit_ref` | 11 | `items[]` 11 |
 | `ammunition` | 10 | `weapon:properties[]` 9, `weapon_template:weaponApplicability` 1 |
 | `area_is_difficult_terrain` | 10 | `effect` 7, `effects[]` 3 |
 | `last_charge_roll` | 10 | `magic_item:destruction` 10 |
 | `never` | 10 | `resetCadence` 10 |
-| `on_creature_ends_turn_in_area` | 10 | `trigger` 10 |
 | `target_next_turn_end` | 10 | `expiresAt` 9, `repeatsSaveAt` 1 |
 | `walk_speed` | 10 | `feet` 10 |
 | `ability_modifier` | 9 | `cap` 4, `count` 2, `delta` 2, `attackRollBonus` 1 |
-| `cylinder` | 9 | `shape` 7, `options[]` 2 |
 | `emit_bright_and_dim_illumination` | 9 | `effect` 7, `effects[]` 2 |
 | `heavy` | 9 | `weapon:properties[]` 9 |
 | `hours` | 9 | `castingTime` 9 |
 | `modify_damage_numeric` | 9 | `grants[]` 6, `effects[]` 3 |
-| `reposition_attachment` | 9 | `effect` 8, `effects[]` 1 |
+| `reposition_attachment` | 9 | `effect` 7, `effects[]` 2 |
 | `set_ability_score` | 9 | `effects[]` 6, `grants[]` 3 |
 | `trained` | 9 | `class:armorTraining` 9 |
 | `action_option` | 8 | `procedure` 8 |
 | `class_level` | 8 | `changeOn` 7, `bonus` 1 |
 | `class_level_total_choices` | 8 | `choiceCount` 5, `choose` 2, `knownForms` 1 |
-| `create_object` | 8 | `effects[]` 8 |
+| `cylinder` | 8 | `shape` 7, `options[]` 1 |
 | `end_current_effect` | 8 | `onSuccess` 3, `onPass` 2, `onSuccessCount` 2, `alreadyAtDestination` 1 |
 | `light` | 8 | `weapon:properties[]` 8 |
 | `permanent` | 8 | `duration` 8 |
 | `skill` | 8 | `options[]` 8 |
+| `add_attack_damage_dice` | 7 | `effect` 5, `damage` 2 |
 | `catalog_ref` | 7 | `creature` 4, `newForm` 3 |
+| `create_object` | 7 | `effects[]` 7 |
 | `flying_does_not_provoke_opportunity_attacks` | 7 | `effect` 7 |
-| `force_move` | 7 | `effects[]` 6, `onFail` 1 |
 | `grant_proficiency` | 7 | `grants[]` 7 |
 | `grant_spell_free_casts` | 7 | `grants[]` 7 |
 | `leveled_spell_slots` | 7 | `spellSlotProjection` 7 |
 | `modify_ability_score` | 7 | `effects[]` 5, `grants[]` 2 |
+| `on_area_moves_into_creature_space` | 7 | `trigger` 7 |
 | `prepared_from_class_spell_list` | 7 | `preparedAccess` 7 |
 | `scale_attack_count` | 7 | `grants[]` 7 |
 | `source_is_bloodied` | 7 | `when` 7 |
@@ -179,12 +180,14 @@ Records that use the word, and the fields it stands in.
 | `target_saving_throw` | 7 | `onHit[]` 7 |
 | `thrown` | 7 | `weapon:properties[]` 7 |
 | `versatile` | 7 | `weapon:properties[]` 7 |
+| `wall_volume` | 7 | `options[]` 5, `shape` 2 |
 | `ability_check_gate` | 6 | `effect` 5, `phases[]` 1 |
-| `add_attack_damage_dice` | 6 | `effect` 4, `damage` 2 |
+| `area_is_heavily_obscured` | 6 | `effect` 5, `effects[]` 1 |
 | `caster_recasts_spell` | 6 | `earlyEnd[]` 6 |
 | `class_spellcasting_spell_save_dc` | 6 | `dc` 4, `effectSaveDc` 2 |
 | `finesse` | 6 | `weapon:properties[]` 6 |
 | `finish_rest` | 6 | `when` 4, `trigger` 2 |
+| `force_move` | 6 | `effects[]` 5, `onFail` 1 |
 | `forced_movement` | 6 | `onHit[]` 6 |
 | `grant_condition_immunity` | 6 | `effects[]` 3, `grants[]` 2, `effect` 1 |
 | `grant_temp_hp` | 6 | `effects[]` 5, `effect` 1 |
@@ -192,15 +195,11 @@ Records that use the word, and the fields it stands in.
 | `loading` | 6 | `weapon:properties[]` 6 |
 | `modify_speed` | 6 | `grants[]` 3, `effects[]` 2, `onHit[]` 1 |
 | `no_action_required` | 6 | `commandCost` 6 |
-| `on_area_moves_into_creature_space` | 6 | `trigger` 6 |
-| `on_attached_turn_start` | 6 | `trigger` 6 |
 | `once_until_rest_finished` | 6 | `limit` 6 |
 | `proficiency_bonus` | 6 | `cap` 4, `amount` 1, `count` 1, `delta` 1 |
 | `reaction` | 6 | `castingTime` 4, `activationCost` 2 |
 | `tremorsense` | 6 | `senses[]` 6 |
-| `wall_volume` | 6 | `options[]` 4, `shape` 2 |
 | `all` | 5 | `languages` 5 |
-| `area_is_heavily_obscured` | 5 | `effect` 4, `effects[]` 1 |
 | `attack_roll_and_ability_check_disadvantage_in_sunlight` | 5 | `effect` 5 |
 | `class_list` | 5 | `magic_item:attunementRestriction` 5 |
 | `class_proficient_weapons` | 5 | `eligibleWeapons` 5 |
@@ -213,6 +212,7 @@ Records that use the word, and the fields it stands in.
 | `modify_ac_set_base` | 5 | `grants[]` 4, `effect` 1 |
 | `not_wearing_armor` | 5 | `predicates[]` 3, `condition` 2 |
 | `not_wielding_shield` | 5 | `predicates[]` 5 |
+| `on_attached_turn_start` | 5 | `trigger` 5 |
 | `partial_short_full_long` | 5 | `resetCadence` 5 |
 | `reach` | 5 | `weapon:properties[]` 5 |
 | `set_speed` | 5 | `effects[]` 1, `grants[]` 1, `onSuccess` 1, `otherwise` 1, `speed` 1 |
@@ -222,8 +222,10 @@ Records that use the word, and the fields it stands in.
 | `unarmored` | 5 | `predicates[]` 3, `condition` 2 |
 | `unlimited` | 5 | `cap` 3, `range` 2 |
 | `up_to` | 5 | `distance` 5 |
+| `area_dispersed_by_strong_wind` | 4 | `earlyEnd[]` 4 |
 | `choose_one` | 4 | `choice` 3, `optionChoice` 1 |
 | `choose_one_from` | 4 | `damageType` 2, `resistances` 2 |
+| `class_level_table` | 4 | `dice` 4 |
 | `conditional_bonus_damage` | 4 | `onHit[]` 3, `effects[]` 1 |
 | `create_sensor` | 4 | `effects[]` 2, `effect` 1, `onFail` 1 |
 | `effect_of_spell` | 4 | `effects[]` 4 |
@@ -235,6 +237,7 @@ Records that use the word, and the fields it stands in.
 | `hit_by_attack_roll` | 4 | `trigger` 3, `triggers[]` 1 |
 | `ignite_objects` | 4 | `effects[]` 2, `effect` 1, `onHit[]` 1 |
 | `modify_max_hp` | 4 | `effects[]` 2, `grants[]` 2 |
+| `on_caster_turn_start` | 4 | `trigger` 4 |
 | `on_creature_starts_turn_in_area` | 4 | `trigger` 4 |
 | `owned_skill_proficiencies_without_expertise` | 4 | `skills` 4 |
 | `same_choice_as` | 4 | `damageType` 3, `saveAbilityFilter` 1 |
@@ -249,7 +252,6 @@ Records that use the word, and the fields it stands in.
 | `three_scores` | 4 | `methods[]` 4 |
 | `tool` | 4 | `proficiencies[]` 2, `equipment` 1, `fixed[]` 1, `options[]` 1 |
 | `any_armor` | 3 | `armor_template:armorApplicability` 3 |
-| `area_dispersed_by_strong_wind` | 3 | `earlyEnd[]` 3 |
 | `area_movement_cost_multiplier` | 3 | `effect` 2, `effects[]` 1 |
 | `attach_to_target` | 3 | `onHit[]` 3 |
 | `attack_roll_had_advantage` | 3 | `when` 3 |
@@ -260,15 +262,15 @@ Records that use the word, and the fields it stands in.
 | `choice_table` | 3 | `damageType` 3 |
 | `choose` | 3 | `condition` 3 |
 | `class_feature_ability_save_dc` | 3 | `effectSaveDc` 3 |
-| `class_level_table` | 3 | `dice` 3 |
+| `composite_ongoing` | 3 | `effect` 3 |
 | `decrease_hit_point_maximum_by_damage_taken` | 3 | `onHit[]` 3 |
 | `elapsed_days` | 3 | `resetCadence` 3 |
 | `grant_extra_action` | 3 | `effects[]` 3 |
 | `half_speed` | 3 | `distance` 3 |
 | `has_condition` | 3 | `predicate` 3 |
 | `light_dex` | 3 | `armor:acFormula` 3 |
+| `move_area` | 3 | `effect` 3 |
 | `on_caster_turn_end` | 3 | `trigger` 3 |
-| `on_caster_turn_start` | 3 | `trigger` 3 |
 | `on_creature_studies` | 3 | `trigger` 3 |
 | `one_score` | 3 | `methods[]` 3 |
 | `remote_perception` | 3 | `effects[]` 2, `effect` 1 |
@@ -317,7 +319,6 @@ Records that use the word, and the fields it stands in.
 | `class_level_additional_choices` | 2 | `choiceCount` 2 |
 | `class_level_multiplier` | 2 | `pool` 1, `reduction` 1 |
 | `clubOrQuarterstaff` | 2 | `weapon:attachedWeaponAttackOverrideEligibility` 2 |
-| `composite_ongoing` | 2 | `effect` 2 |
 | `condition` | 2 | `suppressedBy[]` 2 |
 | `condition_active` | 2 | `revertTriggers[]` 1, `suppressedBy[]` 1 |
 | `condition_immunity` | 2 | `grant` 2 |
@@ -349,7 +350,6 @@ Records that use the word, and the fields it stands in.
 | `mark` | 2 | `value` 2 |
 | `mixed` | 2 | `class:multiclassProficiencies` 2 |
 | `modify_save_dc` | 2 | `effects[]` 1, `grants[]` 1 |
-| `move_area` | 2 | `effect` 2 |
 | `movement_does_not_provoke_opportunity_attacks` | 2 | `effect` 2 |
 | `negate_named_effect` | 2 | `effects[]` 1, `grants[]` 1 |
 | `next_attack_roll_advantage` | 2 | `onHit[]` 2 |
@@ -382,8 +382,11 @@ Records that use the word, and the fields it stands in.
 | `teleport` | 2 | `effects[]` 2 |
 | `temp_hp_depleted` | 2 | `revertTriggers[]` 2 |
 | `tool_category` | 2 | `options[]` 2 |
+| `unit_ref_with_spellcasting_focus` | 2 | `items[]` 2 |
 | `visible_unoccupied_space_within_range` | 2 | `placement` 2 |
+| `wall_ring` | 2 | `options[]` 2 |
 | `weapon_category_with_properties` | 2 | `class:weaponProficiencies[]` 2 |
+| `within_feet_of_attachment` | 2 | `relativePosition` 2 |
 | `ability_check` | 1 | `escape` 1 |
 | `ability_check_reduction` | 1 | `modifiers[]` 1 |
 | `ability_check_to_move_in_area` | 1 | `effect` 1 |
@@ -501,6 +504,7 @@ Records that use the word, and the fields it stands in.
 | `created_spell_slot` | 1 | `gain` 1 |
 | `created_spell_slot_by_point_cost` | 1 | `gain` 1 |
 | `created_substance_substitution` | 1 | `deltas[]` 1 |
+| `creation_menu` | 1 | `maxReassertPerCast` 1 |
 | `creature_casts_spell` | 1 | `trigger` 1 |
 | `creature_exemption_list` | 1 | `filters[]` 1 |
 | `creature_fails_saving_throw` | 1 | `trigger` 1 |
@@ -556,10 +560,12 @@ Records that use the word, and the fields it stands in.
 | `emanation_aura_radius` | 1 | `additions[]` 1 |
 | `emit_bright_illumination` | 1 | `effect` 1 |
 | `emit_dim_illumination_until_end_of_caster_next_turn` | 1 | `onHit[]` 1 |
+| `enclose_target` | 1 | `onFail` 1 |
 | `end_current_effect_at_area_height_zero` | 1 | `effect` 1 |
 | `end_if_created_in_occupied_space` | 1 | `effect` 1 |
 | `end_ongoing_spells` | 1 | `effects[]` 1, `onPass` 1 |
 | `end_overlapping_spell_created_bright_or_dim_light` | 1 | `effect` 1 |
+| `end_overlapping_spell_created_darkness` | 1 | `effect` 1 |
 | `end_source_scoped_relevant_effects` | 1 | `specialFunctions[]` 1 |
 | `enemy_reduced_to_zero_hit_points` | 1 | `trigger` 1 |
 | `enters_area` | 1 | `events[]` 1 |
@@ -730,6 +736,7 @@ Records that use the word, and the fields it stands in.
 | `planar_entity_answers` | 1 | `onSuccess` 1 |
 | `planned_course_of_action` | 1 | `subject` 1 |
 | `plant_enrichment` | 1 | `effects[]` 1 |
+| `point_or_object_within_range` | 1 | `origin` 1 |
 | `point_pool` | 1 | `resource` 1 |
 | `prepared_from_spellbook` | 1 | `preparedAccess` 1 |
 | `prestidigitation_cast` | 1 | `trigger` 1 |
@@ -750,6 +757,7 @@ Records that use the word, and the fields it stands in.
 | `receive_wound` | 1 | `onFail` 1 |
 | `recharge_after_rest` | 1 | `limit` 1 |
 | `recognize_hazardous_terrain` | 1 | `onSuccess` 1 |
+| `reduce` | 1 | `change` 1 |
 | `reduce_area_height` | 1 | `effect` 1 |
 | `reduced_to_0_hp_not_killed_outright` | 1 | `trigger` 1 |
 | `release_object_access` | 1 | `effects[]` 1 |
@@ -839,6 +847,7 @@ Records that use the word, and the fields it stands in.
 | `table_witnessed_holding_or_wearing_spell_object` | 1 | `appliesIf` 1 |
 | `table_witnessed_physical_contact_with_spell_object` | 1 | `contact` 1 |
 | `table_witnessed_trigger_occurrence` | 1 | `triggerOccurrence` 1 |
+| `target_completes_suggested_activity` | 1 | `earlyEnd[]` 1 |
 | `target_creature_type` | 1 | `when` 1 |
 | `target_dons_armor` | 1 | `earlyEnd[]` 1 |
 | `target_each_turn_end` | 1 | `repeatsSaveAt` 1 |
@@ -860,17 +869,16 @@ Records that use the word, and the fields it stands in.
 | `unable_to_see_area_when_spell_cast` | 1 | `eligibility` 1 |
 | `unarmed_or_monk_weapons_only` | 1 | `predicates[]` 1 |
 | `unique` | 1 | `selectionRepeatability` 1 |
-| `unit_ref_with_spellcasting_focus` | 1 | `items[]` 1 |
 | `unoccupied_space_within_feet_of_caster` | 1 | `placement` 1 |
 | `visible_creature_within_feet` | 1 | `target` 1 |
 | `visible_creatures_within_range` | 1 | `targetSelection` 1 |
 | `visible_point_on_ground_within_spell_range` | 1 | `origin` 1 |
+| `visible_space` | 1 | `destination` 1 |
 | `visible_target_within_feet` | 1 | `targetRestriction` 1 |
 | `visible_unoccupied_space` | 1 | `destination` 1 |
 | `visible_unoccupied_space_within_feet_of_origin_space` | 1 | `placement` 1 |
 | `visible_within_5_feet` | 1 | `melee` 1 |
 | `visible_within_60_feet_without_total_cover` | 1 | `ranged` 1 |
-| `wall_ring` | 1 | `options[]` 1 |
 | `warded_cylinder_occurrence` | 1 | `occurrence` 1 |
 | `waste_triggering_spell_or_effect` | 1 | `effects[]` 1 |
 | `weapon_attack_dc` | 1 | `dc` 1 |
@@ -880,5 +888,4 @@ Records that use the word, and the fields it stands in.
 | `wisdom_perception_check` | 1 | `notice` 1 |
 | `wisdom_perception_check_disadvantage` | 1 | `hearing` 1 |
 | `within_feet` | 1 | `range` 1 |
-| `within_feet_of_attachment` | 1 | `relativePosition` 1 |
 | `wizard_spellcasting_creation` | 1 | `class:spellcasting` 1 |

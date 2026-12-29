@@ -30,6 +30,7 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellAccompaniedTeleportation } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-runtime-protocol.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageAmountByTypeEntriesToMap,
@@ -301,7 +302,12 @@ function unansweredDamageChange(
     { readonly tag: "ok" }
   >,
 ): Unanswered {
-  return change.tag === "needsHoles" ? change : UNEXPECTED_FILL;
+  return change.tag === "needsHoles"
+    ? change
+    : {
+        tag: "invalid",
+        message: damageRollAdjustmentRefusal(change, UNEXPECTED_FILL.message),
+      };
 }
 
 function rollHoleIds(

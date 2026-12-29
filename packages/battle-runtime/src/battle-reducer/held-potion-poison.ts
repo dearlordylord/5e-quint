@@ -18,6 +18,7 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   damageAmountByTypeEntriesToMap,
   damageTakenByTarget,
@@ -143,7 +144,14 @@ function reducedPoisonDamage(
     return potionOutcomeResult(
       needsHolesResult(opening, subject, reduced.holes),
     );
-  if (reduced.tag === "invalid") return unexpectedPoisonFill(input);
+  if (reduced.tag === "invalid")
+    return invalidPotionFill(
+      input,
+      damageRollAdjustmentRefusal(
+        reduced,
+        "Fills must answer the questions of the potion's damage and saving throw.",
+      ),
+    );
   return {
     tag: "ok",
     target: reduced.target,
