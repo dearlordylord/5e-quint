@@ -30,3 +30,7 @@ with_resource_lock_owner scripts/with-broad-workspace-lock.sh env CI=1 NO_COLOR=
   pnpm --dir packages/battle-runtime exec vitest run \
   src/tactical-shift-core-return.test.ts -t 'remove actual Darkness' --maxWorkers=1
 ```
+
+## Sampling weight and limits
+
+Darkness is a level-2 spell (SRD `spells.md:1617–1624`), available to a level-3 Wizard (`classes.md:9919–9927`): first-appearance weight `100 − 70 × 2 / 19 = 92.63`. This trial uses its separate level-5 Infernal legacy grant (`character-origins.md:336–349,366–369`), weight 85.26 for that access upgrade. The upgrade adds no second mechanic set. Tactical Shift first appears at Fighter 5 (`classes.md:4830–4832`), weight 85.26, and was already covered. These weights prioritize examples; they do not turn two route executions into two interactions or establish exhaustive level coverage.
