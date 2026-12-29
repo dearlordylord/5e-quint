@@ -339,7 +339,7 @@ function createDriver() {
 }
 
 function sortedPools(dice: readonly PoolDice[]): readonly PoolDice[] {
-  return dice.toSorted(([first], [second]) => first.localeCompare(second));
+  return [...dice].sort(([first], [second]) => first.localeCompare(second));
 }
 
 function isPool(name: string): name is Pool {
