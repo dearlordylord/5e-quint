@@ -1,6 +1,6 @@
 # Reached stale-exception retirements
 
-Production stays frozen at `45e71b9e65b80655e34725479f20d581596dd6d5`; no production rule changes. Each unit reaches the disputed event in actual engines and detects an isolated old fault before exact retirement. Saved expectations and classifier predicates are counted separately. The first four retirements pass [full post-removal replay](2026-12-29-retirement-recheck.json): all 382 classifications unchanged, only four metadata rows change, other 378 rows identical. F30/F35 and the new dice parser still await their combined post-removal replay.
+Production stays frozen at `45e71b9e65b80655e34725479f20d581596dd6d5`; no production rule changes. Each unit reaches the disputed event in actual engines and detects an isolated old fault before exact retirement. Saved expectations and classifier predicates are counted separately. The first four retirements pass [full post-removal replay](2026-12-29-retirement-recheck.json): all 382 classifications unchanged, only four metadata rows change, other 378 rows identical. The final [coherent replay](2026-12-29-qualified.md) includes all six retirements and the rebuilt dice parser: all 382 actual classifications remain unchanged, six metadata rows change and the other 376 rows are identical. F79 is the only remaining stale saved expectation.
 
 ## F43 critical Spiritual Weapon
 
@@ -20,7 +20,7 @@ SRD `spells.md:4909` permits Shield when hit by an attack roll or targeted by Ma
 
 ## Reproduction and limits
 
-From `formal/lean-battle-core`, use normal resource ownership and set frozen `DND_REPO`, `ORACLE_ENGINE`, actual `FUZZ_LEAN`, `ORACLE_LEAN="$FUZZ_LEAN"` and merged `FUZZ_SHEETS`, after content generation/build:
+From `formal/lean-battle-core`, use normal resource ownership and set frozen `DND_REPO`, `ORACLE_ENGINE`, actual `FUZZ_LEAN`, `ORACLE_LEAN="$FUZZ_LEAN"` and merged `FUZZ_SHEETS`, after content generation and an explicit `lake build oracle-lean oracle-primitives` (the ordinary battle gate alone does not build these executables):
 
 ```sh
 node oracle/spiritual-weapon-critical-engine.test.mjs
