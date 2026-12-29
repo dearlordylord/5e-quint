@@ -1740,18 +1740,17 @@ export function settledMoveResult(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  // A move its interruption stopped left the battle as it was.
-  if (movementEffects.state === input.state)
-    return {
-      tag: "resolved",
-      state: input.state,
-      snapshot: snapshotBattle(input.state),
-    };
   const movement = settledMoveOutcome(
     input.state,
     movementEffects.state,
     input.movement,
   );
+  if (movement === undefined)
+    return {
+      tag: "resolved",
+      state: input.state,
+      snapshot: snapshotBattle(input.state),
+    };
   const { subject } = input;
   const damage = ordinaryMovementDamageResponse(
     subject,
@@ -1821,11 +1820,13 @@ function singleSourcedMovementDamageEvent(
 
 // SRD 5.2.1 classes.md, Heightened Focus: the carried creature moves with
 // the Monk and does not provoke Opportunity Attacks from that movement.
-function settledMoveOutcome(
+export function settledMoveOutcome(
   before: BattleState,
   after: BattleState,
   movement: BattleResolvedMovement,
-): BattleMovementOutcome {
+): BattleMovementOutcome | undefined {
+  // An interrupted move that could not complete left the battle as it was.
+  if (before === after) return undefined;
   const { carriedCreaturePlacement, ...outcome } = movement;
   const { moverId, movementCostFeet } = outcome;
   if (
