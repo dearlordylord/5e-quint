@@ -1,0 +1,53 @@
+[offload] dependencies installed in 4s
+3181e62d7738a7c46701d333023aec6581c9fbc0
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:15:51Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:15:51Z after 258ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-drop-child/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1357[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'direct Ray' [33m 695[2mms[22m[39m
+[31m   [31m×[31m returns to the original Move through 'nested Ready Move before Ray'[39m[33m 660[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mreturns to the original Move through 'nested Ready Move before Ray'
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [ ObjectContaining{…}, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -17,11 +17,6 @@[39m
+[2m      "moverId": "move-turn-owner",[22m
+[2m      "provokedOpportunityAttacks": [],[22m
+[2m      "speedKind": "walk",[22m
+[2m      "spendsTurnMovement": true,[22m
+[2m    },[22m
+[32m-   ObjectContaining {[39m
+[32m-     "movementCostFeet": 5,[39m
+[32m-     "moverId": "move-ready-fighter",[39m
+[32m-     "spendsTurnMovement": false,[39m
+[32m-   },[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m598:41[22m[39m
+    [90m596|[39m     areaDifficultTerrain[33m:[39m first[33m.[39mterrain[33m,[39m
+    [90m597|[39m   })[33m;[39m
+    [90m598|[39m   [34mexpect[39m(returned[33m.[39mresolution[33m.[39mmovements)[33m.[39m[34mtoEqual[39m(
+    [90m   |[39m                                         [31m^[39m
+    [90m599|[39m     withChild
+    [90m600|[39m       [33m?[39m [
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:15:52
+[2m   Duration [22m 25.11s[2m (transform 16.94s, setup 0ms, import 23.56s, tests 1.36s, environment 0ms)[22m
+
+[offload] exit 1 after 28s on 16-core server
+[offload] changed files brought back
