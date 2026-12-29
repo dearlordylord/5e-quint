@@ -1,0 +1,7 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:00:52Z holder: 2026-12-29T13:00:23Z pid=1114406 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:00:53Z after 257ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-ready-shield-quint-final/packages/battle-runtime
+> tsc --noEmit --singleThreaded
