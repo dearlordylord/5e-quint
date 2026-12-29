@@ -129,27 +129,43 @@ export const accepted = async (table: Table, name: string, args: Json) => {
 export async function createsCharacter(
   table: Table,
   wishes: CharacterWishes,
+  questionsFrom: "discovery" | "replies" = "discovery",
 ): Promise<string> {
   const draftId = `draft:${wishes.name}`;
-  await accepted(table, "create_character_draft", { draftId });
+  let reply: unknown = await accepted(table, "create_character_draft", {
+    draftId,
+  });
+  const answeredBatches = new Set<string>();
   for (;;) {
     const { draft, holes = [] } = Schema.decodeUnknownSync(QuestionsSchema)(
-      await accepted(table, "get_character_creation_choices", { draftId }),
+      questionsFrom === "replies"
+        ? reply
+        : await accepted(table, "get_character_creation_choices", { draftId }),
     );
     if (holes.length === 0) break;
+    const fills = holes
+      .filter(answersItsSlot(wishes))
+      .map((hole) => answered(hole, wishes));
+    if (questionsFrom === "replies") {
+      const batch = JSON.stringify(fills);
+      if (answeredBatches.has(batch))
+        throw new Error(
+          `Repeated creation answers for ${wishes.name}: ${batch}`,
+        );
+      answeredBatches.add(batch);
+    }
     const { result } = await accepted(
       table,
       "apply_character_creation_choices",
       {
         draftId,
         expectedRevision: draft.revision,
-        fills: holes
-          .filter(answersItsSlot(wishes))
-          .map((hole) => answered(hole, wishes)),
+        fills,
       },
     );
     if (!Schema.is(Schema.Struct({ tag: Schema.Literal("accepted") }))(result))
       throw new Error(`Choices of ${wishes.name}: ${JSON.stringify(result)}`);
+    reply = result;
   }
   const { finalization } = Schema.decodeUnknownSync(
     Schema.Struct({ finalization: JsonSchema }),
