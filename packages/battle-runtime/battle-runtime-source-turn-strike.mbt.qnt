@@ -6,9 +6,14 @@
 // or one answer of the table about what a hound does as the wizard's turn starts.
 // Two hounds look for an enemy in the order of their castings.
 //
+// The battle has no positions. The spec draws how far each enemy is from a hound
+// and drops the bites out of reach, as the table does before it answers. The
+// battle's own part is the candidates it offers and what each answer leaves.
+//
 // Left out: the end after 8 hours, which is too long for a random trace. It has
-// a runtime test, and so have the order that the wizard chooses and a Reaction
-// to a failed save.
+// a runtime test. So have the order that the wizard chooses and the Reactions to
+// failed saves, also with another hound or a Death Saving Throw after them
+// (faithful-hound-turn-start.test.ts).
 
 module battleRuntimeSourceTurnStrikeMbt {
   import spellSourceTurnStrikeSaveDamage.* from "../shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage"

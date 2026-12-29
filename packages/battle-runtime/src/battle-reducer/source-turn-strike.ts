@@ -74,9 +74,9 @@ export function sourceTurnStrikers(
 
 /**
  * The creatures it can strike, wherever they are. Its caster is never its own
- * enemy, and Antimagic Field's aura keeps it from a creature. Two castings of the spell don't combine on one creature, so a creature
- * that another one struck this turn is left out ("Combining Spell Effects",
- * ASSUMPTIONS A107).
+ * enemy, and Antimagic Field's aura keeps it from a creature. Two castings of
+ * the spell don't combine on one creature, so a creature that another one struck
+ * this turn is left out ("Combining Spell Effects", ASSUMPTIONS A107).
  */
 function strikeCandidateIds(
   state: BattleState,

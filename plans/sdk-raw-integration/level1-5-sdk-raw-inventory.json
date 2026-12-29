@@ -3940,7 +3940,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48331,7 +48331,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

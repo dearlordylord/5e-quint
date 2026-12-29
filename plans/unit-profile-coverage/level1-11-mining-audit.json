@@ -42638,7 +42638,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -43624,7 +43624,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48485,7 +48485,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports. It checks the space against the spell's range when the table gives the distance, and doesn't check that it is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51228,8 +51228,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.",
+          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model; future owner of lasting spells without Concentration",
+          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.; No spell without Concentration can be dismissed in battle yet. A hound that nobody is near does nothing in battle.; The battle refuses the move only to a caster inside the aura. The table knows where the hound is, and doesn't move it out.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -60621,7 +60621,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -64100,8 +64100,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.",
+          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model; future owner of lasting spells without Concentration",
+          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.; No spell without Concentration can be dismissed in battle yet. A hound that nobody is near does nothing in battle.; The battle refuses the move only to a caster inside the aura. The table knows where the hound is, and doesn't move it out.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -64399,7 +64399,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports. It checks the space against the spell's range when the table gives the distance, and doesn't check that it is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

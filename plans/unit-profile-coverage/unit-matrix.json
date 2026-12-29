@@ -61314,7 +61314,7 @@
             "battleReadinessClosure": {
               "kind": "table-spatial-derivation",
               "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range."
+              "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied."
             },
             "mechanic": "automatic derivation of the pack's Large space, the area within 10 feet of it, which creatures it comes near and whether its caster is within 5 feet of it"
           },
@@ -83073,7 +83073,7 @@
             "battleReadinessClosure": {
               "kind": "table-spatial-derivation",
               "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range."
+              "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports. It checks the space against the spell's range when the table gives the distance, and doesn't check that it is unoccupied."
             },
             "mechanic": "automatic derivation of the guardian's Large occupied space, the area within 10 feet of it and which enemies enter it or start their turns there"
           },
@@ -83573,6 +83573,22 @@
             },
             "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
             "mechanic": "ending or suppressing the hound with Dispel Magic or Antimagic Field"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future owner of lasting spells without Concentration",
+              "reason": "No spell without Concentration can be dismissed in battle yet. A hound that nobody is near does nothing in battle."
+            },
+            "mechanic": "dismissing the spell before its 8 hours are up"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "The battle refuses the move only to a caster inside the aura. The table knows where the hound is, and doesn't move it out."
+            },
+            "mechanic": "moving a hound that is inside an Antimagic Field's aura while its caster isn't"
           }
         ],
         "profileIds": [
@@ -83589,7 +83605,7 @@
         "supportedMechanics": [
           "Magic action casting with a level-4-or-higher Spell Slot from the authored SRD Faithful Hound Unit for 8 hours without Concentration, in a space within 30 feet that the caster sees",
           "at the start of each of the caster's turns, a Dexterity save for one enemy that the table says is within 5 feet of the hound, for 4d8 Force damage on a failed save and none on a success",
-          "the end of the spell once the table says at the start of the caster's turn that they are more than 300 feet apart, or after 8 hours",
+          "the end of the spell once the table says at the start of the caster's turn that they are or were more than 300 feet apart, or after 8 hours",
           "a Magic action on a later turn that moves the hound up to 30 feet",
           "two hounds of one caster don't bite the same creature on one turn (ASSUMPTIONS A218)"
         ],

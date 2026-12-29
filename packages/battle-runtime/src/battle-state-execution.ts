@@ -10353,7 +10353,7 @@ export type BattlePersistentAreaSourceTurnStrikeHole = {
   readonly areaId: BattleAreaId;
   /** How near to it the creature it strikes must be. */
   readonly reachFeet: MovementFeet;
-  /** The spell is over once its caster is farther away from it than this. */
+  /** The spell is over once its caster has been farther away from it than this. */
   readonly endsBeyondCasterFeet: MovementFeet;
   /** The creatures it can strike, wherever they are. */
   readonly candidateTargetIds: readonly CombatantId[];

@@ -345,7 +345,7 @@ type PersistentAreaResolutionContext =
   | {
       readonly kind: "replayParent";
       readonly parent: ReplayParentContinuation;
-      readonly replayPlan: TranslatingPersistentAreaMovementReplayPlan;
+      readonly replayPlan: StartTurnSaveDamageReplayPlan;
       readonly startTurnOccurrence: BattleTurnBoundaryStartTurnOccurrence;
       readonly occurrence: BattleStartTurnOccurrenceSequenceCheckpoint["child"];
     };
@@ -362,7 +362,7 @@ type PersistentAreaSaveDamageStep =
       readonly result: BattleResolutionResult;
     };
 
-export type TranslatingPersistentAreaMovementSaveDamageSequenceResult =
+export type StartTurnSaveDamageSequenceResult =
   | {
       readonly tag: "resolved";
       readonly state: BattleState;
@@ -377,7 +377,7 @@ export type TranslatingPersistentAreaMovementSaveDamageSequenceResult =
       readonly result: BattleResolutionResult;
     };
 
-type TranslatingPersistentAreaMovementReplayPlan =
+type StartTurnSaveDamageReplayPlan =
   | {
       readonly kind: "turnBoundaryReplay";
       readonly entry: BattleTurnStartEntry;
@@ -395,10 +395,9 @@ type TranslatingPersistentAreaMovementReplayPlan =
       readonly checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint;
     };
 
-const byTranslatingPersistentAreaMovementReplayPlanKind =
-  Match.discriminator("kind");
+const byStartTurnSaveDamageReplayPlanKind = Match.discriminator("kind");
 
-type TranslatingPersistentAreaMovementRequestStep =
+type StartTurnSaveDamageRequestStep =
   | { readonly tag: "stopped" }
   | { readonly tag: "skipped" }
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
@@ -840,30 +839,27 @@ function persistentAreaAppearanceTriggerMatchesCastOccurrence(
   );
 }
 
-export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input: {
+export function resolveStartTurnSaveDamageSequence(input: {
   readonly advancedState: BattleState;
   readonly parent: ReplayParentContinuation;
   readonly requests: readonly StartTurnPersistentAreaSaveDamageRequest[];
   readonly turnBoundaryRequest: {
     readonly occurrence: BattleTurnBoundaryStartTurnOccurrence;
   };
-  readonly replayPlan: TranslatingPersistentAreaMovementReplayPlan;
-}): TranslatingPersistentAreaMovementSaveDamageSequenceResult {
+  readonly replayPlan: StartTurnSaveDamageReplayPlan;
+}): StartTurnSaveDamageSequenceResult {
   const saveHoleIds = new Set<BattleHoleId>();
   const damageHoleIds = new Set<BattleHoleId>();
   const concentrationHoleIds = new Set<BattleHoleId>();
   const dispositionHoleIds = new Set<BattleHoleId>();
   const damageRepeatSaveHoleIds = new Set<BattleHoleId>();
   let parentPositionMatched = Match.value(input.replayPlan).pipe(
-    byTranslatingPersistentAreaMovementReplayPlanKind(
-      "turnBoundaryReplay",
-      () => true,
-    ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind("turnBoundaryReplay", () => true),
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAtCheckpoint",
       () => false,
     ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAfterCheckpoint",
       () => true,
     ),
@@ -898,9 +894,7 @@ export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input
   }
 
   if (!parentPositionMatched) {
-    return invalidTranslatingPersistentAreaMovementSaveDamageSequence(
-      input.parent,
-    );
+    return invalidStartTurnSaveDamageSequence(input.parent);
   }
   return {
     tag: "resolved",
@@ -941,7 +935,7 @@ type StartTurnPersistentAreaRequestInput<
   readonly turnBoundaryRequest: {
     readonly occurrence: BattleTurnBoundaryStartTurnOccurrence;
   };
-  readonly replayPlan: TranslatingPersistentAreaMovementReplayPlan;
+  readonly replayPlan: StartTurnSaveDamageReplayPlan;
   readonly isFirstRequest: boolean;
 };
 
@@ -956,15 +950,15 @@ function startTurnPersistentAreaRequestParent(
       fills: input.parent.fills,
     });
   return Match.value(input.replayPlan).pipe(
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "turnBoundaryReplay",
       () => input.parent,
     ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAtCheckpoint",
       resumedRequestParent,
     ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAfterCheckpoint",
       resumedRequestParent,
     ),
@@ -974,7 +968,7 @@ function startTurnPersistentAreaRequestParent(
 
 function resolveStartTurnPersistentAreaSaveDamageRequest(
   input: StartTurnPersistentAreaRequestInput<StartTurnPersistentAreaSaveDamageRequest>,
-): TranslatingPersistentAreaMovementRequestStep {
+): StartTurnSaveDamageRequestStep {
   const { request } = input;
   return request.kind === "strike"
     ? resolveSourceTurnStrikeRequest({ ...input, request })
@@ -1032,7 +1026,7 @@ function resolveSourceTurnStrikeRequest(
 
 function resolveTranslatingPersistentAreaMovementSaveDamageRequest(
   input: StartTurnPersistentAreaRequestInput<TranslatingPersistentAreaMovementSaveDamageRequest>,
-): TranslatingPersistentAreaMovementRequestStep {
+): StartTurnSaveDamageRequestStep {
   const requestParent = startTurnPersistentAreaRequestParent(input);
   const locatedActiveEffect = persistentAreaSaveDamageEffectForRef(
     input.state,
@@ -1107,7 +1101,7 @@ function addPersistentAreaResolvedHoleIds(
   }
 }
 
-function sameTranslatingPersistentAreaMovementSaveDamagePosition(
+function sameStartTurnSaveDamagePosition(
   left: BattleStartTurnOccurrenceSequenceCheckpoint,
   right: BattleStartTurnOccurrenceSequenceCheckpoint,
 ): boolean {
@@ -1192,9 +1186,9 @@ function sameRoundDurationCohort(
   );
 }
 
-function invalidTranslatingPersistentAreaMovementSaveDamageSequence(
+function invalidStartTurnSaveDamageSequence(
   parent: ReplayParentContinuation,
-): TranslatingPersistentAreaMovementSaveDamageSequenceResult {
+): StartTurnSaveDamageSequenceResult {
   return {
     tag: "result",
     result: invalidResult(
@@ -2372,19 +2366,19 @@ function persistentAreaConsumedFillIssue(input: {
 
 const byPersistentAreaResolutionContextKind = Match.discriminator("kind");
 
-function persistentAreaSourceTurnTranslationReplaySourceTurn(
-  replayPlan: TranslatingPersistentAreaMovementReplayPlan,
+function startTurnSaveDamageReplaySourceTurn(
+  replayPlan: StartTurnSaveDamageReplayPlan,
 ): BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"] {
   return Match.value(replayPlan).pipe(
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "turnBoundaryReplay",
       ({ sourceTurn }) => sourceTurn,
     ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAtCheckpoint",
       ({ checkpoint }) => checkpoint.sourceTurn,
     ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAfterCheckpoint",
       ({ checkpoint }) => checkpoint.sourceTurn,
     ),
@@ -2392,19 +2386,19 @@ function persistentAreaSourceTurnTranslationReplaySourceTurn(
   );
 }
 
-function persistentAreaSourceTurnTranslationReplayEntry(
-  replayPlan: TranslatingPersistentAreaMovementReplayPlan,
+function startTurnSaveDamageReplayEntry(
+  replayPlan: StartTurnSaveDamageReplayPlan,
 ): BattleTurnStartEntry {
   return Match.value(replayPlan).pipe(
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "turnBoundaryReplay",
       ({ entry }) => entry,
     ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAtCheckpoint",
       ({ checkpoint }) => checkpoint.entry,
     ),
-    byTranslatingPersistentAreaMovementReplayPlanKind(
+    byStartTurnSaveDamageReplayPlanKind(
       "advancedPrefixAfterCheckpoint",
       ({ checkpoint }) => checkpoint.entry,
     ),
@@ -2444,10 +2438,8 @@ function persistentAreaNeedsHolesResult<
     kind: "incomingStartTurnOccurrence",
     state,
     subject,
-    entry: persistentAreaSourceTurnTranslationReplayEntry(context.replayPlan),
-    sourceTurn: persistentAreaSourceTurnTranslationReplaySourceTurn(
-      context.replayPlan,
-    ),
+    entry: startTurnSaveDamageReplayEntry(context.replayPlan),
+    sourceTurn: startTurnSaveDamageReplaySourceTurn(context.replayPlan),
     occurrence: context.startTurnOccurrence,
     holes,
   });
@@ -2462,7 +2454,7 @@ function persistentAreaReplayPosition(
       "replayParent",
       ({ occurrence, replayPlan }) =>
         Match.value(replayPlan).pipe(
-          byTranslatingPersistentAreaMovementReplayPlanKind(
+          byStartTurnSaveDamageReplayPlanKind(
             "turnBoundaryReplay",
             ({
               completedPrefixHoleIds,
@@ -2480,11 +2472,11 @@ function persistentAreaReplayPosition(
               child: occurrence,
             }),
           ),
-          byTranslatingPersistentAreaMovementReplayPlanKind(
+          byStartTurnSaveDamageReplayPlanKind(
             "advancedPrefixAtCheckpoint",
             ({ checkpoint }) => ({ ...checkpoint, child: occurrence }),
           ),
-          byTranslatingPersistentAreaMovementReplayPlanKind(
+          byStartTurnSaveDamageReplayPlanKind(
             "advancedPrefixAfterCheckpoint",
             ({ checkpoint }) => ({ ...checkpoint, child: occurrence }),
           ),
@@ -2503,19 +2495,13 @@ function persistentAreaHandledPositionMatches(
     byPersistentAreaResolutionContextKind("standalone", () => false),
     byPersistentAreaResolutionContextKind("replayParent", ({ replayPlan }) =>
       Match.value(replayPlan).pipe(
-        byTranslatingPersistentAreaMovementReplayPlanKind(
-          "turnBoundaryReplay",
-          () => false,
-        ),
-        byTranslatingPersistentAreaMovementReplayPlanKind(
+        byStartTurnSaveDamageReplayPlanKind("turnBoundaryReplay", () => false),
+        byStartTurnSaveDamageReplayPlanKind(
           "advancedPrefixAtCheckpoint",
           ({ checkpoint }) =>
-            sameTranslatingPersistentAreaMovementSaveDamagePosition(
-              checkpoint,
-              position,
-            ),
+            sameStartTurnSaveDamagePosition(checkpoint, position),
         ),
-        byTranslatingPersistentAreaMovementReplayPlanKind(
+        byStartTurnSaveDamageReplayPlanKind(
           "advancedPrefixAfterCheckpoint",
           () => false,
         ),
@@ -2650,9 +2636,7 @@ function rolledPersistentAreaProcedureHoles(
           translatingPersistentArea.locatedEffect.effect,
           translatingPersistentArea.trigger,
           context.kind === "replayParent"
-            ? persistentAreaSourceTurnTranslationReplaySourceTurn(
-                context.replayPlan,
-              )
+            ? startTurnSaveDamageReplaySourceTurn(context.replayPlan)
             : undefined,
         ),
         damageHole: translatingPersistentAreaSaveDamageDamageRollHole(
@@ -2661,9 +2645,7 @@ function rolledPersistentAreaProcedureHoles(
           translatingPersistentArea.locatedEffect.effect,
           translatingPersistentArea.trigger,
           context.kind === "replayParent"
-            ? persistentAreaSourceTurnTranslationReplaySourceTurn(
-                context.replayPlan,
-              )
+            ? startTurnSaveDamageReplaySourceTurn(context.replayPlan)
             : undefined,
         ),
       }),
@@ -3629,9 +3611,7 @@ function persistentAreaConcentrationSavingThrowHole(
   context: PersistentAreaResolutionContext,
 ): BattleConcentrationSavingThrowHole {
   if (context.kind === "standalone") return base;
-  const sourceTurn = persistentAreaSourceTurnTranslationReplaySourceTurn(
-    context.replayPlan,
-  );
+  const sourceTurn = startTurnSaveDamageReplaySourceTurn(context.replayPlan);
   const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${context.occurrence.targetId}:${base.combatantId}`;
   return {
     ...base,

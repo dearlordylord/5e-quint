@@ -6,14 +6,17 @@
   in battle, through the spell procedure `persistentAreaSaveDamage`. At the start
   of each of its caster's turns the battle asks a new hole,
   `persistentAreaSourceTurnStrike`: answer `strikesEnemyWithinReach` with one of
-  its `candidateTargetIds`, `noEnemyWithinReach`, or `casterTooFarAway`, which
-  ends the spell. The bitten creature then makes its save. The hole
+  its `candidateTargetIds`, `noEnemyWithinReach`, or `casterTooFarAway` when the
+  caster is or was more than 300 feet away, which ends the spell. The bitten creature then makes its save. The hole
   `startTurnOccurrenceOrder` can list the bite, with the new occurrence kind of
   the same name, beside other effects of the turn's start. On a later turn
   `movableZoneReposition` moves the hound with a Magic action (ASSUMPTIONS A218).
   Its barking and its senses stay with the table.
 - A space that Guardian of Faith, Conjure Animals or Faithful Hound appears in is
   refused when `casterSightFacts` puts it beyond the spell's range.
+- A start of a turn that goes on after a Reaction to a failed save, such as one
+  against Cloudkill's fog, no longer brings earlier effects twice when it asks
+  another question, and can open a second Reaction window.
 - The act that moves a spell's area names that area in its summary, so two
   castings of one spell can be told apart.
 - Magic Circle runs in battle, through a new spell procedure,

@@ -135,6 +135,23 @@ const withMagicSuppressed = (
     }),
   });
 
+// Damage of its Hit Points and its maximum again kills it outright.
+const withDead = (
+  state: BattleState,
+  id: typeof spellTargetId,
+): BattleState => {
+  const creature = requireCombatant(state, id);
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(
+      id,
+      applyIsolatedHpDamageForTest(creature, 2 * TARGET_HP, {
+        deathFailuresAtZeroHp: 1,
+      }),
+    ),
+  };
+};
+
 const moveActs = (play: BattlePlay) =>
   discoverBattleActs(play.session).filter(
     ({ subject }) =>
@@ -345,15 +362,14 @@ describe("the hound's bite", () => {
   test.each([
     ["enclosed in a Resilient Sphere", withEnclosingBarrier],
     ["in the aura of an Antimagic Field", withMagicSuppressed],
+    ["that is dead", withDead],
   ])("can't reach a creature %s", (_where, putThere) => {
     const battle = withHound(houndBattle({ extraTargetIds: [bystanderId] }));
-    const asked = endedTurn(
-      endedTurn(
-        endedTurn(
-          changedBattle(battle, (state) => putThere(state, spellTargetId)),
-        ),
-      ),
+    let asked = changedBattle(battle, (state) =>
+      putThere(state, spellTargetId),
     );
+    // A dead creature takes no turn.
+    while (asked.pending === null) asked = endedTurn(asked);
     expect(
       askedHole(asked, "persistentAreaSourceTurnStrike").candidateTargetIds,
     ).toEqual([bystanderId]);
@@ -516,7 +532,7 @@ describe("the hound's move", () => {
     expect(hp(after)).toBe(TARGET_HP);
   });
 
-  test("isn't offered on another creature's turn or to an Incapacitated caster", () => {
+  test("isn't offered on another creature's turn, to an Incapacitated caster or in an Antimagic Field's aura", () => {
     expect(moveActs(endedTurn(nextOwnTurn()))).toEqual([]);
     const stunned = changedBattle(nextOwnTurn(), (state) => {
       const caster = requireCombatant(state, spellCasterId);
@@ -535,6 +551,10 @@ describe("the hound's move", () => {
       };
     });
     expect(moveActs(stunned)).toEqual([]);
+    const suppressed = changedBattle(nextOwnTurn(), (state) =>
+      withMagicSuppressed(state, spellCasterId),
+    );
+    expect(moveActs(suppressed)).toEqual([]);
   });
 });
 

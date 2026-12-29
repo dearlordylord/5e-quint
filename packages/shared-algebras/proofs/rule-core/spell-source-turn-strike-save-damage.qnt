@@ -16,8 +16,9 @@
 // who is an enemy of the caster, how far each creature is from a hound, and how
 // far the caster is from it.
 // ASSUMPTIONS.md A218: the hound bites whenever an enemy is near enough; two
-// hounds of one caster don't bite one creature on the same turn; and the
-// separation counts as the caster's turn starts.
+// hounds of one caster don't bite one creature on the same turn; and the table
+// says as the caster's turn starts how far apart the two have been since the
+// casting, at the most.
 
 module spellSourceTurnStrikeSaveDamage {
   type CreatureId = str
@@ -71,11 +72,11 @@ module spellSourceTurnStrikeSaveDamage {
       if (hound.id == id) { ...hound, struckThisTurn: Set(creature) } else hound),
   }
 
-  pure def staysWith(casterFeetFromHound: int): bool =
-    casterFeetFromHound <= SEPARATION_FEET
+  pure def staysWith(mostFeetFromHound: int): bool =
+    mostFeetFromHound <= SEPARATION_FEET
 
-  pure def afterSeparation(hounds: Set[Hound], id: HoundId, casterFeetFromHound: int): Set[Hound] =
-    if (staysWith(casterFeetFromHound)) hounds
+  pure def afterSeparation(hounds: Set[Hound], id: HoundId, mostFeetFromHound: int): Set[Hound] =
+    if (staysWith(mostFeetFromHound)) hounds
     else hounds.filter(hound => hound.id != id)
 
   // A Magic action on one of the caster's turns after that of the casting.
