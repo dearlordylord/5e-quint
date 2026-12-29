@@ -36,11 +36,10 @@
  "inputs": [
   [
    "magic-missile ogre ogre ogre",
-   "shield",
+   "decline counterspell",
    "dice 1 for=ogre",
    "dice 1 for=ogre",
-   "dice 1 for=ogre",
-   "?decline counterspell"
+   "dice 1 for=ogre"
   ]
  ],
  "known": {

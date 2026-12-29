@@ -1,0 +1,130 @@
+{
+  "formalRevision": "98f29445f47fd46476a46c90a4f75ac735c729fb",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "files": 382,
+  "collections": {
+    "cases": {
+      "actual-agreement": 299,
+      "known-divergence": 46,
+      "skip": 1,
+      "new-divergence": 0,
+      "infrastructure-failure": 0
+    },
+    "found": {
+      "known-divergence": 28,
+      "actual-agreement": 8,
+      "new-divergence": 0,
+      "skip": 0,
+      "infrastructure-failure": 0
+    }
+  },
+  "classification": {
+    "actual-agreement": 307,
+    "known-divergence": 74,
+    "skip": 1,
+    "new-divergence": 0,
+    "infrastructure-failure": 0
+  },
+  "staleHistoricalTexts": 7,
+  "changedClassifications": [
+    {
+      "case": "ask-mutual-warding-bond",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "ask-recast-warding-bond",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "ask-searing-smite",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "ask-shining-smite",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "port-attached-shares",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "port-confusion-monster",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "port-stake-charmed",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "port-tactical-master",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    },
+    {
+      "case": "F104-breath-weapon",
+      "before": "new-divergence",
+      "after": "known-divergence",
+      "reason": "at input 3 \"attack-action & species-dragonborn-breath-weapon/green cleric & d20 1 +1 for=cleric.dex & dice 10 10 & ?d20 1 +1 for=cleric.concentration\": TS [] Lean [- cleric has bless; - cleric has concentrating]"
+    },
+    {
+      "case": "F109-magic-missile",
+      "before": "new-divergence",
+      "after": "actual-agreement",
+      "reason": null
+    }
+  ],
+  "fixtureInputHashesMatch": true,
+  "engineHashesMatch": true,
+  "ledgerSha256": "1f3fd0b11c9b6d002ee61efd72caf7160cca75a13b24872c84ed94c0cede5112",
+  "commandExits": {
+    "gate": "0",
+    "cases": "1",
+    "found": "1",
+    "resource-observation": "0",
+    "compare-controls": "0",
+    "live-fuzz": "0",
+    "fixture-freeze": "0",
+    "engine-freeze": "0"
+  },
+  "randomRun": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "total": {
+      "battles": 3,
+      "reached": 3,
+      "agreed": 2,
+      "byFinding": {
+        "F74": 1
+      },
+      "newBattles": 0,
+      "stuck": 0,
+      "timedOut": 0,
+      "refused": 0,
+      "steps": 32,
+      "unsupported": {}
+    },
+    "ends": {
+      "last step": 3
+    },
+    "meaning": "Admitted histories; all command horizons, no native winner. Adapter admission fix legitimately changes seed3 roster.",
+    "recordedOpeningFailures": 0
+  }
+}
