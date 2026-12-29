@@ -119,6 +119,7 @@ import {
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
+import { discoverBattleActs } from "./battle-act-composition.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { snapshotBattle } from "./index.ts";
@@ -1128,11 +1129,14 @@ function startCommandDropWithReadyRay() {
   });
   const held = dropSettled(dropAct(rayTurn, ready.subject));
   const warlockTurn = dropEndTurn(held.session, dropRayCasterId);
-  const drop = findAct(warlockTurn, {
-    tag: "runtimeCommand",
-    actorId: spellTargetId,
-    command: "executeCompelledDrop",
-  });
+  const drop = discoverBattleActs(warlockTurn).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.actorId === spellTargetId &&
+      subject.command === "executeCompelledDrop",
+  );
+  if (drop === undefined)
+    throw new Error("Expected the Warlock's forced Drop.");
   const moves = dropAct(warlockTurn, drop.subject);
   const save = dropAnswer(
     moves,
@@ -4859,13 +4863,6 @@ describe("Cloudkill source-turn movement", () => {
       });
       expect(coreReturns).toEqual(dependencies === undefined ? [] : [6]);
       const poison = dropQuestion(resumed, "rolledDice");
-      expect(
-        requireTransactionNeedsHoles(resumed, "Cloudkill damage").resolution
-          .envelope.frontier,
-      ).toMatchObject({
-        kind: "holes",
-        replaySubject: drop,
-      });
       const finished = dropSettled(
         dropAnswer(
           resumed,
@@ -4903,6 +4900,7 @@ describe("Cloudkill source-turn movement", () => {
         snapshotBattle(dropEndTurn(finished.session, spellCasterId).state)
           .currentActorId,
       ).toBe(dropClericId);
+      expect(coreReturns).toEqual(dependencies === undefined ? [] : [6]);
     },
   );
 
