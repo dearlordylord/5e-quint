@@ -7,10 +7,12 @@ condition and applies the shared Prone range rule at a supplied 10 feet.
 
 The setup uses a level 9 Barbarian with Strength +4 and proficiency +4, a mastered
 Lance, and two supplied Extra Attack attacks in the same turn. The caller
-supplies Reckless Attack use and Brutal Strike availability. The 22 HP target
-starts standing at AC 15. The first attack declines Brutal Strike, deals 4 Lance
-damage, and uses Topple. The second attack declines another Topple in both cases.
+supplies Reckless Attack use and Brutal Strike availability. The 30 HP target
+starts standing at AC 15. The first attack declines Brutal Strike, deals 8 Lance
+damage (4 rolled plus 4 from Strength), and uses Topple. The second
+attack declines another Topple in both cases.
 
+[Weapon damage modifier](../../../../../.references/srd-5.2.1/playing-the-game.md#L1158) ·
 [Topple](../../../../../.references/srd-5.2.1/equipment.md#L110) ·
 [Lance](../../../../../.references/srd-5.2.1/equipment.md#L298) ·
 [Prone](../../../../../.references/srd-5.2.1/rules-glossary.md#L1189) ·
@@ -19,18 +21,18 @@ damage, and uses Topple. The second attack declines another Topple in both cases
 [Extra Attack](../../../../../.references/srd-5.2.1/classes.md#L290) ·
 [Brutal Strike](../../../../../.references/srd-5.2.1/classes.md#L308)
 
-## Observed at abe3d27632252a2ce7b288258c25890c40227ad3
+## Observed at 2868eb45785020d6bc881e6d846384649e2bf008
 
 | First Topple save | Next question | Second HP loss | Final target |
 | --- | --- | --- | --- |
-| Fails | `second attack`, one d20 | 4 | 14 HP, Prone, no Hamstring Blow |
-| Succeeds | `second forgo Advantage for Brutal Strike (Hamstring Blow)?`, accepted before the one-d20 question | 10 | 8 HP, standing, Speed reduced by 15 feet |
+| Fails | `second attack`, one d20 | 8 | 14 HP, Prone, no Hamstring Blow |
+| Succeeds | `second forgo Advantage for Brutal Strike (Hamstring Blow)?`, accepted before the one-d20 question | 14 | 8 HP, standing, Speed reduced by 15 feet |
 
-Both branches observe 18 HP and exactly 4 HP lost to the first attack before
+Both branches observe 22 HP and exactly 8 HP lost to the first attack before
 the next attack's first question. The one-die questions alone would miss the
 difference. In the causal control, dropping just the test-local grant changed
 question 7 of the failed-save branch to the Brutal Strike offer. The target
-still passed the Prone, 18 HP and first-loss assertions at that question.
+still passed the Prone, 22 HP and first-loss assertions at that question.
 
 This is one new shared ordered-hit interaction set with two executed variants
 and zero nested reaction depth. The mean level weight is 90.42 under
@@ -39,6 +41,16 @@ Attack 2, Extra Attack 5 and Brutal Strike 9. The fixture exercised no upgrades
 or Wish. This run establishes dialogue and consequences for supplied
 circumstances. Turn admission, spending availability, geometry, restore,
 Quint MBT, and MCP are outside the fixture's evidence.
+
+## Earlier result
+
+Independent review of `014bc125be29a9a64bb96faaf0cb37f15252b5f9` found
+that the fixture omitted the +4 Strength damage modifier. The earlier run
+exited 0 on that faulty setup. Its raw log remains at
+`/tmp/1349-topple-prone-evidence/offload.log` alongside the independent
+review at `/tmp/1349-topple-prone-independent-review.md`. The result above uses
+the required weapon damage modifier and starts the target at 30 HP so it
+survives both branches.
 
 ## Reproduction
 
@@ -59,9 +71,9 @@ question of the second attack with expected `second attack` and observed
 `second forgo Advantage for Brutal Strike (Hamstring Blow)?`.
 
 The original fixture SHA-256
-`d9909afa1fde9b166f071a3d5cc3479cf6ab8ca7d2eee11e5ef393f483816beb`
+`c52e9919a96176c32985e1fa5037add0d036ca064ffc1b1539b109c8fb8c7c6d`
 was restored after the control. The mutated fixture hash was
-`c9fad4cecf09f80303b06d91443ad461ebe4df19fec8ae11ff37b854a679038b`.
+`e69bd39f51fb336cceef74ba1d6928e26aac939f97ad3c50d7a9c90e8c1321b6`.
 Core and rule file hashes matched before and after. The local raw log at
-`/tmp/1349-topple-prone-evidence/offload.log` has SHA-256
-`5b7b29ad475a5f47674a3d695a3a5071af50454050550810389176fd4fea0709`.
+`/tmp/1349-topple-prone-lawful-evidence/offload.log` has SHA-256
+`587d10204dc67316f348a5870c06692fc8596d9bab434fc5fd6586ff466c1ac3`.
