@@ -25,3 +25,11 @@ with_resource_lock_owner scripts/with-mbt-lock.sh env CI=1 NO_COLOR=1 \
   src/tactical-shift-core-return.mbt.test.ts \
   -t 'Shield against the same selected Ready Ray' --maxWorkers=1
 ```
+
+## Candidate 5a9
+
+Runtime `5a9e4017eb59490611e0157c7b3c139d771e1a72` and unchanged bridge `7cf82875f975b0b05c18bf09fb68e4747cf77054` were combined in `ebc5029c3145f3e160163bc2e487daef7fe3fbab`. The two source blobs match the bridge freeze exactly. The model is `0200a34f2f199278017df3f41d73e8111fc5ad91` and the driver is `3f07dc70d23fb29deeec87432f0880c5d2e61e34`. Running the same locked ARM reproducer without the title filter passed all six earlier traces. [ARM log](candidate-5a9-arm.log) and [completed-trace receipt](candidate-5a9-reach.jsonl)
+
+Both Shield traces matched initialization and submitted the accepted Ray roll of 14. The first returned decision diverged at `doAnswerAttack`. The Runtime published `attackHit` with two Fighter `castTriggeredReactionSpell` options. The model expected one. The driver reported Shield paid with `spellSlot` from the first matching invocation, where the model expected `spellAccessFreeCast`. The Fighter still had 18 HP, AC 10, one free Shield use, an unspent Pact slot and an available Reaction.
+
+Magic Initiate allows the same prepared spell to be cast free or with any available spell slot. This fixture has both resources. The singleton expectation and first-match payment projection therefore do not test the full legal decision. Both traces stopped before restoration, refusal, correction or payment. Neither Shield trace reached a final hit decision, healing or End Turn. Candidate types were outside this run. [SRD Magic Initiate](../../../../../../.references/srd-5.2.1/feats.md#magic-initiate)
