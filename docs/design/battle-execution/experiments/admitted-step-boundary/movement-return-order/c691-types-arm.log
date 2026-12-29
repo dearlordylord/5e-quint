@@ -1,0 +1,26 @@
+[offload] dependencies installed in 5s
+aarch64
+v24.22.3
+c69119b0cbb8257506229fbd30320d84df976494
+295fbf030b4212afc1f03d5c2232143aea876e43
+31f0a99d73e1a471d994a2fb0991c307c7e8a0b2
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:52:20Z holder: 2026-12-29T14:49:36Z pid=1671174 event=broad-workspace-check command=bash;2026-12-29T14:50:06Z pid=1672558 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:53:09Z after 49399ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-movement-order-quint-295/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/movement-return-order.mbt.test.ts(926,7): error TS2322: Type '() => SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type '() => Promise<SimpleDriver<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>> | SimpleDriver<...'.
+  Type 'SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type 'Promise<SimpleDriver<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>> | SimpleDriver<...>'.
+    Type 'SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type 'SimpleDriver<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type 'SimpleDriverHooks<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        The types returned by 'getState().secondWindUses' are incompatible between these types.
+          Type '(number & Brand<"ResourceCount">) | undefined' is not assignable to type 'number'.
+            Type 'undefined' is not assignable to type 'number'.
+/tmp/1349-movement-order-quint-295/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2
+[offload] exit 2 after 204s on 16-core server
+[offload] changed files brought back

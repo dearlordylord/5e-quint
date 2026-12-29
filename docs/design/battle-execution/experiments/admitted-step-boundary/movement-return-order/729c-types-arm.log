@@ -1,0 +1,23 @@
+aarch64
+v24.22.3
+729c3f7b9a004d2e539004bed3901c769bb94a6d
+406b6291a482ff72bd9bd40548daf161bec147be
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:49:46Z holder: 2026-12-29T14:48:39Z pid=1667862 event=broad-workspace-check command=pnpm;2026-12-29T14:49:36Z pid=1671174 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:50:06Z after 20213ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-movement-order-quint/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/movement-return-order.mbt.test.ts(917,7): error TS2322: Type '() => SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type '() => Promise<SimpleDriver<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>> | SimpleDriver<...'.
+  Type 'SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type 'Promise<SimpleDriver<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>> | SimpleDriver<...>'.
+    Type 'SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type 'SimpleDriver<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type 'SimpleDriver<{ question: string; owner: string; actor: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }, DefinedSimpleActions<...>>' is not assignable to type 'SimpleDriverHooks<{ actor: string; question: string; owner: string; hp: number; speed: number; spent: number; movements: { mover: string; cost: number; spendsTurnMovement: boolean; }[]; druidConcentrating: boolean; ... 9 more ...; bonusActionAvailable: boolean; }>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        The types returned by 'getState().secondWindUses' are incompatible between these types.
+          Type '(number & Brand<"ResourceCount">) | undefined' is not assignable to type 'number'.
+            Type 'undefined' is not assignable to type 'number'.
+/tmp/1349-movement-order-quint/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2
+[offload] exit 2 after 181s on 16-core server
+[offload] changed files brought back
