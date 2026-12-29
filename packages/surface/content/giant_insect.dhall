@@ -4,11 +4,9 @@
 -- The Giant Insect stat block ships inline with the spell; AC, HP, the
 -- number of attacks of its Multiattack and its attacks' damage scale with
 -- the spell's level. The giant centipede, spider or wasp is a cast-time
--- choice. Only the wasp has a Fly Speed, and only the spider has Web Bolt,
--- so each mode option supplies the speeds and the actions.
---
--- PARTIAL — left out, because no field can state it truly:
--- * Venomous Spew, the Bonus Action of the centipede.
+-- choice. Only the wasp has a Fly Speed, only the spider has Web Bolt and
+-- only the centipede has a Bonus Action, Venomous Spew, so each mode option
+-- supplies the speeds, the actions and the Bonus Actions.
 
 -- Dhall wants one type for every damage amount and for every hit effect.
 let Scaling =
@@ -95,6 +93,38 @@ let webBolt
               { kind = "reduce_speed_to_zero"
               , expiresAt = { kind = "source_next_turn_start" }
               }
+          ]
+      }
+
+let Save =
+      { name : Text
+      , ability : Text
+      , dc : { kind : Text }
+      , target : { kind : Text, rangeFeet : Natural, visibility : Text }
+      , onFail : { kind : Text, condition : Text, duration : Text }
+      , onSuccess : { kind : Text }
+      }
+
+let BonusActions = { saves : List Save }
+
+let venomousSpew
+    : BonusActions
+    = { saves =
+          [ { name = "Venomous Spew"
+            , ability = "con"
+            , dc = { kind = "caster_spell_save_dc" }
+            , target =
+                { kind = "one_creature_in_range"
+                , rangeFeet = 10
+                , visibility = "creature_can_see"
+                }
+            , onFail =
+                { kind = "apply_condition"
+                , condition = "poisoned"
+                , duration = "start_of_source_next_turn"
+                }
+            , onSuccess = { kind = "none" }
+            }
           ]
       }
 
@@ -187,6 +217,7 @@ let giantInsect =
                     , overrides =
                         { speeds = [ speed "walk", speed "climb" ]
                         , actions = actionsWith [ "Poison Jab" ] [ poisonJab ]
+                        , bonusActions = Some venomousSpew
                         }
                     }
                   , { id = "spider"
@@ -197,6 +228,7 @@ let giantInsect =
                             actionsWith
                               [ "Poison Jab", "Web Bolt" ]
                               [ poisonJab, webBolt ]
+                        , bonusActions = None BonusActions
                         }
                     }
                   , { id = "wasp"
@@ -205,6 +237,7 @@ let giantInsect =
                         { speeds =
                             [ speed "walk", speed "climb", speed "fly" ]
                         , actions = actionsWith [ "Poison Jab" ] [ poisonJab ]
+                        , bonusActions = None BonusActions
                         }
                     }
                   ]

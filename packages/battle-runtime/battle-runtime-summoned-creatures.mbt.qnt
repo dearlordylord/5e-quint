@@ -1,10 +1,12 @@
 // -*- mode: Bluespec; -*-
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.CREATURE_SUMMONING
+// KERNEL-COVERAGE: qnt-owner BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-creature-summoning
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-creature-summoning
 
 module battleRuntimeSummonedCreaturesMbt {
   import spellCreatureSummoning.* from "../shared-algebras/proofs/rule-core/spell-creature-summoning"
+  import statBlockBonusActionEffects.* from "../shared-algebras/proofs/rule-core/stat-block-bonus-action-effects"
 
   // RAW anchor: .references/srd-5.2.1/spells.md, "Find Steed": range 30 feet,
   // "the steed is replaced by the new one", and "The steed disappears if it
@@ -15,7 +17,8 @@ module battleRuntimeSummonedCreaturesMbt {
   // Two casters summon steeds and insects in a fight with a monster. Each step
   // is something that the creature whose turn it is does: cast a spell, end its
   // Concentration, strike another creature dead, or end its turn. A summoned
-  // creature can strike its own caster, and then disappears on its own turn.
+  // creature can strike its own caster, and then disappears on its own turn. A
+  // centipede can also spew venom at the monster, once on each of its turns.
 
   pure val MONSTER = "monster"
   pure val CASTERS = Set("first caster", "second caster")
@@ -29,6 +32,10 @@ module battleRuntimeSummonedCreaturesMbt {
     qActed: bool,
     qRefused: bool,
     qConcentrating: Set[str],
+    qCentipedes: Set[str],
+    qSpewer: Taker,
+    qPoisoners: Set[str],
+    qOffersSpew: bool,
   }
 
   var qState: SummoningWitnessState
@@ -73,6 +80,31 @@ module battleRuntimeSummonedCreaturesMbt {
     battle.foldl([], (order, creature) =>
       order.append(if (creature.id == id) { ...creature, dead: true } else creature))
 
+  pure val NO_BONUS_ACTION_YET: Taker =
+    { uses: AtWill, canAct: true, limit: Unlimited, spent: NOTHING_SPENT }
+
+  // The venom of an insect that has left goes with it.
+  action goesOn(state: SummoningWitnessState): bool = {
+    val there = state.qBattle.foldl(Set(), (ids, creature) => ids.union(Set(creature.id)))
+    val centipedes = state.qCentipedes.intersect(there)
+    qState' = {
+      ...state,
+      qCentipedes: centipedes,
+      qPoisoners: poisonersStillThere(state.qPoisoners, there),
+      qOffersSpew:
+        centipedes.contains(state.qTurnOf) and canTakeBonusActionEffect(state.qSpewer),
+    }
+  }
+
+  // The turn goes on to this creature.
+  pure def withTurnOf(state: SummoningWitnessState, id: str): SummoningWitnessState = {
+    ...state,
+    qTurnOf: id,
+    qActed: false,
+    qSpewer: { ...state.qSpewer, spent: NOTHING_SPENT },
+    qPoisoners: poisonersAfterTurnStarts(state.qPoisoners, id),
+  }
+
   // Whose turn comes after this creature's: the next one in the order before
   // anybody left it that is still in the battle and alive.
   pure def turnAfter(order: Battle, remaining: Battle, id: str): str = {
@@ -82,12 +114,30 @@ module battleRuntimeSummonedCreaturesMbt {
     later.select(creature => remaining.has(creature.id) and not(isDead(remaining, creature.id)))[0].id
   }
 
-  action init = qState' = {
-    qBattle: [joined("first caster", 20), joined(MONSTER, 10), joined("second caster", 9)],
-    qTurnOf: "first caster",
-    qActed: false,
-    qRefused: false,
-    qConcentrating: Set(),
+  // Half of the fights begin with a centipede that the first caster just summoned,
+  // which few other traces come to.
+  action init = {
+    val battle = [joined("first caster", 20), joined(MONSTER, 10), joined("second caster", 9)]
+    val casting: Casting = {
+      summoner: "first caster",
+      spell: "giant insect",
+      creature: "summoned",
+      form: 1,
+      distanceFeet: 5,
+      seen: true,
+    }
+    nondet withCentipede = oneOf(Bool)
+    goesOn({
+      qBattle: if (withCentipede) battleAfterCasting(battle, casting, GIANT_INSECT) else battle,
+      qTurnOf: "first caster",
+      qActed: withCentipede,
+      qRefused: false,
+      qConcentrating: if (withCentipede) Set("first caster") else Set(),
+      qCentipedes: if (withCentipede) Set("summoned") else Set(),
+      qSpewer: NO_BONUS_ACTION_YET,
+      qPoisoners: Set(),
+      qOffersSpew: false,
+    })
   }
 
   action doCast = all {
@@ -112,7 +162,7 @@ module battleRuntimeSummonedCreaturesMbt {
     val before =
       if (insect) battleAfterConcentrationEnds(qState.qBattle, Set(casting.summoner))
       else qState.qBattle
-    qState' = {
+    goesOn({
       ...qState,
       qActed: legal,
       qRefused: not(legal),
@@ -121,17 +171,24 @@ module battleRuntimeSummonedCreaturesMbt {
       qConcentrating:
         if (legal and insect) qState.qConcentrating.union(Set(casting.summoner))
         else qState.qConcentrating,
-    },
+      // Its name was free before the cast, or that of a creature it replaces.
+      qCentipedes:
+        if (not(legal)) qState.qCentipedes
+        else if (insect and form == 1) qState.qCentipedes.union(Set(creature))
+        else qState.qCentipedes.exclude(Set(creature)),
+      qPoisoners:
+        if (legal) qState.qPoisoners.exclude(Set(creature)) else qState.qPoisoners,
+    }),
   }
 
   action doEndConcentration = all {
     qState.qConcentrating.contains(qState.qTurnOf),
-    qState' = {
+    goesOn({
       ...qState,
       qRefused: false,
       qBattle: battleAfterConcentrationEnds(qState.qBattle, Set(qState.qTurnOf)),
       qConcentrating: qState.qConcentrating.exclude(Set(qState.qTurnOf)),
-    },
+    }),
   }
 
   action doStrikeDead = all {
@@ -151,28 +208,47 @@ module battleRuntimeSummonedCreaturesMbt {
           qState.qConcentrating.intersect(Set(target))
         )
       val stays = after.has(qState.qTurnOf)
-      qState' = {
+      val struck = {
+        ...qState,
         qBattle: after,
-        qTurnOf:
-          if (stays) qState.qTurnOf else turnAfter(qState.qBattle, after, qState.qTurnOf),
-        qActed: stays,
+        qActed: true,
         qRefused: false,
         qConcentrating: qState.qConcentrating.exclude(Set(target)),
-      },
+      }
+      goesOn(
+        if (stays) struck
+        else withTurnOf(struck, turnAfter(qState.qBattle, after, qState.qTurnOf))
+      ),
     },
   }
 
-  action doEndTurn = qState' = {
-    ...qState,
-    qTurnOf: turnAfter(qState.qBattle, qState.qBattle, qState.qTurnOf),
-    qActed: false,
-    qRefused: false,
+  action doSpew = all {
+    qState.qOffersSpew,
+    nondet succeeded = oneOf(Bool)
+    nondet inRange = oneOf(Bool)
+    val legal = canSpewAt(if (inRange) SPEW_RANGE_FEET else SPEW_RANGE_FEET + 5, false, true, false)
+    goesOn(
+      if (not(legal)) { ...qState, qRefused: true }
+      else {
+        ...qState,
+        qRefused: false,
+        qSpewer: afterTakingBonusActionEffect(qState.qSpewer),
+        qPoisoners: poisonersAfterSave(qState.qPoisoners, qState.qTurnOf, succeeded),
+      }
+    ),
   }
+
+  action doEndTurn =
+    goesOn(withTurnOf(
+      { ...qState, qRefused: false },
+      turnAfter(qState.qBattle, qState.qBattle, qState.qTurnOf)
+    ))
 
   action step = any {
     doCast,
     doEndConcentration,
     doStrikeDead,
+    doSpew,
     doEndTurn,
   }
 }

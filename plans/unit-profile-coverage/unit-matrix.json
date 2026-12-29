@@ -16968,6 +16968,18 @@
             "runtime": "battle",
             "status": "covered",
             "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies or when the spell ends"
+          },
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or giving a creature a condition until the end of the summoner's next turn or the start of its own, on the creature's own turn or its rider's"
+          },
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A summoned creature regains as many Hit Points as its summoner regains from a level 1+ spell, if the two are near enough"
           }
         ],
         "profileId": "spell.invocation-creature-summoning",
@@ -62147,14 +62159,11 @@
       "sourceRecordPath": "packages/surface/content/cure_wounds.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.hit-point-restoration"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/steed-bonus-actions-played.test.ts"
+        ]
       },
       "unitId": "cure_wounds"
     },
@@ -64919,22 +64928,6 @@
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future steed owner",
-              "reason": "No healing owner shares a spell's healing with a creature beside its target yet."
-            },
-            "mechanic": "Life Bond, which heals the steed when its caster regains Hit Points from a spell within 5 feet of it"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
-              "owner": "future steed owner",
-              "reason": "The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them."
-            },
-            "mechanic": "the Bonus Action of each creature type: Fell Glare, Fey Step and Healing Touch, which recharge after a Long Rest"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
               "owner": "future Character Sheet steed owner",
               "reason": "The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster."
             },
@@ -64962,7 +64955,9 @@
           "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A215)",
           "another casting replaces the steed",
           "the steed disappears when it drops to 0 Hit Points or its caster dies",
-          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)"
+          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)",
+          "Life Bond: the steed regains as many Hit Points as its caster does from a level 1+ spell while the table reports it within 5 feet",
+          "the Bonus Action of each creature type, once a battle: Fell Glare, Fey Step and Healing Touch, on the steed's own turn or, ridden, on its caster's (ASSUMPTIONS A214)"
         ],
         "tag": "profile-subset-supported"
       },
@@ -65037,7 +65032,8 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/find-steed-played.test.ts",
-          "packages/mcp/src/mounted-combat-played.test.ts"
+          "packages/mcp/src/mounted-combat-played.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts"
         ]
       },
       "unitId": "find_steed"
@@ -73800,6 +73796,7 @@
           "packages/mcp/src/radiant-strikes-play.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
@@ -83860,17 +83857,9 @@
         "battleReadinessClosure": {
           "kind": "companion-control-boundary",
           "owner": "battle-runtime creature summoning owner plus table and controller of the insect",
-          "reason": "The runtime owns spell admission, resource spend, the caster's sight of the space, the insect's Stat Block, turn, attacks and disappearance. The insect's space and id, the caster's view of that space, and what the insect does on its turn are the table's."
+          "reason": "The runtime owns spell admission, resource spend, the caster's sight of the space, the insect's Stat Block, turn, attacks, Bonus Action and disappearance. The insect's space and id, the caster's view of that space, and what the insect does on its turn are the table's."
         },
         "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
-              "owner": "future owner of summoned creatures' Bonus Actions",
-              "reason": "The Surface record leaves this action out, so the centipede's Stat Block doesn't offer it."
-            },
-            "mechanic": "the centipede's Venomous Spew, a Bonus Action whose failed save gives the Poisoned condition"
-          },
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
@@ -83923,6 +83912,7 @@
           "Multiattack: attacks equal to half the spell's level, rounded down, with Poison Jab and, for the spider, Web Bolt in any mix",
           "Poison Jab and Web Bolt with the caster's spell attack modifier and the spell's level in their damage",
           "Web Bolt reduces its target's Speed to 0 until the start of the insect's next turn",
+          "the centipede's Venomous Spew, a Bonus Action on each of its turns: one creature within 10 feet that it sees makes a Constitution save against the caster's spell save DC, or is Poisoned until the start of the insect's next turn",
           "the insect disappears when it drops to 0 Hit Points or when the spell ends, as another casting or lost Concentration ends it (ASSUMPTIONS A222)"
         ],
         "tag": "profile-subset-supported"

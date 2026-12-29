@@ -27,7 +27,11 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import {
   checkpointOf,
+  conditionsOf,
   creatureOf,
+  does,
+  labelsOf,
+  makesSave,
   nextTurn,
   SORCERER,
   SORCERER_WISHES,
@@ -43,6 +47,7 @@ const OGRES_HIT_POINTS = 68;
 const OGRES_SPEED = 40;
 const TOO_FAR =
   "Attack target is outside the selected attack's supported target constraint.";
+const VENOMOUS_SPEW = "Venomous Spew";
 const CAST_REACTION_SPELL = "castTriggeredReactionSpell";
 
 /** The tools make the Druid and the Sorcerer, who act before the Ogre. */
@@ -146,6 +151,13 @@ const attacks = (
   answers: readonly Answer[],
 ) =>
   table.act(casts(attack), [attacksFrom(targetId, distanceFeet), ...answers]);
+
+/** From the Ogre's turn, in which its venom lasts, to the insect's. */
+async function startsRoundAgain(table: Table) {
+  const druidsTurn = await nextTurn(table);
+  expect(conditionsOf(druidsTurn, OGRE)).toEqual(["poisoned"]);
+  return nextTurn(table);
+}
 
 const summaries = async (table: Table) =>
   (await table.acts()).map(({ summary }) => summary);
@@ -254,6 +266,17 @@ describe.each(SURFACES)("Giant Insect played on the %s surface", (surface) => {
           summary.includes("Web Bolt"),
         ),
       ).toBe(false);
+      // "The target has the Poisoned condition until the start of the insect's
+      // next turn."
+      const spewed = await does(table, VENOMOUS_SPEW, [makesSave(OGRE, 2)]);
+      expect(conditionsOf(spewed, OGRE)).toEqual(["poisoned"]);
+      expect(labelsOf(spewed)).not.toContain(VENOMOUS_SPEW);
+      await nextTurn(table);
+      await nextTurn(table);
+      const centipedesTurn = await startsRoundAgain(table);
+      expect(conditionsOf(centipedesTurn, OGRE)).toEqual([]);
+      const saved = await does(table, VENOMOUS_SPEW, [makesSave(OGRE, 15)]);
+      expect(conditionsOf(saved, OGRE)).toEqual([]);
       await table.endTurn();
       await table.endTurn();
       const dropped = await attacks(table, "Greatclub", SECOND_INSECT, 5, [
@@ -325,6 +348,27 @@ describe.each(SURFACES)("Giant Insect played on the %s surface", (surface) => {
       await refuses(table, attacks(table, "Poison Jab", OGRE, 15, []), TOO_FAR);
       await cancelsAction(table);
       await refuses(table, attacks(table, "Web Bolt", OGRE, 65, []), TOO_FAR);
+      await cancelsAction(table);
+      await table.goesOn();
+    }),
+  );
+
+  it(
+    "refuses each wrong Venomous Spew, and the battle goes on without it",
+    plays(surface, async (table) => {
+      await table.act(castAt(4), [appears("centipede")]);
+      await table.endTurn();
+      await refusesEach(table, VENOMOUS_SPEW, [
+        [makesSave(INSECT, 2), "one of the creatures that the question lists"],
+        [
+          makesSave(OGRE, 2, { rangeFeet: 15 }),
+          "the table-supplied target evidence",
+        ],
+        [
+          makesSave(OGRE, 2, { targetId: DRUID }),
+          "the table-supplied target evidence",
+        ],
+      ]);
       await cancelsAction(table);
       await table.goesOn();
     }),

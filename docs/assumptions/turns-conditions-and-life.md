@@ -82,6 +82,7 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Assumption:** The spell that keeps a creature in the battle (Giant Insect) is an effect on that creature. The creature disappears once the effect is gone: when its caster stops concentrating, when the duration is over, or when Dispel Magic ends the spell on the creature. What the creature's own attacks and Bonus Actions left on others goes with it.
 
+- **Venomous Spew:** Like Fell Glare (A214), it isn't magical, so Magic Resistance gives no Advantage on the save, and it can target the insect's own caster.
 - **At 0 Hit Points:** The creature disappears, and its caster's Concentration goes on until the caster ends it or it is broken.
 - **When its caster leaves:** A creature whose spell needs its caster's Concentration leaves the battle with a caster whom the table takes out of it.
 - **Commands:** What the creature does on its turn is what its caster commands, which takes no action. When its caster commands nothing, the table takes the Dodge action for it and moves it out of danger. Whether it hears its caster, and what danger is, are for the table to say.

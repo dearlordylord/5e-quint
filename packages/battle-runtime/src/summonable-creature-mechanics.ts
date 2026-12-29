@@ -29,10 +29,11 @@ import type {
 
 import { optionalProperty } from "./optional-property.ts";
 import type { SummoningCast } from "./procedure-execution/spell-execution-vocabulary.ts";
-import type {
-  BattleStatBlockRuntimeProcedure,
-  BattleStatBlockRuntimeSpeed,
-  StatBlockBonusActionEffect,
+import {
+  STAT_BLOCK_BONUS_ACTION_CONDITIONS,
+  type BattleStatBlockRuntimeProcedure,
+  type BattleStatBlockRuntimeSpeed,
+  type StatBlockBonusActionEffect,
 } from "./stat-block-execution-state.ts";
 import { creatureAttackRollMechanicsAreSupported } from "./statblock-attack-execution-mechanics.ts";
 
@@ -306,9 +307,10 @@ function settledAttack(
     : null;
 }
 
-/** A Bonus Action the creature takes once, until a Long Rest. */
 type SettledBonusAction = {
   readonly name: string;
+  /** Taken once, until a Long Rest, or once on each turn. */
+  readonly uses: "oncePerLongRest" | "atWill";
   readonly effect: StatBlockBonusActionEffect;
 };
 
@@ -336,41 +338,72 @@ function settledBonusAction(
   }: CreatureNamedSaveGate | CreatureNamedSupport,
   effect: StatBlockBonusActionEffect | null,
 ): SettledBonusAction | null {
-  return effect === null ||
-    limitedUse?.kind !== "recharge_after_long_rest" ||
-    multiattackCount !== undefined
+  const uses = settledUses(limitedUse);
+  return effect === null || uses === null || multiattackCount !== undefined
     ? null
-    : { name, effect };
+    : { name, uses, effect };
 }
 
-/** A save or have a condition until the end of the caster's next turn. */
+function settledUses(
+  limitedUse: CreatureNamedSaveGate["limitedUse"],
+): SettledBonusAction["uses"] | null {
+  if (limitedUse === undefined) return "atWill";
+  return limitedUse.kind === "recharge_after_long_rest"
+    ? "oncePerLongRest"
+    : null;
+}
+
+/** A save or have a condition for a while. */
 function saveEffect(
   save: CreatureNamedSaveGate,
   cast: SummoningCast,
 ): StatBlockBonusActionEffect | null {
   if (!("target" in save)) return null;
   const { ability, dc, target, onFail, onSuccess } = save;
-  return dc.kind === "caster_spell_save_dc" &&
+  const failure = failedSaveCondition(onFail);
+  return failure !== null &&
+    dc.kind === "caster_spell_save_dc" &&
     target.kind === "one_creature_in_range" &&
     target.visibility === "creature_can_see" &&
-    frightensUntilCastersNextTurnEnds(onFail) &&
     onSuccess.kind === "none"
     ? {
         kind: "savingThrowCondition",
         ability,
         dc: cast.spellSaveDc,
-        condition: "frightened",
+        ...failure,
         rangeFeet: movementFeet(target.rangeFeet),
       }
     : null;
 }
 
-const frightensUntilCastersNextTurnEnds = (
+type SavingThrowCondition = Extract<
+  StatBlockBonusActionEffect,
+  { readonly kind: "savingThrowCondition" }
+>;
+
+function failedSaveCondition(
   effect: CreatureNamedSaveGate["onFail"],
-): boolean =>
-  effect.kind === "apply_condition" &&
-  effect.condition === "frightened" &&
-  effect.duration === "end_of_caster_next_turn";
+): Pick<SavingThrowCondition, "condition" | "until"> | null {
+  if (effect.kind !== "apply_condition") return null;
+  const condition = STAT_BLOCK_BONUS_ACTION_CONDITIONS.find(
+    (supported) => supported === effect.condition,
+  );
+  const until = conditionEnd(effect.duration);
+  return condition === undefined || until === null
+    ? null
+    : { condition, until };
+}
+
+function conditionEnd(
+  duration: Extract<
+    CreatureNamedSaveGate["onFail"],
+    { readonly kind: "apply_condition" }
+  >["duration"],
+): SavingThrowCondition["until"] | null {
+  // A spell's creature calls its caster "you".
+  if (duration === "end_of_caster_next_turn") return "summonerNextTurnEnd";
+  return duration === "start_of_source_next_turn" ? "ownNextTurnStart" : null;
+}
 
 function supportEffect(
   support: CreatureNamedSupport,

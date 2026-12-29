@@ -1333,6 +1333,8 @@ type EffectAtom =
         | "spell_duration"
         | "until_long_rest_or_greater_restoration"
         | "start_of_caster_next_turn"
+        /** The next turn of the creature that did it, not of a spell's caster. */
+        | "start_of_source_next_turn"
         | Pick<DurationValue, "unit" | "amount">;
     }
   | {
@@ -3876,6 +3878,7 @@ const SpellApplyConditionEffectSchema = Schema.Struct({
     Schema.Union([
       RelativeConditionDurationSchema,
       Schema.Literal("start_of_caster_next_turn"),
+      Schema.Literal("start_of_source_next_turn"),
       Schema.Struct({
         unit: DurationValueSchema.fields.unit,
         amount: DurationValueSchema.fields.amount,

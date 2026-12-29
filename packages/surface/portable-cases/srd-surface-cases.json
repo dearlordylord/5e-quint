@@ -43708,6 +43708,30 @@
                             "name": "Poison Jab"
                           }
                         ]
+                      },
+                      "bonusActions": {
+                        "saves": [
+                          {
+                            "name": "Venomous Spew",
+                            "ability": "con",
+                            "dc": {
+                              "kind": "caster_spell_save_dc"
+                            },
+                            "onFail": {
+                              "kind": "apply_condition",
+                              "condition": "poisoned",
+                              "duration": "start_of_source_next_turn"
+                            },
+                            "onSuccess": {
+                              "kind": "none"
+                            },
+                            "target": {
+                              "kind": "one_creature_in_range",
+                              "rangeFeet": 10,
+                              "visibility": "creature_can_see"
+                            }
+                          }
+                        ]
                       }
                     }
                   },

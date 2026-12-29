@@ -10847,16 +10847,27 @@
           "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.test.ts"
         },
         {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+        },
+        {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
           "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-creature-summoning"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
-        "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -10866,9 +10877,10 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/spells.md#Giant Insect",
         ".references/srd-5.2.1/playing-the-game.md#Bonus Actions"
       ],
-      "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or frightening a creature until the end of the summoner's next turn, on the creature's own turn or its rider's"
+      "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or giving a creature a condition until the end of the summoner's next turn or the start of its own, on the creature's own turn or its rider's"
     },
     {
       "id": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
@@ -20779,8 +20791,11 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "Random turns of two casters, their steeds and a monster: castings from near and too far away, hits that kill a caster or a steed, also on a steed's own turn, checked against the summoning model through the acts that the battle offers.",
-      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "evidence": "Random turns of two casters, their steeds and insects, and a monster: castings from near and too far away, hits that kill a caster or a summoned creature, also on its own turn, and a centipede's venom, checked against the summoning model through the acts that the battle offers.",
+      "obligationIds": [
+        "BATTLE.SPELL.CREATURE_SUMMONING",
+        "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT"
+      ],
       "ownerPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
       "role": "mbt-fixture"
     },
@@ -20950,13 +20965,13 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "Models what is left of a creature's turn for a Bonus Action of its Stat Block, its one use, the ranges of its healing, teleport and saving throw, and how long the condition of a failed save lasts.",
+      "evidence": "Models what is left of a creature's turn for a Bonus Action of its Stat Block, its one use or its use on each turn, the ranges of its healing, teleport and saving throw, and how long the condition of a failed save lasts.",
       "obligationIds": ["BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Run-block evidence for the one use, one Bonus Action beside a move and an action, the effects that limit a turn, the three ranges, and a condition that lasts until the end of the summoner's next turn.",
+      "evidence": "Run-block evidence for the one use and the use on each turn, one Bonus Action beside a move and an action, the effects that limit a turn, the four ranges, and conditions that last until the end of the summoner's next turn or the start of the creature's own.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects-examples.qnt",
       "role": "proof-only"

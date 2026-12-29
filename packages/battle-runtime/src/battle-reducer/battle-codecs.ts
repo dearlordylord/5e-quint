@@ -16,7 +16,11 @@ import {
   StatBlockSpellcastingGroupOrdinal,
   StatBlockSpellcastingInvocationOrdinal,
 } from "../identity.ts";
-import { statBlockSpellcastingGroupPoolRefs } from "../stat-block-execution-state.ts";
+import {
+  STAT_BLOCK_BONUS_ACTION_CONDITION_ENDS,
+  STAT_BLOCK_BONUS_ACTION_CONDITIONS,
+  statBlockSpellcastingGroupPoolRefs,
+} from "../stat-block-execution-state.ts";
 import {
   STAT_BLOCK_SPELL_INVOCATION_UNSUPPORTED_REASONS,
   isStatBlockSpellCastProcedureExecution,
@@ -8355,7 +8359,8 @@ const StatBlockBonusActionEffectProcedureSchema = Schema.Struct({
       kind: Schema.Literal("savingThrowCondition"),
       ability: AbilitySchema,
       dc: DifficultyClass,
-      condition: Schema.Literal("frightened"),
+      condition: Schema.Literals(STAT_BLOCK_BONUS_ACTION_CONDITIONS),
+      until: Schema.Literals(STAT_BLOCK_BONUS_ACTION_CONDITION_ENDS),
       rangeFeet: MovementFeet,
     }),
     Schema.Struct({

@@ -116,20 +116,22 @@ function summonableCreatureProjection(
           resourceRefs: [],
           ...optionalProperty("traitAttackRollModes", attackRollModes),
         })),
-        ...bonusActions.map(({ effect }, index) => ({
+        ...bonusActions.map(({ effect, uses }, index) => ({
           kind: "bonusActionEffect" as const,
           section: "bonusActions" as const,
           procedureOrdinal: ordinalInSection(index),
           effect,
-          resourceRefs: [resourceOrdinal(index)],
+          resourceRefs: useResourceRefs(uses, index),
         })),
       ],
       // No rest ends within a battle, so a Long Rest is any other rest.
-      resources: bonusActions.map((_bonusAction, index) => ({
-        ordinal: resourceOrdinal(index),
-        ownership: "each",
-        limit: { kind: "recharge_after_rest" },
-      })),
+      resources: bonusActions
+        .flatMap(({ uses }, index) => useResourceRefs(uses, index))
+        .map((ordinal) => ({
+          ordinal,
+          ownership: "each" as const,
+          limit: { kind: "recharge_after_rest" as const },
+        })),
     },
     presentation: {
       displayName,
@@ -156,12 +158,12 @@ function summonableCreatureProjection(
           name,
           resourceRefs: [],
         })),
-        ...bonusActions.map(({ name }, index) => ({
+        ...bonusActions.map(({ name, uses }, index) => ({
           kind: "bonusActionEffect" as const,
           section: "bonusActions" as const,
           procedureOrdinal: ordinalInSection(index),
           name,
-          resourceRefs: [resourceOrdinal(index)],
+          resourceRefs: useResourceRefs(uses, index),
         })),
       ],
       spellPresentationSources: [],
@@ -210,8 +212,16 @@ function ordinalInSection(index: number) {
   return StatBlockProcedureOrdinalSchema.make(PositiveInteger(index + 1));
 }
 
-function resourceOrdinal(index: number) {
-  return StatBlockProcedureResourceOrdinalSchema.make(
-    PositiveInteger(index + 1),
-  );
+/** A limited Bonus Action has a resource of its own, numbered like it. */
+function useResourceRefs(
+  uses: SettledCreature["bonusActions"][number]["uses"],
+  index: number,
+) {
+  return uses === "atWill"
+    ? []
+    : [
+        StatBlockProcedureResourceOrdinalSchema.make(
+          PositiveInteger(index + 1),
+        ),
+      ];
 }

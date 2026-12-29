@@ -157,6 +157,30 @@
                 }
               ]
             },
+            "bonusActions": {
+              "saves": [
+                {
+                  "ability": "con",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "name": "Venomous Spew",
+                  "onFail": {
+                    "condition": "poisoned",
+                    "duration": "start_of_source_next_turn",
+                    "kind": "apply_condition"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "target": {
+                    "kind": "one_creature_in_range",
+                    "rangeFeet": 10,
+                    "visibility": "creature_can_see"
+                  }
+                }
+              ]
+            },
             "speeds": [
               {
                 "feet": {

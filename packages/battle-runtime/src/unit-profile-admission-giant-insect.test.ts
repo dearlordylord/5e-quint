@@ -2,12 +2,14 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-creature-summoning
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_SUMMONING
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT
+// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT
 //
 // RAW: .references/srd-5.2.1/spells.md:2735-2822, "Giant Insect".
 import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
+import { askedHole, openedPlay } from "./battle-play.test-support.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   attackRollFill,
@@ -39,6 +41,13 @@ import {
 } from "./index.ts";
 import { optionalProperty } from "./optional-property.ts";
 import { readBack } from "./stat-block-attack-rider.test-support.ts";
+import {
+  bonusActionAct,
+  bonusActionBegun,
+  bonusActionTaken,
+  ended,
+  isPoisoned,
+} from "./steed-bonus-actions.test-support.ts";
 import {
   spellCasterId,
   spellTargetId,
@@ -482,6 +491,81 @@ describe("Web Bolt", () => {
     const restored = Result.getOrThrow(readBack(webbed, webbed.state));
     expect(requireCombatant(restored, spellTargetId)).toEqual(
       requireCombatant(webbed.state, spellTargetId),
+    );
+  });
+});
+
+// "Constitution Saving Throw: Your spell save DC, one creature the insect can see
+// within 10 feet. Failure: The target has the Poisoned condition until the start
+// of the insect's next turn."
+describe("Venomous Spew", () => {
+  const centipedesTurn = () => openedPlay(insectsTurn("centipede"));
+
+  test("only the centipede has it", () => {
+    const has = (form: Form) =>
+      bonusActionAct(openedPlay(insectsTurn(form))) !== undefined;
+    expect([has("centipede"), has("spider"), has("wasp")]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  test("asks for a Constitution save against the caster's spell save DC", () => {
+    expect(
+      askedHole(bonusActionBegun(centipedesTurn()), "savingThrowOutcome"),
+    ).toMatchObject({
+      ability: "con",
+      dc: { kind: "fixed", dc: 13 },
+      targetIds: [spellCasterId, spellTargetId],
+      targetSpatialFactRequest: {
+        kind: "unitFeatureVisibleTargetWithinRange",
+        actorId: insectId,
+        rangeFeet: 10,
+      },
+    });
+  });
+
+  test("poisons until the insect's next turn, when it can be used again", () => {
+    const spewed = bonusActionTaken(centipedesTurn());
+    expect(isPoisoned(spewed, spellTargetId)).toBe(true);
+    expect(bonusActionAct(spewed)).toBeUndefined();
+    const castersTurn = ended(ended(spewed));
+    expect(isPoisoned(castersTurn, spellTargetId)).toBe(true);
+    const next = ended(castersTurn);
+    expect(isPoisoned(next, spellTargetId)).toBe(false);
+    expect(isPoisoned(bonusActionTaken(next), spellTargetId)).toBe(true);
+  });
+
+  test("leaves the insect its action", () => {
+    const { session } = bonusActionTaken(centipedesTurn());
+    expect(targetHp(struck(session, "Poison Jab", [3, 2]))).toBeLessThan(
+      targetHp(session),
+    );
+  });
+
+  test("does nothing to a creature that saves, and is used for the turn", () => {
+    const saved = bonusActionTaken(centipedesTurn(), { succeeded: true });
+    expect(isPoisoned(saved, spellTargetId)).toBe(false);
+    expect(bonusActionAct(saved)).toBeUndefined();
+  });
+
+  // ASSUMPTIONS.md A222: an insect that is gone has no next turn.
+  test("poisons nobody any longer when the spell ends", () => {
+    const castersTurn = ended(ended(bonusActionTaken(centipedesTurn())));
+    expect(
+      isPoisoned(
+        openedPlay(concentrationEnded(castersTurn.session)),
+        spellTargetId,
+      ),
+    ).toBe(false);
+  });
+
+  test("a save keeps the poison", () => {
+    const { session } = bonusActionTaken(centipedesTurn());
+    const restored = Result.getOrThrow(readBack(session, session.state));
+    expect(requireCombatant(restored, spellTargetId)).toEqual(
+      requireCombatant(session.state, spellTargetId),
     );
   });
 });

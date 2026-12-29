@@ -9,14 +9,16 @@
   `requiresCasterSight` the answer needs `casterSightFacts`, the caster's view of
   the space at the same `distanceFeet`. The insect has the numbers for the slot's
   level, a Multiattack of half that level, and for the spider a Web Bolt that
-  reduces its target's Speed to 0 until the start of the insect's next turn. It
+  reduces its target's Speed to 0 until the start of the insect's next turn. The
+  centipede can take its Bonus Action Venomous Spew with
+  `takeStatBlockBonusAction` on each of its turns. The insect
   leaves the battle when it drops to 0 Hit Points or when the spell ends, as
   another casting, lost Concentration or Dispel Magic ends it (ASSUMPTIONS A222).
-  The centipede's Venomous Spew doesn't run yet, and the table takes the Dodge
-  action for an insect that gets no command.
+  The table takes the Dodge action for an insect that gets no command.
 - Surface: a spawned creature's `placement` can say
   `visible_unoccupied_space_within_range`. A Stat Block attack's hit can have the
-  effect `reduce_speed_to_zero`, and a named Multiattack's `count` can be
+  effect `reduce_speed_to_zero`, a condition's `duration` can be
+  `start_of_source_next_turn`, and a named Multiattack's `count` can be
   `half_spell_level`, with `anyOf` for a choice of attacks.
 - Animate Dead runs in battle, through a new spell procedure,
   `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
