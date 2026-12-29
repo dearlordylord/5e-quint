@@ -4,7 +4,6 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { withCoreControl, type NativeCoreReturn } from "../battle-core-wait.ts";
 
 export type DamageApplicationRequest = {
   readonly kind: "applyDamage";
@@ -43,15 +42,6 @@ export function executeCandidateAttack(
       if (request.kind === "awaitNativeWindow") {
         const { result } = request;
         if (result.tag === "invalid") return result;
-        if (result.tag === "needsHoles") {
-          return withCoreControl(result, {
-            kind: "corePause",
-            pause: {
-              resume: (native: NativeCoreReturn) =>
-                run(native.state, program.next(native)),
-            },
-          });
-        }
         currentState = result.state;
         step = program.next(result);
         continue;
