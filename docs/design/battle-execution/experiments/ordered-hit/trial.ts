@@ -23,6 +23,7 @@ import { cunningStrikeTrip } from "./cunning-strike-trip";
 import { firesBurn } from "./fires-burn";
 import {
   brutalStrike,
+  recklessAttack,
   chooseOrbType,
   echoDie,
   hellishRebuke,
@@ -51,9 +52,15 @@ const maul: Attack = {
   bonus: 8,
   flatDamage: 4,
   baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } },
+  rollFacts: {
+    strengthBased: true,
+    ownTurn: true,
+    recklessAttackUsed: true,
+    brutalStrikeAvailable: true,
+  },
 };
 const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
-const barRules = [brutalStrike, shield, topple("ally")];
+const barRules = [recklessAttack, brutalStrike, shield, topple("ally")];
 const collect = (_hit: unknown, sources: unknown) => sources;
 const rebuke = hellishRebuke("target");
 const barbarian = (initial: World, answers: unknown[], rules = barRules) =>
@@ -245,7 +252,7 @@ const shot: Attack = {
   id: "shot",
   bonus: 7,
   baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
-  rollMode: "advantage",
+  rollSources: [{ source: "Supplied shot advantage", mode: "advantage" }],
 };
 const sneakGrant = Symbol();
 const sneak = sneakAttack(sneakGrant, 3);
@@ -615,7 +622,11 @@ const wrongGrant = playGoliathShot(
 assert.deepEqual(wrongGrant.result, [weaponDice, otherDice, fireDice]);
 assert.deepEqual(wrongGrant.world.losses, { shot: 21 });
 
-const fiend: Attack = { ...maul, id: "fiend", rollMode: "disadvantage" };
+const fiend: Attack = {
+  ...maul,
+  id: "fiend",
+  rollSources: [{ source: "Holy Aura", mode: "disadvantage" }],
+};
 const protectedCleric = world({
   hp: 40,
   maxHp: 40,

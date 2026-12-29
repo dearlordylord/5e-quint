@@ -71,7 +71,9 @@ function* spikesThenRay() {
       bonus: 8,
       flatDamage: 0,
       baseDamage: { name: "Ray of Frost", dice: { count: 2, sides: 8 } },
-      rollMode: aura ? "disadvantage" : undefined,
+      rollSources: aura
+        ? [{ source: "Holy Aura", mode: "disadvantage" }]
+        : [],
     },
     [shield],
     () => "hit",

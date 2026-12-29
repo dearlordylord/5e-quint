@@ -24,16 +24,12 @@ const world: World = {
 };
 
 // Facts supplied by the fixture: the target is affected and visible, and the
-// attacker is Poisoned. These hooks return the contract's absolute modes.
+// attacker is Poisoned. Each circumstance supplies its own grant.
 const faerieFire: Rules = {
-  *beforeRoll() {
-    return { mode: "advantage" };
-  },
+  rollSources: () => () => [{ source: "Faerie Fire", mode: "advantage" }],
 };
 const poisoned: Rules = {
-  *beforeRoll() {
-    return { mode: "disadvantage" };
-  },
+  rollSources: () => () => [{ source: "Poisoned", mode: "disadvantage" }],
 };
 
 function attempt(rules: readonly Rules[], dice: readonly number[]) {
