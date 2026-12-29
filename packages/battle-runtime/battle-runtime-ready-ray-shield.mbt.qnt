@@ -10,7 +10,7 @@ module battleRuntimeReadyRayShield {
     actor: str, frontier: str, hp: int, speed: int, armorClass: int,
     shieldUses: int, pactSpent: int, fighterReaction: bool, wizardReaction: bool,
     druidConcentrating: bool, acceptedNatural: int, acceptedTotal: int,
-    offeredSpell: str, offeredPayment: str,
+    offeredReactions: Set[str],
     bonusAvailable: bool, secondWindUses: int, movementCount: int,
     movementCost: int, normalMoveBudget: int, regularMovementSpent: int,
   }
@@ -41,7 +41,7 @@ module battleRuntimeReadyRayShield {
       actor: "Fighter", frontier: "attackRoll", hp: 18, speed: 30, armorClass: 10,
       shieldUses: 1, pactSpent: 0, fighterReaction: true, wizardReaction: false,
       druidConcentrating: true, acceptedNatural: 0, acceptedTotal: 0,
-      offeredSpell: "", offeredPayment: "", bonusAvailable: false,
+      offeredReactions: Set(), bonusAvailable: false,
       secondWindUses: 2, movementCount: 0, movementCost: 0,
       normalMoveBudget: 0, regularMovementSpent: 0,
     },
@@ -63,9 +63,11 @@ module battleRuntimeReadyRayShield {
     all {
       hits(natural, total, view.armorClass),
       change(RayAttack, ShieldOffer, {
-        ...view, frontier: "attackHit:Fighter:castTriggeredReactionSpell",
+        ...view, frontier: "attackHit:Fighter:castTriggeredReactionSpell:Fighter:castTriggeredReactionSpell",
         acceptedNatural: natural, acceptedTotal: total,
-        offeredSpell: "shield", offeredPayment: "spellAccessFreeCast",
+        // Magic Initiate allows either its free cast or an available spell
+        // slot. This Fighter also has an unspent Pact slot. SRD feats.md:39.
+        offeredReactions: Set("shield:spellAccessFreeCast", "shield:spellSlot"),
       }),
     }
   }
@@ -75,7 +77,7 @@ module battleRuntimeReadyRayShield {
 
   pure def noOffer(world: View): View = {
     ...world, acceptedNatural: 0, acceptedTotal: 0,
-    offeredSpell: "", offeredPayment: "",
+    offeredReactions: Set(),
   }
 
   pure def finishShift(world: View): View = {
@@ -124,7 +126,7 @@ module battleRuntimeReadyRayShield {
     change(Cold, Rebuke, {
       ...view, hp: damaged.hitPoints, speed: view.speed - 10,
       frontier: "afterDamage:Fighter:castTriggeredReactionSpell",
-      offeredSpell: "hellish_rebuke", offeredPayment: "spellSlot",
+      offeredReactions: Set("hellish_rebuke:spellSlot"),
     })
   }
 

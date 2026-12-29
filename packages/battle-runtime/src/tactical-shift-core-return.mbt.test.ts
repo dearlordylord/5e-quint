@@ -25,6 +25,7 @@ import {
   numberFromQuintInt,
   quintList,
   quintRecordField,
+  quintSet,
   quintStateRecord,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -73,7 +74,6 @@ import { snapshotBattle } from "./index.ts";
 import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import {
-  hellishRebukeUnitId,
   shieldUnitId,
   spikeGrowthUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -484,10 +484,7 @@ function tacticalShiftFixture(
       return next;
     }
 
-    function offeredReaction(
-      decision: ReturnType<typeof shieldDecision>,
-      spellId: typeof shieldUnitId | typeof hellishRebukeUnitId,
-    ) {
+    function* offeredReactions(decision: ReturnType<typeof shieldDecision>) {
       for (const choice of decision.choices) {
         if (
           choice.kind !== "nestedProcedure" ||
@@ -500,10 +497,8 @@ function tacticalShiftFixture(
           F,
           choice.subject.procedureRef,
         );
-        if (invocation.spellId === spellId)
-          return { procedureRef: choice.subject.procedureRef, invocation };
+        yield { procedureRef: choice.subject.procedureRef, invocation };
       }
-      throw new Error(`Expected an actual offer of ${spellId}.`);
     }
 
     const fixture = {
@@ -999,11 +994,13 @@ function tacticalShiftFixture(
       },
       answerShield(use: boolean) {
         const decision = shieldDecision();
-        const { procedureRef, invocation } = offeredReaction(
-          decision,
-          shieldUnitId,
+        const freeCast = [...offeredReactions(decision)].find(
+          ({ invocation }) =>
+            invocation.spellId === shieldUnitId &&
+            invocation.tag === "spellAccessFreeCast",
         );
-        expect(invocation.tag).toBe("spellAccessFreeCast");
+        if (freeCast === undefined)
+          throw new Error("Expected the offered Magic Initiate Shield cast.");
         submit({
           kind: "interruptDecision",
           fill: interruptDecisionFill(
@@ -1014,7 +1011,7 @@ function tacticalShiftFixture(
                   responderId: F,
                   choice: {
                     kind: "castTriggeredReactionSpell",
-                    procedureRef,
+                    procedureRef: freeCast.procedureRef,
                     fills: [],
                   },
                 }
@@ -1055,15 +1052,8 @@ function tacticalShiftFixture(
           checkpoint?.trigger === "attackHit"
             ? checkpoint.attackRoll
             : undefined;
-        const isShield =
-          next?.kind === "interruptDecision" && next.trigger === "attackHit";
-        const isRebuke =
-          next?.kind === "interruptDecision" && next.trigger === "afterDamage";
-        const reaction = isShield
-          ? offeredReaction(next, shieldUnitId).invocation
-          : isRebuke
-            ? offeredReaction(next, hellishRebukeUnitId).invocation
-            : undefined;
+        const reactions =
+          next?.kind === "interruptDecision" ? [...offeredReactions(next)] : [];
         return {
           armorClass: fighterSnapshot.armorClass,
           shieldUses: uses,
@@ -1074,8 +1064,9 @@ function tacticalShiftFixture(
             acceptedRoll?.d20TestRoll.tag === "single"
               ? acceptedRoll.d20TestRoll.naturalD20
               : 0,
-          offeredSpell: reaction?.spellId ?? "",
-          offeredPayment: reaction?.tag ?? "",
+          offeredReactions: reactions
+            .map(({ invocation }) => `${invocation.spellId}:${invocation.tag}`)
+            .sort(),
         };
       },
       doFighterEndTurn: () => endTurn(F),
@@ -1648,8 +1639,13 @@ function decodeShieldView(raw: unknown) {
     druidConcentrating: booleanField(view, "druidConcentrating"),
     acceptedNatural: count("acceptedNatural"),
     acceptedTotal: count("acceptedTotal"),
-    offeredSpell: stringField(view, "offeredSpell"),
-    offeredPayment: stringField(view, "offeredPayment"),
+    offeredReactions: quintSet(view["offeredReactions"], "offeredReactions")
+      .map((offer) => {
+        if (typeof offer !== "string")
+          throw new Error("Expected string Quint reaction offer.");
+        return offer;
+      })
+      .sort(),
     bonusAvailable: booleanField(view, "bonusAvailable"),
     secondWindUses: count("secondWindUses"),
     movementCount: count("movementCount"),
