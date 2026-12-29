@@ -9,6 +9,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
+import { resolveOrderedHit } from "../ordered-hit.ts";
 import { armorClassAgainstAttack } from "../battle-reducer/armor-class-collector.ts";
 import { prepareAttackRollInput } from "../battle-reducer/attack-roll-admission.ts";
 import { spellAttackRollHitIsCritical } from "../battle-reducer/attack-resolution.ts";
@@ -121,6 +122,21 @@ export function resolveCandidateReadiedSpell(
   input: ReleaseInput,
   options: BattleInterruptRouteOptions,
 ): BattleResolutionResult {
+  return admitReadiedAttack(input, options, rollAttack);
+}
+
+export function resolveCoreReadiedSpell(
+  input: ReleaseInput,
+  options: BattleInterruptRouteOptions,
+): BattleResolutionResult {
+  return admitReadiedAttack(input, options, runCoreAttack);
+}
+
+function admitReadiedAttack(
+  input: ReleaseInput,
+  options: BattleInterruptRouteOptions,
+  attack: (release: TargetedRelease) => BattleResolutionResult,
+): BattleResolutionResult {
   const { state, subject } = input;
   const casterId = subject.readiedSpellCasterId;
   const held = state.readiedSpells.get(casterId);
@@ -140,13 +156,16 @@ export function resolveCandidateReadiedSpell(
       "unsupportedSubject",
       "Candidate release requires a fixed ranged spell attack cantrip against one creature.",
     );
-  return chooseTarget({
-    input,
-    options,
-    casterId,
-    spell,
-    invalid: (message) => invalidResult(state, "invalidFill", message),
-  });
+  return chooseTarget(
+    {
+      input,
+      options,
+      casterId,
+      spell,
+      invalid: (message) => invalidResult(state, "invalidFill", message),
+    },
+    attack,
+  );
 }
 
 function selectCandidateSpell(
@@ -163,7 +182,10 @@ function selectCandidateSpell(
   return selected.tag === "ok" ? selected.invocation : undefined;
 }
 
-function chooseTarget(release: CandidateRelease): BattleResolutionResult {
+function chooseTarget(
+  release: CandidateRelease,
+  attack: (release: TargetedRelease) => BattleResolutionResult,
+): BattleResolutionResult {
   const { input, casterId, spell, invalid } = release;
   const { state, subject, fills } = input;
   const targetHole = spellTargetHole(state, casterId, spell);
@@ -223,7 +245,7 @@ function chooseTarget(release: CandidateRelease): BattleResolutionResult {
       "Candidate release does not cover a target ward that requires a save or redirection.",
     );
 
-  return rollAttack({
+  return attack({
     ...release,
     answers: selection.fillSet,
     target,
@@ -231,7 +253,19 @@ function chooseTarget(release: CandidateRelease): BattleResolutionResult {
   });
 }
 
-function rollAttack(release: TargetedRelease): BattleResolutionResult {
+type ReadyRoll = Extract<
+  ReturnType<
+    typeof prepareAttackRollInput<
+      NonNullable<ReadiedCreatureSpellFillSet["attackRoll"]>
+    >
+  >,
+  { readonly tag: "ready" }
+>;
+type AttackStep<T> =
+  | { readonly tag: "ready"; readonly value: T }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult };
+
+function prepareRoll(release: TargetedRelease): AttackStep<ReadyRoll> {
   const { input, casterId, spell, invalid, answers, target } = release;
   const { state, subject } = input;
   const { targetSpatialFacts } = answers;
@@ -253,36 +287,132 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
         spellAttackRollHole(state, casterId, spell, mode),
       ]),
   });
-  if (roll.tag === "result") return roll.result;
+  if (roll.tag === "result") return roll;
   if (!attackRollResultIsValid(roll.attackRoll))
-    return invalid(
-      "Spell attack roll result is outside the d20 attack-roll protocol.",
+    return stop(
+      invalid(
+        "Spell attack roll result is outside the d20 attack-roll protocol.",
+      ),
     );
   const rerollIssue = spellAttackRerollUnsupportedIssue(roll.attackRoll);
-  if (rerollIssue !== null) return invalid(rerollIssue);
+  if (rerollIssue !== null) return stop(invalid(rerollIssue));
   if (!attackRollModeMatches(roll.attackRoll, roll.requiredRollMode))
-    return invalid(
-      "Readied spell attack roll mode does not match the current attack-roll rule.",
+    return stop(
+      invalid(
+        "Readied spell attack roll mode does not match the current attack-roll rule.",
+      ),
     );
   if (roll.attackRoll.missToHitReplacementProcedureRef !== undefined)
-    return invalid(
-      "Candidate release does not cover an attack roll miss-to-hit replacement.",
+    return stop(
+      invalid(
+        "Candidate release does not cover an attack roll miss-to-hit replacement.",
+      ),
     );
 
-  return assessAttack(release, roll.attackRoll, roll.requiredRollMode);
+  return { tag: "ready", value: roll };
+}
+
+function stop<T>(result: BattleResolutionResult): AttackStep<T> {
+  return { tag: "result", result };
+}
+
+function rollAttack(release: TargetedRelease): BattleResolutionResult {
+  const roll = prepareRoll(release);
+  if (roll.tag === "result") return roll.result;
+  const hit = assessAttack(release, roll.value);
+  if (hit.tag === "result") return hit.result;
+  return finishAttack(
+    release,
+    hit.value,
+    hit.value.wouldHit(release.input.state),
+  );
+}
+
+type AssessedAttack = {
+  readonly afterRoll: Exclude<
+    ReturnType<typeof spellAttackRollAfterRollDecisions>,
+    { readonly tag: "invalid" | "decisionsRequired" }
+  >;
+  readonly wouldHit: (state: BattleState) => boolean;
+};
+
+type AttackRequest =
+  | { readonly kind: "read"; readonly query: (state: BattleState) => unknown }
+  | { readonly kind: "return"; readonly result: BattleResolutionResult }
+  | {
+      readonly kind: "settle";
+      readonly transition: () => BattleResolutionResult;
+    };
+
+function* attackValue<T>(
+  step: AttackStep<T>,
+): Generator<AttackRequest, T, unknown> {
+  if (step.tag === "ready") return step.value;
+  yield { kind: "return", result: step.result };
+  throw new Error("A suspended attack cannot advance without an answer.");
+}
+
+function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
+  let settledHit: BattleResolutionResult | undefined;
+  const program = resolveOrderedHit<
+    AttackRequest,
+    AssessedAttack,
+    BattleResolutionResult
+  >({
+    *roll() {
+      const roll = yield* attackValue(prepareRoll(release));
+      return yield* attackValue(assessAttack(release, roll));
+    },
+    *wouldHit({ wouldHit }) {
+      return (yield { kind: "read", query: wouldHit }) === true;
+    },
+    *defend() {
+      // This bounded Ray route does not exercise an in-attack defense.
+    },
+    *miss(roll) {
+      return finishAttack(release, roll, false);
+    },
+    *items(roll) {
+      return [
+        {
+          name: "damage",
+          *resolve() {
+            settledHit = (yield {
+              kind: "settle",
+              transition: () => finishAttack(release, roll, true),
+            }) as BattleResolutionResult;
+          },
+        },
+      ];
+    },
+    *damageFirst() {
+      throw new Error("The fixed cantrip has only its damage to order.");
+    },
+    *finish() {
+      if (settledHit === undefined) throw new Error("Damage was not settled.");
+      return settledHit;
+    },
+  });
+  let step = program.next();
+  while (!step.done) {
+    const request = step.value;
+    if (request.kind === "return") return request.result;
+    step = program.next(
+      request.kind === "read"
+        ? request.query(release.input.state)
+        : request.transition(),
+    );
+  }
+  return step.value;
 }
 
 function assessAttack(
   release: TargetedRelease,
-  attackRoll: NonNullable<ReadiedCreatureSpellFillSet["attackRoll"]>,
-  requiredRollMode: Extract<
-    ReturnType<typeof prepareAttackRollInput>,
-    { readonly tag: "ready" }
-  >["requiredRollMode"],
-): BattleResolutionResult {
+  { attackRoll, requiredRollMode }: ReadyRoll,
+): AttackStep<AssessedAttack> {
   const { input, casterId, spell, invalid, answers, target, cover } = release;
   const { state, subject } = input;
-  const { targetSpatialFacts, targetId } = answers;
+  const { targetId } = answers;
   const ac = armorClassAgainstAttack(state, target, cover);
   const afterRoll = spellAttackRollAfterRollDecisions({
     state,
@@ -293,16 +423,44 @@ function assessAttack(
     requiredRollMode,
     misses: (attackRoll) => !spellAttackRollHits(target, attackRoll, ac),
   });
-  if (afterRoll.tag === "invalid") return invalid(afterRoll.issue);
+  if (afterRoll.tag === "invalid") return stop(invalid(afterRoll.issue));
   if (afterRoll.tag === "decisionsRequired")
-    return needsHolesResult(state, subject, [
-      attackRollHoleAskedAfterRoll(
-        spellAttackRollHole(state, casterId, spell, requiredRollMode),
-        afterRoll.ask,
-      ),
-    ]);
+    return stop(
+      needsHolesResult(state, subject, [
+        attackRollHoleAskedAfterRoll(
+          spellAttackRollHole(state, casterId, spell, requiredRollMode),
+          afterRoll.ask,
+        ),
+      ]),
+    );
 
-  const hit = spellAttackRollHits(target, afterRoll.roll, ac);
+  return {
+    tag: "ready",
+    value: {
+      afterRoll,
+      wouldHit(current) {
+        const defender = current.combatants.get(targetId);
+        return (
+          defender !== undefined &&
+          spellAttackRollHits(
+            defender,
+            afterRoll.roll,
+            armorClassAgainstAttack(current, defender, cover),
+          )
+        );
+      },
+    },
+  };
+}
+
+function finishAttack(
+  release: TargetedRelease,
+  { afterRoll }: AssessedAttack,
+  hit: boolean,
+): BattleResolutionResult {
+  const { input, casterId, spell, invalid, answers, target } = release;
+  const { state } = input;
+  const { targetSpatialFacts, targetId } = answers;
   const rolledState = consumeHelpAttackForAttackRoll(
     recordAttackRollOngoingFeatures(
       battleStateAfterAttackRollAfterRollUses(state, afterRoll.uses),

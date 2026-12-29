@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { settleBattleRuntimeTransaction } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
@@ -7,6 +6,7 @@ import type { BattleFill } from "../../battle-runtime/src/battle-state-execution
 import { expect } from "vitest";
 import {
   battlePendingTransactionEnvelopeForSession,
+  settleBattleRuntimeTransaction,
   settleBattleRuntimeTransactionWithProcedure,
   type BattleRuntimeTransactionOperation,
 } from "../../battle-runtime/src/battle-runtime-transaction.ts";
@@ -399,10 +399,7 @@ export function savedSceneRecord(
     formatVersion: RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
     diceReplay: { seed, randomSource: DICE_RANDOM_SOURCE },
     revision: 0,
-    operations: value(
-      PlaySessionCommandArchive.parse("[]"),
-      "create the initial archive",
-    ),
+    operations: PlaySessionCommandArchive.empty(),
     tenure: {
       tag: "saved",
       principalId: PRINCIPAL,

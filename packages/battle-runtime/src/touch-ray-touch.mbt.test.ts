@@ -68,7 +68,7 @@ import {
 } from "./battle-reducer/metamagic.ts";
 import { characterBattleResourceIsPointPool } from "./character-battle-resource-execution.ts";
 import type { CombatantId } from "./identity.ts";
-import { resolveCandidateReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { composeCaller } from "./lab1349-paid-owner/composed-caller.ts";
 import { restore, startGame } from "./lab1349-paid-owner/engine.ts";
 import {
@@ -232,7 +232,7 @@ function createBattle(route: Route, cast: TouchCastRoute) {
       }) => {
         expect(input.subject).toEqual(release);
         rayInvocations.push(input.fills);
-        return resolveCandidateReadiedSpell(
+        return resolveCoreReadiedSpell(
           { ...input, subject: release },
           interruptRouteOptions,
         );

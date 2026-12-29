@@ -1083,6 +1083,7 @@ export {
   type MarkedCreatureDefensesDisclosure,
 } from "./marked-creature-defenses.ts";
 export type {
+  BattleInterruptProcedureDeployment,
   BattleProcedureDependencies,
   SelectOfferedInterruptProcedure,
 } from "./battle-procedure-route.ts";
