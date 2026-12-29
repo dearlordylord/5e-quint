@@ -10,6 +10,7 @@ import {
   restoreBattleRuntimeContinuation,
 } from "./index.ts";
 import {
+  attackBonus,
   damageRollFill,
   testCharacterWeaponAttackForUnit,
   triggeredUseDecisionFill,
@@ -1991,9 +1992,14 @@ function cunningStrikeDamagePreview(input: CunningStrikeBattleInput = {}): {
   );
   const target = attackInitialTargetHole(state, subject);
   const roll = attackRollHoleAfterTarget(state, target, subject);
+  const damageResponseTrial =
+    input.damageResponseTrialTargetTempHp !== undefined;
+  if (damageResponseTrial) {
+    expect(roll).toMatchObject({ kind: "attackRoll", attackBonus: 6 });
+  }
   const attackRoll = {
     total: 15,
-    naturalD20: 10,
+    naturalD20: damageResponseTrial ? 9 : 10,
     rollMode: "advantage" as const,
   };
   const takeSneakAttack = takeSneakAttackAt(session, roll);
@@ -2378,10 +2384,27 @@ function expectStagedTripResumeSingleAppliesDamage(
   return staged.state;
 }
 
+function rogueSeedWithSimpleWeaponProficiency(
+  input: Parameters<typeof characterSeed>[0],
+): ReturnType<typeof characterSeed> {
+  const seed = characterSeed(input);
+  return {
+    ...seed,
+    creatureInit: {
+      ...seed.creatureInit,
+      weaponProficiencies: [{ kind: "weapon_category", category: "simple" }],
+    },
+  };
+}
+
 function cunningStrikeBattle(
   input: CunningStrikeBattleInput = {},
 ): BattleRuntimeSession {
   const trialTempHp = input.damageResponseTrialTargetTempHp;
+  const rogueSeed =
+    trialTempHp === undefined
+      ? characterSeed
+      : rogueSeedWithSimpleWeaponProficiency;
   const attack = input.withSlowSling
     ? {
         ...testCharacterWeaponAttackForUnit(unitId("weapon_sling")),
@@ -2394,7 +2417,11 @@ function cunningStrikeBattle(
         : input.withFlatDagger
           ? testFlatDaggerAttack()
           : trialTempHp !== undefined
-            ? { ...testDaggerAttack(), ability: "dex" as const }
+            ? {
+                ...testDaggerAttack(),
+                ability: "dex" as const,
+                attackBonus: attackBonus(6),
+              }
             : testDaggerAttack();
   const started = startBattleSessionRight({
     battleId: battleId("battle-cunning-strike"),
@@ -2412,7 +2439,7 @@ function cunningStrikeBattle(
             }),
           ]
         : []),
-      characterSeed({
+      rogueSeed({
         displayName: "Cunning Strike Rogue",
         initiative: 20,
         classLevels: [
