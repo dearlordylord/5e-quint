@@ -213,7 +213,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
       resolve([save, roll, ray, rolledDiceFill(reduction, [5])]),
     ).toMatchObject({
       tag: "invalid",
-      message: "A die that lowers the damage doesn't match its question.",
+      message: "filled die roll 5 is outside d4",
     });
 
     // 10 less 4 is 6, halved by Evasion to 3, less 2.
