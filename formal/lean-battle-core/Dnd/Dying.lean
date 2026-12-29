@@ -52,19 +52,24 @@ theorem save_asked {t : CreatureId} (hc : s.creature? t = some c) :
   unfold need; simp only [hc, RuleSet.holds, Bool.true_eq_false]
   cases c.life <;> simp
 
-/-- With nothing else due, the turn of a dying creature is one roll. On a 20 it is on its feet
-and has the command. On anything else the turn is over, or the battle. -/
+/-- With no start work and no end frames (including legendary windows), the turn of a dying
+creature is one roll. On a 20 it is on its feet and has the command. Otherwise its shared end
+phase completes and the turn passes. A real end question instead obeys `implicit_end_waits`. -/
 theorem dying_turn (hr : s.Ready rs) (hw : s.winner = none) {t : CreatureId}
     (ha : s.actorId? = some t) (hc : s.creature? t = some c) (hwc : c.WF)
     (hl : c.life = .dying) (hs : c.stable = false) (he : s.ending = false)
     (hstack : s.stack = [.proc { source := t, target := t } [{ op := .deathSave }]])
     (hquiet : ∀ r ∈ rs.reactions, r.trigger ≠ .turnStarts)
     {first : D20} {second : Option D20} {extra : Int}
+    (hquietEnd : (endTurn rs
+      { s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) with stack := [] }
+      s.heard).stack = [])
     (hstep : step rs s (.d20 first second extra) = .ok s') :
     ((d20Total (rs.contribution c).deathModes.resolve first second).val = 20 → s'.stack = [] ∧ s'.actorId? = some t ∧
       ∃ d, s'.creature? t = some d ∧ d.life = .alive ∧ d.hp = 1) ∧
-    ((d20Total (rs.contribution c).deathModes.resolve first second).val ≠ 20 → s' = nextTurn rs { s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) with
-      stack := [] }) := by
+    ((d20Total (rs.contribution c).deathModes.resolve first second).val ≠ 20 → s' = nextTurn rs (endTurn rs
+      { s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) with
+        stack := [] } s.heard)) := by
   let u := s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra)
   have hcu : u.creature? t = some (c.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) := State.updateCreature_read hc _
   have hout := Creature.deathSave_outcome hwc hl hs (d20Total (rs.contribution c).deathModes.resolve first second) extra
@@ -93,15 +98,38 @@ theorem dying_turn (hr : s.Ready rs) (hw : s.winner = none) {t : CreatureId}
       cases (show u.order[u.turn]? = some t from ha).symm.trans hi
       cases hcu.symm.trans hy; exact h
     · exact fun h => ⟨t, _, ha, hcu, h⟩
+  let v : State := { u with stack := [] }
+  let e := endTurn rs v s.heard
+  have hendEmpty : e.stack = [] := hquietEnd
+  have hendUnwind : unwind rs e.stack e = e := by
+    rw [hendEmpty]
+    change { e with stack := [] } = e
+    have erase (q : State) (hq : q.stack = []) : { q with stack := [] } = q := by
+      cases q
+      cases hq
+      rfl
+    exact erase e hendEmpty
+  have he' : u.ending = false := he
+  have heEnd : e.ending = true := rfl
+  have hturn : unwindTurn rs { u with stack := [.proc { source := t, target := t } []] } =
+      if u.aliveAt u.turn = false then e else v := by
+    unfold unwindTurn
+    change (if ([] : List Frame) = [] ∧ u.ending = false ∧ u.aliveAt u.turn = false then
+      unwind rs e.stack e else v) = _
+    simp [he', hendUnwind]
   have hset : settle rs { u with stack := [.proc { source := t, target := t } []] } =
-      if u.aliveAt u.turn = false then nextTurn rs { u with stack := [] } else { u with stack := [] } := by
+      if u.aliveAt u.turn = false then nextTurn rs e else v := by
     unfold settle
-    rw [show ({ u with stack := [.proc { source := t, target := t } []] } : State).outcome? = none
-      from hu]
-    have he' : u.ending = false := he
-    change (if ([] : List Frame) = [] ∧ (u.ending = true ∨ u.aliveAt u.turn = false) then
-      nextTurn rs { u with stack := [] } else { u with stack := [] }) = _
-    simp [he']
+    rw [show ({ u with stack := [.proc { source := t, target := t } []] } : State).outcome? = none from hu]
+    dsimp only
+    rw [hturn]
+    by_cases hd : u.aliveAt u.turn = false
+    · simp [hd, hendEmpty, heEnd]
+    · have hup : u.aliveAt u.turn = true := by cases hx : u.aliveAt u.turn <;> simp_all
+      have hvStack : v.stack = [] := rfl
+      have hvEnding : v.ending = false := he'
+      have hvAlive : v.aliveAt v.turn = true := hup
+      simp [hd, hvStack, hvEnding, hvAlive]
   rw [hs', hset]
   constructor
   · intro h20
