@@ -24,13 +24,13 @@ import {
   findAct,
   findHole,
   interruptDecisionFill,
-  movementFeet,
   requireCharacterSpellProcedureRefForTest,
   secondWizardId,
   spellSlotInvocationRef,
   targetFill,
   wizardId,
 } from "../battle-runtime.test-support.ts";
+import { spellTargetFill } from "../unit-profile-admission-spell-fill.test-support.ts";
 import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
 import type { BattleFill } from "../battle-state-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
@@ -188,15 +188,7 @@ export function produceColdRay(): ColdRaySnapshot {
   const touchAttack = pending(
     reply(
       targeting,
-      targetFill(touchTarget, fighterId, [
-        {
-          kind: "spellTarget",
-          casterId: wizardId,
-          targetId: fighterId,
-          sourceProcedureRef: reach.sourceProcedureRef,
-          distanceFeet: movementFeet(5),
-        },
-      ]),
+      spellTargetFill(touchTarget, "vampiric_touch", wizardId, fighterId),
     ),
   );
   const window = pending(reply(touchAttack, attack(touchAttack)));

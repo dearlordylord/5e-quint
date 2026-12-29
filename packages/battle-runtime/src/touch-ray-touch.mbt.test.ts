@@ -45,13 +45,13 @@ import {
   findAct,
   findHole,
   interruptDecisionFill,
-  movementFeet,
   requireCharacterSpellProcedureRefForTest,
   secondWizardId,
   spellSlotInvocationRef,
   targetFill,
   wizardId,
 } from "./battle-runtime.test-support.ts";
+import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import type { BattleCheckpointFrontierEnvelope } from "./battle-session-execution.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -564,15 +564,7 @@ function createDriver(route: Route, cast: TouchCastRoute) {
         const request = hole.spellTargetSpatialFactRequest;
         if (request === undefined) throw Error("Touch did not ask for reach");
         battle.reply(
-          targetFill(hole, fighterId, [
-            {
-              kind: "spellTarget",
-              casterId: wizardId,
-              targetId: fighterId,
-              sourceProcedureRef: request.sourceProcedureRef,
-              distanceFeet: movementFeet(5),
-            },
-          ]),
+          spellTargetFill(hole, "vampiric_touch", wizardId, fighterId),
         );
       },
       doTouchAttack: () => {
