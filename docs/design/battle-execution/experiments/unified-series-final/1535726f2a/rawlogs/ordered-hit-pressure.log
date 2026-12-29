@@ -1,0 +1,27 @@
+Melee ordering {
+  twoItemControls: 2,
+  distinctLegalOrders: 6,
+  registrationOrders: 2,
+  completeRuns: 12,
+  invalidOrdersRejectedAtQuestion: 5
+}
+Shortbow pressure {
+  runs: 11160,
+  configurations: 93,
+  registrationOrders: 120,
+  distinctDialogs: 133,
+  repeatedDialogs: 11027,
+  distinctUsedBehaviorSets: 24,
+  rayAndRebukeRuns: 720
+}
+Behavior weights by first character level, with no separate upgrade exercised [
+  { behavior: 'Weapon attack', level: 1, weight: 100 },
+  { behavior: 'Sneak Attack', level: 1, weight: 100 },
+  { behavior: "Fire's Burn", level: 1, weight: 100 },
+  { behavior: 'Trip', level: 5, weight: 85.26315789473685 },
+  { behavior: 'Hellish Rebuke', level: 1, weight: 100 },
+  { behavior: 'Shield', level: 1, weight: 100 },
+  { behavior: 'Readied Ray of Frost', level: 1, weight: 100 },
+  { behavior: 'Topple', level: 1, weight: 100 },
+  { behavior: 'Holy Aura', level: 15, weight: 48.421052631578945 }
+]
