@@ -58,7 +58,11 @@ import type {
 import type { BattleSubject } from "./battle-subjects.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { combatantId } from "./identity.ts";
-import { battleObscurementZones, snapshotBattle } from "./index.ts";
+import {
+  battleObscurementZones,
+  snapshotBattle,
+  type BattleActiveEffect,
+} from "./index.ts";
 import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import {
@@ -182,7 +186,7 @@ function infernalFighterSpells() {
             sourceUnit: legacy,
             grantSelection: {
               tag: "lineageOption" as const,
-              lineageOptionId: "infernal",
+              lineageOptionId: "infernal" as const,
             },
           },
           spellcastingAbilityModifier: 3,
@@ -2127,7 +2131,12 @@ function fighterDarkness(state: BattleState) {
   return {
     concentration: fighter.concentration,
     effect: fighter.activeEffects.find(
-      ({ kind }) => kind === "magicalDarknessPointOrigin",
+      (
+        effect,
+      ): effect is Extract<
+        BattleActiveEffect,
+        { kind: "magicalDarknessPointOrigin" }
+      > => effect.kind === "magicalDarknessPointOrigin",
     ),
     zones: battleObscurementZones(state).filter(
       ({ kind }) => kind === "spellMagicalDarknessZone",
