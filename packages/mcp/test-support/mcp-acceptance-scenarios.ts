@@ -1,3 +1,4 @@
+import { ordinaryFixtureChoiceOptions } from "./creation-fixture-options.ts";
 import {
   wizardFamiliarStart,
   wizardFamiliarInterval,
@@ -4244,8 +4245,11 @@ function optionIdsForReturnedHole(
   const preferred = preferences.optionIdsForReturnedHole(holeId);
   if (preferred !== undefined) return preferred;
 
-  const options = jsonObjectArrayAt(hole, "options").map((option, index) =>
-    parseString(option.optionId, `${holeId}.options.${index}.optionId`),
+  const options = ordinaryFixtureChoiceOptions(
+    holeId,
+    jsonObjectArrayAt(hole, "options").map((option, index) =>
+      parseString(option.optionId, `${holeId}.options.${index}.optionId`),
+    ),
   );
   const max = choiceCardinalityMax(hole);
   assert.ok(
