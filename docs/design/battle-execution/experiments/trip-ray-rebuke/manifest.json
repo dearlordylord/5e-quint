@@ -1,0 +1,26 @@
+{
+  "runtime_lawful_author_revision": "a2a20ae02e9479671a675edfc3bd7b2ae5f52858",
+  "runtime_lawful_author_passed": 3,
+  "runtime_first_independent_revision": "dac7f6383b0495aed80e8e6f20c2d17a015d3162",
+  "runtime_first_independent_passed": 3,
+  "runtime_first_independent_filtered": 41,
+  "runtime_first_independent_input": "known legality gap; later correction not independently replayed by this command",
+  "quint_revision": "3a5c98cb23c4b3ad05c5861a2a87fb4af217df50",
+  "quint_independent_source_review": "no static blocker",
+  "quint_walks": 3,
+  "quint_seed": 1349,
+  "quint_transitions_per_walk": 19,
+  "quint_initializations_per_walk": 1,
+  "quint_typecheck": "pending",
+  "quint_controls": "pending",
+  "public_causality": "pending",
+  "sha256": {
+    "README.md": "5b607d3f5724d990579da10a33216ce52b1b46e1c972455b8fd10ef6d86403bc",
+    "quint-draft-first.log": "16a5177e8d46b7640194b2f22cb1c37ea9199a167f3e26542955678b6f122fb2",
+    "quint-draft-second.log": "5238ee05126ee306b72ea473bb522ec5cc5d0293887d1f597d587c130877cbf7",
+    "quint-positive.log": "8b0ccc5cc4cd1b75264acf0dd7e71307909a3cf421dc1f8421cb37808f8572ec",
+    "quint-reach.ndjson": "ca3bce1aea8a574f97917b1a686f9d2c966b903eee641f53e87901fe9ef2285e",
+    "runtime-first-independent.log": "fd4b8ab70eab972904c98cd96b8e9bf3fa570c9ea5c9516653f1f2ef35b36359",
+    "runtime-lawful-author.log": "807117827aad732d9dcd413095b06d6decd7e45505cb7d59dbf0037452833e4d"
+  }
+}
