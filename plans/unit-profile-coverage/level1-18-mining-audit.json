@@ -33,8 +33,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 90,
-      "catalog-only/dead-for-now": 37,
+      "catalog-installed-owner-evidence-present": 91,
+      "catalog-only/dead-for-now": 36,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 5
     },
@@ -54,8 +54,8 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 797,
-      "accepted-no-battle-effect": 453,
+      "accepted": 799,
+      "accepted-no-battle-effect": 451,
       "battle-runtime-required": 82,
       "owner-evidence-required": 131
     },
@@ -76,9 +76,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 801,
+      "catalog-installed-owner-evidence-present": 803,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 225,
+      "catalog-only/dead-for-now": 223,
       "class-progression-follow-up-required": 64,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 8,
@@ -130,9 +130,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 220,
-      "profile-subset-supported": 264,
+      "profile-subset-supported": 266,
       "supported-profile": 407,
-      "unsupported-profile": 572
+      "unsupported-profile": 570
     }
   },
   "rows": [
@@ -50694,22 +50694,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future reanimated companion lifecycle/control owner",
-          "reason": "Animate Dead's represented runtime behavior is closed at the companion-control boundary: a future reanimated companion owner must model Skeleton/Zombie combatant creation from corpse-or-bones targets, control-window ownership, Bonus Action command fan-out, default Dodge-and-avoid behavior, autonomous task following, 24-hour control expiry, higher-slot reassertion, and stat-block action execution without authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future owner of lasting spell-made creatures; future Character Sheet owner of spell-made creatures; future stat-block trait owner; future stat-block reanimation owner",
+          "reason": "Battle tracks rounds, and no creature a spell made is kept from one battle to the next, so nobody's 24 hours run out in one.; The Character Sheet doesn't record the creatures, so those still there when the battle ends don't start the next one beside their caster.; The Zombie's Stat Block runs without this trait, as it does for a Zombie that starts the battle.; Only a character's battle setup carries the Stat Blocks that the spell needs.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "animate_dead"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55168,22 +55168,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future reanimated companion lifecycle/control owner",
-          "reason": "Animate Dead's represented runtime behavior is closed at the companion-control boundary: a future reanimated companion owner must model Skeleton/Zombie combatant creation from corpse-or-bones targets, control-window ownership, Bonus Action command fan-out, default Dodge-and-avoid behavior, autonomous task following, 24-hour control expiry, higher-slot reassertion, and stat-block action execution without authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future owner of lasting spell-made creatures; future Character Sheet owner of spell-made creatures; future stat-block trait owner; future stat-block reanimation owner",
+          "reason": "Battle tracks rounds, and no creature a spell made is kept from one battle to the next, so nobody's 24 hours run out in one.; The Character Sheet doesn't record the creatures, so those still there when the battle ends don't start the next one beside their caster.; The Zombie's Stat Block runs without this trait, as it does for a Zombie that starts the battle.; Only a character's battle setup carries the Stat Blocks that the spell needs.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "animate_dead"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -76959,22 +76959,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future reanimated companion lifecycle/control owner",
-          "reason": "Animate Dead's represented runtime behavior is closed at the companion-control boundary: a future reanimated companion owner must model Skeleton/Zombie combatant creation from corpse-or-bones targets, control-window ownership, Bonus Action command fan-out, default Dodge-and-avoid behavior, autonomous task following, 24-hour control expiry, higher-slot reassertion, and stat-block action execution without authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future owner of lasting spell-made creatures; future Character Sheet owner of spell-made creatures; future stat-block trait owner; future stat-block reanimation owner",
+          "reason": "Battle tracks rounds, and no creature a spell made is kept from one battle to the next, so nobody's 24 hours run out in one.; The Character Sheet doesn't record the creatures, so those still there when the battle ends don't start the next one beside their caster.; The Zombie's Stat Block runs without this trait, as it does for a Zombie that starts the battle.; Only a character's battle setup carries the Stat Blocks that the spell needs.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "animate_dead"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

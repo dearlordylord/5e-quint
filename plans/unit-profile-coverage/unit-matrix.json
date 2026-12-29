@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 259,
-      "numerator": 254,
+      "denominator": 260,
+      "numerator": 255,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 259,
-      "numerator": 248,
+      "denominator": 260,
+      "numerator": 249,
       "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 305,
-      "numerator": 291,
+      "denominator": 306,
+      "numerator": 292,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 305,
-      "numerator": 303,
+      "denominator": 306,
+      "numerator": 304,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 259,
-      "numerator": 254,
+      "denominator": 260,
+      "numerator": 255,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 259,
-      "numerator": 254,
+      "denominator": 260,
+      "numerator": 255,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11777,13 +11777,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 305,
-        "numerator": 291,
+        "denominator": 306,
+        "numerator": 292,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 305,
-        "numerator": 303,
+        "denominator": 306,
+        "numerator": 304,
         "percent": "99.3%"
       }
     },
@@ -33803,14 +33803,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 255,
-        "profileSubsetSupportedUnits": 93,
+        "profileFactDenominator": 256,
+        "profileSubsetSupportedUnits": 94,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 62
+        "unsupportedOrOtherUnits": 61
       },
       {
         "executableUnitDenominator": 157,
