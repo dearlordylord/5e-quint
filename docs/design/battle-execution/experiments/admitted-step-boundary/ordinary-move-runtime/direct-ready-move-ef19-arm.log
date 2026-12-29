@@ -1,0 +1,28 @@
+ef19b369acf2c94cdfd3bd37243500a7e4c45743
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T14:54:11Z holder: 2026-12-29T14:53:09Z pid=1697071 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T14:54:12Z after 313ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-direct-ready-move-outcome/packages/battle-runtime[39m
+
+ [32m✓[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3408[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'direct Ray' [33m 768[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'nested Ready Move before Ray' [33m 782[2mms[22m[39m
+   [33m[2m✓[22m[39m returns Tactical Shift's earlier movement before the nested Ready Move [33m 765[2mms[22m[39m
+   [33m[2m✓[22m[39m restores ordinary Move ownership with an earlier Ready movement in the result [33m 588[2mms[22m[39m
+   [33m[2m✓[22m[39m reports a nested Ready Move without an Opportunity Attack [33m 502[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 14:54:13
+[2m   Duration [22m 25.92s[2m (transform 15.95s, setup 0ms, import 22.32s, tests 3.41s, environment 0ms)[22m
+
+
+> @ check:complexity /workspace/typescript/dnd-1349-direct-ready-move-outcome
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.
+[offload] exit 0 after 45s on 16-core server
+[offload] changed files brought back
