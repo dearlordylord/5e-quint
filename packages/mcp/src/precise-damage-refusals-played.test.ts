@@ -230,7 +230,14 @@ describe.each(SURFACES)(
             await actsUpTo(
               table,
               ({ summary }) => summary.includes("Greatclub"),
-              [attacksFrom(HERO, 5), hits, rollsTwos],
+              [
+                attacksFrom(HERO, 5),
+                hits,
+                (hole) =>
+                  "sourceDamageRollPenalty" in hole
+                    ? undefined
+                    : rollsTwos(hole),
+              ],
             ),
           ).toBe(RAY);
           await wrongDice(table, 8);
