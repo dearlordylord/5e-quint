@@ -108,15 +108,15 @@ export function bindCorePause(
 ): BattleResolutionResult | undefined {
   const control = coreControl(result);
   if (control?.kind !== "corePause") return result;
-  const native = nativeCoreWaitCheckpoint(result, route.subject);
+  const native = nativeCoreWaitWindow(result, route.subject);
   if (native === undefined) return undefined;
   const binding: CoreWaitBinding = Object.freeze({
     routeId: route.id,
     subject: route.subject,
     outerCheckpoint: route.checkpoint,
-    nativeCheckpoint: interruptCheckpointIdentity(native),
+    nativeCheckpoint: interruptCheckpointIdentity(native.checkpoint),
   });
-  return coreWaitRemainsOpen(result.state, binding)
+  return coreWaitRemainsOpen(native.state, binding)
     ? withCoreControl(result, {
         kind: "boundCorePause",
         binding,
@@ -125,10 +125,15 @@ export function bindCorePause(
     : undefined;
 }
 
-function nativeCoreWaitCheckpoint(
+function nativeCoreWaitWindow(
   result: BattleResolutionResult,
   subject: BattleSubject,
-): BattleInterruptCheckpoint | undefined {
+):
+  | {
+      readonly checkpoint: BattleInterruptCheckpoint;
+      readonly state: BattleState;
+    }
+  | undefined {
   if (
     result.tag !== "needsHoles" ||
     result.frontier.kind !== "interruptDecision"
@@ -137,6 +142,6 @@ function nativeCoreWaitCheckpoint(
   const native = currentInterruptCheckpoint(result.state);
   return native?.continuation.kind === "resolved" &&
     sameBattleSubject(native.continuation.subject, subject)
-    ? native
+    ? { checkpoint: native, state: result.state }
     : undefined;
 }
