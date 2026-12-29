@@ -31,3 +31,20 @@ On the exact candidate SHA, ARM passed 143 cases across seven Runtime files, wit
 | `unit-profile-admission-levitate.test.ts` | 28 |
 
 The agreed expanded Runtime selection has the previous 24 files and five upstream focused files. Its [29 unique file paths](runtime-union-files.txt) include the native Touch handoff, ordinary Deflect redirect, the Ready pre-spend refusal, Cloudkill movement, Total Cover, ranged close combat, Dragonborn damage, Blink and Levitate. The seven-file run above and the targeted writers qualify only the stated evidence. Full regeneration stability, independent review, and the same-SHA external gates have distinct receipts.
+
+## Combined focused Runtime qualification
+
+A single ARM run on exact `eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe` passed 466 Vitest cases in 29 unique files and exited zero. Five upstream files account for 118 of those cases: ranged close combat 11, Dragonborn damage 13, Total Cover 11, Blink 55 and Levitate 28. The remaining 348 cases are the focused selection already run on 153. Node 24.22.3 and pnpm 10.29.3 ran on aarch64. [Complete raw log](runtime-union-arm.log) · [Exact file list](runtime-union-files.txt)
+
+Use a copy of the recorded file list as `runtime_fixture_list` in a clean checkout of the candidate:
+
+```sh
+mapfile -t ready_suite_files < "$runtime_fixture_list"
+/workspace/.bedr-offload/offload --pull --node 24 bash -c '
+  git show -s --format="%H %P %T" HEAD &&
+  node --version && pnpm --version && uname -m &&
+  . scripts/resource-lock-owner.sh &&
+  with_resource_lock_owner scripts/with-resource-lock.sh broad \
+    pnpm --dir packages/battle-runtime exec vitest run --maxWorkers=1 --bail 1 "$@"
+' bash "${ready_suite_files[@]}"
+```
