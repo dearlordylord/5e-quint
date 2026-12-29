@@ -74,7 +74,7 @@ module battleRuntimeScopedNonhitMoveMbt {
   action startFirst = ask(MoverTurn, FirstMovement, "movement", "Move")
   action enterFirst = ask(FirstMovement, FirstSpike, "spikeDice", "Move")
 
-  action cross(before: Phase, after: Phase, first: int, second: int): bool = {
+  action crossSpike(before: Phase, after: Phase, first: int, second: int): bool = {
     val amount = persistentAreaMovementDamageAmount(first + second, walk, 5)
     val damaged = damageMover(scene.view, amount)
     all {
@@ -91,7 +91,7 @@ module battleRuntimeScopedNonhitMoveMbt {
   action rollFirstSpike = {
     nondet first = Set(2).oneOf()
     nondet second = Set(2).oneOf()
-    cross(FirstSpike, FirstOffer, first, second)
+    crossSpike(FirstSpike, FirstOffer, first, second)
   }
   action declineFirst = change(FirstOffer, FirstComplete, {
     ...clearReceipt(scene.view), question: "acts", owner: "", movements: [movement],
@@ -107,7 +107,7 @@ module battleRuntimeScopedNonhitMoveMbt {
   action rollSecondSpike = {
     nondet first = Set(2).oneOf()
     nondet second = Set(2).oneOf()
-    cross(SecondSpike, SecondOffer, first, second)
+    crossSpike(SecondSpike, SecondOffer, first, second)
   }
   action releaseRay = all {
     scene.view.rayCanRelease,
