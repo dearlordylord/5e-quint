@@ -3,8 +3,9 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-phantasm
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-illusory-image
 //
-// A creature's Study action to see through an illusion, with an Intelligence
-// (Investigation) check against the caster's spell save DC.
+// A creature's Study action to see through an illusion, with the check that the
+// spell names against the caster's spell save DC. For both spells below that is
+// Intelligence (Investigation).
 //
 // RAW anchors:
 //   - SRD 5.2.1, spells.md, Phantasmal Force: on a success the spell ends.

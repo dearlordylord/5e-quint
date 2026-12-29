@@ -7,7 +7,6 @@
 // the caster with it, is in study-illusion.ts and phantasm.ts.
 
 import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { movementFeet, PositiveInteger } from "@dnd/shared/types";
 import { AbilitySchema } from "@dnd/surface/surface/schema";
 import {
@@ -77,6 +76,7 @@ import {
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import {
+  sameStructure,
   admitSpellTargetAttachment,
   isSpellCanonicalDurationValue,
   spellDefinitionPointRangeFeet,
@@ -128,10 +128,6 @@ function issueUnless(
           message: `Unsupported phantasm fact: ${failedFact}.`,
         },
       ];
-}
-
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
 }
 
 function phantasmPhase(

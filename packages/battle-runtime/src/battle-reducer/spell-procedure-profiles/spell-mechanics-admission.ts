@@ -1,3 +1,4 @@
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import {
   ELAPSED_TIME_TICKS_PER_DAY,
   ELAPSED_TIME_TICKS_PER_HOUR,
@@ -1639,4 +1640,9 @@ export function admitBattleSpellMechanicsFrom(
   return admittedProcedures === undefined
     ? { tag: "notBattleOwned", reason: { kind: "noMatchingBattleProcedure" } }
     : { tag: "admitted", procedures: admittedProcedures };
+}
+
+/** Whether two parts of a record say the same, whatever the order of their keys. */
+export function sameStructure(left: unknown, right: unknown): boolean {
+  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
 }

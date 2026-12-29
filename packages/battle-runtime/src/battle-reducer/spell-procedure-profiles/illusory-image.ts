@@ -12,7 +12,6 @@
 // spot that you can see within range and lasts for the duration." "Using a
 // Higher-Level Spell Slot. The spell lasts until dispelled, without requiring
 // Concentration, if cast with a level 4+ spell slot.").
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import {
   movementFeet,
   type MovementFeet,
@@ -47,7 +46,7 @@ import type {
 } from "../../battle-state-execution.ts";
 import type { CombatantId } from "../../identity.ts";
 import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
-import { casterSeesPoint } from "../caster-sight.ts";
+import { casterSeesPoint, spellSpotOutOfReachReason } from "../caster-sight.ts";
 import {
   LeveledSpellAccessSchema,
   LeveledSpellInvocationResourceSchema,
@@ -89,6 +88,7 @@ import type {
   SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
 import {
+  sameStructure,
   failureUnless,
   type SpellMechanicsFailure,
   spellDurationChildCoordinates,
@@ -127,10 +127,6 @@ export type IllusoryImageAdmissionIssue = SpellProcedureAdmissionIssue<
   FailedFact,
   SpellMechanicsBranchPath
 >;
-
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
-}
 
 /** An illusion each creature can see through on its own, while others can't. */
 function isIllusionThatCreaturesDiscern(mechanics: SpellMechanics): boolean {
@@ -422,22 +418,21 @@ function resolveIllusoryImage(
   });
 }
 
-// RAW: .references/srd-5.2.1/spells.md, "Major Image" ("Range: 120 feet") and
-// "A Clear Path to the Target".
 function imageSpotInvalidReason(
   state: BattleState,
   { areaId, casterSightFacts }: BattleIllusoryImageChoice,
   { rangeFeet }: Pick<IllusoryImageInvocation, "rangeFeet">,
 ): string | undefined {
-  if (casterSightFacts.distanceFeet > rangeFeet) {
-    return `The spot the image appears at must be within ${rangeFeet} feet of the caster.`;
-  }
-  if (casterSightFacts.cover === "total") {
-    return "The spot the image appears at can't be behind Total Cover.";
-  }
-  return illusoryImages(state).some((image) => image.areaId === areaId)
-    ? "An image must have a name no other one has."
-    : undefined;
+  return (
+    spellSpotOutOfReachReason(
+      "The spot the image appears at",
+      casterSightFacts,
+      rangeFeet,
+    ) ??
+    (illusoryImages(state).some((image) => image.areaId === areaId)
+      ? "An image must have a name no other one has."
+      : undefined)
+  );
 }
 
 // Images that last without Concentration coexist: each is its own illusion, so

@@ -5,7 +5,6 @@
 // Wisdom save. If it fails, the caster picks one curse for it, and the slot
 // decides how long the curse lasts and whether it needs Concentration.
 
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { AbilitySchema } from "@dnd/surface/surface/schema";
 import {
@@ -87,6 +86,7 @@ import {
   spellSlotDurationExpiration,
 } from "./_slot-tiered-duration.ts";
 import {
+  sameStructure,
   admitSpellTargetAttachment,
   spellDurationEvidencePaths,
   spellProcedureNonEmpty,
@@ -135,10 +135,6 @@ function issue(
     mechanicsPath,
     message: `Unsupported spell curse fact: ${failedFact}.`,
   };
-}
-
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
 }
 
 function headerIssues(mechanics: ActivationMechanics): readonly Issue[] {

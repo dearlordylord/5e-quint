@@ -334,7 +334,7 @@ export type SpellCurse =
         readonly damageType: DamageType;
       };
     };
-/** How long a spell lasts whose casting level decides it (Bestow Curse). */
+/** How long a spell lasts whose casting level decides it. */
 export type SpellSlotDurationExpiration = Extract<
   BattleActiveEffectExpiration,
   { readonly kind: "concentration" | "duration" | "untilDispelled" }
