@@ -16,11 +16,13 @@ import {
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
 import { spellRecord } from "../unit-profile-admission-spell-record.test-support.ts";
+import { magicInitiateShieldForTest } from "../magic-initiate-shield.test-support.ts";
 export type TouchCastRoute = "Action" | "Quickened" | "Seeking";
 
 export function interruptedTouchBattle(
   route: TouchCastRoute = "Action",
   slotLevel: 3 | 4 = 3,
+  withShield = false,
 ) {
   const touchSpellcasting = wizardSpellcasting({
     cantrips: [],
@@ -29,6 +31,7 @@ export function interruptedTouchBattle(
       { spellLevel: slotLevel, count: route === "Quickened" ? 2 : 1 },
     ],
   });
+  const shield = withShield ? magicInitiateShieldForTest() : undefined;
   return startBattleSessionRight({
     battleId: battleId("readied-ray-interrupts-vampiric-touch"),
     combatants: [
@@ -88,7 +91,15 @@ export function interruptedTouchBattle(
             }
           : {
               classLevels: [{ className: "wizard", level: 5 }],
-              spellcasting: touchSpellcasting,
+              ...(shield === undefined
+                ? { spellcasting: touchSpellcasting }
+                : {
+                    ...shield,
+                    spellcasting: {
+                      ...touchSpellcasting,
+                      spellAccesses: shield.spellcasting.spellAccesses,
+                    },
+                  }),
             }),
       }),
       characterSeed({
