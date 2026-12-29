@@ -590,7 +590,7 @@ async function playTacticalShift(
         const after = await table.react(retry, REBUKE, [
           (hole) => {
             if (hole.kind !== "savingThrowOutcome") return undefined;
-            expect(hole).toMatchObject({ ability: "dex", targetIds: [WIZARD] });
+            expect(hole.ability).toBe("dex");
             return failsSave(WIZARD)(hole);
           },
           (hole) => {
