@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "e1709cb218fa1d3330e1d8a8c07685cac2525475a869fb382ebe3fd347422d49"
+        "sha256": "6333142480fb37fca5d739dddb110b003999793caf633913cb1ebe2acd9920c8"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "67f9c06ed1f31be1df4c0338d7378dbdcbc80d393efcbf856eb53f2d068f3a4b"
+        "sha256": "a025f3aaf1c66a9245e1ddfab942505aaa4b8ddb1b1b7617e4c5eb8171a537cf"
       }
     ]
   },
@@ -113,6 +113,7 @@
     "BATTLE.SPELL.ENCLOSING_BARRIER",
     "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
     "BATTLE.SPELL.PHANTASM",
+    "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
     "BATTLE.SPELL.SOUNDLESS_AREA",
     "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
     "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
@@ -193,6 +194,7 @@
       "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
       "BATTLE.SPELL.SOUNDLESS_AREA",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
@@ -272,6 +274,7 @@
       "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
       "BATTLE.SPELL.SOUNDLESS_AREA",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
@@ -351,6 +354,7 @@
       "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
       "BATTLE.SPELL.SOUNDLESS_AREA",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
@@ -464,6 +468,7 @@
       "BATTLE.SPELL.ENCLOSING_BARRIER",
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
+      "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
       "BATTLE.SPELL.SOUNDLESS_AREA",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"
@@ -599,6 +604,7 @@
     "packages/battle-runtime/battle-runtime-weapon-shield-reaction-resolution.qnt",
     "packages/battle-runtime/battle-runtime-web-battle.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
+    "packages/battle-runtime/src/active-effect/assumed-form.ts",
     "packages/battle-runtime/src/active-effect/creature-type-protection.ts",
     "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
     "packages/battle-runtime/src/active-effect/types.ts",
@@ -728,6 +734,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
@@ -746,6 +753,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-damage-rider.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
     "packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts",
     "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
@@ -778,6 +786,7 @@
     "packages/battle-runtime/src/battle-runtime-transaction.ts",
     "packages/battle-runtime/src/battle-state-execution.ts",
     "packages/battle-runtime/src/battle-subjects.ts",
+    "packages/battle-runtime/src/character-shape-shift-forms.ts",
     "packages/battle-runtime/src/companion-communication.ts",
     "packages/battle-runtime/src/companion-lifecycle.ts",
     "packages/battle-runtime/src/companion-reaction-attack.ts",
@@ -807,6 +816,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
@@ -841,6 +851,7 @@
     "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
     "packages/battle-runtime/battle-runtime-prone-movement.qnt",
     "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
+    "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
     "packages/battle-runtime/battle-runtime-spell-lifecycle-bridge.qnt",
     "packages/battle-runtime/battle-runtime-spell-rider-bridge.qnt",
     "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt",
@@ -903,6 +914,7 @@
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
     "packages/battle-runtime/src/rolled-turn-behavior.test.ts",
     "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
+    "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts",
     "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
     "packages/battle-runtime/src/see-invisibility-observer-sight.mbt.test.ts",
     "packages/battle-runtime/src/self-transformation-mode-lifecycle.mbt.test.ts",
@@ -962,6 +974,7 @@
     "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts",
@@ -1016,6 +1029,7 @@
     "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
     "packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-roll-modifier-active-effects.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
     "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
     "packages/battle-runtime/battle-runtime-see-invisibility-observer-sight.mbt.qnt",
     "packages/battle-runtime/battle-runtime-self-transformation-mode-lifecycle.mbt.qnt",
@@ -1037,13 +1051,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 166,
+      "semanticCore": 167,
       "bridge": 4,
-      "mbtFixture": 6,
+      "mbtFixture": 7,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 188
+      "totalResolvedOwnerPaths": 190
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1197,6 +1211,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
@@ -1225,6 +1240,7 @@
         "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
         "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
         "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
         "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
         "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt"
       ],
@@ -1289,10 +1305,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 86,
-    "sourceOrPure": 354,
-    "parityOrFixture": 160,
-    "qntFixtureSpec": 45,
+    "obligationCount": 87,
+    "sourceOrPure": 359,
+    "parityOrFixture": 163,
+    "qntFixtureSpec": 46,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
