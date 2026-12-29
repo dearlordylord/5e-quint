@@ -1,0 +1,35 @@
+39f564a645d91aadbd6bfe7cda209a86e2e9783a
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T12:40:33Z holder: 2026-12-29T12:39:51Z pid=985750 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T12:40:33Z after 283ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-deflect-witness/packages/battle-runtime[39m
+
+ [31m×[39m src/lab1349-paid-owner/ready-defense-two-responders.test.ts[2m > [22mselected Ready Ray does not publish unsupported Deflect Energy while Cutting Words is still pending[33m 403[2mms[22m[39m
+[31m   → Expected bard_cutting_words attackRollReduction reaction choice among [{"kind":"reactionModifier","procedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"ready-ray-deflect-and-cutting-words\\\",\\\"combatantId\\\":\\\"monk\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":1}","modifierKind":"attackDamageReduction"}].[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lab1349-paid-owner/ready-defense-two-responders.test.ts[2m > [22mselected Ready Ray does not publish unsupported Deflect Energy while Cutting Words is still pending
+[31m[1mError[22m: Expected bard_cutting_words attackRollReduction reaction choice among [{"kind":"reactionModifier","procedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"ready-ray-deflect-and-cutting-words\\\",\\\"combatantId\\\":\\\"monk\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":1}","modifierKind":"attackDamageReduction"}].[39m
+[36m [2m❯[22m reactionModifierChoice src/battle-runtime.test-support.ts:[2m6648:11[22m[39m
+    [90m6646|[39m   );
+    [90m6647|[39m   if (choice?.kind !== "reactionModifier") {
+    [90m6648|[39m     throw new Error(
+    [90m   |[39m           [31m^[39m
+    [90m6649|[39m       `Expected ${unitId} ${modifierKind} reaction choice among ${JSON…
+    [90m6650|[39m         choices.map((candidate) =>
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[90m [2m❯[22m src/lab1349-paid-owner/ready-defense-two-responders.test.ts:[2m285:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 12:40:34
+[2m   Duration [22m 22.25s[2m (transform 15.53s, setup 0ms, import 21.66s, tests 405ms, environment 0ms)[22m
+
+[offload] exit 1 after 25s on 16-core server
+[offload] changed files brought back
