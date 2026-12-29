@@ -1,0 +1,13 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+index bcc76cdefa..ed47912030 100644
+--- a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
++++ b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+@@ -616,7 +616,7 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
+     choices,
+     eligibleResponders,
+     input.frame.offeredResponders,
+-    input.completedMovements,
++    undefined,
+   );
+   if (choices.length === 0) {
+     return {

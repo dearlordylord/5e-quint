@@ -1,0 +1,43 @@
+16f8064c717a400a7171bbb2b4b3e31bac8b0d14
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T14:42:25Z holder: 2026-12-29T14:42:04Z pid=1637567 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T14:42:25Z after 278ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-spike-ray/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-transaction-unwind.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3931[2mms[22m[39m
+     [33m[2m✓[22m[39m retries rejected nested damage without rerolling the resumed outer attack [33m 761[2mms[22m[39m
+     [33m[2m✓[22m[39m unwinds Ready ordinary and nested interrupt holes to the parent frontier once [33m 550[2mms[22m[39m
+ [32m✓[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2346[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'direct Ray' [33m 430[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'nested Ready Move before Ray' [33m 632[2mms[22m[39m
+   [33m[2m✓[22m[39m returns Tactical Shift's earlier movement before the nested Ready Move [33m 698[2mms[22m[39m
+   [33m[2m✓[22m[39m restores ordinary Move ownership with an earlier Ready movement in the result [33m 585[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 11735[2mms[22m[39m
+   [33m[2m✓[22m[39m 'Core' Ready Ray keeps a 15 hit after Shield response 'accept' [33m 672[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 364[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 1016[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 1051[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 796[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1701[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 400[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 421[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 970[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 559[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 812[2mms[22m[39m
+   [33m[2m✓[22m[39m native and selected Ready Ray remove actual Darkness before Tactical Shift heals [33m 618[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m53 passed[39m[22m[90m (53)[39m
+[2m   Start at [22m 14:42:26
+[2m   Duration [22m 40.27s[2m (transform 15.78s, setup 0ms, import 22.05s, tests 18.01s, environment 0ms)[22m
+
+
+> @ check:complexity /workspace/typescript/dnd-1349-ordinary-move-spike-ray
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.
+[offload] exit 0 after 60s on 16-core server
+[offload] changed files brought back
