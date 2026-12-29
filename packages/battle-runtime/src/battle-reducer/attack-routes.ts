@@ -447,9 +447,10 @@ function attackRouteConcernsUse(
       (effect) => effect.kind === "triggeredUse" && effect.useRef === useRef,
     );
   }
-  const roll = input.fills.findLast(
-    (candidate) => candidate.kind === "attackRoll",
-  );
+  const roll = input.fills
+    .slice()
+    .reverse()
+    .find((candidate) => candidate.kind === "attackRoll");
   if (fill !== undefined && roll !== undefined && fill.kind !== "attackRoll") {
     return ATTACK_OUTCOME_POINT_EVENTS.some((outcome) =>
       isTriggeredUseFillOf(
