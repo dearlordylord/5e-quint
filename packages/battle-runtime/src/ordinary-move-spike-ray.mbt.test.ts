@@ -4,8 +4,11 @@ import {
   mbtSpecPath,
   runMbt,
 } from "@dnd/shared/mbt-runner";
-import { abilityModifier, movementFeet } from "@dnd/shared/types";
-import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
+import { movementFeet } from "@dnd/shared/types";
+import {
+  abilityModifier,
+  defaultArmorClassState,
+} from "@dnd/shared-algebras/armor-class-algebra";
 import { Option, Result } from "effect";
 import { expect, it } from "vitest";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
