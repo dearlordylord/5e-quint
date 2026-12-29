@@ -1,0 +1,3 @@
+Raw effect and world writes failed. Mutating snapshots and inputs left live HP alone.
+The synthetic Flare dealt lethal damage once through applyDamage.
+A fresh caller-supplied ID let the same Spark harm the caster twice.

@@ -1,0 +1,14 @@
+[offload] dependencies installed in 7s
+[broad-workspace-check] waiting: bash at 2026-12-29T17:27:36Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T17:27:36Z after 258ms
+v24.22.3
+10.29.3
+{"scene":"Neither","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire","dice":[8,9],"expectedQuestion":"shot attack (advantage)","firstQuestion":"shot attack (advantage)","answerAccepted":true,"matches":true}
+{"scene":"Poisoned","dice":[8,9],"expectedQuestion":"shot attack (disadvantage)","firstQuestion":"shot attack (disadvantage)","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire then Poisoned","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+{"scene":"Poisoned then Faerie Fire","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+PASS Reckless Attack then Faerie Fire: accept, decline, miss, second attack with spent use
+PASS Faerie Fire then Reckless Attack: accept, decline, miss, second attack with spent use
+PASS canceled Reckless Attack, Faerie Fire without Reckless Attack, mixed grants from one rule, and multiple choice providers
+[offload] exit 0 after 7s on 16-core server

@@ -1,0 +1,13 @@
+Byte-identical authority-trial:ordered-hit-authority
+8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37  /workspace/typescript/dnd/docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/ordered-hit-authority.log
+8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37  /tmp/1349-roll-source-evidence-sol/authority-trial.final.log
+Byte-identical pressure:ordered-hit-pressure
+23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb  /workspace/typescript/dnd/docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/ordered-hit-pressure.log
+23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb  /tmp/1349-roll-source-evidence-sol/pressure.final.log
+Byte-identical diverse-pending-work:diverse-pending-work
+d05522a68f75e0b84030b48a11e446c1b19a619e4b74e929b41e9311f5b84d34  /workspace/typescript/dnd/docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/diverse-pending-work.log
+d05522a68f75e0b84030b48a11e446c1b19a619e4b74e929b41e9311f5b84d34  /tmp/1349-roll-source-evidence-sol/diverse-pending-work.final.log
+Byte-identical series-512:composition-series
+061f24797f265468cbb0462f5173cf815236f50eeecea9f1a76ae15484671600  /workspace/typescript/dnd/docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/composition-series.log
+061f24797f265468cbb0462f5173cf815236f50eeecea9f1a76ae15484671600  /tmp/1349-roll-source-evidence-sol/series-512.final.log
+706259537e864fe219f9f43fb6a5b0ae9f93ed31
