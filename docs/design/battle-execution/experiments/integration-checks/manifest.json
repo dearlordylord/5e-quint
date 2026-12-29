@@ -18,7 +18,8 @@
     "cause": "not established"
   },
   "sha256": {
-    "README.md": "9a17bd8d141022b20de56b62422243121292a7062e03b6feec5ca3c45055f6ea",
+    "README.md": "43ee1d29dfc2c4b7f28443458fe26243bdb84daa1f4c822cbfe067b8a4e35512",
+    "combined-cold-retry.log": "3815b65eb508b53c41d0b8dd97b36dedf5c1c9ebadeae901cf378006507dc3d8",
     "combined-grease.log": "72d3513e43e94ac700a84f9718e453400e725c00d1de459ad95af2d85d6022ae",
     "combined-mbt.log": "67b823a7bf03cb012332b01994ada4037e905cbba20417bd6ad065fc609903e8",
     "combined-quality.log": "a42fb5d067707c8434325188c204faa9d19feea4191cf296cf7eaf0ce635d99e",
@@ -44,5 +45,11 @@
     "touch_ray": 24,
     "traces_per_case": 1
   },
-  "combined_quality_exit": 0
+  "combined_quality_exit": 0,
+  "combined_cold_repeat": {
+    "passed": 2,
+    "filtered": 8,
+    "sdk_timeout_ms": 90000,
+    "first_timeout_cause": "not established"
+  }
 }
