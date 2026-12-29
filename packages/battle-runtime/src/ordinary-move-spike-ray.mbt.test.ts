@@ -1,4 +1,4 @@
-import { statBlockId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
@@ -59,9 +59,10 @@ import {
   type BattleMovementOutcome,
 } from "./battle-state-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
-import { combatantId, type CombatantId } from "./identity.ts";
+import { battleObjectId, combatantId, type CombatantId } from "./identity.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
+import { lightArmorClassState } from "./unit-profile-admission-feature-fixture.test-support.ts";
 import {
   movementHazardTerrainAsAsked,
   spellAct,
@@ -190,6 +191,17 @@ function initialBattle(child: boolean) {
         d20Statistics: child
           ? testCharacterD20Statistics({ con: 10, dex: 14 })
           : testCharacterD20Statistics({ con: 14, dex: 16 }),
+        ...(child
+          ? {
+              armorClass: lightArmorClassState(),
+              selectedLoadout: {
+                armor: {
+                  itemId: battleObjectId("armor:ordinary-spike-leather"),
+                  unitId: unitId("armor_leather"),
+                },
+              },
+            }
+          : {}),
       }),
     ],
   });
