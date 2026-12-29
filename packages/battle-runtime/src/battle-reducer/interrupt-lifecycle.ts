@@ -616,7 +616,7 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
     choices,
     eligibleResponders,
     input.frame.offeredResponders,
-    input.completedMovements,
+    undefined,
   );
   if (choices.length === 0) {
     return {
