@@ -30,7 +30,7 @@ const first: Attack = {
   attacker: "striker",
   target: "target",
   bonus: 8,
-  flatDamage: 0,
+  flatDamage: 4,
   baseDamage: { name: "Lance", dice: { count: 1, sides: 10 } },
   // The table supplies attack admission and the outstanding use.
   rollFacts: {
@@ -41,7 +41,7 @@ const first: Attack = {
   },
 };
 const second = { ...first, id: "second" };
-const creature = { hp: 22, maxHp: 22, ac: 15 };
+const creature = { hp: 30, maxHp: 30, ac: 15 };
 const initial: World = {
   creatures: {
     striker: creature,
@@ -64,14 +64,14 @@ const variants = [
   {
     name: "failed Topple save",
     failedSave: true,
-    secondLoss: 4,
+    secondLoss: 8,
     hp: 14,
     hamstringSpeedReduction: undefined,
   },
   {
     name: "successful Topple save",
     failedSave: false,
-    secondLoss: 10,
+    secondLoss: 14,
     hp: 8,
     hamstringSpeedReduction: 15,
   },
@@ -105,8 +105,8 @@ for (const variant of variants) {
       observeQuestion(question, { creatures, losses }, index) {
         if (index === secondStart) {
           assert.equal(creatures.target.prone, variant.failedSave);
-          assert.equal(creatures.target.hp, 18);
-          assert.deepEqual(losses, { first: 4 });
+          assert.equal(creatures.target.hp, 22);
+          assert.deepEqual(losses, { first: 8 });
         }
         assert.equal(question, questions[index]?.[0], `${variant.name}, question ${index + 1}`);
       },
@@ -115,7 +115,7 @@ for (const variant of variants) {
 
   assert.deepEqual(completed.questions, questions.map(([question]) => question));
   assert.deepEqual(completed.result, { firstHit: true, secondHit: true });
-  assert.deepEqual(completed.world.losses, { first: 4, second: variant.secondLoss });
+  assert.deepEqual(completed.world.losses, { first: 8, second: variant.secondLoss });
   const target = completed.world.creatures.target;
   assert.equal(target.hp, variant.hp);
   assert.equal(target.prone, variant.failedSave);
