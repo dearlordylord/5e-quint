@@ -28,5 +28,23 @@ movement result of its own. The change set for this experiment only
 adds the observed-play fixture and these expectations.
 [Direct or interrupted release][ready-release] · [Movement resumption][resume]
 
+## Observed result
+
+The one requested ARM game at
+`1971f7666bed8fbdd76a3d22a9faf7501d796b51` reached that final
+result. B spent the Reaction and held movement, kept its HP, and
+spent zero turn movement. The Ray returned to the original Move
+after restoration and correction. The original mover had 15 HP,
+Speed 20 and 10 feet spent. The first disagreement was the result
+list. It contained the original Move only, with no entry for B.
+[Raw log][run]
+
+The unopposed Ready release source is byte-identical at
+`eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe` and `16f8064c71`.
+This establishes the producer boundary in the qualified composition.
+The base comparison is a source comparison. The executed comparison
+uses the qualified Runtime and the additional no-attack fixture.
+
 [ready-release]: ../../../../../../packages/battle-runtime/src/battle-reducer/readied-release.ts#L539-L578
 [resume]: ../../../../../../packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts#L589-L615
+[run]: ready-move-without-oa-1971-arm.log
