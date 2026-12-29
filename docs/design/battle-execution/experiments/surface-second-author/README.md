@@ -74,3 +74,32 @@ roll the remaining 2d6. With weapon and damage dice showing 2, Dexterity +3
 gives 9 damage. The Ogre fails its one Trip save and becomes Prone. End Turn
 must hand initiative to the ally, then End Battle must succeed. The experiment
 uses the production MCP catalog without a test-host grant override.
+
+Both cases passed on `4b3826f4354c41c5145adb4a47c3cb04cf2d4ab5`.
+The existing SRD publisher installed Slate Sneak Attack with the original SRD
+citation. The regular and ChatGPT tool surfaces each created and equipped the
+Rogue through their normal character entry, started battle using the default
+application catalog and then reached every expected consequence. Each tool
+case checked that Trip named the procedure reference offered for Slate Sneak
+Attack. Each damage question contained one 2d6 rider pool and the hit removed
+9 HP. The single failed save made the Ogre Prone. Initiative passed to the
+ally, and End Battle succeeded. No test host supplied member provenance or
+changed the Rogue grant in TypeScript.
+
+One test file ran two cases, one per surface, in 39.72 seconds. The guarded
+experiment took 55 seconds on the 16-core ARM server with Node 24.22.3 and
+dhall-to-json 1.7.12. The positive native run exercises the normal Runtime
+attack. The prior unrelated-source refusal and Quint comparison still come
+from the separately scoped fixture. This run does not exercise the experimental
+common Core attack, add native-catalog MBT, or change the shipped corpus.
+
+Run from an isolated checkout. The script temporarily stages the authored
+inputs and generated SRD files there, then restores the tracked inputs and
+outputs and deletes the temporary alias peer and test entry.
+
+```sh
+/workspace/.bedr-offload/offload --node 24 bash -c '
+  . scripts/resource-lock-owner.sh &&
+  with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash docs/design/battle-execution/experiments/surface-second-author/run-srd-alias.sh
+'
+```
