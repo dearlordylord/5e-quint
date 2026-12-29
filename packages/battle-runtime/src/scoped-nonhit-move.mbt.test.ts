@@ -603,7 +603,8 @@ function createDriver() {
         ...questionView(),
         hp: Number(target.hp),
         tempHp: Number(target.tempHp),
-        receiptSource: receipt ? name(receipt.sourceId) : "",
+        receiptSource:
+          receipt?.sourceId === undefined ? "" : name(receipt.sourceId),
         receiptTarget: receipt ? name(receipt.targetId) : "",
         receiptAmount: Number(receipt?.amount ?? 0),
         receiptLoss: Number(receipt?.hpLoss ?? 0),
