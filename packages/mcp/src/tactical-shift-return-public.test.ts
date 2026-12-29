@@ -10,7 +10,11 @@ import {
 } from "./character-over-tools.test-support.ts";
 import { CharacterSessionSheetProjectionSchema } from "./character-tool-output.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
-import { castsAt } from "./damage-reaction-answers.test-support.ts";
+import {
+  castsAt,
+  failsSave,
+  reportsAsAsked,
+} from "./damage-reaction-answers.test-support.ts";
 import {
   JsonSchema,
   TakesReactionSchema,
@@ -36,6 +40,14 @@ import { SURFACES, type Surface } from "./surface-connection.test-support.ts";
 const DRUID = combatantId("druid");
 const WIZARD = combatantId("wizard");
 const FIGHTER = combatantId("fighter");
+const REBUKE = "castTriggeredReactionSpell";
+const REBUKE_FREE_CAST = {
+  tag: "spellAccessFreeCast",
+  sourceUnitId: "species_tiefling_fiendish_legacy",
+  spellId: "hellish_rebuke",
+  count: 1,
+  expended: 0,
+};
 
 const characters: readonly CharacterWishes[] = [
   {
@@ -101,16 +113,28 @@ const SheetOutputSchema = Schema.Struct({
   }),
 });
 
-async function fighterSheet(table: Table, characterId: string) {
+async function characterSheet(table: Table, characterId: string) {
   const { detail } = Schema.decodeUnknownSync(SheetOutputSchema)(
     await accepted(table, "inspect_character_session", { characterId }),
   );
   return detail.sheetProjection;
 }
 
-async function startBattle(table: Table) {
+async function startBattle(table: Table, infernal: boolean) {
   const initialCombatants = [];
-  for (const wishes of characters) {
+  for (const base of characters) {
+    const wishes =
+      infernal && base.name === FIGHTER
+        ? {
+            ...base,
+            options: [
+              ...base.options.filter((option) => option !== "species_human"),
+              "species_tiefling",
+              "infernal",
+              "cha",
+            ],
+          }
+        : base;
     initialCombatants.push({
       kind: "characterSession",
       characterId: await createsCharacter(table, wishes),
@@ -122,9 +146,18 @@ async function startBattle(table: Table) {
   const fighter = initialCombatants.find(
     ({ combatantId }) => combatantId === FIGHTER,
   );
-  assert(fighter);
-  const sheet = await fighterSheet(table, fighter.characterId);
+  const wizard = initialCombatants.find(
+    ({ combatantId }) => combatantId === WIZARD,
+  );
+  assert(fighter && wizard);
+  const sheet = await characterSheet(table, fighter.characterId);
   expect(sheet.currentHp).toBe(sheet.hitPointMaximum);
+  if (infernal) {
+    expect(
+      sheet.resources,
+      "Fighter's offered Infernal Legacy grant",
+    ).toContainEqual(REBUKE_FREE_CAST);
+  }
   await table.played("start_battle", {
     battleId: "battle:tactical-shift-core-ray-public",
     initiativeMode: "direct",
@@ -133,6 +166,7 @@ async function startBattle(table: Table) {
   });
   return {
     fighterCharacterId: fighter.characterId,
+    wizardCharacterId: wizard.characterId,
     maxHp: sheet.hitPointMaximum,
   };
 }
@@ -268,7 +302,21 @@ test.each(SURFACES)(
   },
 );
 
-async function playTacticalShift(surface: Surface, path: string) {
+test.each(SURFACES)(
+  "native Rebuke on %s survives reopening a selected Core Ray",
+  { timeout: 90_000 },
+  async (surface) => {
+    await inSavedPlayDirectory((path) =>
+      playTacticalShift(surface, path, true),
+    );
+  },
+);
+
+async function playTacticalShift(
+  surface: Surface,
+  path: string,
+  waitAtRebuke = false,
+) {
   let reopened = false;
   let rayCallsAfterReopen = 0;
   const services = createMcpApplicationServices({
@@ -298,7 +346,8 @@ async function playTacticalShift(surface: Surface, path: string) {
   await Table.open(
     surface,
     async (table) => {
-      const { fighterCharacterId, maxHp } = await startBattle(table);
+      const { fighterCharacterId, wizardCharacterId, maxHp } =
+        await startBattle(table, waitAtRebuke);
       const playSessionId = Schema.decodeUnknownSync(PlaySessionIdSchema)(
         table.connection.playSessionId,
       );
@@ -415,7 +464,9 @@ async function playTacticalShift(surface: Surface, path: string) {
         table,
         released,
         "targetChoice",
-        castsAt(FIGHTER, undefined, { distanceFeet: 30 }),
+        castsAt(FIGHTER, waitAtRebuke ? reportsAsAsked : undefined, {
+          distanceFeet: 30,
+        }),
       );
       question(aimed, "attackRoll");
       expect(creature(aimed, FIGHTER).hp).toBe(maxHp - 4);
@@ -455,48 +506,123 @@ async function playTacticalShift(surface: Surface, path: string) {
           },
         },
       });
-      reopened = true;
-      await table.reopen();
-      expect(savedRecord()).toEqual(savedRay);
-      const recovered = await table.played("read_battle_state", {});
-      expect(envelope(recovered)).toEqual(envelope(aimed));
+      async function restoreRayAttackRoll() {
+        reopened = true;
+        await table.reopen();
+        expect(savedRecord()).toEqual(savedRay);
+        const recovered = await table.played("read_battle_state", {});
+        expect(envelope(recovered)).toEqual(envelope(aimed));
 
-      // A valid attack-fill shape, with an option the Wizard doesn't have.
-      const rejected = await reply(table, recovered, "attackRoll", (hole) => ({
-        value: {
-          ...rayRoll(hole, 14),
-          d20TestRerolls: [
-            { kind: "decline", effectKind: "missed_spell_attack_reroll" },
-          ],
-        },
-      }));
-      expect(rejected.operation.result.result).toMatchObject({
-        tag: "invalid",
-        message:
-          "Seeking Spell rerolls are not available for this attack-roll owner.",
-      });
-      expect(envelope(rejected)).toEqual(envelope(recovered));
-      const retained = savedRecord();
-      expect(retained.continuation).toEqual(savedRay.continuation);
-      expect(retained.operations).toEqual(savedRay.operations);
-      expect(windUses()).toBe(2);
-      const beforeCorrection = rayCallsAfterReopen;
+        // A valid attack-fill shape, with an option the Wizard doesn't have.
+        const rejected = await reply(
+          table,
+          recovered,
+          "attackRoll",
+          (hole) => ({
+            value: {
+              ...rayRoll(hole, 14),
+              d20TestRerolls: [
+                { kind: "decline", effectKind: "missed_spell_attack_reroll" },
+              ],
+            },
+          }),
+        );
+        expect(rejected.operation.result.result).toMatchObject({
+          tag: "invalid",
+          message:
+            "Seeking Spell rerolls are not available for this attack-roll owner.",
+        });
+        expect(envelope(rejected)).toEqual(envelope(recovered));
+        const retained = savedRecord();
+        expect(retained.continuation).toEqual(savedRay.continuation);
+        expect(retained.operations).toEqual(savedRay.operations);
+        expect(windUses()).toBe(2);
+        const beforeCorrection = rayCallsAfterReopen;
 
-      const damage = await reply(table, rejected, "attackRoll", (hole) => ({
-        value: rayRoll(hole, 19),
-      }));
-      expect(rayCallsAfterReopen).toBeGreaterThan(beforeCorrection);
+        const damage = await reply(table, rejected, "attackRoll", (hole) => ({
+          value: rayRoll(hole, 19),
+        }));
+        expect(rayCallsAfterReopen).toBeGreaterThan(beforeCorrection);
+        return damage;
+      }
+
+      async function finishInfernalRay(damage: Played, rebuke: Played) {
+        expectRebukeAfterRay(rebuke, maxHp - 7);
+        expect(windUses()).toBe(2);
+        const savedRebuke = savedRecord();
+        expect(savedRebuke.continuation.nodes).toContainEqual({
+          kind: "scalar",
+          value: CORE_RAY_IMPLEMENTATION,
+        });
+        const rayResponse =
+          storedBattle(savedRebuke).state.interruptStack.at(-1);
+        expect(rayResponse).toMatchObject({
+          kind: "interruptCheckpoint",
+          frame: {
+            trigger: "afterDamage",
+            damageResult: {
+              sourceId: WIZARD,
+              targetId: FIGHTER,
+              amount: 3,
+              hpLoss: 3,
+            },
+            continuation: {
+              kind: "resolved",
+              subject: envelope(damage).frontier.replaySubject,
+            },
+          },
+        });
+
+        reopened = true;
+        await table.reopen();
+        expect(savedRecord()).toEqual(savedRebuke);
+        const restored = await table.played("read_battle_state", {});
+        expect(envelope(restored)).toEqual(envelope(rebuke));
+        expect(rayCallsAfterReopen).toBeGreaterThan(0);
+
+        await refuseRepeatedRayDamage(table, surface, damage);
+        const retained = savedRecord();
+        expect(retained.continuation).toEqual(savedRebuke.continuation);
+        expect(retained.operations).toEqual(savedRebuke.operations);
+        const retry = await table.played("read_battle_state", {});
+        expect(envelope(retry)).toEqual(envelope(restored));
+        const wizardHp = creature(retry, WIZARD).hp;
+        const after = await table.react(retry, REBUKE, [
+          (hole) => {
+            if (hole.kind !== "savingThrowOutcome") return undefined;
+            expect(hole.ability).toBe("dex");
+            return failsSave(WIZARD)(hole);
+          },
+          (hole) => {
+            if (hole.kind !== "rolledDice") return undefined;
+            expect(hole.label).toBe("Spell damage (2d10-fire)");
+            return dice([1, 1]);
+          },
+        ]);
+        expect(creature(after, WIZARD).hp).toBe(wizardHp - 2);
+        expect(creature(after, FIGHTER).reactionAvailable).toBe(false);
+        return after;
+      }
+
+      const damage = waitAtRebuke
+        ? await reply(table, aimed, "attackRoll", (hole) => ({
+            value: rayRoll(hole, 19),
+          }))
+        : await restoreRayAttackRoll();
       expect(creature(damage, FIGHTER).hp).toBe(maxHp - 4);
       const healed = await reply(table, damage, "rolledDice", (hole) => {
         expect(hole.label).toBe("Spell damage (1d8-cold)");
         return dice([3]);
       });
-      expect(healed.operation.result.result?.tag).toBe("resolved");
-      expect(creature(healed, FIGHTER)).toMatchObject({
+      const completed = waitAtRebuke
+        ? await finishInfernalRay(damage, healed)
+        : healed;
+      expect(completed.operation.result.result?.tag).toBe("resolved");
+      expect(creature(completed, FIGHTER)).toMatchObject({
         hp: maxHp - 1,
         movement: { speedFeet: 20, spentFeet: 0 },
       });
-      expect(creature(healed, WIZARD).reactionAvailable).toBe(false);
+      expect(creature(completed, WIZARD).reactionAvailable).toBe(false);
       const finished = storedBattle().state;
       expect(finished.interruptStack).toEqual([]);
       expect(snapshotBattle(finished).turn.bonusActionQuotaAvailable).toBe(
@@ -516,7 +642,7 @@ async function playTacticalShift(surface: Surface, path: string) {
       });
       expect(creature(next, WIZARD).reactionAvailable).toBe(false);
       await accepted(table, "end_battle", {});
-      const sheet = await fighterSheet(table, fighterCharacterId);
+      const sheet = await characterSheet(table, fighterCharacterId);
       expect(sheet.currentHp).toBe(maxHp - 1);
       expect(sheet.resources).toContainEqual({
         tag: "useCountResource",
@@ -524,8 +650,65 @@ async function playTacticalShift(surface: Surface, path: string) {
         count: 3,
         expended: 1,
       });
+      if (waitAtRebuke) {
+        expect(sheet.resources).toContainEqual({
+          ...REBUKE_FREE_CAST,
+          expended: 1,
+        });
+        const wizard = await characterSheet(table, wizardCharacterId);
+        expect(wizard.currentHp).toBe(wizard.hitPointMaximum - 2);
+      }
     },
     path,
     services,
+  );
+}
+
+function expectRebukeAfterRay(offered: Played, hpAfterDamage: number) {
+  const { checkpoint, frontier } = envelope(offered);
+  expect(checkpoint.currentActorId).toBe(FIGHTER);
+  expect(frontier.decisionHole).toMatchObject({
+    trigger: "afterDamage",
+    eligibleResponders: [FIGHTER],
+  });
+  expect(frontier.choices).toContainEqual(
+    expect.objectContaining({
+      choice: expect.objectContaining({
+        subject: expect.objectContaining({
+          command: REBUKE,
+          reactorId: FIGHTER,
+        }),
+      }),
+    }),
+  );
+  expect(creature(offered, FIGHTER)).toMatchObject({
+    hp: hpAfterDamage,
+    movement: { spentFeet: 0, speedFeet: 20 },
+    reactionAvailable: true,
+  });
+}
+
+async function refuseRepeatedRayDamage(
+  table: Table,
+  surface: Surface,
+  damage: Played,
+) {
+  const fill = {
+    kind: "rolledDice",
+    holeId: question(damage, "rolledDice").holeId,
+    ...dice([3]),
+  };
+  const refusal =
+    surface === "chatgpt"
+      ? await table.call("provide_battle_input", { fill })
+      : await table.call("fill_battle_hole", {
+          subject: envelope(damage).frontier.replaySubject,
+          fill,
+        });
+  expect(refusal.refused, refusal.text).toBe(true);
+  expect(refusal.text).toContain(
+    surface === "chatgpt"
+      ? "Select the current Reaction through its named operation tool."
+      : "The pending interrupt decision requires an interrupt-decision fill.",
   );
 }

@@ -1,0 +1,73 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T10:36:22Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T10:36:22Z after 260ms
+server=bedr-offload-1 source=fd9a9015c7045caba41b5ff6a811b584fd4a9eda
+v24.22.3
+10.29.3
+
+Forced miss in shared Core with the real adapter
+ packages/battle-runtime/src/ordered-hit.ts           |  2 +-
+ .../mcp/src/tactical-shift-return-public.test.ts     | 20 ++++++++++----------
+ 2 files changed, 11 insertions(+), 11 deletions(-)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-mcp-core-native-wait-1349/packages/mcp[39m
+
+ [32m✓[39m src/tactical-shift-return-public.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 24666[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 24664[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 10:36:24
+[2m   Duration [22m 52.23s[2m (transform 17.08s, setup 0ms, import 27.37s, tests 24.67s, environment 0ms)[22m
+
+
+Same forced miss with the old resolver under the same deployment ID
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-mcp-core-native-wait-1349/packages/mcp[39m
+
+ [31m❯[39m src/tactical-shift-return-public.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 23875[2mms[22m[39m
+[31m   [31m×[31m regular restores a readied Core Ray and returns to Tactical Shift's pending healing[39m[33m 23873[2mms[22m[39m
+   [2m[90m↓[39m[22m chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing
+   [2m[90m↓[39m[22m native Rebuke on regular survives reopening a selected Core Ray
+   [2m[90m↓[39m[22m native Rebuke on chatgpt survives reopening a selected Core Ray
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-return-public.test.ts[2m > [22mregular restores a readied Core Ray and returns to Tactical Shift's pending healing
+[31m[1mAssertionError[22m: A forced Core miss must return to the pending healing without a Ray damage question: [{"holeInstanceKey":"battle:spell:damage-result:spellAttackDamage:1d8-cold","holeId":"battle:spell:damage-result:spellAttackDamage:1d8-cold","kind":"rolledDice","critical":false,"sourceProcedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:tactical-shift-core-ray-public\\\",\\\"combatantId\\\":\\\"wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":5}","label":"Spell damage (1d8-cold)"}]: expected { kind: 'holes', …(2) } to match object { kind: 'acts' }
+(7 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "kind": "acts",[39m
+[31m+   "kind": "holes",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/tactical-shift-return-public.test.ts:[2m615:9[22m[39m
+    [90m613|[39m         [34menvelope[39m(damage)[33m.[39mfrontier[33m,[39m
+    [90m614|[39m         "A forced Core miss must return to the pending healing without…
+    [90m615|[39m       )[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m"acts"[39m })[33m;[39m
+    [90m   |[39m         [31m^[39m
+    [90m616|[39m       [35mconst[39m healed [33m=[39m damage[33m;[39m
+    [90m617|[39m       [35mconst[39m completed [33m=[39m waitAtRebuke
+[90m [2m❯[22m Table.open src/damage-reaction-table.test-support.ts:[2m144:7[22m[39m
+[90m [2m❯[22m playTacticalShift src/tactical-shift-return-public.test.ts:[2m346:3[22m[39m
+[90m [2m❯[22m inSavedPlayDirectory src/saved-play-directory.test-support.ts:[2m11:5[22m[39m
+[90m [2m❯[22m src/tactical-shift-return-public.test.ts:[2m301:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 10:37:18
+[2m   Duration [22m 52.13s[2m (transform 17.45s, setup 0ms, import 28.04s, tests 23.88s, environment 0ms)[22m
+
+undefined
+/tmp/dnd-mcp-core-native-wait-1349/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-return-public.test.ts --pool=threads --maxWorkers=1 -t ^regular 
+
+Controls complete. The forced Core miss passed and the restored old resolver asked for Cold damage.
+[offload] exit 0 after 109s on 16-core server
+[offload] changed files brought back
