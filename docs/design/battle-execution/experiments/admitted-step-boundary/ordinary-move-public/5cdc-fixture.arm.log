@@ -1,0 +1,40 @@
+[offload] dependencies installed in 4s
+5cdc2fe6120075df40b39cf49f578ef581190be7
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:40:09Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:40:09Z after 290ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-public/packages/mcp[39m
+
+ [31m❯[39m src/ordinary-move-core-ray-public.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 34281[2mms[22m[39m
+[31m   [31m×[31m ordinary Move on regular returns from a selected Ready Ray restored in a new process[39m[33m 34270[2mms[22m[39m
+   [90m·[39m ordinary Move on chatgpt returns from a selected Ready Ray restored in a new process
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-core-ray-public.test.ts[2m > [22mordinary Move on regular returns from a selected Ready Ray restored in a new process
+[31m[1mError[22m: mover: {"tag":"invalid","issues":[{"tag":"unsupportedFinalization","cause":{"tag":"duplicateWizardSpellbookSelection"}}]}[39m
+[36m [2m❯[22m createsCharacter src/character-over-tools.test-support.ts:[2m179:11[22m[39m
+
+    [90m177|[39m   )[33m;[39m
+    [90m178|[39m   [35mif[39m (finalization[33m.[39mtag [33m!==[39m [32m"ready"[39m)
+    [90m179|[39m     [35mthrow[39m [35mnew[39m [33mError[39m([32m`[39m[36m${[39mwishes[33m.[39mname[36m}[39m[32m: [39m[36m${[39m[33mJSON[39m[33m.[39m[34mstringify[39m(finalization)[36m}[39m[32m`[39m)[33m;[39m
+    [90m   |[39m           [31m^[39m
+    [90m180|[39m   [35mreturn[39m [34mcharacterIdFromDraftId[39m([34mcharacterDraftId[39m(draftId))[33m;[39m
+    [90m181|[39m }
+[90m [2m❯[22m openMoveRay src/ordinary-move-core-ray-public.test.ts:[2m166:19[22m[39m
+[90m [2m❯[22m src/ordinary-move-core-ray-public.test.ts:[2m309:24[22m[39m
+[90m [2m❯[22m inSavedPlayDirectory src/saved-play-directory.test-support.ts:[2m11:5[22m[39m
+[90m [2m❯[22m src/ordinary-move-core-ray-public.test.ts:[2m305:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:40:10
+[2m   Duration [22m 66.41s[2m (transform 20.47s, setup 0ms, import 31.94s, tests 34.28s, environment 0ms)[22m
+
+[offload] exit 1 after 69s on 16-core server
+[offload] changed files brought back
