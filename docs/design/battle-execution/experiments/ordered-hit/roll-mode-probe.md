@@ -39,3 +39,27 @@ with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/
 ```
 
 The [probe](roll-mode-probe.ts) exercises fixture [`resolveAttack`](core.ts#L328), which selects the roll mode before delegating to [shared `resolveOrderedHit`](../../../../../packages/battle-runtime/src/ordered-hit.ts#L34). The shared procedure calls the supplied roll operation and interprets the resulting hit. This experiment concerns composition of roll sources in the fixture adapter and has no production Runtime, restoration, Quint MBT, MCP, or authored build coverage.
+
+## Observed first question
+
+The single locked execution at diagnostic revision `60fdde0b448769b4df556de05f5826363b4fb534` acquired the broad lock at 17:10:18 UTC on 2026-12-29. The three controls accepted their scripted dice. The two mixed registrations both diverged at the first question, using the last callback's absolute mode. They both rejected the one-die answer. The diagnostic exited 1 with two divergences. The raw dialogue output was:
+
+```jsonl
+{"scene":"Neither","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire","dice":[8,9],"expectedQuestion":"shot attack (advantage)","firstQuestion":"shot attack (advantage)","answerAccepted":true,"matches":true}
+{"scene":"Poisoned","dice":[8,9],"expectedQuestion":"shot attack (disadvantage)","firstQuestion":"shot attack (disadvantage)","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire then Poisoned","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack (disadvantage)","answerAccepted":false,"refusal":"Invalid fixture answer: shot attack (disadvantage)","matches":false}
+{"scene":"Poisoned then Faerie Fire","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack (advantage)","answerAccepted":false,"refusal":"Invalid fixture answer: shot attack (advantage)","matches":false}
+```
+
+SHA-256 of the run inputs:
+
+| File | SHA-256 |
+| --- | --- |
+| `roll-mode-probe.ts` | `40775b1dd89f2ba5972c4181eed44efe6e8ff48ddef86b7e3054e763af8c09af` |
+| `core.ts` | `1be240783bc4d2321cc214e1e2982e79b667672d22a744ab45ad3dcca102db48` |
+| `packages/battle-runtime/src/ordered-hit.ts` | `9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906` |
+
+Two earlier wrapper invocations exited 125 before the fixture ran, first for missing owner identity and then because piping the owner function let its parent exit. The command above retains the shell as direct parent. The fixture ran once.
+
+The smallest observed counterexample is one attack and two applicable sources. Each callback can supply an absolute answer to “what mode should this roll use?” Neither has a way to submit an independent grant through this contract. The order dependence shows the resulting expressivity limit. A design choice and the proposed Brutal Strike controls are pending review.
