@@ -41,7 +41,6 @@ import {
   ogre,
 } from "./damage-reaction-battle.test-support.ts";
 import {
-  MISMATCH,
   RESISTANCE_DIE,
   WRONG_D4,
   actsUpTo,
@@ -190,7 +189,10 @@ describe.each(SURFACES)(
             rollsFor("Area damage replacement (2d10)", [5, 5]),
           ]),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const breathed = await answersRest(table, [
           rollsFor(RESISTANCE_DIE, [3]),
@@ -225,7 +227,10 @@ describe.each(SURFACES)(
             rollsFor("Magic Action healing (2d6)", [1, 1]),
           ]),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const aided = await answersRest(table, [
           lowersDamageOf(CLERIC, [3]),
@@ -262,7 +267,10 @@ describe.each(SURFACES)(
             rollsFor("Failed-save radiant damage (3d8)", [2, 3, 4]),
           ]),
         ).toBe(RAY_DIE);
-        expect(await refusals(table, WRONG_D8)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D8)).toEqual([
+          "filled die roll 9 is outside d8",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const seared = await answersRest(table, [rollsFor(RAY_DIE, [4])]);
         // 9 radiant less 4, for each Zombie that fails.
@@ -323,12 +331,18 @@ describe.each(SURFACES)(
             ),
           ),
         ).toBe(RAY_DIE);
-        expect(await refusals(table, WRONG_D8)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D8)).toEqual([
+          "filled die roll 9 is outside d8",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table, "checkpointProgress");
         expect(
           await leavesOpen(table, answersRest(table, [rollsFor(RAY_DIE, [3])])),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table, "checkpointProgress");
         const deflected = await answersRest(table, [
           rollsFor(RESISTANCE_DIE, [1]),
