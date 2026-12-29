@@ -1600,7 +1600,9 @@ export function resolveMovementEffectsAfterMovement(input: {
         damageRepeatSave.missingHoles,
       );
     }
-    damageRepeatSave.context.fills.forEach((fill) => consumedFills.add(fill));
+    for (const fill of damageRepeatSave.context.fills) {
+      consumedFills.add(fill);
+    }
     const movementDamage = {
       state: input.state,
       subject: input.subject,
@@ -1644,11 +1646,27 @@ export function resolveMovementEffectsAfterMovement(input: {
       damageFill,
     );
   }
+  return finishMovementDamage({
+    state: input.state,
+    nextState,
+    extraFills: input.extraFills,
+    consumedFills,
+    damageResults,
+  });
+}
+
+function finishMovementDamage(input: {
+  readonly state: BattleState;
+  readonly nextState: BattleState;
+  readonly extraFills: readonly BattleFill[];
+  readonly consumedFills: ReadonlySet<BattleFill>;
+  readonly damageResults: readonly BattleDamageResult[];
+}): MovementEffectsAfterMovementResult {
   const remainingFills = input.extraFills.filter(
-    (fill) => !consumedFills.has(fill),
+    (fill) => !input.consumedFills.has(fill),
   );
   const consumedHoleIds = new Set(
-    [...consumedFills].map((fill) => fill.holeId),
+    [...input.consumedFills].map((fill) => fill.holeId),
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: a duplicate fill for a consumed area movement-distance damage hole is still owned by this procedure, even though fill kinds are shared with other procedures. */
   if (remainingFills.some((fill) => consumedHoleIds.has(fill.holeId))) {
@@ -1661,9 +1679,9 @@ export function resolveMovementEffectsAfterMovement(input: {
   /* v8 ignore stop -- @preserve */
   return {
     tag: "resolved",
-    state: nextState,
+    state: input.nextState,
     remainingFills,
-    damageResults,
+    damageResults: input.damageResults,
   };
 }
 
