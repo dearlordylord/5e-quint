@@ -1,0 +1,7 @@
+# Independent bounded MBT result — 5155aac409cfbcef955189422829d5b5f22e28ce
+
+**ALLOW for the 54-case Core MBT checkpoint.** No test rerun. Archive SHA-256 `400025491c6762ddd18b798880766d78151097d86ad395536db00a6d76147443` matches; internal checksum and remote dispatch exits are 0. The original client SSH 255 did not cause a second dispatch or pull and does not supersede the durable remote result.
+
+The locked runner records exact SHA/tree bde12040ebe221c30839cc9e28a5b439d5cc711a before and after, clean status, empty working/staged diffs and identical 6,739-file selected-source hash inventories (`*.ts`, `*.tsx`, `*.qnt`, `*.dhall`, `*.sh`), not an all-tracked-file hash manifest. The fixed runner SHA-256 `99694248195ca5984ec70d207bb58fde8b0bc64fd888c59145f0a63146fbc6df` performs its final identity/hash checks inside the MBT lock, avoiding the earlier 0326 trap defect.
+
+All five process exits are 0. Vitest passed counts and actual reach rows agree by phase: 1 historical movement, 38 historical remainder, 9 current, 5 movement, 1 scoped non-hit = 54. The validator checks per-file counts and passed cases against reach files, nonempty reached actions, and exact scoped trace. The scoped case reaches init and all 16 semantic actions in the expected order. Seed 1349, Rust backend, one sample and trace per case. This is 54 executed cases, not an exhaustive behavior claim or MCP, Runtime-suite, regeneration or whole qualification result.

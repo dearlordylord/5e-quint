@@ -1,0 +1,8 @@
+worktree /tmp/1349-5155-mbt-qualification
+commit 5155aac409cfbcef955189422829d5b5f22e28ce
+tree bde12040ebe221c30839cc9e28a5b439d5cc711a
+QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3
