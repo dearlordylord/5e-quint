@@ -134,7 +134,7 @@ export function hellishRebuke(
 ): Rules {
   return {
     *damageTaken({ id, source, target }) {
-      if (target !== holder || source === holder) return;
+      if (target !== holder) return;
       const distance = sourceSight.spatial?.distanceFeet;
       if (distance === undefined || distance > 60) return;
       const sight = yield* read(
