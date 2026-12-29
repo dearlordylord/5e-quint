@@ -201,6 +201,28 @@ export function verificationPlan(
             },
           ]
         : []),
+      ...(paths.some((path) =>
+        [
+          "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+          "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-helpers.ts",
+        ].includes(path),
+      )
+        ? [
+            {
+              package: "@dnd/battle-runtime",
+              cwd: "packages/battle-runtime",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/battle-runtime",
+                "run",
+                "test",
+                "src/dragonborn-breath-weapon-runtime.test.ts",
+                "src/druid-lands-aid-area-save-damage-healing.test.ts",
+              ],
+            },
+          ]
+        : []),
     ],
     unownedPaths,
     packages: affected.map((pkg) => ({
