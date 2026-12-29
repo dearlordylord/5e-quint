@@ -1,6 +1,7 @@
 import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import { damageAmount } from "@dnd/shared/types";
 import type {
+  BattleAttackRollResult,
   BattleCreatureState,
   BattleInterruptRouteOptions,
   BattleRolledDiceFill,
@@ -9,6 +10,15 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
+import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
+import { recordAttackRollDefenseHit } from "../battle-reducer/attack-roll-defense.ts";
+import { attackRollThatStands } from "../battle-reducer/d20-test-rolls-that-stand.ts";
+import { attackRollAfterAcceptedReductions } from "../battle-reducer/reaction-lowered-rolls.ts";
+import {
+  isSpellHitDependentFill,
+  maybeOpenSpellAttackHitReactionWindow,
+} from "../battle-reducer/spell-attack-hit-window.ts";
+import { spellReplayContinuation } from "../battle-reducer/spell-reaction-continuation.ts";
 import { resolveOrderedHit } from "../ordered-hit.ts";
 import { armorClassAgainstAttack } from "../battle-reducer/armor-class-collector.ts";
 import { prepareAttackRollInput } from "../battle-reducer/attack-roll-admission.ts";
@@ -66,7 +76,10 @@ import { openSpellAttackAfterDamageWindow } from "../battle-reducer/spell-attack
 import { spellAttackRollHits } from "../battle-reducer/spell-attack-roll-hits.ts";
 import { spellAttackRerollUnsupportedIssue } from "../battle-reducer/spell-reroll-issues.ts";
 import { applyCreatureSpellAttackHitEffects } from "../battle-reducer/spells-active-effects.ts";
-import { spellDamageApplication } from "../battle-reducer/spells-damage-fills.ts";
+import {
+  spellDamageApplication,
+  spellDamageTypes,
+} from "../battle-reducer/spells-damage-fills.ts";
 import {
   selectedSpellAttackDamageProcedure,
   type SelectedSpellAttackDamageProcedureResult,
@@ -85,6 +98,7 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "../battle-reducer/staged-condition-repeat-save.ts";
 import {
   executeCandidateAttack,
+  type CandidateAttackDefenseReturn,
   type CandidateAttackRequest,
   type DamageApplicationRequest,
 } from "./candidate-attack-execution.ts";
@@ -118,7 +132,7 @@ type TargetedRelease = CandidateRelease & {
 type ReleaseHit = TargetedRelease & {
   readonly rolledState: BattleState;
   readonly critical: boolean;
-  readonly hit: AssessedAttack["afterRoll"]["roll"];
+  readonly hit: BattleAttackRollResult;
 };
 type RolledDamage = ReleaseHit & {
   readonly damageState: BattleState;
@@ -342,11 +356,14 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
   );
 }
 
+type AttackRollUses = Exclude<
+  ReturnType<typeof spellAttackRollAfterRollDecisions>,
+  { readonly tag: "invalid" | "decisionsRequired" }
+>;
+
 type AssessedAttack = {
-  readonly afterRoll: Exclude<
-    ReturnType<typeof spellAttackRollAfterRollDecisions>,
-    { readonly tag: "invalid" | "decisionsRequired" }
-  >;
+  readonly roll: BattleAttackRollResult;
+  readonly use: AttackRollUses | null;
   readonly wouldHit: (state: BattleState) => boolean;
 };
 
@@ -359,9 +376,19 @@ type PreparedAttackDamage = {
 
 function* attackValue<T>(
   step: AttackStep<T>,
+  durable = false,
 ): Generator<CandidateAttackRequest, T, unknown> {
   if (step.tag === "ready") return step.value;
-  yield { kind: "return", result: step.result };
+  yield {
+    kind: "return",
+    result:
+      durable && step.result.tag === "needsHoles"
+        ? {
+            ...step.result,
+            checkpointBoundary: DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+          }
+        : step.result,
+  };
   throw new Error("A suspended attack cannot advance without an answer.");
 }
 
@@ -381,7 +408,9 @@ function* finishCoreAttack(
   }) as BattleResolutionResult;
 }
 
-function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
+function runCoreAttack(entry: TargetedRelease): BattleResolutionResult {
+  let release = entry;
+  let defended: AssessedAttack | undefined;
   let settledHit: BattleResolutionResult | undefined;
   let preparedDamage: PreparedAttackDamage | undefined;
   const program = resolveOrderedHit<
@@ -390,17 +419,46 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
     BattleResolutionResult
   >({
     *roll() {
-      const roll = yield* attackValue(prepareRoll(release));
-      return yield* attackValue(assessAttack(release, roll));
+      return yield* attackValue(prepareCoreAttack(release));
     },
-    *wouldHit({ wouldHit }) {
-      return (yield { kind: "read", query: wouldHit }) === true;
+    *wouldHit(roll) {
+      return (
+        (yield {
+          kind: "read",
+          query: (state) => (defended ?? roll).wouldHit(state),
+        }) === true
+      );
     },
-    *defend() {
-      // This bounded Ray route does not exercise an in-attack defense.
+    *defend(roll) {
+      const defense = openCoreAttackDefense(release, roll);
+      if (defense === null) return;
+      const { native, attackHit } = (yield {
+        kind: "awaitNativeWindow",
+        result: defense,
+      }) as CandidateAttackDefenseReturn;
+      if (attackHit.damageReductions !== undefined) {
+        yield* attackValue(
+          stop(
+            release.invalid(
+              "The selected readied spell does not support attack damage reductions.",
+            ),
+          ),
+        );
+      }
+      const { state } = native;
+      const target = state.combatants.get(release.answers.targetId);
+      if (target === undefined)
+        throw new Error("The defended readied spell target is unavailable.");
+      release = {
+        ...release,
+        input: { ...release.input, state },
+        target,
+        invalid: (message) => invalidResult(state, "invalidFill", message),
+      };
+      defended = assessedAttack(release, attackHit.roll, null);
     },
     *miss(roll) {
-      const missed = prepareAttackSettlement(release, roll, false);
+      const missed = prepareAttackSettlement(release, defended ?? roll, false);
       if (missed.tag === "ready") throw new Error("A miss prepared damage.");
       return yield* finishCoreAttack(missed.result);
     },
@@ -410,7 +468,8 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
           name: "damage",
           *resolve() {
             const prepared = yield* attackValue(
-              prepareAttackSettlement(release, roll, true),
+              prepareAttackSettlement(release, defended ?? roll, true),
+              (defended ?? roll).use === null,
             );
             preparedDamage = prepared;
             const result = (yield damageApplicationRequest(
@@ -429,7 +488,7 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
       return yield* finishCoreAttack(settledHit);
     },
   });
-  return executeCandidateAttack(program, release.input.state, (request) => {
+  return executeCandidateAttack(program, entry.input.state, (request) => {
     const prepared = preparedDamage;
     preparedDamage = undefined;
     if (prepared === undefined)
@@ -442,6 +501,53 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
     )
       throw new Error("Damage request does not match the prepared attack.");
     return resolveDamageRelationshipApplication(prepared.damageInput);
+  });
+}
+
+function prepareCoreAttack(
+  release: TargetedRelease,
+): AttackStep<AssessedAttack> {
+  const { input, options, answers, invalid } = release;
+  if (options.handledInterruptOccurrence?.trigger === "attackHit") {
+    if (
+      answers.attackRoll == null ||
+      options.pendingAttackDamageReductions !== undefined
+    )
+      return stop(
+        invalid(
+          "The defended readied spell requires its accepted attack roll and does not support attack damage reductions.",
+        ),
+      );
+    const roll = attackRollThatStands(
+      attackRollAfterAcceptedReductions({
+        state: input.state,
+        subject: input.subject,
+        holeId: ATTACK_ROLL_HOLE_ID,
+        attackRoll: answers.attackRoll,
+      }),
+    );
+    return { tag: "ready", value: assessedAttack(release, roll, null) };
+  }
+
+  const roll = prepareRoll(release);
+  return roll.tag === "result" ? roll : assessAttack(release, roll.value);
+}
+
+function openCoreAttackDefense(release: TargetedRelease, roll: AssessedAttack) {
+  if (roll.use === null) return null;
+  const { input, casterId, target, spell } = release;
+  return maybeOpenSpellAttackHitReactionWindow({
+    stateBeforeRoll: input.state,
+    stateAfterRoll: stateAfterReleaseAttackRoll(release, roll.use, false),
+    attackerId: casterId,
+    target,
+    roll: roll.roll,
+    attackKind: spell.attackKind,
+    damageTypes: spellDamageTypes(spell),
+    dependentFills: input.fills.filter(isSpellHitDependentFill),
+    continuation: spellReplayContinuation(input),
+    handledInterruptTrigger: undefined,
+    battleObserverSenses: input.battleObserverSenses,
   });
 }
 
@@ -460,9 +566,8 @@ function assessAttack(
   release: TargetedRelease,
   { attackRoll, requiredRollMode }: ReadyRoll,
 ): AttackStep<AssessedAttack> {
-  const { input, casterId, spell, invalid, answers, target, cover } = release;
+  const { input, casterId, spell, invalid, target, cover } = release;
   const { state, subject } = input;
-  const { targetId } = answers;
   const ac = armorClassAgainstAttack(state, target, cover);
   const afterRoll = spellAttackRollAfterRollDecisions({
     state,
@@ -486,43 +591,62 @@ function assessAttack(
 
   return {
     tag: "ready",
-    value: {
-      afterRoll,
-      wouldHit(current) {
-        const defender = current.combatants.get(targetId);
-        return (
-          defender !== undefined &&
-          spellAttackRollHits(
-            defender,
-            afterRoll.roll,
-            armorClassAgainstAttack(current, defender, cover),
-          )
-        );
-      },
+    value: assessedAttack(release, afterRoll.roll, afterRoll),
+  };
+}
+
+function assessedAttack(
+  { answers, cover }: TargetedRelease,
+  roll: BattleAttackRollResult,
+  use: AttackRollUses | null,
+): AssessedAttack {
+  return {
+    roll,
+    use,
+    wouldHit(current) {
+      const defender = current.combatants.get(answers.targetId);
+      return (
+        defender !== undefined &&
+        spellAttackRollHits(
+          defender,
+          roll,
+          armorClassAgainstAttack(current, defender, cover),
+        )
+      );
     },
   };
 }
 
-function prepareAttackSettlement(
-  release: TargetedRelease,
-  { afterRoll }: AssessedAttack,
+function stateAfterReleaseAttackRoll(
+  { input, casterId, answers }: TargetedRelease,
+  use: AttackRollUses,
   hit: boolean,
-): AttackStep<PreparedAttackDamage> {
-  const { input, casterId, spell, invalid, answers, target } = release;
-  const { state } = input;
-  const { targetSpatialFacts, targetId } = answers;
-  const rolledState = consumeHelpAttackForAttackRoll(
+): BattleState {
+  return consumeHelpAttackForAttackRoll(
     recordAttackRollOngoingFeatures(
-      battleStateAfterAttackRollAfterRollUses(state, afterRoll.uses),
+      battleStateAfterAttackRollAfterRollUses(input.state, use.uses),
       casterId,
-      targetId,
-      afterRoll.activation,
+      answers.targetId,
+      use.activation,
       answers.targetRelationshipFacts,
       hit,
     ),
     casterId,
-    targetId,
+    answers.targetId,
   );
+}
+
+function prepareAttackSettlement(
+  release: TargetedRelease,
+  attack: AssessedAttack,
+  hit: boolean,
+): AttackStep<PreparedAttackDamage> {
+  const { casterId, spell, invalid, answers, target } = release;
+  const { targetSpatialFacts, targetId } = answers;
+  const rolledState =
+    attack.use === null
+      ? recordAttackRollDefenseHit(release.input.state, casterId, targetId, hit)
+      : stateAfterReleaseAttackRoll(release, attack.use, hit);
   // Each question returns the same base. Runtime owns the accepted answers;
   // this local value is only published when the release can settle.
   if (!hit) {
@@ -545,14 +669,14 @@ function prepareAttackSettlement(
 
   const critical = spellAttackRollHitIsCritical({
     battle: rolledState,
-    roll: afterRoll.roll,
+    roll: attack.roll,
     hit,
     attackerId: casterId,
     target,
     invocation: spell,
     targetSpatialFacts,
   });
-  return rollDamage({ ...release, rolledState, critical, hit: afterRoll.roll });
+  return rollDamage({ ...release, rolledState, critical, hit: attack.roll });
 }
 
 function rollDamage(release: ReleaseHit): AttackStep<PreparedAttackDamage> {

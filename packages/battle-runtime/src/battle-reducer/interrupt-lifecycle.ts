@@ -1,7 +1,9 @@
+import { stateForSubjectContinuation } from "./subject-continuation-phase.ts";
 import { reactionCommandIssue } from "./reaction-command.ts";
 import {
   isDeferredCoreReturn,
   matchesCoreWaitOuter,
+  matchesCoreWaitWindow,
   withCoreControl,
 } from "../battle-core-wait.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
@@ -1045,6 +1047,44 @@ function closeInterruptCheckpoint(input: {
     ),
     input.frame,
   );
+  const binding = input.execution.procedureRoute?.coreWaitBinding;
+  const { frame } = input;
+  if (
+    binding?.window === "attackHit" &&
+    matchesCoreWaitWindow(frame, binding) &&
+    frame.trigger === "attackHit" &&
+    frame.continuation.kind === "replay"
+  ) {
+    if (
+      !matchesCoreWaitOuter(currentInterruptCheckpoint(continuedState), binding)
+    )
+      return invalidResult(
+        input.state,
+        "staleSubject",
+        "The attack defense lost its selected Core caller.",
+      );
+    const state = stateForSubjectContinuation(
+      continuedState,
+      frame.continuation,
+    );
+    return withCoreControl(
+      continueWithObjectOutcomes(
+        { tag: "resolved", state, snapshot: snapshotBattle(state) },
+        frame.objectOutcomes,
+      ),
+      {
+        kind: "deferredCoreReturn",
+        binding,
+        attackHit: {
+          roll: frame.attackRoll,
+          ...optionalProperty(
+            "damageReductions",
+            frame.continuation.attackDamageReductions,
+          ),
+        },
+      },
+    );
+  }
   const resumed = input.execution.resumeContinuation({
     state: continuedState,
     continuation: input.frame.continuation,
@@ -1056,11 +1096,7 @@ function closeInterruptCheckpoint(input: {
     resumed,
     input.frame.objectOutcomes,
   );
-  const binding = input.execution.procedureRoute?.coreWaitBinding;
-  if (
-    binding !== undefined &&
-    interruptCheckpointIdentity(input.frame) === binding.nativeCheckpoint
-  ) {
+  if (binding !== undefined && matchesCoreWaitWindow(input.frame, binding)) {
     if (
       outcome.tag !== "resolved" ||
       !matchesCoreWaitOuter(currentInterruptCheckpoint(outcome.state), binding)

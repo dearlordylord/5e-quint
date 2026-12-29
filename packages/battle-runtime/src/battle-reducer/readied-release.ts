@@ -7,7 +7,6 @@ import {
   optionalProperty,
 } from "../optional-property.ts";
 import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
-import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   battleSubjectForReplay,
   sameBattleSubject,
@@ -35,6 +34,7 @@ import {
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
   BattleInterruptCheckpoint,
+  BattleInterruptConsumerOptions,
   BattleInterruptedProcedure,
   BattleOrdinaryHole,
   BattleResolutionInput,
@@ -189,9 +189,7 @@ export function resolveReleaseReadiedSpellCommand(
       }
     >
   >,
-  options: {
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  },
+  options: BattleInterruptConsumerOptions,
 ): BattleResolutionResult {
   const subject = input.subject;
   const casterId = subject.readiedSpellCasterId;
@@ -243,10 +241,8 @@ export function resolveReleaseReadiedSpellCommand(
       state: input.state,
       subject: releaseSubject,
       fills: input.fills,
-      ...optionalProperty(
-        "handledInterruptTrigger",
-        options.handledInterruptTrigger,
-      ),
+      ...options,
+      ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
       reactionContinuation: {
         subject: input.subject,
         fills: input.fills,
