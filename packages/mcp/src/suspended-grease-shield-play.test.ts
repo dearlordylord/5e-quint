@@ -26,7 +26,7 @@ const C = "other-shield-caster";
 const sheetId = (id: string) => characterIdOf(`draft:${id}`);
 const SHIELD = "castTriggeredReactionSpell";
 
-async function starts(table: Table) {
+async function starts(table: Table, freeGrease: boolean) {
   for (const [name, spell] of [
     [A, "grease"],
     [B, "chromatic_orb"],
@@ -34,10 +34,10 @@ async function starts(table: Table) {
   ] as const) {
     await createsCaster(table, "wizard", {
       name,
-      alsoPrefers: [spell],
+      alsoPrefers: name === A && freeGrease ? [spell, "shield"] : [spell],
       answers: {
         origin_feat_magic_initiate_level_one_spell_choice: [
-          name === A ? "shield" : "magic_missile",
+          name === A ? (freeGrease ? "grease" : "shield") : "magic_missile",
         ],
       },
     });
@@ -68,7 +68,8 @@ async function expectSheet(
   id: string,
   hp: number,
   expended: number,
-  freeShieldExpended: number,
+  featSpell: "shield" | "grease",
+  freeUseExpended: number,
 ) {
   const { refused, json } = await table.call("inspect_character_session", {
     characterId: sheetId(id),
@@ -87,9 +88,9 @@ async function expectSheet(
                     {
                       tag: "spellAccessFreeCast",
                       sourceUnitId: "feat_magic_initiate_wizard",
-                      spellId: "shield",
+                      spellId: featSpell,
                       count: 1,
-                      expended: freeShieldExpended,
+                      expended: freeUseExpended,
                     },
                   ]),
                 }
@@ -105,26 +106,45 @@ describe.each(SURFACES)(
   "Shield during a suspended Grease cast on %s",
   (surface) => {
     it.each([
-      [A, "accept"],
-      [A, "decline"],
-      [C, "accept"],
+      [A, "accept", "slotted"],
+      [A, "decline", "slotted"],
+      [C, "accept", "slotted"],
+      [A, "accept", "free"],
     ] as const)(
-      "lets %s %s the single Shield offer",
-      async (target, reply) => {
+      "lets %s %s Shield during %s Grease",
+      async (target, reply, greasePayment) => {
+        const freeGrease = greasePayment === "free";
         await Table.openSaved(surface, async (table) => {
-          await starts(table);
+          await starts(table, freeGrease);
           const before = await table.played("read_battle_state", {});
           const hp = hitPointsOf(before, target);
           if (hp === undefined || hp <= 6)
             throw new Error("Expected a surviving Wizard.");
-          const failed = await table.act(castsSpell("Grease"), [
-            failsSave(B, {
-              kind: "persistentAreaSaveConditionArea",
-              areaId: "grease",
-              originAnchorId: A,
-              affectedTargetIds: [B],
-            }),
-          ]);
+          const freeCasting = "Free casting, no Spell Slot.";
+          if (freeGrease) {
+            const summaries = (await table.acts())
+              .filter(castsSpell("Grease"))
+              .map(({ summary }) => summary);
+            expect(summaries).toEqual(
+              expect.arrayContaining([
+                expect.stringContaining(freeCasting),
+                expect.stringContaining("Level 1 Spell Slot."),
+              ]),
+            );
+          }
+          const failed = await table.act(
+            (act) =>
+              castsSpell("Grease")(act) &&
+              act.summary.includes(freeCasting) === freeGrease,
+            [
+              failsSave(B, {
+                kind: "persistentAreaSaveConditionArea",
+                areaId: "grease",
+                originAnchorId: A,
+                affectedTargetIds: [B],
+              }),
+            ],
+          );
           expect(
             failed.operation.result.envelope.frontier.decisionHole?.trigger,
           ).toBe("saveFailed");
@@ -192,7 +212,8 @@ describe.each(SURFACES)(
               id,
               openingHp - (id === target && reply === "decline" ? 6 : 0),
               id === C && target !== C ? 0 : 1,
-              Number(target === A && reply === "accept"),
+              freeGrease ? "grease" : "shield",
+              Number(freeGrease || (target === A && reply === "accept")),
             );
           }
         });
