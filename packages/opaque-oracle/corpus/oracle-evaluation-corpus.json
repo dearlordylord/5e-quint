@@ -8086,6 +8086,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -8253,6 +8259,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -8327,6 +8339,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -8376,6 +8394,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -14904,6 +14928,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -15071,6 +15101,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -15145,6 +15181,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -15194,6 +15236,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -21399,6 +21447,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -21566,6 +21620,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -21640,6 +21700,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -21689,6 +21755,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -28066,6 +28138,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -28233,6 +28311,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -28307,6 +28391,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -28356,6 +28446,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -34426,6 +34522,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -34593,6 +34695,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -34667,6 +34775,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -34716,6 +34830,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -41034,6 +41154,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -41201,6 +41327,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -41275,6 +41407,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -41324,6 +41462,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -47644,6 +47788,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -47811,6 +47961,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -47885,6 +48041,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -47934,6 +48096,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -54309,6 +54477,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -54476,6 +54650,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -54550,6 +54730,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -54599,6 +54785,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -61054,6 +61246,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -61221,6 +61419,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -61295,6 +61499,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -61344,6 +61554,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -67738,6 +67954,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -67905,6 +68127,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -67979,6 +68207,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -68028,6 +68262,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
