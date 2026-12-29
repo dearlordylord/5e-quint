@@ -22,6 +22,7 @@
 import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
+import { spendAttackActionResource } from "./attack-action-resource.ts";
 import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
 import {
   combatantConditions,
@@ -33,10 +34,7 @@ import {
   resolveAttackWithWeaponChange,
 } from "./attack-weapon-change.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
-import type {
-  ActionEconomyState,
-  RuntimeActionResource,
-} from "@dnd/shared-algebras/action-economy-algebra";
+import type { RuntimeActionResource } from "@dnd/shared-algebras/action-economy-algebra";
 import { criticalHitsOnWearerApply } from "@dnd/shared-algebras/armor-magic-algebra";
 import {
   applyCondition,
@@ -45,9 +43,6 @@ import {
 
 import {
   actionResourceAllowsAdditionalAttacks,
-  actionResourceAllows,
-  canSpendAction,
-  spendActionResourceAtIndex,
   spendAction,
   spendActivationResource,
   spendMatchingActionResource,
@@ -1490,7 +1485,14 @@ function resolveGrapple(
   /* v8 ignore stop -- @preserve */
   const nextState = applyGrappleSavingThrowOutcome({
     state: stateWithWeaponChangeAfterUnarmedStrikeOption(
-      { ...input.state, currentTurnResources: spent.success.state },
+      {
+        ...input.state,
+        currentTurnResources: openClassFeatureExtraAttackResource({
+          state: { ...input.state, currentTurnResources: spent.success.state },
+          actorId: input.subject.actorId,
+          spentResource: spent.success.spentResource,
+        }),
+      },
       input.subject,
       spent.success.spentResource,
     ),
@@ -1661,7 +1663,14 @@ function resolveShove(
     state: stateWithWeaponChangeAfterUnarmedStrikeOption(
       {
         ...savingThrowExtendedState,
-        currentTurnResources: spent.success.state,
+        currentTurnResources: openClassFeatureExtraAttackResource({
+          state: {
+            ...savingThrowExtendedState,
+            currentTurnResources: spent.success.state,
+          },
+          actorId: input.subject.actorId,
+          spentResource: spent.success.spentResource,
+        }),
       },
       input.subject,
       spent.success.spentResource,
@@ -2643,41 +2652,6 @@ export function attackUsesWeaponOrUnarmedStrikeCriticalRange(
   );
 }
 
-export function compatibleAttackActionResource(
-  resources: readonly RuntimeActionResource[],
-): { readonly resource: RuntimeActionResource; readonly index: number } | null {
-  const compatible = resources
-    .map((resource, index) => ({ resource, index }))
-    .filter(({ resource }) => actionResourceAllows(resource, "attack"));
-  const extraAttack = compatible.find(
-    ({ resource }) => resource.source === "classFeatureExtraAttack",
-  );
-  if (extraAttack !== undefined) return extraAttack;
-  const restricted = compatible.find(
-    ({ resource }) => resource.source !== "turn",
-  );
-  return restricted ?? compatible[0] ?? null;
-}
-
-export function spendAttackActionResource<T extends ActionEconomyState>(
-  state: T,
-): Result.Result<
-  { readonly state: T; readonly spentResource: RuntimeActionResource },
-  "no action resource available"
-> {
-  if (!canSpendAction(state, "attack")) {
-    return Result.fail("no action resource available");
-  }
-  const actionResource = compatibleAttackActionResource(state.actionResources);
-  if (actionResource === null) {
-    return Result.fail("no action resource available");
-  }
-  return Result.succeed({
-    state: spendActionResourceAtIndex(state, actionResource.index),
-    spentResource: actionResource.resource,
-  });
-}
-
 export function classFeatureExtraAttackForActor(
   actor: BattleCreatureState | undefined,
 ): {
@@ -2711,46 +2685,71 @@ export function classFeatureExtraAttackForActor(
   return strongest;
 }
 
+/**
+ * The Extra Attack an Attack action taken with this resource has, or none: the
+ * resource or an effect such as Slow can limit the action to one attack.
+ */
+export function extraAttackOfAttackAction(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly spentResource: RuntimeActionResource;
+}): ReturnType<typeof classFeatureExtraAttackForActor> {
+  const actor = input.state.combatants.get(input.actorId);
+  return actionResourceAllowsAdditionalAttacks(input.spentResource) &&
+    !combatantHasSaveGatedTurnConstraintAttackCap(input.state, actor)
+    ? classFeatureExtraAttackForActor(actor)
+    : null;
+}
+
+/** The turn with attacks of an Attack action under way still to make. */
+export function turnResourcesWithAttacksLeft(
+  resources: BattleTurnResources,
+  attacks: {
+    readonly actorId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly remainingAttacks: BattleAttackActionAdditionalAttacks;
+  },
+): BattleTurnResources {
+  return {
+    ...resources,
+    actionResources: [
+      ...resources.actionResources,
+      {
+        kind: "action",
+        source: "classFeatureExtraAttack",
+        sourceOwnerId: attacks.actorId,
+        sourceProcedureRef: attacks.sourceProcedureRef,
+        restriction: {
+          kind: "exclude",
+          actions: ATTACK_ONLY_ACTION_RESOURCE_EXCLUDED_ACTIONS,
+        },
+        remainingAttacks: attacks.remainingAttacks,
+        firedLoadingWeaponObjectIds: [],
+      },
+    ],
+  };
+}
+
 export function openClassFeatureExtraAttackResource(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly spentResource: RuntimeActionResource;
 }): BattleTurnResources {
+  const resources = input.state.currentTurnResources;
   if (
     input.spentResource.source === "classFeatureExtraAttack" ||
-    !actionResourceAllowsAdditionalAttacks(input.spentResource) ||
-    actorHasClassFeatureExtraAttackActionResource(input.state, input.actorId) ||
-    combatantHasSaveGatedTurnConstraintAttackCap(
-      input.state,
-      input.state.combatants.get(input.actorId),
-    )
+    actorHasClassFeatureExtraAttackActionResource(input.state, input.actorId)
   ) {
-    return input.state.currentTurnResources;
+    return resources;
   }
-  const extraAttack = classFeatureExtraAttackForActor(
-    input.state.combatants.get(input.actorId),
-  );
-  if (extraAttack === null) {
-    return input.state.currentTurnResources;
-  }
-  return {
-    ...input.state.currentTurnResources,
-    actionResources: [
-      ...input.state.currentTurnResources.actionResources,
-      {
-        kind: "action",
-        source: "classFeatureExtraAttack",
-        sourceOwnerId: input.actorId,
+  const extraAttack = extraAttackOfAttackAction(input);
+  return extraAttack === null
+    ? resources
+    : turnResourcesWithAttacksLeft(resources, {
+        actorId: input.actorId,
         sourceProcedureRef: extraAttack.sourceProcedureRef,
-        restriction: {
-          kind: "exclude",
-          actions: ATTACK_ONLY_ACTION_RESOURCE_EXCLUDED_ACTIONS,
-        },
         remainingAttacks: extraAttack.additionalAttacks,
-        firedLoadingWeaponObjectIds: [],
-      },
-    ],
-  };
+      });
 }
 
 /**

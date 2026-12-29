@@ -119,6 +119,13 @@ export type OngoingFeatureSpeedGrant = {
 };
 /** The size an ongoing feature gives its bearer while it lasts (Large Form). */
 export type OngoingFeatureSizeSetting = { readonly size: Size };
+/** The Tremorsense the bearer has while the ongoing feature lasts (Stonecunning). */
+export type OngoingFeatureSenseGrant = {
+  readonly sense: "tremorsense";
+  readonly rangeFeet: number;
+  /** The sense works only while its bearer is on or touching this. */
+  readonly requiresContactWith?: "stone";
+};
 /**
  * A roll mode an ongoing feature gives its bearer's checks (Large Form, Rage)
  * or saving throws (Rage) with one ability.
@@ -293,6 +300,14 @@ export const TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES = [
 ] as const;
 export type TacticalMasterReplacementDecision =
   (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number];
+/** Divine Spark: restore Hit Points, or deal Necrotic or Radiant damage. */
+export const RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES = [
+  "restoreHitPoints",
+  "necroticDamage",
+  "radiantDamage",
+] as const;
+export type RestoreOrSaveDamageEffect =
+  (typeof RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES)[number];
 export type OngoingFeatureRollModifier = {
   readonly mode: AttackRollMode;
   readonly affects: "selfRoll" | "rollsAgainstSelf";

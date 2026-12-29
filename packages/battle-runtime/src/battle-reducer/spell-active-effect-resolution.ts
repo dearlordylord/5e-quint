@@ -4,7 +4,6 @@ import type {
   BattleSpellCastingTimeResource,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { resolvedResult } from "./result-helpers.ts";
 import { maybeOpenSpellCastReactionWindow } from "./spell-cast-reaction-window.ts";
@@ -18,9 +17,6 @@ export function maybeOpenConfiguredSpellCastReactionWindow(input: {
   readonly resolution: SpellCastReactionResolutionContext & {
     readonly storedGlyphRelease?: object | undefined;
     readonly actionCostOverride?: "magicAction" | "bonusAction";
-    readonly metamagicApplications?:
-      | readonly CharacterBattleMetamagicOptionFact[]
-      | undefined;
   };
   readonly targetIds: readonly CombatantId[];
 }): BattleResolutionResult | null {
@@ -33,7 +29,6 @@ export function maybeOpenConfiguredSpellCastReactionWindow(input: {
           resolution.input.subject.tag === "bonusActionSpell"
           ? { kind: "bonusAction" }
           : { kind: "magicAction" },
-        resolution.metamagicApplications ?? [],
       )
     : null;
 }
@@ -41,9 +36,6 @@ export function maybeOpenConfiguredSpellCastReactionWindow(input: {
 export function spendConfiguredSpellCastResources(input: {
   readonly resolution: SpellCastReactionResolutionContext & {
     readonly actionCostOverride?: "magicAction" | "bonusAction";
-    readonly metamagicApplications?:
-      | readonly CharacterBattleMetamagicOptionFact[]
-      | undefined;
   };
   readonly state: BattleState;
   readonly startConcentration?: boolean | undefined;
@@ -77,7 +69,6 @@ export function resolveSpellActiveEffectCast(input: {
   readonly applyEffect: (state: BattleState) => BattleState;
   readonly finalizeState?: (state: BattleState) => BattleState;
   readonly actionCostOverride?: "magicAction" | "bonusAction";
-  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const { resolution } = input;
   if (resolution.storedGlyphRelease === undefined) {
@@ -85,7 +76,6 @@ export function resolveSpellActiveEffectCast(input: {
       resolution,
       input.targetIds,
       input.castingResource,
-      input.metamagicApplications,
     );
     if (reactionWindow !== null) {
       return reactionWindow;
@@ -101,7 +91,6 @@ export function completeSpellActiveEffectCast(input: {
   readonly applyEffect: (state: BattleState) => BattleState;
   readonly finalizeState?: (state: BattleState) => BattleState;
   readonly actionCostOverride?: "magicAction" | "bonusAction";
-  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const { resolution } = input;
   const finalizeState = input.finalizeState ?? ((state) => state);
@@ -119,7 +108,10 @@ export function completeSpellActiveEffectCast(input: {
     invocation: resolution.invocation,
     errorState: resolution.input.state,
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
+    ...optionalProperty(
+      "metamagicApplications",
+      resolution.metamagicApplications,
+    ),
   });
   return resourced.tag === "invalid"
     ? resourced

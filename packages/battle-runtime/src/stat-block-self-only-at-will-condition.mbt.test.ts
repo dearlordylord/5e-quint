@@ -31,17 +31,19 @@ import {
 import { spellTargetListHoleId } from "./battle-reducer/spells-targeting.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   defineDriver,
-  mbtSpecPath,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
   battleId,
   hasCondition,
@@ -465,7 +467,6 @@ const driver = defineDriver(
     castSelf: {},
     resumeAndRejectRepeat: {},
     endConcentration: {},
-    step: {},
   },
   () => {
     let replay: ReturnType<typeof startReplay>;
@@ -495,9 +496,6 @@ const driver = defineDriver(
         replay.endConcentration();
         stage = "Ended";
       },
-      step: () => {
-        throw new Error("Expected a named Oni replay transition.");
-      },
       getState: () => replay.project(stage),
     };
   },
@@ -522,26 +520,26 @@ function normalize(raw: unknown) {
 it(
   "replays the Oni's self-only at-will Bonus Action through restore and Concentration end",
   async () => {
-    const comparedStages: Stage[] = [];
-    await run({
+    const traces: Stage[][] = [];
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "stat-block-self-only-at-will-condition.mbt.qnt",
       ),
       init: "init",
       step: "step",
-      backend: "typescript",
-      seed: process.env["QUINT_SEED"],
       driver,
-      nTraces: 1,
       maxSteps: 5,
+      needsAllSteps: true,
       stateCheck: stateCheck(normalize, (quint, runtime) => {
         if (!isDeepStrictEqual(quint, runtime)) return false;
-        comparedStages.push(quint.stage);
+        if (quint.stage === "Initial") traces.push([]);
+        traces.at(-1)?.push(quint.stage);
         return true;
       }),
     });
-    expect(comparedStages).toEqual(stages);
+    expect(traces).not.toEqual([]);
+    for (const comparedStages of traces) expect(comparedStages).toEqual(stages);
   },
   MBT_TEST_TIMEOUT_MS,
 );

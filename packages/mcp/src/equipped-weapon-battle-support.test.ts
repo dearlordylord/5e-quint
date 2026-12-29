@@ -18,7 +18,8 @@ import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-h
 import { Option, Result, Schema } from "effect";
 import { CharacterSessionDetailOutputSchema } from "./character-tool-output.ts";
 import { characterFinalizationInput } from "./character-finalization-input.ts";
-import { rebuildCharacterSheetForOperation } from "./character-session-sheet-rebuild.ts";
+import { availableSessionWithRitual } from "./character-session-registry.ts";
+import type { AvailableCharacterSession } from "./session-store.ts";
 import {
   characterBuildCatalogEquipmentItem,
   characterEquipmentItemId,
@@ -28,7 +29,10 @@ import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
-import { characterSheetHitPointMaximum } from "@dnd/character-sheet-runtime";
+import {
+  characterSheetHitPointMaximum,
+  characterSheetAfterEquipmentChange,
+} from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
 import {
   createMcpApplicationServices,
@@ -158,7 +162,7 @@ function fixture(
     offUnresolved,
     ...(includeSyntheticFlatWeapon ? [offFlatWeapon, mainFlatWeapon] : []),
   ].map((itemId) => characterBuildCatalogEquipmentItem({ itemId }));
-  const withOwnedWeapons = rebuildCharacterSheetForOperation(root, {
+  const withOwnedWeapons = sheetWithFixtureEquipment(root, {
     sheet,
     build: {
       ...sheet.build,
@@ -209,6 +213,22 @@ function unavailableMasteryFixture() {
   };
   setup.root.sessionStore.characters.set({ ...sheet, build });
   return { ...setup, build, sources };
+}
+
+function sheetWithFixtureEquipment(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  input: {
+    readonly sheet: AvailableCharacterSession;
+    readonly build: AvailableCharacterSession["build"];
+  },
+) {
+  return characterSheetAfterEquipmentChange({
+    sheet: input.sheet,
+    equipment: input.build.equipment,
+    unitLibrary: root.unitLibrary,
+  }).pipe(
+    Result.map((sheet) => availableSessionWithRitual(input.sheet, sheet)),
+  );
 }
 
 test("sheet inspection reports unavailable mastery evidence instead of empty weapon advice", () => {
@@ -580,7 +600,7 @@ function heldChargeFixture(
   const { root, characterId, spear, equip } = fixture(false, definition);
   const sheet = root.sessionStore.characters.get(characterId);
   assert(sheet?.tag === "available");
-  const withCopies = rebuildCharacterSheetForOperation(root, {
+  const withCopies = sheetWithFixtureEquipment(root, {
     sheet,
     build: {
       ...sheet.build,
@@ -935,7 +955,7 @@ test("worn items are chosen by loadout and must match the saved Battle", () => {
   assert(sheet?.tag === "available");
   const cloak = ownedWornItem("cloak:one", "magic_item_cloak_of_protection");
   const ring = ownedWornItem("ring:one", "magic_item_ring_of_protection");
-  const withItems = rebuildCharacterSheetForOperation(root, {
+  const withItems = sheetWithFixtureEquipment(root, {
     sheet,
     build: {
       ...sheet.build,
@@ -1149,7 +1169,7 @@ test("taking off the Amulet of Health brings Hit Points down to the new maximum"
   const sheet = root.sessionStore.characters.get(characterId);
   assert(sheet?.tag === "available");
   const amulet = ownedWornItem("amulet:one", "magic_item_amulet_of_health");
-  const wearing = rebuildCharacterSheetForOperation(root, {
+  const wearing = sheetWithFixtureEquipment(root, {
     sheet,
     build: {
       ...sheet.build,
@@ -2059,7 +2079,7 @@ test("Initiative setup shows Luckstone item bonus without changing the supplied 
       "luckstone:one",
       "magic_item_stone_of_good_luck_luckstone",
     );
-    const updated = rebuildCharacterSheetForOperation(root, {
+    const updated = sheetWithFixtureEquipment(root, {
       sheet,
       build: {
         ...sheet.build,

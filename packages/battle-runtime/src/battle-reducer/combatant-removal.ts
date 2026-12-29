@@ -1,4 +1,5 @@
 import { battleWithoutMonsterHoldsWhere } from "./monster-holds.ts";
+import { creatureOnFoot } from "./mounted-combat.ts";
 import { removeFromInitiative } from "@dnd/shared-algebras/initiative-algebra";
 import * as Option from "effect/Option";
 import { Result } from "effect";
@@ -15,6 +16,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleHidePrerequisite,
+  BattleInterruptFrame,
   BattleMeleeHitRetaliatoryDamageFrame,
   BattleRetiredExecutionScopeOwnership,
   BattleState,
@@ -30,6 +32,10 @@ import {
   deathTimeAfterRemoval,
 } from "./creature-death.ts";
 import { battleStateInitIssue } from "./domain-helpers.ts";
+import {
+  fallIsSlowedBySpell,
+  isTableFallResolutionFrame,
+} from "./falling-creature.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
@@ -51,6 +57,32 @@ function retiredExecutionScopeOwnership(
           combatant.origin.druidWildShapeAvailableForms ?? []
         ).map((form) => form.execution.scopeRef),
       };
+}
+
+/** An effect of a remaining creature, without the removed ones in its area. */
+function effectWithoutRemovedMembers(
+  effect: BattleActiveEffect,
+  removeIds: ReadonlySet<CombatantId>,
+): BattleActiveEffect {
+  const remaining = (ids: readonly CombatantId[]) =>
+    ids.filter((id) => !removeIds.has(id));
+  if (
+    effect.kind === "creatureTypeWardedArea" ||
+    effect.kind === "soundlessArea"
+  ) {
+    return { ...effect, insideIds: remaining(effect.insideIds) };
+  }
+  return effect.kind === "magicSuppressionEmanation"
+    ? {
+        ...effect,
+        auraMembership: {
+          ...effect.auraMembership,
+          nonOriginCombatantIds: remaining(
+            effect.auraMembership.nonOriginCombatantIds,
+          ),
+        },
+      }
+    : effect;
 }
 
 export function removeCombatantsFromBattle(input: {
@@ -103,7 +135,10 @@ export function removeCombatantsFromBattle(input: {
       .map(([id, combatant]) => [
         id,
         {
-          ...combatant,
+          ...(combatant.riding !== undefined &&
+          removeIds.has(combatant.riding.mountId)
+            ? creatureOnFoot(combatant)
+            : combatant),
           deathTime: deathTimeAfterRemoval(
             combatant.deathTime,
             settled,
@@ -186,11 +221,14 @@ export function removeCombatantsFromBattle(input: {
               entry.memberIds.filter((id) => !removeIds.has(id)),
             ),
       ),
-      // Open procedures end, but damage due for a hit is still dealt.
-      interruptStack: input.state.interruptStack.filter(
-        (frame) =>
-          frame.kind === "meleeHitRetaliatoryDamage" &&
-          retaliatesBetweenRemaining(frame),
+      // Open procedures end, but damage due for a hit is still dealt, and a
+      // creature that falls still lands.
+      interruptStack: input.state.interruptStack.flatMap((frame) =>
+        frame.kind === "meleeHitRetaliatoryDamage"
+          ? retaliatesBetweenRemaining(frame)
+            ? [frame]
+            : []
+          : fallFramesLeft(frame, combatants),
       ),
       pendingMeleeHitRetaliatoryDamage:
         input.state.pendingMeleeHitRetaliatoryDamage.filter(
@@ -205,6 +243,35 @@ export function removeCombatantsFromBattle(input: {
   );
 }
 
+/**
+ * What is left of a fall for a creature that is still in the battle. An open
+ * Reaction window to it closes, and the creature goes on to its landing, unless a
+ * spell already slows it.
+ */
+function fallFramesLeft(
+  frame: BattleInterruptFrame,
+  combatants: BattleState["combatants"],
+): readonly BattleInterruptFrame[] {
+  if (isTableFallResolutionFrame(frame))
+    return combatants.has(frame.targetId) ? [frame] : [];
+  if (
+    frame.kind !== "interruptCheckpoint" ||
+    frame.frame.trigger !== "creatureFalls"
+  )
+    return [];
+  const { fallingCreatureId, fallDamageReductionAmount } = frame.frame;
+  const faller = combatants.get(fallingCreatureId);
+  return faller === undefined || fallIsSlowedBySpell(faller)
+    ? []
+    : [
+        {
+          kind: "fallDamageLanding",
+          targetId: fallingCreatureId,
+          reductionAmount: fallDamageReductionAmount,
+        },
+      ];
+}
+
 /** An effect ends with the creature that caused it, unless it outlives it. */
 function activeEffectsAfterRemoval(
   activeEffects: readonly BattleActiveEffect[],
@@ -217,20 +284,7 @@ function activeEffectsAfterRemoval(
     ) {
       return [];
     }
-    return effect.kind === "magicSuppressionEmanation"
-      ? [
-          {
-            ...effect,
-            auraMembership: {
-              ...effect.auraMembership,
-              nonOriginCombatantIds:
-                effect.auraMembership.nonOriginCombatantIds.filter(
-                  (id) => !removeIds.has(id),
-                ),
-            },
-          },
-        ]
-      : [effect];
+    return [effectWithoutRemovedMembers(effect, removeIds)];
   });
 }
 

@@ -1,22 +1,16 @@
 // Magic items played through the MCP tools: the GM gives a character an item,
 // the character attunes to it and takes it into a battle, and a dawn returns
 // its charges.
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { Schema } from "effect";
 import { expect, test } from "vitest";
 
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
-import {
-  createAndFinalizeElfWizardTwo,
-  createAndFinalizeOrcBarbarianOne,
-  createAndFinalizeOrcClericOne,
-  testCharacterId,
-} from "../test-support/mcp-acceptance-scenarios.ts";
+import { testCharacterId } from "../test-support/mcp-acceptance-scenarios.ts";
+import { createsCharacter } from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
   castsAt,
   declines,
-  failsSave,
   hits,
   rolls,
   rollsSpellDamage,
@@ -28,32 +22,83 @@ import {
   casts,
   BARBARIAN,
   hitPointsOf,
+  ifAsked,
   type Json,
   OGRE,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
+
+type Surface = (typeof SURFACES)[number];
 
 const CLERIC = "cleric";
+const PALADIN = "paladin";
+const CHARGE_CASTING = "magic-item.held-charge-spellcasting";
 const CLERIC_HIT_POINTS = 10;
 const WIZARD_ARMOR_CLASS = 12;
 const BARBARIAN_HIT_POINTS = 14;
 /** Unarmored: 10 + 1 for Dexterity + 2 for Constitution. */
 const BARBARIAN_ARMOR_CLASS = 13;
-/** 13 + 1 for Dexterity, and 2 for the Shield. */
-const PLAIN_CHAIN_SHIRT_AND_SHIELD = 16;
+/** The Paladin's Chain Mail is 16, and its Shield adds 2. */
+const PLAIN_CHAIN_MAIL_AND_SHIELD = 18;
 const OGRE_HIT_POINTS = 68;
 /** Two 2s on the Ogre's 2d8 + 4. */
 const OGRE_DAMAGE = 8;
 
-/** A Wizard 2 with Shield and without Fireball, and a Barbarian 1. */
-const party = async (client: Client) => {
-  await createAndFinalizeElfWizardTwo(client, `draft:${CASTER}`);
-  await createAndFinalizeOrcBarbarianOne(client, `draft:${BARBARIAN}`);
+/** A Wizard 1 with Shield, and a Barbarian 1. */
+const party = async (table: Table) => {
+  await createsCharacter(table, {
+    name: CASTER,
+    classPath: ["class_wizard"],
+    abilityScores: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 },
+    options: ["background_soldier", "species_elf", "shield"],
+  });
+  await createsCharacter(table, {
+    name: BARBARIAN,
+    classPath: ["class_barbarian"],
+    abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+    options: ["background_soldier", "species_orc", "two_and_one:str:con"],
+  });
 };
 /** A Cleric 1 who hasn't prepared Cure Wounds. */
-const cleric = (client: Client) =>
-  createAndFinalizeOrcClericOne(client, `draft:${CLERIC}`);
+const cleric = (table: Table) =>
+  createsCharacter(table, {
+    name: CLERIC,
+    classPath: ["class_cleric"],
+    abilityScores: { str: 14, dex: 12, con: 13, int: 8, wis: 15, cha: 10 },
+    options: [
+      "background_soldier",
+      "species_orc",
+      "two_and_one:str:con",
+      "bless",
+      "command",
+      "guiding_bolt",
+      "sanctuary",
+    ],
+  });
+/** A Paladin 1 who buys a Longsword, Chain Mail and a Shield. */
+const paladin = (table: Table) =>
+  createsCharacter(table, {
+    name: PALADIN,
+    classPath: ["class_paladin"],
+    abilityScores: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 14 },
+    options: [
+      "background_soldier",
+      "species_human",
+      // Gold instead of the class's and the background's equipment.
+      "option_b",
+      "two_and_one:str:con",
+    ],
+    byQuestion: {
+      equipment_purchase: [
+        "weapon_longsword",
+        "armor_chain_mail",
+        "equipment_shield",
+      ],
+    },
+    holds: "weapon_longsword",
+  });
 const characterIdOf = (id: string) => testCharacterId(`draft:${id}`);
 
 const answered = Schema.decodeUnknownSync(
@@ -96,9 +141,12 @@ const GivenSchema = Schema.Struct({
 type Given = (typeof GivenSchema.Type)["item"];
 
 /** What the GM and the players do with the items between the battles. */
-function betweenBattles(table: Table) {
+function betweenBattles(surface: Surface, table: Table) {
   const attempt = (tool: string, who: string, operation: Json) =>
-    table.characterOperation(tool, characterIdOf(who), operation);
+    table.call(
+      surface === "chatgpt" ? tool : "apply_character_session_operation",
+      { characterId: characterIdOf(who), operation },
+    );
   const does = async (tool: string, who: string, operation: Json) => {
     const { refused, text, json } = await attempt(tool, who, operation);
     expect(refused, text).toBe(false);
@@ -192,7 +240,7 @@ const ends = async (table: Table) => {
 const attacks = (table: Table, weapon: string, ...answers: readonly Answer[]) =>
   table.act(
     ({ summary }) => summary.includes(`with ${weapon}`),
-    [...answers, declines, rollsTwos],
+    [...answers, ifAsked(declines), ifAsked(rollsTwos)],
   );
 
 const drinks: Answer = (hole) =>
@@ -200,18 +248,38 @@ const drinks: Answer = (hole) =>
     ? { value: { recipient: { kind: "drink" }, swallowed: true } }
     : undefined;
 
-const catches = (targetId: string) => ({
-  kind: "pointOriginSphereSaveDamageArea",
-  originAnchor: { kind: "combatant", combatantId: targetId },
-  affectedTargetIds: [targetId],
-  objectIgnitionFacts: [],
-});
+/** The Fireball reaches these creatures, and each fails its save on a 2. */
+const catches =
+  (...targetIds: readonly string[]): Answer =>
+  (hole) =>
+    hole.kind === "savingThrowOutcome"
+      ? {
+          value: {
+            area: {
+              kind: "pointOriginSphereSaveDamageArea",
+              originAnchor: { kind: "combatant", combatantId: targetIds[0] },
+              affectedTargetIds: targetIds,
+              objectIgnitionFacts: [],
+            },
+            outcomes: targetIds.map((targetId) => ({
+              targetId,
+              succeeded: false,
+              d20TestRoll: { tag: "single", naturalD20: 2 },
+            })),
+          },
+        }
+      : undefined;
 
 test.each(SURFACES)(
   "%s: a wand is given, attuned to, fired, and recharged at dawn",
   async (surface) => {
-    await Table.playFromCreation(surface, party, async (table) => {
-      const items = betweenBattles(table);
+    await Table.open(surface, async (table) => {
+      await party(table);
+      const items = betweenBattles(surface, table);
+      await fights(table, CASTER, BARBARIAN, OGRE);
+      const castsWithout = (await table.acts()).filter(casts("Fireball"));
+      expect(castsWithout).toEqual([]);
+      await ends(table);
       const wand = await items.gives(CASTER, {
         kind: "itemInstance",
         unitId: "magic_item_wand_of_fireballs",
@@ -232,10 +300,24 @@ test.each(SURFACES)(
 
       await fights(table, CASTER, BARBARIAN, OGRE);
       const burned = await table.act(casts("Fireball"), [
-        failsSave(BARBARIAN, catches(BARBARIAN)),
+        catches(BARBARIAN, OGRE),
         rollsSpellDamage(1, 1, 1, 1, 1, 1, 1, 1),
       ]);
       expect(hitPointsOf(burned, BARBARIAN)).toBe(BARBARIAN_HIT_POINTS - 8 / 2);
+      expect(hitPointsOf(burned, OGRE)).toBe(OGRE_HIT_POINTS - 8);
+      table.shows({
+        unitId: "magic_item_ring_of_resistance",
+        place: "battle",
+        withRecord: { damage: 8 / 2 },
+        withoutRecord: { damage: 8 },
+      });
+      table.shows({
+        unitId: "magic_item_wand_of_fireballs",
+        place: "battle",
+        profileIds: [CHARGE_CASTING],
+        withRecord: { fireballDamage: 8 },
+        withoutRecord: { fireballs: castsWithout },
+      });
       // The Ogre hits the Wizard, whose own Shield spell still answers it.
       await table.endTurn();
       await table.endTurn();
@@ -316,8 +398,9 @@ test.each(SURFACES)(
 test.each(SURFACES)(
   "%s: a gift that the item doesn't allow is refused, and nothing is owned",
   async (surface) => {
-    await Table.playFromCreation(surface, party, async (table) => {
-      const items = betweenBattles(table);
+    await Table.open(surface, async (table) => {
+      await party(table);
+      const items = betweenBattles(surface, table);
       const before = await items.owned(BARBARIAN);
       const instance = (id: string, more: Json = {}) => ({
         kind: "itemInstance",
@@ -368,8 +451,9 @@ test.each(SURFACES)(
 test.each(SURFACES)(
   "%s: only a spellcaster attunes to a wand",
   async (surface) => {
-    await Table.playFromCreation(surface, party, async (table) => {
-      const items = betweenBattles(table);
+    await Table.open(surface, async (table) => {
+      await party(table);
+      const items = betweenBattles(surface, table);
       const wand = await items.gives(BARBARIAN, {
         kind: "itemInstance",
         unitId: "magic_item_wand_of_fireballs",
@@ -385,8 +469,13 @@ test.each(SURFACES)(
 test.each(SURFACES)(
   "%s: a staff heals with its charges",
   async (surface) => {
-    await Table.playFromCreation(surface, cleric, async (table) => {
-      const items = betweenBattles(table);
+    await Table.open(surface, async (table) => {
+      await cleric(table);
+      const items = betweenBattles(surface, table);
+      await fights(table, CLERIC, OGRE);
+      const castsWithout = (await table.acts()).filter(casts("Cure Wounds"));
+      expect(castsWithout).toEqual([]);
+      await ends(table);
       const staff = await items.gives(CLERIC, {
         kind: "itemInstance",
         unitId: "magic_item_staff_of_healing",
@@ -408,6 +497,13 @@ test.each(SURFACES)(
       expect(hitPointsOf(healed, CLERIC)).toBe(
         CLERIC_HIT_POINTS - OGRE_DAMAGE + 4,
       );
+      table.shows({
+        unitId: "magic_item_staff_of_healing",
+        place: "battle",
+        profileIds: [CHARGE_CASTING],
+        withRecord: { cureWoundsHealing: 4 },
+        withoutRecord: { cureWounds: castsWithout },
+      });
       await ends(table);
       expect(await items.owned(CLERIC)).toContainEqual(
         expect.objectContaining({
@@ -423,8 +519,9 @@ test.each(SURFACES)(
 test.each(SURFACES)(
   "%s: a potion heals once and is gone",
   async (surface) => {
-    await Table.playFromCreation(surface, party, async (table) => {
-      const items = betweenBattles(table);
+    await Table.open(surface, async (table) => {
+      await party(table);
+      const items = betweenBattles(surface, table);
       const potion = await items.gives(BARBARIAN, {
         kind: "itemInstance",
         unitId: "potion_of_healing",
@@ -456,8 +553,9 @@ test.each(SURFACES)(
 test.each(SURFACES)(
   "%s: a ring protects its wearer until the Attunement ends",
   async (surface) => {
-    await Table.playFromCreation(surface, party, async (table) => {
-      const items = betweenBattles(table);
+    await Table.open(surface, async (table) => {
+      await party(table);
+      const items = betweenBattles(surface, table);
       const ring = await items.gives(BARBARIAN, {
         kind: "itemInstance",
         unitId: "magic_item_ring_of_protection",
@@ -467,22 +565,32 @@ test.each(SURFACES)(
         shield: null,
         wornItems: [instanceIdOf(ring)],
       });
-      const ogreRollsTheArmorClass = async () => {
-        await fights(table, OGRE, BARBARIAN);
-        const played = await attacks(
-          table,
-          "Greatclub",
-          attacksFrom(BARBARIAN, 5),
-          rolls(BARBARIAN_ARMOR_CLASS),
+      const ogreRollsTheArmorClass = () =>
+        table.act(
+          ({ summary }) => summary.includes("with Greatclub"),
+          [
+            attacksFrom(BARBARIAN, 5),
+            rolls(BARBARIAN_ARMOR_CLASS),
+            ifAsked(rollsTwos),
+          ],
         );
-        await ends(table);
-        return hitPointsOf(played, BARBARIAN);
-      };
-      expect(await ogreRollsTheArmorClass()).toBe(BARBARIAN_HIT_POINTS);
+      await fights(table, OGRE, BARBARIAN);
+      const withRing = hitPointsOf(await ogreRollsTheArmorClass(), BARBARIAN);
+      expect(withRing).toBe(BARBARIAN_HIT_POINTS);
+      await ends(table);
+
       await items.endsAttunement(BARBARIAN, ring);
-      expect(await ogreRollsTheArmorClass()).toBe(
-        BARBARIAN_HIT_POINTS - OGRE_DAMAGE,
-      );
+      await fights(table, OGRE, BARBARIAN);
+      const without = hitPointsOf(await ogreRollsTheArmorClass(), BARBARIAN);
+      expect(without).toBe(BARBARIAN_HIT_POINTS - OGRE_DAMAGE);
+      table.shows({
+        unitId: "magic_item_ring_of_protection",
+        place: "battle",
+        profileIds: ["magic-item.worn-armor-class-bonus"],
+        withRecord: { hitPoints: withRing },
+        withoutRecord: { hitPoints: without },
+      });
+      await ends(table);
     });
   },
   SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
@@ -491,54 +599,91 @@ test.each(SURFACES)(
 test.each(SURFACES)(
   "%s: a +1 weapon, +1 armor and a +1 Shield add their bonuses",
   async (surface) => {
-    await Table.playFromCreation(surface, party, async (table) => {
-      const items = betweenBattles(table);
+    await Table.open(surface, async (table) => {
+      await paladin(table);
+      const items = betweenBattles(surface, table);
       const givesPlusOne = async (kind: string, unit: string) =>
         itemIdOf(
-          await items.gives(BARBARIAN, {
+          await items.gives(PALADIN, {
             kind: "catalogItem",
             unitId: unit,
             magicVariantId: `magic_item_${kind}_plus_1`,
           }),
         );
-      await items.equips(BARBARIAN, {
-        weapon: {
-          itemId: await givesPlusOne("weapon", "weapon_longsword"),
-          grip: "one_handed",
-        },
-        armor: await givesPlusOne("armor", "armor_chain_shirt"),
+      const plain = {
+        weapon: "main:weapon_longsword",
+        armor: "armor:armor_chain_mail",
+        shield: "shield:equipment_shield",
+      };
+      const magic = {
+        weapon: await givesPlusOne("weapon", "weapon_longsword"),
+        armor: await givesPlusOne("armor", "armor_chain_mail"),
         shield: await givesPlusOne("shield", "equipment_shield"),
-      });
-      await fights(table, BARBARIAN, OGRE);
-      const struck = await attacks(
-        table,
-        "Longsword +1",
-        attacksFrom(OGRE, 5),
-        hits,
-      );
-      // A 2 on the 1d8, 3 for Strength and 1 for the weapon.
-      expect(hitPointsOf(struck, OGRE)).toBe(OGRE_HIT_POINTS - 6);
-      await table.endTurn();
-      const ogreRolls = async (total: number) =>
-        hitPointsOf(
-          await attacks(
-            table,
-            "Greatclub",
-            attacksFrom(BARBARIAN, 5),
-            rolls(total),
-          ),
-          BARBARIAN,
+      };
+      /** What a hit deals to the Ogre, and what its attack of this total deals. */
+      const fightsWith = async (
+        { weapon, armor, shield }: typeof plain,
+        total: number,
+      ) => {
+        await items.equips(PALADIN, {
+          weapon: { itemId: weapon, grip: "one_handed" },
+          armor,
+          shield,
+        });
+        await fights(table, PALADIN, OGRE);
+        const struck = await attacks(
+          table,
+          "Longsword",
+          attacksFrom(OGRE, 5),
+          hits,
         );
-      expect(await ogreRolls(PLAIN_CHAIN_SHIRT_AND_SHIELD + 1)).toBe(
-        BARBARIAN_HIT_POINTS,
-      );
-      await table.endTurn();
-      await table.endTurn();
-      expect(await ogreRolls(PLAIN_CHAIN_SHIRT_AND_SHIELD + 2)).toBe(
-        BARBARIAN_HIT_POINTS - OGRE_DAMAGE,
-      );
+        await table.endTurn();
+        const answered = await attacks(
+          table,
+          "Greatclub",
+          attacksFrom(PALADIN, 5),
+          rolls(total),
+        );
+        return {
+          dealt: OGRE_HIT_POINTS - Number(hitPointsOf(struck, OGRE)),
+          taken:
+            Number(hitPointsOf(struck, PALADIN)) -
+            Number(hitPointsOf(answered, PALADIN)),
+        };
+      };
+      const plainArmorClass = PLAIN_CHAIN_MAIL_AND_SHIELD;
+      const withPlain = await fightsWith(plain, plainArmorClass);
+      // A 2 on the 1d8, and 3 for Strength.
+      expect(withPlain).toEqual({ dealt: 5, taken: OGRE_DAMAGE });
+      await ends(table);
+      for (const [kind, played] of [
+        ["weapon", { dealt: 6, taken: 0 }],
+        ["armor", { dealt: 5, taken: 0 }],
+        ["shield", { dealt: 5, taken: 0 }],
+      ] as const) {
+        const withMagic = await fightsWith(
+          { ...plain, [kind]: magic[kind] },
+          kind === "weapon" ? plainArmorClass - 1 : plainArmorClass,
+        );
+        expect(withMagic).toEqual(played);
+        const what = kind === "weapon" ? "dealt" : "taken";
+        table.shows({
+          unitId: `magic_item_${kind}_1_2_or_3`,
+          place: "battle",
+          withRecord: { [what]: withMagic[what] },
+          withoutRecord: { [what]: withPlain[what] },
+        });
+        await ends(table);
+      }
+      // The armor's bonus and the Shield's add up.
+      expect(await fightsWith(magic, plainArmorClass + 1)).toEqual({
+        dealt: 6,
+        taken: 0,
+      });
       await ends(table);
     });
   },
   SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
 );
+
+playsGoOnRecord(import.meta.filename);

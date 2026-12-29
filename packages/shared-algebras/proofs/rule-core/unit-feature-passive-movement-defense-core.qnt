@@ -34,6 +34,7 @@ module unitFeaturePassiveMovementDefenseCore {
 
   type UnarmoredUnshieldedSpeedBonusFacts = {
     baseSpeedFeet: int,
+    monkLevel: int,
     armorWorn: ArmorWorn,
     wieldingShield: bool,
     movementSpentFeet: int,
@@ -82,8 +83,25 @@ module unitFeaturePassiveMovementDefenseCore {
         data.armorWorn == NoArmorWorn and not(data.wieldingShield)
     }
 
+  // Monk Features table, "Unarmored Movement" column: +10 ft. at Monk
+  // levels 2-5, +15 ft. at 6-9, +20 ft. at 10-13, +25 ft. at 14-17 and
+  // +30 ft. at 18-20.
+  pure def unarmoredMovementBonusFeet(monkLevel: int): int =
+    if (monkLevel >= 18) 30
+    else if (monkLevel >= 14) 25
+    else if (monkLevel >= 10) 20
+    else if (monkLevel >= 6) 15
+    else 10
+
+  pure def passiveSpeedBonusFeetWhenApplies(facts: PassiveSpeedBonusFacts): int =
+    match facts {
+      | NotWearingHeavyArmorSpeedBonus(_) => 10
+      | UnarmoredUnshieldedSpeedBonus(data) =>
+        unarmoredMovementBonusFeet(data.monkLevel)
+    }
+
   pure def passiveSpeedBonusDelta(facts: PassiveSpeedBonusFacts): int =
-    if (passiveSpeedBonusApplies(facts)) 10 else 0
+    if (passiveSpeedBonusApplies(facts)) passiveSpeedBonusFeetWhenApplies(facts) else 0
 
   pure def passiveSpeedBonus(facts: PassiveSpeedBonusFacts): int =
     passiveSpeedBonusDelta(facts)

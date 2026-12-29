@@ -60,6 +60,11 @@ export type AttackHitEffectSpellInvocation = Extract<
 export const ATTACK_HIT_EFFECT_SPELL_USE_LABEL =
   "Cast a spell on the creature this hit struck";
 
+/** The label of that use once the tools name its spell and what it costs. */
+export function namedAttackHitEffectSpellUseLabel(name: string): string {
+  return `Cast ${name} on the creature this hit struck`;
+}
+
 const ATTACK_HIT_EFFECT_SPELL_SAVE_STEP = "save";
 
 /**

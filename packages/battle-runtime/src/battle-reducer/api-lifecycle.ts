@@ -57,6 +57,10 @@ import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import { battleStatBlockProjectionFailureMessage } from "../stat-block-projection-failure.ts";
 
 import {
+  characterSummonableCreatures,
+  spellcastingWithRunnableStatBlocks,
+} from "../character-summonable-creatures.ts";
+import {
   admitCharacterSpellInvocationBindings,
   bindSpellScopedClassFeatures,
 } from "../character-execution-admission.ts";
@@ -86,6 +90,7 @@ import {
 } from "./domain-helpers.ts";
 
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
+import { creatureWithinHitPointMaximum } from "./damage-apply.ts";
 import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-lapse.ts";
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
@@ -101,10 +106,28 @@ export function removeBattleCombatants(
 ): ReturnType<typeof removeCombatantsFromBattle> {
   return Result.map(removeCombatantsFromBattle(input), (state) =>
     stateWithDueMeleeHitRetaliatoryDamage(
-      battleAfterEmanationAuraSuppressionLapses(input.state, state),
+      battleAfterEmanationAuraSuppressionLapses(
+        input.state,
+        battleWithinHitPointMaximums(state),
+      ),
     ),
   );
 }
+
+/**
+ * Aid that a removed caster gave takes only the Hit Points above the creature's
+ * remaining maximum along: it isn't over, the battle just stops tracking it
+ * (ASSUMPTIONS A183).
+ */
+const battleWithinHitPointMaximums = (state: BattleState): BattleState => ({
+  ...state,
+  combatants: new Map(
+    [...state.combatants].map(([id, combatant]) => [
+      id,
+      creatureWithinHitPointMaximum(combatant),
+    ]),
+  ),
+});
 
 import type {
   BattleCreatureState,
@@ -1143,6 +1166,7 @@ function initialBattleState(
     helpAbilityChecks: [],
     grapples: [],
     emanationAuraMembers: [],
+    movementCostAreas: [],
     pendingMeleeHitRetaliatoryDamage: [],
     interruptStack: [],
     legendaryActionWindow: null,
@@ -1583,10 +1607,13 @@ function admitCharacterSpellExecution(input: {
         )[],
       ];
     } {
+  const spellcastingSource = spellcastingWithRunnableStatBlocks(
+    initialAttunementSpellcastingSource(input.combatant, input.runtimeContext),
+  );
   const admitted = admittedSpellActs(
     input.combatant,
     input.state,
-    initialAttunementSpellcastingSource(input.combatant, input.runtimeContext),
+    spellcastingSource,
   );
   if (admitted.tag === "rejected") return admitted;
   const spellBindings = admitCharacterSpellInvocationBindings(
@@ -1611,6 +1638,11 @@ function admitCharacterSpellExecution(input: {
     > => mechanics.procedure === "spawnedCompanionLifecycle",
   );
   const spellcasting = input.combatant.origin.spellcasting;
+  const summonable = characterSummonableCreatures({
+    summonerId: input.combatant.combatantId,
+    spells: spellBindings.spellPresentationSources,
+    spellcasting: spellcastingSource,
+  });
   const {
     attunementEndSpellcastingPresentationSource: _consumed,
     ...runtimeContext
@@ -1630,6 +1662,9 @@ function admitCharacterSpellExecution(input: {
                 spawnedCompanionLifecycle:
                   spawnedCompanionLifecycle?.facts.execution ??
                   spellcasting.spawnedCompanionLifecycle,
+                ...(summonable.summonableCreatures.length === 0
+                  ? {}
+                  : { summonableCreatures: summonable.summonableCreatures }),
               },
             }),
       },
@@ -1637,6 +1672,9 @@ function admitCharacterSpellExecution(input: {
     runtimeContext: {
       ...runtimeContext,
       spellPresentationSources: spellBindings.spellPresentationSources,
+      ...(summonable.presentations.length === 0
+        ? {}
+        : { summonableCreatures: summonable.presentations }),
       unitProcedureOwnership: [
         ...input.runtimeContext.unitProcedureOwnership,
         ...unitProcedureOwnership,

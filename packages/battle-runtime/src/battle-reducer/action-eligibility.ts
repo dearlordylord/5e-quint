@@ -24,6 +24,7 @@ import {
   canSpendEscapeGrappleActionResource,
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
+import { canOpenAttackAction } from "./attack-action-start.ts";
 import { hitGrantedAttackTargets } from "./stat-block-hit-granted-attack.ts";
 import {
   combatantCanTakeActions,
@@ -68,7 +69,12 @@ const byTag = Match.discriminator("tag");
 
 const BONUS_ACTION_UNIT_FEATURE_KINDS = new Set<
   UnitFeatureProcedureExecution["kind"]
->(["selfBonusActionHealing", "bardicInspirationGrant", "rogueSteadyAim"]);
+>([
+  "selfBonusActionHealing",
+  "bardicInspirationGrant",
+  "rogueSteadyAim",
+  "touchHealingPool",
+]);
 
 export function battleSubjectBeginsBonusAction(
   state: BattleState,
@@ -293,7 +299,7 @@ function actionResourceEligibilityIssue(
         : ACTION_ELIGIBILITY_ISSUES.unavailable,
     ),
     byTag("heldWeaponActivation", () =>
-      canSpendAction(resources, "attack")
+      canOpenAttackAction(resources, actorId)
         ? null
         : ACTION_ELIGIBILITY_ISSUES.heldWeaponActivationUnavailable,
     ),
@@ -417,21 +423,15 @@ function actionSubjectEligibilityFacts(
       () => ({ tag: "escapeGrappleAction" }) as const,
     ),
     Match.when("escapeSpellRestraint", () => standard("utilize")),
-    Match.when(
+    Match.when("studyPhantasm", () => standard("study")),
+    Match.whenOr(
       "shakeAwakeFromStagedCondition",
-      () => ({ tag: "actorEligibilityOnly" }) as const,
-    ),
-    Match.when(
       "shakeAwakeFromAreaControl",
-      () => ({ tag: "actorEligibilityOnly" }) as const,
-    ),
-    Match.when("stanchWound", () => ({ tag: "actorEligibilityOnly" }) as const),
-    Match.when(
+      "stanchWound",
       "detachCreature",
-      () => ({ tag: "actorEligibilityOnly" }) as const,
-    ),
-    Match.when(
       "extinguishFire",
+      "endMistCloudForm",
+      "rollEnclosingBarrier",
       () => ({ tag: "actorEligibilityOnly" }) as const,
     ),
     Match.exhaustive,

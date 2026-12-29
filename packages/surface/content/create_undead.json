@@ -31,7 +31,8 @@
         "options": [
           {
             "count": 3,
-            "monsterId": "stat_block_ghoul"
+            "monsterId": "stat_block_ghoul",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 6
@@ -40,7 +41,8 @@
         "options": [
           {
             "count": 4,
-            "monsterId": "stat_block_ghoul"
+            "monsterId": "stat_block_ghoul",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 7
@@ -49,15 +51,18 @@
         "options": [
           {
             "count": 5,
-            "monsterId": "stat_block_ghoul"
+            "monsterId": "stat_block_ghoul",
+            "remains": "corpse"
           },
           {
             "count": 2,
-            "monsterId": "stat_block_ghast"
+            "monsterId": "stat_block_ghast",
+            "remains": "corpse"
           },
           {
             "count": 2,
-            "monsterId": "stat_block_wight"
+            "monsterId": "stat_block_wight",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 8
@@ -66,19 +71,23 @@
         "options": [
           {
             "count": 6,
-            "monsterId": "stat_block_ghoul"
+            "monsterId": "stat_block_ghoul",
+            "remains": "corpse"
           },
           {
             "count": 3,
-            "monsterId": "stat_block_ghast"
+            "monsterId": "stat_block_ghast",
+            "remains": "corpse"
           },
           {
             "count": 3,
-            "monsterId": "stat_block_wight"
+            "monsterId": "stat_block_wight",
+            "remains": "corpse"
           },
           {
             "count": 2,
-            "monsterId": "stat_block_mummy"
+            "monsterId": "stat_block_mummy",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 9
@@ -91,7 +100,9 @@
     },
     "reassertWindow": {
       "hours": 24,
-      "maxReassertPerCast": 3
+      "maxReassertPerCast": {
+        "kind": "creation_menu"
+      }
     },
     "school": "necromancy",
     "targetKind": "corpse_of_small_or_medium_humanoid"

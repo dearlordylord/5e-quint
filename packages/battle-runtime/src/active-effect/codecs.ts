@@ -6,13 +6,16 @@ import {
   DamageTypeSchema,
   DcSourceSchema,
   DiceExprSchema,
+  SkillSchema,
 } from "@dnd/surface/surface/schema";
 import {
   CreatureTypeProtectionPolicySchema,
   type CreatureTypeProtectionPolicy,
 } from "@dnd/shared/creature-type-protection";
 import type { DamageType, DiceExpr } from "@dnd/surface/surface/types";
+import { MovementFeet } from "@dnd/shared/types";
 import { Schema } from "effect";
+import { exactSchema } from "../exact-schema.ts";
 import { BattleEffectOccurrenceTemplateSchemaFields } from "./template-codec.ts";
 import { MARKED_TARGET_FINDING_SKILLS } from "../battle-reducer/domain-constants.ts";
 import {
@@ -54,13 +57,6 @@ type ConcentrationBattleActiveEffectExpiration = Extract<
   BattleActiveEffectExpiration,
   { readonly kind: "concentration" }
 >;
-
-function exactSchema<Expected>() {
-  return <Encoded, Actual extends Expected>(
-    schema: Schema.Codec<Actual, Encoded, never, never> &
-      ([Expected] extends [Actual] ? unknown : never),
-  ): Schema.Codec<Actual, Encoded, never, never> => schema;
-}
 
 /** The turn a spell was cast on: its caster's turn and the round. */
 export const BattleTurnAnchorSchema = Schema.Struct({
@@ -107,6 +103,13 @@ export const SpellCurseExpirationSchema = exactSchema<SpellCurseExpiration>()(
     Schema.Struct({ kind: Schema.Literal("untilDispelled") }),
   ]),
 );
+
+/** The fields of what a phantasm lets its target and its caster do. */
+export const SpellPhantasmFactsFields = {
+  disbeliefCheck: Schema.Struct({ ability: AbilitySchema, skill: SkillSchema }),
+  damage: Schema.Struct({ expr: DiceExprSchema, damageType: DamageTypeSchema }),
+  damageWithinFeet: MovementFeet,
+};
 
 export const MarkedDamageRiderTransferStateSchema =
   exactSchema<MarkedDamageRiderTransferState>()(

@@ -1,0 +1,8 @@
+{
+  "about": "1d8 more once per turn, against a creature that is missing Hit Points.",
+  "roster": [
+    {"id": "ranger", "sheet": "caster-ranger", "init": 25, "with": {"level": 5, "maxHp": 44, "slots": [4, 2], "spells": [], "cantrips": [], "subclass": "ranger_hunter", "speed": 30, "huntersPrey": "woundedTargetWeaponDamage", "content": true, "features": ["hunters-prey/colossus-slayer", "extra-attack"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": ["attack ogre", "d20 15", "dice 1", "attack-again ogre", "d20 15", "hunters-prey", "dice 1 5", "end"]
+}

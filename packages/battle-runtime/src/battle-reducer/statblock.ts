@@ -69,15 +69,26 @@ export function attackActionOptionIsOrdinaryAttackAction(
   );
 }
 
+/**
+ * The section of the actor's Stat Block, or of its Wild Shape form's, that has
+ * the attack. A form's attack that has hit keeps it once the form has ended.
+ */
 export function statBlockAttackProcedureSection(
   state: BattleState,
   actorId: CombatantId,
   procedureRef: BattleStatBlockProcedureExecutionRef,
 ): StatBlockAttackSection | null {
-  const actor = state.combatants.get(actorId);
-  const execution = statBlockExecutionForActor(state, actor);
-  if (execution === undefined) return null;
-  const binding = statBlockProcedureBinding(execution, procedureRef);
+  const origin = state.combatants.get(actorId)?.origin;
+  if (origin === undefined) return null;
+  const executions =
+    origin.kind === "statBlock"
+      ? [origin.execution]
+      : (origin.druidWildShapeAvailableForms ?? []).map(
+          ({ execution }) => execution,
+        );
+  const binding = executions
+    .map((execution) => statBlockProcedureBinding(execution, procedureRef))
+    .find((candidate) => candidate !== undefined);
   return statBlockAttackBindingSection(binding);
 }
 

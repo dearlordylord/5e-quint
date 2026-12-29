@@ -25,6 +25,27 @@
       {
         "delta": 10,
         "kind": "modify_speed",
+        "scaling": {
+          "axis": "class",
+          "tiers": [
+            {
+              "atLevel": 6,
+              "delta": 15
+            },
+            {
+              "atLevel": 10,
+              "delta": 20
+            },
+            {
+              "atLevel": 14,
+              "delta": 25
+            },
+            {
+              "atLevel": 18,
+              "delta": 30
+            }
+          ]
+        },
         "unit": "feet"
       }
     ]

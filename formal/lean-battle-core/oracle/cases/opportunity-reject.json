@@ -1,0 +1,8 @@
+{
+  "about": "Only on offer. Declining keeps the Reaction.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["opportunity-attack", "leave-reach goblin", "decline", "opportunity-attack", "end"]
+}

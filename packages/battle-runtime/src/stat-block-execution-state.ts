@@ -71,9 +71,20 @@ import type { StatBlockSpellInvocationUnsupportedReason } from "./stat-block-spe
 import type { EffectOccurrenceSourceProcedure } from "./effect-occurrence-source-vocabulary.ts";
 import type { EmanationAura } from "./battle-reducer/procedure-execution-codecs.ts";
 
+/**
+ * A creature that a spell makes may have no Challenge Rating. Its Stat Block
+ * then takes its Proficiency Bonus from the one who cast the spell.
+ */
+export type BattleStatBlockChallengeRating =
+  | ChallengeRating
+  | {
+      readonly kind: "none";
+      readonly proficiencyBonus: PositiveIntegerType;
+    };
+
 export type BattleStatBlockExecutionSource = {
   readonly id: StatBlockId;
-  readonly challengeRating: ChallengeRating;
+  readonly challengeRating: BattleStatBlockChallengeRating;
   /** Parsed, source-free facts consumed by runtime admission. */
   readonly statBlock: BattleStatBlockRuntimeFacts;
   /** Ordered executable bindings produced by the authored projection. */

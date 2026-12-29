@@ -9,6 +9,7 @@ import {
   creatureSiphoningSpellAttacks,
   spellAttackHasSiphoningRepeat,
 } from "../creature-spell-procedure.ts";
+import { enclosedCasterCannotPlaceArea } from "./enclosing-barrier-acts.ts";
 import { spellTargetHole } from "./spells-targeting.ts";
 import { discoverLongCastingSpellActs } from "./long-casting-discovery.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
@@ -55,14 +56,11 @@ import {
   spellInvocationHasReadiedSpellExecutionShape,
   type ReadiedSpellRuntimeLaneInvocation,
 } from "./spell-execution-facts.ts";
-import { spellCastReactionFactsHole } from "./spell-cast-interrupt-frame.ts";
-import {
-  combatantInsideActiveMagicSuppressionEmanation,
-  spellInvocationActInterdictedByMagicSuppressionEmanation,
-} from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
+import { spellInvocationActInterdictedByMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import {
   spellCastInterruptionReactionCapableReactors,
-  spellCastCanTriggerSpellCastInterruption,
+  spellCastReactionFactsHole,
   type SpellCastInterruptionCapableReactor,
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import { turnConstraintSomaticSpellFailureOutcomeHole } from "./save-gated-turn-constraint-facts.ts";
@@ -137,13 +135,19 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedCurse: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedPhantasm: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       spellDamageZeroHitPointProtection: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      mistCloudForm: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       unhinderedMovement: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       savingThrowAdvantageAndMaximizedHealing: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       meleeHitRetaliatoryDamage: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      turnEndEtherealPhase: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       chosenDamageResistance: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
@@ -163,6 +167,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       controlledVerticalSuspension: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      enclosingBarrier: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       scalarBuff: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       directHitPointRestoration: (value) =>
@@ -176,6 +182,12 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       /* v8 ignore stop -- @preserve */
       selfTeleport: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      creatureSummoning: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      creatureReanimation: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      accompaniedTeleportation: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       selfTransformationMode: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
@@ -234,6 +246,14 @@ function discoverRegisteredSpellProcedureCastAct(
       persistentAreaSaveConditionEscape: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       persistentAreaSaveComposite: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      creatureTypeWardedArea: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      sunlightEmission: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      soundlessArea: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      movementCostArea: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       magicalDarknessPointOrigin: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
@@ -338,7 +358,9 @@ export function discoverSupportedSpellInvocations(
   }
   const spellcastingPreventedByMagicSuppression =
     combatantInsideActiveMagicSuppressionEmanation(state, actorId);
-  const invocations = supportedSpellActs(state, actor);
+  const invocations = supportedSpellActs(state, actor).filter(
+    (invocation) => !enclosedCasterCannotPlaceArea(actor, invocation),
+  );
   const executionInvocations = invocations;
   const interruptionReactors =
     spellCastInterruptionReactionCapableReactors(state);
@@ -720,17 +742,22 @@ function spellCastInitialHoles(
     invocation,
     metamagicApplications,
   });
-  const interruptionHole = spellCastCanTriggerSpellCastInterruption({
-    casterId: actorId,
-    invocation,
-    reactors: interruptionReactors,
-  })
-    ? spellCastReactionFactsHole({ casterId: actorId, invocation })
-    : null;
+  // An attack with Flame Blade's blade casts nothing.
+  const interruptionHole =
+    invocation.procedure === "spellCreatedHeldObjectAttack"
+      ? null
+      : spellCastReactionFactsHole({
+          state,
+          casterId: actorId,
+          invocation,
+          metamagicApplications,
+          reactors: interruptionReactors,
+        });
+  // First, because the answer to another question can already finish the cast.
   return [
+    ...(interruptionHole === null ? [] : [interruptionHole]),
     ...holes,
     ...(turnConstraintHole === null ? [] : [turnConstraintHole]),
-    ...(interruptionHole === null ? [] : [interruptionHole]),
   ];
 }
 

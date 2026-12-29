@@ -14,6 +14,8 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.escapeSpellRestraint": tool("escape_spell_restraint"),
   "action.detachCreature": tool("detach_monster"),
   "action.extinguishFire": tool("extinguish_fire"),
+  "action.endMistCloudForm": tool("end_misty_form"),
+  "action.rollEnclosingBarrier": tool("roll_enclosing_barrier"),
   "action.grapple": tool("grapple"),
   "action.helpAbilityCheck": tool("help_ability_check"),
   "action.helpAttack": tool("help_attack"),
@@ -25,6 +27,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.shakeAwakeFromStagedCondition": tool("shake_awake"),
   "action.shove": tool("shove"),
   "action.stanchWound": tool("stanch_wound"),
+  "action.studyPhantasm": tool("study_phantasm"),
   "actionSpell.cast": refine("spellOperations"),
   "actionSpell.ready": tool("ready_spell"),
   "actionSpell.repeatSiphon": tool("repeat_melee_spell_attack"),
@@ -73,6 +76,12 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.creatureFalls": tool("report_creature_fall"),
   "runtimeCommand.dropProne": tool("drop_prone"),
+  "runtimeCommand.mountCreature": tool("mount_or_dismount"),
+  "runtimeCommand.dismount": tool("mount_or_dismount"),
+  "runtimeCommand.moveMount": tool("direct_mount"),
+  "runtimeCommand.directMount": tool("direct_mount"),
+  "runtimeCommand.standMountFromProne": tool("direct_mount"),
+  "runtimeCommand.saveToStayMounted": tool("stay_mounted"),
   "runtimeCommand.escapeGrappleWithMovement": tool("escape_grapple"),
   "runtimeCommand.creatureTypeProtectionConditionAttempt": tool(
     "report_condition_attempt",
@@ -88,6 +97,8 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.detachFromCreature": tool("detach_self"),
   "runtimeCommand.endAttachment": tool("report_monster_detached"),
   "runtimeCommand.endBurningForEnvironment": tool("report_fire_out"),
+  "runtimeCommand.dealPhantasmDamage": tool("deal_phantasm_damage"),
+  "runtimeCommand.orderSummonedCreatures": tool("order_creatures"),
   "runtimeCommand.endConcentration": tool("end_concentration"),
   "runtimeCommand.endOngoingFeature": tool("end_ongoing_feature"),
   "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval": tool(
@@ -104,6 +115,8 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.endTurn": tool("end_turn"),
   "runtimeCommand.executeCompelledApproach": tool("move"),
+  "runtimeCommand.creatureTypeWardedAreaCrossingSave":
+    tool("resolve_spell_save"),
   "runtimeCommand.executeCompelledDrop": tool("compelled_drop"),
   "runtimeCommand.executeCompelledFlee": tool("move"),
   "runtimeCommand.executeCompelledGrovel": tool("compelled_grovel"),
@@ -114,6 +127,9 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.linkedDefenseResistanceDamageShareSeparation": tool(
     "report_linked_defense_separation",
+  ),
+  "runtimeCommand.completeSuggestedActivity": tool(
+    "report_suggested_activity_done",
   ),
   "runtimeCommand.movableZoneRam": tool("ram_with_spell_zone"),
   "runtimeCommand.movableZoneReposition": tool("move_spell_zone"),
@@ -151,6 +167,10 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "change_transformation",
   ),
   "runtimeCommand.reportReadyTrigger": tool("report_ready_trigger"),
+  "runtimeCommand.reportCreatureTypeWardedAreaOccupants": tool(
+    "report_aura_members",
+  ),
+  "runtimeCommand.reportSoundlessAreaOccupants": tool("report_aura_members"),
   "runtimeCommand.reportEmanationAuraMembers": tool("report_aura_members"),
   "runtimeCommand.reportLightExposure": tool("report_light_exposure"),
   "runtimeCommand.retaliationAttack": tool("attack"),

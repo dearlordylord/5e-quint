@@ -1,3 +1,4 @@
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-magic-suppression-emanation
@@ -69,7 +70,6 @@ import { invalidResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { spellAreaChoiceHole } from "../spells-holes-fills.ts";
 import { spellAreaChoiceHoleId } from "../spells-targeting.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
 import { discoverActionSpellAreaCastAct } from "../spell-area-cast-discovery.ts";
 import type {
@@ -141,7 +141,7 @@ const MAGIC_SUPPRESSION_EMANATION_DURATION_HOURS = 1 as const;
 const MAGIC_SUPPRESSION_EMANATION_RADIUS_FEET = 10 as const;
 const MAGIC_SUPPRESSION_EMANATION_MATERIAL = "iron filings" as const;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for MagicSuppressionEmanationFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for MagicSuppressionEmanationFailedFact.
 const MAGIC_SUPPRESSION_EMANATION_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -907,11 +907,9 @@ function resolveMagicSuppressionEmanation(
   }
   /* v8 ignore stop -- @preserve */
 
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: input.input.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
   });
   if (resourced.tag === "invalid") {
     return resourced;

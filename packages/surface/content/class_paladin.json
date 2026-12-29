@@ -31,6 +31,10 @@
       "unitId": "paladin_channel_divinity"
     },
     {
+      "level": 3,
+      "unitId": "paladin_divine_sense"
+    },
+    {
       "level": 4,
       "unitId": "paladin_ability_score_improvement_l4"
     },
@@ -57,6 +61,10 @@
     {
       "level": 10,
       "unitId": "paladin_aura_of_courage"
+    },
+    {
+      "level": 11,
+      "unitId": "paladin_radiant_strikes"
     },
     {
       "level": 18,
@@ -403,6 +411,25 @@
             "spellLevel": 3
           }
         ]
+      },
+      {
+        "atLevel": 11,
+        "cantripCount": 0,
+        "preparedSpellCount": 10,
+        "spellSlots": [
+          {
+            "count": 4,
+            "spellLevel": 1
+          },
+          {
+            "count": 3,
+            "spellLevel": 2
+          },
+          {
+            "count": 3,
+            "spellLevel": 3
+          }
+        ]
       }
     ]
   },
@@ -420,8 +447,8 @@
           "kind": "draft_owned_item"
         },
         {
-          "itemName": "Longsword",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_longsword"
         },
         {
           "kind": "unit_ref",

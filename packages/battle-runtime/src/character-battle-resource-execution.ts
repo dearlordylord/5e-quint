@@ -2,6 +2,7 @@ import {
   resourceCount,
   type AbilityModifier,
   type ProficiencyBonus,
+  type ReadonlyNonEmptyArray,
   type ResourceCount,
   type Round,
   type SpellSlotLevel,
@@ -9,6 +10,7 @@ import {
 } from "@dnd/shared/types";
 import type {
   ActivationResource,
+  ChargePoolResource,
   PointPoolResource,
 } from "@dnd/surface/surface/types";
 import type { ClassName } from "@dnd/surface/surface/types";
@@ -56,9 +58,30 @@ export type SupportedPointPoolResource = PointPoolResource & {
     | { readonly kind: "threshold_tiers" }
   >;
 };
+/**
+ * A pool of points that grows by a set number with each class level, spent a
+ * chosen number at a time (Lay On Hands).
+ */
+export type SupportedChargePoolResource = ChargePoolResource & {
+  readonly cap: Extract<
+    ChargePoolResource["cap"],
+    { readonly kind: "linear_per_level" }
+  >;
+  readonly initialCount?: never;
+  readonly lifetimeAbsorptionCap?: never;
+};
+export type CharacterBattlePointCountResource =
+  | SupportedPointPoolResource
+  | SupportedChargePoolResource;
 export type CharacterBattleResourceExecutionFacts =
   | CharacterBattleActivationResource
-  | SupportedPointPoolResource;
+  | CharacterBattlePointCountResource;
+
+export function characterBattleResourceCountsPoints(
+  resource: CharacterBattleResourceExecutionFacts,
+): resource is CharacterBattlePointCountResource {
+  return resource.kind === "point_pool" || resource.kind === "charge_pool";
+}
 
 export type CharacterBattleMetamagicEffectKind =
   (typeof SORCERER_METAMAGIC_EFFECT_KINDS)[number];
@@ -153,6 +176,17 @@ export type CharacterBattleSpellcastingExecutionState = {
   readonly spawnedCompanionLifecycle:
     | import("./character-execution.ts").SpawnedCompanionLifecycleExecutionFacts
     | null;
+  /** What each of the character's summoning spells can bring into the battle. */
+  readonly summonableCreatures?: readonly SummonableCreatures[];
+};
+
+/** The creatures one casting can bring in, prepared before the battle starts. */
+export type SummonableCreatures = {
+  readonly procedureRef: import("./identity.ts").BattleProcedureExecutionRef;
+  /** In the order of the spell's forms. */
+  readonly templates: ReadonlyNonEmptyArray<
+    import("./stat-block-combatant-template.ts").StatBlockCombatantTemplate
+  >;
 };
 export type CharacterBattlePointPoolSpendIssue = {
   readonly tag: "characterBattlePointPoolSpendIssue";
@@ -210,7 +244,7 @@ export type CharacterBattleResourceState =
       readonly usesRemaining?: never;
     })
   | (CharacterBattleResourceStateBase & {
-      readonly resource: SupportedPointPoolResource;
+      readonly resource: CharacterBattlePointCountResource;
       readonly pointsRemaining: ResourceCount;
       readonly usesRemaining?: never;
       readonly usedThisTurn?: never;
@@ -254,7 +288,7 @@ export function characterBattleResourceIsUseCount(
 export function characterBattleResourceIsPointPool(
   resource: CharacterBattleResourceState,
 ): resource is CharacterBattlePointPoolResourceState {
-  return resource.resource.kind === "point_pool";
+  return characterBattleResourceCountsPoints(resource.resource);
 }
 
 export function resourceHasUsesRemaining(

@@ -15,9 +15,9 @@ import {
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
 import {
   attacksFrom,
-  declines,
   noting,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
@@ -134,23 +134,6 @@ const OpenedSchema = Schema.Struct({
   }),
 });
 
-const AvailableCancellationSchema = Schema.Struct({
-  kind: Schema.Literal("available"),
-  arguments: JsonSchema,
-});
-const CancellationSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      actionCancellation: Schema.optionalKey(AvailableCancellationSchema),
-    }),
-  }),
-  chatGptBattleOperations: Schema.optionalKey(
-    Schema.Struct({
-      cancellation: Schema.optionalKey(AvailableCancellationSchema),
-    }),
-  ),
-});
-
 const SIGHT_INSTRUCTION =
   "The acting creature must see each chosen target. When distance, cover, the sight line, light or obscurement could stop it, state the table's targetSightFacts, with distanceFeet, for the target on that target's own spatialFacts entry.";
 const fireballDamage = rollsSpellDamage(2, 2, 2, 2, 2, 2, 2, 2);
@@ -232,7 +215,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
       // The Skeleton's 14 hits AC 11; with Shield it misses.
       const hit = await table.act(
         ({ summary }) => summary.includes("with Shortsword"),
-        [attacksFrom(EVOKER, 5), missesThroughShield, declines],
+        [attacksFrom(EVOKER, 5), missesThroughShield],
       );
       expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
       const shielded = await table.react(hit, "castTriggeredReactionSpell", []);
@@ -307,18 +290,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
           (await protecting(targetIds, allySight)).operation.result.result,
         ).toEqual({ tag: "invalid", message });
       }
-      const state = await table.call("read_battle_state", {});
-      const cancellation = Schema.decodeUnknownSync(CancellationSchema)(
-        state.json,
-      );
-      const cancelled = await table.call("cancel_battle_action", {
-        ...(
-          cancellation.operation.result.actionCancellation ??
-          cancellation.chatGptBattleOperations?.cancellation
-        )?.arguments,
-      });
-      expect(cancelled.refused).toBe(false);
-      expect(cancelled.text).toContain("battleActionCancelled");
+      await cancelsAction(table);
       await table.goesOn();
     });
   });

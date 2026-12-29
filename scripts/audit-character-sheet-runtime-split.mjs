@@ -13,6 +13,8 @@ const indexFile = path.join(repoRoot, indexPath);
 const baseRef = process.argv[2] ?? null;
 
 const EXPECTED_EXPORTS = [
+  "advanceCharacterSheetClassLevel",
+  "CharacterSheetClassLevelGainInput",
   "CharacterSheetAttunementFocus",
   "characterSheetWithEquipment",
   "characterSheetAfterEquipmentChange",
@@ -167,6 +169,7 @@ const EXPECTED_EXPORTS = [
   "CharacterSheetRebuildInput",
   "CharacterSheetWithSpellSlots",
   "CharacterSheetResourceExpenditure",
+  "CharacterSheetResourceRecoveryState",
   "CharacterSheetResourceState",
   "CharacterSheetSpellAccess",
   "CharacterSheetSpellAccessFreeCastExpenditure",
@@ -262,6 +265,7 @@ const EXPECTED_EXPORTS = [
   "characterSheetMonkUncannyMetabolismUseState",
   "characterSheetMonksFocusSaveDc",
   "characterSheetPactSlots",
+  "characterSheetPassiveDefenseProjection",
   "characterSheetProficiencyBonusForCharacterLevel",
   "characterSheetResources",
   "parseCharacterSheetRetainedCompanionCurrentHitPoints",
@@ -319,6 +323,7 @@ const EXPECTED_EXPORTS = [
   "RitualAttemptOrdinalSchema",
   "advanceFindFamiliarRitual",
   "characterSheetFindFamiliarRitualContract",
+  "fiendishResilienceDamageTypeChoicesForBuild",
   "findFamiliarRitualGeneration",
   "interruptFindFamiliarRitual",
   "reconcileFindFamiliarRitualConcentration",
@@ -336,6 +341,16 @@ const EXPECTED_MOVED_FUNCTIONS = [
   },
 ];
 const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
+  {
+    name: "advanceCharacterSheetClassLevel",
+    reason:
+      "Sheet runtime owns level gain and preserves the live sheet state through the same projection as restore.",
+  },
+  {
+    name: "CharacterSheetClassLevelGainInput",
+    reason:
+      "SDK and MCP callers supply a live sheet, a resolved gain and newly acquired class choices to the sheet operation.",
+  },
   {
     name: "CharacterSheetAttunementFocus",
     reason:
@@ -814,6 +829,16 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
     name: "characterSheetSpellAccessesForBuild",
     reason:
       "Character Sheet owns class-feature and Magic Initiate Spell Access projection; exposing it lets battle handoff consume source-scoped access and selected ability without a parallel projector.",
+  },
+  {
+    name: "characterSheetPassiveDefenseProjection",
+    reason:
+      "Character Sheet owns the Resistances and Immunities that a rest's choice, an aura or a worn item gives; exposing the projection lets a host show them without reading the features itself.",
+  },
+  {
+    name: "fiendishResilienceDamageTypeChoicesForBuild",
+    reason:
+      "Character Sheet owns which damage types a Warlock can choose at a rest; exposing them lets creation offer the same list without a second one.",
   },
   {
     name: "spendCharacterSheetLimitedUse",

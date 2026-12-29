@@ -13,6 +13,12 @@ export const ActSchema = Schema.Struct({
   subject: Schema.optionalKey(JsonSchema),
   initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
   readyCalls: Schema.optionalKey(Schema.Array(ReadyCallSchema)),
+  // What the ChatGPT surface gives for a report, in place of its calls.
+  arguments: Schema.optionalKey(JsonSchema),
+  routing: Schema.optionalKey(
+    Schema.Struct({ tools: Schema.optionalKey(Schema.Array(Schema.String)) }),
+  ),
+  requiredArguments: Schema.optionalKey(Schema.Array(Schema.String)),
 });
 export const PlayedSchema = Schema.Struct({
   operation: Schema.Struct({
@@ -49,9 +55,16 @@ export const PlayedSchema = Schema.Struct({
           combatants: Schema.Array(
             Schema.Struct({
               combatantId: Schema.String,
+              summonerId: Schema.optionalKey(Schema.String),
+              mountId: Schema.optionalKey(Schema.String),
               hp: Schema.Number,
+              conditions: Schema.Array(Schema.String),
               reactionAvailable: Schema.Boolean,
-              movement: Schema.Struct({ speedFeet: Schema.Number }),
+              movement: Schema.Struct({
+                speedFeet: Schema.Number,
+                spentFeet: Schema.Number,
+              }),
+              awayFromBattlefield: Schema.optionalKey(Schema.String),
               origin: Schema.Struct({
                 heroicInspiration: Schema.optionalKey(
                   Schema.Struct({ tag: Schema.String }),
@@ -72,6 +85,7 @@ export const PlayedSchema = Schema.Struct({
         Schema.Struct({
           tag: Schema.String,
           message: Schema.optionalKey(Schema.String),
+          shovePushes: Schema.optionalKey(Schema.Array(JsonSchema)),
         }),
       ),
     }),

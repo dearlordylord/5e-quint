@@ -1,4 +1,5 @@
 {
+  "costGp": 50,
   "destruction": {
     "kind": "permanent_on_empty"
   },

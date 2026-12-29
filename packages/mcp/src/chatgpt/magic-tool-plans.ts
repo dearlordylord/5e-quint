@@ -77,7 +77,12 @@ export const CHATGPT_MAGIC_TOOLS = {
   heal_from_resource_pool: {
     family: "features",
     description:
-      "Use when a combatant heals a creature using its available healing pool. Start that healing feature and request the target and amount required by the battle.",
+      "Use when a combatant heals a creature using its available healing pool, or spends that pool to end a condition where the feature allows it. Start that healing feature and request the target, the amount and any condition to end required by the battle.",
+  },
+  heal_or_damage_creature: {
+    family: "features",
+    description:
+      "Use when a combatant activates an available feature that either restores Hit Points to one creature or damages it after a Saving Throw. Start the feature and request the effect, the target, the roll and the save result.",
   },
   heal_self: {
     family: "features",
@@ -157,7 +162,7 @@ export const CHATGPT_MAGIC_TOOLS = {
   resolve_spell_save: {
     family: "spells",
     description:
-      "Use when an existing spell effect requires a Saving Throw, including a save to escape its condition, or damages a creature without one. Start the act currently offered for the affected creature and request the dice result.",
+      "Use when an existing spell effect requires a Saving Throw, including a save to escape its condition or to teleport across a warded area, or damages a creature without one. Start the act currently offered for the affected creature and request the dice result.",
   },
   return_companion: {
     family: "companions",
@@ -168,6 +173,11 @@ export const CHATGPT_MAGIC_TOOLS = {
     family: "companions",
     description:
       "Use when a combatant voluntarily ends its active Beast transformation. Start the return to its underlying form and update the saved battle.",
+  },
+  sense_creature_types: {
+    family: "features",
+    description:
+      "Use when a combatant opens its awareness to sense creatures of certain types, such as Divine Sense. The reply names each creature of those types in the battle and its type; the table says which are within range.",
   },
   share_companion_senses: {
     family: "companions",

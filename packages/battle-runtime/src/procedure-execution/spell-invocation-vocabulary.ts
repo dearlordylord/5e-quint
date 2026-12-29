@@ -1,5 +1,7 @@
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type {
   MovementFeet,
+  ReadonlyNonEmptyArray,
   ResourceCount,
   Size,
   SpellSlotLevel,
@@ -160,6 +162,11 @@ export type SpellTargeting =
     }
   | { readonly kind: "pointOriginSphere"; readonly radiusFeet: MovementFeet }
   | {
+      // A Sphere from a point, or an Emanation of the same size from an object.
+      readonly kind: "pointOrObjectOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    }
+  | {
       readonly kind: "pointOriginSphereDiameter";
       readonly diameterFeet: MovementFeet;
     }
@@ -167,6 +174,13 @@ export type SpellTargeting =
       readonly kind: "pointOriginCylinder";
       readonly radiusFeet: MovementFeet;
       readonly heightFeet: MovementFeet;
+    }
+  | {
+      // A Cylinder that hampers the creature types its caster chooses.
+      readonly kind: "creatureTypeWardedCylinder";
+      readonly radiusFeet: MovementFeet;
+      readonly heightFeet: MovementFeet;
+      readonly creatureTypeChoices: ReadonlyNonEmptyArray<CreatureType>;
     }
   | {
       readonly kind: "pointOriginCubeExcludingCaster";

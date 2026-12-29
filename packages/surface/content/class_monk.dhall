@@ -48,8 +48,8 @@ let monk =
         [ { coinsGp = 11
           , id = "option_a"
           , items = Some
-            [ { itemName = Some "Spear", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
-            , { itemName = Some "Dagger", kind = "draft_owned_item", quantity = Some 5, unitId = None Text }
+            [ { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_spear" }
+            , { itemName = None Text, kind = "unit_ref", quantity = Some 5, unitId = Some "weapon_dagger" }
             , { itemName = Some "Artisan's Tools or Musical Instrument", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
             , { itemName = Some "Explorer's Pack", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
             ]

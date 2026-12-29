@@ -16,6 +16,8 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
+import { battleWithoutMistCloudForms } from "./mist-cloud-form-end.ts";
 import {
   activeDruidWildShape,
   revertDruidWildShapeForm,
@@ -285,6 +287,7 @@ export function combatantIsShapeShifted(
   combatant: BattleCreatureState,
 ): boolean {
   return (
+    creatureIsMistCloud(combatant) ||
     battleShapeShiftedRuntimeState(state, combatant).kind === "shapeShifted"
   );
 }
@@ -340,12 +343,14 @@ export function revertShapeShiftedCombatantToTrueForm(input: {
       combatantId: input.combatantId,
     };
   }
-  const shapeShift = battleShapeShiftedRuntimeState(input.state, combatant);
+  // A misty form lies over any other form, and both end.
+  const state = battleWithoutMistCloudForms(input.state, input.combatantId);
+  const shapeShift = battleShapeShiftedRuntimeState(state, combatant);
   if (shapeShift.kind === "trueForm") {
-    return { tag: "trueForm", state: input.state };
+    return {
+      tag: creatureIsMistCloud(combatant) ? "reverted" : "trueForm",
+      state,
+    };
   }
-  return revertShapeShiftedRuntimeState({
-    state: input.state,
-    shapeShift,
-  });
+  return revertShapeShiftedRuntimeState({ state, shapeShift });
 }

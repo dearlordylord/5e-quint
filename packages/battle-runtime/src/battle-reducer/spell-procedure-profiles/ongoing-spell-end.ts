@@ -1,6 +1,16 @@
+import type { CharacterBattleMetamagicOptionFact } from "../../character-battle-resource-execution.ts";
+import { optionalProperty } from "../../optional-property.ts";
 import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
-import { combatantIdsOnBattlefield } from "../away-from-battlefield.ts";
+import { DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET } from "../../active-effect/execution-vocabulary.ts";
+import {
+  barrierSeparates,
+  combatantIdsReachableBy,
+  combatantIsEnclosed,
+  isEnclosingBarrierEffect,
+} from "../enclosing-barrier.ts";
+import { combatantOnBattlefield } from "../away-from-battlefield.ts";
+import { factAnswersRequest } from "../chosen-target-fact.ts";
 import { abilityCheckD20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.ts";
@@ -83,7 +93,17 @@ import {
   ongoingSpellEffectRefKey,
 } from "../magic-suppression-ongoing-effect.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
-import { combatantsAfterConcentrationSpellEffectsEndedIfNoEffects } from "../spell-condition-effects-helpers.ts";
+import { battleWithoutMistCloudForm } from "../mist-cloud-form-end.ts";
+import {
+  combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
+  removeConditionEffectFromTarget,
+} from "../spell-condition-effects-helpers.ts";
+import {
+  givesCondition,
+  isConditionEndedByCastersSide,
+  type ConditionEndedByCastersSide,
+} from "../../active-effect/condition-ledger.ts";
+import { creatureRetainedSpellProcedureExecution } from "../../creature-spell-procedure.ts";
 import type { BattleSpellEffectLevel } from "../spells-effective-level.ts";
 import type { SpellFillSet } from "../spells-resolve-fill-set.ts";
 import { spendSpellCastResources } from "../spells-resolve-resources.ts";
@@ -144,7 +164,7 @@ const ONGOING_SPELL_END_TARGET_KINDS = [
   "object",
   "magical_effect",
 ] as const;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for OngoingSpellEndFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for OngoingSpellEndFailedFact.
 const ONGOING_SPELL_END_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -167,6 +187,7 @@ const ONGOING_SPELL_END_FAILED_FACTS = [
   "stateFilter",
   "visibility",
   "creatureSizeFilter",
+  "maxCreatureSize",
   "relativePosition",
   "objectFilter",
   "creatureDisposition",
@@ -341,6 +362,7 @@ function attachmentFact(
       "stateFilter",
       "visibility",
       "creatureSizeFilter",
+      "maxCreatureSize",
       "relativePosition",
       "objectFilter",
       "creatureDisposition",
@@ -952,14 +974,33 @@ type TrackedDispellableOngoingSpellActiveEffect = Extract<
     readonly kind:
       | "spellObjectContactDamage"
       | "spatialMeleeSpellAttackProxy"
-      | "spellDamageZeroHitPointProtection";
+      | SpellOnItsTargetEffect["kind"]
+      | "creatureTypeWardedArea"
+      | "soundlessArea";
   }
 >;
+
+/** A spell effect on its target, which Dispel Magic ends there. */
+type SpellOnItsTargetEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number] }
+>;
+
+function isSpellOnItsTarget(
+  effect: BattleActiveEffect,
+): effect is SpellOnItsTargetEffect {
+  return DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET.some(
+    (kind) => kind === effect.kind,
+  );
+}
 
 type SpellEndTargetStateEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellEndTargetState" }
 >;
+
+/** A charm that also ends when its caster or an ally of the caster does damage. */
+type SpellCharmEffect = BattleActiveEffect & ConditionEndedByCastersSide;
 
 type BattleTrackedOngoingSpellOccurrence =
   | {
@@ -978,6 +1019,12 @@ type BattleTrackedOngoingSpellOccurrence =
       readonly kind: "concentratedTargetBuffWithAftermath";
       readonly ownerId: CombatantId;
       readonly effect: SpellEndTargetStateEffect;
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
+    }
+  | {
+      readonly kind: "charm";
+      readonly ownerId: CombatantId;
+      readonly effect: SpellCharmEffect;
       readonly sourceSpellLevel: BattleSpellEffectLevel;
     };
 type MagicSuppressionEmanationOngoingSpellEffectRef = Extract<
@@ -1011,7 +1058,24 @@ function ongoingSpellTargetChoiceHole(
     casterId,
     procedureRef: invocation.sourceProcedureRef,
     rangeFeet: invocation.rangeFeet,
-    choices: ongoingSpellTargetChoices(state),
+    targetSpatialFactRequest: ongoingSpellTargetFactRequest(
+      casterId,
+      invocation,
+    ),
+    choices: ongoingSpellTargetChoices(state, casterId),
+  };
+}
+
+/** What the table has to confirm of the target, besides which one it is. */
+function ongoingSpellTargetFactRequest(
+  casterId: CombatantId,
+  invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>,
+): BattleOngoingSpellTargetChoiceHole["targetSpatialFactRequest"] {
+  return {
+    kind: "ongoingSpellTargetWithinRange",
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    rangeFeet: invocation.rangeFeet,
   };
 }
 
@@ -1040,12 +1104,49 @@ function ongoingSpellTargetMatchesFact(input: {
   readonly target: BattleOngoingSpellTarget;
 }): boolean {
   return (
-    input.fact.kind === "ongoingSpellTargetWithinRange" &&
-    input.fact.casterId === input.casterId &&
-    input.fact.sourceProcedureRef === input.invocation.sourceProcedureRef &&
-    Number(input.fact.rangeFeet) <= Number(input.invocation.rangeFeet) &&
-    ongoingSpellTargetEquals(input.fact.target, input.target)
+    factAnswersRequest(
+      input.fact,
+      ongoingSpellTargetFactRequest(input.casterId, input.invocation),
+    ) && ongoingSpellTargetEquals(input.fact.target, input.target)
   );
+}
+
+/** Why the caster can't target what it chose, or null. */
+function ongoingSpellTargetIssue({
+  state,
+  casterId,
+  invocation,
+  selection: { target, spatialFacts },
+}: {
+  readonly state: BattleState;
+  readonly casterId: CombatantId;
+  readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
+  readonly selection: NonNullable<
+    Extract<SpellFillSet, { readonly tag: "ok" }>["ongoingSpellTarget"]
+  >;
+}): string | null {
+  if (
+    !ongoingSpellTargetChoices(state, casterId).some((choice) =>
+      ongoingSpellTargetEquals(choice, target),
+    )
+  ) {
+    return "Ongoing spell target must be one of the offered targets.";
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    !spatialFacts.some((fact) =>
+      ongoingSpellTargetMatchesFact({ fact, casterId, invocation, target }),
+    )
+  ) {
+    return "Ongoing spell target does not satisfy the selected spell's range.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return matchingTrackedOngoingSpellOccurrences(state, target).every(
+    (occurrence) =>
+      ongoingSpellOccurrenceIsReachable(state, casterId, occurrence),
+  )
+    ? null
+    : "Nothing passes the barrier around a creature to end a spell on it.";
 }
 
 function resolveOngoingSpellEndSpellAct(input: {
@@ -1053,6 +1154,7 @@ function resolveOngoingSpellEndSpellAct(input: {
   readonly actorId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const unrelatedFill = ongoingSpellEndUnrelatedFill(input.fillSet);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -1082,30 +1184,20 @@ function resolveOngoingSpellEndSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const selectedTarget = input.fillSet.ongoingSpellTarget.target;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !input.fillSet.ongoingSpellTarget.spatialFacts.some((fact) =>
-      ongoingSpellTargetMatchesFact({
-        fact,
-        casterId: input.actorId,
-        invocation: input.invocation,
-        target: selectedTarget,
-      }),
-    )
-  ) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Ongoing spell target does not satisfy the selected spell's range.",
-    );
+  const targetIssue = ongoingSpellTargetIssue({
+    state: input.input.state,
+    casterId: input.actorId,
+    invocation: input.invocation,
+    selection: input.fillSet.ongoingSpellTarget,
+  });
+  if (targetIssue !== null) {
+    return invalidResult(input.input.state, "invalidFill", targetIssue);
   }
-  /* v8 ignore stop -- @preserve */
 
   const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(
     input,
     selectedTarget.kind === "combatant" ? [selectedTarget.combatantId] : [],
     { kind: "magicAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -1128,6 +1220,7 @@ function resolveOngoingSpellEndSpellAct(input: {
     return resolveOngoingSpellEndDispelException({
       state: input.input.state,
       actorId: input.actorId,
+      ...optionalProperty("metamagicApplications", input.metamagicApplications),
       invocation: input.invocation,
       exception: dispelException,
     });
@@ -1217,6 +1310,7 @@ function resolveOngoingSpellEndSpellAct(input: {
   return settleOngoingSpellEnding({
     state: input.input.state,
     actorId: input.actorId,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     invocation: input.invocation,
     endedOccurrences: [...automaticallyEnded, ...successfullyChecked],
   });
@@ -1225,6 +1319,7 @@ function resolveOngoingSpellEndSpellAct(input: {
 function settleOngoingSpellEnding(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[];
 }): BattleResolutionResult {
@@ -1233,19 +1328,30 @@ function settleOngoingSpellEnding(input: {
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") return resourced;
   return resolutionFromStateResult({
     tag: "resolved",
-    state: endDispelledTargetBuffs(resourced.state, input.endedOccurrences),
+    state: battleWithoutDispelledMistCloudForms(
+      endDispelledTargetSpells(resourced.state, input.endedOccurrences),
+      input.endedOccurrences,
+    ),
   });
 }
 
-function endDispelledTargetBuffs(
+function endDispelledTargetSpells(
   paidState: BattleState,
   endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[],
 ): BattleState {
   return endedOccurrences.reduce((state, occurrence) => {
+    if (occurrence.kind === "charm") {
+      return removeConditionEffectFromTarget(
+        state,
+        occurrence.ownerId,
+        occurrence.effect.effectRef,
+      );
+    }
     if (occurrence.kind !== "concentratedTargetBuffWithAftermath") {
       return state;
     }
@@ -1254,6 +1360,25 @@ function endDispelledTargetBuffs(
       ? breakBattleConcentration(state, occurrence.effect.sourceCombatantId)
       : state;
   }, paidState);
+}
+
+/** The form takes the casting's other effects with it, and can lead to a fall. */
+function battleWithoutDispelledMistCloudForms(
+  paidState: BattleState,
+  endedOccurrences: readonly BattleTrackedOngoingSpellOccurrence[],
+): BattleState {
+  return endedOccurrences.reduce(
+    (state, occurrence) =>
+      occurrence.kind === "activeEffect" &&
+      occurrence.effect.kind === "mistCloudForm"
+        ? battleWithoutMistCloudForm(
+            state,
+            occurrence.ownerId,
+            occurrence.effect,
+          )
+        : state,
+    paidState,
+  );
 }
 
 function battleWithoutDispelledEffects(
@@ -1379,6 +1504,7 @@ function activeMagicSuppressionAuraMatchesTarget(
 function resolveOngoingSpellEndDispelException(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly exception: Extract<
     OngoingSpellEndDispelException,
@@ -1390,6 +1516,7 @@ function resolveOngoingSpellEndDispelException(input: {
     actorId: input.actorId,
     invocation: input.invocation,
     errorState: input.state,
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   return resolutionFromStateResult(resourced);
 }
@@ -1462,19 +1589,70 @@ function ongoingSpellEndAbilityCheckHole(
   };
 }
 
+/**
+ * Whether the caster reaches an effect on a creature. Only the barrier itself
+ * is within reach of a caster on its other side; the table rules on what isn't
+ * on a creature.
+ */
+function effectOnCreatureIsReachable(
+  state: BattleState,
+  casterId: CombatantId,
+  ownerId: CombatantId,
+  effect: BattleActiveEffect,
+): boolean {
+  return (
+    !spellIsAwayWithItsTarget(state, ownerId, effect) &&
+    (effect.kind === "spellObjectContactDamage" ||
+      effect.kind === "spatialMeleeSpellAttackProxy" ||
+      !barrierSeparates(state, casterId, ownerId) ||
+      (isEnclosingBarrierEffect(effect) &&
+        !combatantIsEnclosed(state, casterId)))
+  );
+}
+
+function emitterIsReachable(
+  state: BattleState,
+  casterId: CombatantId,
+  emitter: BattleTrackedOngoingSpellLightEmitter,
+): boolean {
+  const { attachment } = emitter;
+  return (
+    !emitterIsAwayWithItsBearer(state, emitter) &&
+    (attachment.kind !== "combatant" ||
+      !barrierSeparates(state, casterId, attachment.combatantId))
+  );
+}
+
+function ongoingSpellOccurrenceIsReachable(
+  state: BattleState,
+  casterId: CombatantId,
+  occurrence: BattleTrackedOngoingSpellOccurrence,
+): boolean {
+  return occurrence.kind === "lightEmitter"
+    ? emitterIsReachable(state, casterId, occurrence.emitter)
+    : effectOnCreatureIsReachable(
+        state,
+        casterId,
+        occurrence.ownerId,
+        occurrence.effect,
+      );
+}
+
 function ongoingSpellTargetChoices(
   state: BattleState,
+  casterId: CombatantId,
 ): readonly BattleOngoingSpellTarget[] {
-  const choices: BattleOngoingSpellTarget[] = combatantIdsOnBattlefield(
+  const choices: BattleOngoingSpellTarget[] = combatantIdsReachableBy(
     state,
+    casterId,
   ).map((combatantId) => ({
     kind: "combatant" as const,
     combatantId,
   }));
-  for (const emitter of state.lightEmitters) {
-    if (!isTrackedOngoingSpellLightEmitter(emitter)) {
-      continue;
-    }
+  const emitters = state.lightEmitters
+    .filter(isTrackedOngoingSpellLightEmitter)
+    .filter((emitter) => emitterIsReachable(state, casterId, emitter));
+  for (const emitter of emitters) {
     if (emitter.attachment.kind === "object") {
       pushUniqueOngoingSpellTarget(choices, {
         kind: "object",
@@ -1487,7 +1665,11 @@ function ongoingSpellTargetChoices(
     });
   }
   for (const combatant of state.combatants.values()) {
-    for (const effect of combatant.activeEffects) {
+    const { combatantId } = combatant;
+    const effects = combatant.activeEffects.filter((effect) =>
+      effectOnCreatureIsReachable(state, casterId, combatantId, effect),
+    );
+    for (const effect of effects) {
       for (const target of activeEffectOngoingSpellTargets(
         state,
         combatant.combatantId,
@@ -1498,6 +1680,34 @@ function ongoingSpellTargetChoices(
     }
   }
   return choices;
+}
+
+/**
+ * Dispel Magic can't reach a spell on a creature that isn't on the battlefield,
+ * as it can't reach the creature (ASSUMPTIONS.md A119 and A173). What a
+ * creature's spell left on an object or as a weapon stays in reach.
+ */
+function spellIsAwayWithItsTarget(
+  state: BattleState,
+  targetId: CombatantId,
+  effect: BattleActiveEffect,
+): boolean {
+  return (
+    (effect.kind === "spellEndTargetState" ||
+      isSpellCharmEffect(effect) ||
+      isSpellOnItsTarget(effect)) &&
+    combatantOnBattlefield(state, targetId) === undefined
+  );
+}
+
+function emitterIsAwayWithItsBearer(
+  state: BattleState,
+  { attachment }: BattleTrackedOngoingSpellLightEmitter,
+): boolean {
+  return (
+    attachment.kind === "combatant" &&
+    combatantOnBattlefield(state, attachment.combatantId) === undefined
+  );
 }
 
 function activeEffectOngoingSpellTargets(
@@ -1513,16 +1723,15 @@ function activeEffectOngoingSpellTargets(
       },
     ];
   }
-  if (effect.kind === "spellEndTargetState") {
-    return concentratedTargetBuffWithAftermathSource(state, effect) ===
-      undefined
-      ? []
-      : [
-          {
-            kind: "magicalEffect",
-            effect: ongoingSpellEffectRefForActiveEffect(effect),
-          },
-        ];
+  if (spellIsAwayWithItsTarget(state, ownerId, effect)) return [];
+  if (effect.kind === "spellEndTargetState" || isSpellCharmEffect(effect)) {
+    return matchingSpellOnCombatantOccurrences(state, ownerId, effect, {
+      kind: "combatant",
+      combatantId: ownerId,
+    }).map((occurrence) => ({
+      kind: "magicalEffect",
+      effect: ongoingSpellOccurrenceRef(occurrence),
+    }));
   }
   if (!isTrackedDispellableOngoingSpellActiveEffect(effect)) return [];
   const targetedEffect = {
@@ -1531,8 +1740,7 @@ function activeEffectOngoingSpellTargets(
   } satisfies BattleOngoingSpellTarget;
   if (effect.kind === "spellObjectContactDamage")
     return [{ kind: "object", objectId: effect.objectId }, targetedEffect];
-  if (effect.kind === "spellDamageZeroHitPointProtection")
-    return [{ kind: "combatant", combatantId: ownerId }, targetedEffect];
+  // The creature it is on is a choice already, if the caster reaches it.
   return [targetedEffect];
 }
 
@@ -1563,29 +1771,16 @@ function matchingTrackedOngoingSpellOccurrences(
   const activeEffects = [...state.combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.flatMap(
       (effect): BattleTrackedOngoingSpellOccurrence[] => {
-        if (effect.kind === "spellEndTargetState") {
-          if (
-            !targetBuffWithAftermathMatchesTarget(
-              combatant.combatantId,
-              effect,
-              target,
-            )
-          )
-            return [];
-          const source = concentratedTargetBuffWithAftermathSource(
+        if (
+          effect.kind === "spellEndTargetState" ||
+          isSpellCharmEffect(effect)
+        ) {
+          return matchingSpellOnCombatantOccurrences(
             state,
+            combatant.combatantId,
             effect,
+            target,
           );
-          return source === undefined
-            ? []
-            : [
-                {
-                  kind: "concentratedTargetBuffWithAftermath",
-                  ownerId: combatant.combatantId,
-                  effect,
-                  sourceSpellLevel: spellInvocationEffectiveSpellLevel(source),
-                },
-              ];
         }
         const occurrence = matchingTrackedOngoingSpellActiveEffectOccurrence(
           combatant,
@@ -1599,9 +1794,61 @@ function matchingTrackedOngoingSpellOccurrences(
   return [...lightEmitters, ...activeEffects];
 }
 
-function targetBuffWithAftermathMatchesTarget(
+/** A spell that ends as a whole on its creature, if this target reaches it. */
+function matchingSpellOnCombatantOccurrences(
+  state: BattleState,
   ownerId: CombatantId,
-  effect: SpellEndTargetStateEffect,
+  effect: SpellEndTargetStateEffect | SpellCharmEffect,
+  target: BattleOngoingSpellTarget,
+): BattleTrackedOngoingSpellOccurrence[] {
+  if (!spellOnCombatantMatchesTarget(ownerId, effect, target)) return [];
+  if (effect.kind === "condition") {
+    const sourceSpellLevel = spellCharmSourceSpellLevel(state, effect);
+    return sourceSpellLevel === undefined
+      ? []
+      : [{ kind: "charm", ownerId, effect, sourceSpellLevel }];
+  }
+  const source = concentratedTargetBuffWithAftermathSource(state, effect);
+  return source === undefined
+    ? []
+    : [
+        {
+          kind: "concentratedTargetBuffWithAftermath",
+          ownerId,
+          effect,
+          sourceSpellLevel: spellInvocationEffectiveSpellLevel(source),
+        },
+      ];
+}
+
+function isSpellCharmEffect(
+  effect: BattleActiveEffect,
+): effect is SpellCharmEffect {
+  return (
+    isConditionEndedByCastersSide(effect) && givesCondition(effect, "charmed")
+  );
+}
+
+function spellCharmSourceSpellLevel(
+  state: BattleState,
+  effect: SpellCharmEffect,
+): BattleSpellEffectLevel | undefined {
+  const caster = state.combatants.get(effect.sourceCombatantId);
+  const source =
+    caster === undefined
+      ? undefined
+      : creatureRetainedSpellProcedureExecution(
+          caster,
+          effect.sourceProcedureRef,
+        );
+  return source?.procedure === "saveGatedCondition"
+    ? spellInvocationEffectiveSpellLevel(source)
+    : undefined;
+}
+
+function spellOnCombatantMatchesTarget(
+  ownerId: CombatantId,
+  effect: SpellEndTargetStateEffect | SpellCharmEffect,
   target: BattleOngoingSpellTarget,
 ): boolean {
   return Match.value(target).pipe(
@@ -1684,8 +1931,21 @@ function trackedActiveEffectSourceSpellLevel(
   combatant: BattleCreatureState,
   effect: TrackedDispellableOngoingSpellActiveEffect,
 ): BattleSpellEffectLevel | undefined {
-  if (effect.kind === "spellDamageZeroHitPointProtection")
+  if (
+    isSpellOnItsTarget(effect) ||
+    effect.kind === "creatureTypeWardedArea" ||
+    effect.kind === "soundlessArea"
+  ) {
     return effect.sourceSpellLevel;
+  }
+  return retainedCastingSpellLevel(combatant, effect);
+}
+
+/** The level of the casting its own character caster still retains. */
+function retainedCastingSpellLevel(
+  combatant: BattleCreatureState,
+  effect: TrackedDispellableOngoingSpellActiveEffect,
+): BattleSpellEffectLevel | undefined {
   if (combatant.origin.kind !== "character") return undefined;
   if (effect.sourceCombatantId !== combatant.combatantId) return undefined;
   const source = characterRetainedSpellProcedureExecution(
@@ -1748,10 +2008,7 @@ function dispellableActiveEffectMatchesOngoingTarget(
     );
   }
   if (target.kind === "combatant") {
-    return (
-      effect.kind === "spellDamageZeroHitPointProtection" &&
-      target.combatantId === ownerId
-    );
+    return isSpellOnItsTarget(effect) && target.combatantId === ownerId;
   }
   return effect.kind === "spellObjectContactDamage"
     ? effect.objectId === target.objectId
@@ -1786,7 +2043,6 @@ function ongoingSpellEndUnrelatedFill(
     fillSet.selfTransformationModeChoice !== undefined ||
     fillSet.conditionChoice !== undefined ||
     fillSet.areaChoice !== undefined ||
-    fillSet.teleportDestination !== undefined ||
     fillSet.movableLightPlacement !== undefined ||
     fillSet.damageTypeChoice !== undefined ||
     fillSet.concentrationSavingThrows.length > 0 ||
@@ -1819,7 +2075,9 @@ function isTrackedDispellableOngoingSpellActiveEffect(
   return (
     effect.kind === "spellObjectContactDamage" ||
     effect.kind === "spatialMeleeSpellAttackProxy" ||
-    effect.kind === "spellDamageZeroHitPointProtection"
+    isSpellOnItsTarget(effect) ||
+    effect.kind === "creatureTypeWardedArea" ||
+    effect.kind === "soundlessArea"
   );
 }
 

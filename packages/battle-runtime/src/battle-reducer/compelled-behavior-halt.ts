@@ -13,6 +13,7 @@ import type {
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { currentActorHadTurnAsMount } from "./mounted-combat.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import {
   effectiveMovementSpeed,
@@ -40,16 +41,32 @@ export function applyCompelledHaltAtTurnStart(state: BattleState): BattleState {
   };
 }
 
-export function compelledHaltSuppressionIssue(
+/**
+ * Whether the current turn has neither a move nor an action: a compelled
+ * creature halts, or a mount moved and acted on its rider's turn instead.
+ */
+export function turnHasNoMoveOrAction(state: BattleState): boolean {
+  return (
+    state.currentTurnResources.compelledHalt !== null ||
+    currentActorHadTurnAsMount(state)
+  );
+}
+
+/** Why the current turn, which has neither, keeps this subject back, or null. */
+export function turnSuppressionIssue(
   state: BattleState,
   subject: BattleSubject,
 ): string | null {
-  const actorId = battleSubjectActorId(subject);
-  return state.currentTurnResources.compelledHalt !== null &&
-    actorId === currentActorId(state) &&
-    subjectSuppressedByCompelledHalt(subject)
-    ? "The compelled halt behavior suppresses Movement, Actions, and Bonus Actions for this turn."
-    : null;
+  if (
+    battleSubjectActorId(subject) !== currentActorId(state) ||
+    !turnHasNoMoveOrAction(state) ||
+    !subjectSuppressedByCompelledHalt(subject)
+  ) {
+    return null;
+  }
+  return state.currentTurnResources.compelledHalt === null
+    ? "A controlled mount moves and acts on its rider's turn, not on its own."
+    : "The compelled halt behavior suppresses Movement, Actions, and Bonus Actions for this turn.";
 }
 
 function compelledHaltTurnSuppressionForActor(
@@ -102,6 +119,13 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   detachFromCreature: true,
   // ASSUMPTIONS.md A52: "doesn't move" also rules out Dropping Prone.
   dropProne: true,
+  mountCreature: true,
+  dismount: true,
+  // Its mount moves and acts only as the rider directs it on its turn.
+  moveMount: true,
+  directMount: true,
+  standMountFromProne: true,
+  saveToStayMounted: false,
   // The escape is paid for with movement.
   escapeGrappleWithMovement: true,
   // "doesn't move and takes no action": with neither a move nor an action,
@@ -124,6 +148,8 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   reportReadyTrigger: false,
   reportEmanationAuraMembers: false,
   reportLightExposure: false,
+  reportCreatureTypeWardedAreaOccupants: false,
+  reportSoundlessAreaOccupants: false,
   releaseReadiedAction: false,
   releaseReadiedAttack: false,
   castTriggeredReactionSpell: false,
@@ -145,14 +171,18 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   movableZoneRam: false,
   releaseSpellCreatedHeldObject: false,
   protectionRelevantEffectSave: false,
+  creatureTypeWardedAreaCrossingSave: false,
   creatureTypeProtectionConditionAttempt: false,
   creatureTypeProtectionPossessionAttempt: false,
   endPersistentAreaTraitForEnvironment: false,
   endBurningForEnvironment: false,
   endAttachment: false,
   linkedDefenseResistanceDamageShareSeparation: false,
+  completeSuggestedActivity: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
+  dealPhantasmDamage: false,
+  orderSummonedCreatures: true,
   replaceSelfTransformationMode: true,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

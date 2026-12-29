@@ -24,6 +24,9 @@ export type BattleAttunementEndFacts = {
   readonly classSpellcastings?: NonNullable<
     Origin["spellcasting"]
   >["classSpellcastings"];
+  readonly summonableCreatures?: NonNullable<
+    Origin["spellcasting"]
+  >["summonableCreatures"];
   readonly wornItems: NonNullable<
     Origin["selectedLoadout"]["wornItems"]
   >[number][];
@@ -252,6 +255,13 @@ export function attunementEndFacts(
         to.spellcasting?.classSpellcastings,
       ),
     ),
+    ...optionalProperty(
+      "summonableCreatures",
+      changed(
+        from.spellcasting?.summonableCreatures,
+        to.spellcasting?.summonableCreatures,
+      ),
+    ),
     wornItems: (to.selectedLoadout.wornItems ?? []).filter(
       (item) =>
         !same(
@@ -325,10 +335,13 @@ function spellcastingWithoutAttunement(
   origin: Origin,
   facts: BattleAttunementEndFacts,
 ): Origin["spellcasting"] {
-  return origin.spellcasting === undefined ||
-    facts.classSpellcastings === undefined
-    ? origin.spellcasting
-    : { ...origin.spellcasting, classSpellcastings: facts.classSpellcastings };
+  return origin.spellcasting === undefined
+    ? undefined
+    : {
+        ...origin.spellcasting,
+        ...optionalProperty("classSpellcastings", facts.classSpellcastings),
+        ...optionalProperty("summonableCreatures", facts.summonableCreatures),
+      };
 }
 
 function resourcesWithoutAttunement(
@@ -431,6 +444,7 @@ const ATTUNEMENT_END_FACT_KEYS = new Set([
   "unarmedStrike",
   "procedures",
   "classSpellcastings",
+  "summonableCreatures",
   "wornItems",
   "armor",
   "shield",
@@ -453,6 +467,7 @@ function retainedAttunementShapeIssue(
     facts.wornItems,
     facts.capacityLosses,
     facts.classSpellcastings ?? [],
+    facts.summonableCreatures ?? [],
   ].every(Array.isArray)
     ? null
     : "Saved Attunement replacements require owned bindings.";

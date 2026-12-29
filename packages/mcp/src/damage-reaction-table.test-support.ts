@@ -1,14 +1,11 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
 import { expect } from "vitest";
-import { acceptancePlaySessionId } from "../test-support/mcp-acceptance-scenarios.ts";
+import type { McpPlaySessionRoot } from "./composition-root.ts";
 import {
   ActSchema,
   OtherSubjectPendingSchema,
@@ -16,18 +13,28 @@ import {
   TakesReactionSchema,
   type Played,
 } from "./damage-reaction-played.test-support.ts";
-import {
-  connected,
-  LOCAL_HOST,
-  SAVED_HOST,
-  type Surface,
-} from "./damage-reaction-connection.test-support.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
+import { declines, isPassable } from "./reaction-pass.test-support.ts";
+import {
+  expectSavedGameOpens,
+  expectSavedShape,
+} from "./saved-game-shape.test-support.ts";
+import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
+import { connected, type Surface } from "./surface-connection.test-support.ts";
+import type { Difference } from "./table-plays.test-support.ts";
+import {
+  PreparedAnswers,
+  type Answer,
+  type Json,
+} from "./damage-reaction-prepared-answers.test-support.ts";
 
-export { SURFACES } from "./damage-reaction-connection.test-support.ts";
+export {
+  ifAsked,
+  type Answer,
+  type Json,
+} from "./damage-reaction-prepared-answers.test-support.ts";
 
-export type Json = Readonly<Record<string, unknown>>;
-
+export { SURFACES } from "./surface-connection.test-support.ts";
 export const BARBARIAN = "barbarian";
 export const OGRE = "ogre";
 export const SECOND_OGRE = "second-ogre";
@@ -40,9 +47,6 @@ export const DRAGONBORN = "dragonborn";
 export const CASTER = "caster";
 export const WARLOCK = "warlock";
 
-/** What the table answers to a question, or nothing if it isn't asked that. */
-export type Answer = (hole: Json) => Json | undefined;
-
 /** A battle, and the saved sheets its characters return to when it ends. */
 export type Battle = {
   readonly session: BattleRuntimeSession;
@@ -53,14 +57,24 @@ export type Battle = {
 const REDUCTION_TOOLS = {
   attackDamageReduction: "reduce_attack_damage",
   attackRollReduction: "reduce_attack_roll",
+  damageRollReduction: "reduce_damage_roll",
+  fallDamageReduction: "reduce_fall_damage",
 } as const;
 
 /** A host that plays one battle through an MCP client. */
+const dealt =
+  (battle: Battle, game: (table: Table) => Promise<void>) =>
+  async (table: Table): Promise<void> => {
+    await table.deal(battle);
+    await game(table);
+  };
+
 export class Table {
   readonly #surface: Surface;
   readonly #databasePath: string | undefined;
   #connection: Awaited<ReturnType<typeof connected>>;
   #playSessionId = "";
+  #opensEveryGame = false;
   /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
 
@@ -79,24 +93,7 @@ export class Table {
     battle: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
-    await new Table(surface, await connected(surface)).#play(battle, game);
-  }
-
-  /** Plays a game whose characters are made through the tools first. */
-  static async playFromCreation(
-    surface: Surface,
-    create: (client: Client) => Promise<unknown>,
-    game: (table: Table) => Promise<void>,
-  ): Promise<void> {
-    const connection = await connected(surface);
-    const table = new Table(surface, connection);
-    try {
-      table.#playSessionId = await acceptancePlaySessionId(connection.client);
-      await create(connection.client);
-      await game(table);
-    } finally {
-      await connection.close();
-    }
+    await Table.open(surface, dealt(battle, game));
   }
 
   /** Plays on a server that saves each call's game, so it can be reopened. */
@@ -105,48 +102,93 @@ export class Table {
     battle: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
-    const directory = await mkdtemp(join(tmpdir(), "dnd-saved-table-"));
+    await Table.openSaved(surface, dealt(battle, game));
+  }
+
+  /** Like `open`, on a server that saves each call's game, so it can be reopened. */
+  static async openSaved(
+    surface: Surface,
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    await inSavedPlayDirectory((databasePath) =>
+      Table.open(surface, game, databasePath),
+    );
+  }
+
+  /** Plays a game that starts with no battle, as a table starts from creation. */
+  static async open(
+    surface: Surface,
+    game: (table: Table) => Promise<void>,
+    databasePath?: string,
+  ): Promise<void> {
+    const connection = await connected(surface, databasePath);
+    const table = new Table(surface, connection, databasePath);
     try {
-      const databasePath = join(directory, "play-sessions.sqlite");
-      const connection = await connected(surface, databasePath);
-      await new Table(surface, connection, databasePath).#play(battle, game);
+      await table.#createPlaySession();
+      await game(table);
     } finally {
-      await rm(directory, { force: true, recursive: true });
+      await table.#connection.close();
     }
   }
 
-  async #play(
-    { session, sheets }: Battle,
-    game: (table: Table) => Promise<void>,
-  ): Promise<void> {
-    try {
-      const { json } = await this.call("create_play_session", {});
-      this.#playSessionId = Schema.decodeUnknownSync(
-        Schema.Struct({ playSessionId: PlaySessionIdSchema }),
-      )(json).playSessionId;
-      const dealt = await this.#connection.host.playSessions.run(
-        Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
-        this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
-        ({ sessionStore }) => {
-          for (const sheet of sheets) {
-            const { battleId } = session.state;
-            sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
-          }
-          return sessionStore.storeActiveBattle(session);
-        },
-      );
-      expect(Result.isSuccess(dealt)).toBe(true);
-      await game(this);
-    } finally {
-      await this.#connection.close();
-    }
+  async #createPlaySession(): Promise<void> {
+    const { json } = await this.call("create_play_session", {});
+    this.#playSessionId = Schema.decodeUnknownSync(
+      Schema.Struct({ playSessionId: PlaySessionIdSchema }),
+    )(json).playSessionId;
+  }
+
+  /** Puts a battle on the table, with the sheets of its characters. */
+  async deal({ session, sheets }: Battle): Promise<void> {
+    this.#connection.plays.prepared();
+    const stored = await this.#run(({ sessionStore }) => {
+      for (const sheet of sheets) {
+        const { battleId } = session.state;
+        sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
+      }
+      return sessionStore.storeActiveBattle(session);
+    });
+    expect(Result.isSuccess(stored)).toBe(true);
+  }
+
+  /** Reaches into the game past the tools. */
+  #run<A>(operation: (root: McpPlaySessionRoot) => A) {
+    return this.#connection.host.playSessions.run(
+      Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
+      this.#connection.requestIdentity,
+      operation,
+    );
   }
 
   /** Stops the server, and starts another that opens the saved game. */
   async reopen(): Promise<void> {
     if (this.#databasePath === undefined) throw new Error("Not a saved game.");
     await this.#connection.close();
-    this.#connection = await connected(this.#surface, this.#databasePath);
+    const { plays } = this.#connection;
+    this.#connection = {
+      ...(await connected(this.#surface, this.#databasePath)),
+      plays,
+    };
+  }
+
+  /** The client, and the play session its calls go to. */
+  get connection(): {
+    readonly client: Client;
+    readonly playSessionId: string;
+  } {
+    return {
+      client: this.#connection.client,
+      playSessionId: this.#playSessionId,
+    };
+  }
+
+  /**
+   * From here on, the game that each call leads to has to open again. Both
+   * surfaces save the same game, and each opening takes a second or more, so
+   * only the regular one does it.
+   */
+  opensEveryGame(): void {
+    this.#opensEveryGame = this.#surface === "regular";
   }
 
   async call(name: string, args: Json) {
@@ -164,9 +206,31 @@ export class Table {
             : { playSessionId: this.#playSessionId, ...args },
       }),
     );
+    // A server that saves each call's game checks it itself.
+    if (this.#playSessionId !== "" && this.#databasePath === undefined)
+      await this.#run((root) => expectSavedShape(root, name));
+    if (this.#opensEveryGame)
+      await this.#run((root) => expectSavedGameOpens(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
-    return { refused: result.isError === true, text, json };
+    const refused = result.isError === true;
+    if (!refused) this.#connection.plays.answered(name, args, json);
+    return { refused, text, json };
+  }
+
+  /** Says which profiles of its claim the record's act has played. */
+  actPlayed(unitId: string, profileIds: readonly string[]): void {
+    this.#connection.plays.actPlayed(unitId, profileIds);
+  }
+
+  /** Says that the record's act needed a fact which no tool had asked for. */
+  volunteered(unitId: string): void {
+    this.#connection.plays.volunteered(unitId);
+  }
+
+  /** Puts a record that has no act of its own on record, by what it changes. */
+  shows(difference: Difference): void {
+    this.#connection.plays.shows(difference);
   }
 
   async played(name: string, args: Json): Promise<Played> {
@@ -186,34 +250,28 @@ export class Table {
 
   /** Sends an answer to an open question as this surface does. */
   async answer(replaySubject: Json | undefined, fill: Json): Promise<Played> {
-    if (this.#surface === "chatgpt")
-      return this.played("provide_battle_input", { fill });
-    const subject = replaySubject ?? this.#subject;
-    this.#subject = subject;
-    const { refused, json } = await this.call("fill_battle_hole", {
-      subject,
-      fill,
-    });
-    // A window of what a finished Reaction interrupted: the refusal names it.
-    if (refused && Schema.is(OtherSubjectPendingSchema)(json))
-      this.#subject = json.operation.result.details.pendingSubject;
-    return refused
-      ? this.played("fill_battle_hole", { subject: this.#subject, fill })
-      : Schema.decodeUnknownSync(PlayedSchema)(json);
+    this.#subject = replaySubject ?? this.#subject;
+    const { refused, text, json } = await this.tries(fill);
+    if (refused) throw new Error(`answer: ${text}`);
+    return Schema.decodeUnknownSync(PlayedSchema)(json);
   }
 
-  /** Applies a Character Session operation with the tool this surface has for it. */
-  async characterOperation(
-    chatGptTool: string,
-    characterId: string,
-    operation: Json,
-  ) {
-    return this.call(
-      this.#surface === "chatgpt"
-        ? chatGptTool
-        : "apply_character_session_operation",
-      { characterId, operation },
-    );
+  /**
+   * Sends an answer that may be wrong, and returns what the tools say to it.
+   * A refusal that names a pending Reaction or interrupted window sends the
+   * answer there.
+   */
+  async tries(fill: Json) {
+    if (this.#surface === "chatgpt")
+      return this.call("provide_battle_input", { fill });
+    const sent = await this.call("fill_battle_hole", {
+      subject: this.#subject,
+      fill,
+    });
+    if (!sent.refused || !Schema.is(OtherSubjectPendingSchema)(sent.json))
+      return sent;
+    this.#subject = sent.json.operation.result.details.pendingSubject;
+    return this.call("fill_battle_hole", { subject: this.#subject, fill });
   }
 
   /**
@@ -231,35 +289,50 @@ export class Table {
         `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
       );
     }
+    const prepared = new PreparedAnswers(answers);
     const [ready] = act.readyCalls ?? [];
     if (this.#surface === "chatgpt") {
       if (ready === undefined) throw new Error(`${act.label} has no call.`);
-      return this.settle(
+      return this.#settle(
         await this.played(ready.tool, ready.arguments),
-        answers,
+        prepared,
       );
     }
     this.#subject = act.subject;
     const { subject, initialHoles = [] } = act;
-    return this.settle(
+    return this.#settle(
       initialHoles.length === 0
         ? await this.played("resolve_battle_act", { subject })
-        : await this.answer(subject, answered(initialHoles, answers)),
-      answers,
+        : await this.answer(subject, prepared.to(initialHoles)),
+      prepared,
     );
   }
 
-  async settle(started: Played, answers: readonly Answer[]): Promise<Played> {
+  settle(started: Played, answers: readonly Answer[]): Promise<Played> {
+    return this.#settle(started, new PreparedAnswers(answers));
+  }
+
+  /** Fails if something that the play prepared to say wasn't asked. */
+  async #settle(started: Played, prepared: PreparedAnswers): Promise<Played> {
+    const played = await this.#answers(started, prepared);
+    prepared.expectAllAsked();
+    return played;
+  }
+
+  /** Answers the questions until the act is resolved or a Reaction is offered. */
+  async #answers(started: Played, prepared: PreparedAnswers): Promise<Played> {
     let played = started;
+    let lastStep = "";
     for (;;) {
       const { envelope, result } = played.operation.result;
       const { frontier } = envelope;
       if (result?.tag === "invalid") throw new Error(JSON.stringify(result));
       if (frontier.kind !== "holes") return played;
-      played = await this.answer(
-        frontier.replaySubject,
-        answered(frontier.holes ?? [], answers),
-      );
+      const fill = prepared.to(frontier.holes ?? []);
+      const step = JSON.stringify([frontier.holes, fill]);
+      if (step === lastStep) throw new Error(`Asked again after ${step}`);
+      lastStep = step;
+      played = await this.answer(frontier.replaySubject, fill);
     }
   }
 
@@ -282,6 +355,7 @@ export class Table {
       actorId: _actorId,
       reactorId,
       readiedSpellCasterId,
+      readiedMovementActorId,
       targetId,
       distanceFeet: _distanceFeet,
       command: kind,
@@ -292,19 +366,22 @@ export class Table {
       holeId: decisionHole.holeId,
       value: {
         kind: "resolve",
-        responderId: reactorId ?? readiedSpellCasterId,
+        responderId:
+          reactorId ?? readiedSpellCasterId ?? readiedMovementActorId,
         choice:
           kind === "castTriggeredReactionSpell" ||
           kind === "releaseReadiedSpell"
             ? { kind, procedureRef: selection.procedureRef, fills: [] }
-            : kind === "releaseReadiedAttack"
-              ? {
-                  kind,
-                  targetId,
-                  procedureRef: selection.procedureRef,
-                  fills: [],
-                }
-              : { kind, selection, fills: [] },
+            : kind === "releaseReadiedMovement"
+              ? { kind, fills: [] }
+              : kind === "releaseReadiedAttack"
+                ? {
+                    kind,
+                    targetId,
+                    procedureRef: selection.procedureRef,
+                    fills: [],
+                  }
+                : { kind, selection, fills: [] },
       },
     };
     const ready = offered.chatGptBattleOperations?.readyCalls?.find((call) =>
@@ -321,8 +398,8 @@ export class Table {
   }
 
   /**
-   * A creature lowers the attack's damage or its roll with its Reaction, by
-   * these dice.
+   * A creature lowers the attack's damage or its roll, or the damage of its
+   * fall, with its Reaction, by these dice.
    */
   async reduces(
     offered: Played,
@@ -369,26 +446,28 @@ export class Table {
    * follows, until another creature is offered its Opportunity Attack.
    */
   async passes(offered: Played, answers: readonly Answer[]): Promise<Played> {
-    const { decisionHole, replaySubject } =
-      offered.operation.result.envelope.frontier;
-    if (
-      decisionHole === undefined ||
-      decisionHole.trigger === "opportunityAttack"
-    )
-      return offered;
-    const fill = {
-      kind: "interruptDecision",
-      holeId: decisionHole.holeId,
-      value: {
-        kind: "decline",
-        responderId: decisionHole.eligibleResponders[0],
-      },
-    };
-    const declined =
-      this.#surface === "chatgpt"
-        ? await this.played("decline_reaction", { fill })
-        : await this.answer(replaySubject, fill);
-    return this.passes(await this.settle(declined, answers), answers);
+    const prepared = new PreparedAnswers(answers);
+    let played = offered;
+    while (isPassable(played))
+      played = await this.#answers(
+        await declines(this, this.#surface, played),
+        prepared,
+      );
+    prepared.expectAllAsked();
+    return played;
+  }
+
+  /** Nobody takes the one Reaction that is offered, and the table answers what follows. */
+  async passesOnce(
+    offered: Played,
+    answers: readonly Answer[],
+  ): Promise<Played> {
+    return this.settle(await declines(this, this.#surface, offered), answers);
+  }
+
+  /** This creature doesn't take the Reaction that is offered. */
+  declinesFor(offered: Played, responderId: string): Promise<Played> {
+    return declines(this, this.#surface, offered, responderId);
   }
 
   async endTurn(): Promise<void> {
@@ -403,18 +482,7 @@ export class Table {
   }
 }
 
-function answered(holes: readonly Json[], answers: readonly Answer[]): Json {
-  for (const hole of holes) {
-    for (const answer of answers) {
-      const fill = answer(hole);
-      if (fill !== undefined) {
-        return { kind: hole.kind, holeId: hole.holeId, ...fill };
-      }
-    }
-  }
-  throw new Error(`Nobody answers ${JSON.stringify(holes)}`);
-}
-
+/** The answers a play prepared, and which of them a question asked for. */
 export const casts =
   (spell: string) =>
   ({ label, summary }: typeof ActSchema.Type): boolean =>

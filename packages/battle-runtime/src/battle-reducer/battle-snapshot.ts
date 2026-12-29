@@ -14,6 +14,11 @@ import type { BattleCompanionSnapshot } from "../companion-state.ts";
 import { battleCompanionEntries } from "../spawned-companion-state.ts";
 import { CombatantId, battleReplayStackDepth } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { soundlessAreas } from "./soundless-area.ts";
+import {
+  creaturesSeenInsideWard,
+  creatureTypeWardedAreas,
+} from "./creature-type-warded-area.ts";
 import {
   combatantSnapshot,
   normalizeEarlyEndedOngoingFeatures,
@@ -116,6 +121,21 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       active: emanationAuraIsActive(state, aura),
       memberIds: reportedEmanationAuraMemberIds(state, aura),
     })),
+    creatureTypeWardedAreas: creatureTypeWardedAreas(state).map((ward) => ({
+      sourceCombatantId: ward.sourceCombatantId,
+      effectRef: ward.effectRef,
+      areaId: ward.areaId,
+      creatureTypes: ward.creatureTypes,
+      direction: ward.direction,
+      insideIds: creaturesSeenInsideWard(state, ward),
+    })),
+    movementCostAreas: state.movementCostAreas,
+    soundlessAreas: soundlessAreas(state).map((area) => ({
+      sourceCombatantId: area.sourceCombatantId,
+      effectRef: area.effectRef,
+      areaId: area.areaId,
+      insideIds: area.insideIds,
+    })),
   };
   return { snapshot };
 }
@@ -157,6 +177,10 @@ export function battleTurnSnapshot(state: BattleState): BattleTurnSnapshot {
     attackRollMadeThisTurn: resources.attackRollMadeThisTurn,
     weaponChangeAfterAttack: resources.weaponChangeAfterAttack,
     brutalStrikeChosenThisTurn: resources.brutalStrike.kind !== "available",
+    ...optionalProperty(
+      "selfAltitudeMovementSpentFeet",
+      resources.selfAltitudeMovementSpentFeet,
+    ),
     ...optionalProperty(
       "markedDamageSecondaryTargetUses",
       resources.markedDamageSecondaryTargetUses,
@@ -215,22 +239,6 @@ export function interruptDecisionFrontier(
         choices: frame.choices,
         stackDepth: battleReplayStackDepth(state.interruptStack.length),
       };
-}
-
-export function isTableFallResolutionFrame(
-  frame: BattleInterruptFrame | null,
-): frame is Extract<
-  BattleInterruptFrame,
-  {
-    readonly kind:
-      | "grantedFlightEndFallCleanup"
-      | "fallDamageLandingMitigation";
-  }
-> {
-  return (
-    frame?.kind === "grantedFlightEndFallCleanup" ||
-    frame?.kind === "fallDamageLandingMitigation"
-  );
 }
 
 export function currentInterruptFrame(

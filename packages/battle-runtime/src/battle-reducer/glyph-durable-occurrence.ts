@@ -196,6 +196,8 @@ import {
   battleStateAfterSavingThrowAfterRollUses,
   savingThrowAfterRollDecisions,
   savingThrowHoleAskedAfterRoll,
+  savingThrowOutcomeHoleAskedAfterRoll,
+  type SavingThrowAfterRollAsk,
   type SavingThrowAfterRollUses,
 } from "./d20-test-after-roll-decisions.ts";
 
@@ -537,6 +539,7 @@ export type ReleaseGlyphExplosiveRuneResult =
       readonly state: BattleState;
       readonly sourceEffectId: BattleSpellEffectOccurrenceId;
       readonly reason: GlyphExplosiveRuneReleaseWitnessValidationFailure;
+      readonly diceRefusal?: string;
     }
   | {
       readonly tag: "needsHoles";
@@ -584,6 +587,7 @@ type GlyphExplosiveRuneDamageLifecycleCheck =
   | {
       readonly tag: "invalid";
       readonly reason: GlyphExplosiveRuneReleaseWitnessValidationFailure;
+      readonly diceRefusal?: string;
     };
 type GlyphExplosiveRuneSavingThrowCheck =
   | {
@@ -992,6 +996,7 @@ export function releaseGlyphExplosiveRune(input: {
       state: input.state,
       sourceEffectId,
       reason: lifecycle.reason,
+      ...optionalProperty("diceRefusal", lifecycle.diceRefusal),
     };
   }
   if (lifecycle.tag === "needsHoles") {
@@ -1074,6 +1079,7 @@ function releasedGlyphExplosiveRune(input: {
       state: input.state,
       sourceEffectId,
       reason: applied.reason,
+      ...optionalProperty("diceRefusal", applied.diceRefusal),
     };
   }
   return {
@@ -2301,7 +2307,8 @@ function glyphStoredSpellTargetListSpatialFacts(input: {
   const procedureRef = glyphStoredSpellProcedureRef(input.state, input.effect);
   return input.targeting.targetSpatialFacts.filter(
     (fact): fact is BattleSpellTargetListSpatialFact =>
-      fact.kind === "spellTarget" &&
+      (fact.kind === "spellTarget" ||
+        fact.kind === "spellTargetHearsAndUnderstandsCaster") &&
       fact.casterId === input.effect.sourceCombatantId &&
       fact.targetId === input.targeting.targetId &&
       fact.sourceProcedureRef === procedureRef,
@@ -2741,24 +2748,39 @@ function glyphExplosiveRuneSavingThrowDecisions(input: {
 }): GlyphExplosiveRuneSavingThrowCheck {
   const outcomes: GlyphExplosiveRuneSavingThrowOutcomes[number][] = [];
   const afterRollUses: SavingThrowAfterRollUses[] = [];
+  const undecided: {
+    readonly rollerId: CombatantId;
+    readonly ask: SavingThrowAfterRollAsk;
+  }[] = [];
   for (const outcome of input.outcomes) {
+    const rollerId = outcome.targetId;
     const decisions = savingThrowAfterRollDecisions({
       state: input.state,
       scope: { kind: "oneStep" },
-      roll: { rollerId: outcome.targetId, holeId: input.hole.holeId },
+      roll: { rollerId, holeId: input.hole.holeId },
       outcome,
     });
-    if (decisions.tag === "decisionsRequired") {
-      return {
-        tag: "needsHoles",
-        holes: [savingThrowHoleAskedAfterRoll(input.hole, decisions.ask)],
-      };
-    }
     if (decisions.tag === "invalid") {
       return { tag: "invalid", reason: "savingThrowOutcomeMismatch" };
     }
+    if (decisions.tag === "decisionsRequired") {
+      undecided.push({ rollerId, ask: decisions.ask });
+      continue;
+    }
     outcomes.push(decisions.roll);
     afterRollUses.push(decisions.uses);
+  }
+  const [first, ...others] = undecided;
+  if (first !== undefined) {
+    return {
+      tag: "needsHoles",
+      holes: [
+        savingThrowOutcomeHoleAskedAfterRoll(input.hole, first.ask, [
+          first.rollerId,
+          ...others.map(({ rollerId }) => rollerId),
+        ]),
+      ],
+    };
   }
   return { tag: "ok", outcomes, afterRollUses };
 }
@@ -3034,7 +3056,7 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
       spellDamageReductionRoll,
     );
     if (spellReduction.tag === "invalid") {
-      return { tag: "invalid", reason: "spellDamageReductionMismatch" };
+      return glyphDamageReductionRefusal(spellReduction);
     }
     if (spellReduction.tag === "needsHoles") {
       return { tag: "invalid", reason: "spellDamageReductionMismatch" };
@@ -3282,6 +3304,7 @@ function applyGlyphExplosiveRuneDamage(input: {
         GlyphExplosiveRuneReleaseWitnessValidationFailure,
         "damageDispositionMismatch" | "spellDamageReductionMismatch"
       >;
+      readonly diceRefusal?: string;
     } {
   const areaMembership = input.witness.areaMembership;
   if (areaMembership.kind === "noCreaturesInArea") {
@@ -3305,7 +3328,7 @@ function applyGlyphExplosiveRuneDamage(input: {
       spellDamageReductionRoll,
     );
     if (spellReduction.tag !== "ok") {
-      return { tag: "invalid", reason: "spellDamageReductionMismatch" };
+      return glyphDamageReductionRefusal(spellReduction);
     }
     const damage = damageTakenByTarget(
       state,
@@ -3463,4 +3486,26 @@ function isGlyphDurableOccurrence(
   { readonly kind: "glyphDurableOccurrence" }
 > {
   return effect.kind === "glyphDurableOccurrence";
+}
+
+function glyphDamageReductionRefusal(
+  reduction: Exclude<
+    ReturnType<typeof applyAvailableSpellDamageReduction>,
+    { readonly tag: "ok" }
+  >,
+): {
+  readonly tag: "invalid";
+  readonly reason: "spellDamageReductionMismatch";
+  readonly diceRefusal?: string;
+} {
+  return {
+    tag: "invalid",
+    reason: "spellDamageReductionMismatch",
+    ...optionalProperty(
+      "diceRefusal",
+      reduction.tag === "invalid" && reduction.reason === "invalidDice"
+        ? reduction.message
+        : undefined,
+    ),
+  };
 }

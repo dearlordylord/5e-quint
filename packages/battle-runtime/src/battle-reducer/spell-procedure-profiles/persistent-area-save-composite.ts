@@ -826,12 +826,7 @@ function isPersistentAreaSaveCompositeSaveGate(
 function resolvePersistentAreaSaveComposite(
   input: PersistentAreaSaveCompositeResolveInput,
 ): BattleResolutionResult {
-  return resolvePersistentAreaSaveCompositeSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolvePersistentAreaSaveCompositeSpellAct(input);
 }
 
 const PersistentAreaSaveCompositeInvocationSchema =

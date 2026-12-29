@@ -613,9 +613,9 @@ function resumeMovementContinuation(
             kind: "subjectContinuation",
             subject: result.frontier.replaySubject,
             handledInterruptTrigger,
-            ...(continuation.subject.tag === "unitFeature"
-              ? { admittedMovement: continuation.movement }
-              : {}),
+            // The movement was checked before the Reaction. Checked again, a
+            // walk could fail for what the Reaction changed or the jump spent.
+            admittedMovement: continuation.movement,
           },
         },
       };
@@ -870,7 +870,7 @@ export function resolveActiveInterruptContinuation(
   if (
     input.frame.kind === "interruptCheckpoint" ||
     input.frame.kind === "grantedFlightEndFallCleanup" ||
-    input.frame.kind === "fallDamageLandingMitigation" ||
+    input.frame.kind === "fallDamageLanding" ||
     input.frame.kind === "meleeHitRetaliatoryDamage" ||
     input.frame.objectOutcomes === undefined
   ) {
@@ -1029,7 +1029,7 @@ function resolveActiveInterruptContinuationWork(
     byInterruptFrameKind("grantedFlightEndFallCleanup", (frame) =>
       notActiveContinuation(frame),
     ),
-    byInterruptFrameKind("fallDamageLandingMitigation", (frame) =>
+    byInterruptFrameKind("fallDamageLanding", (frame) =>
       notActiveContinuation(frame),
     ),
     byInterruptFrameKind("meleeHitRetaliatoryDamage", (frame) =>
@@ -1052,7 +1052,7 @@ function notActiveContinuation(
       readonly kind:
         | "interruptCheckpoint"
         | "grantedFlightEndFallCleanup"
-        | "fallDamageLandingMitigation"
+        | "fallDamageLanding"
         | "meleeHitRetaliatoryDamage";
     }
   >,

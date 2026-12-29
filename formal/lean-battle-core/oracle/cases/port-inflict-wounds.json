@@ -1,0 +1,8 @@
+{
+  "about": "A save for half. 2d10, and 1d10 more for a level 2 slot.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["inflict-wounds"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": [["inflict-wounds giant", "dice 7 8", "d20 2"], "inflict-wounds giant", "end", "end", ["inflict-wounds/2 giant", "dice 7 8 6", "d20 19"]]
+}

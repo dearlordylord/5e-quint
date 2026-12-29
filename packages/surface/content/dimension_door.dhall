@@ -10,23 +10,14 @@
 --    objects, you and any creature traveling with you each take
 --    4d6 Force damage, and the teleportation fails."
 --
--- PARTIAL validation reference. Encodes:
---   • EffectAtom.teleport with maxFeet = 500 — the large-range
---     sibling to misty_step (30 ft) and thunder_step; reuses the
---     existing unoccupied_visible_space destination.
+-- Encodes:
+--   • EffectAtom.teleport to a space the caster sees, visualizes or
+--     describes, up to 500 ft away, with the willing creature it can
+--     bring and the damage of a blocked arrival.
 --   • direct phase with self-attachment (no roll, no save).
 --
--- DEFERRED widenings (do not block authoring the core; SRD survey
--- result-dimension_door.json enumerates the gaps):
---   • Willing-passenger grammar — Attachment has no "self + one
---     adjacent willing creature" variant. No other SRD unit pressures
---     this shape yet (Thunder Step brings different passenger rules);
---     defer until a second unit coalesces it.
---   • Occupancy-failure branch — "arrive in an occupied space → 4d6
---     Force to everyone teleporting, teleport fails". This is a
---     destination-check rider with no current shape. Deferred.
---   • Visualize / distance-and-direction destination variants are
---     DM agenda (spatial / visualization-dependent targeting).
+-- Where the destination is, and whether anything is in the way there,
+-- is the table's to say.
 
 let dimensionDoor =
       { kind = "spell"
@@ -51,7 +42,16 @@ let dimensionDoor =
                 , effects =
                     [ { kind = "teleport"
                       , maxFeet = 500
-                      , destination = "unoccupied_visible_space"
+                      , destination = "seen_visualized_or_described_space"
+                      , companion =
+                          { disposition = "willing"
+                          , withinFeet = 5
+                          , arrivesWithinFeet = 5
+                          }
+                      , blockedArrivalDamage =
+                          { expr = { dice = 4, dieSize = 6 }
+                          , damageType = "force"
+                          }
                       }
                     ]
                 }

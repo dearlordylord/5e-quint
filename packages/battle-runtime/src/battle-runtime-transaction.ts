@@ -2,7 +2,7 @@ import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
 import {
-  isChosenAct,
+  isCancellableAct,
   isOutcomeAnswer,
   tellsOfNamedTarget,
 } from "./battle-action-cancellation.ts";
@@ -109,6 +109,7 @@ import {
 } from "./identity.ts";
 import { CreatureRevealEmissionFactsSchema } from "./battle-reducer/domain-constants.ts";
 import {
+  everyLastingSpellHasItsCasting,
   spellAttackRidersIncludeCreatureRevealPair,
   spellOccurrenceSourceIncludesCreatureRevealPair,
   spellProcedureBoundToOccurrenceSource,
@@ -139,7 +140,10 @@ import {
 } from "./battle-reducer/interrupt-checkpoint-identity.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
 import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-fill-equality.ts";
-import { handledInterruptOccurrenceForCheckpoint } from "./battle-reducer/interrupt-lifecycle.ts";
+import {
+  handledInterruptOccurrenceForCheckpoint,
+  interruptChoiceTaken,
+} from "./battle-reducer/interrupt-lifecycle.ts";
 import {
   isBattleReadyTriggerReportSubject,
   sameBattleSubject,
@@ -157,6 +161,12 @@ import type {
   BattleFallingCreatureMitigationTriggerFact,
   BattleStatBlockExecutionCatalog,
 } from "./battle-state-execution.ts";
+import {
+  tableFactsSaidBy,
+  unaskedAnswerIssue,
+  unaskedTableFactIssue,
+} from "./asked-table-facts.ts";
+import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -301,7 +311,7 @@ function actionCancellation(
       ({ parent }): BattleActionCancellation => {
         if (parent !== null)
           return { kind: "unavailable", reason: "nestedProcedure" };
-        if (!isChosenAct(pending.subject))
+        if (!isCancellableAct(pending.subject))
           return { kind: "unavailable", reason: "runtimeProcedure" };
         if (
           pending.frontier.kind !== "ordinaryHoles" ||
@@ -312,7 +322,13 @@ function actionCancellation(
           return { kind: "unavailable", reason: "checkpointProgress" };
         if (pending.fills.some(isOutcomeAnswer))
           return { kind: "unavailable", reason: "acceptedOutcome" };
-        if (tellsOfNamedTarget(pending.fills, pending.frontier.holes))
+        if (
+          tellsOfNamedTarget(
+            pending.subject,
+            pending.fills,
+            pending.frontier.holes,
+          )
+        )
           return { kind: "unavailable", reason: "revealedDefense" };
         return { kind: "available" };
       },
@@ -1327,7 +1343,7 @@ function unpairedRetainedRevealIssue(
 ): string | undefined {
   const source = spellProcedureBoundToOccurrenceSource(state, effect);
   if (
-    source?.procedure !== "spellAttackDamage" ||
+    source.procedure !== "spellAttackDamage" ||
     !source.postDamageRiders.some(
       ({ kind }) => kind === "invisibleBenefitDenied",
     )
@@ -1812,6 +1828,9 @@ function validateRetainedSession(
     yield* validateRetainedCombatants(retained);
     yield* validateRetainedAttunements(retained);
     yield* validateRetainedAreaRestraints(retained);
+    // The scopes are read from a snapshot, which reads the castings.
+    if (!everyLastingSpellHasItsCasting(retained.state))
+      return yield* Result.fail("Saved lasting spell has no retained casting.");
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
@@ -2234,10 +2253,11 @@ function replayPendingTransaction(input: {
             transaction,
             ...catalog,
           })
-        : settleBattleRuntimeTransaction({
+        : settleTransactionOperation({
             operation,
             session,
             transaction,
+            isReplay: true,
             ...catalog,
           });
     if (step.tag !== "needsHoles")
@@ -2903,6 +2923,12 @@ export function settleBattleRuntimeTransaction(input: {
   readonly operation: BattleRuntimeTransactionOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): BattleRuntimeTransactionResult {
+  return settleTransactionOperation(input);
+}
+
+function settleTransactionOperation(
+  input: Omit<OperationToResolve, "pendingData">,
+): BattleRuntimeTransactionResult {
   const transactionValidation = validateTransaction(input);
   if (Result.isFailure(transactionValidation)) {
     return transactionDefectResult(
@@ -3129,13 +3155,9 @@ function invalidTransactionWithRetryOwner(
       );
 }
 
-function acceptedOperationBeforeInvalid(input: {
-  readonly session: BattleRuntimeSession;
-  readonly transaction: BattlePendingTransaction | null;
-  readonly pendingData: BattlePendingTransactionData | null;
-  readonly operation: BattleRuntimeTransactionOperation;
-  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-}): Extract<
+function acceptedOperationBeforeInvalid(
+  input: OperationToResolve,
+): Extract<
   BattleRuntimeTransactionOperation,
   { readonly kind: "ordinarySubject" }
 > | null {
@@ -3175,13 +3197,250 @@ function acceptedOperationBeforeInvalid(input: {
   return null;
 }
 
-function resolveOperation(input: {
+type OperationToResolve = {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
   readonly operation: BattleRuntimeTransactionOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-}): BattleRuntimeResolutionResult {
+  /** The operation was taken before, and a saved game is opened with it. */
+  readonly isReplay?: true;
+};
+
+export const ANSWER_AHEAD_OF_ROLL_MESSAGE =
+  "A roll is asked again, and an answer after it answers no open question. Answer the roll first.";
+
+function resolveOperation(
+  input: OperationToResolve,
+): BattleRuntimeResolutionResult {
+  const resolution = resolveOperationAnswers(input);
+  if (sendsAnswerAheadOfRoll(input, resolution))
+    return invalidTransactionRetryResolution(input.session, input.transaction, {
+      reason: "invalidFill",
+      message: ANSWER_AHEAD_OF_ROLL_MESSAGE,
+    });
+  return input.isReplay === true
+    ? resolution
+    : (unaskedFactRefusal(input, resolution) ?? resolution);
+}
+
+/**
+ * Refuses an operation that says a fact of the table which its question, as it
+ * was asked, doesn't ask for. The question stays open. An answer that is wrong
+ * in another way keeps its own refusal, and only those before it are checked. A
+ * saved game is replayed without this check: its answers were taken before.
+ */
+function unaskedFactRefusal(
+  input: OperationToResolve,
+  resolution: BattleRuntimeResolutionResult,
+): InvalidResolution | null {
+  for (const [index, fill] of answersOf(input.operation).entries()) {
+    if (tableFactsSaidBy(fill).length === 0) continue;
+    const asked = questionsForAnswer(input, index);
+    // After a Reaction window that the answers before it open, nobody has asked yet.
+    if (asked === null) return null;
+    if (
+      resolution.tag === "invalid" &&
+      resolveOperationAnswers({
+        ...input,
+        operation: operationUpToAnswer(input.operation, index + 1),
+      }).tag === "invalid"
+    )
+      return null;
+    const message = unaskedFactIssue(input, asked.holes, fill);
+    if (message !== null)
+      return {
+        ...invalidTransactionRetryResolution(input.session, input.transaction, {
+          reason: "invalidFill",
+          message,
+        }),
+        ...asked.retry,
+      };
+  }
+  return null;
+}
+
+function unaskedFactIssue(
+  { pendingData, operation }: OperationToResolve,
+  holes: readonly BattleHole[],
+  fill: BattleFill,
+): string | null {
+  const sameId = holes.filter(({ holeId }) => holeId === fill.holeId);
+  // A readied attack's target question also takes the facts without the target.
+  const hole =
+    sameId.find((candidate) => battleHoleAcceptsFill(candidate, fill)) ??
+    sameId[0];
+  if (hole === undefined) return unaskedAnswerIssue(fill);
+  // A roll asked again keeps what its answer said before.
+  const standing =
+    operation.kind === "ordinarySubject" &&
+    pendingData !== null &&
+    sameBattleSubject(pendingData.subject, operation.subject)
+      ? pendingData.fills.find(({ holeId }) => holeId === fill.holeId)
+      : undefined;
+  return unaskedTableFactIssue(hole, fill, standing);
+}
+
+type QuestionsForAnswer = {
+  readonly holes: readonly BattleHole[];
+  /** Where the table answers again, if not at the transaction's own question. */
+  readonly retry?: Pick<InvalidResolution, "session" | "envelope">;
+};
+
+/**
+ * The questions that the table was shown for the answer at this place of the
+ * operation, or null if the answers before it don't lead to a question.
+ */
+function questionsForAnswer(
+  input: OperationToResolve,
+  index: number,
+): QuestionsForAnswer | null {
+  const { pendingData, operation } = input;
+  if (
+    index === 0 &&
+    operation.kind === "ordinarySubject" &&
+    pendingData?.frontier.kind === "ordinaryHoles"
+  )
+    return { holes: pendingData.frontier.holes };
+  return questionsAfterAnswers(input, index);
+}
+
+/** The questions that the operation's own answers before this one open. */
+function questionsAfterAnswers(
+  input: OperationToResolve,
+  index: number,
+): QuestionsForAnswer | null {
+  const { operation } = input;
+  const before = resolveOperationAnswers({
+    ...input,
+    operation: operationUpToAnswer(operation, index),
+  });
+  // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
+  if (before.tag !== "needsHoles" || before.envelope.frontier.kind !== "holes")
+    return index === 0 ? { holes: questionsOffered(input) } : null;
+  const { session, envelope } = before;
+  const { holes } = before.envelope.frontier;
+  const answered = answersOf(operation)[index]?.holeId;
+  // The act begun doesn't ask what only its offer lists, so it isn't begun then.
+  return holes.some(({ holeId }) => holeId === answered)
+    ? { holes, retry: { session, envelope } }
+    : { holes: questionsOffered(input) };
+}
+
+/**
+ * The questions listed with an act, or with the Reaction that the decision
+ * takes, before it is chosen. Only there stands the question for Counterspell.
+ * Two creatures can have the same Reaction, whose questions have the same ids.
+ */
+function questionsOffered({
+  session,
+  operation,
+}: OperationToResolve): readonly BattleHole[] {
+  const { frontier } = currentBattleCheckpointFrontierEnvelope(session);
+  if (operation.kind === "interruptDecision")
+    return questionsOfReaction(frontier, operation.fill);
+  return frontier.kind === "acts"
+    ? (frontier.acts.find(({ subject }) =>
+        sameBattleSubject(subject, operation.subject),
+      )?.initialHoles ?? [])
+    : [];
+}
+
+const questionsOfReaction = (
+  frontier: ReturnType<
+    typeof currentBattleCheckpointFrontierEnvelope
+  >["frontier"],
+  { value }: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
+): readonly BattleHole[] =>
+  frontier.kind === "interruptDecision" && value.kind === "resolve"
+    ? (interruptChoiceTaken(frontier.choices, value)?.initialHoles ?? [])
+    : [];
+
+const answersOf = (
+  operation: BattleRuntimeTransactionOperation,
+): readonly BattleFill[] =>
+  operation.kind === "interruptDecision"
+    ? acceptedFillsForInterrupt(operation.fill)
+    : operation.fills;
+
+function operationUpToAnswer(
+  operation: BattleRuntimeTransactionOperation,
+  index: number,
+): BattleRuntimeTransactionOperation {
+  if (operation.kind === "ordinarySubject")
+    return { ...operation, fills: operation.fills.slice(0, index) };
+  const { value } = operation.fill;
+  return value.kind === "decline"
+    ? operation
+    : {
+        ...operation,
+        fill: {
+          ...operation.fill,
+          value: {
+            ...value,
+            choice: {
+              ...value.choice,
+              fills: value.choice.fills.slice(0, index),
+            },
+          },
+        },
+      };
+}
+
+/**
+ * Whether the operation answers a question that isn't open while a roll before
+ * it is asked again. Nobody has read that answer. The transaction would keep it,
+ * and what the roller decides can leave it without a question, so that every
+ * true answer is refused.
+ */
+function sendsAnswerAheadOfRoll(
+  input: OperationToResolve,
+  resolution: BattleRuntimeResolutionResult,
+): boolean {
+  if (
+    resolution.tag !== "needsHoles" ||
+    resolution.envelope.frontier.kind !== "holes"
+  )
+    return false;
+  const { holes, replaySubject } = resolution.envelope.frontier;
+  const open = new Set(holes.map(({ holeId }) => holeId));
+  const isOpen = ({ holeId }: BattleFill) => open.has(holeId);
+  const { kept, submitted } = answersGivenTo(replaySubject, input);
+  const asked = submitted.findIndex(isOpen);
+  return (
+    (asked !== -1 || kept.some(isOpen)) &&
+    submitted.slice(asked + 1).some((fill) => !isOpen(fill))
+  );
+}
+
+const NO_ANSWERS = { kept: [], submitted: [] };
+
+/**
+ * The answers that this subject had before the operation, and those that the
+ * operation gives it. The answers to a finished Reaction aren't for what it
+ * interrupted, which can ask under the same identities.
+ */
+function answersGivenTo(
+  subject: BattleSubject,
+  { pendingData, operation }: OperationToResolve,
+): {
+  readonly kept: readonly BattleFill[];
+  readonly submitted: readonly BattleFill[];
+} {
+  const isPending =
+    pendingData !== null && sameBattleSubject(subject, pendingData.subject);
+  if (operation.kind === "interruptDecision")
+    return isPending
+      ? NO_ANSWERS
+      : { kept: [], submitted: acceptedFillsForInterrupt(operation.fill) };
+  return sameBattleSubject(subject, operation.subject)
+    ? { kept: isPending ? pendingData.fills : [], submitted: operation.fills }
+    : NO_ANSWERS;
+}
+
+function resolveOperationAnswers(
+  input: OperationToResolve,
+): BattleRuntimeResolutionResult {
   return Match.value(input.operation).pipe(
     Match.when({ kind: "interruptDecision" }, ({ fill }) =>
       resolveBattleRuntimeInterrupt({ session: input.session, fill }),
@@ -3287,7 +3546,7 @@ const INTERRUPT_FRAME_ANSWER_KEEPERS = {
   interruptCheckpoint: "transaction",
   replayContinuation: "transaction",
   grantedFlightEndFallCleanup: "transaction",
-  fallDamageLandingMitigation: "transaction",
+  fallDamageLanding: "transaction",
   meleeHitRetaliatoryDamage: "transaction",
   attackDamageContinuationConcentration: "frame",
   attackDamageContinuationRepeatSave: "frame",
@@ -3769,12 +4028,7 @@ function settleCompletionCursor(input: {
   }
   return Match.value(data.completion).pipe(
     Match.when({ kind: "standaloneClose" }, () =>
-      settleStandaloneCompletion({
-        resolution: input.resolution,
-        transaction: data.transaction,
-        data,
-        ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
-      }),
+      settleStandaloneCompletion({ resolution: input.resolution, data }),
     ),
     Match.when({ kind: "replaySubject" }, () =>
       transactionOwnsInactiveInterruptDecision(data, input.resolution)
@@ -3798,28 +4052,23 @@ function settleCompletionCursor(input: {
   );
 }
 
+/**
+ * A subject that is done once its Reaction window is open: it is never resolved
+ * again. While its window waits for another creature, it stays the window's owner.
+ */
 function settleStandaloneCompletion(input: {
   readonly resolution: ResolvedResolution;
-  readonly transaction: BattlePendingTransaction;
   readonly data: BattlePendingTransactionData;
-  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): CompletionCursorStep {
+  if (transactionOwnsInactiveInterruptDecision(input.data, input.resolution)) {
+    return completionStepForRefresh({
+      resolution: input.resolution,
+      parent: input.data,
+    });
+  }
   const currentFrame = currentInterruptCheckpoint(
     input.resolution.session.state,
   );
-  if (
-    currentFrame !== null &&
-    input.data.checkpointOwnership.tag === "interruptFrontier" &&
-    interruptCheckpointIdentity(currentFrame) ===
-      input.data.checkpointOwnership.checkpoint
-  ) {
-    return resumeCompletionCursor({
-      resolution: input.resolution,
-      data: input.data,
-      parent: null,
-      ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
-    });
-  }
   if (currentFrame === null) return { tag: "stop" };
   const currentFrontier = interruptDecisionFrontier(
     input.resolution.session.state,
@@ -4429,12 +4678,14 @@ function pendingFrontierRetainedPrefix(
 ): readonly BattleFill[] {
   if (frontier.kind !== "ordinaryHoles") return accepted;
   const askedHoleIds = new Set(frontier.holes.map((hole) => hole.holeId));
-  const answeredHoleIds = new Set(
-    submitted
-      .map((fill) => fill.holeId)
-      .filter((holeId) => askedHoleIds.has(holeId)),
+  const answers = submitted.filter(({ holeId }) => askedHoleIds.has(holeId));
+  return accepted.filter(
+    (fill) =>
+      !answers.some(
+        (answer) =>
+          answer.holeId === fill.holeId && !isTargetAfterItsFacts(fill, answer),
+      ),
   );
-  return accepted.filter((fill) => !answeredHoleIds.has(fill.holeId));
 }
 
 export const PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE =
@@ -4462,12 +4713,20 @@ function pendingFrontierResubmissionIssue(
     );
     return (
       previous !== undefined &&
+      !isTargetAfterItsFacts(previous, fill) &&
       !battleResubmittedFillKeepsAcceptedFill(previous, fill)
     );
   })
     ? PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE
     : null;
 }
+
+/**
+ * The facts that came with a Reaction's decision leave its question for the
+ * target open, and stand beside its answer.
+ */
+const isTargetAfterItsFacts = (previous: BattleFill, fill: BattleFill) =>
+  previous.kind === "targetSpatialFacts" && fill.kind === "targetChoice";
 
 function nonEmpty<T>(
   values: readonly T[],

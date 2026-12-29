@@ -22,7 +22,19 @@
         },
         "effects": [
           {
-            "destination": "unoccupied_visible_space",
+            "blockedArrivalDamage": {
+              "damageType": "force",
+              "expr": {
+                "dice": 4,
+                "dieSize": 6
+              }
+            },
+            "companion": {
+              "arrivesWithinFeet": 5,
+              "disposition": "willing",
+              "withinFeet": 5
+            },
+            "destination": "seen_visualized_or_described_space",
             "kind": "teleport",
             "maxFeet": 500
           }

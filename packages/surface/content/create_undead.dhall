@@ -29,24 +29,24 @@ let createUndead =
           , nightOnly = True
           , menu =
               [ { slotLevel = 6
-                , options = [ { monsterId = "stat_block_ghoul", count = 3 } ]
+                , options = [ { monsterId = "stat_block_ghoul", count = 3, remains = "corpse" } ]
                 }
               , { slotLevel = 7
-                , options = [ { monsterId = "stat_block_ghoul", count = 4 } ]
+                , options = [ { monsterId = "stat_block_ghoul", count = 4, remains = "corpse" } ]
                 }
               , { slotLevel = 8
                 , options =
-                    [ { monsterId = "stat_block_ghoul", count = 5 }
-                    , { monsterId = "stat_block_ghast", count = 2 }
-                    , { monsterId = "stat_block_wight", count = 2 }
+                    [ { monsterId = "stat_block_ghoul", count = 5, remains = "corpse" }
+                    , { monsterId = "stat_block_ghast", count = 2, remains = "corpse" }
+                    , { monsterId = "stat_block_wight", count = 2, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 9
                 , options =
-                    [ { monsterId = "stat_block_ghoul", count = 6 }
-                    , { monsterId = "stat_block_ghast", count = 3 }
-                    , { monsterId = "stat_block_wight", count = 3 }
-                    , { monsterId = "stat_block_mummy", count = 2 }
+                    [ { monsterId = "stat_block_ghoul", count = 6, remains = "corpse" }
+                    , { monsterId = "stat_block_ghast", count = 3, remains = "corpse" }
+                    , { monsterId = "stat_block_wight", count = 3, remains = "corpse" }
+                    , { monsterId = "stat_block_mummy", count = 2, remains = "corpse" }
                     ]
                 }
               ]
@@ -57,8 +57,12 @@ let createUndead =
               , defaultBehavior = "dodge_and_avoid"
               }
           , reassertWindow =
+              -- SRD spells.md:1540–1542: use the current cast's slot menu.
+              -- At level 6 only the count (3) applies: reassertion is over
+              -- creatures previously animated by this spell, not only Ghouls.
+              -- Higher slots use the named creature/count alternatives.
               { hours = 24
-              , maxReassertPerCast = 3
+              , maxReassertPerCast = { kind = "creation_menu" }
               }
           }
       }

@@ -11,7 +11,7 @@ import type {
   BattleFrightenedSourceSightWitness,
 } from "../battle-state-execution.ts";
 import {
-  frightenedSourceIds,
+  frightenedSourceIdsToSight,
   frightenedSourceSightAnswerMatches,
   frightenedSourceSightHole,
   resolveFrightenedSourceSight,
@@ -154,7 +154,7 @@ function fillsForQualifiedRolls(
   resolution: SightResolution,
   state: BattleState,
 ) {
-  const sources = frightenedSourceIds(state, resolution.rollerId);
+  const sources = frightenedSourceIdsToSight(state, resolution.rollerId);
   if (sources.length === 0) return resolution.ordinaryFills;
   const witnesses = acceptedSightWitnesses(state, resolution.input);
   return resolution.ordinaryFills.filter(
@@ -221,7 +221,7 @@ function pendingSightHole(
       "Source-of-fear sight facts do not answer a current roll.",
     );
   const witnesses = acceptedSightWitnesses(state, resolution.input);
-  const sources = frightenedSourceIds(result.state, resolution.rollerId);
+  const sources = frightenedSourceIdsToSight(result.state, resolution.rollerId);
   const roll = result.frontier.holes.find(
     (hole) =>
       isSightDependentRoll(hole) &&

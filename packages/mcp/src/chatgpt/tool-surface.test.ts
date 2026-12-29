@@ -176,12 +176,17 @@ describe("ChatGPT tool surface", () => {
   });
 
   it.each([
-    { kind: "notAloft" },
-    { kind: "canStopFall", reason: "hovering" },
-    { kind: "cannotStopFall", reactionSpellTargetFacts: [] },
+    { witness: { kind: "notAloft" }, landings: [] },
+    { witness: { kind: "canStopFall", reason: "hovering" }, landings: [] },
+    {
+      witness: { kind: "cannotStopFall", reactionSpellTargetFacts: [] },
+      landings: [
+        { kind: "fallDamageLanding", targetId: fighterId, reductionAmount: 0 },
+      ],
+    },
   ])(
-    "offers and resolves the current granted-flight disposition in MCP ($kind)",
-    (witness) => {
+    "offers and resolves the current granted-flight disposition in MCP ($witness.kind)",
+    ({ witness, landings }) => {
       const root = createMcpPlaySessionRoot();
       const battle = startBattleSessionRight({
         battleId: battleId("synthetic-chatgpt-granted-flight-end"),
@@ -255,7 +260,7 @@ describe("ChatGPT tool surface", () => {
       const current = root.sessionStore.battleState;
       if (current.tag !== "activeBattle")
         throw new Error("Expected the active battle.");
-      expect(current.session.state.interruptStack).toEqual([]);
+      expect(current.session.state.interruptStack).toEqual(landings);
     },
   );
 
@@ -729,7 +734,9 @@ describe("ChatGPT tool surface", () => {
       throw new Error("Expected movement guidance.");
     const movement = guidance.movementInputs[0];
     if (movement === undefined) throw new Error("Expected a movement example.");
-    expect(movement.instructions.join(" ")).toContain("table confirms none");
+    expect(movement.instructions.join(" ")).toContain(
+      "always when opportunityAttackReactors is empty",
+    );
     expect(
       Schema.decodeUnknownSync(BattleFillSchema)(movement.example),
     ).toMatchObject({

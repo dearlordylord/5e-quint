@@ -1,3 +1,4 @@
+import { METAMAGIC_IN_BATTLE_INSTRUCTION } from "./metamagic-in-battle-instruction.ts";
 import {
   CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES,
   CharacterSheetIdSchema,
@@ -5,7 +6,10 @@ import {
   SPELL_SLOT_SOURCE_VALUES,
 } from "@dnd/character-sheet-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
-import { CharacterBuildClassLevelGainSchema } from "@dnd/character-creation-runtime";
+import {
+  CharacterBuildClassLevelGainSchema,
+  DRUID_WILD_SHAPE_UNIT_ID,
+} from "@dnd/character-creation-runtime";
 import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { StatBlockId, UnitId } from "@dnd/shared/game-facts";
 import {
@@ -156,9 +160,24 @@ const RetainOneAtATimeCompanionOperationArgsSchema = Schema.Struct({
 const AdvanceClassLevelOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("advanceClassLevel"),
   levelGain: CharacterBuildClassLevelGainSchema,
+  druidCircleLandChoice: Schema.optionalKey(
+    Schema.Literals(DRUID_CIRCLE_LAND_CHOICES),
+  ),
+  druidWildShapeKnownFormStatBlockIds: Schema.optionalKey(
+    Schema.Array(StatBlockId),
+  ),
+  fiendishResilienceDamageType: Schema.optionalKey(
+    Schema.Literals(DAMAGE_TYPES),
+  ),
 }).annotate({
-  description:
+  description: [
+    "A gain refused for its gainedChoices lists the open ones in details.openChoices: finish each gainedChoice with as many of its options as its cardinality asks and submit it in levelGain.gainedChoices, until none is left.",
     "A Bard, Cleric, Druid or Sorcerer level that raises cantripCount must name the new cantrips in levelGain.preparedSpellcasting.gainedCantrips. inspect_catalog_unit on the class Unit returns cantripCount and preparedSpellCount for each level (spellcasting.spellcastingProgression) and the cantrip list (spellcasting.cantripAccess.spellIds).",
+    "A Sorcerer level that gains Metamagic options names them in levelGain.metamagic.gainedOptions.",
+    "At the level gain, choose druidCircleLandChoice when Circle of the Land is gained, fiendishResilienceDamageType other than Force when Fiendish Resilience is gained, and druidWildShapeKnownFormStatBlockIds when Wild Shape is gained or its known-form count increases. These choices do not complete a rest or restore spent resources.",
+    `druidWildShapeKnownFormStatBlockIds is the complete list: the forms the Druid already knows and the new ones. inspect_catalog_unit on ${DRUID_WILD_SHAPE_UNIT_ID} returns their count, maximum Challenge Rating and Fly Speed rule for each Druid level. list_stat_blocks finds the forms, and inspect_stat_block shows their Challenge Rating and speeds.`,
+    METAMAGIC_IN_BATTLE_INSTRUCTION,
+  ].join(" "),
 });
 const ReplaceDruidWildShapeKnownFormOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("replaceDruidWildShapeKnownForm"),
@@ -229,6 +248,12 @@ const CalendarTimeDurationArgsSchema = Schema.Struct({
   amount: PositiveIntegerSchema,
 });
 
+const FiendishResilienceDamageTypeArgsSchema = Schema.optionalKey(
+  Schema.Literals(DAMAGE_TYPES).annotate({
+    description:
+      "The damage type, other than Force, that Fiendish Resilience resists from this rest on. Required when the character has the feature and no type yet; without it the current type stays.",
+  }),
+);
 const CompleteShortRestOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("completeShortRest"),
   preparedSpellReplacement: Schema.optionalKey(
@@ -239,9 +264,7 @@ const CompleteShortRestOperationArgsSchema = Schema.Struct({
     }),
   ),
   restedTicks: NonNegativeIntegerSchema,
-  fiendishResilienceDamageType: Schema.optionalKey(
-    Schema.Literals(DAMAGE_TYPES),
-  ),
+  fiendishResilienceDamageType: FiendishResilienceDamageTypeArgsSchema,
   attunementFocus: Schema.optionalKey(AttunementFocusArgsSchema),
   ...RestRecoveryArgsFields,
 });
@@ -275,9 +298,7 @@ const LongRestCompletionChoiceFields = {
   druidCircleLandChoice: Schema.optionalKey(
     Schema.Literals(DRUID_CIRCLE_LAND_CHOICES),
   ),
-  fiendishResilienceDamageType: Schema.optionalKey(
-    Schema.Literals(DAMAGE_TYPES),
-  ),
+  fiendishResilienceDamageType: FiendishResilienceDamageTypeArgsSchema,
 } as const;
 const LongRestCompletionArgsFields = {
   restedTicks: NonNegativeIntegerSchema,
@@ -331,7 +352,7 @@ const SpendLimitedUseOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("spendLimitedUse"),
   unitId: UnitId.annotate({
     description:
-      "The feature whose use to spend outside a Battle: barbarian_rage, sorcerer_innate_sorcery, orc_adrenaline_rush, species_dragonborn_draconic_flight or species_goliath_large_form. The sheet keeps Temporary Hit Points it grants; the table tracks its other benefits. They don't carry into a Battle: to have them there, start the Battle first and use the feature in it.",
+      "The feature whose use to spend outside a Battle: barbarian_rage, sorcerer_innate_sorcery, orc_adrenaline_rush, species_dragonborn_draconic_flight, species_goliath_large_form or species_dwarf_stonecunning. The sheet keeps Temporary Hit Points it grants; the table tracks its other benefits. They don't carry into a Battle: to have them there, start the Battle first and use the feature in it.",
   }),
 });
 const UseMonkUncannyMetabolismWhenRollingInitiativeOperationArgsSchema =

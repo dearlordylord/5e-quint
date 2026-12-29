@@ -1,0 +1,10 @@
+{
+  "about": "The paladin and an ally in the aura add its Charisma modifier to a save. Who is outside does not.",
+  "roster": [
+    {"id": "paladin", "sheet": "caster-paladin", "init": 20, "with": {"level": 6, "maxHp": 52, "slots": [4, 2], "spells": [], "cantrips": [], "content": true, "features": ["aura-of-protection"], "uses": {}}},
+    {"id": "rogue", "sheet": "rogue5", "init": 15},
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "team": "foes", "with": {"spells": ["fireball", "stinking-cloud"], "cantrips": []}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": [["fireball paladin rogue @rogue:in-srd-paladin-aura-of-protection", "dice 1 1 1 1 1 1 1 1", "d20 11", "d20 6"], "end", "end", "end", "end", ["fireball paladin rogue", "dice 1 1 1 1 1 1 1 1", "d20 11", "d20 6"], "end"]
+}

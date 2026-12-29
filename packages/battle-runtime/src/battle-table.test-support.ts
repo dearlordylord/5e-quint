@@ -1,5 +1,6 @@
+import { submitToBattle } from "./battle-play.test-support.ts";
 import { findHole } from "./battle-runtime.test-support.ts";
-import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import type { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import type {
   BattleFill,
   BattleHole,
@@ -7,7 +8,11 @@ import type {
   BattleSubject,
 } from "./index.ts";
 
-/** Plays one transaction at a time, the way a host does. */
+/**
+ * Plays one transaction at a time, the way a host does, Reaction windows included.
+ * Where no window opens, a new test takes `battle-play.test-support.ts`, which
+ * also checks that the act is offered and that no question is dropped.
+ */
 export function battleTable(initial: BattleRuntimeSession) {
   let session = initial;
   let transaction: Parameters<
@@ -17,7 +22,7 @@ export function battleTable(initial: BattleRuntimeSession) {
     typeof settleBattleRuntimeTransaction
   >[0]["operation"];
   const attempt = (operation: Operation) =>
-    settleBattleRuntimeTransaction({ session, transaction, operation });
+    submitToBattle(session, transaction, operation);
   const settle = (operation: Operation) => {
     const result = attempt(operation);
     if (result.tag !== "needsHoles")

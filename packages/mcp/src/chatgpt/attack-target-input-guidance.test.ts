@@ -22,6 +22,7 @@ import {
   fighterId,
   goblinAttackSubject,
   goblinId,
+  pushedTargetFill,
   requireResolved,
   spellRecord,
   startBattleSessionRight,
@@ -44,6 +45,10 @@ import {
   windWallUnitId,
 } from "../../../battle-runtime/src/wind-wall.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import { weaponMasteryCleaveTargetHole } from "../../../battle-runtime/src/battle-reducer/attack-roll.ts";
 import { attackActionOptionsForActor } from "../../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
@@ -52,6 +57,8 @@ import { BattleResolutionOutputSchema } from "../battle-tool-output.ts";
 import { jsonContentPayload } from "../tool-content.ts";
 import { CHATGPT_EXECUTION_TOOLS } from "./tool-surface.ts";
 import {
+  ALLY_BESIDE_TARGET_INSTRUCTION,
+  ATTACK_SIGHT_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
@@ -525,6 +532,32 @@ test.each([
   },
 );
 
+test.each([
+  ["wolf", "Bite", true],
+  ["ogre", "Greatclub", false],
+] as const)(
+  "a target question of a %s tells of sight, and of an ally only for Pack Tactics",
+  (slug, attackName, packTactics) => {
+    const session = startBattleSessionRight({
+      battleId: battleId("synthetic-ally-and-sight-contract"),
+      combatants: [
+        monster(slug, goblinId, 20),
+        characterSeed({ initiative: 10 }),
+        monster("ogre", combatantId("synthetic-other"), 1),
+      ],
+    });
+    const { instructions } = selectedAttackTarget(
+      session,
+      attackSubject(session.state, attackName),
+    );
+
+    expect(instructions).toContain(ATTACK_SIGHT_INSTRUCTION);
+    expect(instructions.includes(ALLY_BESIDE_TARGET_INSTRUCTION)).toBe(
+      packTactics,
+    );
+  },
+);
+
 test("an attack that Sanctuary moves asks for the same facts of its new target", () => {
   const session = startBattleSessionRight({
     battleId: battleId("synthetic-warded-target-contract"),
@@ -659,7 +692,16 @@ test("a chosen Cleave's target question says how to answer that there is no targ
       }),
     ],
   });
-  const hole = weaponMasteryCleaveTargetHole(state, fighterId, goblinId);
+  const longsword = attackActionOptionsForActor(state, fighterId).find(
+    (attack) => attack.kind === "weapon",
+  );
+  if (longsword === undefined) throw new Error("Expected a weapon attack.");
+  const hole = weaponMasteryCleaveTargetHole(
+    state,
+    fighterId,
+    goblinId,
+    longsword,
+  );
   const [guidance] = battleInputGuidance(hole);
   const validate = createDraft2020JsonSchemaValidator().getValidator(
     requireJsonSchema(guidance?.fillSchema, "Cleave target fill"),
@@ -672,4 +714,115 @@ test("a chosen Cleave's target question says how to answer that there is no targ
   expect(validate(decline).valid).toBe(true);
   expect(validate({ ...decline, value: "use" }).valid).toBe(false);
   expect(guidance?.instructions).toContain(NO_TARGET_INSTRUCTION);
+
+  const secondTargetId = combatantId("distant-goblin");
+  const request = hole.targetSpatialFactRequest;
+  if (request?.kind !== "cleaveSecondTargetWithin5FeetOfFirstTarget")
+    throw new Error("Expected what makes a second target.");
+  const placed = { ...request, secondTargetId };
+  const second = (
+    ...facts: NonNullable<Parameters<typeof attackTargetFill>[4]>
+  ) => attackTargetFill(hole, fighterId, secondTargetId, undefined, facts);
+  expect(validate(second(placed)).valid).toBe(true);
+  expect(validate(second()).valid).toBe(false);
+  expect(validate(second({ ...placed, secondTargetId: goblinId })).valid).toBe(
+    false,
+  );
+});
+
+const PUSHED_AWAY = {
+  kind: "pushed",
+  distanceFeet: movementFeet(10),
+  destinationId: battleTablePositionId("pushed-away"),
+  provokesOpportunityAttacks: false,
+} as const;
+
+// SRD 5.2.1 equipment.md:104 (Push): "you can push the creature up to 10 feet
+// straight away from yourself if it is Large or smaller."
+test("a push's question takes no answer without where its target ends", () => {
+  const question = {
+    kind: "targetChoice",
+    holeId: holeId("push"),
+    holeInstanceKey: holeInstanceKey("push"),
+    label: "Push, where does the target end after the push?",
+    choices: [goblinId],
+    pushRequest: {
+      pusherId: fighterId,
+      targetId: goblinId,
+      upToFeet: movementFeet(10),
+    },
+  } as const;
+  const [guidance] = battleInputGuidance(question);
+  const validate = createDraft2020JsonSchemaValidator().getValidator(
+    requireJsonSchema(guidance?.fillSchema, "push fill"),
+  );
+  const pushed = pushedTargetFill(question, PUSHED_AWAY);
+  const pushedByAnother = pushedTargetFill(
+    {
+      ...question,
+      pushRequest: { ...question.pushRequest, pusherId: goblinId },
+    },
+    PUSHED_AWAY,
+  );
+  expect(validate(pushed).valid).toBe(true);
+  expect(validate({ ...pushed, spatialFacts: [] }).valid).toBe(false);
+  expect(validate(pushedByAnother).valid).toBe(false);
+});
+
+// SRD 5.2.1 rules-glossary.md:842 (Ending a Grapple): "if the distance between
+// the Grappled target and the grappler exceeds the grapple's range."
+test("a push's question takes the range of the grapple it lists, and of no other", () => {
+  const asksAbout = (grapplerId: string) =>
+    ({
+      kind: "targetChoice",
+      holeId: holeId("push"),
+      holeInstanceKey: holeInstanceKey("push"),
+      label: "Push, where does the target end after the push?",
+      choices: [goblinId],
+      pushRequest: {
+        pusherId: fighterId,
+        targetId: goblinId,
+        upToFeet: movementFeet(10),
+        grappleRangeRequests: [
+          {
+            kind: "grappleRangeAfterPush",
+            grapplerId: combatantId(grapplerId),
+            targetId: goblinId,
+            rangeFeet: movementFeet(10),
+          },
+        ],
+      },
+    }) as const;
+  const [guidance] = battleInputGuidance(asksAbout("bugbear"));
+  const validate = createDraft2020JsonSchemaValidator().getValidator(
+    requireJsonSchema(guidance?.fillSchema, "push fill"),
+  );
+  const about = (grapplerId: string) =>
+    pushedTargetFill(asksAbout(grapplerId), PUSHED_AWAY);
+  expect(validate(about("bugbear")).valid).toBe(true);
+  expect(validate(about("ogre")).valid).toBe(false);
+});
+
+// SRD 5.2.1 classes.md:5180 (Deflect Attacks): "choose a creature you can see
+// within 5 feet of yourself if the attack was a melee attack or a creature you
+// can see within 60 feet of yourself that isn't behind Total Cover if the attack
+// was a ranged attack."
+test.each([
+  ["meleeRedirectTargetWithin5Feet", "it is within 5 feet of sourceId"],
+  [
+    "rangedRedirectTargetWithin60FeetWithoutTotalCover",
+    "it is within 60 feet of sourceId and not behind Total Cover from it",
+  ],
+] as const)("%s says from whom its distance counts", (kind, confirmed) => {
+  const [guidance] = battleInputGuidance({
+    kind: "targetChoice",
+    holeId: holeId("redirect-target"),
+    holeInstanceKey: holeInstanceKey("redirect-target"),
+    label: "Redirect target",
+    choices: [goblinId],
+    targetSpatialFactRequest: { kind, sourceId: fighterId },
+  });
+  expect(guidance?.instructions.join(" ")).toContain(
+    `confirming that ${confirmed}.`,
+  );
 });

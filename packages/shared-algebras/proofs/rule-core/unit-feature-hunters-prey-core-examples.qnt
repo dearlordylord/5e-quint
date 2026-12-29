@@ -31,4 +31,16 @@ module unitFeatureHuntersPreyCoreExamples {
       })),
     }
   }
+
+  // classes.md:6823: the second creature is within 5 feet of the original target.
+  run test_horde_breaker_needs_a_second_creature_near_the_original_target =
+    assert(not(hordeBreakerAttackAvailable({
+      selectedChoice: HordeBreakerChoice,
+      madeWeaponAttack: true,
+      usedThisTurn: false,
+      secondTargetDifferent: true,
+      secondTargetWithinFiveFeetOfOriginal: false,
+      secondTargetWithinWeaponRange: true,
+      secondTargetNotAttackedThisTurn: true,
+    })))
 }

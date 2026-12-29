@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "../spells-targeting.ts";
 import type { BattleTurnAnchor } from "../../active-effect/types.ts";
 import { attackOutcomeTriggerFiresForEveryAttack } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
@@ -356,7 +357,7 @@ type MarkedDamageRiderMechanicsFacts =
       >;
     });
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for MarkedDamageRiderFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for MarkedDamageRiderFailedFact.
 const MARKED_DAMAGE_RIDER_FAILED_FACTS = [
   "level",
   "school",
@@ -1672,7 +1673,14 @@ function resolveMarkedDamageRider(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Marked spell target must be a combatant within the selected spell's supported range.",
+      spellTargetRefusal(
+        "Marked spell target must be a combatant within the selected spell's supported range.",
+        input.input.state,
+        input.actorId,
+        input.fillSet.targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1715,7 +1723,6 @@ function resolveMarkedDamageRider(
       input,
       [input.fillSet.targetId],
       { kind: "bonusAction" },
-      undefined,
     );
     if (spellCastReactionWindow !== null) {
       return spellCastReactionWindow;

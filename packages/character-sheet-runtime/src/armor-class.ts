@@ -5,6 +5,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-armor-class-bonus
 import {
   characterBuildAbilityScoresInEffect,
   characterBuildArmorTraining,
@@ -43,6 +44,7 @@ import type {
   EquipmentPredicate,
   UnitRecord,
 } from "@dnd/surface/surface/types";
+import { passiveArmorClassBonusProfileForUnit } from "@dnd/surface/surface/passive-armor-class-bonus";
 import {
   magicTemplateVariantIssueMessage,
   resolveMagicTemplateVariant,
@@ -123,7 +125,7 @@ export function characterSheetArmorClassState(
   /* v8 ignore next -- @preserve -- Base selection rejection is malformed stored choice or build/catalog input. */
   if (Result.isFailure(base)) return Result.fail(base.failure);
 
-  return Result.succeed({
+  return Result.map(selectedFeatBonuses(input), (featBonuses) => ({
     ...defaultState,
     abilityModifiers: characterSheetAbilityModifiers(
       characterBuildAbilityScoresInEffect(build, unitLibrary),
@@ -133,6 +135,7 @@ export function characterSheetArmorClassState(
       ...selectedArmorMagicBonuses(armor),
       ...selectedShieldBonuses(shield),
       ...wornItems.success.flatMap(wornItemArmorClassBonuses),
+      ...featBonuses,
     ],
     armorTraining: new Set(armorTraining.success),
     ...loadoutHandUses({
@@ -140,7 +143,7 @@ export function characterSheetArmorClassState(
       holdsOffHandWeapon: loadout.offHandWeapon != null,
       mainWeaponGrip: loadout.weapon?.grip,
     }),
-  });
+  }));
 }
 
 type SelectedArmor = {
@@ -356,6 +359,31 @@ function selectedShieldBonuses(
   ];
 }
 
+function selectedFeatBonuses({
+  build,
+  unitLibrary,
+}: CharacterSheetArmorClassStateInput): Result.Result<
+  ArmorClassState["bonuses"],
+  CharacterSheetIssue
+> {
+  return Result.gen(function* () {
+    const bonuses: ArmorClassState["bonuses"][number][] = [];
+    for (const unitId of characterBuildFeatureUnitIds(build, unitLibrary)) {
+      const profile = passiveArmorClassBonusProfileForUnit(
+        yield* getRequiredUnit(unitLibrary, unitId),
+      );
+      if (profile !== null)
+        bonuses.push({
+          kind: "wearing_armor",
+          bonus: armorClassDelta(profile.bonus),
+          categories: profile.condition.categories,
+          sourceUnitId: unitId,
+        });
+    }
+    return bonuses;
+  });
+}
+
 function selectedEquipmentDefinition(
   unit: UnitRecord,
 ): Result.Result<
@@ -527,28 +555,26 @@ function selectedUnarmoredBaseSource(
   }
   /* v8 ignore stop -- @preserve */
   const candidates = [defaultBase, ...classFeatureCandidateResult.success];
+  const choiceIssue = (problem: string) =>
+    characterSheetIssue(
+      `${problem} ${equipment.wieldingShield ? "with" : "without"} a Shield; choose one of: ${candidates.map(({ choice }) => (choice.kind === "class_feature" ? choice.unitId : choice.kind)).join(", ")}.`,
+    );
   const baseChoice = input.baseChoice;
   if (baseChoice !== undefined) {
     const selected = candidates.find((candidate) =>
       armorClassChoiceEquals(candidate.choice, baseChoice),
     );
-    /* v8 ignore start -- @preserve -- Malformed retained selection: a stored Armor Class base identity must name a candidate reprojected from the same admitted build. */
-    if (selected !== undefined) return Result.succeed(selected.base);
-    return characterSheetIssue(
-      "Selected Armor Class base formula is not available.",
-    );
-    /* v8 ignore stop -- @preserve */
+    return selected === undefined
+      ? choiceIssue("Selected Armor Class base formula is not available")
+      : Result.succeed(selected.base);
   }
-  const classFeatureCandidates = candidates.filter(
-    (candidate) => candidate.choice.kind === "class_feature",
-  );
-  if (classFeatureCandidates.length === 0)
-    return Result.succeed(defaultBase.base);
-  if (classFeatureCandidates.length === 1) {
-    return Result.succeed(classFeatureCandidates[0].base);
-  }
-  return characterSheetIssue(
-    "Multiple class-feature Armor Class base formulas are available; choose one.",
+  const [classFeatureBase, ...otherClassFeatureBases] =
+    classFeatureCandidateResult.success;
+  if (classFeatureBase === undefined) return Result.succeed(defaultBase.base);
+  if (otherClassFeatureBases.length === 0)
+    return Result.succeed(classFeatureBase.base);
+  return choiceIssue(
+    "Multiple class-feature Armor Class base formulas are available",
   );
 }
 

@@ -55,7 +55,7 @@ export function rolledTurnBehaviorSuppressionIssue(
     : `The creature rolled to ${rolledTurnBehaviorLabel(rolled)} this turn.`;
 }
 
-function subjectIsBeingContinued(
+export function subjectIsBeingContinued(
   state: BattleState,
   subject: BattleSubject,
 ): boolean {
@@ -88,6 +88,13 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   standFromProne: "move",
   // ASSUMPTIONS.md A52: "doesn't move" also rules out Dropping Prone.
   dropProne: "action",
+  mountCreature: "move",
+  dismount: "move",
+  // A creature that rolled what it does directs nobody.
+  moveMount: "action",
+  directMount: "action",
+  standMountFromProne: "action",
+  saveToStayMounted: "neither",
   // With no action there is none to interact with an object during (SRD 5.2.1
   // "Your Turn").
   interactWithObject: "action",
@@ -106,6 +113,9 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   reportReadyTrigger: "neither",
   reportEmanationAuraMembers: "neither",
   reportLightExposure: "neither",
+  reportCreatureTypeWardedAreaOccupants: "neither",
+  creatureTypeWardedAreaCrossingSave: "neither",
+  reportSoundlessAreaOccupants: "neither",
   releaseReadiedAction: "neither",
   releaseReadiedAttack: "neither",
   castTriggeredReactionSpell: "neither",
@@ -133,8 +143,11 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   creatureTypeProtectionPossessionAttempt: "neither",
   endPersistentAreaTraitForEnvironment: "neither",
   linkedDefenseResistanceDamageShareSeparation: "neither",
+  completeSuggestedActivity: "neither",
   fixedCostMovementReplacement: "move",
   grantedAreaSaveDamageAction: "action",
+  dealPhantasmDamage: "neither",
+  orderSummonedCreatures: "action",
   replaceSelfTransformationMode: "action",
   executeCompelledGrovel: "neither",
   executeCompelledDrop: "neither",
@@ -148,7 +161,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
 } as const satisfies Record<BattleRuntimeCommand, TurnPart>;
 
 /** Every subject besides a command takes an action or a Bonus Action. */
-function turnPart(state: BattleState, subject: BattleSubject): TurnPart {
+export function turnPart(state: BattleState, subject: BattleSubject): TurnPart {
   if (subject.tag === "runtimeCommand") {
     // Moving a pack takes no action: it is part of its caster's own move.
     if (

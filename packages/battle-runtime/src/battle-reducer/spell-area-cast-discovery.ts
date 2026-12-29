@@ -3,12 +3,14 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { spellAreaChoiceHole } from "./spells-holes-fills.ts";
+import { spellAreaChoiceHoleWithOverlaps } from "./spell-area-overlap-choices.ts";
 
-type AreaChoiceSpellInvocation = Parameters<typeof spellAreaChoiceHole>[0];
+type AreaChoiceSpellInvocation = Parameters<
+  typeof spellAreaChoiceHoleWithOverlaps
+>[1];
 
 export function discoverActionSpellAreaCastAct(
-  _state: BattleState,
+  state: BattleState,
   actorId: CombatantId,
   invocation: AreaChoiceSpellInvocation,
 ): readonly BattleActDiscoveryCandidate[] {
@@ -20,7 +22,7 @@ export function discoverActionSpellAreaCastAct(
         procedureRef: invocation.sourceProcedureRef,
         mode: { tag: "cast" },
       },
-      initialHoles: [spellAreaChoiceHole(invocation)],
+      initialHoles: [spellAreaChoiceHoleWithOverlaps(state, invocation)],
     },
   ];
 }

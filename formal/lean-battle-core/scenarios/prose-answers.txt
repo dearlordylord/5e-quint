@@ -1,0 +1,28 @@
+grant 0 srd-chain-devil
+grant 1 srd-stone-giant
+grant 2 srd-sphinx-of-wonder
+grant 3 srd-hobgoblin-warrior
+end
+srd-chain-devil.unnerving-gaze
+d20 1
+decline
+attack #1 1
+d20 18 20
+srd-stone-giant.deflect-missile
+dice 1
+dice 2 3
+end
+end
+d20 4
+end
+srd-chain-devil.conjure-infernal-chain 1
+dice 5
+d20 6
+srd-sphinx-of-wonder.burst-of-ingenuity
+end
+decline
+end
+decline
+end
+d20 6
+move

@@ -1,0 +1,9 @@
+{
+ "about": "Ends the Poisoned condition, for a Bonus Action.",
+ "roster": [
+  {"id": "bard", "sheet": "caster-bard", "init": 25, "with": {"spells": ["lesser-restoration"], "cantrips": []}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 20, "with": {"spells": ["ray-of-sickness"], "cantrips": []}},
+  {"id": "giant", "sheet": "srd-ogre", "init": 5}
+ ],
+ "inputs": ["end", "ray-of-sickness bard:far", "d20 15", "dice 1 1", "end", "end", "lesser-restoration/poisoned bard", "attack giant", "d20 12", "dice 1", "end"]
+}

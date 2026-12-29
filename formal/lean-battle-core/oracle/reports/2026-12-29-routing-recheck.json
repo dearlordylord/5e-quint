@@ -1,0 +1,224 @@
+{
+  "formalRevision": "975661575b699b6a719717d8be66187bf4dc8e42",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "files": 382,
+  "collections": {
+    "cases": {
+      "actual-agreement": 299,
+      "known-divergence": 46,
+      "new-divergence": 0,
+      "skip": 1,
+      "infrastructure-failure": 0
+    },
+    "found": {
+      "actual-agreement": 8,
+      "known-divergence": 28,
+      "new-divergence": 0,
+      "skip": 0,
+      "infrastructure-failure": 0
+    }
+  },
+  "total": {
+    "actual-agreement": 307,
+    "known-divergence": 74,
+    "new-divergence": 0,
+    "skip": 1,
+    "infrastructure-failure": 0
+  },
+  "ledger": "2026-12-29-qualified.ndjson",
+  "ledgerSha256": "505d608bb5ef0e91e5c42ea8a6613b77549afa732a506c4f1f516859a265caa4",
+  "unchangedRows": 382,
+  "changedRows": 0,
+  "staleExpectations": [
+    "F79-leave-reach"
+  ],
+  "inputSha256": {
+    "formal/lean-battle-core/oracle/OracleRun.lean": "330b28efa1a80968b7e8617ac9560ce7494f2dc58f45efac39239b5407287646",
+    "formal/lean-battle-core/oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+    "formal/lean-battle-core/oracle/adapters/ts.mjs": "cd84ca04d263e8ca8cebaa033a3ef66cff0cdce7f568a97152958f8ff3de620f",
+    "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "formal/lean-battle-core/.lake/build/bin/battle": "696fcc21fdaf803b93aa0b97f2a1b09120a176e8a4b1a4c33a239c8b970a2718",
+    "formal/lean-battle-core/.lake/build/bin/oracle-lean": "5e1d1b111af442a6b9eb8570557344cd6f5a7b40eaacf2330abb28e80d58e566",
+    "formal/lean-battle-core/.lake/build/bin/oracle-primitives": "65dcde6b425b2b0c6816e364843f6496bafff2ff4ae6270396cefea78976d2d6"
+  },
+  "fixturesSelectedAndHashedSamePaths": true,
+  "fixturesUnchanged": true,
+  "productionBundleUnchanged": true,
+  "nativeUnchanged": true,
+  "steps": [
+    {
+      "step": "gate",
+      "exit": 0
+    },
+    {
+      "step": "native-build",
+      "exit": 0
+    },
+    {
+      "step": "f43",
+      "exit": 0
+    },
+    {
+      "step": "f109",
+      "exit": 0
+    },
+    {
+      "step": "f82",
+      "exit": 0
+    },
+    {
+      "step": "f86",
+      "exit": 0
+    },
+    {
+      "step": "dice-inputs",
+      "exit": 0
+    },
+    {
+      "step": "automatic-inputs",
+      "exit": 0
+    },
+    {
+      "step": "f30",
+      "exit": 0
+    },
+    {
+      "step": "f35",
+      "exit": 0
+    },
+    {
+      "step": "named-decline",
+      "exit": 0
+    },
+    {
+      "step": "followup-target-label",
+      "exit": 0
+    },
+    {
+      "step": "horde-routing",
+      "exit": 0
+    },
+    {
+      "step": "opening-accounting",
+      "exit": 0
+    },
+    {
+      "step": "timing-outcomes",
+      "exit": 0
+    },
+    {
+      "step": "concentration-winner",
+      "exit": 0
+    },
+    {
+      "step": "cases",
+      "exit": 0
+    },
+    {
+      "step": "found",
+      "exit": 1
+    },
+    {
+      "step": "resource-observation",
+      "exit": 0
+    },
+    {
+      "step": "compare-controls",
+      "exit": 0
+    },
+    {
+      "step": "live-fuzz",
+      "exit": 0
+    },
+    {
+      "step": "fixture-freeze",
+      "exit": 0
+    },
+    {
+      "step": "engine-freeze",
+      "exit": 0
+    }
+  ],
+  "fuzz": {
+    "total": {
+      "requestedSeeds": 3,
+      "seedResults": 3,
+      "openingProbes": 3,
+      "openingOutcomes": {
+        "admitted": 3
+      },
+      "battles": 3,
+      "nativeWinners": 0,
+      "engineWinners": 0,
+      "reached": 3,
+      "agreed": 2,
+      "byFinding": {
+        "F74": 1
+      },
+      "openingByFinding": {},
+      "newBattles": 0,
+      "newOpenings": 0,
+      "infrastructureSeeds": 0,
+      "stuck": 0,
+      "timedOut": 0,
+      "refused": 0,
+      "steps": 32,
+      "unsupported": {}
+    },
+    "ends": {
+      "last step": 3
+    },
+    "commandHorizons": 3,
+    "nativeWinners": 0
+  },
+  "horde": {
+    "routingStatus": "PASS",
+    "status": "ISSUES",
+    "blockAgreements": 7,
+    "frontierDiagnostics": [
+      {
+        "name": "hit-decline",
+        "status": "ok"
+      },
+      {
+        "name": "hit-use",
+        "status": "ok"
+      },
+      {
+        "name": "miss-decline",
+        "status": "ok"
+      },
+      {
+        "name": "miss-use",
+        "status": "ok"
+      },
+      {
+        "name": "seed3755-exact",
+        "status": "DIFF",
+        "text": "at input 2 \"attack adultgreendragon & d20 12 & hunters-prey.horde @warlock:near-horde-breaker & d20 12 & dice 1\": TS [turn.action: 1 -> 0; turn.attacks: 0 -> 1; warlock.hp: 10 -> 7; asks: command] Lean [asks: reaction by warlock hellish-rebuke]"
+      }
+    ],
+    "remainingGaps": [
+      {
+        "name": "seed3755-exact",
+        "owner": "existing Hellish Rebuke question/automatic-decline boundary",
+        "text": "at input 2 \"attack adultgreendragon & d20 12 & hunters-prey.horde @warlock:near-horde-breaker & d20 12 & dice 1\": TS [turn.action: 1 -> 0; turn.attacks: 0 -> 1; warlock.hp: 10 -> 7; asks: command] Lean [asks: reaction by warlock hellish-rebuke]"
+      },
+      {
+        "invalid": "hunters-prey.horde",
+        "owner": "formal target contract",
+        "native": "accepted",
+        "ts": "rejected"
+      },
+      {
+        "invalid": "hunters-prey.horde @hillgiant:near-horde-breaker",
+        "owner": "formal target contract",
+        "native": "accepted",
+        "ts": "rejected"
+      }
+    ],
+    "strictNativeRefusalRecoveries": 9,
+    "unqualifiedTargetControls": 2
+  },
+  "rawEvidence": "/tmp/lean1229/routing-replay"
+}

@@ -226,6 +226,17 @@ describe("BattleSubject identity", () => {
         light: "sunlight",
         inLight: true,
       },
+      reportCreatureTypeWardedAreaOccupants: {
+        effectOwnerId: targetId,
+        effectRef,
+        insideIds: [actorId],
+      },
+      creatureTypeWardedAreaCrossingSave: { effectRef },
+      reportSoundlessAreaOccupants: {
+        effectOwnerId: targetId,
+        effectRef,
+        insideIds: [actorId],
+      },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {
         reactorId: targetId,
@@ -315,7 +326,10 @@ describe("BattleSubject identity", () => {
       },
       endPersistentAreaTraitForEnvironment: { areaId },
       endBurningForEnvironment: { targetId },
+      dealPhantasmDamage: { targetId },
+      orderSummonedCreatures: {},
       linkedDefenseResistanceDamageShareSeparation: { effectRef, targetId },
+      completeSuggestedActivity: { effectRef, targetId },
       fixedCostMovementReplacement: { effectRef },
       grantedAreaSaveDamageAction: { effectRef },
       replaceSelfTransformationMode: {
@@ -339,6 +353,12 @@ describe("BattleSubject identity", () => {
       resolveMeleeHitRetaliatoryDamage: { targetId, retaliatorId: targetId },
       creatureFalls: { fallingCreatureId: targetId },
       detachFromCreature: { effectRef, targetId },
+      mountCreature: { mountId: targetId },
+      dismount: {},
+      moveMount: {},
+      directMount: { mountAction: "dash" },
+      standMountFromProne: {},
+      saveToStayMounted: {},
       endAttachment: { effectRef, targetId },
     } as const satisfies Record<
       BattleRuntimeCommand,
@@ -413,6 +433,9 @@ describe("BattleSubject identity", () => {
       stanchWound: { targetId, effectRef },
       detachCreature: { targetId, effectRef },
       extinguishFire: {},
+      endMistCloudForm: {},
+      rollEnclosingBarrier: {},
+      studyPhantasm: { effectRef },
     } as const satisfies Record<
       BattleSubjectAction,
       Readonly<Record<string, unknown>>

@@ -104,8 +104,13 @@ export const CHATGPT_OPERATION_EXPOSURE = {
       BATTLE_SUBJECT_EXPOSURE["action.shakeAwakeFromStagedCondition"],
     "action.shove": BATTLE_SUBJECT_EXPOSURE["action.shove"],
     "action.stanchWound": BATTLE_SUBJECT_EXPOSURE["action.stanchWound"],
+    "action.studyPhantasm": BATTLE_SUBJECT_EXPOSURE["action.studyPhantasm"],
     "action.detachCreature": BATTLE_SUBJECT_EXPOSURE["action.detachCreature"],
     "action.extinguishFire": BATTLE_SUBJECT_EXPOSURE["action.extinguishFire"],
+    "action.endMistCloudForm":
+      BATTLE_SUBJECT_EXPOSURE["action.endMistCloudForm"],
+    "action.rollEnclosingBarrier":
+      BATTLE_SUBJECT_EXPOSURE["action.rollEnclosingBarrier"],
     "runtimeCommand.interactWithObject":
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.interactWithObject"],
     "runtimeCommand.pickUpHeldWeapon":
@@ -150,6 +155,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     helpAttackAllyDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     helpAttackEnemyDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     hitPointHealingDistribution: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    healingPoolTouch: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     interruptDecision: refine("interruptDecisions"),
     movableLightPlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     movableZoneRamMovement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -185,6 +191,10 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     targetChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     targetSpatialFacts: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     targetingSaveInterdictionOutcome: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    summonedCreaturePlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    reanimatedCreatures: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    summonedCreatureOrders: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    accompaniedTeleportation: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     teleportDestination: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     temporaryAbilityCheckRollModeActiveEffectCount:
       CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -194,6 +204,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     temporaryHitPointChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     turnStartHeroicInspirationChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     triggeredUseDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    simultaneousDamageOrder: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     simultaneousEffectOrder: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     cunningStrikeOption: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     toolPossessionFacts: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -210,7 +221,10 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     decline: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     healFirst: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     moveFirst: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    necroticDamage: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     push: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    radiantDamage: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    restoreHitPoints: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     sap: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     slow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     use: CHATGPT_ORDINARY_BATTLE_CONTINUATION,

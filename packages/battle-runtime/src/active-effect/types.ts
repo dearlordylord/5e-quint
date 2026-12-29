@@ -41,6 +41,7 @@ import type {
   DifficultyClass,
   MovementFeet,
   NonNegativeInteger,
+  PositiveInteger,
   ReadonlyNonEmptyArray,
   Round as RoundType,
 } from "@dnd/shared/types";
@@ -48,7 +49,6 @@ import type { GlyphStoredSpellRelease } from "../procedure-execution/glyph-store
 import type { StatBlockAttachedSourceAttackLimit } from "@dnd/surface/surface/stat-block-types";
 import type {
   Ability,
-  CreatureSense,
   DamageType,
   DcSource,
   DiceExpr,
@@ -105,6 +105,7 @@ export type {
   TurnAnchoredBattleActiveEffectExpiration,
 } from "./expiration.ts";
 import type { BattleActiveEffectSource, OutlivesSource } from "./source.ts";
+import type { BattleStatBlockRuntimeSense } from "../stat-block-execution-state.ts";
 
 export type AreaSpellEffectHeightenedRepeatSaveRider = null | {
   readonly kind: "heightenedSpellTargetDisadvantage";
@@ -134,6 +135,13 @@ export type BattleEffectOccurrenceTemplate<E> = E extends unknown
     }
   : never;
 export type BattleSpellEffectBase = BattleActiveEffectSource;
+export const BATTLE_CREATURE_TYPE_WARD_DIRECTIONS = [
+  "keepsOut",
+  "keepsIn",
+] as const;
+/** Whether a ward keeps the creatures it hampers out of its area or in it. */
+export type BattleCreatureTypeWardDirection =
+  (typeof BATTLE_CREATURE_TYPE_WARD_DIRECTIONS)[number];
 /**
  * What a spell does to keep its creature's movement free (Freedom of
  * Movement): Difficult Terrain costs it nothing extra, and spells and other
@@ -147,6 +155,20 @@ export type UnhinderedMovementEffect = BattleSpellEffectBase & {
   readonly expiresAt: Extract<
     BattleActiveEffectExpiration,
     { readonly kind: "duration" }
+  >;
+};
+/**
+ * A spell's shape-shift into a misty cloud (Gaseous Form). It can't attack,
+ * cast spells or handle objects, and moves only by the Fly Speed that the same
+ * casting grants. Talking, narrow openings and liquids are the table's.
+ */
+export type MistCloudFormEffect = BattleSpellEffectBase & {
+  readonly kind: "mistCloudForm";
+  /** The level it was cast at, which Dispel Magic reads. */
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
   >;
 };
 export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
@@ -197,8 +219,19 @@ export type ControlledVerticalSuspensionActiveEffect = BattleSpellEffectBase &
   BattleReplayAddressableEffect & {
     readonly kind: "controlledVerticalSuspension";
     readonly altitudeFeet: MovementFeet;
+    /** The creature let the spell take it, without a saving throw. */
+    readonly targetIsWilling?: true;
     readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
   };
+/** A barrier around the creature that nothing passes in or out. */
+export type EnclosingBarrierActiveEffect = BattleSpellEffectBase & {
+  readonly kind: "enclosingBarrier";
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  >;
+};
 export type BattleUnitFeatureEffectBase = BattleActiveEffectSource;
 export type SpellConditionAbilityCheckSuccessEnd =
   (typeof SPELL_CONDITION_ABILITY_CHECK_SUCCESS_ENDS)[number];
@@ -239,6 +272,8 @@ export type SpellConditionEscape =
     }
   | {
       readonly kind: "targetDamagedByCasterOrAlly";
+      /** The table can also report that the creature did what was suggested. */
+      readonly alsoEndsWhen?: "suggestedActivityCompleted";
     };
 export type SpellTurnStartDamage = {
   readonly expr: DiceExpr;
@@ -256,6 +291,14 @@ export type ConditionTurnStartDamage = SpellTurnStartDamage & {
 export type SpellTurnEndDamage = {
   readonly expr: DiceExpr;
   readonly damageType: DamageType;
+};
+/**
+ * The roll a spell makes at the end of each of its caster's turns. The caster
+ * goes to the Ethereal Plane when the die shows this number or higher.
+ */
+export type TurnEndEtherealPhaseRoll = {
+  readonly expr: DiceExpr;
+  readonly phasesOnAtLeast: PositiveInteger;
 };
 export type SpellMeleeHitRetaliatoryDamage = {
   readonly expr: DiceExpr;
@@ -305,6 +348,32 @@ export type SpellCurseActiveEffect = BattleSpellEffectBase & {
   readonly curse: SpellCurse;
   readonly expiresAt: SpellCurseExpiration;
 };
+/** What a phantasm lets its target and its caster do while it lasts. */
+export type SpellPhantasmFacts = {
+  /** The check the target makes with a Study action to see through it. */
+  readonly disbeliefCheck: { readonly ability: Ability; readonly skill: Skill };
+  readonly damage: { readonly expr: DiceExpr; readonly damageType: DamageType };
+  /** How far from the phantasm the target can be and still take the damage. */
+  readonly damageWithinFeet: MovementFeet;
+};
+/** An illusion in the mind of the creature it is on, which alone perceives it. */
+export type PhantasmActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect &
+  SpellPhantasmFacts & {
+    readonly kind: "phantasm";
+    /** The level it was cast at, which Dispel Magic reads. */
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    /** The spell that made it: castings of one spell don't combine. */
+    readonly spellCombiningKey: SpellCombiningKey;
+    /** The turn it was cast on: with its procedure, its casting. */
+    readonly castOn: BattleTurnAnchor;
+    /** The caster's last turn on which it dealt damage: once on each. */
+    readonly lastDamagedOn: BattleTurnAnchor | null;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "concentration" }
+    >;
+  };
 export type MarkedDamageRiderRetargetTiming = "sameTurn" | "laterTurn";
 export type BattleTurnAnchor = {
   readonly actorId: CombatantId;
@@ -894,6 +963,14 @@ export type BattleActiveEffect = (
         { readonly kind: "duration" }
       >;
     })
+  | (BattleUnitFeatureEffectBase & {
+      /** Divine Sense; it ends early when its owner has the Incapacitated condition. */
+      readonly kind: "paladinDivineSense";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | (BattleActiveEffectSource &
       BattleReplayAddressableEffect &
       SpeedModifier & {
@@ -926,7 +1003,9 @@ export type BattleActiveEffect = (
       } & SelfTransformationModeEffectPayload)
   | SpellShapeShiftedFormActiveEffect
   | SpellCurseActiveEffect
+  | PhantasmActiveEffect
   | ControlledVerticalSuspensionActiveEffect
+  | EnclosingBarrierActiveEffect
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
         readonly kind: "spellArmorClassBonus";
@@ -1037,12 +1116,14 @@ export type BattleActiveEffect = (
     })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveConditionEscape";
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly savedThisTurn: readonly CombatantId[];
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveComposite";
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly savedThisTurn: readonly CombatantId[];
       readonly expiresAt: Extract<
@@ -1170,6 +1251,33 @@ export type BattleActiveEffect = (
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
+      // A ward that hampers creatures of the chosen types (Magic Circle). The
+      // save to cross it by magic is the spell's execution fact.
+      readonly kind: "creatureTypeWardedArea";
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
+      readonly areaId: BattleAreaId;
+      readonly creatureTypes: ReadonlyNonEmptyArray<CreatureType>;
+      readonly direction: BattleCreatureTypeWardDirection;
+      /** The creatures the table last reported inside the area. */
+      readonly insideIds: readonly CombatantId[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      // An area where no sound can be (Silence), held by its caster.
+      readonly kind: "soundlessArea";
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
+      readonly areaId: BattleAreaId;
+      /** The creatures the table last reported entirely inside the area. */
+      readonly insideIds: readonly CombatantId[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
       // An aura its caster's spell gives the members of its Emanation (Aura
       // of Life); the grants are the spell's execution facts.
       readonly kind: "spellEmanationAura";
@@ -1240,6 +1348,25 @@ export type BattleActiveEffect = (
         { readonly kind: "duration" }
       >;
     })
+  | (BattleSpellEffectBase & {
+      /**
+       * A spell on its caster that rolls at the end of each of the caster's
+       * turns whether the caster is on the Ethereal Plane until its next turn,
+       * or until the spell ends before that.
+       */
+      readonly kind: "turnEndEtherealPhase";
+      readonly phaseRoll: TurnEndEtherealPhaseRoll;
+      /** The last roll took the caster there, off the battlefield. */
+      readonly onEtherealPlane: boolean;
+      /** The level it was cast at, which Dispel Magic reads. */
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
+      /** The spell that made it: castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
       readonly kind: "opportunityAttackDenied";
       readonly expiresAt: BattleActiveEffectExpiration;
@@ -1278,6 +1405,7 @@ export type BattleActiveEffect = (
     })
   | SpellDamageZeroHitPointProtectionEffect
   | UnhinderedMovementEffect
+  | MistCloudFormEffect
   | (BattleSpellEffectBase & {
       readonly kind: "duplicateHitInterception";
       readonly remainingDuplicates: DuplicateHitInterceptionDuplicateCount;
@@ -1579,7 +1707,7 @@ export type BattleActiveEffect = (
       readonly familiarId: CombatantId;
       readonly canSeeThroughFamiliar: true;
       readonly canHearThroughFamiliar: true;
-      readonly familiarSenses: readonly CreatureSense[];
+      readonly familiarSenses: readonly BattleStatBlockRuntimeSense[];
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "startOfTurn" }
@@ -1624,9 +1752,12 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "invisibleBenefitDenied",
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",
+  "creatureTypeWardedArea",
+  "soundlessArea",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
   "unhinderedMovement",
+  "mistCloudForm",
   "spellEmanationAura",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",
@@ -1634,6 +1765,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "opportunityAttackDenied",
   "reactionsDenied",
   "paladinSacredWeapon",
+  "paladinDivineSense",
   "possession",
   "targetingSaveInterdiction",
   "savingThrowRollMode",
@@ -1654,17 +1786,20 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellCreatedHeldObject",
   "spellCreatureSizeChange",
   "spellCurse",
+  "phantasm",
   "spellDamageReduction",
   "spellBonusActionStandardAction",
   "spellEndTargetState",
   "spellGrantedActionResource",
   "controlledVerticalSuspension",
+  "enclosingBarrier",
   "weaponAttackDamageEnhancement",
   "spellMarkedDamageRider",
   "spellObjectContactDamage",
   "spellShapeShiftedForm",
   "spellTurnEndDamage",
   "meleeHitRetaliatoryDamage",
+  "turnEndEtherealPhase",
   "spellTurnStartDamageAndSave",
   "spellWeaponAttackOverride",
   "spellWeaponDamageRider",

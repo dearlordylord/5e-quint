@@ -13,12 +13,13 @@
     "typecheck": "tsc --noEmit --singleThreaded",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint src && prettier --check src && jscpd src",
-    "lint:fix": "eslint src --fix && prettier --write src",
+    "lint": "pnpm --dir ../.. lint:oxlint packages/app/src && prettier --check src && jscpd src",
+    "lint:fix": "pnpm --dir ../.. lint:oxlint --fix packages/app/src && prettier --write src",
     "format": "prettier --write src",
     "check-format": "prettier --check src",
     "circular": "madge --extensions ts,tsx --circular --exclude '.*\\.gen\\..*' src",
-    "check-all": "pnpm build && pnpm typecheck && pnpm lint && pnpm test:coverage"
+    "check-all": "pnpm build && pnpm typecheck && pnpm lint && pnpm test:coverage",
+    "lint:oxlint": "pnpm --dir ../.. lint:oxlint packages/app/src"
   },
   "dependencies": {
     "@dnd/battle-runtime": "workspace:*",
@@ -51,7 +52,6 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@eslint/compat": "^2.0.2",
     "@tailwindcss/typography": "^0.5.16",
     "@tanstack/devtools-vite": "latest",
     "@testing-library/dom": "^10.4.1",
@@ -60,16 +60,9 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@types/three": "^0.183.1",
-    "@typescript/native": "npm:typescript@^7.0.2",
-    "@typescript-eslint/parser": "^8.54.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "@vitejs/plugin-react": "^5.1.4",
     "@vitest/coverage-v8": "4.1.11",
-    "eslint": "^9.39.2",
-    "eslint-config-prettier": "^10.1.0",
-    "eslint-import-resolver-typescript": "^4.4.4",
-    "eslint-plugin-functional": "^9.0.2",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-sort-destructure-keys": "^2.0.0",
     "jscpd": "^4.0.8",
@@ -77,7 +70,6 @@
     "madge": "^8.0.0",
     "prettier": "^3.5.0",
     "typescript": "5.9.3",
-    "typescript-eslint": "^8.54.0",
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "4.1.11"

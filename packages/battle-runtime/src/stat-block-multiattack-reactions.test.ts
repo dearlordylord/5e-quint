@@ -11,6 +11,7 @@ import { classLevel, movementFeet } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import { describe, expect, test } from "vitest";
 
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
@@ -45,7 +46,6 @@ import {
   requireResolved,
   resolveBattleSubject,
   resolveReadySpellForTest,
-  retaliationDamageSourceFactForTest,
   savingThrowOutcomeFill,
   spellSlotInvocationRef,
   startBattleSessionRight,
@@ -74,8 +74,10 @@ import {
   castThroughReactions,
   reopenedCast,
   type PendingCast,
+  nobodyReacts,
 } from "./spell-cast-reactions.test-support.ts";
 import {
+  attackTargetHole,
   afterMultiattack,
   attackSubject,
   hpLost,
@@ -375,7 +377,7 @@ describe.each([
         session: battleRuntimeSessionWithState(session, state),
         subject: attackSubject(state, attackName),
         answer: answerWith({ total }),
-        ...(shield === "cast" ? { decide: castReactionSpell } : {}),
+        decide: shield === "cast" ? castReactionSpell : nobodyReacts,
         ...(unsaved ? {} : { reopen: reopenedCast }),
       });
 
@@ -592,21 +594,14 @@ const REACTIONS: readonly ReactionCase[] = [
   {
     reaction: "Hellish Rebuke",
     session: () => battle("brown_bear", spells(["hellish_rebuke"])),
-    opens: bite((session) => ({
+    opens: bite((_, state) => ({
       spellDice: 2,
       facts: [
-        {
-          kind: "damageSourceWithinReactionRange",
-          reactorId: fighterId,
-          damageSourceId: goblinId,
-          sourceProcedureRef: spellRef(
-            session,
-            fighterId,
-            spellSlotInvocationRef("hellish_rebuke", 1, "saveGatedDamage"),
-          ),
-          rangeFeet: movementFeet(60),
-          reactorCanSeeSource: true,
-        },
+        ...damageSourceFactsAsAsked(attackTargetHole(state, "Bite"), {
+          nearSourceId: goblinId,
+          reactorIds: [fighterId],
+          reactorSeesSource: true,
+        }),
       ],
     })),
     lost: [7, 2],
@@ -665,14 +660,7 @@ const REACTIONS: readonly ReactionCase[] = [
   {
     reaction: "Retaliation",
     session: () => battle("brown_bear", retaliation),
-    opens: bite((_, state) => ({
-      facts: [
-        retaliationDamageSourceFactForTest(state, {
-          reactorId: fighterId,
-          damageSourceId: goblinId,
-        }),
-      ],
-    })),
+    opens: bite(),
     lost: [7, 4],
   },
   {

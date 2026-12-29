@@ -9,33 +9,30 @@
 --   "A creature also makes that save if it enters the wall's space or
 --    ends its turn there. A creature makes that save only once per turn."
 --
--- PARTIAL. The shared "only once per turn" budget across both the
--- enter-area and end-turn triggers is not expressible as a single
--- cross-operation usage gate yet. Both triggers are authored; the
--- once-per-turn coupling remains an execution invariant.
+-- The appearance, entry, and end-of-turn saves share one turn limit.
 
 let ShapeOption : Type =
       { kind : Text
-      , lengthFeet : Optional Natural
-      , widthFeet : Optional Natural
-      , radiusFeet : Optional Natural
-      , heightFeet : Optional Natural
+      , maxLengthFeet : Optional Natural
+      , maxDiameterFeet : Optional Natural
+      , maxHeightFeet : Natural
+      , thicknessFeet : Natural
       }
 
 let lineOption : ShapeOption =
-      { kind = "line"
-      , lengthFeet = Some 100
-      , widthFeet = Some 5
-      , radiusFeet = None Natural
-      , heightFeet = None Natural
+      { kind = "wall_volume"
+      , maxLengthFeet = Some 100
+      , maxDiameterFeet = None Natural
+      , maxHeightFeet = 20
+      , thicknessFeet = 5
       }
 
 let ringOption : ShapeOption =
-      { kind = "cylinder"
-      , lengthFeet = None Natural
-      , widthFeet = None Natural
-      , radiusFeet = Some 30
-      , heightFeet = Some 20
+      { kind = "wall_ring"
+      , maxLengthFeet = None Natural
+      , maxDiameterFeet = Some 60
+      , maxHeightFeet = 20
+      , thicknessFeet = 5
       }
 
 let areaShape =
@@ -45,47 +42,62 @@ let areaShape =
 
 let forceDamage =
       { kind = "damage"
-      , damageType = Some "force"
-      , amount =
-          Some
-            { kind = "fixed"
-            , expr = { dice = 6, dieSize = 10 }
-            }
-      , cover = None Text
+      , damageType = "force"
+      , amount = { kind = "fixed", expr = { dice = 6, dieSize = 10 } }
       }
 
-let halfDamage =
-      { kind = "half_damage"
-      , damageType = None Text
-      , amount =
-          None
-            { kind : Text
-            , expr : { dice : Natural, dieSize : Natural }
-            }
-      , cover = None Text
+let sharedSaveLimit =
+      { kind = "once_per_turn"
+      , limitGroup = Some "blade_barrier_save_per_turn"
       }
 
-let difficultTerrain =
-      { kind = "area_is_difficult_terrain"
-      , damageType = None Text
-      , amount =
-          None
-            { kind : Text
-            , expr : { dice : Natural, dieSize : Natural }
-            }
-      , cover = None Text
+let OperationEffect =
+      { kind : Text
+      , cover : Optional Text
+      , ability : Optional Text
+      , dc : Optional { kind : Text }
+      , onFail : Optional
+          { kind : Text
+          , damageType : Text
+          , amount : { kind : Text, expr : { dice : Natural, dieSize : Natural } }
+          }
+      , onSuccess : Optional { kind : Text }
       }
 
-let threeQuartersCover =
-      { kind = "grant_cover"
-      , damageType = None Text
-      , amount =
-          None
-            { kind : Text
-            , expr : { dice : Natural, dieSize : Natural }
-            }
-      , cover = Some "three_quarters"
+let emptyEffect : OperationEffect =
+      { kind = ""
+      , cover = None Text
+      , ability = None Text
+      , dc = None { kind : Text }
+      , onFail = None { kind : Text, damageType : Text, amount : { kind : Text, expr : { dice : Natural, dieSize : Natural } } }
+      , onSuccess = None { kind : Text }
       }
+
+let Operation =
+      { trigger : { kind : Text }
+      , effect : OperationEffect
+      , usageLimit : Optional { kind : Text, limitGroup : Optional Text }
+      }
+
+let passive =
+      \(effect : OperationEffect) ->
+        { trigger = { kind = "passive" }
+        , effect
+        , usageLimit = None { kind : Text, limitGroup : Optional Text }
+        } : Operation
+
+let saveOn =
+      \(trigger : Text) ->
+        { trigger = { kind = trigger }
+        , effect = emptyEffect //
+            { kind = "save_gate"
+            , ability = Some "dex"
+            , dc = Some { kind = "caster_spell_save_dc" }
+            , onFail = Some forceDamage
+            , onSuccess = Some { kind = "half_damage" }
+            }
+        , usageLimit = Some sharedSaveLimit
+        } : Operation
 
 let wallAttachment =
       { kind = "hole"
@@ -125,21 +137,14 @@ let bladeBarrier =
               , ability = "dex"
               , dc = { kind = "caster_spell_save_dc" }
               , onFail = forceDamage
-              , onSuccess = halfDamage
+              , onSuccess = { kind = "half_damage" }
+              , usageLimit = sharedSaveLimit
               }
           , operations =
-              [ { trigger = { kind = "passive" }
-                , effect = difficultTerrain
-                }
-              , { trigger = { kind = "passive" }
-                , effect = threeQuartersCover
-                }
-              , { trigger = { kind = "on_creature_enters_area" }
-                , effect = forceDamage
-                }
-              , { trigger = { kind = "on_creature_ends_turn_in_area" }
-                , effect = forceDamage
-                }
+              [ passive (emptyEffect // { kind = "area_is_difficult_terrain" })
+              , passive (emptyEffect // { kind = "grant_cover", cover = Some "three_quarters" })
+              , saveOn "on_creature_enters_area"
+              , saveOn "on_creature_ends_turn_in_area"
               ]
           }
       }
