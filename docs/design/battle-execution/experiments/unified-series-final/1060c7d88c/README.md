@@ -7,14 +7,14 @@ one allowed sample per scene. The six recorded action lists end in Fighter
 End Turn and contain 70 actions after initialization.
 [Runtime log](runtime-mbt.log) · [Reach](runtime-reach.jsonl) · [Versions](versions.txt)
 
-| Runtime trace | Replayed actions after initialization |
-| --- | --- |
-| Ordinary hit | 17 |
-| Buffered hit with Temporary HP and a healing cap | 17 |
-| Natural-1 miss | 16 |
-| Single Core caller waiting for Rebuke | 5 |
-| Second selected Core Ray misses after restore and refused damage | 6 |
-| Second selected Core Ray hits and both responses are declined after restore | 9 |
+| Runtime trace                                                               | Replayed actions after initialization |
+| --------------------------------------------------------------------------- | ------------------------------------- |
+| Ordinary hit                                                                | 17                                    |
+| Buffered hit with Temporary HP and a healing cap                            | 17                                    |
+| Natural-1 miss                                                              | 16                                    |
+| Single Core caller waiting for Rebuke                                       | 5                                     |
+| Second selected Core Ray misses after restore and refused damage            | 6                                     |
+| Second selected Core Ray hits and both responses are declined after restore | 9                                     |
 
 The two nested traces are additional Runtime comparisons. On the miss,
 Wizard A waits until Wizard B's accepted miss, then Second Wind heals the
@@ -26,12 +26,12 @@ Speed 20, then heals from 10 to 18 HP. Both traces end into the Druid's
 turn. The miss with A's Rebuke still available and Rebuke's eventual save
 target have separate Runtime test coverage.
 
-| Composition runner | Executions and configured sets | Any failure |
-| --- | --- | --- |
-| Seed 1349, 512 draws plus 42 fixed executions | Ordered-hit 488/488, all checked variants pass in 32/32 sets. Fixture primitives 65/66, all checked variants pass in 5/6 sets. | Zero ordered-hit sets. Spark admission is the one failing primitive set. [Log](rawlogs/composition-series.log) |
-| Pressure | 11,160 Shortbow executions, 133 distinct dialogues, 24 used-behavior sets. Six legal melee orders pass at both registrations. | Zero failed checks. The runner rejects five deliberately invalid orders. [Log](rawlogs/ordered-hit-pressure.log) |
-| Curated boundaries | Nine variants and 32 weighted repeats with seed 1349. All 41 pass across four sets, two in shared ordered hit and two in fixture primitives. | Zero. [Log](rawlogs/diverse-pending-work.log) |
-| Authority | Raw writes refused and lethal Flare applies once. | A new caller-chosen Spark ID still enables repeat damage. [Log](rawlogs/ordered-hit-authority.log) |
+| Composition runner                            | Executions and configured sets                                                                                                               | Any failure                                                                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Seed 1349, 512 draws plus 42 fixed executions | Ordered-hit 488/488, all checked variants pass in 32/32 sets. Fixture primitives 65/66, all checked variants pass in 5/6 sets.               | Zero ordered-hit sets. Spark admission is the one failing primitive set. [Log](rawlogs/composition-series.log)   |
+| Pressure                                      | 11,160 Shortbow executions, 133 distinct dialogues, 24 used-behavior sets. Six legal melee orders pass at both registrations.                | Zero failed checks. The runner rejects five deliberately invalid orders. [Log](rawlogs/ordered-hit-pressure.log) |
+| Curated boundaries                            | Nine variants and 32 weighted repeats with seed 1349. All 41 pass across four sets, two in shared ordered hit and two in fixture primitives. | Zero. [Log](rawlogs/diverse-pending-work.log)                                                                    |
+| Authority                                     | Raw writes refused and lethal Flare applies once.                                                                                            | A new caller-chosen Spark ID still enables repeat damage. [Log](rawlogs/ordered-hit-authority.log)               |
 
 The four composition logs match the [`f8d7ddb9e9` run](../README.md) byte for
 byte. Their deltas are zero new sets, zero additional nesting depth, and

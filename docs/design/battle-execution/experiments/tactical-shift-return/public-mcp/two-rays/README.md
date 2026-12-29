@@ -30,7 +30,7 @@ OFFLOAD_TIMEOUT=900 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
 '
 ```
 
-[test]: ../../../../../../../packages/mcp/src/two-core-rays-public.test.ts
+[test]: https://github.com/dearlordylord/5e-quint/blob/1060c7d88c958a893cdf0d9f97eb68177c01c4d5/packages/mcp/src/two-core-rays-public.test.ts
 [ready]: ../../../../../../../.references/srd-5.2.1/rules-glossary.md#L1199
 [rebuke]: ../../../../../../../.references/srd-5.2.1/spells.md#L3125
 [ray]: ../../../../../../../.references/srd-5.2.1/spells.md#L4501
