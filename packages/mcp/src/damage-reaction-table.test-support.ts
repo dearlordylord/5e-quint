@@ -1,10 +1,9 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
-import { setTimeout as delay } from "node:timers/promises";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
-import { Option, Result, Schema } from "effect";
+import { Result, Schema } from "effect";
 import { expect } from "vitest";
 import type {
   McpApplicationServices,
@@ -65,17 +64,6 @@ const REDUCTION_TOOLS = {
   fallDamageReduction: "reduce_fall_damage",
 } as const;
 
-const RequestRateRefusalSchema = Schema.Struct({
-  details: Schema.Struct({
-    code: Schema.Literal("PLAY_SESSION_LIMIT_EXCEEDED"),
-    reason: Schema.Literal("requestRateExceeded"),
-    retryAfterSeconds: Schema.Number.check(
-      Schema.isInt(),
-      Schema.isGreaterThanOrEqualTo(1),
-    ),
-  }),
-});
-
 type LocalConnection = Awaited<ReturnType<typeof connected>>;
 type ClientConnection = Pick<LocalConnection, "client" | "plays" | "close">;
 
@@ -94,7 +82,6 @@ export class Table {
   #connection: LocalConnection | ClientConnection;
   #playSessionId = "";
   #opensEveryGame = false;
-  #waitsForRequestWindow = false;
   /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
 
@@ -248,37 +235,7 @@ export class Table {
     this.#opensEveryGame = this.#surface === "regular";
   }
 
-  /** Waits for the delay stated by the tool before repeating a rate-limited call. */
-  waitsForRequestWindow(): void {
-    this.#waitsForRequestWindow = true;
-  }
-
   async call(name: string, args: Json) {
-    let result = await this.#request(name, args);
-    if (this.#waitsForRequestWindow && result.refused) {
-      const limited = Schema.decodeUnknownOption(RequestRateRefusalSchema)(
-        result.json,
-      );
-      if (Option.isSome(limited)) {
-        await delay(limited.value.details.retryAfterSeconds * 1_000);
-        result = await this.#request(name, args);
-      }
-    }
-    // A server that saves each call's game checks it itself.
-    if (
-      this.#playSessionId !== "" &&
-      this.#databasePath === undefined &&
-      "host" in this.#connection
-    )
-      await this.#run((root) => expectSavedShape(root, name));
-    if (this.#opensEveryGame)
-      await this.#run((root) => expectSavedGameOpens(root, name));
-    if (!result.refused)
-      this.#connection.plays.answered(name, args, result.json);
-    return result;
-  }
-
-  async #request(name: string, args: Json) {
     const result = Schema.decodeUnknownSync(
       Schema.Struct({
         isError: Schema.optionalKey(Schema.Boolean),
@@ -293,9 +250,20 @@ export class Table {
             : { playSessionId: this.#playSessionId, ...args },
       }),
     );
+    // A server that saves each call's game checks it itself.
+    if (
+      this.#playSessionId !== "" &&
+      this.#databasePath === undefined &&
+      "host" in this.#connection
+    )
+      await this.#run((root) => expectSavedShape(root, name));
+    if (this.#opensEveryGame)
+      await this.#run((root) => expectSavedGameOpens(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
-    return { refused: result.isError === true, text, json };
+    const refused = result.isError === true;
+    if (!refused) this.#connection.plays.answered(name, args, json);
+    return { refused, text, json };
   }
 
   /** Says which profiles of its claim the record's act has played. */
