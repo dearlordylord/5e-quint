@@ -67,9 +67,5 @@
    "d20 10 10",
    "dice 1 1"
   ]
- ],
- "known": {
-  "finding": "F74",
-  "says": "at input 4 \"leave-reach drider & opportunity-attack & d20 10 10 & dice 1 1\": TS [turn.movement: 30 -> 20] Lean [turn.movement: 30 -> 25]"
- }
+ ]
 }
