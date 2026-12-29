@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 299,
-    "covered": 282,
+    "total": 300,
+    "covered": 283,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 251,
+      "battle": 252,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 282,
+      "covered": 283,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,9 +21,9 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 268,
+    "total": 269,
     "bySubject": {
-      "battle-hole-family": 140,
+      "battle-hole-family": 141,
       "battle-fill-kind": 81,
       "battle-subject-kind": 47
     },
