@@ -29,6 +29,7 @@ import {
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   battleId,
+  battleProcedureExecutionRefForTest,
   cantripSpellInvocationRef,
   characterSeed,
   damageRollFill,
@@ -841,6 +842,43 @@ test("offers Ready after Spike Growth consumes only Temporary HP in native Move"
   if (druid.origin.kind !== "character") throw new Error("Expected the Druid.");
   expect(druid.origin.spellcasting?.spellSlots).toContainEqual(
     expect.objectContaining({ spellLevel: 2, expended: 1 }),
+  );
+});
+
+test("refuses a retained Spike Growth whose casting is missing", () => {
+  const { session, areaId } = setUpMove(false);
+  const saved = Result.getOrThrow(
+    retainBattleRuntimeContinuation(session, null),
+  );
+  expect(
+    Result.isSuccess(restoreBattleRuntimeContinuation(structuredClone(saved))),
+  ).toBe(true);
+  const missingCasting = battleProcedureExecutionRefForTest(
+    "missing-spike-casting",
+  );
+  const inconsistent = {
+    ...saved,
+    sessions: saved.sessions.map((retained) => {
+      const druid = requireCombatant(retained.state, druidId);
+      return {
+        ...retained,
+        state: {
+          ...retained.state,
+          combatants: new Map(retained.state.combatants).set(druidId, {
+            ...druid,
+            activeEffects: druid.activeEffects.map((effect) =>
+              effect.kind === "areaMovementDistanceDamage" &&
+              effect.areaId === areaId
+                ? { ...effect, sourceProcedureRef: missingCasting }
+                : effect,
+            ),
+          }),
+        },
+      };
+    }),
+  };
+  expect(restoreBattleRuntimeContinuation(inconsistent)).toEqual(
+    Result.fail("Saved lasting spell has no retained casting."),
   );
 });
 
