@@ -10,10 +10,7 @@ import {
   type CharacterWishes,
 } from "./character-over-tools.test-support.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
-import {
-  castsAt,
-  reportsAsAsked,
-} from "./damage-reaction-answers.test-support.ts";
+import { castsAt } from "./damage-reaction-answers.test-support.ts";
 import {
   JsonSchema,
   type Played,
@@ -234,7 +231,7 @@ async function openMoveRay(table: Table, surface: Surface, path: string) {
     table,
     ray,
     "targetChoice",
-    castsAt(MOVER, reportsAsAsked, {
+    castsAt(MOVER, undefined, {
       distanceFeet: 30,
     }),
   );
