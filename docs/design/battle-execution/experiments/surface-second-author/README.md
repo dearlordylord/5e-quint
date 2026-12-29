@@ -1,0 +1,64 @@
+# Can a second author publish the damage dice that pay for Trip?
+
+Yes, the Dhall publication retains the new source ID. The first execution-facing
+Unit decoder rejects the collection member because it expects provenance on
+each Unit. The Mushroom publication declares provenance once for the collection.
+
+## What the rule requires
+
+The SRD says, “Each effect has a die cost, which is the number of Sneak Attack
+damage dice you must forgo to add the effect.” The same paragraph places payment
+before the damage roll and the consequence immediately after damage. Trip costs
+1d6 and a Large or smaller target makes a Dexterity save against Prone. An
+unrelated contribution such as Fire’s Burn cannot pay for Trip. The name or ID
+of a synthetic source can change while that source still supplies the qualifying
+Sneak Attack mechanic. [SRD 5.2.1 Rogue class](../../../../../.references/srd-5.2.1/classes.md#L7073)
+
+## What the author edits
+
+The [probe](../../../../../packages/surface/src/mushroom-hit-dice-installation.test.ts)
+starts with the [authored collection](../../../../../packages/surface/fixtures/hit-dice-relation/units.dhall)
+introduced in `71f40077e8`. It renames the Reef Edge and Reef Follow-up
+collection keys and display names to Slate Edge and Slate Follow-up and
+updates the follow-up’s `mechanics.trigger.sourceUnitId` to
+`synthetic_slate_edge`. The trigger kind stays `deal_sneak_attack_damage`.
+The publisher derives member IDs from collection keys. The source reference
+names the Unit. Its role as an eligible Sneak Attack damage pool is checked
+at battle admission. [Source admission](../../../../../packages/battle-runtime/src/character-execution-admission.ts#L676)
+
+## What ran
+
+One focused test passed on `998e266461aedbfa0d89679b62abb03fcb46a22d`,
+on the 16-core ARM offload server with Node 24.22.3 and dhall-to-json 1.7.12.
+The test uses a temporary authoring directory. Its newly rendered JSON decodes
+into the Mushroom collection, whose catalog contains the new source and
+follow-up with the exact authored reference. Unchanged Slate Edge then fails
+`decodeUnitRecordSync` on missing member `provenance`. The test stops at
+that refusal. It uses the native publisher and decoder and no fixture Unit
+conversion. [Publisher](../../../../../packages/surface/src/mushroom-publication.ts#L184)
+
+```sh
+/workspace/.bedr-offload/offload --node 24 bash -c '
+  . scripts/resource-lock-owner.sh &&
+  with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --dir packages/surface exec vitest run src/mushroom-hit-dice-installation.test.ts
+'
+```
+
+The production Unit catalog builder accepts SRD collections, and the MCP
+composition root supplies only the SRD collection. A reusable next seam would
+be typed installation of collection-owned members in the composed catalog
+while retaining ownership at collection level. Character acquisition would
+still need a supported grant. The existing public-tool fixture supplies the
+grants in its test host. [Catalog builder](../../../../../packages/surface/src/surface/unit-catalog-core.ts#L625) · [MCP composition](../../../../../packages/mcp/src/composition-root.ts#L65)
+
+## What earlier play establishes
+
+The [independent tool run](../contract-checks/README.md) already establishes
+exact payment and refusal of an unrelated optional 3d6 source on both MCP
+surfaces using fixture installation. The fixture attaches synthetic member
+provenance and sets Rogue grants in TypeScript. The
+[Quint bridge](../../../../../packages/battle-runtime/src/cunning-strike-source-pools.mbt.test.ts)
+also attaches synthetic member provenance before production Runtime replay.
+That parity evidence comes from the checked-in publication. This probe
+establishes fresh Dhall publication and its first native boundary. It adds
+no Core, Quint, or MCP play result.
