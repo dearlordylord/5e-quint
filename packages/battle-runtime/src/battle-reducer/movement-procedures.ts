@@ -247,17 +247,15 @@ function resolveMoveMount(
   input: MoveInput<"moveMount">,
 ): BattleResolutionResult {
   const ride = directedRide(input.state, input.subject.actorId);
-  const mountId = ride?.mount.combatantId;
   return ride === undefined ||
-    mountId === undefined ||
     !mountTurnHasLeft(input.state, ride, "move") ||
-    !combatantCanMoveInState(input.state, mountId)
+    !combatantCanMoveInState(input.state, ride.mount.combatantId)
     ? invalidResult(
         input.state,
         "staleSubject",
         "The mount can't be directed to move now.",
       )
-    : resolveMoveCommand(input, mountId);
+    : resolveMoveCommand(input, ride.mount.combatantId);
 }
 
 /** The movement of the current actor, or of the mount it directs. */

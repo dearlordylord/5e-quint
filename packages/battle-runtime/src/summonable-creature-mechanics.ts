@@ -272,7 +272,6 @@ function saveEffect(
         dc: cast.spellSaveDc,
         condition: "frightened",
         rangeFeet: movementFeet(target.rangeFeet),
-        until: "endOfSummonersNextTurn",
       }
     : null;
 }

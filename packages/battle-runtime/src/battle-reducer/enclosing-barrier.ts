@@ -15,6 +15,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 
 type CombatantsBattle = Pick<BattleState, "combatants">;
@@ -72,4 +73,14 @@ export function combatantIdsReachableBy(
   return combatantsReachableBy(state, actorId).map(
     ({ combatantId }) => combatantId,
   );
+}
+
+/** The creatures the actor can reach that aren't dead, itself too. */
+export function livingCombatantIdsReachableBy(
+  state: CombatantsBattle,
+  actorId: CombatantId,
+): readonly CombatantId[] {
+  return combatantsReachableBy(state, actorId)
+    .filter((combatant) => !zeroHpLifecycleIsTerminal(combatant))
+    .map(({ combatantId }) => combatantId);
 }

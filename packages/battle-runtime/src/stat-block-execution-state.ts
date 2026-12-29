@@ -595,13 +595,15 @@ export type BattleStatBlockRuntimeProcedure =
  */
 export type StatBlockBonusActionEffect =
   | {
-      /** One creature the user can see saves or has the condition. */
+      /**
+       * One creature the user can see saves or has the condition, until the
+       * next turn of the one who summoned the user ends.
+       */
       readonly kind: "savingThrowCondition";
       readonly ability: Ability;
       readonly dc: DifficultyClass;
       readonly condition: "frightened";
       readonly rangeFeet: MovementFeet;
-      readonly until: "endOfSummonersNextTurn";
     }
   | {
       readonly kind: "relocationWithRider";

@@ -8355,7 +8355,6 @@ const StatBlockBonusActionEffectProcedureSchema = Schema.Struct({
       dc: DifficultyClass,
       condition: Schema.Literal("frightened"),
       rangeFeet: MovementFeet,
-      until: Schema.Literal("endOfSummonersNextTurn"),
     }),
     Schema.Struct({
       kind: Schema.Literal("relocationWithRider"),
