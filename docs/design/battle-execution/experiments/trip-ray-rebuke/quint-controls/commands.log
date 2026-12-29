@@ -1,0 +1,10 @@
+v22.22.2
+case=drop-parent-events cwd=/tmp/dnd-1349-trip-ray-rebuke-mbt
+ env NO_COLOR=1 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 QUINT_SEED=1349 MBT_REACH_FILE=/tmp/1349-trip-ray-rebuke-mbt-controls/drop-parent-events.reach.ndjson pnpm --dir packages/battle-runtime run test:mbt:trip-ray-rebuke -t initNoTempHp --reporter=verbose --diff.contextLines=50
+case=drop-parent-events exit=1
+case=amount-as-hp-loss cwd=/tmp/dnd-1349-trip-ray-rebuke-mbt
+ env NO_COLOR=1 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 QUINT_SEED=1349 MBT_REACH_FILE=/tmp/1349-trip-ray-rebuke-mbt-controls/amount-as-hp-loss.reach.ndjson pnpm --dir packages/battle-runtime run test:mbt:trip-ray-rebuke -t initPartialTempHp --reporter=verbose --diff.contextLines=50
+case=amount-as-hp-loss exit=1
+case=clean-partial cwd=/tmp/dnd-1349-trip-ray-rebuke-mbt
+ env NO_COLOR=1 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 QUINT_SEED=1349 MBT_REACH_FILE=/tmp/1349-trip-ray-rebuke-mbt-controls/clean-partial.reach.ndjson pnpm --dir packages/battle-runtime run test:mbt:trip-ray-rebuke -t initPartialTempHp --reporter=verbose --diff.contextLines=50
+case=clean-partial exit=0

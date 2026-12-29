@@ -1,0 +1,54 @@
+v22.22.2
+10.29.3
+ef13c20c43f87b5837ed9ceafee78c14abf8ac77 eb4762dec7a7fd080ea627dcbeaf7f43aef90bd5 test(battle): freeze Tactical Shift Spike Growth Core Ray trial
+/tmp/dnd-1349-tactical-shift-core-return/packages/surface
+/tmp/dnd-1349-tactical-shift-core-return/packages/shared
+[broad-workspace-check] waiting: pnpm at 2026-12-29T04:23:24Z holder: 2026-12-29T04:23:14Z pid=1108427 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 44 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T04:35:40Z after 735827ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-core-return/packages/battle-runtime
+
+ ❯ src/tactical-shift-core-return.test.ts (1 test | 1 failed) 1486ms
+   × a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage 1484ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.test.ts > a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+AssertionError: expected { tag: 'settled', …(5) } to deeply equal { tag: 'needsHoles', …(5) }
+
+- Expected
++ Received
+
+  {
+-   "frontier": "interruptDecision",
+-   "hp": 18,
++   "frontier": "acts",
++   "hp": 26,
+    "movementSpentFeet": 0,
+    "speed": 30,
+-   "tag": "needsHoles",
+-   "trigger": "afterDamage",
++   "tag": "settled",
++   "trigger": null,
+  }
+
+ ❯ src/tactical-shift-core-return.test.ts:315:6
+    313|     trigger: frame?.trigger ?? null,
+    314|     ...fighterState(state),
+    315|   }).toEqual({
+       |      ^
+    316|     tag: "needsHoles",
+    317|     frontier: "interruptDecision",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:35:48
+   Duration  109.97s (transform 78.61s, setup 0ms, import 107.67s, tests 1.49s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-tactical-shift-core-return/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-core-return.test.ts --pool=threads --maxWorkers=1

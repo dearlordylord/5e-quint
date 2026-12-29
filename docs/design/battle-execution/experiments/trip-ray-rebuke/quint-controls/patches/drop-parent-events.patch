@@ -1,0 +1,13 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts b/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts
+index ec00835429..e0ae0673fd 100644
+--- a/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts
++++ b/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts
+@@ -437,7 +437,7 @@ export function maybeOpenSaveFailedAtPrimaryAttackDamageWindow(
+       trigger: "saveFailed",
+       targetId: input.failedSave.targetId,
+       sourceProcedureRef: input.failedSave.sourceProcedureRef,
+-      continuation: retainedAfterDamageSequence(sequence, sequence.events),
++      continuation: retainedAfterDamageSequence(sequence, []),
+     },
+     // The failed save is its own trigger, even when an earlier window's
+     // trigger was a failed save too.

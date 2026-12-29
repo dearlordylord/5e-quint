@@ -1,0 +1,24 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:trip-ray-rebuke /tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/trip-ray-rebuke.mbt.test.ts -t initPartialTempHp --reporter=verbose --diff.contextLines=50
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T03:56:13Z holder: 2026-12-29T03:55:08Z pid=945793 event=broad-workspace-check command=pnpm;2026-12-29T03:56:12Z pid=952230 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: vitest at 2026-12-29T04:00:37Z after 264367ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime
+
+ ↓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[mbt] battle-runtime-trip-ray-rebuke.mbt.qnt: 1 traces, cache hit 88 ms, simulation 295 ms, replay 1153 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+ ✓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp) 1547ms
+ ↓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  20:00:42
+   Duration  150.23s (transform 126.61s, setup 0ms, import 148.45s, tests 1.56s, environment 0ms)

@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp
+
+(node:1108897) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss)
+(node:1115261) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold) 90354ms
+   → MCP error -32001: Request timed out
+ · src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+McpError: MCP error -32001: Request timed out
+ ❯ Function.fromError ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.30.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/types.ts:2330:15
+ ❯ Timeout.timeoutHandler ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.30.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/shared/protocol.ts:1216:57
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: -32001, data: { timeout: 90000 } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (10)
+   Start at  20:23:16
+   Duration  140.08s (transform 37.27s, setup 0ms, import 49.30s, tests 90.45s, environment 0ms)
+
+close timed out after 10000ms
+Tests closed successfully but something prevents Vite server from exiting
+You can try to identify the cause by enabling "hanging-process" reporter. See https://vitest.dev/guide/reporters.html#hanging-process-reporter
+undefined
+/tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/selected-ray-public-admission.test.ts -t route core-cold --maxWorkers=1 --bail=1 --reporter=verbose

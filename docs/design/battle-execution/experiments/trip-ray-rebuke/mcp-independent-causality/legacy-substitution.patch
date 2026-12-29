@@ -1,0 +1,96 @@
+diff --git a/packages/battle-runtime/src/ordered-hit.ts b/packages/battle-runtime/src/ordered-hit.ts
+index e47a79aa56..96ae263712 100644
+--- a/packages/battle-runtime/src/ordered-hit.ts
++++ b/packages/battle-runtime/src/ordered-hit.ts
+@@ -37,7 +37,7 @@ export function* resolveOrderedHit<Step, Roll, Result>(
+   const roll = yield* operations.roll();
+   if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
+   yield* operations.defend(roll);
+-  if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
++  if (yield* operations.wouldHit(roll)) return yield* operations.miss(roll);
+
+   const offered = yield* operations.items(roll);
+   let items = offered;
+diff --git a/packages/mcp/src/trip-ray-rebuke-public.test.ts b/packages/mcp/src/trip-ray-rebuke-public.test.ts
+index 9cd8268f10..e07679d33a 100644
+--- a/packages/mcp/src/trip-ray-rebuke-public.test.ts
++++ b/packages/mcp/src/trip-ray-rebuke-public.test.ts
+@@ -5,7 +5,7 @@ import { join } from "node:path";
+ import { Schema } from "effect";
+ import { expect, test } from "vitest";
+ import { currentInterruptCheckpoint } from "../../battle-runtime/src/battle-reducer/battle-snapshot.ts";
+-import { resolveCoreReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
++import { resolveCandidateReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
+ import { EndBattleOutputSchema } from "./battle-tool-output.ts";
+ import {
+   createMcpApplicationServices,
+@@ -71,7 +71,7 @@ function coreRayServices(reopened: boolean) {
+     battleProcedureDependencies: new Map([
+       [
+         CORE_RAY_IMPLEMENTATION,
+-        rayResolver(() => false, resolveCoreReadiedSpell),
++        rayResolver(() => false, resolveCandidateReadiedSpell),
+       ],
+     ]),
+   });
+@@ -364,24 +364,16 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
+     const rayDice = await reply(rejected, "attackRoll", (hole) => ({
+       value: rayRoll(hole, 15),
+     }));
+-    const rayResponse = await reply(rayDice, "rolledDice", (hole) => {
+-      expect(hole.label).toBe("Spell damage (2d8-cold)");
+-      return { value: [{ results: [2, 2] }] };
+-    });
+-    const rayDamage = currentDamage(storedBattle());
+-    expect(rayDamage).toEqual({
+-      sourceId: WIZARD,
+-      targetId: ROGUE,
+-      amount: 4,
+-      hpLoss: 4,
+-      hit: expect.objectContaining({ total: expect.any(Number) }),
+-    });
+-    expect(hp(rayResponse, ROGUE)).toBe(rogueHp - 4);
+-    const originalResponse = await decline(
+-      rayResponse,
+-      ROGUE,
+-      envelope(rayAttack).frontier.replaySubject,
++    const originalResponse = rayDice;
++    const afterMiss = envelope(originalResponse).frontier;
++    assert(
++      afterMiss.decisionHole?.trigger === "afterDamage",
++      "Expected original Rebuke immediately after Ray miss, got " +
++        afterMiss.kind +
++        ":" +
++        (afterMiss.holes?.map(({ kind }) => kind).join(",") ?? ""),
+     );
++    expect(hp(originalResponse, ROGUE)).toBe(rogueHp);
+     expect(currentDamage(storedBattle())).toEqual(tripDamage);
+     expect(hp(originalResponse, WARLOCK)).toBe(warlockHp - tripLoss);
+     const rebuke = await react(
+@@ -410,7 +402,7 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
+       envelope(rebuke).frontier.replaySubject,
+     );
+     expect(final.operation.result.result?.tag).toBe("resolved");
+-    expect(hp(final, ROGUE)).toBe(rogueHp - 9);
++    expect(hp(final, ROGUE)).toBe(rogueHp - 5);
+     expect(hp(final, WARLOCK)).toBe(warlockHp - tripLoss);
+     expect(creature(final, ROGUE).reactionAvailable).toBe(true);
+     expect(creature(final, WARLOCK).reactionAvailable).toBe(false);
+@@ -437,6 +429,8 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
+     const next = await advanceTurn(host, surface, playSessionId, final, ROGUE);
+     expect(envelope(next).checkpoint.currentActorId).toBe(WARLOCK);
+     expect(creature(next, WARLOCK).reactionAvailable).toBe(true);
++    // Steady Aim has expired, and the Wizard has not started their next turn.
++    expect(creature(next, ROGUE).movement.speedFeet).toBe(30);
+     const ended = await call("end_battle");
+     expect(ended.isError, JSON.stringify(ended)).not.toBe(true);
+     const output = Schema.decodeUnknownSync(
+@@ -452,7 +446,7 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
+           )?.characterId,
+           session: expect.objectContaining({
+             tag: "available",
+-            hitPoints: { tag: "positive", currentHp: rogueHp - 9, tempHp: 0 },
++            hitPoints: { tag: "positive", currentHp: rogueHp - 5, tempHp: 0 },
+           }),
+         }),
+         expect.objectContaining({

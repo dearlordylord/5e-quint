@@ -1,0 +1,80 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:trip-ray-rebuke /tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/trip-ray-rebuke.mbt.test.ts -t initPartialTempHp --reporter=verbose --diff.contextLines=50
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T03:54:12Z holder: unknown
+[mbt-proof-check] acquired: vitest at 2026-12-29T03:54:12Z after 630ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime
+
+ ↓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+ × src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp) 5139ms
+   → expected { actor: 'R', …(16) } to deeply equal { actor: 'R', …(16) }
+ ↓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+AssertionError: expected { actor: 'R', …(16) } to deeply equal { actor: 'R', …(16) }
+
+- Expected
++ Received
+
+  {
+    "actionSpent": true,
+    "actor": "R",
+    "frontier": "afterDamage:V:castTriggeredReactionSpell",
+    "prone": true,
+    "receipt": {
+      "amount": 18,
+      "hitNaturalD20": 9,
+      "hitTotal": 15,
+-     "hpLoss": 8,
++     "hpLoss": 18,
+      "source": "R",
+      "target": "V",
+    },
+    "rogueHp": 26,
+    "rogueReaction": true,
+    "rogueSlots": 0,
+    "rogueSpeedDelta": -10,
+    "warlockHp": 16,
+    "warlockReaction": true,
+    "warlockSlots": 0,
+    "warlockTempHp": 0,
+    "wizardConcentrating": false,
+    "wizardReaction": false,
+    "wizardReady": false,
+    "wizardSlots": 0,
+  }
+
+ ❯ Object.compareState src/trip-ray-rebuke.mbt.test.ts:652:24
+    650|       needsAllSteps: true,
+    651|       stateCheck: stateCheck(decodeView, (expected, actual) => {
+    652|         expect(actual).toEqual(expected);
+       |                        ^
+    653|         return true;
+    654|       }),
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/state-check.ts:47:25
+ ❯ IteratorImpl.~effect/Effect/successCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ PrimitiveImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1041:30
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  19:54:14
+   Duration  116.69s (transform 88.06s, setup 0ms, import 110.88s, tests 5.14s, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

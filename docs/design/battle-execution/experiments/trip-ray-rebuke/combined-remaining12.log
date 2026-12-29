@@ -1,0 +1,44 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp
+
+(node:1124843) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during slotted Grease 22416ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster decline Shield during slotted Grease 40017ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets other-shield-caster accept Shield during slotted Grease 45320ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during free Grease 47708ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during slotted Grease 38297ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster decline Shield during slotted Grease 36930ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets other-shield-caster accept Shield during slotted Grease 45743ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during free Grease 57575ms
+ × src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen 167211ms
+   → Test timed out in 90000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ · src/trip-ray-rebuke-public.test.ts > chatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen
+ · src/trip-ray-rebuke-public.test.ts > regular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points
+ · src/trip-ray-rebuke-public.test.ts > regular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+Error: Test timed out in 90000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/trip-ray-rebuke-public.test.ts:51:42
+     49| } from "./trip-ray-rebuke-public.test-support.ts";
+     50|
+     51| test.each(["regular", "chatgpt"] as const)(
+       |                                          ^
+     52|   "%s preserves Trip's damage response through a selected Core Ray and…
+     53|   (surface) => playTripRayRebuke(surface, 0),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 8 passed (12)
+   Start at  20:25:50
+   Duration  587.88s (transform 65.81s, setup 0ms, import 85.96s, tests 501.28s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/suspended-grease-shield-play.test.ts src/trip-ray-rebuke-public.test.ts --maxWorkers=1 --bail=1 --reporter=verbose
