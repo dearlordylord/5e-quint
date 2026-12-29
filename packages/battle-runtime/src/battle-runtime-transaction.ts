@@ -3101,7 +3101,7 @@ function settleSelectedProcedureOperation(
     procedureRoute,
     procedureSelection,
   });
-  if (!called)
+  if (!called && result.tag !== "defect")
     return transactionDefectResult(
       invalidTransactionResolution(
         input.session,
@@ -3232,6 +3232,15 @@ function settleTransactionOperation(
       invalidTransactionResolution(input.session, selected.failure),
       { tag: "selectedProcedureDependencyUnavailable" },
     );
+  if (
+    coreWait !== undefined &&
+    (input.procedureSelection !== undefined || selected.success !== undefined)
+  ) {
+    return selectedCoreWaitDefect(
+      input.session,
+      "A second selected procedure cannot begin while Core is waiting for its native response.",
+    );
+  }
   const routedInput = transactionOperationWithProcedureRoute(
     input,
     inheritedProcedureRoute === undefined || coreWait === undefined
@@ -3258,31 +3267,55 @@ function settleTransactionOperation(
     );
   if (resuming && completed.resolution.tag === "invalid")
     return selectedCoreWaitDefect(input.session, completed.resolution.message);
-  const resolution = rebaseResolutionToSession(
-    completed.resolution,
-    input.session,
-  );
-  if (
-    invocation &&
-    resolution.tag === "resolved" &&
-    resolution.session.state.interruptStack.length === 0
-  )
-    return settleInvocationReturn(resolution, invocation);
-  const result = rememberPendingTransactionStep(
-    routedInput,
-    operation,
-    settleValidatedBattleRuntimeResolution({
-      ...routedInput,
-      resolution,
-      pendingData,
-    }),
-  );
-  return rememberPendingProcedureRoute(
-    routedInput,
-    result,
-    resuming ? undefined : coreWait,
-    completed.kind === "corePause" ? completed.control : undefined,
-  );
+  const settleCompletion = (): BattleRuntimeInvocationResult => {
+    const resolution = rebaseResolutionToSession(
+      completed.resolution,
+      input.session,
+    );
+    if (
+      invocation &&
+      resolution.tag === "resolved" &&
+      resolution.session.state.interruptStack.length === 0
+    )
+      return settleInvocationReturn(resolution, invocation);
+    const result = rememberPendingTransactionStep(
+      routedInput,
+      operation,
+      settleValidatedBattleRuntimeResolution({
+        ...routedInput,
+        resolution,
+        pendingData,
+      }),
+    );
+    return rememberPendingProcedureRoute(
+      routedInput,
+      result,
+      resuming ? undefined : coreWait,
+      completed.kind === "corePause" ? completed.control : undefined,
+    );
+  };
+  if (!resuming) return settleCompletion();
+  try {
+    const result = settleCompletion();
+    if (result.tag === "defect") {
+      return transactionDefectResult(
+        invalidTransactionResolution(
+          input.session,
+          "The selected Core return failed final settlement.",
+        ),
+        result.issue,
+      );
+    }
+    return result.tag === "invalid"
+      ? selectedCoreWaitDefect(input.session, result.resolution.message)
+      : result;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return selectedCoreWaitDefect(
+      input.session,
+      `Selected Core settlement failed: ${message}`,
+    );
+  }
 }
 
 function resumeSelectedCoreCall(
