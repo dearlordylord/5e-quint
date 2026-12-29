@@ -136,12 +136,14 @@ const actions = {
 
 const D = combatantId("shift-quint-druid");
 const W = combatantId("shift-quint-wizard");
+const V = combatantId("shift-quint-second-wizard");
 const F = combatantId("shift-quint-fighter");
 const implementationId = "lab1349/tactical-shift-core-ray-mbt";
 
 function role(id: CombatantId | undefined) {
   if (id === D) return "Druid";
   if (id === W) return "Wizard";
+  if (id === V) return "Wizard B";
   if (id === F) return "Fighter";
   throw new Error(`Unknown battle participant ${id}.`);
 }
@@ -162,7 +164,21 @@ function initialBattle(
   maxHp: number,
   tempHp: number,
   withDamageReaction = false,
+  twoWizards = false,
 ) {
+  const wizard = (id: CombatantId, initiative: number) =>
+    characterSeed({
+      combatantId: id,
+      initiative,
+      attack: null,
+      classLevels: [{ className: "wizard", level: 1 }],
+      d20Statistics: testCharacterD20Statistics({ int: 16 }),
+      spellcasting: wizardSpellcasting({
+        cantrips: [spellRecord("ray_of_frost")],
+        preparedSpells: [],
+        spellSlots: [{ spellLevel: 1, count: 2 }],
+      }),
+    });
   return startBattleSessionRight({
     battleId: battleId("tactical-shift-spike-ray-quint"),
     combatants: [
@@ -182,18 +198,8 @@ function initialBattle(
           ],
         }),
       }),
-      characterSeed({
-        combatantId: W,
-        initiative: 15,
-        attack: null,
-        classLevels: [{ className: "wizard", level: 1 }],
-        d20Statistics: testCharacterD20Statistics({ int: 16 }),
-        spellcasting: wizardSpellcasting({
-          cantrips: [spellRecord("ray_of_frost")],
-          preparedSpells: [],
-          spellSlots: [{ spellLevel: 1, count: 2 }],
-        }),
-      }),
+      wizard(W, 15),
+      ...(twoWizards ? [wizard(V, 12)] : []),
       characterSeed({
         combatantId: F,
         initiative: 10,
@@ -257,10 +263,20 @@ const resolveRay: BattleProcedureRoute["resolve"] = ({
   return resolveCoreReadiedSpell({ ...input, subject }, interruptRouteOptions);
 };
 
-function tacticalShiftFixture(withDamageReaction = false) {
+function tacticalShiftFixture(
+  withDamageReaction = false,
+  twoWizards = false,
+  resolveSelectedRay = resolveRay,
+) {
   return () => {
     let session: BattleRuntimeSession;
     let transaction: BattlePendingTransaction | null = null;
+    let publishedFrontier:
+      | Extract<
+          BattleRuntimeTransactionResult,
+          { tag: "needsHoles" }
+        >["resolution"]["envelope"]["frontier"]
+      | null = null;
     let movementCount = 0;
     let movementCost = 0;
     let secondWind: Extract<BattleSubject, { tag: "unitFeature" }> | null =
@@ -271,9 +287,16 @@ function tacticalShiftFixture(withDamageReaction = false) {
     > | null = null;
     let rayResolverCalls = 0;
     let rayDamage: BattleFill | undefined;
+    let firstResponse:
+      | {
+          session: BattleRuntimeSession;
+          transaction: BattlePendingTransaction;
+          decline: BattleRuntimeTransactionOperation;
+        }
+      | undefined;
     const selectedRay: BattleProcedureRoute["resolve"] = (args) => {
       rayResolverCalls++;
-      return resolveRay(args);
+      return resolveSelectedRay(args);
     };
 
     function frontier() {
@@ -308,6 +331,13 @@ function tacticalShiftFixture(withDamageReaction = false) {
       }
       session = result.resolution.session;
       transaction = result.tag === "settled" ? null : result.transaction;
+      if (twoWizards) {
+        publishedFrontier =
+          result.tag === "needsHoles"
+            ? result.resolution.envelope.frontier
+            : null;
+        expect(frontier()).toEqual(publishedFrontier);
+      }
       if (result.resolution.tag === "resolved") {
         for (const move of result.resolution.movements ?? []) {
           expect(move).toMatchObject({ moverId: F, spendsTurnMovement: false });
@@ -390,9 +420,9 @@ function tacticalShiftFixture(withDamageReaction = false) {
       return next;
     }
 
-    return {
+    const fixture = {
       initOrdinaryHit: () => {
-        session = initialBattle(40, 0, withDamageReaction);
+        session = initialBattle(40, 0, withDamageReaction, twoWizards);
       },
       initBufferedHit: () => {
         session = initialBattle(25, 2);
@@ -412,11 +442,11 @@ function tacticalShiftFixture(withDamageReaction = false) {
         expect(spikeArea().sourceProcedureRef).toBe(cast.subject.procedureRef);
       },
       doDruidEndTurn: () => endTurn(D),
-      doReadyRay() {
+      readyRay(caster: CombatantId) {
         start(
           findAct(session, {
             tag: "actionSpell",
-            actorId: W,
+            actorId: caster,
             invocation: cantripSpellInvocationRef(
               "ray_of_frost",
               "spellAttackDamage",
@@ -426,6 +456,7 @@ function tacticalShiftFixture(withDamageReaction = false) {
           }).subject,
         );
       },
+      endTurn,
       doWizardEndTurn: () => endTurn(W),
       doOfferSecondWind() {
         const offered = discoverBattleActs(session).find(
@@ -526,10 +557,18 @@ function tacticalShiftFixture(withDamageReaction = false) {
           }),
         );
       },
-      doTargetRay() {
-        expect(ordinary().replaySubject).toEqual(ray);
+      targetRay(caster: CombatantId) {
+        if (caster === W) {
+          expect(ordinary().replaySubject).toEqual(ray);
+        } else {
+          expect(ordinary().replaySubject).toMatchObject({
+            tag: "runtimeCommand",
+            command: "releaseReadiedSpell",
+            readiedSpellCasterId: caster,
+          });
+        }
         const targetHole = hole("targetChoice");
-        const target = spellTargetFill(targetHole, "ray_of_frost", W, F);
+        const target = spellTargetFill(targetHole, "ray_of_frost", caster, F);
         answer(
           withDamageReaction
             ? {
@@ -537,7 +576,7 @@ function tacticalShiftFixture(withDamageReaction = false) {
                 spatialFacts: [
                   ...(target.spatialFacts ?? []),
                   ...damageSourceFactsAsAsked(targetHole, {
-                    nearSourceId: W,
+                    nearSourceId: caster,
                     reactorIds: [F],
                     reactorSeesSource: true,
                   }),
@@ -545,6 +584,166 @@ function tacticalShiftFixture(withDamageReaction = false) {
               }
             : target,
         );
+      },
+      declineOuterSecondRay() {
+        assertPendingParent();
+        const decision = rebukeDecision();
+        expect(decision.choices.map(interruptChoiceResponderId)).toContain(V);
+        submit({
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(decision.decisionHole, {
+            kind: "decline",
+            responderId: V,
+          }),
+        });
+      },
+      selectSecondRay() {
+        const next = rebukeDecision();
+        const checkpoint = currentInterruptCheckpoint(session.state);
+        expect(
+          checkpoint?.trigger === "afterDamage" && checkpoint.damageResult,
+        ).toMatchObject({ sourceId: W, targetId: F, amount: 4 });
+        if (transaction === null)
+          throw new Error("Expected the native response to Wizard A's Ray.");
+        firstResponse = {
+          session,
+          transaction,
+          decline: {
+            kind: "interruptDecision",
+            fill: interruptDecisionFill(next.decisionHole, {
+              kind: "decline",
+              responderId: F,
+            }),
+          },
+        };
+        const choice = next.choices.find(
+          (offered) =>
+            offered.kind === "nestedProcedure" &&
+            offered.subject.command === "releaseReadiedSpell" &&
+            offered.subject.readiedSpellCasterId === V,
+        );
+        if (
+          choice?.kind !== "nestedProcedure" ||
+          choice.subject.command !== "releaseReadiedSpell"
+        )
+          throw new Error(
+            "Expected Wizard B's held Ray after Wizard A damaged the Fighter.",
+          );
+        const subject = choice.subject;
+        accept(
+          settleBattleRuntimeTransaction({
+            session,
+            transaction,
+            operation: {
+              kind: "interruptDecision",
+              fill: interruptDecisionFill(next.decisionHole, {
+                kind: "resolve",
+                responderId: V,
+                choice: {
+                  kind: "releaseReadiedSpell",
+                  procedureRef: subject.procedureRef,
+                  fills: [],
+                },
+              }),
+            },
+            interruptProcedureDeployment: {
+              selectOfferedInterruptProcedure: (offered) =>
+                sameBattleSubject(subject, offered)
+                  ? implementationId
+                  : undefined,
+              dependencies: new Map([[implementationId, selectedRay]]),
+            },
+          }),
+        );
+      },
+      restoreSecondRayAttack() {
+        const pending = ordinary();
+        const retained = Result.getOrThrow(
+          retainBattleRuntimeContinuation(session, transaction),
+        );
+        ({ session, transaction } = Result.getOrThrow(
+          restoreBattleRuntimeContinuation(
+            structuredClone(retained),
+            undefined,
+            new Map([[implementationId, selectedRay]]),
+          ),
+        ));
+        expect(ordinary()).toEqual(pending);
+        expect(ordinary().replaySubject).toMatchObject({
+          tag: "runtimeCommand",
+          command: "releaseReadiedSpell",
+          readiedSpellCasterId: V,
+        });
+      },
+      rejectMissWithUnaskedDamage({ natural }: { readonly natural: number }) {
+        const pending = ordinary();
+        const before = session.state;
+        if (rayDamage === undefined)
+          throw new Error("Expected Wizard A's accepted damage fill.");
+        const refused = settleBattleRuntimeTransaction({
+          session,
+          transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: pending.replaySubject,
+            fills: [
+              attackRollFill(hole("attackRoll"), {
+                naturalD20: natural,
+                total: natural + 5,
+              }),
+              rayDamage,
+            ],
+          },
+        });
+        if (refused.tag !== "invalid" || refused.transaction === null)
+          throw new Error(
+            `Expected refusal of unasked damage after a miss; got ${refused.tag}.`,
+          );
+        session = refused.resolution.session;
+        transaction = refused.transaction;
+        expect(session.state).toEqual(before);
+        expect(ordinary()).toEqual(pending);
+      },
+      rejectPreviousResponse() {
+        if (firstResponse === undefined)
+          throw new Error("Expected Wizard A's original response pair.");
+        const refused = settleBattleRuntimeTransaction({
+          session: firstResponse.session,
+          transaction: firstResponse.transaction,
+          operation: firstResponse.decline,
+        });
+        expect(refused).toMatchObject({
+          tag: "defect",
+          issue: { tag: "foreignTransaction" },
+        });
+      },
+      getNestedRayFrontier() {
+        // The operation has to publish the matching prompt, as well as retain it.
+        expect(frontier()).toEqual(publishedFrontier);
+        const next = publishedFrontier;
+        if (next?.kind === "holes") {
+          const subject = next.replaySubject;
+          if (
+            subject.tag !== "runtimeCommand" ||
+            subject.command !== "releaseReadiedSpell"
+          )
+            throw new Error("Expected an ordinary selected Ray question.");
+          return `${role(subject.readiedSpellCasterId)}:${next.holes.map(({ kind }) => kind).join(",")}`;
+        }
+        if (next?.kind !== "interruptDecision") return "settled";
+        const choices = next.choices.map(
+          (choice) =>
+            `${role(interruptChoiceResponderId(choice))}:${choice.kind === "nestedProcedure" ? choice.subject.command : choice.kind}`,
+        );
+        return [next.trigger, ...choices.sort()].join(":");
+      },
+      getSecondWizard() {
+        return {
+          secondWizardReaction: creature(session, V).reactionAvailable,
+          secondWizardReady: session.state.readiedSpells.has(V),
+          secondWizardConcentrating:
+            creature(session, V).concentration !== null,
+        };
       },
       doRestoreRay() {
         const attack = hole("attackRoll");
@@ -758,6 +957,11 @@ function tacticalShiftFixture(withDamageReaction = false) {
           receipt: damageReceipt(damage),
         };
       },
+    };
+    return {
+      ...fixture,
+      doReadyRay: () => fixture.readyRay(W),
+      doTargetRay: () => fixture.targetRay(W),
     };
   };
 }
@@ -987,3 +1191,211 @@ it(
   },
   MBT_TEST_TIMEOUT_MS,
 );
+
+const nestedActions = {
+  initMiss: {},
+  initHit: {},
+  doSelectSecondRay: {},
+  doTargetSecondRay: {},
+  doRestoreSecondRayAttack: {},
+  doRejectMissWithUnaskedDamage: { natural: mbtPickSchemas.int },
+  doMissSecondRay: { natural: mbtPickSchemas.int },
+  doHitSecondRay: { natural: mbtPickSchemas.int },
+  doRollSecondRayDamage: { cold: mbtPickSchemas.int },
+  doRejectPreviousResponse: {},
+  doRestoreSecondRayResponse: {},
+  doDeclineSecondRayResponse: {},
+  doDeclineFirstRayResponse: {},
+  doFighterEndTurn: {},
+} as const;
+
+function decodeNestedView(raw: unknown) {
+  const view = quintRecordField(quintStateRecord(raw), "view");
+  const count = (field: string) => numberFromQuintInt(view[field], field);
+  return {
+    actor: stringField(view, "actor"),
+    frontier: stringField(view, "frontier"),
+    damageSource: stringField(view, "damageSource"),
+    hp: count("hp"),
+    speed: count("speed"),
+    movementCount: count("movementCount"),
+    movementCost: count("movementCost"),
+    normalMoveBudget: count("normalMoveBudget"),
+    bonusAvailable: booleanField(view, "bonusAvailable"),
+    secondWindUses: count("secondWindUses"),
+    wizardReaction: booleanField(view, "wizardReaction"),
+    secondWizardReaction: booleanField(view, "secondWizardReaction"),
+    secondWizardReady: booleanField(view, "secondWizardReady"),
+    secondWizardConcentrating: booleanField(view, "secondWizardConcentrating"),
+    druidConcentrating: booleanField(view, "druidConcentrating"),
+    parentReads: quintList(view.parentReads, "parentReads").map((read) => {
+      const fields = quintStateRecord(read);
+      return {
+        caster: stringField(fields, "caster"),
+        hp: numberFromQuintInt(fields.hp, "parent read HP"),
+        speed: numberFromQuintInt(fields.speed, "parent read Speed"),
+        movementSpent: numberFromQuintInt(
+          fields.movementSpent,
+          "parent read movement spent",
+        ),
+      };
+    }),
+  };
+}
+
+for (const { init, maxSteps } of [
+  { init: "initMiss", maxSteps: 6 },
+  { init: "initHit", maxSteps: 9 },
+] as const) {
+  it(
+    `matches Quint when two selected Core Ready Rays nest (${init})`,
+    async ({ onTestFinished }) => {
+      const execute = attackExecution.executeCandidateAttack;
+      type Program = Parameters<typeof execute>[0];
+      let parentReads: ReturnType<typeof decodeNestedView>["parentReads"] = [];
+      let executingCaster: CombatantId | undefined;
+      let admittedSecondCore = false;
+      const fixtureForNestedRay = tacticalShiftFixture(
+        init === "initHit",
+        true,
+        (args) => {
+          const subject = args.input.subject;
+          if (
+            subject.tag !== "runtimeCommand" ||
+            subject.command !== "releaseReadiedSpell"
+          )
+            throw new Error(
+              "The selected route must execute an admitted Ready Ray.",
+            );
+          const previous = executingCaster;
+          executingCaster = subject.readiedSpellCasterId;
+          try {
+            return resolveRay(args);
+          } finally {
+            executingCaster = previous;
+          }
+        },
+      );
+
+      function* caller(child: Program, caster: CombatantId): Program {
+        const result = yield* child;
+        const world = (yield {
+          kind: "read",
+          query: fighterWorld,
+        }) as ReturnType<typeof fighterWorld>;
+        parentReads.push({ caster: role(caster), ...world });
+        return result;
+      }
+
+      const host = vi
+        .spyOn(attackExecution, "executeCandidateAttack")
+        .mockImplementation((child, state, applyDamage) => {
+          const caster = executingCaster;
+          if (caster === undefined)
+            throw new Error("Expected the admitted Ready Ray caster.");
+          if (caster === V) admittedSecondCore = true;
+          // The miss checks the waiting A caller. A rejected terminal B prefix can
+          // run disposable B computations, while both damage responses bind live callers.
+          const program =
+            caster === V && init === "initMiss" ? child : caller(child, caster);
+          return execute(program, state, applyDamage);
+        });
+      onTestFinished(() => host.mockRestore());
+
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-nested-core-ready-rays.mbt.qnt",
+        ),
+        init,
+        step: "step",
+        driver: defineDriver(nestedActions, () => {
+          const fixture = fixtureForNestedRay();
+          parentReads = [];
+          admittedSecondCore = false;
+          function start() {
+            fixture.initOrdinaryHit();
+            fixture.doCastSpikeGrowth();
+            fixture.doDruidEndTurn();
+            fixture.doReadyRay();
+            fixture.doWizardEndTurn();
+            fixture.readyRay(V);
+            fixture.endTurn(V);
+            fixture.doOfferSecondWind();
+            fixture.doRollHealing({ healingDie: 3 });
+            fixture.doUseSecondWind();
+            fixture.doChooseMoveFirst();
+            fixture.doMoveThroughSpikes();
+            fixture.doRollSpikeDamage({ firstSpikeDie: 2, secondSpikeDie: 2 });
+            fixture.declineOuterSecondRay();
+            fixture.doReleaseRay();
+            fixture.doTargetRay();
+            fixture.doCorrectRayAttack({ natural: 15 });
+            fixture.doRollRayDamage({ cold: 4 });
+          }
+          function secondAttack(picks: { readonly natural: number }) {
+            admittedSecondCore = false;
+            fixture.doCorrectRayAttack(picks);
+            expect(admittedSecondCore).toBe(true);
+          }
+          return {
+            initMiss: start,
+            initHit: start,
+            doSelectSecondRay: fixture.selectSecondRay,
+            doTargetSecondRay: () => fixture.targetRay(V),
+            doRestoreSecondRayAttack: fixture.restoreSecondRayAttack,
+            doRejectMissWithUnaskedDamage: fixture.rejectMissWithUnaskedDamage,
+            doMissSecondRay: secondAttack,
+            doHitSecondRay: secondAttack,
+            doRollSecondRayDamage: fixture.doRollRayDamage,
+            doRejectPreviousResponse: fixture.rejectPreviousResponse,
+            doRestoreSecondRayResponse: fixture.restoreRebuke,
+            doDeclineSecondRayResponse: fixture.declineRebuke,
+            doDeclineFirstRayResponse: fixture.declineRebuke,
+            doFighterEndTurn: fixture.doFighterEndTurn,
+            getState() {
+              const {
+                actor,
+                hp,
+                speed,
+                movementCount,
+                movementCost,
+                normalMoveBudget,
+                bonusAvailable,
+                secondWindUses,
+                wizardReaction,
+                druidConcentrating,
+              } = fixture.getState();
+              const frontier = fixture.getNestedRayFrontier();
+              return {
+                actor,
+                frontier,
+                damageSource: frontier.startsWith("afterDamage:")
+                  ? fixture.getCurrentDamageReceipt().source
+                  : "",
+                hp,
+                speed,
+                movementCount,
+                movementCost,
+                normalMoveBudget,
+                bonusAvailable,
+                secondWindUses,
+                wizardReaction,
+                ...fixture.getSecondWizard(),
+                druidConcentrating,
+                parentReads,
+              };
+            },
+          };
+        }),
+        maxSteps,
+        needsAllSteps: true,
+        stateCheck: stateCheck(decodeNestedView, (expected, actual) => {
+          expect(actual).toEqual(expected);
+          return true;
+        }),
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+}
