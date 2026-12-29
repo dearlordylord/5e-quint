@@ -979,7 +979,10 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
     refused.transaction,
     refused.resolution.session,
   );
-  expect(refused.resolution.envelope).toEqual(refusedEnvelope);
+  expect(refusedEnvelope).toEqual({
+    tag: "valid",
+    envelope: refused.resolution.envelope,
+  });
   expect(refusedEnvelope).toEqual(
     battlePendingTransactionEnvelopeForSession(
       firstPause.transaction,
