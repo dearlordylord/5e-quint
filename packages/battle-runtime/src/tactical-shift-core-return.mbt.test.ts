@@ -13,7 +13,6 @@ import {
   battleActUnitPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
-import type { BattleMechanicalFrontier } from "./battle-mechanical-frontier.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
@@ -272,7 +271,12 @@ function tacticalShiftFixture(
   return () => {
     let session: BattleRuntimeSession;
     let transaction: BattlePendingTransaction | null = null;
-    let publishedFrontier: BattleMechanicalFrontier | null = null;
+    let publishedFrontier:
+      | Extract<
+          BattleRuntimeTransactionResult,
+          { tag: "needsHoles" }
+        >["resolution"]["envelope"]["frontier"]
+      | null = null;
     let movementCount = 0;
     let movementCost = 0;
     let secondWind: Extract<BattleSubject, { tag: "unitFeature" }> | null =
@@ -329,13 +333,10 @@ function tacticalShiftFixture(
       transaction = result.tag === "settled" ? null : result.transaction;
       if (twoWizards) {
         publishedFrontier =
-          result.tag === "needsHoles" ? result.frontier : null;
-        if (result.tag === "needsHoles") {
-          expect(result.resolution.envelope.frontier).toEqual(
-            publishedFrontier,
-          );
-          expect(frontier()).toEqual(publishedFrontier);
-        }
+          result.tag === "needsHoles"
+            ? result.resolution.envelope.frontier
+            : null;
+        expect(frontier()).toEqual(publishedFrontier);
       }
       if (result.resolution.tag === "resolved") {
         for (const move of result.resolution.movements ?? []) {
