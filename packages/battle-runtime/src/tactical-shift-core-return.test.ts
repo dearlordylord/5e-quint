@@ -655,7 +655,7 @@ test.for(["miss", "unasked damage"] as const)(
   "a selected Ready Ray returns only after an accepted miss (%s)",
   (scenario, { onTestFinished }) => {
     const { ray, targeted, attack } = targetReadyRay(
-      openSpikeRoll(startFighterTurn()),
+      openSpikeRoll(startFighterTurn(true)),
     );
     const hit = answer(
       targeted,
@@ -744,11 +744,11 @@ test("a selected Core return cannot publish a session that failed final settleme
     tag: "defect",
     issue: { tag: "emptyActsAtSettledPoint" },
   });
-  expect(failed.resolution.session).toBe(pending.session);
   expect(fighterState(failed.resolution.session.state)).toMatchObject({
     hp: 14,
     speed: 20,
   });
+  expect(failed.resolution.session).toBe(pending.session);
   const used = settleBattleRuntimeTransaction({ ...pending, operation });
   expect(used).toMatchObject({
     tag: "defect",
