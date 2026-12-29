@@ -89,14 +89,18 @@ const fighterWishes: CharacterWishes = {
 };
 
 async function startGame(table: Table, surface: Surface) {
-  const druidId = await createsCharacter(table, spikeDruid);
-  const wizardId = await createsCharacter(table, {
-    ...rayWizard,
-    options: rayWizard.options.map((option) =>
-      option === "background_soldier" ? "background_sage" : option,
-    ),
-  });
-  const fighterId = await createsCharacter(table, fighterWishes);
+  const druidId = await createsCharacter(table, spikeDruid, "replies");
+  const wizardId = await createsCharacter(
+    table,
+    {
+      ...rayWizard,
+      options: rayWizard.options.map((option) =>
+        option === "background_soldier" ? "background_sage" : option,
+      ),
+    },
+    "replies",
+  );
+  const fighterId = await createsCharacter(table, fighterWishes, "replies");
   const sheet = await characterSheet(table, fighterId);
   expect(sheet.currentHp).toBe(sheet.hitPointMaximum);
   expect(sheet.resources).toContainEqual(SHIELD_FREE_CAST);
