@@ -18,6 +18,7 @@ import {
 import {
   validateRolledDiceFillForDiceExpr,
   type BattleAfterDamageEvent,
+  type BattleDamageResult,
   type BattleResolutionResult,
   type BattleCreatureState,
   type CharacterBattleCreatureState,
@@ -553,6 +554,7 @@ type AttributedDamageResult =
       readonly consumed: number;
       readonly consumedRelationships?: readonly BattleFill[];
       readonly secondaryDamageEvent?: BattleAfterDamageEvent;
+      readonly damageResult?: BattleDamageResult;
       readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
     }
   | {
@@ -624,12 +626,18 @@ export function settleAttributedCreatureDamage(
     fills,
   });
   if (related.tag !== "ok") return related;
-  const consumedRelationships = related.consumedFills;
-  const state = related.state;
+  const { state, damageResult, consumedFills: consumedRelationships } = related;
   if (offer === undefined)
-    return { tag: "settled", state, consumed: 0, consumedRelationships };
+    return {
+      tag: "settled",
+      state,
+      consumed: 0,
+      consumedRelationships,
+      damageResult,
+    };
   return settleMarkedDamageConsequence({
     state,
+    damageResult,
     offer,
     occurrence: prepared.occurrence,
     fills,
@@ -642,6 +650,7 @@ export function settleAttributedCreatureDamage(
 
 function settleMarkedDamageConsequence(input: {
   readonly state: BattleState;
+  readonly damageResult: BattleDamageResult;
   readonly offer: MarkedSecondaryDamageOffer;
   readonly occurrence: BattleHoleId;
   readonly fills: readonly BattleFill[];
@@ -652,6 +661,7 @@ function settleMarkedDamageConsequence(input: {
 }): AttributedDamageResult {
   const {
     state,
+    damageResult,
     offer,
     occurrence,
     fills,
@@ -673,6 +683,7 @@ function settleMarkedDamageConsequence(input: {
       state,
       consumed: markedFills.length,
       consumedRelationships,
+      damageResult,
     };
   if (selection.tag !== "damage") return selection;
   if (timing === "afterPrimaryReaction") {
@@ -681,6 +692,7 @@ function settleMarkedDamageConsequence(input: {
       state,
       consumed: markedFills.length,
       consumedRelationships,
+      damageResult,
       deferredMarkedSecondary: {
         featureRef: selection.featureRef,
         ownerId: selection.ownerId,
@@ -696,7 +708,12 @@ function settleMarkedDamageConsequence(input: {
   }
   const secondary = settleMarkedSecondaryHit(state, selection, spatialFacts);
   return secondary.tag === "settled"
-    ? { ...secondary, consumed: markedFills.length, consumedRelationships }
+    ? {
+        ...secondary,
+        consumed: markedFills.length,
+        consumedRelationships,
+        damageResult,
+      }
     : secondary;
 }
 

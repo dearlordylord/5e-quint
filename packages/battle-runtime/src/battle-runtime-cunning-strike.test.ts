@@ -47,7 +47,10 @@ import {
   castFlyAndAdvanceToCasterTurnForTest,
   requireActorAdmittedSpellActForTest,
 } from "./spell-effect-fixture.test-support.ts";
-import { knownWillingSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  knownWillingSpellTargetFill,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { describe, expect, test } from "vitest";
 import {
   type BattleCunningStrikeOption,
@@ -55,7 +58,9 @@ import {
   type BattleHole,
   type BattleState,
 } from "./battle-state-execution.ts";
+import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
+import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
@@ -63,6 +68,7 @@ import {
   difficultyClass,
   movementFeet,
   OwnedItemInstanceIdSchema,
+  proficiencyBonus,
 } from "@dnd/shared/types";
 import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import type { BattleRuntimeSession } from "./index.ts";
@@ -88,6 +94,8 @@ import {
   endTurn,
   fighterAttackSubject,
   fighterId,
+  findAct,
+  findHole,
   goblinAttackSubject,
   goblinId,
   hasCondition,
@@ -127,7 +135,13 @@ import {
   transactionHoleForTest,
   transactionNextAnswerForTest,
 } from "./battle-runtime.test-support.ts";
-import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import {
+  settleBattleRuntimeTransaction,
+  settleBattleRuntimeTransactionWithProcedure,
+  type BattleRuntimeTransactionOperation,
+  type BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
+import { resolveCandidateReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { spellSlotInvocationRef } from "./battle-subjects.ts";
 import { battleCunningStrikeOptionGrantSupportForUnit } from "./unit-feature-support.ts";
 import { battleCheckpointFrontierEnvelope } from "./battle-session-execution.ts";
@@ -1894,6 +1908,7 @@ type CunningStrikeBattleInput = {
   /** The spell a Wizard readies before the Rogue for a failed save. */
   readonly readiedSpellOnFailedSave?: "ray_of_frost" | "fire_bolt";
   readonly withHellishRebukeTarget?: boolean;
+  readonly withOrdinaryHpDamageResponses?: boolean;
   readonly withSlowSling?: boolean;
   /** A Bard who can take Cutting Words to the attack's damage roll. */
   readonly withDamageCuttingWordsBard?: boolean;
@@ -2376,7 +2391,9 @@ function cunningStrikeBattle(
         ? testShortswordAttack()
         : input.withFlatDagger
           ? testFlatDaggerAttack()
-          : testDaggerAttack();
+          : input.withOrdinaryHpDamageResponses === true
+            ? { ...testDaggerAttack(), ability: "dex" as const }
+            : testDaggerAttack();
   const started = startBattleSessionRight({
     battleId: battleId("battle-cunning-strike"),
     combatants: [
@@ -2404,6 +2421,9 @@ function cunningStrikeBattle(
           ...(input.targetSizeChangeDirection === undefined
             ? []
             : [{ className: "wizard" as const, level: 3 }]),
+          ...(input.withOrdinaryHpDamageResponses === true
+            ? [{ className: "warlock" as const, level: 1 }]
+            : []),
         ],
         d20Statistics: testCharacterD20Statistics({ dex: 16 }),
         unitFeatures: [
@@ -2429,6 +2449,17 @@ function cunningStrikeBattle(
           ? { weaponMasteries: [{ weaponUnitId: unitId("weapon_sling") }] }
           : {}),
         attack,
+        ...(input.withOrdinaryHpDamageResponses === true
+          ? {
+              currentHp: 30,
+              maxHp: 30,
+              d20Statistics: testCharacterD20Statistics({ dex: 16, cha: 16 }),
+              spellcasting: responseTrialWarlockSpellcasting({
+                count: 1,
+                proficiency: 3,
+              }),
+            }
+          : {}),
         ...(input.withSlowSling
           ? { ammunitionStocks: [battleAmmunitionStock("sling_bullet", 20)] }
           : {}),
@@ -2499,20 +2530,27 @@ function cunningStrikeBattle(
             combatantId: goblinId,
             displayName: "Cunning Strike Warlock Target",
             initiative: 10,
-            tempHp: 40,
-            classLevels: [{ className: "warlock", level: 3 }],
-            spellcasting: {
-              ...wizardSpellcasting({
-                cantrips: [],
-                preparedSpells: [spellRecord("hellish_rebuke")],
-                spellSlots: [{ spellLevel: 1, count: 1 }],
-              }),
-              spellcastingSource: {
-                tag: "classSpellcasting",
+            ...(input.withOrdinaryHpDamageResponses === true
+              ? {
+                  currentHp: 24,
+                  maxHp: 24,
+                  d20Statistics: testCharacterD20Statistics({
+                    con: 18,
+                    cha: 16,
+                  }),
+                }
+              : { tempHp: 40 }),
+            classLevels: [
+              {
                 className: "warlock",
-                abilityModifier: 3,
+                level: input.withOrdinaryHpDamageResponses === true ? 2 : 3,
               },
-            },
+            ],
+            spellcasting: responseTrialWarlockSpellcasting(
+              input.withOrdinaryHpDamageResponses === true
+                ? { count: 2, proficiency: 2 }
+                : undefined,
+            ),
           })
         : input.targetConcentrating === true
           ? characterSeed({
@@ -2545,15 +2583,17 @@ function cunningStrikeBattle(
     ],
   });
   const session =
-    input.readiedSpellOnFailedSave !== undefined
-      ? battleRuntimeSessionForTest({
-          ...started,
-          state: spellReadiedForFailedSave(
-            started,
-            input.readiedSpellOnFailedSave,
-          ),
-        })
-      : started;
+    input.withOrdinaryHpDamageResponses === true
+      ? readyRayForTripThroughTransactions(started)
+      : input.readiedSpellOnFailedSave !== undefined
+        ? battleRuntimeSessionForTest({
+            ...started,
+            state: spellReadiedForFailedSave(
+              started,
+              input.readiedSpellOnFailedSave,
+            ),
+          })
+        : started;
   const concentrationSession =
     input.targetConcentrating === true
       ? battleRuntimeSessionForTest({
@@ -2597,6 +2637,75 @@ function cunningStrikeBattle(
         .set(goblinId, target),
     },
   });
+}
+
+function responseTrialWarlockSpellcasting(pact?: {
+  readonly count: number;
+  readonly proficiency: number;
+}) {
+  return {
+    ...wizardSpellcasting({
+      className: "warlock",
+      cantrips: [],
+      preparedSpells: [spellRecord("hellish_rebuke")],
+      spellSlots: [{ spellLevel: 1, count: 1 }],
+    }),
+    ...(pact === undefined
+      ? {}
+      : {
+          proficiencyBonus: proficiencyBonus(pact.proficiency),
+          spellSlots: [
+            {
+              slotPool: "pactMagic" as const,
+              spellLevel: 1,
+              count: pact.count,
+            },
+          ],
+        }),
+  };
+}
+
+function readyRayForTripThroughTransactions(session: BattleRuntimeSession) {
+  const { subject } = findAct(session, {
+    tag: "actionSpell",
+    actorId: wizardId,
+    invocation: cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+    mode: { tag: "ready", trigger: "saveFailed" },
+  });
+  const ready = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject, fills: [] },
+  });
+  if (ready.tag !== "settled")
+    throw new Error(`Expected Ready to settle, got ${ready.tag}`);
+  expect(ready.session.state.currentTurnResources.actionTakenThisTurn).toBe(
+    true,
+  );
+  expect(ready.session.state.readiedSpells.has(wizardId)).toBe(true);
+  expect(
+    ready.session.state.combatants.get(wizardId)?.concentration,
+  ).not.toBeNull();
+  return endTurnThroughTransaction(ready.session, wizardId);
+}
+
+function endTurnThroughTransaction(
+  session: BattleRuntimeSession,
+  actorId: typeof wizardId,
+): BattleRuntimeSession {
+  const { subject } = findAct(session, {
+    tag: "runtimeCommand",
+    command: "endTurn",
+    actorId,
+  });
+  const ended = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject, fills: [] },
+  });
+  if (ended.tag !== "settled")
+    throw new Error(`Expected End Turn to settle, got ${ended.tag}`);
+  return ended.session;
 }
 
 /** The Wizard readies the selected spell for a failed save, then ends its turn. */
@@ -2899,6 +3008,343 @@ test("restore failed Cunning Strike then release Ray of Frost and finish outer a
   expect(goblinProne(final.session.state)).toBe(true);
   expect(final.session.state.readiedSpells.has(wizardId)).toBe(false);
 });
+
+const tripRayImplementationId = "lab1349/trip-ray-damage-response";
+
+const resolveTripRay: BattleProcedureRoute["resolve"] = ({
+  input,
+  interruptRouteOptions,
+}) => {
+  if (
+    input.subject.tag !== "runtimeCommand" ||
+    input.subject.command !== "releaseReadiedSpell"
+  )
+    throw new Error("Expected the accepted Ready Ray child");
+  return resolveCandidateReadiedSpell(
+    { ...input, subject: input.subject },
+    interruptRouteOptions,
+  );
+};
+
+test("a selected shared-Core Ray returns to the restored Trip damage response", () => {
+  const window = cunningStrikeDamageWindow("trip", {
+    readiedSpellOnFailedSave: "ray_of_frost",
+    withHellishRebukeTarget: true,
+    withOrdinaryHpDamageResponses: true,
+  });
+  const asked = settleBattleRuntimeTransaction({
+    session: window.session,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: window.subject,
+      fills: window.damageAppliedFills,
+    },
+  });
+  if (asked.tag === "invalid") throw new Error(asked.resolution.message);
+  expect(
+    damageResponseState(transactionNextAnswerForTest(asked).session.state),
+  ).toMatchObject({ warlockHp: 24, rogueHp: 30 });
+  const tripSave = transactionHoleForTest(asked, "savingThrowOutcome");
+  expect(tripSave).toMatchObject({
+    ability: "dex",
+    dc: { kind: "fixed", dc: 14 },
+    targetIds: [goblinId],
+  });
+  const failed = answerDamageResponse(asked, window.subject, [
+    goblinSaveFill(tripSave, false),
+  ]);
+  const failedDecision = damageResponseDecision(failed, "saveFailed");
+  expect(
+    damageResponseState(transactionNextAnswerForTest(failed).session.state),
+  ).toMatchObject({ warlockHp: 6, rogueHp: 30, prone: true });
+  const ray = reactionChoiceWithSubject(failedDecision.choices).subject;
+  if (ray.tag !== "runtimeCommand" || ray.command !== "releaseReadiedSpell")
+    throw new Error("Expected the Wizard's offered Ready Ray");
+  const release = settleBattleRuntimeTransactionWithProcedure({
+    ...transactionNextAnswerForTest(failed),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(failedDecision.decisionHole, {
+        kind: "resolve",
+        responderId: wizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: ray.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+    procedure: {
+      subject: ray,
+      implementationId: tripRayImplementationId,
+      resolve: resolveTripRay,
+    },
+  });
+  const rayTarget = transactionHoleForTest(release, "targetChoice");
+  const target = spellTargetFill(
+    rayTarget,
+    "ray_of_frost",
+    wizardId,
+    fighterId,
+  );
+  const targeted = answerDamageResponse(release, ray, [
+    {
+      ...target,
+      spatialFacts: [
+        ...(target.spatialFacts ?? []),
+        ...damageSourceFactsAsAsked(rayTarget, {
+          nearSourceId: wizardId,
+          reactorIds: [fighterId, goblinId],
+          reactorSeesSource: true,
+        }).filter(({ reactorId }) => reactorId === fighterId),
+      ],
+    },
+  ]);
+  const rayAttack = transactionHoleForTest(targeted, "attackRoll");
+  const rolled = answerDamageResponse(targeted, ray, [
+    attackRollFill(rayAttack, {
+      total: 15 + Number(rayAttack.attackBonus),
+      naturalD20: 15,
+    }),
+  ]);
+  const rayResponse = answerDamageResponse(rolled, ray, [
+    damageRollFill(transactionHoleForTest(rolled, "rolledDice"), 4),
+  ]);
+  const rayDecision = damageResponseDecision(rayResponse, "afterDamage");
+  expect(
+    currentInterruptCheckpoint(
+      transactionNextAnswerForTest(rayResponse).session.state,
+    ),
+  ).toMatchObject({
+    damageResult: {
+      sourceId: wizardId,
+      targetId: fighterId,
+      amount: 4,
+      hpLoss: 4,
+      hit: expect.objectContaining({
+        total: 15 + Number(rayAttack.attackBonus),
+      }),
+    },
+  });
+  const attackResponse = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(rayResponse),
+    operation: declineDamageResponse(rayDecision, fighterId),
+  });
+  expect(
+    damageResponseState(attackResponse.resolution.session.state),
+  ).toMatchObject({
+    warlockHp: 6,
+    rogueHp: 26,
+    prone: true,
+    wizardReady: false,
+  });
+  const attackDecision = damageResponseDecision(attackResponse, "afterDamage");
+  const pending = transactionNextAnswerForTest(attackResponse);
+  // Dagger [4] + Dex 3 + Sneak Attack [6, 5] after paying Trip's die.
+  const expectedAttackDamage = {
+    sourceId: fighterId,
+    targetId: goblinId,
+    amount: 18,
+    hpLoss: 18,
+    hit: expect.objectContaining({ total: 15 }),
+  };
+  expect(currentInterruptCheckpoint(pending.session.state)).toMatchObject({
+    damageResult: expectedAttackDamage,
+  });
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(pending.session, pending.transaction),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      structuredClone(retained),
+      undefined,
+      new Map([[tripRayImplementationId, resolveTripRay]]),
+    ),
+  );
+  expect(currentInterruptCheckpoint(restored.session.state)).toMatchObject({
+    damageResult: expectedAttackDamage,
+  });
+  const restoredDecision = damageResponseDecisionForState(
+    restored.session.state,
+    "afterDamage",
+  );
+  expect(restoredDecision).toEqual(attackDecision);
+  const refused = settleBattleRuntimeTransaction({
+    ...restored,
+    operation: declineDamageResponse(restoredDecision, wizardId),
+  });
+  if (refused.tag !== "invalid")
+    throw new Error(
+      `Expected the non-responder to be refused, got ${refused.tag}`,
+    );
+  expect(refused.resolution.session.state).toEqual(restored.session.state);
+  expect(refused.transaction).not.toBeNull();
+
+  const correctedDecision = damageResponseDecisionForState(
+    refused.resolution.session.state,
+    "afterDamage",
+  );
+  expect(correctedDecision).toEqual(restoredDecision);
+  const rebuke = reactionChoiceWithSubject(correctedDecision.choices);
+  if (
+    rebuke.subject.tag !== "runtimeCommand" ||
+    rebuke.subject.command !== "castTriggeredReactionSpell"
+  )
+    throw new Error("Expected the Warlock's offered Hellish Rebuke");
+  const rebukeSave = findHole(rebuke.initialHoles, "savingThrowOutcome");
+  expect(rebukeSave).toMatchObject({ ability: "dex" });
+  const rebukeDice = findHole(rebuke.initialHoles, "rolledDice");
+  const rebuked = settleBattleRuntimeTransaction({
+    session: refused.resolution.session,
+    transaction: refused.transaction,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(correctedDecision.decisionHole, {
+        kind: "resolve",
+        responderId: goblinId,
+        choice: {
+          kind: "castTriggeredReactionSpell",
+          procedureRef: rebuke.subject.procedureRef,
+          fills: [
+            {
+              ...savingThrowOutcomeFill(rebukeSave, [
+                { targetId: fighterId, succeeded: true, withoutRoll: true },
+              ]),
+              spatialFacts: damageSourceFactsAsAsked(rebukeSave, {
+                nearSourceId: goblinId,
+                reactorIds: [fighterId],
+                reactorSeesSource: true,
+              }),
+            },
+            damageRollFillWithGroups(rebukeDice, [[4, 6]]),
+          ],
+        },
+      }),
+    },
+  });
+  const rebukeDecision = damageResponseDecision(rebuked, "afterDamage");
+  const rebukeFrame = currentInterruptCheckpoint(
+    transactionNextAnswerForTest(rebuked).session.state,
+  );
+  expect(rebukeFrame).toMatchObject({
+    damageResult: {
+      sourceId: goblinId,
+      targetId: fighterId,
+      amount: 5,
+      hpLoss: 5,
+    },
+  });
+  expect(rebukeFrame).not.toHaveProperty("damageResult.hit");
+  const final = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(rebuked),
+    operation: declineDamageResponse(rebukeDecision, fighterId),
+  });
+  if (final.tag !== "settled")
+    throw new Error(
+      `Expected Trip and its responses to settle, got ${final.tag}`,
+    );
+  expect(final.session.state.interruptStack).toEqual([]);
+  expect(damageResponseState(final.session.state)).toEqual({
+    warlockHp: 6,
+    rogueHp: 21,
+    prone: true,
+    wizardReady: false,
+    wizardReaction: false,
+    wizardConcentration: null,
+    rogueReaction: true,
+    warlockReaction: false,
+    warlockSlots: 1,
+    rogueSlots: 0,
+    wizardSlots: 0,
+  });
+  expect(final.session.state.currentTurnResources.actionTakenThisTurn).toBe(
+    true,
+  );
+  const ended = endTurnThroughTransaction(final.session, fighterId);
+  expect(snapshotBattle(ended.state).currentActorId).toBe(goblinId);
+  expect(ended.state.combatants.get(goblinId)?.reactionAvailable).toBe(true);
+  expect(damageResponseState(ended.state)).toMatchObject({
+    warlockHp: 6,
+    rogueHp: 21,
+    warlockSlots: 1,
+  });
+});
+
+function answerDamageResponse(
+  pending: BattleRuntimeTransactionResult,
+  subject: BattleSubject,
+  fills: readonly BattleFill[],
+) {
+  return settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(pending),
+    operation: { kind: "ordinarySubject", subject, fills },
+  });
+}
+
+function damageResponseDecision(
+  pending: BattleRuntimeTransactionResult,
+  trigger: "saveFailed" | "afterDamage",
+) {
+  if (pending.tag !== "needsHoles")
+    throw new Error(`Expected ${trigger}, got ${pending.tag}`);
+  return damageResponseDecisionForState(
+    pending.resolution.session.state,
+    trigger,
+  );
+}
+
+function damageResponseDecisionForState(
+  state: BattleState,
+  trigger: "saveFailed" | "afterDamage",
+) {
+  const result = battleFrontierInterruptDecisionForState(state);
+  if (result?.trigger !== trigger)
+    throw new Error(`Expected ${trigger}, got ${result?.trigger}`);
+  return result;
+}
+
+function declineDamageResponse(
+  decision: ReturnType<typeof damageResponseDecision>,
+  responderId: typeof wizardId,
+): BattleRuntimeTransactionOperation {
+  return {
+    kind: "interruptDecision",
+    fill: interruptDecisionFill(decision.decisionHole, {
+      kind: "decline",
+      responderId,
+    }),
+  };
+}
+
+function damageResponseState(state: BattleState) {
+  const rogue = state.combatants.get(fighterId);
+  const warlock = state.combatants.get(goblinId);
+  const wizard = state.combatants.get(wizardId);
+  if (
+    rogue?.origin.kind !== "character" ||
+    warlock?.origin.kind !== "character" ||
+    wizard?.origin.kind !== "character"
+  )
+    throw new Error("Expected the three participants");
+  return {
+    warlockHp: warlock.hp,
+    rogueHp: rogue.hp,
+    prone: goblinProne(state),
+    wizardReady: state.readiedSpells.has(wizardId),
+    wizardReaction: wizard.reactionAvailable,
+    wizardConcentration: wizard.concentration,
+    rogueReaction: rogue.reactionAvailable,
+    warlockReaction: warlock.reactionAvailable,
+    warlockSlots: warlock.origin.spellcasting?.spellSlots.find(
+      ({ slotPool }) => slotPool === "pactMagic",
+    )?.expended,
+    rogueSlots: rogue.origin.spellcasting?.spellSlots.find(
+      ({ slotPool }) => slotPool === "pactMagic",
+    )?.expended,
+    wizardSlots: wizard.origin.spellcasting?.spellSlots[0]?.expended,
+  };
+}
 
 test.each([
   { withHellishRebukeTarget: false, withSlowSling: false },

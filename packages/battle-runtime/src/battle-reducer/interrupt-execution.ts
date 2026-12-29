@@ -530,11 +530,7 @@ function openAfterDamageSequenceInterruptWindowInternal(
     input.state,
     {
       trigger: "afterDamage",
-      damageSourceId: event.damageSourceId,
-      damagedId: event.damagedId,
-      damageAmount: event.damageAmount,
-      reactionSpellTargetFacts: event.reactionSpellTargetFacts,
-      ...optionalProperty("distanceAfterPushFeet", event.distanceAfterPushFeet),
+      ...event,
       continuation: retainedAfterDamageSequence(input, remainingEvents),
     },
     input.handledInterruptTrigger,

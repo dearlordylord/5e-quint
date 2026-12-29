@@ -3,7 +3,6 @@ import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import { Match } from "effect";
 import * as Result from "effect/Result";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
@@ -43,7 +42,7 @@ import {
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import { resolveDamageRelationshipSequence } from "./damage-relationship-decisions.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -762,11 +761,14 @@ export function resolveTriggeredReactionSaveGatedDamage(
   );
   const damage =
     application === undefined
-      ? { tag: "ok" as const, state: castingState, consumedFills: [] }
-      : resolveDamageRelationshipApplication({
-          application,
+      ? { tag: "ok" as const, state: castingState, damageResults: [] }
+      : resolveDamageRelationshipSequence({
+          state: castingState,
+          items: [application],
+          application: (_state, item) => item,
           damageEventHoleId: fillSet.damageRoll.holeId,
           fills: input.fills,
+          scope: undefined,
         });
   if (damage.tag === "needsHoles") {
     return needsHolesResult(input.state, input.subject, damage.holes);
@@ -781,21 +783,20 @@ export function resolveTriggeredReactionSaveGatedDamage(
   return openAfterDamageSequenceInterruptWindow({
     state: paid.state,
     subject: input.subject,
-    events: [
-      {
+    events: damage.damageResults.map((damageResult) => ({
+      damageSourceId: input.subject.reactorId,
+      damagedId: damageResult.targetId,
+      damageAmount: damageResult.amount,
+      damageResult,
+      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+        facts: [
+          ...input.frame.reactionSpellTargetFacts,
+          ...fillSet.targetSpatialFacts,
+        ],
+        damagedId: damageResult.targetId,
         damageSourceId: input.subject.reactorId,
-        damagedId: input.frame.damageSourceId,
-        damageAmount: toDamageAmount(damageAmount),
-        reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-          facts: [
-            ...input.frame.reactionSpellTargetFacts,
-            ...fillSet.targetSpatialFacts,
-          ],
-          damagedId: input.frame.damageSourceId,
-          damageSourceId: input.subject.reactorId,
-        }),
-      },
-    ],
+      }),
+    })),
     objectDamages: [],
     objectIgnitions: [],
     droppedObjects: [],
