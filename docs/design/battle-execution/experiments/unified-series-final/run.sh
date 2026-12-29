@@ -38,7 +38,8 @@ for name in paths:
     path = Path(name)
     if name and path.suffix in {".ts", ".tsx", ".qnt", ".dhall", ".sh"}:
         sources[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-Path(sys.argv[1]).write_text(json.dumps(sources, sort_keys=True, indent=2) + "\n")
+records = [{"sha256": digest, "path": name} for name, digest in sorted(sources.items())]
+Path(sys.argv[1]).write_text(json.dumps(records, indent=2) + "\n")
 PY
 }
 
