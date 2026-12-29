@@ -1,0 +1,56 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T06:32:25Z holder: 2026-12-29T06:25:23Z pid=38384 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T06:32:25Z after 268ms
+server=bedr-offload-1 source=85895f5caa7b9fbab7bb45308e7a9276ac87742f snapshot=dd6a4e372cce642ed5daee4f736fe2fe9da522fc
+v22.22.2
+10.29.3
+
+Same forced miss with the old resolver under the same deployment ID
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+
+(node:77004) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/tactical-shift-return-public.test.ts (2 tests | 1 failed | 1 skipped) 28459ms
+   × regular restores a readied Core Ray and returns to Tactical Shift's pending healing 28458ms
+   ↓ chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-return-public.test.ts > regular restores a readied Core Ray and returns to Tactical Shift's pending healing
+AssertionError: A forced Core miss must return to the pending healing without a Ray damage question: [{"holeInstanceKey":"battle:spell:damage-result:spellAttackDamage:1d8-cold","holeId":"battle:spell:damage-result:spellAttackDamage:1d8-cold","kind":"rolledDice","critical":false,"sourceProcedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:tactical-shift-core-ray-public\\\",\\\"combatantId\\\":\\\"wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":5}","label":"Spell damage (1d8-cold)"}]: expected { kind: 'holes', …(2) } to match object { kind: 'acts' }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "acts",
++   "kind": "holes",
+  }
+
+ ❯ src/tactical-shift-return-public.test.ts:492:9
+    490|         envelope(damage).frontier,
+    491|         "A forced Core miss must return to the pending healing without…
+    492|       ).toMatchObject({ kind: "acts" });
+       |         ^
+    493|       const healed = damage;
+    494|       expect(healed.operation.result.result?.tag).toBe("resolved");
+ ❯ Function.open src/damage-reaction-table.test-support.ts:144:7
+ ❯ playTacticalShift src/tactical-shift-return-public.test.ts:298:3
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ src/tactical-shift-return-public.test.ts:267:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  06:32:27
+   Duration  59.75s (transform 19.13s, setup 0ms, import 31.00s, tests 28.46s, environment 0ms)
+
+undefined
+/workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-return-public.test.ts --pool=threads --maxWorkers=1 -t ^regular
+
+Controls complete. The forced Core miss passed and the restored old resolver asked for Cold damage.
+[offload] exit 0 after 63s on 16-core server
