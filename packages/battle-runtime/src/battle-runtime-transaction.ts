@@ -2100,6 +2100,9 @@ export function restoreBattleRuntimeContinuation(
   return Result.gen(function* () {
     const { moveDamageDeployment, moveDamageCallee } =
       yield* restoreMoveDamageDependency(continuation, moveDamageDependencies);
+    for (const retained of continuation.sessions) {
+      yield* validateRetainedSession(retained);
+    }
     const sessions = continuation.sessions.map(restoreBattleRuntimeSession);
     const session = sessions[continuation.currentSession];
     if (session === undefined)
