@@ -1,0 +1,9 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T07:31:47Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T07:31:47Z after 237ms
+composition-series 0
+ordered-hit-pressure 0
+diverse-pending-work 0
+ordered-hit-authority 0
+exit 0
+[offload] exit 0 after 10s on 16-core server
+[offload] changed files brought back

@@ -1,0 +1,34 @@
+server=bedr-offload-1 source=7580abf05dcc6e8de190211eaadd300697bcc291
+v24.22.3
+10.29.3
+v24.22.3
+
+STAGE complexity
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:52:03Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:52:03Z after 249ms
+
+> @ check:complexity /tmp/1349-qualification-complexity-repair
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 448 existing violations across 199 files; new production functions must be at most 8.
+
+STAGE authored-id
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:52:21Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:52:21Z after 264ms
+
+> @ check:authored-id-dispatch /tmp/1349-qualification-complexity-repair
+> node scripts/check-authored-id-dispatch-boundary.cjs
+
+authored-identity collision site certificate changed:
+  - missing row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/attack-main.ts","spellId":"knock","role":"execution-diagnostic","identifier":"Knock Out can only be chosen for melee attack damage.","siteFingerprint":"FunctionDeclaration:cd6a0a49397aa65e26ade811b5764ea45ff9d8389c6952e21ec139f2f3ba960c"},"count":1}
+  - missing row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/damage-apply.ts","spellId":"fly","role":"declaration-identifier","identifier":"BattleFlySpeedGrantEndFallCleanupFrame","siteFingerprint":"ImportDeclaration:a0974d911aa2ae81cf76215367c2c1aecc0a3f4eb8d9c50399814f83a8bdd9ed"},"count":1}
+  - missing row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts","spellId":"command","role":"declaration-identifier","identifier":"command","siteFingerprint":"FunctionDeclaration:da221c0bb763dc7aa0a62be7d2fd27b11b91a563ed2180a18fe648e28021084c"},"count":1}
+  - missing row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts","spellId":"command","role":"discriminant-literal","identifier":"runtimeCommand","siteFingerprint":"FunctionDeclaration:da221c0bb763dc7aa0a62be7d2fd27b11b91a563ed2180a18fe648e28021084c"},"count":1}
+  - stale row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/attack-main.ts","spellId":"knock","role":"execution-diagnostic","identifier":"Knock Out can only be chosen for melee attack damage.","siteFingerprint":"FunctionDeclaration:36a422701545b6b193b60f7b427da8eeaff588f5d19421d8abd740933d65bc8b"},"count":1}
+  - stale row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/damage-apply.ts","spellId":"fly","role":"declaration-identifier","identifier":"BattleFlySpeedGrantEndFallCleanupFrame","siteFingerprint":"ImportDeclaration:e85688d719a0cf545e7e9c0bf4b2bbe861a3b02220e2bb6ff6e9f20af8763467"},"count":1}
+  - stale row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts","spellId":"command","role":"declaration-identifier","identifier":"command","siteFingerprint":"FunctionDeclaration:334413250c8ac858c230b9d8dd804ea22121cd05b25f743e9124eb9e63453876"},"count":1}
+  - stale row: {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts","spellId":"command","role":"discriminant-literal","identifier":"runtimeCommand","siteFingerprint":"FunctionDeclaration:334413250c8ac858c230b9d8dd804ea22121cd05b25f743e9124eb9e63453876"},"count":1}
+  - first differing line: 81
+Review added, removed, or copied collision sites, then run pnpm check:authored-id-dispatch --write.
+ ELIFECYCLE  Command failed with exit code 1.
+[offload] exit 1 after 71s on 16-core server

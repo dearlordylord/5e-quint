@@ -19,3 +19,9 @@ The independent [Node 24 MCP receipt](independent-923-mcp-node24.md) and [full l
 On unified `5332652b16`, [independent Node 24 qualification](independent-533-quality-node24.log) passes both full Runtime and MCP typechecks, then fails complexity at three new or increased functions. The baseline is unchanged. Table-fact checking and all four planned Runtime regression files are unrun in this stopped batch.
 
 The [first full regeneration attempt](first-533-regeneration-node24.log) completes the earlier generators and stops at the final authored-id certificate: the local boolean `healAfterMovement` is classified as the authored Heal spell. Its expression tests movement result and order; the viewed code has no Heal-specific lookup. The command exits one after 568 seconds, `--pull` returns no changed files, and the second full run is unrun. A bounded source simplification and clearer pending-healing name are in progress without certificate exemptions or baseline increases. Full regeneration and byte stability remain open.
+
+## Later bounded qualification
+
+The [full Node 24 regeneration log](full-758-regeneration-twice-node24.log) records two successful runs on `7580abf05d`. All 11,568 tracked files retain identical hashes on the second run. The certificate changes four existing owner fingerprints, with no source-ID, count or exemption changes. [Independent data and fact review](independent-final-data-fact-cde0317.md) finds no bounded blocker. The earlier `5332652b16` failures above remain historical evidence.
+
+The [independent ARM Rust receipt](independent-758-rust-node24.md), [log](independent-758-rust-node24.log) and [42 reach records](independent-758-rust-reach.jsonl) preserve 42 passing traces and production replays without skips on `7580abf05d`. The reach file was retrieved without repeating execution. These checks preserve the Quint-to-TypeScript bridge. Production migration stays paused.

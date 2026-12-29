@@ -95,3 +95,7 @@ OFFLOAD_TIMEOUT=600 /workspace/.bedr-offload/offload --node 22 \
 [healing]: ../../../../../../.references/srd-5.2.1/playing-the-game.md#L1207
 
 An independent replay on unified research `5332652b16eb6e90b3c9a0f6351528367042f5cb` passes both public games and the committed control wrapper on the dedicated server with Node 24.22.3. The regular forced miss passes; the old resolver fails at the expected extra Cold question. The wrapper exits zero only after detecting that question and restoring both changed files. Their before/after SHA-256 values match and the worktree is clean. [Independent full log](independent-5332652-node24.log). This is MCP execution, not a Quint replacement, and the new-host restoration remains within one OS process.
+
+## Public reply qualification
+
+On `7b2f4eac0e`, the [Node 24 server check](qualification-7b2f4eac0e-node24.log) passes table facts, full MCP types and both public Tactical games. The reply takes `area.kind` from the requested area. No new facts are invented. This later bounded qualification does not rewrite the independent `5332652b16` run.

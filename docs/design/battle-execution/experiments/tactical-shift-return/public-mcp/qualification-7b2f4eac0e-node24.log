@@ -1,0 +1,44 @@
+server=bedr-offload-1 source=7b2f4eac0e9df8998eb0d05fbbc255defc4f4f1e snapshot=035d180a902a6111978655a7b067e7f5b29f9a60
+v24.22.3
+[offload] dependencies installed in 2s
+10.29.3
+
+STAGE test-table-facts
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:57:32Z holder: 2026-12-29T06:54:25Z pid=189008 event=broad-workspace-check command=pnpm;2026-12-29T06:57:12Z pid=203122 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 10 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:59:53Z after 141316ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-tactical-public-mcp
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+
+STAGE mcp-full-typecheck
+[broad-workspace-check] waiting: pnpm at 2026-12-29T07:00:01Z holder: 2026-12-29T06:54:25Z pid=189008 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T07:00:01Z after 277ms
+
+> @dnd/mcp@ typecheck /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+
+STAGE public-mcp
+[broad-workspace-check] waiting: pnpm at 2026-12-29T07:02:12Z holder: 2026-12-29T06:54:25Z pid=189008 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T07:02:12Z after 262ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+
+ ✓ src/tactical-shift-return-public.test.ts (2 tests) 55354ms
+   ✓ regular restores a readied Core Ray and returns to Tactical Shift's pending healing  27081ms
+   ✓ chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing  28270ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  07:02:14
+   Duration  86.03s (transform 19.20s, setup 0ms, import 30.47s, tests 55.35s, environment 0ms)
+
+[offload] exit 0 after 369s on 16-core server
