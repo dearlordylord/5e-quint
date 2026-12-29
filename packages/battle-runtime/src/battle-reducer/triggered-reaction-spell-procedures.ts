@@ -36,6 +36,7 @@ import {
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollForDamageRoll,
@@ -599,7 +600,10 @@ export function resolveTriggeredReactionSaveGatedDamage(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

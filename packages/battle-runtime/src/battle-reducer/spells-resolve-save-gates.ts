@@ -66,6 +66,7 @@ import {
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
   spellDamageReductionRollForTarget,
@@ -1965,7 +1966,10 @@ export function resolveSaveGateDamageSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     if (check.tag === "needsHoles") {
@@ -1998,7 +2002,10 @@ export function resolveSaveGateDamageSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     if (check.tag === "needsHoles") {
@@ -2059,7 +2066,10 @@ export function resolveSaveGateDamageSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Spell damage reduction roll is only valid for an available target-side damage reduction.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Spell damage reduction roll is only valid for an available target-side damage reduction.",
+        ),
       );
     }
     if (check.tag === "needsHoles") {

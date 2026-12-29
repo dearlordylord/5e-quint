@@ -31,6 +31,7 @@ import { casterSeesPoint } from "./caster-sight.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
@@ -389,7 +390,10 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
         result: invalidResult(
           input.holdState,
           "invalidFill",
-          "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+          damageRollAdjustmentRefusal(
+            spellReduction,
+            "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+          ),
         ),
       };
     }
@@ -675,7 +679,10 @@ function applyGrantedAreaSaveDamageEntries(stage: {
         result: invalidResult(
           input.holdState,
           "invalidFill",
-          "Spell damage reduction state changed before Granted area Save damage damage could resolve.",
+          damageRollAdjustmentRefusal(
+            spellReduction,
+            "Spell damage reduction state changed before Granted area Save damage damage could resolve.",
+          ),
         ),
       };
     }

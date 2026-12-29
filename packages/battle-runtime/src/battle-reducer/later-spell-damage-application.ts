@@ -18,6 +18,7 @@ import type {
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageAmountByTypeEntriesToMap,
@@ -159,7 +160,11 @@ function damageChangeResult(
 ): BattleResolutionResult {
   return change.tag === "needsHoles"
     ? needsHolesResult(input.state, input.subject, change.holes)
-    : unexpectedFill(input);
+    : invalidResult(
+        input.state,
+        "invalidFill",
+        damageRollAdjustmentRefusal(change, input.unexpectedFillMessage),
+      );
 }
 
 function applyLaterSpellDamage(

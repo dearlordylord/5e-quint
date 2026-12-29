@@ -862,6 +862,23 @@ export function applySpellDamageReductionFromRolls(
   };
 }
 
+export type DamageRollAdjustmentInvalid =
+  | { readonly tag: "invalid"; readonly reason: "noMatchingEffect" }
+  | {
+      readonly tag: "invalid";
+      readonly reason: "invalidDice";
+      readonly message: string;
+    };
+
+export function damageRollAdjustmentRefusal(
+  issue: DamageRollAdjustmentInvalid | { readonly tag: "needsHoles" },
+  fallback: string,
+): string {
+  return issue.tag === "invalid" && issue.reason === "invalidDice"
+    ? issue.message
+    : fallback;
+}
+
 export function applyAvailableSpellDamageReduction(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
@@ -880,7 +897,7 @@ export function applyAvailableSpellDamageReduction(
       readonly tag: "needsHoles";
       readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
     }
-  | { readonly tag: "invalid" } {
+  | DamageRollAdjustmentInvalid {
   const available = availableSpellDamageReductionEffect(target, damageByType);
   if (roll === undefined) {
     if (available === null) {
@@ -901,19 +918,19 @@ export function applyAvailableSpellDamageReduction(
     };
   }
   if (available === null) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "noMatchingEffect" };
   }
   const reduction = spellDamageReductionRollForAvailable(target, available);
   const reductionHole = rollHoleForReduction(reduction);
   if (roll.holeId !== reductionHole.holeId) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "noMatchingEffect" };
   }
   const validation = validateRolledDiceFillForDiceExpr(roll, {
     dice: reduction.amount.dice,
     dieSize: reduction.amount.dieSize,
   });
   if (validation !== null) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "invalidDice", message: validation };
   }
   const rolledReduction = DieRollResult(rolledDiceTotal(roll.value));
   const reducedDamageByType = new Map(damageByType).set(
@@ -956,7 +973,7 @@ export function applyAvailableSourceDamageRollPenalty(
       readonly tag: "needsHoles";
       readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
     }
-  | { readonly tag: "invalid" } {
+  | DamageRollAdjustmentInvalid {
   const penalty = availableSourceDamageRollPenalty(
     source,
     damageByType,
@@ -973,14 +990,14 @@ export function applyAvailableSourceDamageRollPenalty(
     penaltyHole === null ||
     roll.holeId !== penaltyHole.holeId
   ) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "noMatchingEffect" };
   }
   const validation = validateRolledDiceFillForDiceExpr(roll, {
     dice: penalty.amount.dice,
     dieSize: penalty.amount.dieSize,
   });
   if (validation !== null) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "invalidDice", message: validation };
   }
   const reducedEntries = entriesAfterProportionalDamageReduction(
     damageAmountByTypeMapEntries(damageByType),

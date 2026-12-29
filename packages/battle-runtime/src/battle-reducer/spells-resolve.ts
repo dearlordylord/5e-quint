@@ -175,6 +175,7 @@ import {
   isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
@@ -4004,7 +4005,10 @@ function resolveSpellActInternal(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -4024,7 +4028,10 @@ function resolveSpellActInternal(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      damageRollAdjustmentRefusal(
+        spellReduction,
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

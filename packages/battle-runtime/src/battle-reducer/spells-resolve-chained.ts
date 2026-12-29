@@ -92,6 +92,7 @@ import {
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
 } from "./damage-apply.ts";
 import {
+  damageRollAdjustmentRefusal,
   addDamageAmountForType,
   applyAvailableSourceDamageRollPenalty,
   isSourceDamageRollPenaltyRollFill,
@@ -1148,7 +1149,10 @@ export function resolveChainedSpellAttackDamageAct(
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          sourcePenalty,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
