@@ -1,0 +1,28 @@
+Captured offload stdout/stderr, terminal colors removed.
+
+4b3826f4354c41c5145adb4a47c3cb04cf2d4ab5
+aarch64
+v24.22.3
+1.7.12
+[broad-workspace-check] waiting: bash at 2026-12-29T07:18:12Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T07:18:12Z after 249ms
+SRD authoring: rename Unit, change class grant and follow-up source
+SRD publication: strict JSON peer selection and public aggregate
+
+> @ generate:surface-unit-aggregate /tmp/bedr-surface-second-author
+> pnpm exec tsx scripts/generate-srd-unit-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-unit-aggregate.ts.
+MCP: production SRD catalog, character creation, native battle admission and play
+
+ RUN  v4.1.11 /tmp/bedr-surface-second-author/packages/mcp
+
+ ✓ src/srd-authored-sneak-source-experiment.test.ts > an authored hit dice relationship on regular > publishes and plays Trip with the renamed Sneak Attack Unit 3157ms
+ ✓ src/srd-authored-sneak-source-experiment.test.ts > an authored hit dice relationship on chatgpt > publishes and plays Trip with the renamed Sneak Attack Unit 3258ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  07:18:27
+   Duration  39.72s (transform 21.49s, setup 0ms, import 33.11s, tests 6.42s, environment 0ms)
+
+[offload] exit 0 after 55s on 16-core server

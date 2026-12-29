@@ -107,3 +107,9 @@ outputs and deletes the temporary alias peer and test entry.
 ## Archived reproduction scope
 
 This main-checkout directory archives evidence only. Reproduce from branch `bedr-surface-second-author`, source `4b3826f4354c41c5145adb4a47c3cb04cf2d4ab5`, evidence `5a3307ad9c53f7b84cc8c7cf300360126dfdcf42`. Test source snapshots are included as `.txt`; the linked package test files belong to that experimental branch. [Independent source review](independent-source-review-4b3826f435.md) finds no bounded blocker. The [SRD entry investigation](srd-authoring-entry-review-7580.md) separates ordinary SRD publication from the Mushroom installation refusal. No production library, catalog or Runtime change is installed here. Package qualification remains distinct from executed games.
+
+## Server package qualification
+
+The [qualification transcript](qualification.log) preserves the initial inherited Tactical fact failure and the following two unbranded catalog lookup errors. The existing Tactical reply fix and `UnitId.make` at the two test lookups repair them without exemptions. On `e2b816cd9d`, with the actual SRD experiment staged under its test filename, table facts, full Surface and MCP types, continuation-codec checking and the focused Mushroom test pass on ARM Node 24.22.3. No MCP game is repeated for these type-only repairs. Final evidence is `3cb6f6c4eae73196573b2271aa90ec39e237ae21`.
+
+The captured [Mushroom transcript](mushroom-publication.log) and [native SRD alias games](srd-alias-play.log) are retained alongside the package qualification.

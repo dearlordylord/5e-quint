@@ -8,6 +8,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { UnitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { expect, it } from "vitest";
 import { renderMushroomPublication } from "./mushroom-publication.ts";
@@ -38,7 +39,7 @@ it("publishes new hit-dice identities before the Unit admission boundary", () =>
       ),
     );
     const { catalog } = mushroomCollectionFacts(publication).units;
-    const followup = catalog.get("synthetic_slate_followup");
+    const followup = catalog.get(UnitId.make("synthetic_slate_followup"));
     expect(followup).toMatchObject({
       mechanics: {
         trigger: {
@@ -47,7 +48,7 @@ it("publishes new hit-dice identities before the Unit admission boundary", () =>
         },
       },
     });
-    const source = catalog.get("synthetic_slate_edge");
+    const source = catalog.get(UnitId.make("synthetic_slate_edge"));
     expect(source).toMatchObject({
       mechanics: {
         family: "on_hit_trigger",
