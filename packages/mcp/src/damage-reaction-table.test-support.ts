@@ -24,7 +24,7 @@ import {
 } from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
-import type { Difference } from "./table-plays.test-support.ts";
+import { PlayObserver, type Difference } from "./table-plays.test-support.ts";
 import {
   PreparedAnswers,
   type Answer,
@@ -64,6 +64,9 @@ const REDUCTION_TOOLS = {
   fallDamageReduction: "reduce_fall_damage",
 } as const;
 
+type LocalConnection = Awaited<ReturnType<typeof connected>>;
+type ClientConnection = Pick<LocalConnection, "client" | "plays" | "close">;
+
 /** A host that plays one battle through an MCP client. */
 const dealt =
   (battle: Battle, game: (table: Table) => Promise<void>) =>
@@ -76,7 +79,7 @@ export class Table {
   readonly #surface: Surface;
   readonly #databasePath: string | undefined;
   readonly #applicationServices: McpApplicationServices | undefined;
-  #connection: Awaited<ReturnType<typeof connected>>;
+  #connection: LocalConnection | ClientConnection;
   #playSessionId = "";
   #opensEveryGame = false;
   /** What a regular host is playing, which it names with each answer. */
@@ -84,7 +87,7 @@ export class Table {
 
   private constructor(
     surface: Surface,
-    connection: Awaited<ReturnType<typeof connected>>,
+    connection: LocalConnection | ClientConnection,
     databasePath?: string,
     applicationServices?: McpApplicationServices,
   ) {
@@ -147,6 +150,25 @@ export class Table {
     }
   }
 
+  /** Plays through an external host whose process the caller owns. */
+  static async throughClient<A>(
+    surface: Surface,
+    client: Client,
+    game: (table: Table) => Promise<A>,
+    playSessionId?: string,
+  ): Promise<A> {
+    const table = new Table(surface, {
+      client,
+      plays: new PlayObserver(surface),
+      close: () => client.close(),
+    });
+    if (playSessionId === undefined) await table.#createPlaySession();
+    else
+      table.#playSessionId =
+        Schema.decodeUnknownSync(PlaySessionIdSchema)(playSessionId);
+    return game(table);
+  }
+
   async #createPlaySession(): Promise<void> {
     const { json } = await this.call("create_play_session", {});
     this.#playSessionId = Schema.decodeUnknownSync(
@@ -169,6 +191,8 @@ export class Table {
 
   /** Reaches into the game past the tools. */
   #run<A>(operation: (root: McpPlaySessionRoot) => A) {
+    if (!("host" in this.#connection))
+      throw new Error("This table plays through an external host.");
     return this.#connection.host.playSessions.run(
       Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
       this.#connection.requestIdentity,
@@ -227,7 +251,11 @@ export class Table {
       }),
     );
     // A server that saves each call's game checks it itself.
-    if (this.#playSessionId !== "" && this.#databasePath === undefined)
+    if (
+      this.#playSessionId !== "" &&
+      this.#databasePath === undefined &&
+      "host" in this.#connection
+    )
       await this.#run((root) => expectSavedShape(root, name));
     if (this.#opensEveryGame)
       await this.#run((root) => expectSavedGameOpens(root, name));
