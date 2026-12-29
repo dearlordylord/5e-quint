@@ -1,0 +1,33 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T11:36:04Z holder: 2026-12-29T11:34:44Z pid=823934 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T11:36:04Z after 265ms
+{
+  "diagnostics": [
+    {
+      "message": "Use an expression or return a value (or a record of values) from each branch instead of assigning 'finished' as a placeholder.",
+      "code": "dnd(conditional-assignment)",
+      "severity": "error",
+      "filename": "packages/battle-runtime/src/tactical-shift-core-return.test.ts",
+      "labels": [
+        {
+          "span": {
+            "offset": 54125,
+            "length": 43,
+            "line": 1666,
+            "column": 9
+          }
+        }
+      ]
+    }
+  ],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.368831265,
+  "failed": true,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+[offload] exit 1 after 9s on 16-core server

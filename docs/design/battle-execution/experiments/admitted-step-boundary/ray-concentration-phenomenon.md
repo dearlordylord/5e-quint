@@ -16,6 +16,12 @@ The two preflight runs confirmed the Darkness cast and the native after-damage r
 
 This shows damage-driven cleanup of an existing phenomenon while healing is pending. The separate paths for aura-suppressed conditions becoming effective and for phase object outcomes remain open. The run used one selected Ray, no restore and no production change.
 
+## Code checks
+
+The final test source at `2e4d376739903228f73ba7109cb6acc35f2b3c13` passed the Battle Runtime package typecheck and all 15 cases in the Tactical Shift file on the same ARM runner. That includes the 14 earlier cases because the new comparison shares setup and Ray release helpers. [Typecheck and full-file log](ray-concentration-phenomenon-types-suite.log)
+
+Focused type-aware lint reported one existing `dnd(conditional-assignment)` on `let finished` in the prior single-caller test. The declaration is at line 1590 of baseline blob `89a493b0eb3e71d6900950baceabe5735e4cd80f` and line 1666 of the comparison checkout. Blame attributes it to `5cb133654af`. [Lint log](ray-concentration-phenomenon-lint.log)
+
 ## Reproduce
 
 ```sh
