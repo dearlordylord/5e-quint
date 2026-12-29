@@ -32,7 +32,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
-import { callsOff } from "./open-battle.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
 
 const COMMON = ["background_soldier", "species_human", "option_b"];
 const SPELLS = ["phantasmal_force", "shield", "dispel_magic"];
@@ -356,7 +356,7 @@ describe.each(SURFACES)(
           ]),
           "within range that the caster can see",
         );
-        await callsOff(table);
+        await cancelsAction(table);
         await castsPhantasmAt(table, OGRE);
 
         const before = await labels(table);
@@ -389,7 +389,7 @@ describe.each(SURFACES)(
           "filled die roll 9 is outside d8",
           "rolledDice",
         );
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await labels(table)).toEqual(before);
         await table.endTurn();
 
@@ -402,7 +402,7 @@ describe.each(SURFACES)(
           ]),
         ).rejects.toThrow("less than or equal to 20");
         // The check comes with the act, so a regular host has taken nothing.
-        if (surface === "chatgpt") await callsOff(table);
+        if (surface === "chatgpt") await cancelsAction(table);
         expect(await labels(table)).toContain(STUDY);
         await table.endTurn();
         await table.act(named("End Concentration"), []);

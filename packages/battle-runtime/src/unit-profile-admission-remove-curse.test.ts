@@ -26,6 +26,7 @@ import {
   curseRemovalBattle,
   laidSpells,
   lays,
+  movesHex,
   removeCurseAct,
   removeCurseUnitId,
   removesCurses,
@@ -34,6 +35,8 @@ import {
 } from "./curse-removal.test-support.ts";
 import {
   battleFrontierInterruptDecisionForState,
+  battleObjectId,
+  discoverBattleActs,
   type BattleFill,
   type BattleState,
   type CombatantId,
@@ -64,10 +67,11 @@ import {
 const concentrates = (state: BattleState, id: CombatantId) =>
   requireCombatant(state, id).concentration !== null;
 
-/** The battle once damage has dropped the creature to 0 Hit Points. */
+/** The battle once damage has dropped the creature to 0 Hit Points, or killed it. */
 function withDroppedCreature(
   { session }: BattlePlay,
   id: CombatantId,
+  excessDamage = 0,
 ): BattlePlay {
   const { state } = session;
   const target = requireCombatant(state, id);
@@ -78,7 +82,7 @@ function withDroppedCreature(
         saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
         state,
         target,
-        damageAmount: Number(target.hp),
+        damageAmount: Number(target.hp) + excessDamage,
         damageTypes: ["slashing"],
         deathFailuresAtZeroHp: 1,
         damageSourceId: spellCasterId,
@@ -165,13 +169,40 @@ describe("Remove Curse", () => {
     expect(concentrates(state, spellCasterId)).toBe(true);
   });
 
-  test("leaves the curses on other creatures", () => {
-    const play = roundEnded(
-      lays(roundEnded(battleWithLaid(["longBestowCurse"])), "hex", bystanderId),
+  test.each([
+    ["Hex", spellTargetId, bystanderId, true],
+    ["Bestow Curse", bystanderId, spellTargetId, false],
+  ] as const)(
+    "leaves the %s on another creature",
+    (_curse, freedId, stillCursedId, concentrating) => {
+      const play = roundEnded(
+        lays(
+          roundEnded(battleWithLaid(["longBestowCurse"])),
+          "hex",
+          bystanderId,
+        ),
+      );
+      const freed = removesCurses(play, freedId).session.state;
+      expect(laidSpells(freed)).toMatchObject([{ targetId: stillCursedId }]);
+      expect(concentrates(freed, spellCasterId)).toBe(concentrating);
+    },
+  );
+
+  test("ends a Hex that has moved to a new creature", () => {
+    const killed = withDroppedCreature(
+      battleWithLaid(["hex"]),
+      spellTargetId,
+      40,
     );
-    const freed = removesCurses(play, spellTargetId).session.state;
-    expect(laidSpells(freed)).toMatchObject([{ targetId: bystanderId }]);
-    expect(concentrates(freed, spellCasterId)).toBe(true);
+    // The dead creature's turn passes on its own.
+    const casterTurn = turnEnded(turnEnded(killed));
+    const moved = movesHex(casterTurn, bystanderId);
+    expect(laidSpells(moved.session.state)).toMatchObject([
+      { targetId: bystanderId },
+    ]);
+    const { state } = removesCurses(moved, bystanderId).session;
+    expect(laidSpells(state)).toEqual([]);
+    expect(concentrates(state, spellCasterId)).toBe(false);
   });
 
   test("ends a Hex that is waiting to move from a creature at 0 Hit Points", () => {
@@ -220,6 +251,13 @@ describe("Remove Curse", () => {
         spatialFacts: [],
       }),
     ],
+    [
+      "an object when the caster touches another one",
+      (asked: BattlePlay): BattleFill => ({
+        ...objectFill(asked),
+        value: battleObjectId("untouched-object"),
+      }),
+    ],
   ])("refuses %s, and spends nothing", (_target, fill) => {
     const play = openedPlay(curseRemovalBattle());
     const asked = begun(play, removeCurseAct(play));
@@ -228,6 +266,33 @@ describe("Remove Curse", () => {
     expect(
       expendedSlotsForSpellLevel(answer.play.session.state, spellCasterId, 3),
     ).toBe(0);
+  });
+
+  test("refuses a creature and an object together", () => {
+    const play = openedPlay(curseRemovalBattle());
+    const act = removeCurseAct(play);
+    const asked = begun(play, act);
+    expect(
+      submitToBattle(play.session, null, {
+        kind: "ordinarySubject",
+        subject: act.subject,
+        fills: [creatureFill(asked, spellTargetId), objectFill(asked)],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        message:
+          "A curse removal spell uses one creature or one object target fill.",
+      },
+    });
+  });
+
+  test("isn't offered to be readied", () => {
+    const readied = discoverBattleActs(curseRemovalBattle()).filter(
+      ({ subject }) =>
+        subject.tag === "actionSpell" && subject.mode.tag !== "cast",
+    );
+    expect(readied).toEqual([]);
   });
 
   test("ends no curse until Counterspell has been answered", () => {
@@ -356,6 +421,21 @@ describe("curseRemoval admission", () => {
         withPhase(mechanics, (phase) => ({
           ...phase,
           attachment: { kind: "self" },
+        })),
+    ],
+    [
+      "attachment",
+      (mechanics: ActivationMechanics) =>
+        withPhase(mechanics, (phase) => ({
+          ...phase,
+          attachment: {
+            kind: "hole",
+            holeId: "synthetic_target",
+            value: {
+              kind: "target",
+              selection: { mode: "one", targetKinds: ["creature"] },
+            },
+          },
         })),
     ],
     [

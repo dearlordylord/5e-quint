@@ -1,3 +1,4 @@
+import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import {
   answered,
   begun,
@@ -10,6 +11,7 @@ import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
 import { attackCurse, bestowCurseUnitId } from "./bestow-curse.test-support.ts";
 import {
   combatantId,
+  discoverBattleActs,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
@@ -129,6 +131,17 @@ export function lays(
   const { spellId, slotLevel, takes } = LASTING_CASTS[cast];
   const act = takes({ session: play.session, spellId, slotLevel });
   return castAt(play, act, spellId, targetId);
+}
+
+/** The Hex that is waiting to move curses a new creature. */
+export function movesHex(play: BattlePlay, targetId: CombatantId): BattlePlay {
+  const act = discoverBattleActs(play.session).find(
+    (candidate) =>
+      battleActSpellPresentation(candidate)?.invocation.procedure ===
+      "markedDamageRiderTransfer",
+  );
+  if (act === undefined) throw new Error("Expected a Hex that can move.");
+  return castAt(play, act, hexUnitId, targetId);
 }
 
 export const removeCurseAct = ({ session }: BattlePlay, slotLevel = 3) =>

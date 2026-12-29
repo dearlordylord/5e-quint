@@ -4412,7 +4412,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.",
+      "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
       "selectedIdentity": {
         "owner": "battle-runtime deterministic Remove Curse admission owner",
         "reason": "Remove Curse is a spell-slot casting with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",

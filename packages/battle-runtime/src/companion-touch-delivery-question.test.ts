@@ -8,6 +8,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { begun, openedPlay } from "./battle-play.test-support.ts";
 import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import type { BattleHole } from "./battle-state-execution.ts";
@@ -15,6 +16,10 @@ import {
   COMPANION_TOUCH_DELIVERY_TARGET_LABEL,
   spawnedCompanionTouchDeliveryTargetHoles,
 } from "./companion-subjects.ts";
+import {
+  curseRemovalBattle,
+  removeCurseAct,
+} from "./curse-removal.test-support.ts";
 import { combatantId } from "./identity.ts";
 import { MovementFeet } from "@dnd/shared/types";
 
@@ -87,4 +92,19 @@ describe("the target question of a familiar's touch", () => {
       ]);
     },
   );
+
+  it("leaves out the object that Remove Curse could touch instead", () => {
+    const play = openedPlay(curseRemovalBattle());
+    const { pending } = begun(play, removeCurseAct(play));
+    const asked = pending?.holes ?? [];
+    expect(asked.map(({ kind }) => kind)).toEqual([
+      "targetChoice",
+      "objectTargetChoice",
+    ]);
+    expect(
+      spawnedCompanionTouchDeliveryTargetHoles(asked, familiar).map(
+        ({ kind }) => kind,
+      ),
+    ).toEqual(["targetChoice"]);
+  });
 });

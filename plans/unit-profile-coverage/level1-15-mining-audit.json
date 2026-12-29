@@ -47241,8 +47241,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners",
-          "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48557,8 +48557,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners",
-          "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50902,8 +50902,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners",
-          "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -52100,8 +52100,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners",
-          "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -72429,8 +72429,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners",
-          "reason": "A battle keeps no curse on an object, and Attunement is the character's between battles. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

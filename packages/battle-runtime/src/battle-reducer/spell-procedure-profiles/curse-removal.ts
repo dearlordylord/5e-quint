@@ -3,8 +3,8 @@
 //
 // SRD 5.2.1, spells.md, "Remove Curse": "At your touch, all curses affecting
 // one creature or object end." The curses themselves are in ../spell-curse.ts.
-// Battle tracks no curse on an object and no Attunement, so what a touch does
-// to a cursed magic item is the table's to apply.
+// Battle keeps no curse on an object and can't end one item's Attunement, so what
+// a touch does to a cursed magic item is the table's to apply.
 
 import type { SpellMechanics } from "@dnd/surface/surface/types";
 import {

@@ -31,7 +31,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
-import { callsOff } from "./open-battle.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
 
 const NOT_IN_RANGE = "target must be a creature within range";
 const NOTHING_PASSES =
@@ -349,7 +349,7 @@ describe.each(SURFACES)(
               )
             ).refused,
           ).toBe(true);
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await labels(table)).toEqual(before);
 
         const open = await refuses(
@@ -374,13 +374,13 @@ describe.each(SURFACES)(
           [says("movement", tenFeet("fly", [])), NO_SUCH_ROLL],
           [walksAwayFrom(CASTER), NO_SUCH_ROLL],
         ]);
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await labels(table)).toEqual(beforeRoll);
 
         await refusesEach(table, casts("with Greatclub"), "targetChoice", [
           [attacksFrom(CASTER, 5), NOTHING_PASSES],
         ]);
-        await callsOff(table);
+        await cancelsAction(table);
         for (let turn = 0; turn < 2; turn++) await table.endTurn();
 
         await refusesEach(
@@ -389,7 +389,7 @@ describe.each(SURFACES)(
           "ongoingSpellTargetChoice",
           [[dispels({ kind: "combatant", combatantId: OGRE }), NOTHING_PASSES]],
         );
-        await callsOff(table);
+        await cancelsAction(table);
         await table.goesOn();
       }),
     );

@@ -32,7 +32,8 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
-import { callsOff, stateOf } from "./open-battle.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
+import { stateOf } from "./open-battle.test-support.ts";
 
 /** A Sorcerer with spell slots of level 4. */
 const SORCERER: CharacterWishes = {
@@ -423,7 +424,7 @@ describe.each(SURFACES)("Gaseous Form played on the %s surface", (surface) => {
           open = await refuses(table, answer, message, question);
           expect(await stateOf(table)).toEqual(asked);
         }
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await stateOf(table)).toEqual(before);
         await table.goesOn();
       })(),

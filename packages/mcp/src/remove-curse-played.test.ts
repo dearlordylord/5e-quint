@@ -30,11 +30,8 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { choosesObject } from "./heated-object-answers.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
-import {
-  callsOff,
-  isConcentrating,
-  stateOf,
-} from "./open-battle.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
+import { isConcentrating, stateOf } from "./open-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const COMMON = ["species_human", "option_b"];
@@ -293,7 +290,7 @@ describe.each(SURFACES)("Remove Curse on the %s tools", (surface) => {
       await table.endTurn();
       const before = await stateOf(table);
       await refuses(table, castsRemoveCurse(table, wrong), message);
-      await callsOff(table);
+      await cancelsAction(table);
       expect(await stateOf(table)).toEqual(before);
       const freed = await castsRemoveCurse(table, castsAt(CASTER));
       expect(isConcentrating(freed, WARLOCK)).toBe(false);

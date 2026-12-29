@@ -1632,10 +1632,10 @@ type CurseRemovalInvocation = BattleExecutableSpellInvocation<
   Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>
 >;
 
-/** What the table has to confirm of an object that Remove Curse touches. */
+/** What the table has to confirm of an object that the caster touches. */
 function touchedObjectTargetFactRequest(
   casterId: CombatantId,
-  { sourceProcedureRef }: CurseRemovalInvocation,
+  { sourceProcedureRef }: CurseRemovalInvocation | ObjectLightInvocation,
 ): BattleChosenTargetFactRequest<"spellTouchedObjectTarget"> {
   return { kind: "spellTouchedObjectTarget", casterId, sourceProcedureRef };
 }
@@ -1660,13 +1660,15 @@ export function casterTouchesObjectTarget(
  */
 function objectLightTargetFactRequest(
   casterId: CombatantId,
-  { targeting: { object }, sourceProcedureRef }: ObjectLightInvocation,
+  invocation: ObjectLightInvocation,
   distantRange: DistantSpellRangeModifierFact | null,
 ): BattleObjectLightTargetFactRequest {
+  const { object } = invocation.targeting;
+  const { sourceProcedureRef } = invocation;
   const about = { casterId, sourceProcedureRef };
   if (object.kind === "touchedObject")
     return distantRange === null
-      ? { kind: "spellTouchedObjectTarget", ...about }
+      ? touchedObjectTargetFactRequest(casterId, invocation)
       : {
           kind: "spellDistantTouchedObjectTarget",
           ...about,

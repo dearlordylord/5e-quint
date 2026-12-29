@@ -5,8 +5,9 @@
 // Both have Hex, Hunter's Mark, Bestow Curse and Remove Curse. One step is one
 // cast or the end of a turn, and a creature that is asked to save fails.
 //
-// Left out: a touched object, which carries no curse in a battle, and a target at
-// 0 Hit Points. They have runtime tests.
+// Left out: a touched object, which carries no curse in a battle, a target at 0 Hit
+// Points, a Hex that moves to a new creature, and a third creature. They have
+// runtime tests.
 
 module battleRuntimeCurseRemovalMbt {
   import spellCurseRemoval.* from "../shared-algebras/proofs/rule-core/spell-curse-removal"
