@@ -54,6 +54,12 @@ test.each(["regular", "chatgpt"] as const)(
   90_000,
 );
 
+test.each([10, 18])(
+  "regular restores Trip's damage response when the Warlock starts with %i Temporary Hit Points",
+  (tempHp) => playTripRayRebuke("regular", tempHp),
+  90_000,
+);
+
 function coreRayServices(reopened: boolean) {
   return createMcpApplicationServices({
     selectOfferedInterruptProcedure(subject) {
@@ -213,7 +219,7 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
       targetId: WARLOCK,
       amount: tripAmount,
       hpLoss: tripLoss,
-      hit: expect.objectContaining({ total: expect.any(Number) }),
+      hit: expect.objectContaining({ total: 20 }),
     };
     const ready = offeredActs(setup).find(({ summary }) =>
       summary.startsWith("Ready Ray of Frost for a failed save."),
@@ -329,7 +335,15 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
       ),
     );
     const savedRay = recordFrom(repository, playSessionId);
-    expect(suspendedTripDamage(storedBattle())).toEqual(tripDamage);
+    expect(savedRay.continuation.nodes).toContainEqual({
+      kind: "scalar",
+      value: CORE_RAY_IMPLEMENTATION,
+    });
+    const beforeReopen = storedBattle();
+    expect(beforeReopen.combatants.get(WARLOCK)?.tempHp).toBe(
+      Math.max(0, warlockTempHp - tripAmount),
+    );
+    expect(suspendedTripDamage(beforeReopen)).toEqual(tripDamage);
     await host.close();
     host = undefined;
     repository.close();
@@ -361,8 +375,9 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
     const retained = recordFrom(repository, playSessionId);
     expect(retained.continuation).toEqual(savedRay.continuation);
     expect(retained.operations).toEqual(savedRay.operations);
-    const rayDice = await reply(rejected, "attackRoll", (hole) => ({
-      value: rayRoll(hole, 15),
+    const correctedRoll = rayRoll(ask(rejected, "attackRoll"), 15);
+    const rayDice = await reply(rejected, "attackRoll", () => ({
+      value: correctedRoll,
     }));
     const rayResponse = await reply(rayDice, "rolledDice", (hole) => {
       expect(hole.label).toBe("Spell damage (2d8-cold)");
@@ -374,7 +389,7 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
       targetId: ROGUE,
       amount: 4,
       hpLoss: 4,
-      hit: expect.objectContaining({ total: expect.any(Number) }),
+      hit: expect.objectContaining({ total: correctedRoll.total }),
     });
     expect(hp(rayResponse, ROGUE)).toBe(rogueHp - 4);
     const originalResponse = await decline(
