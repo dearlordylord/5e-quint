@@ -82,7 +82,6 @@
  {"finding": "F77", "match": ": TS \\[\\+ X has shield; X.ac: N -> N; X.reaction: true -> false; X.slot: N -> N\\] Lean \\[\\]$", "on": "said cutting-words.*said shield", "why": "The same."},
  {"finding": "order", "match": "order only: TS \\[asks: dice NdN\\] Lean \\[asks: save by X \\w+\\]$", "why": "Two things at the start of a turn, in another order."},
  {"finding": "F21", "match": "^end\\S*: TS \\[\\] Lean \\[\\+ X has stinking-cloud\\]$", "why": "The target is immune to the Poisoned condition that the cloud brings."},
- {"finding": "F85", "match": "^end\\S*: TS \\[X.tempHp: N -> N\\] Lean \\[\\]$", "on": "dying.*heroism", "why": "The same at the start: Heroism gives its Temporary Hit Points."},
  {"finding": "F12", "match": "^(move|leave-reach)\\S*: TS \\[- X has concentrating.*alive -> dying.*accepted.*\\] Lean \\[rejected: unexpected-input", "on": "spirit-guardians", "why": "The Concentration save of who has dropped in the area."},
  {"finding": "F60", "match": "^dispel-magic\\S*: TS .*Lean \\[asks: check by X", "why": "The same with a spell of a higher level."},
  {"finding": "F108", "match": "^mage-armor\\S*: TS \\[\\] Lean \\[X.ac: N -> N\\]$", "why": "Mage Armor on a stat block changes no Armor Class in the engine."},
