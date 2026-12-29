@@ -123,7 +123,8 @@ function acceptDecision(ledger, transition) {
   ledger.ordinal++;
   const choices = offered?.choices ?? [];
   if (offered?.kind !== "interruptDecision" || fill.holeId !== offered.decisionHole.holeId
-    || !choices.some((choice) => (choice.responderId ?? choice.subject?.reactorId) === id))
+    || !choices.some((choice) => (choice.responderId ?? choice.subject?.reactorId
+      ?? (choice.subject?.command === "releaseReadiedSpell" ? choice.subject.readiedSpellCasterId : undefined)) === id))
     return mismatch(ledger, id, "accepted decision was not offered", transition, "offered responder and hole", "unmatched");
   if (decision.kind === "decline") { ledger.counts.declines++; return ledger; }
   ledger.counts.resolves++;

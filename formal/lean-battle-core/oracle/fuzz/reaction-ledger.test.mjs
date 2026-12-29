@@ -63,3 +63,22 @@ assert.equal(other.rows.goblin.status, "uncovered");
 assert.equal(other.uncovered["payment:castTriggeredReactionSpell"], 1);
 assert.equal(initial.rows.goblin.status, "free", "unsupported sibling cannot modify prefix");
 console.log("Reaction fold: independent opening/debit, explicit offers, declines, immutable continuations, false-flag second use, proven resets, first finding and uncovered payment controls passed.");
+
+const readyRelease = { ...transition(), offered: { ...offered, choices: [{ kind: "nestedProcedure", subject: {
+  tag: "runtimeCommand", actorId: "hero", command: "releaseReadiedSpell", readiedSpellCasterId: "goblin", procedureRef: "orb",
+} }] }, operation: { kind: "interruptDecision", fill: { holeId: "decision", value: { kind: "resolve", responderId: "goblin",
+  choice: { kind: "releaseReadiedSpell", procedureRef: "orb", fills: [] },
+} } } };
+const released = advanceReactions(initial, readyRelease);
+assertReactions(released);
+assert.equal(released.rows.goblin.status, "uncovered");
+assert.equal(released.uncovered["payment:releaseReadiedSpell"], 1);
+const forgedRelease = structuredClone(readyRelease);
+forgedRelease.operation.fill.value.responderId = "hero";
+assert.equal(advanceReactions(initial, forgedRelease).mismatch.reason, "accepted decision was not offered");
+console.log("Ready caster identity admits its actual offer; payment remains uncovered and forged responder fails.");
+
+const unrelatedCasterField = structuredClone(readyRelease);
+unrelatedCasterField.offered.choices[0].subject.command = "otherCommand";
+assert.equal(advanceReactions(initial, unrelatedCasterField).mismatch.reason, "accepted decision was not offered");
+console.log("Unrelated commands cannot authorize the readied caster field.");
