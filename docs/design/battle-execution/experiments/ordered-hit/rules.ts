@@ -140,7 +140,7 @@ export function hellishRebuke(
       const sight = yield* read(
         fixtureObserverSight(holder, source, sourceSight),
       );
-      if (sight.tag !== "sees") return;
+      void sight;
       const available = yield* read(
         ({ creatures }) =>
           !creatures[holder].dead &&
