@@ -425,7 +425,23 @@ function runCoreAttack(entry: TargetedRelease): BattleResolutionResult {
       return (
         (yield {
           kind: "read",
-          query: (state) => (defended ?? roll).wouldHit(state),
+          query: (state) => {
+            if (defended === undefined) return roll.wouldHit(state);
+            const target = state.combatants.get(entry.answers.targetId);
+            if (target === undefined) return false;
+            const capturedAC = armorClassAgainstAttack(
+              entry.input.state,
+              entry.target,
+              entry.cover,
+            );
+            console.info("post-defense AC control", {
+              capturedAC,
+              liveAC: armorClassAgainstAttack(state, target, entry.cover),
+              total: defended.roll.total,
+              reactionAvailable: target.reactionAvailable,
+            });
+            return spellAttackRollHits(target, defended.roll, capturedAC);
+          },
         }) === true
       );
     },
