@@ -3349,48 +3349,28 @@ function settleDeferredCoreReturn(
   coreWait: CoreWaitOwner | undefined,
   evaluated: DeferredCoreReturn,
 ): BattleRuntimeInvocationResult {
-  const { session, transaction } = input;
-  if (
-    transaction === null ||
-    coreWait?.authority.currentToken !== transaction ||
-    !coreReturnMatchesActivation(coreWait.top, evaluated)
-  )
-    return selectedCoreWaitDefect(
-      session,
-      "The pending selected Core call could not return.",
-    );
-  const pending = battlePendingTransactionEnvelopeForSession(
-    transaction,
-    session,
-  );
-  if (pending.tag !== "valid")
-    return selectedCoreWaitDefect(
-      session,
-      "The selected Core call has no admitted frontier.",
-    );
-
-  const retry = { session, envelope: pending.envelope };
-  coreWait.authority.currentToken = null;
+  const { session } = input;
+  const claim = claimDeferredCoreReturn(input, coreWait, evaluated);
+  if (Result.isFailure(claim)) return claim.failure;
+  const { retry, authority, top } = claim.success;
   try {
     const { completed, last } = resumeSelectedCoreCalls(
       session,
       operation.kind,
-      coreWait.top,
+      top,
       evaluated,
     );
     if (completed.resolution.tag === "invalid")
       return coreSettlementDefect(retry, completed.resolution.message);
     const waiting =
-      last.parent === null
-        ? undefined
-        : { authority: coreWait.authority, top: last.parent };
+      last.parent === null ? undefined : { authority, top: last.parent };
     const result = settleOperationEvaluation(
       { ...input, procedureRoute: last.route },
       operation,
       completed,
       invocation,
       waiting,
-      coreWait.authority,
+      authority,
     );
     return coreSettlementResult(retry, result);
   } catch (error) {
@@ -3400,6 +3380,43 @@ function settleDeferredCoreReturn(
       `Selected Core settlement failed: ${message}`,
     );
   }
+}
+
+function claimDeferredCoreReturn(
+  { session, transaction }: Pick<OperationToResolve, "session" | "transaction">,
+  waiting: CoreWaitOwner | undefined,
+  evaluated: DeferredCoreReturn,
+): Result.Result<
+  CoreWaitOwner & { readonly retry: CoreRetryFrontier },
+  BattleRuntimeTransactionResult
+> {
+  if (
+    transaction === null ||
+    waiting?.authority.currentToken !== transaction ||
+    !coreReturnMatchesActivation(waiting.top, evaluated)
+  )
+    return Result.fail(
+      selectedCoreWaitDefect(
+        session,
+        "The pending selected Core call could not return.",
+      ),
+    );
+  const pending = battlePendingTransactionEnvelopeForSession(
+    transaction,
+    session,
+  );
+  if (pending.tag !== "valid")
+    return Result.fail(
+      selectedCoreWaitDefect(
+        session,
+        "The selected Core call has no admitted frontier.",
+      ),
+    );
+  waiting.authority.currentToken = null;
+  return Result.succeed({
+    ...waiting,
+    retry: { session, envelope: pending.envelope },
+  });
 }
 
 function coreReturnMatchesActivation(
@@ -3548,7 +3565,7 @@ function transactionOperationWithProcedureRoute(
   selected: BattleProcedureRoute | undefined,
 ): Omit<OperationToResolve, "pendingData"> {
   const chosen = selected ?? input.procedureRoute ?? pending?.route;
-  const top = pending?.coreWait?.top ?? null;
+  const top = pending?.coreWait?.top;
   const route =
     chosen === undefined ? undefined : procedureRouteWithCoreWait(chosen, top);
   if (selected === undefined)
@@ -3563,9 +3580,9 @@ function transactionOperationWithProcedureRoute(
 
 function procedureRouteWithCoreWait(
   route: BattleProcedureRoute,
-  top: CoreActivation | null,
+  top: CoreActivation | null | undefined,
 ): BattleProcedureRoute {
-  return top === null
+  return top == null
     ? route
     : { ...route, coreWaitBinding: top.control.binding };
 }
@@ -3614,7 +3631,8 @@ function rememberPendingProcedureRoute(
   pause?: BoundCorePause,
   claimed?: CoreWaitAuthority,
 ): BattleRuntimeTransactionResult {
-  if (input.procedureRoute === undefined) return result;
+  if (input.procedureRoute === undefined || result.tag === "defect")
+    return result;
   const { coreWaitBinding: _evaluationBinding, ...route } =
     input.procedureRoute;
   const next =
@@ -3647,7 +3665,6 @@ function publishCoreWait(
   },
 ): BattleRuntimeTransactionResult {
   const { next, route, waiting, pause, claimed } = options;
-  if (result.tag === "defect") return result;
   const authority = claimed ??
     waiting?.authority ?? { currentToken: input.transaction };
   const top = acceptedCoreActivation(result, route, waiting, pause);
@@ -3953,18 +3970,16 @@ function acceptedPrefixForInvalidFrontier(
   const frontier = resolution.envelope.frontier;
   if (
     accepted?.evaluation.kind !== "battleResult" ||
-    frontier.kind !== "holes" ||
-    !sameBattleSubject(accepted.operation.subject, frontier.replaySubject)
+    !ordinaryRetryForSubject(frontier, accepted.operation.subject)
   )
     return null;
   if (input.procedureRoute?.coreWaitBinding === undefined)
     return { operation: accepted.operation, frontier, projected: undefined };
   const projected = accepted.evaluation.resolution;
   return projected.tag === "needsHoles" &&
-    projected.envelope.frontier.kind === "holes" &&
-    sameBattleSubject(
+    ordinaryRetryForSubject(
+      projected.envelope.frontier,
       accepted.operation.subject,
-      projected.envelope.frontier.replaySubject,
     )
     ? {
         operation: accepted.operation,
@@ -3972,6 +3987,19 @@ function acceptedPrefixForInvalidFrontier(
         projected,
       }
     : null;
+}
+
+function ordinaryRetryForSubject(
+  frontier: InvalidResolution["envelope"]["frontier"],
+  subject: BattleSubject,
+): frontier is Extract<
+  InvalidResolution["envelope"]["frontier"],
+  { readonly kind: "holes" }
+> {
+  return (
+    frontier.kind === "holes" &&
+    sameBattleSubject(frontier.replaySubject, subject)
+  );
 }
 
 function acceptedOperationBeforeInvalid(input: OperationToResolve): {
