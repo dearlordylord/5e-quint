@@ -166,6 +166,12 @@ function otherIssues(mechanics: ReanimatedCreatureMechanics): readonly Issue[] {
     ...(mechanics.duration.kind === "instantaneous"
       ? []
       : [issue("duration", spellMechanicsHeaderPath("duration"))]),
+    ...(mechanics.targetKind === "corpse_of_small_or_medium_humanoid" &&
+    mechanics.menu.some(({ options }) =>
+      options.some(({ remains }) => remains === "bones"),
+    )
+      ? [issue("targetKind", spellReanimationPath("remains"))]
+      : []),
     ...(mechanics.nightOnly === undefined
       ? []
       : [issue("nightOnly", spellMechanicsHeaderPath("castingTime"))]),

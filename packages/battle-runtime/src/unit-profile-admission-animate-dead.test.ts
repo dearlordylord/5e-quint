@@ -525,6 +525,26 @@ describe("creatureReanimation admission", () => {
     });
   });
 
+  test("admits a corpse-only target with only corpse forms", () => {
+    expect(
+      admissionOf((mechanics) => ({
+        ...mechanics,
+        targetKind: "corpse_of_small_or_medium_humanoid",
+        menu: mechanics.menu.map((row) => ({
+          ...row,
+          options: row.options.filter(({ remains }) => remains === "corpse"),
+        })),
+      })),
+    ).toMatchObject({
+      tag: "supported",
+      admitted: {
+        facts: {
+          reanimation: { forms: [{ formOrdinal: 1, remains: "corpse" }] },
+        },
+      },
+    });
+  });
+
   test("leaves Create Undead, whose slots choose between creatures, alone", () => {
     expect(admissionOf((mechanics) => mechanics, "create_undead")).toEqual({
       tag: "notRepresented",
@@ -532,6 +552,13 @@ describe("creatureReanimation admission", () => {
   });
 
   test.each<[readonly string[], (mechanics: ReanimationMechanics) => unknown]>([
+    [
+      ["targetKind"],
+      (mechanics) => ({
+        ...mechanics,
+        targetKind: "corpse_of_small_or_medium_humanoid",
+      }),
+    ],
     [
       ["castingTime"],
       (mechanics) => ({ ...mechanics, castingTime: { kind: "bonus_action" } }),
