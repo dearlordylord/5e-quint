@@ -2092,31 +2092,12 @@ export function restoreBattleRuntimeContinuation(
       );
       if (Result.isFailure(procedureRoute))
         return Result.fail(procedureRoute.failure);
-      const envelope = currentBattleCheckpointFrontierEnvelope(currentSession);
-      const evaluated =
-        retained.frontier.kind === "interruptDecision"
-          ? envelope.frontier.kind === "interruptDecision"
-            ? {
-                kind: "battleResult" as const,
-                resolution: {
-                  tag: "needsHoles" as const,
-                  session: currentSession,
-                  envelope: {
-                    checkpoint: envelope.checkpoint,
-                    frontier: envelope.frontier,
-                  },
-                },
-              }
-            : null
-          : resolvePendingTransactionSubject({
-              transaction: { baseSession, currentSession },
-              ...optionalProperty("procedureRoute", procedureRoute.success),
-              subject: retained.subject,
-              acceptedFills: retained.fills,
-              ...optionalProperty("statBlockCatalog", statBlockCatalog),
-            });
-      const resolved =
-        evaluated?.kind === "deferredCoreReturn" ? null : evaluated?.resolution;
+      const resolved = deriveRetainedLayerResolution(
+        retained,
+        baseSession,
+        currentSession,
+        procedureRoute.success,
+      );
       if (resolved?.tag !== "needsHoles")
         return Result.fail(
           "The saved transaction no longer has a derivable input frontier; deployment investigation is required.",
@@ -2134,6 +2115,34 @@ export function restoreBattleRuntimeContinuation(
         () =>
           `Saved ${retained.frontier.kind} transaction derived ${frontier.success.kind} for ${retained.subject.tag}; checkpoint stack ${currentSession.state.interruptStack.length}.`,
       );
+    }
+    function deriveRetainedLayerResolution(
+      retained: RetainedTransactionLayer,
+      baseSession: BattleRuntimeSession,
+      currentSession: BattleRuntimeSession,
+      procedureRoute: BattleProcedureRoute | undefined,
+    ): BattleRuntimeResolutionResult | null {
+      if (retained.frontier.kind === "interruptDecision") {
+        const { checkpoint, frontier } =
+          currentBattleCheckpointFrontierEnvelope(currentSession);
+        return frontier.kind === "interruptDecision"
+          ? {
+              tag: "needsHoles",
+              session: currentSession,
+              envelope: { checkpoint, frontier },
+            }
+          : null;
+      }
+      const evaluated = resolvePendingTransactionSubject({
+        transaction: { baseSession, currentSession },
+        ...optionalProperty("procedureRoute", procedureRoute),
+        subject: retained.subject,
+        acceptedFills: retained.fills,
+        ...optionalProperty("statBlockCatalog", statBlockCatalog),
+      });
+      return evaluated.kind === "deferredCoreReturn"
+        ? null
+        : evaluated.resolution;
     }
     function restoreLayerCompletion(
       retained: RetainedTransactionLayer["completion"],
@@ -3045,9 +3054,14 @@ type CoreWaitOwner = {
   currentToken: BattlePendingTransaction | null;
 };
 
+type PendingProcedureRoute = {
+  readonly route: BattleProcedureRoute;
+  readonly coreWait?: CoreWaitOwner;
+};
+
 const pendingProcedureRoutes = new WeakMap<
   BattlePendingTransaction,
-  { readonly route: BattleProcedureRoute; readonly coreWait?: CoreWaitOwner }
+  PendingProcedureRoute
 >();
 
 /** Isolated #1349 entry: choose the procedure before native child admission. */
@@ -3222,7 +3236,6 @@ function settleTransactionOperation(
       ? undefined
       : pendingProcedureRoutes.get(input.transaction);
   const coreWait = pendingRoute?.coreWait;
-  const inheritedProcedureRoute = input.procedureRoute ?? pendingRoute?.route;
   const admission = admitTransactionOperationForSettlement(input);
   if (Result.isFailure(admission)) return admission.failure;
   const { operation, pendingData } = admission.success;
@@ -3243,60 +3256,102 @@ function settleTransactionOperation(
   }
   const routedInput = transactionOperationWithProcedureRoute(
     input,
-    inheritedProcedureRoute === undefined || coreWait === undefined
-      ? inheritedProcedureRoute
-      : {
-          ...inheritedProcedureRoute,
-          coreWaitBinding: coreWait.control.binding,
-        },
+    pendingRoute,
     selected.success,
   );
-  const evaluated = resolveOperation({
-    ...routedInput,
+  return settleAdmittedOperation(
+    { ...routedInput, pendingData },
     operation,
-    pendingData,
-  });
-  const resuming = evaluated.kind === "deferredCoreReturn";
-  const completed = resuming
-    ? resumeSelectedCoreCall({ ...routedInput, operation }, coreWait, evaluated)
-    : evaluated;
+    invocation,
+    coreWait,
+  );
+}
+
+type DeferredCoreReturn = Extract<
+  BattleOperationEvaluation,
+  { readonly kind: "deferredCoreReturn" }
+>;
+
+function settleAdmittedOperation(
+  input: OperationToResolve,
+  operation: BattleRuntimeTransactionOperation,
+  invocation: InvocationReturnOwner | undefined,
+  coreWait: CoreWaitOwner | undefined,
+): BattleRuntimeInvocationResult {
+  const evaluated = resolveOperation({ ...input, operation });
+  return evaluated.kind === "deferredCoreReturn"
+    ? settleDeferredCoreReturn(
+        input,
+        operation,
+        invocation,
+        coreWait,
+        evaluated,
+      )
+    : settleOperationEvaluation(
+        input,
+        operation,
+        evaluated,
+        invocation,
+        coreWait,
+      );
+}
+
+function settleOperationEvaluation(
+  input: OperationToResolve,
+  operation: BattleRuntimeTransactionOperation,
+  evaluated: Exclude<BattleOperationEvaluation, DeferredCoreReturn>,
+  invocation: InvocationReturnOwner | undefined,
+  coreWait?: CoreWaitOwner,
+): BattleRuntimeInvocationResult {
+  const resolution = rebaseResolutionToSession(
+    evaluated.resolution,
+    input.session,
+  );
+  if (
+    invocation &&
+    resolution.tag === "resolved" &&
+    resolution.session.state.interruptStack.length === 0
+  )
+    return settleInvocationReturn(resolution, invocation);
+  const result = rememberPendingTransactionStep(
+    input,
+    operation,
+    settleValidatedBattleRuntimeResolution({ ...input, resolution }),
+  );
+  return rememberPendingProcedureRoute(
+    input,
+    result,
+    coreWait,
+    evaluated.kind === "corePause" ? evaluated.control : undefined,
+  );
+}
+
+function settleDeferredCoreReturn(
+  input: OperationToResolve,
+  operation: BattleRuntimeTransactionOperation,
+  invocation: InvocationReturnOwner | undefined,
+  coreWait: CoreWaitOwner | undefined,
+  evaluated: DeferredCoreReturn,
+): BattleRuntimeInvocationResult {
+  const completed = resumeSelectedCoreCall(
+    { ...input, operation },
+    coreWait,
+    evaluated,
+  );
   if (completed === undefined || completed.kind === "deferredCoreReturn")
     return selectedCoreWaitDefect(
       input.session,
       "The pending selected Core call could not return.",
     );
-  if (resuming && completed.resolution.tag === "invalid")
+  if (completed.resolution.tag === "invalid")
     return selectedCoreWaitDefect(input.session, completed.resolution.message);
-  const settleCompletion = (): BattleRuntimeInvocationResult => {
-    const resolution = rebaseResolutionToSession(
-      completed.resolution,
-      input.session,
-    );
-    if (
-      invocation &&
-      resolution.tag === "resolved" &&
-      resolution.session.state.interruptStack.length === 0
-    )
-      return settleInvocationReturn(resolution, invocation);
-    const result = rememberPendingTransactionStep(
-      routedInput,
-      operation,
-      settleValidatedBattleRuntimeResolution({
-        ...routedInput,
-        resolution,
-        pendingData,
-      }),
-    );
-    return rememberPendingProcedureRoute(
-      routedInput,
-      result,
-      resuming ? undefined : coreWait,
-      completed.kind === "corePause" ? completed.control : undefined,
-    );
-  };
-  if (!resuming) return settleCompletion();
   try {
-    const result = settleCompletion();
+    const result = settleOperationEvaluation(
+      input,
+      operation,
+      completed,
+      invocation,
+    );
     if (result.tag === "defect") {
       return transactionDefectResult(
         invalidTransactionResolution(
@@ -3324,7 +3379,7 @@ function resumeSelectedCoreCall(
     "session" | "transaction" | "operation" | "procedureRoute"
   >,
   owner: CoreWaitOwner | undefined,
-  evaluated: Extract<BattleOperationEvaluation, { kind: "deferredCoreReturn" }>,
+  evaluated: DeferredCoreReturn,
 ): BattleOperationEvaluation | undefined {
   const { session, transaction, procedureRoute } = input;
   if (
@@ -3340,13 +3395,29 @@ function resumeSelectedCoreCall(
     return undefined;
   owner.currentToken = null;
   const { coreWaitBinding: _accepted, ...route } = procedureRoute;
+  return evaluateClaimedCoreReturn(
+    session,
+    route,
+    input.operation.kind,
+    owner.control,
+    evaluated.nativeResult,
+  );
+}
+
+function evaluateClaimedCoreReturn(
+  session: BattleRuntimeSession,
+  route: BattleProcedureRoute,
+  operationKind: BattleRuntimeTransactionOperation["kind"],
+  control: BoundCorePause,
+  nativeResult: DeferredCoreReturn["nativeResult"],
+): BattleOperationEvaluation {
   try {
     return evaluateCompletedSelectedCoreCall({
       session,
-      result: owner.control.pause.resume(evaluated.nativeResult),
+      result: control.pause.resume(nativeResult),
       route,
       checkpointMode:
-        input.operation.kind === "interruptDecision" ? "interrupt" : "ordinary",
+        operationKind === "interruptDecision" ? "interrupt" : "ordinary",
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -3428,11 +3499,17 @@ function admitTransactionOperationForSettlement(
 
 function transactionOperationWithProcedureRoute(
   input: Omit<OperationToResolve, "pendingData">,
-  inherited: BattleProcedureRoute | undefined,
+  pending: PendingProcedureRoute | undefined,
   selected: BattleProcedureRoute | undefined,
 ): Omit<OperationToResolve, "pendingData"> {
   if (selected === undefined) {
-    return { ...input, ...optionalProperty("procedureRoute", inherited) };
+    const inherited = input.procedureRoute ?? pending?.route;
+    const coreWait = pending?.coreWait;
+    const route =
+      inherited !== undefined && coreWait !== undefined
+        ? { ...inherited, coreWaitBinding: coreWait.control.binding }
+        : inherited;
+    return { ...input, ...optionalProperty("procedureRoute", route) };
   }
   const { id, subject, implementationId } = selected;
   return {
@@ -3480,49 +3557,65 @@ function rememberPendingProcedureRoute(
     result.tag === "needsHoles" || result.tag === "invalid"
       ? result.transaction
       : null;
-  if (owner !== undefined) {
-    if (
-      owner.currentToken !== input.transaction ||
-      next === null ||
-      !coreWaitRemainsOpen(
-        result.resolution.session.state,
-        owner.control.binding,
-      )
-    ) {
-      return selectedCoreWaitDefect(
-        input.session,
-        "The pending selected Core call did not keep its native response window.",
-      );
-    }
-    owner.currentToken = next;
-    pendingProcedureRoutes.set(next, { route, coreWait: owner });
-    return result;
-  }
-  if (pause !== undefined) {
-    if (
-      result.tag !== "needsHoles" ||
-      next === null ||
-      !coreWaitRemainsOpen(result.resolution.session.state, pause.binding)
-    ) {
-      return selectedCoreWaitDefect(
-        input.session,
-        "The selected Core pause did not settle at its native response window.",
-      );
-    }
-    pendingProcedureRoutes.set(next, {
-      route,
-      coreWait: { control: pause, currentToken: next },
-    });
-    return result;
-  }
+  if (owner !== undefined)
+    return transferPendingCoreWait(input, result, next, route, owner);
+  if (pause !== undefined)
+    return bindAcceptedCoreWait(input.session, result, route, pause);
+  rememberUnboundProcedureRoute(input.transaction, next, route);
+  return result;
+}
+
+function transferPendingCoreWait(
+  input: Pick<OperationToResolve, "session" | "transaction">,
+  result: BattleRuntimeTransactionResult,
+  next: BattlePendingTransaction | null,
+  route: BattleProcedureRoute,
+  owner: CoreWaitOwner,
+): BattleRuntimeTransactionResult {
   if (
-    input.transaction !== null &&
-    !pendingProcedureRoutes.has(input.transaction)
+    owner.currentToken !== input.transaction ||
+    next === null ||
+    !coreWaitRemainsOpen(result.resolution.session.state, owner.control.binding)
   )
-    pendingProcedureRoutes.set(input.transaction, { route });
+    return selectedCoreWaitDefect(
+      input.session,
+      "The pending selected Core call did not keep its native response window.",
+    );
+  owner.currentToken = next;
+  pendingProcedureRoutes.set(next, { route, coreWait: owner });
+  return result;
+}
+
+function bindAcceptedCoreWait(
+  session: BattleRuntimeSession,
+  result: BattleRuntimeTransactionResult,
+  route: BattleProcedureRoute,
+  pause: BoundCorePause,
+): BattleRuntimeTransactionResult {
+  if (
+    result.tag !== "needsHoles" ||
+    !coreWaitRemainsOpen(result.resolution.session.state, pause.binding)
+  )
+    return selectedCoreWaitDefect(
+      session,
+      "The selected Core pause did not settle at its native response window.",
+    );
+  pendingProcedureRoutes.set(result.transaction, {
+    route,
+    coreWait: { control: pause, currentToken: result.transaction },
+  });
+  return result;
+}
+
+function rememberUnboundProcedureRoute(
+  previous: BattlePendingTransaction | null,
+  next: BattlePendingTransaction | null,
+  route: BattleProcedureRoute,
+): void {
+  if (previous !== null && !pendingProcedureRoutes.has(previous))
+    pendingProcedureRoutes.set(previous, { route });
   if (next !== null && !pendingProcedureRoutes.get(next)?.coreWait)
     pendingProcedureRoutes.set(next, { route });
-  return result;
 }
 
 function selectInterruptProcedure(
@@ -3672,17 +3765,8 @@ function invalidTransactionWithRetryOwner(
   },
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
-  const accepted = acceptedOperationBeforeInvalid(input);
-  const acceptedOperation = accepted?.operation;
-  if (
-    acceptedOperation === undefined ||
-    accepted?.evaluation.kind !== "battleResult" ||
-    resolution.envelope.frontier.kind !== "holes" ||
-    !sameBattleSubject(
-      acceptedOperation.subject,
-      resolution.envelope.frontier.replaySubject,
-    )
-  ) {
+  const accepted = acceptedPrefixForInvalidFrontier(input, resolution);
+  if (accepted === null) {
     return transactionInvalidResult(
       input.transaction === null
         ? resolution
@@ -3697,6 +3781,7 @@ function invalidTransactionWithRetryOwner(
       input.transaction,
     );
   }
+  const { operation: acceptedOperation, frontier } = accepted;
   if (input.transaction !== null && acceptedOperation.fills.length === 0) {
     return transactionInvalidResult(
       invalidTransactionRetryResolution(
@@ -3707,7 +3792,6 @@ function invalidTransactionWithRetryOwner(
       input.transaction,
     );
   }
-  const frontier = resolution.envelope.frontier;
   const retryResolution: NeedsHolesResolution = {
     tag: "needsHoles",
     session: resolution.session,
@@ -3725,6 +3809,19 @@ function invalidTransactionWithRetryOwner(
         acceptedOperation,
         transactionInvalidResult(resolution, transaction.success.transaction),
       );
+}
+
+function acceptedPrefixForInvalidFrontier(
+  input: OperationToResolve,
+  resolution: InvalidResolution,
+) {
+  const accepted = acceptedOperationBeforeInvalid(input);
+  const frontier = resolution.envelope.frontier;
+  return accepted?.evaluation.kind === "battleResult" &&
+    frontier.kind === "holes" &&
+    sameBattleSubject(accepted.operation.subject, frontier.replaySubject)
+    ? { operation: accepted.operation, frontier }
+    : null;
 }
 
 function acceptedOperationBeforeInvalid(input: OperationToResolve): {
