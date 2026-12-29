@@ -265,10 +265,12 @@ export function resolveReleaseReadiedSpellCommand(
     },
     { kind: "readiedSpell", invocation },
   );
-  const released =
-    paidState === input.state
-      ? attempted
-      : withoutProvisionalReleaseReaction(attempted, input.state, casterId);
+  const released = refundUncommittedReadiedReleaseReaction(
+    attempted,
+    input.state,
+    paidState,
+    casterId,
+  );
   const releasedHoles = replayReadiedSpellHoles(
     withReleaseAsInterruptedWork(
       released,
@@ -297,6 +299,7 @@ export function resolveReleaseReadiedSpellCommand(
   };
 }
 
+/** A selected interrupt or its replay already paid for the release. */
 function statePayingReadiedSpellRelease(
   state: BattleState,
   subject: Extract<
@@ -318,11 +321,14 @@ function statePayingReadiedSpellRelease(
     : undefined;
 }
 
-function withoutProvisionalReleaseReaction(
+/** A direct release pays when it settles or opens a durable interruption. */
+function refundUncommittedReadiedReleaseReaction(
   result: BattleResolutionResult,
   before: BattleState,
+  paid: BattleState,
   casterId: CombatantId,
 ): BattleResolutionResult {
+  if (paid === before) return result;
   if (result.tag === "invalid") {
     return { ...result, snapshot: snapshotBattle(before) };
   }
