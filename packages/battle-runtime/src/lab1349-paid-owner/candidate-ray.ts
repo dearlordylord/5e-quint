@@ -410,7 +410,17 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
     },
     *finish() {
       if (settledHit === undefined) throw new Error("Damage was not settled.");
-      return settledHit;
+      if (
+        settledHit.tag === "needsHoles" &&
+        settledHit.frontier.kind !== "interruptDecision"
+      ) {
+        yield { kind: "return", result: settledHit };
+        throw new Error("A suspended attack cannot advance without an answer.");
+      }
+      return (yield {
+        kind: "awaitNativeWindow",
+        result: settledHit,
+      }) as BattleResolutionResult;
     },
   });
   return executeCandidateAttack(program, release.input.state, (request) => {

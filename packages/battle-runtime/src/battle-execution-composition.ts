@@ -77,6 +77,7 @@ import { resultWithCommittedState } from "./battle-reducer/committed-result-stat
 import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import { isDeferredCoreReturn } from "./battle-core-wait.ts";
 import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
@@ -474,6 +475,7 @@ function battleResolutionWithExecutionSnapshot(
   mechanicalResult: BattleResolutionResult,
   handledInterruptTrigger?: BattleInterruptTrigger,
 ): BattleResolutionResult {
+  if (isDeferredCoreReturn(mechanicalResult)) return mechanicalResult;
   const result = withThrownWeaponDropsReported({
     stateBefore: inputState,
     result: mechanicalResult,

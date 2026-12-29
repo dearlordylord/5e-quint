@@ -1,4 +1,9 @@
 import { reactionCommandIssue } from "./reaction-command.ts";
+import {
+  isDeferredCoreReturn,
+  matchesCoreWaitOuter,
+  withCoreControl,
+} from "../battle-core-wait.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { interruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
@@ -970,7 +975,7 @@ function completeResolvedActiveInterruptIfPending(
   execution: InterruptLifecycleExecution,
   closedFrame?: BattleInterruptCheckpoint,
 ): BattleResolutionResult {
-  if (result.tag !== "resolved") {
+  if (result.tag !== "resolved" || isDeferredCoreReturn(result)) {
     return result;
   }
   const frame = currentInterruptCheckpoint(result.state);
@@ -1008,7 +1013,7 @@ export function completeResolvedActiveInterruptForSubject(
   execution: InterruptLifecycleExecution,
   subject: BattleSubject,
 ): BattleResolutionResult {
-  if (result.tag !== "resolved") return result;
+  if (result.tag !== "resolved" || isDeferredCoreReturn(result)) return result;
   const activeInterrupt = currentInterruptCheckpoint(
     result.state,
   )?.activeInterrupt;
@@ -1047,8 +1052,29 @@ function closeInterruptCheckpoint(input: {
       input.frame,
     ),
   });
+  const outcome = continueWithObjectOutcomes(
+    resumed,
+    input.frame.objectOutcomes,
+  );
+  const binding = input.execution.procedureRoute?.coreWaitBinding;
+  if (
+    binding !== undefined &&
+    interruptCheckpointIdentity(input.frame) === binding.nativeCheckpoint
+  ) {
+    if (
+      outcome.tag !== "resolved" ||
+      !matchesCoreWaitOuter(currentInterruptCheckpoint(outcome.state), binding)
+    ) {
+      return invalidResult(
+        input.state,
+        "staleSubject",
+        "The native response did not complete the selected Core call's window.",
+      );
+    }
+    return withCoreControl(outcome, { kind: "deferredCoreReturn", binding });
+  }
   return completeResolvedActiveInterruptIfPending(
-    continueWithObjectOutcomes(resumed, input.frame.objectOutcomes),
+    outcome,
     input.execution,
     input.frame,
   );

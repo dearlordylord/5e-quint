@@ -1,6 +1,16 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import {
+  bindCorePause,
+  coreControl,
+  isDeferredCoreReturn,
+  withoutCoreControl,
+  type BoundCorePause,
+  type CoreWaitBinding,
+  type NativeCoreReturn,
+} from "./battle-core-wait.ts";
+import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
@@ -165,6 +175,25 @@ export type BattleRuntimeResolutionResult =
       readonly message: string;
       readonly envelope: BattleCheckpointFrontierEnvelope;
       readonly routeEvents?: BattleReducerRouteEvents;
+    };
+
+export type BattleOperationEvaluation =
+  | {
+      readonly kind: "battleResult";
+      readonly resolution: BattleRuntimeResolutionResult;
+    }
+  | {
+      readonly kind: "corePause";
+      readonly resolution: Extract<
+        BattleRuntimeResolutionResult,
+        { tag: "needsHoles" }
+      >;
+      readonly control: BoundCorePause;
+    }
+  | {
+      readonly kind: "deferredCoreReturn";
+      readonly nativeResult: NativeCoreReturn;
+      readonly binding: CoreWaitBinding;
     };
 
 /**
@@ -464,37 +493,48 @@ export function resolveBattleRuntimeSubject(
 ): BattleRuntimeResolutionResult {
   const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
   return issue === null
-    ? resolveBattleRuntimeSubjectWithInterruptRoute(input)
+    ? runtimeResolutionOutsideTransaction(
+        input.session,
+        evaluateBattleRuntimeSubjectForReplay(input),
+      )
     : invalidBattleRuntimeResult(input, "invalidFill", issue);
 }
 
 /** Resolve the accepted prefix and new fills owned by a transaction layer. */
-export function resolveBattleRuntimeSubjectForReplay(input: {
+type BattleRuntimeReplayInput = {
   readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
   readonly fills: BattleResolutionInput["fills"];
   readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-}): BattleRuntimeResolutionResult {
-  return resolveBattleRuntimeSubjectWithInterruptRoute(input);
+};
+
+export function resolveBattleRuntimeSubjectForReplay(
+  input: BattleRuntimeReplayInput,
+): BattleRuntimeResolutionResult {
+  return runtimeResolutionOutsideTransaction(
+    input.session,
+    evaluateBattleRuntimeSubjectForReplay(input),
+  );
 }
 
-function resolveBattleRuntimeSubjectWithInterruptRoute(
-  input: BattleRuntimeResolutionInput & {
-    readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
-  },
-): BattleRuntimeResolutionResult {
+export function evaluateBattleRuntimeSubjectForReplay(
+  input: BattleRuntimeReplayInput,
+): BattleOperationEvaluation {
   if (
     input.subject.tag === "companionLifecycle" &&
     input.subject.action === "reappear"
   ) {
     if (input.statBlockCatalog === undefined) {
-      return invalidBattleRuntimeResult(
-        input,
-        "invalidFill",
-        "Familiar reappearance requires a Stat Block catalog.",
-      );
+      return {
+        kind: "battleResult",
+        resolution: invalidBattleRuntimeResult(
+          input,
+          "invalidFill",
+          "Familiar reappearance requires a Stat Block catalog.",
+        ),
+      };
     }
     const admission = admitSpawnedCompanionReappearance({
       state: input.session.state,
@@ -502,24 +542,27 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
       catalog: input.statBlockCatalog,
     });
     if (Result.isFailure(admission)) {
-      return invalidBattleRuntimeResult(
-        input,
-        "invalidFill",
-        admission.failure.message,
-      );
+      return {
+        kind: "battleResult",
+        resolution: invalidBattleRuntimeResult(
+          input,
+          "invalidFill",
+          admission.failure.message,
+        ),
+      };
     }
     const result = resolveAdmittedCompanionReappearanceSubject({
       fills: input.fills,
       admission: admission.success.mechanics,
     });
-    return battleRuntimeResolutionFromMechanical(
+    return battleOperationEvaluationFromMechanical(
       input.session,
       result,
       "ordinary",
       input,
     );
   }
-  return battleRuntimeResolutionFromMechanical(
+  return battleOperationEvaluationFromMechanical(
     input.session,
     resolveBattleSubjectWithInterruptRoute(
       {
@@ -535,6 +578,77 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
     ),
     "ordinary",
     input,
+  );
+}
+
+function battleOperationEvaluationFromMechanical(
+  session: BattleRuntimeSession,
+  result: BattleResolutionResult,
+  checkpointMode: "ordinary" | "interrupt",
+  retryInput?: BattleRuntimeResolutionInput,
+): BattleOperationEvaluation {
+  const control = coreControl(result);
+  if (control?.kind === "deferredCoreReturn" && result.tag === "resolved") {
+    return {
+      kind: "deferredCoreReturn",
+      nativeResult: withoutCoreControl(result),
+      binding: control.binding,
+    };
+  }
+  const resolution = battleRuntimeResolutionFromMechanical(
+    session,
+    result,
+    checkpointMode,
+    retryInput,
+  );
+  return control?.kind === "boundCorePause" && resolution.tag === "needsHoles"
+    ? { kind: "corePause", resolution, control }
+    : { kind: "battleResult", resolution };
+}
+
+function runtimeResolutionOutsideTransaction(
+  session: BattleRuntimeSession,
+  evaluation: BattleOperationEvaluation,
+): BattleRuntimeResolutionResult {
+  return evaluation.kind === "deferredCoreReturn"
+    ? battleRuntimeResolutionFromMechanical(
+        session,
+        invalidResult(
+          session.state,
+          "staleSubject",
+          "A selected Core return requires its pending transaction.",
+        ),
+        "ordinary",
+      )
+    : evaluation.resolution;
+}
+
+export function evaluateCompletedSelectedCoreCall(input: {
+  readonly session: BattleRuntimeSession;
+  readonly result: BattleResolutionResult;
+  readonly route: BattleProcedureRoute;
+  readonly checkpointMode: "ordinary" | "interrupt";
+}): BattleOperationEvaluation {
+  const { session, result, route, checkpointMode } = input;
+  const completed =
+    result.tag === "resolved"
+      ? completeContinuedBattleSubject({
+          procedureRoute: route,
+          inputState: session.state,
+          result,
+          subject: route.subject,
+          battleObserverSenses: battleObserverSensesForContext(session.context),
+        })
+      : (bindCorePause(result, route) ??
+        invalidResult(
+          session.state,
+          "staleSubject",
+          "The selected Core call did not open its next native response window.",
+        ));
+  return battleOperationEvaluationFromMechanical(
+    session,
+    completed,
+    checkpointMode,
   );
 }
 
@@ -859,7 +973,16 @@ export function resolveBattleRuntimeInterrupt(input: {
   readonly session: BattleRuntimeSession;
   readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
 }): BattleRuntimeResolutionResult {
-  return battleRuntimeResolutionFromMechanical(
+  return runtimeResolutionOutsideTransaction(
+    input.session,
+    evaluateBattleRuntimeInterrupt(input),
+  );
+}
+
+export function evaluateBattleRuntimeInterrupt(
+  input: Parameters<typeof resolveBattleRuntimeInterrupt>[0],
+): BattleOperationEvaluation {
+  return battleOperationEvaluationFromMechanical(
     input.session,
     resolveBattleInterruptForRuntimeSession(
       input.session,
@@ -1097,6 +1220,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
       ),
     }),
   });
+  if (isDeferredCoreReturn(mechanical)) return mechanical;
   const result = reportsReadyTrigger
     ? mechanicalResultWithPreservedSubjectPhase(
         mechanical,
