@@ -19,7 +19,7 @@ def disengaged : EffectKind where
 def move : ActionSpec where
   id := ⟨70⟩
   magic := .mundane
-  cost := { budget := { movement := 1 } }
+  cost := { budget := { movement := 1 }, travels := true }
   targeting := .self
   announces := some steps
   body := []
