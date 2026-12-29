@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "e1709cb218fa1d3330e1d8a8c07685cac2525475a869fb382ebe3fd347422d49"
+        "sha256": "174f376bdb1387eb5b0ee78c2d7b5562a0bf51bcc466492e869b49883923f0d4"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "67f9c06ed1f31be1df4c0338d7378dbdcbc80d393efcbf856eb53f2d068f3a4b"
+        "sha256": "7a9caf968baf617959a144b3c8e24bbc7de56db1d131d0eb29e4ed03633d28a3"
       }
     ]
   },

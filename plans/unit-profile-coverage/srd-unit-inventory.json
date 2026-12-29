@@ -412,8 +412,8 @@
       "numerator": 128,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 78,
-        "accepted-no-battle-effect": 50
+        "accepted": 80,
+        "accepted-no-battle-effect": 48
       }
     },
     "levelFourSpellBattleReadiness": {
@@ -546,11 +546,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 798,
+      "catalog-installed-owner-evidence-present": 800,
       "non-runtime": 240,
       "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
-      "catalog-only/dead-for-now": 237,
+      "catalog-only/dead-for-now": 235,
       "missing-authored-runtime-closed": 8,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -560,12 +560,12 @@
       "catalog-only/dead-for-now": 110
     },
     "levelThreeSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 78,
-      "catalog-only/dead-for-now": 50
+      "catalog-installed-owner-evidence-present": 80,
+      "catalog-only/dead-for-now": 48
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 78,
-      "catalog-only/dead-for-now": 49
+      "catalog-installed-owner-evidence-present": 80,
+      "catalog-only/dead-for-now": 47
     },
     "levelFourSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 61,

@@ -8521,8 +8521,8 @@
       "numerator": 927,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 650,
-        "accepted-no-battle-effect": 277,
+        "accepted": 652,
+        "accepted-no-battle-effect": 275,
         "owner-evidence-required": 3
       }
     },
@@ -19027,17 +19027,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 274,
-      "numerator": 274,
+      "denominator": 275,
+      "numerator": 275,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 64,
+      "not-applicable": 65,
       "witness-present": 210
     },
     "rowsByStatus": {
-      "not-applicable": 64,
-      "not-required": 56,
+      "not-applicable": 65,
+      "not-required": 55,
       "witness-present": 210
     }
   },
@@ -21082,9 +21082,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 68,
+      "profile-subset-supported": 69,
       "supported-profile": 206,
-      "unsupported-profile": 56
+      "unsupported-profile": 55
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 5,

@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 258,
-      "numerator": 247,
-      "percent": "95.7%"
+      "denominator": 259,
+      "numerator": 248,
+      "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 304,
-      "numerator": 290,
+      "denominator": 305,
+      "numerator": 291,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 304,
-      "numerator": 302,
+      "denominator": 305,
+      "numerator": 303,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11506,6 +11506,43 @@
       ]
     },
     {
+      "id": "spell.invocation-creature-reanimation",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/reanimated-creature-combatants.ts",
+        "packages/battle-runtime/src/battle-reducer/reanimated-creatures.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-reanimation.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-orders.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time in minutes and a range in feet, whose every slot makes the same creatures, one form for each kind of remains, up to one count for the casting, and whose creatures act on their own Initiative count, Dodge without orders and take them for a Bonus Action within a distance. The Stat Block of each form comes from the caster's battle setup and is prepared before the battle; without it the spell isn't offered. The runtime owns the cast, the creatures' Stat Blocks, Initiative order, turns, Hit Points and attacks, the use of a body that died in the battle, the orders and the automatic Dodge (ASSUMPTIONS A216). The table says which other remains lie there, gives the creatures' ids, distances, ammunition and Initiative rolls, and decides what the orders say. A spell whose slots choose between creatures (Create Undead) isn't represented.",
+      "taskRefs": [
+        "SPELLS-L3-ANIMATE-DEAD-QNT",
+        "SPELLS-L3-ANIMATE-DEAD"
+      ],
+      "title": "Spell invocation makes creatures with catalog Stat Blocks out of remains, which its caster orders with a Bonus Action",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/summoned-creature-orders.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/reanimated-creatures.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-enclosing-barrier",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -11708,13 +11745,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 304,
-        "numerator": 290,
+        "denominator": 305,
+        "numerator": 291,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 304,
-        "numerator": 302,
+        "denominator": 305,
+        "numerator": 303,
         "percent": "99.3%"
       }
     },
@@ -16889,6 +16926,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CREATURE_REANIMATION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell makes creatures with catalog Stat Blocks out of remains, each on its own Initiative count, which Dodge on their turns until their maker orders them with a Bonus Action"
+          }
+        ],
+        "profileId": "spell.invocation-creature-reanimation",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt"
         ]
       },
       {
@@ -33295,6 +33348,22 @@
       "taskId": "SPELLS-L3-MAGIC-CIRCLE"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The reanimation model bounds the count, the forms and the range, takes only the unused body of a dead Humanoid as a corpse, needs a free id and one Initiative roll for each form, puts each creature after those with its count, lets only its living maker order it within the distance, ends orders for the next turn with that turn, and has a creature without orders Dodge as its turn starts.",
+      "profileIds": [
+        "spell.invocation-creature-reanimation"
+      ],
+      "taskId": "SPELLS-L3-ANIMATE-DEAD-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Animate Dead from its Surface record; cast it over ten turns; make Skeletons and Zombies with their Stat Blocks, up to the slot's count, on their own Initiative; refuse each wrong form, distance, id, body, ammunition stock and roll; use a dead Humanoid's body once and keep Revivify from it; keep the creatures when their maker dies; give orders for a Bonus Action that last a turn or stand; and Dodge without them, on a save and restore too. They refuse records of another shape, and start a battle whose caster also prepared Create Undead.",
+      "profileIds": [
+        "spell.invocation-creature-reanimation"
+      ],
+      "taskId": "SPELLS-L3-ANIMATE-DEAD"
+    },
+    {
       "claimKind": "runtime-evidence",
       "note": "Character Sheet tests spend Rage, Innate Sorcery, Adrenaline Rush, Draconic Flight, Large Form and Stonecunning outside a battle, show that these are the only spendable features of the SRD collection, keep the higher Temporary Hit Points, and refuse a use beyond the maximum, Heavy armor for Rage, an Incapacitated character, one at 0 Hit Points, a feature the character lacks and a feature of another shape. MCP tests on both tool surfaces spend a Barbarian's Rages and Adrenaline Rush, start a battle with the uses that are left and end it with the counts kept.",
       "profileIds": [
@@ -33664,14 +33733,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 254,
-        "profileSubsetSupportedUnits": 92,
+        "profileFactDenominator": 255,
+        "profileSubsetSupportedUnits": 93,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 63
+        "unsupportedOrOtherUnits": 62
       },
       {
         "executableUnitDenominator": 157,
@@ -56000,18 +56069,122 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "companion-control-boundary",
-          "owner": "future reanimated companion lifecycle/control owner",
-          "reason": "Animate Dead's represented runtime behavior is closed at the companion-control boundary: a future reanimated companion owner must model Skeleton/Zombie combatant creation from corpse-or-bones targets, control-window ownership, Bonus Action command fan-out, default Dodge-and-avoid behavior, autonomous task following, 24-hour control expiry, higher-slot reassertion, and stat-block action execution without authored-identity dispatch in generic runtime code."
+          "owner": "battle-runtime creature reanimation owner plus table and controller of the creatures",
+          "reason": "The runtime owns spell admission, resource spend, the creatures' Stat Blocks, turns and attacks, their orders and the automatic Dodge. Which remains lie there, what the orders say, when a task is complete, and whether a move avoids harm are the table's. Having the Material components is character inventory, not battle state."
         },
-        "reason": "Animate Dead is an SRD level-3 Spell Definition whose Surface record models 1-minute Spell Slot casting, 10-foot range, V/S/M blood/flesh/bone-dust components, Instantaneous duration, a Medium or Small Humanoid corpse-or-bones target, Skeleton or Zombie creation, a slot-tier Skeleton/Zombie menu, a 24-hour control window, Bonus Action mental command within 60 feet, and default Dodge-and-avoid behavior. No promoted battle-runtime profile is claimed because reanimated combatant creation, stat-block projection, caster control ownership, per-turn command assignment, task-following autonomy, control expiry, and recast reassertion belong to a companion-control lifecycle owner rather than generic Spell Invocation reducers.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future owner of lasting spell-made creatures",
+              "reason": "Battle tracks rounds, and no creature a spell made is kept from one battle to the next, so nobody's 24 hours run out in one."
+            },
+            "mechanic": "control that ends after 24 hours, and casting the spell again to reassert it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future Character Sheet owner of spell-made creatures",
+              "reason": "The Character Sheet doesn't record the creatures, so those still there when the battle ends don't start the next one beside their caster."
+            },
+            "mechanic": "keeping the creatures after the battle"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future stat-block trait owner",
+              "reason": "The Zombie's Stat Block runs without this trait, as it does for a Zombie that starts the battle."
+            },
+            "mechanic": "Undead Fortitude of the Zombie"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future stat-block reanimation owner",
+              "reason": "Only a character's battle setup carries the Stat Blocks that the spell needs."
+            },
+            "mechanic": "a Stat Block caster of the spell"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-creature-reanimation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Animate Dead admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "casting over ten turns' Magic actions with Concentration, from the authored SRD Animate Dead Unit, spending a level-3-or-higher Spell Slot when the casting is complete",
+          "a Skeleton from bones or a Zombie from the corpse of a Medium or Small Humanoid, from remains within 10 feet, and up to two more creatures for each slot level above 3, each from remains of its own",
+          "the body of a creature that died in the battle becomes the Zombie, and can't be used or brought back to life again",
+          "each creature's Stat Block, Initiative count, turn, Hit Points and attacks",
+          "a Bonus Action gives any number of them within 60 feet the same orders, for their next turn or until complete (ASSUMPTIONS A216)",
+          "a creature without orders takes the Dodge action as its turn starts, and otherwise only moves"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-ANIMATE-DEAD"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-reanimation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/reanimated-creature-combatants.ts",
+            "packages/battle-runtime/src/battle-reducer/reanimated-creatures.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-reanimation.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-orders.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time in minutes and a range in feet, whose every slot makes the same creatures, one form for each kind of remains, up to one count for the casting, and whose creatures act on their own Initiative count, Dodge without orders and take them for a Bonus Action within a distance. The Stat Block of each form comes from the caster's battle setup and is prepared before the battle; without it the spell isn't offered. The runtime owns the cast, the creatures' Stat Blocks, Initiative order, turns, Hit Points and attacks, the use of a body that died in the battle, the orders and the automatic Dodge (ASSUMPTIONS A216). The table says which other remains lie there, gives the creatures' ids, distances, ammunition and Initiative rolls, and decides what the orders say. A spell whose slots choose between creatures (Create Undead) isn't represented.",
+          "taskRefs": [
+            "SPELLS-L3-ANIMATE-DEAD-QNT",
+            "SPELLS-L3-ANIMATE-DEAD"
+          ],
+          "title": "Spell invocation makes creatures with catalog Stat Blocks out of remains, which its caster orders with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/summoned-creature-orders.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/reanimated-creatures.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/animate_dead.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/animate-dead-played.test.ts"
+        ]
+      },
       "unitId": "animate_dead"
     },
     {
@@ -73404,6 +73577,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/animate-dead-played.test.ts",
           "packages/mcp/src/blink-played.test.ts",
           "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",

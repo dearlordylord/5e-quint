@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 299,
-    "covered": 282,
+    "total": 300,
+    "covered": 283,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 251,
+      "battle": 252,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 282,
+      "covered": 283,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 268,
+    "total": 272,
     "bySubject": {
-      "battle-hole-family": 140,
-      "battle-fill-kind": 81,
+      "battle-hole-family": 142,
+      "battle-fill-kind": 83,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 196,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 72,
+      "table-owned-fact": 76,
       "unsupported-dead-branch": 0
     }
   },
@@ -10481,6 +10481,44 @@
       "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     },
     {
+      "id": "BATTLE.SPELL.CREATURE_REANIMATION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/summoned-creature-orders.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/reanimated-creatures.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-reanimated-creatures.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["spell.invocation-creature-reanimation"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt",
+        "packages/battle-runtime/battle-runtime-reanimated-creatures.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/reanimated-creature-combatants.ts",
+        "packages/battle-runtime/src/battle-reducer/reanimated-creatures.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-reanimation.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-orders.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Animate Dead",
+        ".references/srd-5.2.1/playing-the-game.md#Initiative"
+      ],
+      "title": "Battle spell makes creatures with catalog Stat Blocks out of remains, each on its own Initiative count, which Dodge on their turns until their maker orders them with a Bonus Action"
+    },
+    {
       "id": "BATTLE.SPELL.ENCLOSING_BARRIER",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -13613,6 +13651,54 @@
       "classification": "table-owned-fact",
       "coveredByObligationIds": [
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.CREATURE_REANIMATION"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "reanimatedCreatures",
+      "id": "BattleReanimatedCreaturesHole",
+      "reason": "Which remains lie in range, how far off they are, the new creatures' ids and ammunition, and the bare Initiative rolls are caller/table facts. The creature reanimation obligation owns the count, the forms, which bodies of the battle can be used, and where the creatures stand in the Initiative order.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.CREATURE_REANIMATION"
+      ],
+      "fillKind": "reanimatedCreatures",
+      "followUpTaskIds": [],
+      "id": "reanimatedCreatures",
+      "reason": "The table answers with each new creature's id, form, remains, distance and ammunition, and a d20 for each form; the reducer checks them against the hole, and doesn't derive which remains lie there.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.CREATURE_REANIMATION"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "summonedCreatureOrders",
+      "id": "BattleSummonedCreatureOrdersHole",
+      "reason": "How far each creature is from the one who gives orders, and what the orders say, are caller/table facts. The creature reanimation obligation owns whom the caster can order, within what distance, and how long the orders last.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.CREATURE_REANIMATION"
+      ],
+      "fillKind": "summonedCreatureOrders",
+      "followUpTaskIds": [],
+      "id": "summonedCreatureOrders",
+      "reason": "The table answers with the creatures that get the orders, their distances and whether the orders last one turn or until complete; the reducer checks the creatures and the distances, and doesn't derive the content of the orders.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
         "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
       ],
       "followUpTaskIds": [],
@@ -15016,6 +15102,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
       "profileId": "spell.invocation-creature-summoning"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.CREATURE_REANIMATION"],
+      "profileId": "spell.invocation-creature-reanimation"
     },
     {
       "obligationIds": ["BATTLE.SPELL.ENCLOSING_BARRIER"],
@@ -20522,6 +20612,12 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Random turns of a caster, the creatures it makes and a monster: a casting from each kind of remains and each wrong one, orders for one turn or until complete from near and too far away, hits that kill any of them, and the automatic Dodge, checked against the reanimation model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_REANIMATION"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-reanimated-creatures.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
@@ -20537,6 +20633,18 @@
       "evidence": "Run-block evidence for both ends of the forms and the range, a taken id, the Initiative order after a casting, a replacement under a new and under the same id, another spell and another caster that replace nothing, and leaving at 0 Hit Points or the summoner's death only when the spell says so.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models which castings of a reanimating spell are legal (the slot's count, the form for each kind of remains, the range, a usable body, a free id and one Initiative roll for each form), each new creature's place in the Initiative order, which body is used up, whom the caster can order, how long orders last, and which creature Dodges as its turn starts.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_REANIMATION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the range, forms and names, living, Beast, used and missing bodies, the slot's count, missing, extra and repeated Initiative rolls, a tie in the Initiative order, orders to a dead, distant or foreign creature, the automatic Dodge, and orders that end with the turn, stand or are replaced.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -22794,6 +22902,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt",
       "role": "semantic-core"
     },
     {
@@ -32494,6 +32612,29 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "all-block",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.CREATURE_REANIMATION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "arithmetic",
         "bool",
         "boolean-connective",
@@ -32934,6 +33075,7 @@
     "spell.invocation-confusion",
     "spell.invocation-conjure-minor-elementals-emanation-aura",
     "spell.invocation-conjure-woodland-beings-moving-emanation",
+    "spell.invocation-creature-reanimation",
     "spell.invocation-creature-size-change",
     "spell.invocation-creature-summoning",
     "spell.invocation-creature-type-warded-area",
