@@ -30,8 +30,11 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   currentInterruptCheckpoint,
   interruptCheckpointFrame,
+  spendReaction,
+  stateWithUnspentReaction,
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
+import { combatantCanTakeReactions } from "./creature-state-leaves.ts";
 import type {
   BattleInterruptCheckpoint,
   BattleInterruptConsumerOptions,
@@ -227,6 +230,18 @@ export function resolveReleaseReadiedSpellCommand(
       reactionCannotReachTarget: true,
     };
 
+  const paidState = statePayingReadiedSpellRelease(
+    input.state,
+    subject,
+    options,
+  );
+  if (paidState === undefined) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The readied spell's caster cannot take the Reaction to release it.",
+    );
+  }
   const releaseSubject: Extract<
     BattleSubject,
     { readonly tag: "actionSpell" }
@@ -236,9 +251,9 @@ export function resolveReleaseReadiedSpellCommand(
     procedureRef: readied.procedureRef,
     mode: { tag: "cast" },
   };
-  const released = resolveSpellRelease(
+  const attempted = resolveSpellRelease(
     {
-      state: input.state,
+      state: paidState,
       subject: releaseSubject,
       fills: input.fills,
       ...options,
@@ -250,6 +265,10 @@ export function resolveReleaseReadiedSpellCommand(
     },
     { kind: "readiedSpell", invocation },
   );
+  const released =
+    paidState === input.state
+      ? attempted
+      : withoutProvisionalReleaseReaction(attempted, input.state, casterId);
   const releasedHoles = replayReadiedSpellHoles(
     withReleaseAsInterruptedWork(
       released,
@@ -276,6 +295,42 @@ export function resolveReleaseReadiedSpellCommand(
     snapshot: snapshotBattle(withoutReadied),
     ...releasedReports(released),
   };
+}
+
+function statePayingReadiedSpellRelease(
+  state: BattleState,
+  subject: Extract<
+    BattleSubject,
+    { readonly tag: "runtimeCommand"; readonly command: "releaseReadiedSpell" }
+  >,
+  options: BattleInterruptConsumerOptions,
+): BattleState | undefined {
+  const active = currentInterruptCheckpoint(state)?.activeInterrupt;
+  if (
+    options.replayingInterruptedProcedure === true ||
+    (active !== undefined && sameBattleSubject(active.subject, subject))
+  ) {
+    return state;
+  }
+  const casterId = subject.readiedSpellCasterId;
+  return combatantCanTakeReactions(state, state.combatants.get(casterId))
+    ? spendReaction(state, casterId)
+    : undefined;
+}
+
+function withoutProvisionalReleaseReaction(
+  result: BattleResolutionResult,
+  before: BattleState,
+  casterId: CombatantId,
+): BattleResolutionResult {
+  if (result.tag === "invalid") {
+    return { ...result, snapshot: snapshotBattle(before) };
+  }
+  if (result.tag === "needsHoles" && result.checkpointBoundary === undefined) {
+    const state = stateWithUnspentReaction(result.state, casterId);
+    return { ...result, state, snapshot: snapshotBattle(state) };
+  }
+  return result;
 }
 
 /**

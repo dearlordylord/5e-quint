@@ -637,10 +637,14 @@ function rayShieldOperation(
   };
 }
 
-function acceptRayShield(defended: OfferedRayShield, hp = defended.before.hp) {
+function acceptRayShield(
+  defended: OfferedRayShield,
+  hp = defended.before.hp,
+  pending = transactionNextAnswerForTest(defended.rolled),
+) {
   const finished = requireSettled(
     settleBattleRuntimeTransaction({
-      ...transactionNextAnswerForTest(defended.rolled),
+      ...pending,
       operation: rayShieldOperation(defended, "accept"),
     }),
   );
@@ -691,30 +695,56 @@ test("native action Ray offers Shield and the same 14 misses AC 15", () => {
   );
 });
 
-test("direct Ready Ray offers Shield without reoffering the spell being released", () => {
-  const { session } = startFighterTurn(false, false, false, true);
-  const ray = discoverBattleActs(session).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" &&
-      subject.command === "releaseReadiedSpell" &&
-      subject.readiedSpellCasterId === wizardId,
-  );
-  if (ray === undefined)
-    throw new Error("Expected a discoverable direct Ready Ray.");
-  const defended = rayAgainstShield(act(session, ray.subject), ray.subject, 22);
-  expect(defended.frontier.choices).toEqual([
-    expect.objectContaining({
-      kind: "nestedProcedure",
-      subject: defended.shield,
-    }),
-  ]);
-  const finished = acceptRayShield(defended);
-  expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
-  expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
-    concentration: null,
-    reactionAvailable: false,
-  });
-});
+test.for(["live", "restored"] as const)(
+  "%s direct Ready Ray pays to release and offers Shield",
+  (mode) => {
+    const { session } = startFighterTurn(false, false, false, true);
+    const ray = discoverBattleActs(session).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "releaseReadiedSpell" &&
+        subject.readiedSpellCasterId === wizardId,
+    );
+    if (ray === undefined)
+      throw new Error("Expected a discoverable direct Ready Ray.");
+    const release = act(session, ray.subject);
+    expect(
+      requireCombatant(release.resolution.session.state, wizardId)
+        .reactionAvailable,
+    ).toBe(true);
+    const defended = rayAgainstShield(release, ray.subject, 22);
+    expect(defended.frontier.choices).toEqual([
+      expect.objectContaining({
+        kind: "nestedProcedure",
+        subject: defended.shield,
+      }),
+    ]);
+    const offeredShield = transactionNextAnswerForTest(defended.rolled);
+    expect(
+      requireCombatant(offeredShield.session.state, wizardId).reactionAvailable,
+    ).toBe(false);
+    let pendingShield = offeredShield;
+    if (mode === "restored") {
+      const restored = restoreShieldAnswer(offeredShield);
+      pendingShield = refusedShieldAnswer(
+        restored,
+        settleBattleRuntimeTransaction({
+          ...restored,
+          operation: ordinary(ray.subject, defended.attackFill),
+        }),
+      );
+    }
+    const finished = acceptRayShield(defended, 22, pendingShield);
+    expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
+    expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
+      concentration: null,
+      reactionAvailable: false,
+    });
+    expect(
+      snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
+    ).toBe(druidId);
+  },
+);
 
 test.for(["native", "selected Core"] as const)(
   "%s Ready Ray offers the Fighter Shield before Cold damage",
@@ -739,7 +769,7 @@ type PendingShieldAnswer = ReturnType<typeof transactionNextAnswerForTest>;
 
 function restoreShieldAnswer(
   pending: PendingShieldAnswer,
-  resolve: BattleProcedureRoute["resolve"],
+  resolve?: BattleProcedureRoute["resolve"],
 ) {
   const retained = Result.getOrThrow(
     retainBattleRuntimeContinuation(pending.session, pending.transaction),
@@ -748,7 +778,9 @@ function restoreShieldAnswer(
     restoreBattleRuntimeContinuation(
       structuredClone(retained),
       undefined,
-      new Map([[rayImplementationId, resolve]]),
+      resolve === undefined
+        ? undefined
+        : new Map([[rayImplementationId, resolve]]),
     ),
   );
   if (restored.transaction === null)

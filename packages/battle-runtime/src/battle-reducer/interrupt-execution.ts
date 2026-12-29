@@ -203,6 +203,23 @@ export function spendReaction(
   };
 }
 
+/** Undoes {@link spendReaction} for a Reaction that was not taken after all. */
+export function stateWithUnspentReaction(
+  state: BattleState,
+  reactorId: CombatantId,
+): BattleState {
+  const reactor = state.combatants.get(reactorId);
+  return reactor === undefined
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(reactorId, {
+          ...reactor,
+          reactionAvailable: true,
+        }),
+      };
+}
+
 export function spendOpportunityAttackReaction(
   state: BattleState,
   reactorId: CombatantId,

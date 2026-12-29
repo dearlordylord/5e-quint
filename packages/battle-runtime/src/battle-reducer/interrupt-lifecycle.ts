@@ -69,6 +69,7 @@ import {
   interruptedProcedureReplaysItsAct,
   spendOpportunityAttackReaction,
   spendReaction,
+  stateWithUnspentReaction,
 } from "./interrupt-execution.ts";
 import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { interruptAttackExecutionSelectionsEqual } from "./movement-speed.ts";
@@ -746,23 +747,6 @@ function endReactionThatCannotReachTarget(input: {
     responderId,
     execution: input.execution,
   });
-}
-
-/** Undoes {@link spendReaction} for a Reaction that was not taken after all. */
-function stateWithUnspentReaction(
-  state: BattleState,
-  reactorId: CombatantId,
-): BattleState {
-  const reactor = state.combatants.get(reactorId);
-  return reactor === undefined
-    ? state
-    : {
-        ...state,
-        combatants: new Map(state.combatants).set(reactorId, {
-          ...reactor,
-          reactionAvailable: true,
-        }),
-      };
 }
 
 /**
