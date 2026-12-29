@@ -60,8 +60,10 @@ These counts describe saved case replays. Agreement covers the compared observat
 }
 ```
 
-* `hp`, `tempHp` and `team` are optional. Lean needs a living creature in both teams. The TypeScript
-  engine has no teams.
+* `hp`, `tempHp` and `team` are optional. Explicit `"party"` or `"foes"` overrides the team for both
+  character and stat-block sheets, including legacy stat blocks. Omitted teams default to party for
+  characters and foes for stat blocks; other explicit values refuse setup. Lean needs a living creature
+  in both teams. The TypeScript engine has no teams.
 * Inputs: a rule's word with its targets, `d20 12`, `d20 12 7` for two dice, `d20 12 +3` with the extra
   dice, `dice 3 4` with every face, `decline`, `end`.
 * A spell with several rays or darts has a target for each: `eldritch-blast a b a b`. `.again`, `.move` and `.moveOnto` behind a spell are what

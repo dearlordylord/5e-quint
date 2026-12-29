@@ -1,0 +1,2273 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-29",
+  "status": "PASS",
+  "implementationCommit": "f12d933fbdecb1b006299f55bed1fd0bd82a173b",
+  "formalBase": "487857ae5db30ef22ae8cc80d678a7049c6b6e66",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "node": "v24.22.3",
+  "scope": "Ordinary-terrain Crawling for shared move/leave-reach; standalone implementation qualification, not suppression retirement or combined integration replay.",
+  "counts": {
+    "sdkNewHistories": 7,
+    "unchangedSavedF74": 1,
+    "matchedOpeningProfiles": 8,
+    "completePairedAgreements": 8,
+    "immutableOldNativeCounterexamples": 6,
+    "unchangedOldStandingControls": 2,
+    "directModelExamples": 11,
+    "difficultTerrainHistories": 0,
+    "productionFaults": 0,
+    "mcpCalls": 0,
+    "finishedBattles": 0
+  },
+  "retirement": {
+    "claimed": false,
+    "knownPatternCountAtQualification": 104,
+    "knownPatternsChanged": false,
+    "savedF74Changed": false
+  },
+  "model": {
+    "sharedProcedure": "Dnd.Crawling.cost",
+    "travelClassification": "Cost.travels defaults false; only Opportunity.move sets true.",
+    "standing": "Existing half-Speed cost is added separately.",
+    "dash": "Speed grant is unchanged; later crawls receive the surcharge.",
+    "moved": "Movement spent, including surcharges; consumers are stepsLeft and zero-only unmoved, not physical-distance thresholds.",
+    "existingProofStatementsAndHypothesesChanged": false,
+    "fuelBoundChanged": false
+  },
+  "rules": [
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "line": 509,
+      "text": "While you're crawling, each foot of movement costs 1 extra foot (2 extra feet in Difficult Terrain)."
+    },
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "line": 1187,
+      "application": "Standing spends half Speed, rounded down, separately from Crawling."
+    },
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "line": 725,
+      "application": "Difficult Terrain adds a noncumulative extra foot; combined terrain is unqualified."
+    },
+    {
+      "file": ".references/srd-5.2.1/monsters-A-Z.md",
+      "line": 195,
+      "application": "Animated Armor has actual Speed25; used for a truthful insufficient5-foot control."
+    }
+  ],
+  "checks": [
+    {
+      "name": "normal full Dnd/native build",
+      "command": "lake build Dnd oracle-lean",
+      "exit": 0,
+      "jobs": 2456,
+      "log": "/tmp/lean1229/crawling/build-2.log"
+    },
+    {
+      "name": "direct model elaboration",
+      "command": "lake env lean oracle/CrawlingContract.lean",
+      "exit": 0,
+      "examples": 11,
+      "receipt": {
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "oracle/CrawlingContract.lean"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "port snapshot check",
+      "command": "python3 tools/port/port.py --check",
+      "exit": 0,
+      "staleFiles": 0,
+      "log": "/tmp/lean1229/crawling/build-1.log",
+      "evidence": "build-1.log lines3-6 and set-e build.sh: generate754, then check0stale before the later Fuel proof-tactic failure. Overall build1 exits1; only port stage is credited here."
+    },
+    {
+      "name": "actual paired qualification",
+      "command": "node oracle/fuzz/crawling-cost.test.mjs",
+      "exit": 0,
+      "log": "/tmp/lean1229/crawling/qualify-2.log"
+    },
+    {
+      "name": "JavaScript syntax and scoped git whitespace",
+      "exit": 0,
+      "files": [
+        "oracle/fuzz/crawling-cost.test.mjs",
+        "oracle/fuzz/test-support/crawling-cases.mjs",
+        "oracle/fuzz/test-support/crawling-engine.mjs"
+      ]
+    }
+  ],
+  "commands": {
+    "guardCwd": "/tmp/lean1229/crawling-worktree",
+    "guardInitialization": ". scripts/resource-lock-owner.sh",
+    "guardInvocation": "with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash <script>",
+    "scripts": {
+      "/tmp/lean1229/crawling/build.sh": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/crawling-worktree/formal/lean-battle-core\nexport DND_REPO=/tmp/lean1229/concentration-worktree\npython3 tools/port/port.py --generate\npython3 tools/port/port.py --check\nmkdir -p .lake/build\ncp -a /tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/lib .lake/build/\ncp -a /tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/ir .lake/build/\nlake build Dnd oracle-lean\n",
+      "/tmp/lean1229/crawling/build-2.sh": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/crawling-worktree/formal/lean-battle-core\nlake build Dnd oracle-lean\nlake env lean oracle/CrawlingContract.lean\n",
+      "/tmp/lean1229/crawling/qualify-2.sh": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/crawling-worktree/formal/lean-battle-core\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport ORACLE_LEAN=/tmp/lean1229/crawling-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport CRAWLING_OLD_LEAN=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport CRAWLING_EVIDENCE=/tmp/lean1229/crawling/run-2\nnode oracle/fuzz/crawling-cost.test.mjs\n"
+    }
+  },
+  "cacheProvenance": {
+    "method": "Own actual lib/ir directories copied from selected-response normal cache, then normal Lake validation/full rebuild in this worktree. No readonly native symlink writes.",
+    "symlinks": {
+      "lib": false,
+      "ir": false,
+      "bin": false
+    }
+  },
+  "freeze": {
+    "inputCount": 21,
+    "before": {
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/crawling-cost.test.mjs": "7064094bfbe438a36e4a7bb05738266004e194629b9d641ecd38ca4e90ae6dc8",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/test-support/crawling-cases.mjs": "6f4df75019f029358610f605e4d3aff7fdf4c9f3dbcdb7a93d4d4d3c9c5cdb11",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/test-support/crawling-engine.mjs": "f4c36a6d1d5a6405de8cd0079e62615c78f831bed5c822779b431936fea1e53c",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Core.lean": "5afb788de9003123f510341214198163eb399dd0b62328470716f1bf84768a3f",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Step.lean": "34b177773a81e6804e454cbddcfbf86ff600f061dde08be97d4206c9dec242d2",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Fuel.lean": "2f7f93d879a89edf982dbcef7ea4b1e983bd101a83c5bf064a16b72f1cf772da",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Laws.lean": "422fa8221e81d6e581a21999bdb84ffc9cd133625a6ba7c03c181d38afd061d6",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Features/Opportunity.lean": "e038209390d0777ad496fa7f0ab0a7ad67fcf41a2d186a77b25761e400c27c38",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/CrawlingContract.lean": "c419a476312ce195f987977b264a03d6dc829a3d62232c53c3469a52fc1f9963",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/OracleRun.lean": "330b28efa1a80968b7e8617ac9560ce7494f2dc58f45efac39239b5407287646",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/adapters/ts.mjs": "22870432b2932f2c808b1716260de13f6b927a92dbb6679e33b715be0de6f42f",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/found/F74-leave-reach.json": "fe20e86027979e940468ad5334f7ac75e689b3c34b1a9f6e66cbe23277d75b2d",
+      "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b3a8c28e80f5d067f288fb5b560002ac2eb425b26937a7419a52f97cb0924e1e",
+      "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9"
+    },
+    "after": {
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/crawling-cost.test.mjs": "7064094bfbe438a36e4a7bb05738266004e194629b9d641ecd38ca4e90ae6dc8",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/test-support/crawling-cases.mjs": "6f4df75019f029358610f605e4d3aff7fdf4c9f3dbcdb7a93d4d4d3c9c5cdb11",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/test-support/crawling-engine.mjs": "f4c36a6d1d5a6405de8cd0079e62615c78f831bed5c822779b431936fea1e53c",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Core.lean": "5afb788de9003123f510341214198163eb399dd0b62328470716f1bf84768a3f",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Step.lean": "34b177773a81e6804e454cbddcfbf86ff600f061dde08be97d4206c9dec242d2",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Fuel.lean": "2f7f93d879a89edf982dbcef7ea4b1e983bd101a83c5bf064a16b72f1cf772da",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Laws.lean": "422fa8221e81d6e581a21999bdb84ffc9cd133625a6ba7c03c181d38afd061d6",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/Dnd/Features/Opportunity.lean": "e038209390d0777ad496fa7f0ab0a7ad67fcf41a2d186a77b25761e400c27c38",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/CrawlingContract.lean": "c419a476312ce195f987977b264a03d6dc829a3d62232c53c3469a52fc1f9963",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/OracleRun.lean": "330b28efa1a80968b7e8617ac9560ce7494f2dc58f45efac39239b5407287646",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/adapters/ts.mjs": "22870432b2932f2c808b1716260de13f6b927a92dbb6679e33b715be0de6f42f",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/oracle/fuzz/found/F74-leave-reach.json": "fe20e86027979e940468ad5334f7ac75e689b3c34b1a9f6e66cbe23277d75b2d",
+      "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+      "/tmp/lean1229/crawling-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b3a8c28e80f5d067f288fb5b560002ac2eb425b26937a7419a52f97cb0924e1e",
+      "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9"
+    },
+    "identical": true
+  },
+  "cases": [
+    {
+      "name": "standing-move",
+      "case": {
+        "roster": [
+          {
+            "id": "shover",
+            "sheet": "fighter1",
+            "init": 30,
+            "team": "party"
+          },
+          {
+            "id": "mover",
+            "sheet": "fighter1",
+            "init": 20,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "end",
+          "move"
+        ]
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "ok",
+      "oldFirstDifference": null,
+      "candidateFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      },
+      "sdkChecks": [
+        "standing move costs 5"
+      ],
+      "sdkSetupReached": true,
+      "sdkFinal": {
+        "input": "move",
+        "result": "accepted",
+        "tableFacts": [
+          "movement"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "mover",
+          "action": 1,
+          "movement": 25,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "shover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "mover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "sdkRowResults": [
+        {
+          "input": "end",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "accepted",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "crawl-move",
+      "case": {
+        "roster": [
+          {
+            "id": "shover",
+            "sheet": "fighter1",
+            "init": 30,
+            "team": "party"
+          },
+          {
+            "id": "mover",
+            "sheet": "fighter1",
+            "init": 20,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "shove-prone mover",
+          "d20 1",
+          "end",
+          "move"
+        ]
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "DIFF",
+      "oldFirstDifference": "at input 4 \"move\": TS [turn.movement: 30 -> 20] Lean [turn.movement: 30 -> 25]",
+      "candidateFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 20,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      },
+      "sdkChecks": [
+        "legal failed Shove establishes actual Prone",
+        "5 feet of crawling costs 10"
+      ],
+      "sdkSetupReached": true,
+      "sdkFinal": {
+        "input": "move",
+        "result": "accepted",
+        "tableFacts": [
+          "movement"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "mover",
+          "action": 1,
+          "movement": 20,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "shover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "mover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "prone"
+              ],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "sdkRowResults": [
+        {
+          "input": "shove-prone mover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "d20 1",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "end",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "accepted",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "crawl-leave-decline",
+      "case": {
+        "roster": [
+          {
+            "id": "shover",
+            "sheet": "fighter1",
+            "init": 30,
+            "team": "party"
+          },
+          {
+            "id": "mover",
+            "sheet": "fighter1",
+            "init": 20,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "shove-prone mover",
+          "d20 1",
+          "end",
+          "leave-reach shover",
+          "decline opportunity-attack"
+        ]
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "DIFF",
+      "oldFirstDifference": "at input 5 \"decline opportunity-attack\": TS [turn.movement: 30 -> 20] Lean [turn.movement: 30 -> 25]",
+      "candidateFinal": {
+        "input": "decline opportunity-attack",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 20,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "decline opportunity-attack",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      },
+      "sdkChecks": [
+        "legal failed Shove establishes actual Prone",
+        "actual Opportunity Attack decision preserves crawling price and payment"
+      ],
+      "sdkSetupReached": true,
+      "sdkFinal": {
+        "input": "decline opportunity-attack",
+        "result": "accepted",
+        "state": {
+          "round": 1,
+          "actor": "mover",
+          "action": 1,
+          "movement": 20,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "shover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "mover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "prone"
+              ],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "sdkRowResults": [
+        {
+          "input": "shove-prone mover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "d20 1",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "end",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "leave-reach shover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "decline opportunity-attack",
+          "result": "accepted",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "crawl-leave-hit",
+      "case": {
+        "roster": [
+          {
+            "id": "shover",
+            "sheet": "fighter1",
+            "init": 30,
+            "team": "party"
+          },
+          {
+            "id": "mover",
+            "sheet": "fighter1",
+            "init": 20,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "shove-prone mover",
+          "d20 1",
+          "end",
+          "leave-reach shover",
+          "opportunity-attack",
+          "d20 15 15",
+          "dice 1"
+        ]
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "DIFF",
+      "oldFirstDifference": "at input 7 \"dice 1\": TS [turn.movement: 30 -> 20] Lean [turn.movement: 30 -> 25]",
+      "candidateFinal": {
+        "input": "dice 1",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 8,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": false,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 20,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "dice 1",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 8,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": false,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      },
+      "sdkChecks": [
+        "legal failed Shove establishes actual Prone",
+        "actual Opportunity Attack decision preserves crawling price and payment"
+      ],
+      "sdkSetupReached": true,
+      "sdkFinal": {
+        "input": "dice 1",
+        "result": "accepted",
+        "state": {
+          "round": 1,
+          "actor": "mover",
+          "action": 1,
+          "movement": 20,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "shover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": false,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "mover": {
+              "hp": 8,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "prone"
+              ],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "sdkRowResults": [
+        {
+          "input": "shove-prone mover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "d20 1",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "end",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "leave-reach shover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "opportunity-attack",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "d20 15 15",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "dice 1",
+          "result": "accepted",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "stand-then-move",
+      "case": {
+        "roster": [
+          {
+            "id": "shover",
+            "sheet": "fighter1",
+            "init": 30,
+            "team": "party"
+          },
+          {
+            "id": "mover",
+            "sheet": "fighter1",
+            "init": 20,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "shove-prone mover",
+          "d20 1",
+          "end",
+          "stand-up",
+          "move"
+        ]
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "ok",
+      "oldFirstDifference": null,
+      "candidateFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 10,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 10,
+          "round": 1
+        }
+      },
+      "sdkChecks": [
+        "legal failed Shove establishes actual Prone",
+        "stand costs 15 then walking costs 5"
+      ],
+      "sdkSetupReached": true,
+      "sdkFinal": {
+        "input": "move",
+        "result": "accepted",
+        "tableFacts": [
+          "movement"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "mover",
+          "action": 1,
+          "movement": 10,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "shover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "mover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "sdkRowResults": [
+        {
+          "input": "shove-prone mover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "d20 1",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "end",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "stand-up",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "accepted",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "crawl-dash",
+      "case": {
+        "roster": [
+          {
+            "id": "shover",
+            "sheet": "fighter1",
+            "init": 30,
+            "team": "party"
+          },
+          {
+            "id": "mover",
+            "sheet": "fighter1",
+            "init": 20,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "shove-prone mover",
+          "d20 1",
+          "end",
+          "dash",
+          "move"
+        ]
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "DIFF",
+      "oldFirstDifference": "at input 5 \"move\": TS [turn.movement: 60 -> 50] Lean [turn.movement: 60 -> 55]",
+      "candidateFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 0,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 50,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 0,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 55,
+          "round": 1
+        }
+      },
+      "sdkChecks": [
+        "legal failed Shove establishes actual Prone",
+        "Dash grants unchanged Speed 30",
+        "Dash movement is still priced as crawling"
+      ],
+      "sdkSetupReached": true,
+      "sdkFinal": {
+        "input": "move",
+        "result": "accepted",
+        "tableFacts": [
+          "movement"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "mover",
+          "action": 0,
+          "movement": 50,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "shover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "mover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "prone"
+              ],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "hangs": false
+        }
+      },
+      "sdkRowResults": [
+        {
+          "input": "shove-prone mover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "d20 1",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "end",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "dash",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "accepted",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "crawl-insufficient-recovery",
+      "case": {
+        "roster": [
+          {
+            "id": "shover",
+            "sheet": "fighter1",
+            "init": 30,
+            "team": "party"
+          },
+          {
+            "id": "mover",
+            "sheet": "srd-animated-armor",
+            "init": 20,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "shove-prone mover",
+          "d20 1",
+          "end",
+          "move",
+          "move",
+          "move",
+          "leave-reach shover",
+          "dash",
+          "move"
+        ]
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "DIFF",
+      "oldFirstDifference": "at input 4 \"move\": TS [turn.movement: 25 -> 15] Lean [turn.movement: 25 -> 20]",
+      "candidateFinal": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 0,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 18,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 33,
+              "life": "alive",
+              "maxHp": 33,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 20,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "move",
+        "raw": "unexpectedInput",
+        "result": "rejected",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "by": "shover",
+            "kind": "reaction",
+            "options": [
+              "opportunity-attack"
+            ]
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 18,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 33,
+              "life": "alive",
+              "maxHp": 33,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 5,
+          "round": 1
+        }
+      },
+      "sdkChecks": [
+        "legal failed Shove establishes actual Prone",
+        "two truthful Armor crawls leave 5",
+        "move refusal preserves state/payment",
+        "leave-reach shover refusal preserves state/payment",
+        "Armor Dash grants unchanged Speed 25",
+        "valid retry after actual refusal and Dash"
+      ],
+      "sdkSetupReached": true,
+      "sdkFinal": {
+        "input": "move",
+        "result": "accepted",
+        "tableFacts": [
+          "movement"
+        ],
+        "state": {
+          "round": 1,
+          "actor": "mover",
+          "action": 0,
+          "movement": 20,
+          "attacks": 0,
+          "bonusAction": 1,
+          "ask": {
+            "kind": "command"
+          },
+          "creatures": {
+            "shover": {
+              "hp": 12,
+              "maxHp": 12,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "mover": {
+              "hp": 33,
+              "maxHp": 33,
+              "tempHp": 0,
+              "ac": 18,
+              "life": "alive",
+              "reaction": true,
+              "effects": [
+                "prone"
+              ],
+              "slots": [],
+              "uses": {}
+            }
+          },
+          "hangs": false
+        }
+      },
+      "sdkRowResults": [
+        {
+          "input": "shove-prone mover",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "d20 1",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "end",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "rejected",
+          "reason": "not-available"
+        },
+        {
+          "input": "leave-reach shover",
+          "result": "rejected",
+          "reason": "not-available"
+        },
+        {
+          "input": "dash",
+          "result": "accepted",
+          "reason": null
+        },
+        {
+          "input": "move",
+          "result": "accepted",
+          "reason": null
+        }
+      ],
+      "oldUnaffordableAcceptance": {
+        "inputIndex": 5,
+        "row": {
+          "input": "move",
+          "result": "accepted",
+          "state": {
+            "action": 1,
+            "actor": "mover",
+            "ask": {
+              "kind": "command"
+            },
+            "attacks": 0,
+            "barred": [],
+            "bonusAction": 1,
+            "creatures": {
+              "mover": {
+                "ac": 18,
+                "concentrating": false,
+                "effects": [
+                  1,
+                  "prone"
+                ],
+                "hp": 33,
+                "life": "alive",
+                "maxHp": 33,
+                "reaction": true,
+                "slots": [],
+                "tempHp": 0,
+                "uses": {}
+              },
+              "shover": {
+                "ac": 16,
+                "concentrating": false,
+                "effects": [],
+                "hp": 12,
+                "life": "alive",
+                "maxHp": 12,
+                "reaction": true,
+                "slots": [],
+                "tempHp": 0,
+                "uses": {
+                  "second-wind": 2
+                }
+              }
+            },
+            "movement": 10,
+            "round": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "original-F74-leave-reach",
+      "case": {
+        "about": "Found by the fuzzer at seed 352, 364, 444, 490, 494, 503, 510, 559.",
+        "roster": [
+          {
+            "id": "sorcerer",
+            "sheet": "caster-sorcerer",
+            "with": {
+              "content": true,
+              "class": "sorcerer",
+              "level": 11,
+              "abilities": [
+                10,
+                14,
+                14,
+                16,
+                16,
+                16
+              ],
+              "saves": [
+                "con",
+                "cha"
+              ],
+              "ac": 12,
+              "speed": 30,
+              "maxHp": 68,
+              "features": [],
+              "slots": [
+                4,
+                3,
+                3,
+                3,
+                2,
+                1
+              ],
+              "weaponUse": "dex",
+              "without": [
+                "stunning-strike",
+                "divine-smite",
+                "deflect-attacks",
+                "uncanny-dodge",
+                "hellish-rebuke",
+                "cutting-words",
+                "cutting-words.damage",
+                "sneak-attack"
+              ],
+              "uses": {},
+              "spells": [],
+              "cantrips": []
+            },
+            "init": 20,
+            "team": "party"
+          },
+          {
+            "id": "drider",
+            "sheet": "srd-drider",
+            "init": 25,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "shove-prone sorcerer",
+          "d20 10 for=sorcerer.str",
+          "end",
+          [
+            "leave-reach drider",
+            "opportunity-attack",
+            "d20 10 10",
+            "dice 1 1"
+          ]
+        ],
+        "known": {
+          "finding": "F74",
+          "says": "at input 4 \"leave-reach drider & opportunity-attack & d20 10 10 & dice 1 1\": TS [turn.movement: 30 -> 20] Lean [turn.movement: 30 -> 25]"
+        }
+      },
+      "openingStatus": "ok",
+      "candidateComparison": "ok",
+      "oldComparison": "DIFF",
+      "oldFirstDifference": "at input 4 \"leave-reach drider & opportunity-attack & d20 10 10 & dice 1 1\": TS [turn.movement: 30 -> 20] Lean [turn.movement: 30 -> 25]",
+      "candidateFinal": {
+        "input": "leave-reach drider & opportunity-attack & d20 10 10 & dice 1 1",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "sorcerer",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "drider": {
+              "ac": 19,
+              "concentrating": false,
+              "effects": [],
+              "hp": 123,
+              "life": "alive",
+              "maxHp": 123,
+              "reaction": false,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "sorcerer": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 62,
+              "life": "alive",
+              "maxHp": 68,
+              "reaction": true,
+              "slots": [
+                4,
+                3,
+                3,
+                3,
+                2,
+                1
+              ],
+              "tempHp": 0,
+              "uses": {}
+            }
+          },
+          "movement": 20,
+          "round": 1
+        }
+      },
+      "oldFinal": {
+        "input": "leave-reach drider & opportunity-attack & d20 10 10 & dice 1 1",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "sorcerer",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "drider": {
+              "ac": 19,
+              "concentrating": false,
+              "effects": [],
+              "hp": 123,
+              "life": "alive",
+              "maxHp": 123,
+              "reaction": false,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "sorcerer": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 62,
+              "life": "alive",
+              "maxHp": 68,
+              "reaction": true,
+              "slots": [
+                4,
+                3,
+                3,
+                3,
+                2,
+                1
+              ],
+              "tempHp": 0,
+              "uses": {}
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      }
+    }
+  ],
+  "oldNativeCounterexamples": [
+    {
+      "name": "crawl-move",
+      "reached": "old model charges 5 for the actual 5-foot crawl",
+      "actual": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      }
+    },
+    {
+      "name": "crawl-leave-decline",
+      "reached": "old model charges 5 for the actual 5-foot crawl",
+      "actual": {
+        "input": "decline opportunity-attack",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      }
+    },
+    {
+      "name": "crawl-leave-hit",
+      "reached": "old model charges 5 for the actual 5-foot crawl",
+      "actual": {
+        "input": "dice 1",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 8,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": false,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      }
+    },
+    {
+      "name": "crawl-dash",
+      "reached": "old model charges 5 for the actual 5-foot crawl",
+      "actual": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 0,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 55,
+          "round": 1
+        }
+      }
+    },
+    {
+      "name": "crawl-insufficient-recovery",
+      "reached": "old model admits unaffordable third crawl",
+      "inputIndex": 5,
+      "actual": {
+        "input": "move",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "mover",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "mover": {
+              "ac": 18,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 33,
+              "life": "alive",
+              "maxHp": 33,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "shover": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 12,
+              "life": "alive",
+              "maxHp": 12,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {
+                "second-wind": 2
+              }
+            }
+          },
+          "movement": 10,
+          "round": 1
+        }
+      }
+    },
+    {
+      "name": "original-F74-leave-reach",
+      "reached": "old model charges 5 for the actual 5-foot crawl",
+      "actual": {
+        "input": "leave-reach drider & opportunity-attack & d20 10 10 & dice 1 1",
+        "result": "accepted",
+        "state": {
+          "action": 1,
+          "actor": "sorcerer",
+          "ask": {
+            "kind": "command"
+          },
+          "attacks": 0,
+          "barred": [],
+          "bonusAction": 1,
+          "creatures": {
+            "drider": {
+              "ac": 19,
+              "concentrating": false,
+              "effects": [],
+              "hp": 123,
+              "life": "alive",
+              "maxHp": 123,
+              "reaction": false,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "sorcerer": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [
+                1,
+                "prone"
+              ],
+              "hp": 62,
+              "life": "alive",
+              "maxHp": 68,
+              "reaction": true,
+              "slots": [
+                4,
+                3,
+                3,
+                3,
+                2,
+                1
+              ],
+              "tempHp": 0,
+              "uses": {}
+            }
+          },
+          "movement": 25,
+          "round": 1
+        }
+      }
+    }
+  ],
+  "independentReview": {
+    "status": "PASS",
+    "report": "/tmp/lean1229/independent-review/crawling-review.md",
+    "manifest": "/tmp/lean1229/independent-review/crawling-reviewed-sha256.json",
+    "methods": "Read-only exact nine blobs, proof declaration headers, 21 current hashes; eight comparisons independently recomputed; six old DIFF and two standing ok."
+  },
+  "artifacts": [
+    {
+      "path": "/tmp/lean1229/crawling/run-2/receipt.json",
+      "sha256": "6534d235b4b80eaa3d7dcd7478ae4976b6afb63a91761f88e7cf7b801b79bfa1"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/run-2/sdk.json",
+      "sha256": "8a467ba05f68648b34a65450e6c6ed3aa6009c07e7b50a7156d86e5e50944e78"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/run-2/original-sdk.json",
+      "sha256": "599c7768127f63122c7e2ce290966d68f3dd048bc6d636b5ce1a373ecb28c159"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/build.sh",
+      "sha256": "c1e1e3da15bb9c1998aeefaccbd90e7d92ff0943c34038433842b33eac6f2f26"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/build-1.log",
+      "sha256": "f014782ddf51aa72968827b7cb95c1e6d32a7c7147221f643535b35009b099f1"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/build-2.sh",
+      "sha256": "da91523d41d25d2d2f5ecdeaf6a42e97efe656995eea96cff1c6f5fe004bb3f7"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/build-2.log",
+      "sha256": "643f6c9dd7e20f935c42c511adeefb2ac3d13138ba0a8a20b27a3ca5a15822de"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/qualify-1.sh",
+      "sha256": "11a1a32cb9a9e3488559afa9c99c535ae6e7144db42c568fe55543900c258ffb"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/qualify-1.log",
+      "sha256": "b4fe85178775750498cef34d345525a752bb1166fed8983dfd46166e20bf5791"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/qualify-2.sh",
+      "sha256": "31b8833ad8f43b1e90d102464b2f3b485652a04214dc1fb016cbd0b78b176577"
+    },
+    {
+      "path": "/tmp/lean1229/crawling/qualify-2.log",
+      "sha256": "e6aed6261c8d475b40fce049bf7fa0bfcf6c86f1306062d682ba2650abd2717b"
+    },
+    {
+      "path": "/tmp/lean1229/independent-review/crawling-review.md",
+      "sha256": "755a32c42c7249feeb8c71ce4550938d189bd05f6a2b85c00b6d8f1f227a0758"
+    },
+    {
+      "path": "/tmp/lean1229/independent-review/crawling-reviewed-sha256.json",
+      "sha256": "1694b6366ecb091df78b6ee05fece63558e6e6d9a4d9062525e0c104efe6f39a"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "path": "/tmp/lean1229/crawling/build-1.log",
+      "classification": "proof tactic failure, not battle result",
+      "detail": "simp made no progress in the unchanged false branch; explicit arithmetic cases repaired it."
+    },
+    {
+      "path": "/tmp/lean1229/crawling/qualify-1.log",
+      "classification": "harness continuation failure, not paired qualification",
+      "detail": "Expected attack instead of actual attack-roll; six other SDK histories passed, no final credit."
+    }
+  ],
+  "limitations": [
+    "No Difficult Terrain fact exists in the current formal/oracle movement path; no combined3x terrain qualification.",
+    "Speed30 is used for standing to avoid separate native5-foot discretization of half an odd Speed25.",
+    "Full runtime/pending/session equality on refusal is actual SDK evidence; native comparisons cover published observations, not an unpublished internal snapshot.",
+    "Other authored actual travel prices are not automatically opted in; fixed movement payments stay unchanged.",
+    "Zero production changes/fault injections/new production defects, Quint MBT runs, random campaigns, MCP plays, native winners or finished battles.",
+    "No canonical suppression retirement or combined integration replay claim."
+  ]
+}

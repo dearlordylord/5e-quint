@@ -946,10 +946,19 @@ theorem Creature.weight_pay {c : Creature} {p : Cost} (h : c.lacks p = none) :
   -- Half the Speed is at least one step.
   have e₈ : rs.worth n 0 * p.budget.movement + (if p.halfSpeed then rs.worth n 0 else 0) ≤
       rs.worth n 0 * c.stepsDue p := by
+    have travel : p.budget.movement ≤
+        (if p.travels && c.has .prone then Crawling.cost p.budget.movement else p.budget.movement) := by
+      split
+      · change p.budget.movement ≤ p.budget.movement + p.budget.movement
+        omega
+      · exact Nat.le_refl _
+    have standing : (if p.halfSpeed then rs.worth n 0 else 0) ≤
+        rs.worth n 0 * (if p.halfSpeed then max 1 (c.speedOf .walk / 2) else 0) := by
+      split
+      · exact Nat.le_mul_of_pos_right _ (by omega)
+      · simp
     unfold stepsDue; rw [Nat.mul_add]
-    split
-    · exact Nat.add_le_add_left (Nat.le_mul_of_pos_right _ (by omega)) _
-    · omega
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ travel) standing
   simp only [weight, Cost.weight, TurnBudget.weight, pay, TurnBudget.minus, Nat.mul_add] at *
   omega
 

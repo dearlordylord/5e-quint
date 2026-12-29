@@ -1,0 +1,23 @@
+{
+  "about": "Explicit party legacy Skeleton defeats the last foe; native winner is a model convention.",
+  "roster": [
+    {
+      "id": "ally",
+      "sheet": "skeleton",
+      "init": 25,
+      "team": "party"
+    },
+    {
+      "id": "foe",
+      "sheet": "skeleton",
+      "init": 20,
+      "hp": 1,
+      "team": "foes"
+    }
+  ],
+  "inputs": [
+    "attack foe",
+    "d20 15",
+    "dice 1"
+  ]
+}
