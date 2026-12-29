@@ -33,9 +33,9 @@ module battleRuntimeNestedCoreReadyRays {
   var withRebuke: bool
   var view: View
 
-  pure val readyResponse = "Wizard B:releaseReadiedSpell"
-  pure val rebukeResponse = "Fighter:castTriggeredReactionSpell"
-  pure val afterDamage = "afterDamage:"
+  pure val readyResponse = "afterDamage:Wizard B:releaseReadiedSpell"
+  pure val rebukeResponse = "afterDamage:Fighter:castTriggeredReactionSpell"
+  pure val bothResponses = "afterDamage:Fighter:castTriggeredReactionSpell:Wizard B:releaseReadiedSpell"
   pure val walkSpeed = 30
   pure val raySlow = 10
 
@@ -59,7 +59,7 @@ module battleRuntimeNestedCoreReadyRays {
     withRebuke' = rebuke,
     view' = {
       actor: "Fighter",
-      frontier: afterDamage + (if (rebuke) rebukeResponse + ":" + readyResponse else readyResponse),
+      frontier: if (rebuke) bothResponses else readyResponse,
       damageSource: "Wizard", hp: 22 - 4 - 4, speed: walkSpeed - raySlow,
       movementCount: 0, movementCost: 0, normalMoveBudget: 0,
       bonusAvailable: false, secondWindUses: 2, wizardReaction: false,
@@ -143,7 +143,7 @@ module battleRuntimeNestedCoreReadyRays {
     nondet cold = Set(4).oneOf()
     val damaged = applyResolvedDamageToPositiveHitPoints(vitals(view.hp), cold).vitals
     change(SecondDamage, SecondResponse, {
-      ...view, frontier: afterDamage + rebukeResponse, damageSource: "Wizard B",
+      ...view, frontier: rebukeResponse, damageSource: "Wizard B",
       hp: damaged.hitPoints, speed: walkSpeed - raySlow,
       secondWizardReady: false, secondWizardConcentrating: false,
     })
