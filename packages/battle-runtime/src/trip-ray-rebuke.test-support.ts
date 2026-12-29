@@ -1,4 +1,8 @@
-import { difficultyClass, proficiencyBonus } from "@dnd/shared/types";
+import {
+  attackBonus,
+  difficultyClass,
+  proficiencyBonus,
+} from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   battleId,
@@ -46,7 +50,11 @@ export function tripRayBattle(tempHp: number) {
       cunningStrikeFeature(),
     ],
     characterUnitRefs: cunningStrikeUnitRefs(),
-    attack: { ...testDaggerAttack(), ability: "dex" },
+    attack: {
+      ...testDaggerAttack(),
+      ability: "dex",
+      attackBonus: attackBonus(6),
+    },
     currentHp: 30,
     maxHp: 30,
     spellcasting: warlockSpellcasting(1, 3),
