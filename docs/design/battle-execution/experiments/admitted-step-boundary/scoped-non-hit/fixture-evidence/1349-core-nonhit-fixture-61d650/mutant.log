@@ -1,0 +1,37 @@
+{"zero":{"result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":4},"receipt":{"sourceId":"druid","targetId":"mover","amount":0,"hpLoss":0}}},"notifications":[]},"first":{"result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":0},"receipt":{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":0}}},"notifications":[]},"repeated":{"result":{"tag":"rejected"},"writes":2},"fresh":{"result":{"tag":"resolved","result":{"state":{"hp":18,"tempHp":0},"receipt":{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":4}}},"notifications":[{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":4}]},"totalWrites":3}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: A positive amount must notify after Temporary HP absorbs it
++ actual - expected
+
++ []
+- [
+-   {
+-     amount: 4,
+-     hpLoss: 0,
+-     sourceId: 'druid',
+-     targetId: 'mover'
+-   }
+- ]
+
+    at assert (/tmp/1349-core-nonhit-fixture/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:103:8)
+    at Object.<anonymous> (/tmp/1349-core-nonhit-fixture/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:107:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-core-nonhit-fixture/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:372:15)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:244:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [],
+  expected: [ { sourceId: 'druid', targetId: 'mover', amount: 4, hpLoss: 0 } ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,11 @@
+# Retained validation regression expectation — 25c080291546de4d7ded71d08f0175e6a31fead7
+
+Existing typed native, unbound negative case: `packages/battle-runtime/src/creature-type-warded-area.test.ts`, test `a saved battle whose ward has lost its casting is refused` (approximately lines 618–649). A real ward session is retained with null transaction. Its ward effect's `sourceProcedureRef` is replaced, using `battleProcedureExecutionRefForTest("missing")`, with a typed reference to a nonexistent casting. A `structuredClone` of the retained continuation is restored without dependencies. The unmodified source reference is a positive control and must restore successfully; the missing reference must return exactly `Result.fail("Saved lasting spell has no retained casting.")`.
+
+At 25c, the restored `validateRetainedSession` loop runs after dependency lookup and before sessions are restored. The missing casting error is from `everyLastingSpellHasItsCasting` within that validator. The case has no transaction and no selected non-hit dependency, so it avoids both replay and missing-dependency failures. No new API, unsafe cast, or unrelated grammar is needed.
+
+Causal expectation: with only the three-line loop removed, the invalid case should unexpectedly succeed and the exact-error assertion should fail. This is a static prediction, not an executed mutant result; run that focused test with the loop intact and with precisely that mutation to confirm it is not rejected by a later check. Preserve original a420 evidence separately. Passing this regression supports the retained-link validation, not production readiness or generic restore correctness.
+
+## Follow-up source review of 4ccb53630424ca4a5711feebb15265de3fadb677
+
+ALLOW for the focused check and loop-deletion causal control. The new `ordinary-move-spike-core-return.test.ts` case applies the same pattern to the existing Spike Growth scene: a valid null-transaction unbound save restores, then the matching Druid effect gets a typed missing casting reference and the exact consistency error is asserted. This targets the validation rather than a replay or dependency failure. Predicted unexpected success without the loop is not an observed mutant result; the author is running that control. This approval is source-only and does not declare production readiness.

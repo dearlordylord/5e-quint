@@ -1,0 +1,9 @@
+# Retained validation and refusal-envelope fix — ALLOW for focused checks
+
+Reviewed 25c080291546de4d7ded71d08f0175e6a31fead7, tree 9243f02026721cb75f6171f7abc6faddea7098f7. The worktree was clean at that SHA when inspected. No tests were run and no source changed in this review.
+
+The 966c9cfc8f7315ffd8b7bdec36c28c2cd4c18fcd fix (tree 413849ff2b147502b056a8e628ff99df5b127a07) restores the exact loop over all retained sessions calling the unchanged `validateRetainedSession`. The loop runs after bound dependency lookup and before session reconstruction, frontier derivation or replay. Missing bound dependency therefore still fails before evaluation, while current session invariants are again checked for selected and native restores. The remaining eae→966 restore-path diff moves dependency construction to an equivalent helper; no other removed validation was found in that diff. The prior a420 BLOCK remains separately preserved.
+
+The sole 966→25c diff fixes the test's wrapper comparison: `battlePendingTransactionEnvelopeForSession` returns `{tag: "valid", envelope: ...}` while the resolution holds the unwrapped envelope. It now requires that valid wrapper around the actual response and separately compares it with the original pending envelope. The existing returned state equality remains. This corrects the matcher without deleting the full-envelope or state checks. The a420 first stop after three passing cases was a test matcher failure and remains separate from the removed-validation source regression.
+
+ALLOW only to proceed with exact-25c focused checks, including existing retained-session refusal cases, missing-dependency ordering, zero/positive and causal controls. No check on 25c is claimed to have passed; a420 results cannot be relabelled. Codec/generated artifacts, MCP wiring, full qualification and production readiness remain open.

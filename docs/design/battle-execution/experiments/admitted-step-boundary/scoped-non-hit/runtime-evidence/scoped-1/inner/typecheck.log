@@ -1,0 +1,13 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:08:04Z holder: 2026-12-29T19:07:43Z pid=697490 event=broad-workspace-check command=nice
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:08:04Z after 268ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-core-nonhit-scoped-move/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/ordinary-move-spike-core-return.test.ts(887,59): error TS2339: Property 'damageResult' does not exist on type 'BattleInterruptCheckpoint'.
+  Property 'damageResult' does not exist on type 'BattleInterruptCheckpointBase & { readonly trigger: "attackDamage"; readonly continuation: BattleAcceptedSubjectReplayEvidence & BattleAttackDamageInterruptionFrame; }'.
+src/ordinary-move-spike-core-return.test.ts(980,9): error TS2339: Property 'damageResult' does not exist on type 'BattleInterruptCheckpoint'.
+  Property 'damageResult' does not exist on type 'BattleInterruptCheckpointBase & { readonly trigger: "attackDamage"; readonly continuation: BattleAcceptedSubjectReplayEvidence & BattleAttackDamageInterruptionFrame; }'.
+/tmp/1349-core-nonhit-scoped-move/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2

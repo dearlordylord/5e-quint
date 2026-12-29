@@ -1,0 +1,16 @@
+[offload] dependencies installed in 5s
+[mbt-proof-check] waiting: bash at 2026-12-29T19:18:06Z holder: unknown
+[mbt-proof-check] acquired: bash at 2026-12-29T19:18:06Z after 252ms
+89ee311217bb9528cd83cd0dbfd1434abc550c55
+v24.22.3
+10.29.3
+34e35462068086e841b9059a2c195cb465294dd08d246c57007cb513b3998a97  packages/battle-runtime/battle-runtime-scoped-nonhit-move.mbt.qnt
+
+ Error [QNT101]: Built-in name 'cross' is redefined in module 'battleRuntimeScopedNonhitMoveMbt'
+
+  at /tmp/1349-scoped-nonhit-quint-sol/packages/battle-runtime/battle-runtime-scoped-nonhit-move.mbt.qnt:77:10
+  77:   action cross(before: Phase, after: Phase, first: int, second: int): bool = {
+               ^^^^^
+
+error: parsing failed
+[offload] exit 1 after 3s on 16-core server

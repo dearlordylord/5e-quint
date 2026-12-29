@@ -1,0 +1,2386 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spike-growth-movement-hazard unit-feature.spell-damage-roll-ability-modifier spell.invocation-jump-movement-replacement unit-feature.acrobatic-movement unit-feature.creature-space-movement-permission
+// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE BATTLE.SPELL.SPIKE_GROWTH_MOVEMENT_HAZARD
+// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
+
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
+import {
+  frightenedSourceApproachIssue,
+  type FrightenedRouteLimit,
+} from "./frightened-approach.ts";
+import type {
+  MoveDamageCallee,
+  MoveDamageHost,
+} from "../move-damage-deployment.ts";
+import { optionalProperty } from "../optional-property.ts";
+import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
+import {
+  canSpendMovement,
+  markMovementSpentForMovementActionBonusActionExclusion,
+} from "@dnd/shared-algebras/action-economy-algebra";
+import {
+  applyCondition,
+  removeCondition,
+} from "@dnd/shared-algebras/conditions-algebra";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  damageAmount as toDamageAmount,
+  MovementFeet,
+  movementFeet,
+} from "@dnd/shared/types";
+import { Match } from "effect";
+import {
+  attackExecutionSelectionForOption,
+  attackExecutionSelectionKey,
+  type BoundSupportedAttackActionOption,
+} from "../battle-action-options.ts";
+import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
+import type {
+  AdmittedBattleResolutionInput,
+  BattleAcrobaticMovementFact,
+  BattleAreaDifficultTerrainMovementFact,
+  BattleAreaDifficultTerrainSource,
+  BattleBrutalStrikeForcefulBlowMovementFact,
+  BattleCompelledApproachMovementFact,
+  BattleCompelledFleeMovementFact,
+  BattleCreatureSpaceTraversalMovementFact,
+  BattleCreatureState,
+  BattleDamageResult,
+  BattleDirectedMoveMovementFact,
+  BattleFill,
+  BattleFixedCostMovementReplacementFact,
+  BattleHoleId,
+  BattleMovementFillValue,
+  BattleMovementFillValueCommon,
+  BattleOpportunityAttackThreat,
+  BattleOpportunityAttackThreatReport,
+  BattleResolutionInput,
+  BattleResolutionInputForSubject,
+  BattleResolutionResult,
+  BattleResolvedMovement,
+  BattleMovementOutcome,
+  BattleAreaMovementDistanceDamageRollHole,
+  BattleState,
+  BattleTargetSpatialFact,
+} from "../battle-state-execution.ts";
+import {
+  type BattleInterruptAttackExecutionSelection,
+  type BattleRuntimeCommand,
+  type BattleSubject,
+} from "../battle-subjects.ts";
+import {
+  CombatantId,
+  type BattleEffectExecutionRef,
+  type BattleLineDirectionId,
+} from "../identity.ts";
+import {
+  attackActionOptionsForActor,
+  damageDispositionFillsValidation,
+  damageDispositionForTarget,
+  zeroHitPointReplacementDispositionHole,
+} from "./attack-damage-apply.ts";
+import { applyBattleMovement } from "./battle-movement.ts";
+import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
+import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
+import { snapshotBattle } from "./battle-snapshot.ts";
+import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
+import {
+  currentActorId,
+  zeroHpLifecycleIsTerminal,
+} from "./creature-state-leaves.ts";
+import {
+  resolveSaveGatedConditionDamageRepeatSave,
+  type BattleHitPointDamageApplication,
+} from "./damage-apply.ts";
+import {
+  damageLifecycleConcentrationAnswers,
+  type DamageConcentrationAnswers,
+} from "./damage-lifecycle-answers.ts";
+import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
+import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+import { opportunityAttackThreatsForReports } from "./opportunity-attack-reactors.ts";
+import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
+import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
+import {
+  laterSpellDamage,
+  laterSpellDamageReductionStep,
+  type LaterSpellDamageRoll,
+  laterSpellDamageRollHole,
+  laterSpellDamageRollIssue,
+  type LoweredDamageTaken,
+  spellDamageReductionRolls,
+} from "./later-spell-damage.ts";
+import {
+  boundAreaMovementDistanceDamageEffect,
+  type BoundAreaMovementDistanceDamageEffect,
+} from "./persistent-spell-area-binding.ts";
+import { maxFixedCostMovementReplacementDistanceFeet } from "./fixed-cost-movement-replacement.ts";
+import {
+  boundFixedCostMovementReplacementEffect,
+  type BoundFixedCostMovementReplacementEffect,
+} from "./spell-modifier-binding.ts";
+import {
+  activeStepOfTheWindCarry,
+  fixedCostMovementReplacementHole,
+  movementHole,
+  withCarriedCreature,
+} from "./movement-holes.ts";
+import {
+  acrobaticMovementPaths,
+  acrobaticMovementProfileForCombatant,
+  creatureSpaceMovementPermissionProfileForCombatant,
+  mayCrossCreatureSpace,
+} from "./movement-fact-requests.ts";
+import {
+  battleMovementPathCostFeet,
+  battleMovementPathDragsGrappledCreature,
+  battleMovementPathIsCrawled,
+  carriedMovementPathCost,
+  plainStepMovementActivity,
+  priceBattleMovementPath,
+  type BattleMovementPathCost,
+} from "./movement-path.ts";
+import {
+  battleMovementBudgetForActor,
+  combatantCanMoveWithBudget,
+  interruptAttackExecutionSelectionMatchesOption,
+  representedMovementSpeedKinds,
+} from "./movement-speed.ts";
+import { dropProneAvailable } from "./drop-prone-policy.ts";
+import { resolveDetachFromCreature } from "./detach-monster.ts";
+import { grappleMovementEscape } from "./grapple-movement-escape.ts";
+import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
+import { needsHolesResult } from "./needs-holes-result.ts";
+import { invalidResult } from "./result-helpers.ts";
+import { applyPreparedSlotSpellDamageWithResult } from "./spells-damage-fills.ts";
+import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
+import { attackTargetConstraint } from "./statblock-attacks.ts";
+import { attackTargetIsLegal } from "./attack-spatial.ts";
+
+const MOVEMENT_PROCEDURE_COMMANDS = [
+  "move",
+  "fixedCostMovementReplacement",
+  "standFromProne",
+  "detachFromCreature",
+  "dropProne",
+  "escapeGrappleWithMovement",
+] as const satisfies ReadonlyArray<BattleRuntimeCommand>;
+
+type MovementProcedureSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: (typeof MOVEMENT_PROCEDURE_COMMANDS)[number];
+  }
+>;
+
+export function isMovementProcedureSubject(
+  subject: BattleSubject,
+): subject is MovementProcedureSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    MOVEMENT_PROCEDURE_COMMANDS.some((command) => command === subject.command)
+  );
+}
+
+export function resolveMovementProcedure(
+  input: Extract<
+    AdmittedBattleResolutionInput,
+    { readonly admissionKind: "general" }
+  > & {
+    readonly subject: MovementProcedureSubject;
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly moveDamageCallee?: MoveDamageCallee;
+  },
+): BattleResolutionResult {
+  return Match.value(input.subject).pipe(
+    Match.when({ command: "move" }, (subject) =>
+      resolveMoveCommand({ ...input, subject }),
+    ),
+    Match.when({ command: "fixedCostMovementReplacement" }, (subject) =>
+      resolveFixedCostMovementReplacementCommand({ ...input, subject }),
+    ),
+    Match.when({ command: "standFromProne" }, (subject) =>
+      resolveStandFromProneCommand({ ...input, subject }),
+    ),
+    Match.when({ command: "detachFromCreature" }, (subject) =>
+      resolveDetachFromCreature({ ...input, subject }),
+    ),
+    Match.when({ command: "dropProne" }, (subject) =>
+      resolveDropProneCommand({ ...input, subject }),
+    ),
+    Match.when({ command: "escapeGrappleWithMovement" }, (subject) =>
+      resolveEscapeGrappleWithMovement({ ...input, subject }),
+    ),
+    Match.exhaustive,
+  );
+}
+
+function resolveMoveCommand(
+  input: Extract<
+    AdmittedBattleResolutionInput,
+    { readonly admissionKind: "general" }
+  > & {
+    readonly subject: Extract<
+      MovementProcedureSubject,
+      { readonly command: "move" }
+    >;
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly moveDamageCallee?: MoveDamageCallee;
+  },
+): BattleResolutionResult {
+  if (!canSpendMovement(input.state.currentTurnResources)) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Movement is no longer available for the current actor.",
+    );
+  }
+  if (input.fills.length === 0) {
+    return needsHolesResult(input.state, input.subject, [
+      withCarriedCreature(
+        input.state,
+        movementHole(
+          input.state,
+          input.subject.actorId,
+          input.battleObserverSenses,
+        ),
+      ),
+    ]);
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (input.fills[0]?.kind !== "movement") {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Move requires a Movement fill first.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    input.fills.filter((candidate) => candidate.kind === "movement").length !==
+    1
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Move requires exactly one Movement fill.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const fill = input.fills[0];
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fill.holeId !== MOVEMENT_HOLE_ID) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Movement fill does not match the requested hole.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const movement = parseBattleMovement(
+    input.state,
+    input.subject.actorId,
+    fill,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (movement.tag === "invalid") {
+    return invalidResult(input.state, "invalidFill", movement.message);
+  }
+  /* v8 ignore stop -- @preserve */
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: input.state,
+    movement: movement.movement,
+    continuation: {
+      kind: "movement",
+      subject: input.subject,
+      movement: movement.movement,
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
+  if (reactionWindow !== null) return reactionWindow;
+  return resolveMoveAfterMovement({
+    state: input.state,
+    subject: input.subject,
+    movement: movement.movement,
+    remainingFills: input.fills.slice(1),
+    ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+  });
+}
+
+type FixedCostMovementReplacementEffect =
+  BoundFixedCostMovementReplacementEffect;
+
+function resolveFixedCostMovementReplacementCommand(
+  input: BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      {
+        readonly tag: "runtimeCommand";
+        readonly command: "fixedCostMovementReplacement";
+      }
+    >
+  >,
+): BattleResolutionResult {
+  const effect = fixedCostMovementReplacementEffectForSubject(
+    input.state,
+    input.subject,
+  );
+  if (effect === null) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "distance-multiplier effect movement replacement is not available.",
+    );
+  }
+  if (input.fills.length === 0) {
+    return needsHolesResult(input.state, input.subject, [
+      fixedCostMovementReplacementHole(
+        input.state,
+        movementHole(
+          input.state,
+          input.subject.actorId,
+          input.battleObserverSenses,
+        ),
+        effect,
+      ),
+    ]);
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (input.fills[0]?.kind !== "movement") {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "distance-multiplier effect movement replacement requires a Movement fill first.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    input.fills.filter((candidate) => candidate.kind === "movement").length !==
+    1
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "distance-multiplier effect movement replacement requires exactly one Movement fill.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const fill = input.fills[0];
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fill.holeId !== MOVEMENT_HOLE_ID) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Movement fill does not match the requested distance-multiplier effect movement replacement hole.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const movement = parseBattleMovement(
+    input.state,
+    input.subject.actorId,
+    fill,
+    { kind: "fixedCostMovementReplacement", effect },
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (movement.tag === "invalid") {
+    return invalidResult(input.state, "invalidFill", movement.message);
+  }
+  /* v8 ignore stop -- @preserve */
+
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: markFixedCostMovementReplacementUsed(
+      input.state,
+      input.subject.actorId,
+      effect,
+    ),
+    movement: movement.movement,
+    continuation: {
+      kind: "movement",
+      subject: input.subject,
+      movement: movement.movement,
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: undefined,
+  });
+  if (reactionWindow !== null) return reactionWindow;
+  const movementEffects = resolveMovementEffectsAfterMovement({
+    state: input.state,
+    subject: input.subject,
+    movement: movement.movement,
+    extraFills: input.fills.slice(1),
+  });
+  if (movementEffects.tag !== "resolved") {
+    return movementEffects;
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (movementEffects.remainingFills.length > 0) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "distance-multiplier effect movement replacement only accepts Movement, area movement-distance damage damage, Concentration, and damage disposition fills.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const consumedState = markFixedCostMovementReplacementUsed(
+    movementEffects.state,
+    input.subject.actorId,
+    effect,
+  );
+  return {
+    tag: "resolved",
+    state: consumedState,
+    snapshot: snapshotBattle(consumedState),
+  };
+}
+
+function fixedCostMovementReplacementEffectForSubject(
+  state: BattleState,
+  subject: Extract<
+    BattleSubject,
+    {
+      readonly tag: "runtimeCommand";
+      readonly command: "fixedCostMovementReplacement";
+    }
+  >,
+): FixedCostMovementReplacementEffect | null {
+  const actor = state.combatants.get(subject.actorId);
+  /* v8 ignore start -- @preserve -- Discovery creates the replacement subject from this actor's active effect. */
+  if (actor === undefined) {
+    return null;
+  }
+  /* v8 ignore stop -- @preserve */
+  const effect = actor.activeEffects.find(
+    (candidate) =>
+      candidate.kind === "fixedCostMovementReplacement" &&
+      spellActiveEffectExecutionRef(candidate) === subject.effectRef &&
+      !candidate.usedThisTurn,
+  );
+  return effect?.kind === "fixedCostMovementReplacement"
+    ? (boundFixedCostMovementReplacementEffect(state, effect) ?? null)
+    : null;
+}
+
+function markFixedCostMovementReplacementUsed(
+  state: BattleState,
+  actorId: CombatantId,
+  consumedEffect: FixedCostMovementReplacementEffect,
+): BattleState {
+  const actor = state.combatants.get(actorId);
+  /* v8 ignore start -- @preserve -- The subject is admitted from the same combatant map that supplied the consumed Jump effect. */
+  if (actor === undefined) {
+    return state;
+  }
+  /* v8 ignore stop -- @preserve */
+  const activeEffects = actor.activeEffects.map((effect) =>
+    effect.kind === "fixedCostMovementReplacement" &&
+    spellActiveEffectExecutionRef(effect) ===
+      spellActiveEffectExecutionRef(consumedEffect)
+      ? { ...effect, usedThisTurn: true }
+      : effect,
+  );
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(actorId, {
+      ...actor,
+      activeEffects,
+    }),
+  };
+}
+
+function resolveStandFromProneCommand(
+  input: BattleResolutionInput,
+): BattleResolutionResult {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (input.fills.length > 0) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Stand from Prone accepts no fills.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const actor = input.state.combatants.get(input.subject.actorId);
+  const cost = standFromProneCostFeet(input.state, input.subject.actorId);
+  if (
+    actor === undefined ||
+    cost === null ||
+    !canSpendMovement(input.state.currentTurnResources)
+  ) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Stand from Prone is no longer available.",
+    );
+  }
+  const nextActor = {
+    ...battleCreatureStateWithKnockOutPreservedConditions(
+      actor,
+      removeCondition(actor.standaloneConditions, "prone"),
+    ),
+    movementSpentFeet: movementFeet(Number(actor.movementSpentFeet) + cost),
+  };
+  const nextState = {
+    ...input.state,
+    currentTurnResources:
+      markMovementSpentForMovementActionBonusActionExclusion(
+        input.state.currentTurnResources,
+      ),
+    combatants: new Map(input.state.combatants).set(
+      actor.combatantId,
+      nextActor,
+    ),
+  };
+  return {
+    tag: "resolved",
+    state: nextState,
+    snapshot: snapshotBattle(nextState),
+  };
+}
+
+function resolveDropProneCommand(
+  input: BattleResolutionInput,
+): BattleResolutionResult {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (input.fills.length > 0) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Drop Prone accepts no fills.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const actor = input.state.combatants.get(input.subject.actorId);
+  if (actor === undefined || !dropProneAvailable(input.state, actor)) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Drop Prone is no longer available.",
+    );
+  }
+  const nextState = {
+    ...input.state,
+    combatants: new Map(input.state.combatants).set(
+      actor.combatantId,
+      battleCreatureStateWithKnockOutPreservedConditions(
+        actor,
+        applyCondition(actor.standaloneConditions, "prone"),
+      ),
+    ),
+  };
+  return {
+    tag: "resolved",
+    state: nextState,
+    snapshot: snapshotBattle(nextState),
+  };
+}
+
+function resolveEscapeGrappleWithMovement(
+  input: BattleResolutionInput,
+): BattleResolutionResult {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (input.fills.length > 0) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Escaping a grapple with movement accepts no fills.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const { actorId } = input.subject;
+  const actor = input.state.combatants.get(actorId);
+  const escape = grappleMovementEscape(input.state, actorId);
+  if (actor === undefined || escape === null) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Escaping a grapple with movement is no longer available.",
+    );
+  }
+  const nextState = {
+    ...escape.state,
+    currentTurnResources:
+      markMovementSpentForMovementActionBonusActionExclusion(
+        escape.state.currentTurnResources,
+      ),
+    combatants: new Map(escape.state.combatants).set(actorId, {
+      ...actor,
+      movementSpentFeet: movementFeet(
+        Number(actor.movementSpentFeet) + Number(escape.costFeet),
+      ),
+    }),
+  };
+  return {
+    tag: "resolved",
+    state: nextState,
+    snapshot: snapshotBattle(nextState),
+  };
+}
+
+type BattleMovementParseMode =
+  | { readonly kind: "turnMovement" }
+  | {
+      readonly kind: "budgetedMovement";
+      readonly movementBudgetFeet: MovementFeet;
+      readonly spendsTurnMovement: boolean;
+      readonly frightenedLimit?: FrightenedRouteLimit;
+    }
+  | {
+      readonly kind: "rollOfBarrier";
+      readonly movementBudgetFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "fixedCostMovementReplacement";
+      readonly effect: FixedCostMovementReplacementEffect;
+    }
+  | {
+      readonly kind: "compelledApproach" | "compelledFlee";
+      readonly frightenedLimit: FrightenedRouteLimit;
+    }
+  | {
+      readonly kind: "directedMove";
+      readonly directionId: BattleLineDirectionId;
+    }
+  | {
+      readonly kind: "brutalStrikeForcefulBlow";
+      readonly targetId: CombatantId;
+      readonly movementBudgetFeet: MovementFeet;
+    };
+
+export function parseBattleMovement(
+  state: BattleState,
+  moverId: CombatantId,
+  fill: Extract<BattleFill, { readonly kind: "movement" }>,
+  mode: BattleMovementParseMode = { kind: "turnMovement" },
+):
+  | { readonly tag: "ok"; readonly movement: BattleResolvedMovement }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const movementBudgetFeet =
+    "movementBudgetFeet" in mode
+      ? mode.movementBudgetFeet
+      : battleMovementBudgetForActor(state, moverId, fill.value.speedKind)
+          .remainingFeet;
+  const mover = state.combatants.get(moverId);
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    mover === undefined ||
+    !representedMovementSpeedKinds(state, mover).includes(fill.value.speedKind)
+  ) {
+    return {
+      tag: "invalid",
+      message: "Movement speed kind is not represented for this combatant.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (!combatantCanMoveWithBudget(state, moverId, movementBudgetFeet)) {
+    return { tag: "invalid", message: "Current combatant cannot move." };
+  }
+  /* v8 ignore stop -- @preserve */
+  const pathCost =
+    mode.kind === "rollOfBarrier"
+      ? carriedMovementPathCost(fill.value.path)
+      : priceBattleMovementPath(state, mover, fill.value);
+  if (pathCost.tag === "invalid") {
+    return { tag: "invalid", message: pathCost.message };
+  }
+  const dragIssue = grappleDragMovementCombinationIssue(fill.value);
+  /* v8 ignore start -- @preserve -- Contradictory movement fill: the table adapter cannot combine Grapple drag with a spell-owned Jump replacement or a ControlledVerticalSuspension altitude change. */
+  if (dragIssue !== null) {
+    return { tag: "invalid", message: dragIssue };
+  }
+  /* v8 ignore stop -- @preserve */
+  const acrobaticMovementValidation = validateAcrobaticMovementFact(
+    state,
+    mover,
+    fill.value.acrobaticMovement,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (acrobaticMovementValidation !== null) {
+    return {
+      tag: "invalid",
+      message: acrobaticMovementValidation,
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const creatureSpaceTraversalValidation =
+    validateCreatureSpaceTraversalMovementFact(
+      state,
+      mover,
+      fill.value.creatureSpaceTraversal,
+    );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (creatureSpaceTraversalValidation !== null) {
+    return {
+      tag: "invalid",
+      message: creatureSpaceTraversalValidation,
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const fixedCostMovementReplacement = validateFixedCostMovementReplacementFact(
+    state,
+    moverId,
+    fill.value.fixedCostMovementReplacement,
+    mode,
+    pathCost,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fixedCostMovementReplacement.tag === "invalid") {
+    return {
+      tag: "invalid",
+      message: fixedCostMovementReplacement.message,
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const controlledVerticalSuspensionMovementValidation =
+    validateControlledVerticalSuspensionMovementFact({
+      state,
+      combatant: mover,
+      fact: fill.value.controlledVerticalSuspensionMovement,
+      path: fill.value.path,
+      pathCost,
+      ordinaryTurnMovement: isOrdinaryTurnMovement(mode),
+    });
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (controlledVerticalSuspensionMovementValidation !== null) {
+    return {
+      tag: "invalid",
+      message: controlledVerticalSuspensionMovementValidation,
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const compelledApproachValidation = validateCompelledApproachMovementFact(
+    fill.value.compelledApproach,
+    mode.kind === "compelledApproach",
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (compelledApproachValidation !== null) {
+    return {
+      tag: "invalid",
+      message: compelledApproachValidation,
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const compelledRouteValidation = validateCompelledRouteMovementFacts(
+    fill.value,
+    mode,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (compelledRouteValidation !== null) {
+    return {
+      tag: "invalid",
+      message: compelledRouteValidation,
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const brutalStrikeForcefulBlowValidation =
+    validateBrutalStrikeForcefulBlowMovementFact(
+      fill.value.brutalStrikeForcefulBlow,
+      mode,
+    );
+  /* v8 ignore start -- @preserve -- Malformed Brutal Strike fill: the table-owned straight-toward-target fact must match the selected attack target. */
+  if (brutalStrikeForcefulBlowValidation !== null) {
+    return {
+      tag: "invalid",
+      message: brutalStrikeForcefulBlowValidation,
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const movementCostFeet = fixedCostMovementReplacement.costFeet;
+  const routeIssue = movementRouteIssue(
+    state,
+    moverId,
+    mode,
+    fill.value,
+    pathCost.distanceFeet,
+  );
+  if (routeIssue !== null) return { tag: "invalid", message: routeIssue };
+
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (Number(movementCostFeet) > Number(movementBudgetFeet)) {
+    return {
+      tag: "invalid",
+      message: "Movement cost exceeds the combatant's remaining Movement.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const threats = movementOpportunityThreats(
+    state,
+    moverId,
+    fill.value.provokedOpportunityAttacks,
+  );
+  if (threats.tag === "invalid") return threats;
+  return {
+    tag: "ok",
+    movement: {
+      moverId,
+      ...optionalProperty(
+        "carriedCreaturePlacement",
+        fill.value.carriedCreaturePlacement,
+      ),
+      speedKind: fill.value.speedKind,
+      movementCostFeet,
+      ...(battleMovementPathIsCrawled(fill.value.path)
+        ? { crawled: true as const }
+        : {}),
+      provokedOpportunityAttacks: threats.threats,
+      spendsTurnMovement: movementSpendsTurnMovement(mode),
+      ...optionalProperty("acrobaticMovement", fill.value.acrobaticMovement),
+      ...optionalProperty(
+        "areaDifficultTerrain",
+        fill.value.areaDifficultTerrain,
+      ),
+      ...optionalProperty(
+        "creatureSpaceTraversal",
+        fill.value.creatureSpaceTraversal,
+      ),
+      ...optionalProperty(
+        "fixedCostMovementReplacement",
+        fill.value.fixedCostMovementReplacement,
+      ),
+      ...optionalProperty(
+        "controlledVerticalSuspensionMovement",
+        fill.value.controlledVerticalSuspensionMovement,
+      ),
+    },
+  };
+}
+
+function isOrdinaryTurnMovement(mode: BattleMovementParseMode): boolean {
+  return (
+    mode.kind === "turnMovement" ||
+    (mode.kind === "budgetedMovement" && mode.spendsTurnMovement)
+  );
+}
+
+function movementSpendsTurnMovement(mode: BattleMovementParseMode): boolean {
+  return mode.kind === "budgetedMovement"
+    ? mode.spendsTurnMovement
+    : mode.kind !== "brutalStrikeForcefulBlow" && mode.kind !== "rollOfBarrier";
+}
+
+/** Why the table's route is one the mover can't take, or carry another on. */
+function movementRouteIssue(
+  state: BattleState,
+  moverId: CombatantId,
+  mode: BattleMovementParseMode,
+  value: BattleMovementFillValue,
+  distanceFeet: MovementFeet,
+): string | null {
+  return (
+    movementFrightenedIssue(state, moverId, mode, value) ??
+    carriedCreaturePlacementIssue(state, moverId, mode, value, distanceFeet)
+  );
+}
+
+function movementFrightenedIssue(
+  state: BattleState,
+  moverId: CombatantId,
+  mode: BattleMovementParseMode,
+  value: BattleMovementFillValueCommon,
+): string | null {
+  const limit: FrightenedRouteLimit = ("frightenedLimit" in mode
+    ? mode.frightenedLimit
+    : undefined) ?? { kind: "check" };
+  return limit.kind === "answered"
+    ? null
+    : frightenedSourceApproachIssue({
+        state,
+        moverId,
+        facts: value.frightenedSourceApproaches,
+        fleesFromId: limit.fleesFromId,
+      });
+}
+
+/** The table's reports as threats, each checked against the battle. */
+function movementOpportunityThreats(
+  state: BattleState,
+  moverId: CombatantId,
+  reports: readonly BattleOpportunityAttackThreatReport[],
+): ReturnType<typeof validateMovementOpportunityThreats> {
+  const reported = opportunityAttackThreatsForReports(state, moverId, reports);
+  return reported.tag === "invalid"
+    ? reported
+    : validateMovementOpportunityThreats(state, moverId, reported.threats);
+}
+
+function validateMovementOpportunityThreats(
+  state: BattleState,
+  moverId: CombatantId,
+  threats: readonly BattleOpportunityAttackThreat[],
+):
+  | {
+      readonly tag: "ok";
+      readonly threats: readonly BattleOpportunityAttackThreat[];
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const seen = new Set<string>();
+  for (const threat of threats) {
+    const reactorId = threat.reactorId;
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (reactorId === moverId) {
+      return {
+        tag: "invalid",
+        message:
+          "Movement Opportunity Attack threat cannot name the mover as reactor.",
+      };
+    }
+    /* v8 ignore stop -- @preserve */
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (!state.combatants.has(reactorId)) {
+      return {
+        tag: "invalid",
+        message:
+          "Movement Opportunity Attack threat references an unknown combatant.",
+      };
+    }
+    /* v8 ignore stop -- @preserve */
+    const attack = attackActionOptionsForActor(state, reactorId).find(
+      (option) =>
+        interruptAttackExecutionSelectionMatchesOption(threat, option),
+    );
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (attack === undefined) {
+      return {
+        tag: "invalid",
+        message:
+          "Movement Opportunity Attack threat references an unknown attack option.",
+      };
+    }
+    /* v8 ignore stop -- @preserve */
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    const attackIssue = opportunityAttackThreatAttackIssue(
+      state,
+      moverId,
+      reactorId,
+      threat,
+      attack,
+    );
+    if (attackIssue !== null) {
+      return {
+        tag: "invalid",
+        message: attackIssue,
+      };
+    }
+    /* v8 ignore stop -- @preserve */
+    const threatKey = opportunityAttackThreatIdentityKey(reactorId, threat);
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (seen.has(threatKey)) {
+      return {
+        tag: "invalid",
+        message:
+          "Movement Opportunity Attack threats repeat an attack: name each reach of a creature that the route leaves once.",
+      };
+    }
+    /* v8 ignore stop -- @preserve */
+    seen.add(threatKey);
+  }
+  return { tag: "ok", threats };
+}
+
+function carriedCreaturePlacementIssue(
+  state: BattleState,
+  moverId: CombatantId,
+  mode: BattleMovementParseMode,
+  fill: BattleMovementFillValue,
+  distanceFeet: MovementFeet,
+): string | null {
+  const placement = fill.carriedCreaturePlacement;
+  const carry =
+    distanceFeet > 0 ? activeStepOfTheWindCarry(state, moverId) : undefined;
+  if (carry === undefined) {
+    return placement === undefined
+      ? null
+      : "Movement has no active carried creature placement.";
+  }
+  if (mode.kind !== "turnMovement" || !ordinaryCarryRoute(fill))
+    return "This Movement route does not admit a carried creature placement.";
+  if (!placementMatchesCarry(placement, carry))
+    return "Movement requires the active carried creature's destination and area crossing evidence.";
+  return placement.areaCrossing === "none"
+    ? null
+    : carriedCreatureCrossingIssue(
+        state,
+        placement.areaCrossing.sources,
+        distanceFeet,
+      );
+}
+
+function placementMatchesCarry(
+  placement: BattleMovementFillValue["carriedCreaturePlacement"],
+  carry: NonNullable<ReturnType<typeof activeStepOfTheWindCarry>>,
+): placement is NonNullable<
+  BattleMovementFillValue["carriedCreaturePlacement"]
+> {
+  return (
+    placement?.combatantId === carry.carriedCreatureId &&
+    placement.sourceProcedureRef === carry.sourceProcedureRef
+  );
+}
+
+function ordinaryCarryRoute(
+  movement: Pick<
+    BattleResolvedMovement,
+    | "fixedCostMovementReplacement"
+    | "controlledVerticalSuspensionMovement"
+    | "acrobaticMovement"
+  >,
+): boolean {
+  return (
+    movement.fixedCostMovementReplacement === undefined &&
+    movement.controlledVerticalSuspensionMovement === undefined &&
+    movement.acrobaticMovement?.paths.includes("alongVerticalSurface") !== true
+  );
+}
+
+function carriedCreatureCrossingIssue(
+  state: BattleState,
+  sources: readonly Extract<
+    BattleAreaDifficultTerrainSource,
+    {
+      readonly kind: "areaMovementDistanceDamage";
+    }
+  >[],
+  distanceFeet: MovementFeet,
+): string | null {
+  const seen = new Set<BattleEffectExecutionRef>();
+  for (const source of sources) {
+    if (
+      source.damageDistanceFeet <= 0 ||
+      source.damageDistanceFeet > distanceFeet ||
+      seen.has(source.effectRef) ||
+      areaMovementDistanceDamageEffectFor(state, source) === undefined
+    )
+      return "Carried creature crossing requires a distinct live area and distance within this Move.";
+    seen.add(source.effectRef);
+  }
+  return null;
+}
+
+function opportunityAttackThreatAttackIssue(
+  state: BattleState,
+  moverId: CombatantId,
+  reactorId: CombatantId,
+  threat: BattleOpportunityAttackThreat,
+  attack: BoundSupportedAttackActionOption,
+): string | null {
+  if (attackTargetConstraint(attack).kind !== "meleeReach") {
+    return "Movement Opportunity Attack threat must name a melee attack option.";
+  }
+  const distanceFact: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "attackTargetDistance" }
+  > = {
+    kind: "attackTargetDistance",
+    actorId: reactorId,
+    targetId: moverId,
+    ...attackExecutionSelectionForOption(attack),
+    distanceFeet: threat.distanceFeet,
+    ...optionalProperty("cover", threat.cover),
+  };
+  return attackTargetIsLegal(state, reactorId, moverId, attack, [distanceFact])
+    ? null
+    : "Movement Opportunity Attack threat distance is outside the selected attack's reach, or the mover has Total Cover from the reactor.";
+}
+
+function opportunityAttackThreatIdentityKey(
+  reactorId: CombatantId,
+  selection: BattleInterruptAttackExecutionSelection,
+): string {
+  return JSON.stringify([reactorId, attackExecutionSelectionKey(selection)]);
+}
+
+type AreaMovementDistanceDamageEffect = BoundAreaMovementDistanceDamageEffect;
+
+type AreaMovementDistanceDamageRequest = {
+  readonly targetId: CombatantId;
+  readonly effect: AreaMovementDistanceDamageEffect;
+  readonly distanceFeet: MovementFeet;
+  readonly damage: AreaMovementDistanceDamageEffect["damage"];
+};
+
+function areaMovementDistanceDamageEffectFor(
+  state: BattleState,
+  source: Extract<
+    BattleAreaDifficultTerrainSource,
+    { readonly kind: "areaMovementDistanceDamage" }
+  >,
+): AreaMovementDistanceDamageEffect | undefined {
+  const combatant = state.combatants.get(source.sourceCombatantId);
+  const effect = combatant?.activeEffects.find(
+    (candidate) => candidate.effectRef === source.effectRef,
+  );
+  return effect?.kind === "areaMovementDistanceDamage" &&
+    effect.sourceCombatantId === source.sourceCombatantId &&
+    effect.sourceProcedureRef === source.sourceProcedureRef &&
+    effect.areaId === source.areaId
+    ? boundAreaMovementDistanceDamageEffect(state, effect)
+    : undefined;
+}
+
+function scaledAreaMovementDistanceDamageDamage(
+  effect: AreaMovementDistanceDamageEffect,
+  distanceFeet: MovementFeet,
+): AreaMovementDistanceDamageEffect["damage"] | null {
+  const increments = Math.floor(
+    Number(distanceFeet) / Number(effect.damagePerFeet),
+  );
+  if (increments <= 0) {
+    return null;
+  }
+  return {
+    expr: {
+      dice: effect.damage.expr.dice * increments,
+      dieSize: effect.damage.expr.dieSize,
+      ...(effect.damage.expr.flat === undefined
+        ? {}
+        : { flat: effect.damage.expr.flat * increments }),
+    },
+    damageType: effect.damage.damageType,
+  };
+}
+
+function areaMovementDistanceDamageRequests(
+  state: BattleState,
+  movement: BattleResolvedMovement,
+): readonly AreaMovementDistanceDamageRequest[] {
+  const carrier = movement.areaDifficultTerrain?.sources ?? [];
+  const placement = movement.carriedCreaturePlacement;
+  const companion = placement?.areaCrossing;
+  return [
+    ...movementDistanceDamageRequestsForTarget(
+      state,
+      movement.moverId,
+      carrier,
+    ),
+    ...(placement === undefined ||
+    companion === undefined ||
+    companion === "none"
+      ? []
+      : movementDistanceDamageRequestsForTarget(
+          state,
+          placement.combatantId,
+          companion.sources,
+        )),
+  ];
+}
+
+// SRD 5.2.1 spells.md, Spike Growth: damage follows the creature that travels within the area.
+function movementDistanceDamageRequestsForTarget(
+  state: BattleState,
+  targetId: CombatantId,
+  sources: BattleAreaDifficultTerrainMovementFact["sources"],
+): readonly AreaMovementDistanceDamageRequest[] {
+  return sources.flatMap((source) => {
+    if (source.kind !== "areaMovementDistanceDamage") {
+      return [];
+    }
+    const effect = areaMovementDistanceDamageEffectFor(state, source);
+    if (effect === undefined) {
+      return [];
+    }
+    const damage = scaledAreaMovementDistanceDamageDamage(
+      effect,
+      source.damageDistanceFeet,
+    );
+    return damage === null
+      ? []
+      : [
+          {
+            targetId,
+            effect,
+            distanceFeet: source.damageDistanceFeet,
+            damage,
+          },
+        ];
+  });
+}
+
+function areaMovementDistanceDamageRoll(
+  request: AreaMovementDistanceDamageRequest,
+): LaterSpellDamageRoll {
+  return {
+    source: request.effect,
+    damage: request.damage,
+    targetIds: [request.targetId],
+  };
+}
+
+function areaMovementDistanceDamageRollHole(
+  state: BattleState,
+  targetId: CombatantId,
+  request: AreaMovementDistanceDamageRequest,
+): BattleAreaMovementDistanceDamageRollHole {
+  const key = `battle:area-movement-distance-damage-movement-damage:${targetId}:${request.effect.effectRef}:${request.distanceFeet}`;
+  return laterSpellDamageRollHole<BattleAreaMovementDistanceDamageRollHole>(
+    state,
+    areaMovementDistanceDamageRoll(request),
+    {
+      kind: "rolledDice",
+      holeId: holeId(key),
+      holeInstanceKey: holeInstanceKey(key),
+      label: "Movement damage",
+      areaMovementDistanceDamage: {
+        targetId,
+        effectRef: request.effect.effectRef,
+        sourceProcedureRef: request.effect.sourceProcedureRef,
+        sourceCombatantId: request.effect.sourceCombatantId,
+        areaId: request.effect.areaId,
+        distanceFeet: request.distanceFeet,
+        damage: request.damage,
+      },
+      critical: false,
+    },
+  );
+}
+
+function validateAreaMovementDistanceDamageRoll(
+  state: BattleState,
+  request: AreaMovementDistanceDamageRequest,
+  fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  hole: BattleAreaMovementDistanceDamageRollHole,
+): string | null {
+  /* v8 ignore start -- @preserve -- The selected Movement damage hole is the only hole admitted for this fill. */
+  if (fill.holeId !== hole.holeId) {
+    return "area movement-distance damage movement damage must use the selected damage hole.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return laterSpellDamageRollIssue(
+    state,
+    areaMovementDistanceDamageRoll(request),
+    fill,
+  );
+}
+
+function areaMovementDistanceDamage(
+  state: BattleState,
+  target: BattleCreatureState,
+  request: AreaMovementDistanceDamageRequest,
+  fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  reductionRolls: readonly Extract<
+    BattleFill,
+    { readonly kind: "rolledDice" }
+  >[],
+): LoweredDamageTaken {
+  return laterSpellDamage({
+    state,
+    target,
+    damageRoll: areaMovementDistanceDamageRoll(request),
+    fill,
+    reductionRolls,
+  });
+}
+
+/**
+ * Why a move's area damage dice are wrong, or the die of the creature's
+ * Resistance spell to ask before the damage (spells.md:4632). When the die is
+ * answered, it is given back to use up.
+ */
+function checkAreaMovementDistanceDamage(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly nextState: BattleState;
+  readonly target: BattleCreatureState;
+  readonly request: AreaMovementDistanceDamageRequest;
+  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  readonly damageHole: BattleAreaMovementDistanceDamageRollHole;
+  readonly unconsumedFills: readonly BattleFill[];
+}):
+  | {
+      readonly tag: "result";
+      readonly result: Extract<
+        BattleResolutionResult,
+        { readonly tag: "invalid" | "needsHoles" }
+      >;
+    }
+  | {
+      readonly tag: "ok";
+      readonly reductionRolls: readonly Extract<
+        BattleFill,
+        { readonly kind: "rolledDice" }
+      >[];
+    } {
+  const issue = validateAreaMovementDistanceDamageRoll(
+    input.nextState,
+    input.request,
+    input.damageFill,
+    input.damageHole,
+  );
+  if (issue !== null)
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", issue),
+    };
+  const step = laterSpellDamageReductionStep({
+    state: input.state,
+    target: input.target,
+    damageRoll: areaMovementDistanceDamageRoll(input.request),
+    fill: input.damageFill,
+    fills: input.unconsumedFills,
+  });
+  if (step.tag === "needsHole")
+    return {
+      tag: "result",
+      result: needsHolesResult(input.state, input.subject, [step.hole]),
+    };
+  if (step.tag === "invalid")
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", step.issue),
+    };
+  const answered = new Set(step.holes.map((hole) => hole.holeId));
+  return {
+    tag: "ok",
+    reductionRolls: spellDamageReductionRolls(input.unconsumedFills)
+      .filter((fill) => answered.has(fill.holeId))
+      .slice(0, 1),
+  };
+}
+
+type MovementEffectsAfterMovementResult =
+  | {
+      readonly tag: "resolved";
+      readonly state: BattleState;
+      readonly remainingFills: readonly BattleFill[];
+      readonly damageResults: readonly BattleDamageResult[];
+    }
+  | Extract<BattleResolutionResult, { readonly tag: "invalid" | "needsHoles" }>;
+
+/** The first fill for each hole that no earlier damage has consumed. */
+function unconsumedMovementFills<Fill extends BattleFill>(
+  fills: readonly Fill[],
+  consumedFills: ReadonlySet<BattleFill>,
+): readonly Fill[] {
+  const unconsumed = fills.filter((fill) => !consumedFills.has(fill));
+  return unconsumed.filter(
+    ({ holeId }, index) =>
+      unconsumed.findIndex((fill) => fill.holeId === holeId) === index,
+  );
+}
+
+type MovementDamage = {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly target: BattleCreatureState;
+  readonly damageAmount: number;
+  /** The fills that this move's damage has used, which each damage adds to. */
+  readonly consumedFills: Set<BattleFill>;
+};
+
+type MovementDamagePending = Extract<
+  BattleResolutionResult,
+  { readonly tag: "invalid" | "needsHoles" }
+>;
+
+/** The Concentration saves that one damage of the move asks for. */
+function movementDamageConcentration(
+  { state, subject, target, damageAmount, consumedFills }: MovementDamage,
+  concentrationFills: readonly Extract<
+    BattleFill,
+    { readonly kind: "concentrationSavingThrow" }
+  >[],
+):
+  | { readonly tag: "answered"; readonly answers: DamageConcentrationAnswers }
+  | MovementDamagePending {
+  const fills = unconsumedMovementFills(concentrationFills, consumedFills);
+  const concentration = damageLifecycleConcentrationAnswers({
+    state,
+    target,
+    damageAmount,
+    fills,
+  });
+  /* v8 ignore start -- @preserve -- Internal invariant: unconsumedMovementFills keeps one fill for each hole. */
+  if (concentration.tag === "duplicateFill") {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "Move received duplicate Concentration fills for movement damage.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  if (concentration.tag === "needsHoles") {
+    return needsHolesResult(state, subject, concentration.holes);
+  }
+  for (const fill of fills) {
+    if (concentration.holeIds.includes(fill.holeId)) consumedFills.add(fill);
+  }
+  return { tag: "answered", answers: concentration.answers };
+}
+
+/** What the mover, and whoever shares the damage, choose for a drop to 0. */
+function movementDamageDispositions(
+  { state, subject, target, damageAmount, consumedFills }: MovementDamage,
+  damagedState: BattleState,
+  source: {
+    readonly damageSourceId: CombatantId;
+    readonly damageEventHoleId: BattleHoleId;
+  },
+  dispositionFills: readonly Extract<
+    BattleFill,
+    { readonly kind: "attackDamageDisposition" }
+  >[],
+):
+  | {
+      readonly tag: "answered";
+      readonly answers: Pick<
+        BattleHitPointDamageApplication,
+        "damageDisposition" | "sharedDamageDispositions"
+      >;
+    }
+  | MovementDamagePending {
+  const hole = zeroHitPointReplacementDispositionHole({
+    state: damagedState,
+    damageSourceId: source.damageSourceId,
+    target,
+    damageAmount,
+  });
+  const holes = hole === null ? [] : [hole];
+  const fills = unconsumedMovementFills(dispositionFills, consumedFills).filter(
+    ({ holeId }) => holeId === hole?.holeId,
+  );
+  const issue = damageDispositionFillsValidation({ holes, fills });
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (issue !== null) return invalidResult(state, "invalidFill", issue);
+  /* v8 ignore stop -- @preserve */
+  if (hole !== null && fills.length === 0) {
+    return needsHolesResult(state, subject, [hole]);
+  }
+  const shared = checkSharedDamageDispositions({
+    state: damagedState,
+    target,
+    damageAmount,
+    damageEventHoleId: source.damageEventHoleId,
+    fills: dispositionFills,
+  });
+  if (shared.tag === "invalid") {
+    return invalidResult(state, "invalidFill", shared.message);
+  }
+  if (shared.tag === "needsHoles") {
+    return needsHolesResult(state, subject, shared.holes);
+  }
+  for (const fill of [...fills, ...shared.fills]) consumedFills.add(fill);
+  return {
+    tag: "answered",
+    answers: {
+      damageDisposition: damageDispositionForTarget(
+        holes,
+        fills,
+        target.combatantId,
+      ),
+      sharedDamageDispositions: shared.dispositions,
+    },
+  };
+}
+
+function settledMovementDamageRequests(
+  before: BattleState,
+  after: BattleState,
+  movement: BattleResolvedMovement,
+): readonly AreaMovementDistanceDamageRequest[] {
+  return after === before
+    ? []
+    : areaMovementDistanceDamageRequests(after, movement);
+}
+
+type PreparedMoveDamage = {
+  readonly request: Parameters<MoveDamageCallee>[0];
+  readonly apply: () => ReturnType<MoveDamageHost["applyOnce"]>;
+};
+
+export function resolveMovementEffectsAfterMovement(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly movement: BattleResolvedMovement;
+  readonly extraFills: readonly BattleFill[];
+  readonly prepareDamage?: (damage: PreparedMoveDamage) => void;
+}): MovementEffectsAfterMovementResult {
+  const rolledDiceFills = input.extraFills.filter(
+    (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
+      fill.kind === "rolledDice",
+  );
+  const concentrationSavingThrowFills = input.extraFills.filter(
+    (
+      fill,
+    ): fill is Extract<
+      BattleFill,
+      { readonly kind: "concentrationSavingThrow" }
+    > => fill.kind === "concentrationSavingThrow",
+  );
+  const damageDispositionFills = input.extraFills.filter(
+    (
+      fill,
+    ): fill is Extract<
+      BattleFill,
+      { readonly kind: "attackDamageDisposition" }
+    > => fill.kind === "attackDamageDisposition",
+  );
+  const consumedFills = new Set<BattleFill>();
+
+  const movedState = applyBattleMovement(input.state, input.movement);
+  const requests = settledMovementDamageRequests(
+    input.state,
+    movedState,
+    input.movement,
+  );
+  if (requests.length === 0) {
+    return {
+      tag: "resolved",
+      state: movedState,
+      remainingFills: input.extraFills,
+      damageResults: [],
+    };
+  }
+
+  let nextState = movedState;
+  const damageResults: BattleDamageResult[] = [];
+  for (const request of requests) {
+    const target = nextState.combatants.get(request.targetId);
+    /* v8 ignore start -- @preserve -- Internal resolved-movement invariant: callers admit movement while its mover exists, applyBattleMovement preserves combatant keys, and area movement-distance damage damage never removes a combatant. This fallback only protects a direct malformed continuation call. */
+    if (target === undefined) {
+      return {
+        tag: "resolved",
+        state: nextState,
+        damageResults,
+        remainingFills: input.extraFills.filter(
+          (fill) => !consumedFills.has(fill),
+        ),
+      };
+    }
+    /* v8 ignore stop -- @preserve */
+    const damageHole = areaMovementDistanceDamageRollHole(
+      nextState,
+      request.targetId,
+      request,
+    );
+    const unconsumedRolledDiceFills = rolledDiceFills.filter(
+      (fill) => !consumedFills.has(fill),
+    );
+    const damageFill = rolledDiceFillForHole(
+      unconsumedRolledDiceFills,
+      damageHole,
+    );
+    if (damageFill === undefined) {
+      return needsHolesResult(input.state, input.subject, [damageHole]);
+    }
+    consumedFills.add(damageFill);
+    const checked = checkAreaMovementDistanceDamage({
+      state: input.state,
+      subject: input.subject,
+      nextState,
+      target,
+      request,
+      damageFill,
+      damageHole,
+      unconsumedFills: input.extraFills.filter(
+        (fill) => !consumedFills.has(fill),
+      ),
+    });
+    if (checked.tag === "result") return checked.result;
+    checked.reductionRolls.forEach((fill) => consumedFills.add(fill));
+
+    const damage = areaMovementDistanceDamage(
+      input.state,
+      target,
+      request,
+      damageFill,
+      checked.reductionRolls,
+    );
+    const { damageAmount } = damage;
+    const damageRepeatSave = resolveSaveGatedConditionDamageRepeatSave({
+      state: nextState,
+      target,
+      damageAmount,
+      fills: input.extraFills.filter(
+        (
+          fill,
+        ): fill is Extract<
+          BattleFill,
+          { readonly kind: "savingThrowOutcome" }
+        > => fill.kind === "savingThrowOutcome" && !consumedFills.has(fill),
+      ),
+      damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget({
+        holeId: damageHole.holeId,
+        targetId: target.combatantId,
+      }),
+    });
+    if (damageRepeatSave.tag === "invalid") {
+      return invalidResult(
+        input.state,
+        "invalidFill",
+        damageRepeatSave.message,
+      );
+    }
+    if (damageRepeatSave.tag === "needsHoles") {
+      return needsHolesResult(
+        input.state,
+        input.subject,
+        damageRepeatSave.missingHoles,
+      );
+    }
+    for (const fill of damageRepeatSave.context.fills) {
+      consumedFills.add(fill);
+    }
+    const movementDamage = {
+      state: input.state,
+      subject: input.subject,
+      target,
+      damageAmount,
+      consumedFills,
+    };
+    const concentration = movementDamageConcentration(
+      movementDamage,
+      concentrationSavingThrowFills,
+    );
+    if (concentration.tag !== "answered") return concentration;
+    const dispositions = movementDamageDispositions(
+      movementDamage,
+      nextState,
+      {
+        damageSourceId: request.effect.sourceCombatantId,
+        damageEventHoleId: damageHole.holeId,
+      },
+      damageDispositionFills,
+    );
+    if (dispositions.tag !== "answered") return dispositions;
+
+    const sourceId = request.effect.sourceCombatantId;
+    const { targetId } = request;
+    const damageState = nextState;
+    const apply = () => {
+      const applied = applyPreparedSlotSpellDamageWithResult(
+        damageState,
+        targetId,
+        damage,
+        {
+          damageSourceId: sourceId,
+          ...concentration.answers,
+          ...dispositions.answers,
+          saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
+          spatialFacts: [],
+        },
+      );
+      return {
+        ...applied,
+        state: stateWithLaterSpellDamageRollAbilityModifierUses(
+          applied.state,
+          request.effect,
+          damageFill,
+        ),
+      };
+    };
+    if (
+      input.prepareDamage &&
+      requests.length === 1 &&
+      targetId === input.movement.moverId
+    ) {
+      input.prepareDamage({
+        request: { sourceId, targetId, amount: toDamageAmount(damageAmount) },
+        apply() {
+          const { state, damageResult } = apply();
+          if (damageResult === undefined || damageResult.sourceId !== sourceId)
+            return undefined;
+          return { state, receipt: { ...damageResult, sourceId } };
+        },
+      });
+    } else {
+      const applied = apply();
+      if (applied.damageResult !== undefined)
+        damageResults.push(applied.damageResult);
+      nextState = applied.state;
+    }
+  }
+  return finishMovementDamage({
+    state: input.state,
+    nextState,
+    extraFills: input.extraFills,
+    consumedFills,
+    damageResults,
+  });
+}
+
+function finishMovementDamage(input: {
+  readonly state: BattleState;
+  readonly nextState: BattleState;
+  readonly extraFills: readonly BattleFill[];
+  readonly consumedFills: ReadonlySet<BattleFill>;
+  readonly damageResults: readonly BattleDamageResult[];
+}): MovementEffectsAfterMovementResult {
+  const remainingFills = input.extraFills.filter(
+    (fill) => !input.consumedFills.has(fill),
+  );
+  const consumedHoleIds = new Set(
+    [...input.consumedFills].map((fill) => fill.holeId),
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: a duplicate fill for a consumed area movement-distance damage hole is still owned by this procedure, even though fill kinds are shared with other procedures. */
+  if (remainingFills.some((fill) => consumedHoleIds.has(fill.holeId))) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Move received a fill that does not match a pending area movement-distance damage movement damage hole.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  return {
+    tag: "resolved",
+    state: input.nextState,
+    remainingFills,
+    damageResults: input.damageResults,
+  };
+}
+
+export function resolveMoveAfterMovement(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly movement: BattleResolvedMovement;
+  readonly remainingFills: readonly BattleFill[];
+  readonly moveDamageCallee?: MoveDamageCallee;
+}): BattleResolutionResult {
+  const preparation: { damage?: PreparedMoveDamage } = {};
+  const { subject, movement, moveDamageCallee } = input;
+  const prepareDamage =
+    moveDamageCallee !== undefined &&
+    subject.tag === "runtimeCommand" &&
+    subject.command === "move" &&
+    movement.carriedCreaturePlacement === undefined &&
+    movement.provokedOpportunityAttacks.length === 0 &&
+    movement.spendsTurnMovement &&
+    movement.movementCostFeet > 0
+      ? (damage: PreparedMoveDamage) => {
+          preparation.damage = damage;
+        }
+      : undefined;
+  const movementEffects = resolveMovementEffectsAfterMovement({
+    state: input.state,
+    subject,
+    movement,
+    extraFills: input.remainingFills,
+    ...optionalProperty("prepareDamage", prepareDamage),
+  });
+  if (movementEffects.tag !== "resolved") return movementEffects;
+  if (preparation.damage && moveDamageCallee) {
+    const extraFills = remainingMoveFillIssue(
+      input.state,
+      movementEffects.remainingFills,
+    );
+    if (extraFills) return extraFills;
+    return settlePreparedMoveDamage(
+      input,
+      preparation.damage,
+      moveDamageCallee,
+    );
+  }
+  return settledMoveResult({ ...input, movementEffects });
+}
+
+function settlePreparedMoveDamage(
+  {
+    state: initial,
+    subject,
+    movement,
+  }: Parameters<typeof resolveMoveAfterMovement>[0],
+  prepared: PreparedMoveDamage,
+  callee: MoveDamageCallee,
+): BattleResolutionResult {
+  let pending: PreparedMoveDamage | undefined = prepared;
+  const result = callee(prepared.request, {
+    applyOnce(request) {
+      const accepted = pending;
+      pending = undefined;
+      if (
+        accepted === undefined ||
+        request.sourceId !== accepted.request.sourceId ||
+        request.targetId !== accepted.request.targetId ||
+        request.amount !== accepted.request.amount
+      )
+        return undefined;
+      return accepted.apply();
+    },
+    withoutResponse({ state }) {
+      return settledMoveResult({
+        state: initial,
+        movement,
+        movementEffects: {
+          tag: "resolved",
+          state,
+          remainingFills: [],
+          damageResults: [],
+        },
+      });
+    },
+    respondToDamage({ state, receipt }) {
+      const [completedMovement] =
+        settledMoveOutcomes(initial, state, movement) ?? [];
+      return openMoveDamageResponse(state, subject, completedMovement, receipt);
+    },
+  });
+  return result.tag === "resolved"
+    ? result.result
+    : invalidResult(
+        initial,
+        "invalidFill",
+        "The prepared Move damage application was refused.",
+      );
+}
+
+function remainingMoveFillIssue(
+  state: BattleState,
+  fills: readonly BattleFill[],
+) {
+  return fills.length === 0
+    ? undefined
+    : invalidResult(
+        state,
+        "invalidFill",
+        "Move only accepts Movement, area movement-distance damage damage, Concentration, and damage disposition fills.",
+      );
+}
+
+function openMoveDamageResponse(
+  state: BattleState,
+  subject: BattleSubject,
+  movement: BattleMovementOutcome | undefined,
+  damage: BattleDamageResult & { sourceId: CombatantId },
+) {
+  return openAfterDamageSequenceInterruptWindow({
+    state,
+    subject,
+    ...optionalProperty("completedMovement", movement),
+    events: [
+      {
+        damageSourceId: damage.sourceId,
+        damagedId: damage.targetId,
+        damageAmount: damage.amount,
+        damageResult: damage,
+        reactionSpellTargetFacts: [],
+      },
+    ],
+    objectDamages: [],
+    objectIgnitions: [],
+    droppedObjects: [],
+    handledInterruptTrigger: undefined,
+  });
+}
+
+/**
+ * The resolved result of a move whose movement effects have settled, with no
+ * other fills left to answer.
+ */
+export function settledMoveResult(input: {
+  readonly state: BattleState;
+  readonly subject?: BattleSubject;
+  readonly movement: BattleResolvedMovement;
+  readonly movementEffects: Extract<
+    MovementEffectsAfterMovementResult,
+    { readonly tag: "resolved" }
+  >;
+}): BattleResolutionResult {
+  const { movementEffects } = input;
+  /* v8 ignore start @preserve -- Malformed resolution input. */
+  const issue = remainingMoveFillIssue(
+    input.state,
+    movementEffects.remainingFills,
+  );
+  if (issue) return issue;
+  /* v8 ignore stop @preserve */
+  const movements = settledMoveOutcomes(
+    input.state,
+    movementEffects.state,
+    input.movement,
+  );
+  if (movements === undefined)
+    return {
+      tag: "resolved",
+      state: input.state,
+      snapshot: snapshotBattle(input.state),
+    };
+  const [movement] = movements;
+  const { subject } = input;
+  const damage = ordinaryMovementDamageResponse(
+    subject,
+    movement,
+    movementEffects.damageResults,
+  );
+  if (damage !== undefined) {
+    return openAfterDamageSequenceInterruptWindow({
+      state: movementEffects.state,
+      subject: damage.subject,
+      completedMovement: movement,
+      events: [damage.event],
+      objectDamages: [],
+      objectIgnitions: [],
+      droppedObjects: [],
+      handledInterruptTrigger: undefined,
+    });
+  }
+  return {
+    tag: "resolved",
+    state: movementEffects.state,
+    snapshot: snapshotBattle(movementEffects.state),
+    movements,
+  };
+}
+
+function ordinaryMovementDamageResponse(
+  subject: BattleSubject | undefined,
+  movement: BattleMovementOutcome,
+  damageResults: readonly BattleDamageResult[],
+) {
+  if (
+    subject?.tag !== "runtimeCommand" ||
+    subject.command !== "move" ||
+    movement.carriedCreature !== undefined ||
+    !movement.spendsTurnMovement ||
+    movement.movementCostFeet <= 0
+  )
+    return undefined;
+  const event = singleSourcedMovementDamageEvent(
+    damageResults,
+    subject.actorId,
+  );
+  return event === undefined ? undefined : { subject, event };
+}
+
+function singleSourcedMovementDamageEvent(
+  damageResults: readonly BattleDamageResult[],
+  moverId: CombatantId,
+) {
+  const [damage] = damageResults;
+  if (
+    damageResults.length !== 1 ||
+    damage?.sourceId === undefined ||
+    damage.amount <= 0 ||
+    damage.targetId !== moverId
+  )
+    return undefined;
+  return {
+    damageSourceId: damage.sourceId,
+    damagedId: damage.targetId,
+    damageAmount: damage.amount,
+    damageResult: damage,
+    reactionSpellTargetFacts: [],
+  };
+}
+
+// SRD 5.2.1 classes.md, Heightened Focus: the carried creature moves with
+// the Monk and does not provoke Opportunity Attacks from that movement.
+export function settledMoveOutcomes(
+  before: BattleState,
+  after: BattleState,
+  movement: BattleResolvedMovement,
+): readonly [BattleMovementOutcome] | undefined {
+  // An interrupted move that could not complete left the battle as it was.
+  if (before === after) return undefined;
+  const { carriedCreaturePlacement, ...outcome } = movement;
+  const { moverId, movementCostFeet } = outcome;
+  if (
+    !movement.spendsTurnMovement ||
+    movementCostFeet <= 0 ||
+    moverId !== currentActorId(before) ||
+    !ordinaryCarryRoute(movement)
+  )
+    return [outcome];
+  if (!spentMovementAsDeclared(before, after, moverId, movementCostFeet))
+    return [outcome];
+
+  return carriedCreaturePlacement === undefined
+    ? [outcome]
+    : [
+        {
+          ...outcome,
+          carriedCreature: {
+            ...carriedCreaturePlacement,
+            provokesOpportunityAttacks: false,
+          },
+        },
+      ];
+}
+
+function spentMovementAsDeclared(
+  before: BattleState,
+  after: BattleState,
+  moverId: CombatantId,
+  movementCostFeet: MovementFeet,
+): boolean {
+  const moverBefore = before.combatants.get(moverId);
+  const moverAfter = after.combatants.get(moverId);
+  return (
+    moverBefore !== undefined &&
+    moverAfter !== undefined &&
+    moverAfter.movementSpentFeet - moverBefore.movementSpentFeet ===
+      movementCostFeet
+  );
+}
+
+const ACROBATIC_MOVEMENT_REPEATED_PATH_MESSAGE =
+  "Acrobatic Movement path witness repeats a traversal path.";
+
+const ACROBATIC_MOVEMENT_MISSING_PROFILE_MESSAGE =
+  "Acrobatic Movement requires a selected Acrobatic Movement support profile.";
+
+const ACROBATIC_MOVEMENT_EQUIPMENT_MESSAGE =
+  "Acrobatic Movement requires the mover to be unarmored and not wielding a Shield.";
+
+const ACROBATIC_MOVEMENT_TURN_MESSAGE =
+  "Acrobatic Movement can be used only on the mover's turn.";
+
+function validateAcrobaticMovementFact(
+  state: BattleState,
+  mover: BattleCreatureState,
+  fact: BattleAcrobaticMovementFact | undefined,
+): string | null {
+  if (fact === undefined) {
+    return null;
+  }
+  if (acrobaticMovementProfileForCombatant(mover) === null) {
+    return ACROBATIC_MOVEMENT_MISSING_PROFILE_MESSAGE;
+  }
+  /* v8 ignore start -- @preserve -- Defensive internal guard: movement dispatch admits only the current actor before the typed movement fill reaches this parser. */
+  if (currentActorId(state) !== mover.combatantId) {
+    return ACROBATIC_MOVEMENT_TURN_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  const paths = acrobaticMovementPaths(state, mover);
+  if (fact.paths.some((path) => !paths.includes(path))) {
+    return ACROBATIC_MOVEMENT_EQUIPMENT_MESSAGE;
+  }
+  const seenPaths = new Set<string>();
+  for (const path of fact.paths) {
+    if (seenPaths.has(path)) {
+      return ACROBATIC_MOVEMENT_REPEATED_PATH_MESSAGE;
+    }
+    seenPaths.add(path);
+  }
+  return null;
+}
+
+const CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE =
+  "Creature-space traversal requires an Incapacitated occupant or a selected occupied-creature-space movement permission profile.";
+
+const CREATURE_SPACE_TRAVERSAL_SELF_OCCUPANT_MESSAGE =
+  "Creature-space traversal cannot name the mover as the occupied creature.";
+
+const CREATURE_SPACE_TRAVERSAL_REPEATED_OCCUPANT_MESSAGE =
+  "Creature-space traversal movement fact repeats an occupied creature.";
+
+const CREATURE_SPACE_TRAVERSAL_UNKNOWN_OCCUPANT_MESSAGE =
+  "Creature-space traversal references an unknown occupied creature.";
+
+const CREATURE_SPACE_TRAVERSAL_TERMINAL_OCCUPANT_MESSAGE =
+  "Creature-space traversal cannot classify a terminal zero-Hit-Point combatant as an occupied creature.";
+
+const CREATURE_SPACE_TRAVERSAL_SAME_SIZE_MESSAGE =
+  "Creature-space traversal requires each occupied creature to be larger than the mover.";
+
+const CREATURE_SPACE_TRAVERSAL_OCCUPIED_STOP_MESSAGE =
+  "Creature-space traversal cannot end in an occupied creature space.";
+
+const CREATURE_SPACE_TRAVERSAL_VALIDATION_MESSAGES = new Set<string>([
+  CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE,
+  CREATURE_SPACE_TRAVERSAL_SELF_OCCUPANT_MESSAGE,
+  CREATURE_SPACE_TRAVERSAL_REPEATED_OCCUPANT_MESSAGE,
+  CREATURE_SPACE_TRAVERSAL_UNKNOWN_OCCUPANT_MESSAGE,
+  CREATURE_SPACE_TRAVERSAL_TERMINAL_OCCUPANT_MESSAGE,
+  CREATURE_SPACE_TRAVERSAL_SAME_SIZE_MESSAGE,
+  CREATURE_SPACE_TRAVERSAL_OCCUPIED_STOP_MESSAGE,
+]);
+
+export function isCreatureSpaceTraversalMovementFactValidationMessage(
+  message: string,
+): boolean {
+  return CREATURE_SPACE_TRAVERSAL_VALIDATION_MESSAGES.has(message);
+}
+
+function validateCreatureSpaceTraversalMovementFact(
+  state: BattleState,
+  mover: BattleCreatureState,
+  fact: BattleCreatureSpaceTraversalMovementFact | undefined,
+): string | null {
+  if (fact === undefined) {
+    return null;
+  }
+  const largerCreatureSpacePermission =
+    creatureSpaceMovementPermissionProfileForCombatant(mover) !== null;
+  /* v8 ignore start -- @preserve -- Defensive boundary for direct parser callers that bypass BattleFillSchema. */
+  if (!Array.isArray(fact.occupiedSpaces) || fact.occupiedSpaces.length === 0) {
+    return CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  const seenOccupants = new Set<CombatantId>();
+  for (const occupiedSpace of fact.occupiedSpaces) {
+    const occupantIssue = creatureSpaceTraversalOccupantIssue(
+      state,
+      mover,
+      occupiedSpace.occupantId,
+      seenOccupants,
+      largerCreatureSpacePermission,
+    );
+    if (occupantIssue !== null) return occupantIssue;
+    seenOccupants.add(occupiedSpace.occupantId);
+  }
+  // "The target can enter and occupy the space of another creature" (Gaseous
+  // Form).
+  return creatureIsMistCloud(mover)
+    ? null
+    : creatureSpaceTraversalDestinationIssue(fact);
+}
+
+function creatureSpaceTraversalOccupantIssue(
+  state: BattleState,
+  mover: BattleCreatureState,
+  occupantId: CombatantId,
+  seenOccupants: ReadonlySet<CombatantId>,
+  largerCreatureSpacePermission: boolean,
+): string | null {
+  /* v8 ignore start -- @preserve -- Malformed traversal witness: the table adapter lists other creatures whose spaces the mover crosses, never the mover itself. */
+  if (occupantId === mover.combatantId) {
+    return CREATURE_SPACE_TRAVERSAL_SELF_OCCUPANT_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  /* v8 ignore start -- @preserve -- Malformed traversal witness: the table adapter emits each occupied creature once, so this rejects only a caller-mutated duplicate. */
+  if (seenOccupants.has(occupantId)) {
+    return CREATURE_SPACE_TRAVERSAL_REPEATED_OCCUPANT_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  const occupant = state.combatants.get(occupantId);
+  /* v8 ignore start -- @preserve -- Malformed traversal witness: occupied-space selection is drawn from this battle, so this rejects only a caller-mutated foreign identity. */
+  if (occupant === undefined) {
+    return CREATURE_SPACE_TRAVERSAL_UNKNOWN_OCCUPANT_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  if (zeroHpLifecycleIsTerminal(occupant)) {
+    return CREATURE_SPACE_TRAVERSAL_TERMINAL_OCCUPANT_MESSAGE;
+  }
+  return creatureSpaceTraversalPermissionIssue(
+    state,
+    mover,
+    occupant,
+    largerCreatureSpacePermission,
+  );
+}
+
+function creatureSpaceTraversalPermissionIssue(
+  state: BattleState,
+  mover: BattleCreatureState,
+  occupant: BattleCreatureState,
+  largerCreatureSpacePermission: boolean,
+): string | null {
+  if (mayCrossCreatureSpace(state, mover, occupant)) return null;
+  /* v8 ignore start -- @preserve -- Malformed creature-space traversal fill: ordinary movers may cross only Incapacitated occupants; the exceptional profile separately admits larger creatures. */
+  if (!largerCreatureSpacePermission) {
+    return CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  /* v8 ignore next -- @preserve -- Malformed traversal witness: the admitted exceptional table fact includes only creature spaces larger than the mover. */
+  return CREATURE_SPACE_TRAVERSAL_SAME_SIZE_MESSAGE;
+}
+
+function creatureSpaceTraversalDestinationIssue(
+  fact: BattleCreatureSpaceTraversalMovementFact,
+): string | null {
+  /* v8 ignore start -- @preserve -- Malformed traversal destination: the table adapter cannot select a position already named as occupied while labeling it unoccupied. */
+  if (
+    fact.destination.kind === "unoccupiedSpace" &&
+    fact.occupiedSpaces.some(
+      (occupiedSpace) =>
+        occupiedSpace.positionId === fact.destination.positionId,
+    )
+  ) {
+    return CREATURE_SPACE_TRAVERSAL_OCCUPIED_STOP_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  /* v8 ignore start -- @preserve -- Malformed traversal destination: creature-space traversal may pass through occupied spaces but the table adapter must select an unoccupied destination. */
+  if (fact.destination.kind === "occupiedCreatureSpace") {
+    return CREATURE_SPACE_TRAVERSAL_OCCUPIED_STOP_MESSAGE;
+  }
+  /* v8 ignore stop -- @preserve */
+  return null;
+}
+
+const PRONE_FIXED_COST_MOVEMENT_REPLACEMENT_MESSAGE =
+  "A Prone creature can only crawl or right itself, so it can't use a distance-multiplier effect movement replacement.";
+
+type FixedCostMovementReplacementCostResult =
+  | { readonly tag: "ok"; readonly costFeet: MovementFeet }
+  | { readonly tag: "invalid"; readonly message: string };
+
+/**
+ * The move's cost. An ordinary move spends its priced path. A
+ * distance-multiplier effect's jump spends the spell's fixed Movement cost
+ * instead: SRD 5.2.1 Jump lets the target "jump up to 30 feet by spending 10
+ * feet of movement", so the path's crawling, climbing, swimming and table
+ * Difficult Terrain extras don't apply. Under ASSUMPTIONS.md A62, cited spell
+ * areas also leave this fixed cost unchanged; their other effects still apply.
+ * Landing in Difficult Terrain requires the landing's Acrobatics check.
+ * A Prone creature can't jump: its only movement options are to crawl or to
+ * right itself (Rules Glossary "Prone").
+ */
+function validateFixedCostMovementReplacementFact(
+  state: BattleState,
+  moverId: CombatantId,
+  fact: BattleFixedCostMovementReplacementFact | undefined,
+  mode: BattleMovementParseMode,
+  pathCost: BattleMovementPathCost,
+): FixedCostMovementReplacementCostResult {
+  if (mode.kind !== "fixedCostMovementReplacement") {
+    /* v8 ignore start -- @preserve -- Malformed movement fill: discovery does not request Jump facts for ordinary movement, so this rejects only caller-supplied cross-procedure data. */
+    return fact === undefined
+      ? { tag: "ok", costFeet: battleMovementPathCostFeet(pathCost) }
+      : {
+          tag: "invalid",
+          message:
+            "distance-multiplier effect movement replacement facts cannot be supplied for ordinary Movement.",
+        };
+    /* v8 ignore stop -- @preserve */
+  }
+  /* v8 ignore start -- @preserve -- Malformed Jump fill: discovery requests landing facts whenever the active spell replacement is selected. */
+  if (fact === undefined) {
+    return {
+      tag: "invalid",
+      message:
+        "distance-multiplier effect movement replacement requires caller-supplied landing facts.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const mover = state.combatants.get(moverId);
+  if (
+    mover !== undefined &&
+    plainStepMovementActivity(state, mover) === "crawling"
+  ) {
+    return {
+      tag: "invalid",
+      message: PRONE_FIXED_COST_MOVEMENT_REPLACEMENT_MESSAGE,
+    };
+  }
+  const effect = mode.effect;
+  /* v8 ignore start -- @preserve -- Malformed Jump distance: the table adapter constrains the selected landing to the active spell's computed maximum. */
+  if (
+    Number(pathCost.distanceFeet) >
+    Number(maxFixedCostMovementReplacementDistanceFeet(state, moverId, effect))
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "distance-multiplier effect movement replacement distance exceeds the active maximum.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  return {
+    tag: "ok",
+    // A Jump spends its fixed movement whatever the path crosses
+    // (ASSUMPTIONS.md A62).
+    costFeet: effect.movementCostFeet,
+  };
+}
+
+function grappleDragMovementCombinationIssue(
+  value: BattleMovementFillValue,
+): string | null {
+  if (!battleMovementPathDragsGrappledCreature(value)) {
+    return null;
+  }
+  if (value.fixedCostMovementReplacement !== undefined) {
+    return "Grapple drag movement cannot be combined with distance-multiplier effect movement replacement.";
+  }
+  if (
+    value.controlledVerticalSuspensionMovement?.altitudeChange !== undefined
+  ) {
+    return "Grapple drag movement cannot be combined with ControlledVerticalSuspension altitude-change movement.";
+  }
+  return null;
+}
+
+function validateCompelledApproachMovementFact(
+  fact: BattleCompelledApproachMovementFact | undefined,
+  required: boolean,
+): string | null {
+  if (!required) {
+    /* v8 ignore start -- @preserve -- Malformed Command fill: discovery does not request Approach route facts for ordinary movement. */
+    return fact === undefined
+      ? null
+      : "Compelled approach route facts cannot be supplied for ordinary Movement.";
+    /* v8 ignore stop -- @preserve */
+  }
+  /* v8 ignore start -- @preserve -- Malformed Command fill: discovery requests the table-owned Approach route whenever that command movement is pending. */
+  if (fact === undefined) {
+    return "Compelled approach requires caller-supplied route facts.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return null;
+}
+
+function validateCompelledFleeMovementFact(
+  fact: BattleCompelledFleeMovementFact | undefined,
+  required: boolean,
+): string | null {
+  if (!required) {
+    /* v8 ignore start -- @preserve -- Malformed Command fill: discovery does not request Flee route facts for ordinary movement. */
+    return fact === undefined
+      ? null
+      : "Compelled flee route facts cannot be supplied for ordinary Movement.";
+    /* v8 ignore stop -- @preserve */
+  }
+  /* v8 ignore start -- @preserve -- Malformed Command fill: discovery requests the table-owned Flee route whenever that command movement is pending. */
+  if (fact === undefined) {
+    return "Compelled flee requires caller-supplied route facts.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return null;
+}
+
+/** The route facts of the moves a creature is compelled to make. */
+function validateCompelledRouteMovementFacts(
+  value: BattleMovementFillValue,
+  mode: BattleMovementParseMode,
+): string | null {
+  return (
+    validateCompelledFleeMovementFact(
+      value.compelledFlee,
+      mode.kind === "compelledFlee",
+    ) ?? validateDirectedMoveMovementFact(value.directedMove, mode)
+  );
+}
+
+function validateDirectedMoveMovementFact(
+  fact: BattleDirectedMoveMovementFact | undefined,
+  mode: BattleMovementParseMode,
+): string | null {
+  if (mode.kind !== "directedMove") {
+    return fact === undefined
+      ? null
+      : "Directed movement route facts cannot be supplied for other Movement.";
+  }
+  return fact?.directionId === mode.directionId
+    ? null
+    : "A directed move requires the table's route in the designated direction.";
+}
+
+function validateBrutalStrikeForcefulBlowMovementFact(
+  fact: BattleBrutalStrikeForcefulBlowMovementFact | undefined,
+  mode: BattleMovementParseMode,
+): string | null {
+  if (mode.kind !== "brutalStrikeForcefulBlow") {
+    /* v8 ignore start -- @preserve -- Malformed Brutal Strike fill: discovery requests this spatial fact only for Forceful Blow follow-up movement. */
+    return fact === undefined
+      ? null
+      : "Brutal Strike Forceful Blow spatial facts cannot be supplied for ordinary Movement.";
+    /* v8 ignore stop -- @preserve */
+  }
+  /* v8 ignore start -- @preserve -- Malformed Brutal Strike fill: the table adapter must attest that the path runs straight toward the pushed target. */
+  if (fact === undefined) {
+    return "Brutal Strike Forceful Blow requires caller-supplied straight-toward-target facts.";
+  }
+  if (fact.targetId !== mode.targetId) {
+    return "Brutal Strike Forceful Blow movement must be straight toward the attack target.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return null;
+}

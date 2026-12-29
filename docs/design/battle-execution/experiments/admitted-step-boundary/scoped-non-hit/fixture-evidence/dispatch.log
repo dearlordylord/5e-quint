@@ -1,0 +1,62 @@
+[offload] dependencies installed in 5s
+[broad-workspace-check] waiting: bash at 2026-12-29T19:06:16Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T19:06:16Z after 264ms
+61d650c2fbdf5aa58fa2c91311b5d2c766acd8a9
+fbd0852b45bd798f9c36a604098728dcb232203f
+v24.22.3
+10.29.3
+Linux 6.1.0-59-arm64 aarch64
+69fdc545fce99541b6df534718174d5de8fc8af1fc5dd76e213e1d328ccffb65  packages/battle-runtime/src/non-hit-damage.ts
+1faf31caa092b69d6da9e6815b0d11a2383aabdaf264b335cd5e7e85a3b70d70  docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts
+{"zero":{"result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":4},"receipt":{"sourceId":"druid","targetId":"mover","amount":0,"hpLoss":0}}},"notifications":[]},"first":{"result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":0},"receipt":{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":0}}},"notifications":[{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":0}]},"repeated":{"result":{"tag":"rejected"},"writes":2},"fresh":{"result":{"tag":"resolved","result":{"state":{"hp":18,"tempHp":0},"receipt":{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":4}}},"notifications":[{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":4}]},"totalWrites":3}
+--- /srv/logs/1349-core-nonhit-fixture-61d650/original.ts	2026-12-29 19:06:18.749655315 +0000
++++ packages/battle-runtime/src/non-hit-damage.ts	2026-12-29 19:06:18.785655912 +0000
+@@ -26,7 +26,7 @@
+   return {
+     tag: "resolved",
+     result:
+-      applied.receipt.amount > 0
++      applied.receipt.hpLoss > 0
+         ? host.respondToDamage(applied)
+         : host.withoutResponse(applied),
+   };
+{"zero":{"result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":4},"receipt":{"sourceId":"druid","targetId":"mover","amount":0,"hpLoss":0}}},"notifications":[]},"first":{"result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":0},"receipt":{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":0}}},"notifications":[]},"repeated":{"result":{"tag":"rejected"},"writes":2},"fresh":{"result":{"tag":"resolved","result":{"state":{"hp":18,"tempHp":0},"receipt":{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":4}}},"notifications":[{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":4}]},"totalWrites":3}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: A positive amount must notify after Temporary HP absorbs it
++ actual - expected
+
++ []
+- [
+-   {
+-     amount: 4,
+-     hpLoss: 0,
+-     sourceId: 'druid',
+-     targetId: 'mover'
+-   }
+- ]
+
+    at assert (/tmp/1349-core-nonhit-fixture/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:103:8)
+    at Object.<anonymous> (/tmp/1349-core-nonhit-fixture/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:107:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-core-nonhit-fixture/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:372:15)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:244:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [],
+  expected: [ { sourceId: 'druid', targetId: 'mover', amount: 4, hpLoss: 0 } ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+packages/battle-runtime/src/non-hit-damage.ts: OK
+docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts: OK
+[offload] exit 0 after 3s on 16-core server

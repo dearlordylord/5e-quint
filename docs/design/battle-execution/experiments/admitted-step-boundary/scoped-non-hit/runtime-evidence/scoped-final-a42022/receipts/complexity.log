@@ -1,0 +1,7 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:24:32Z holder: 2026-12-29T19:21:07Z pid=740583 event=mbt-proof-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:24:32Z after 269ms
+
+> @ check:complexity /tmp/1349-core-nonhit-scoped-move
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.
