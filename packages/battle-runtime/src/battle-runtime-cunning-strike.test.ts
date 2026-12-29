@@ -142,7 +142,7 @@ import {
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
-import { resolveCandidateReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { spellSlotInvocationRef } from "./battle-subjects.ts";
 import { battleCunningStrikeOptionGrantSupportForUnit } from "./unit-feature-support.ts";
 import { battleCheckpointFrontierEnvelope } from "./battle-session-execution.ts";
@@ -3023,7 +3023,7 @@ const resolveTripRay: BattleProcedureRoute["resolve"] = ({
     input.subject.command !== "releaseReadiedSpell"
   )
     throw new Error("Expected the accepted Ready Ray child");
-  return resolveCandidateReadiedSpell(
+  return resolveCoreReadiedSpell(
     { ...input, subject: input.subject },
     interruptRouteOptions,
   );
@@ -3140,6 +3140,12 @@ function verifyTripDamageResponse({
       ],
     },
   });
+  if (rolled.tag !== "needsHoles")
+    throw new Error(`Expected Ray damage, got ${rolled.tag}`);
+  const { frontier } = rolled.resolution.envelope;
+  if (frontier.kind !== "holes")
+    throw new Error(`Expected Ray damage, got ${frontier.kind}`);
+  expect(frontier.replaySubject).toEqual(ray);
   const rayResponse = answerDamageResponse(rolled, ray, [
     damageRollFill(transactionHoleForTest(rolled, "rolledDice"), 4),
   ]);
