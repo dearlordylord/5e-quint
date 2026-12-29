@@ -48,3 +48,7 @@ The two new traces exercised the free-cast and decline choices. They verified th
 ## Both Shield payments on the baseline
 
 The corrected model and driver also ran unchanged on Runtime `5c6fd34545862bf28ced7b3df436c3d7c4a4f89f`. The detached run used exact tree `81a4a2eb6482f1893e72e8ff7cedce0826632b11`. Its two source blobs match the passing candidate input. Both new traces submitted the attack roll and failed at `doAnswerAttack`. The actual returned question requested damage (`rolledDice`) and offered no reaction. The model expected both legal Shield payments. The Fighter had 18 HP, AC 10, an available Reaction, one free use and an unspent Pact slot. Restore, refusal, correction and later effects were unreached. The six earlier traces were filtered. [Locked ARM log](baseline-5c6-payments-arm.log)
+
+## Candidate quality
+
+On combined input `6ab38f21b93e2f4dccb4618e1d6c948d487c379f`, focused type-aware lint and Prettier passed for the Quint driver. Battle Runtime package typecheck failed with TS2741 in `src/tactical-shift-core-return.test.ts:2238` and `:2324`. Both candidate fixture returns omit the required `wizardTurn`. The driver had no type diagnostics. [Locked ARM quality log](candidate-5a9-payments-quality.log)
