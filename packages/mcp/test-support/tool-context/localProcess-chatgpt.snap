@@ -1,4 +1,4 @@
-{"toolCount":160,"totalBytes":289260,"definitionCount":174,"responseBytes":289294}
+{"toolCount":162,"totalBytes":295280,"definitionCount":177,"responseBytes":295314}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":5114,"inputBytes":4731,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"bb819f7e6b532e0a64fefdc726e2cd734a487206ffe46d727c671335d82a619d"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -22,7 +22,7 @@
 {"name":"compelled_drop","totalBytes":1266,"inputBytes":651,"outputBytes":0,"descriptionBytes":344,"definitionCount":0,"sha256":"11caa8176d830c860896cb1b617348fef61334f94a36983c053691002f37894a"}
 {"name":"compelled_grovel","totalBytes":1257,"inputBytes":651,"outputBytes":0,"descriptionBytes":331,"definitionCount":0,"sha256":"35cc658fbfbfe7677830f9ecc23acde7c1c3403edbdbca8f99f2c0c3c8f19b23"}
 {"name":"complete_long_rest","totalBytes":3343,"inputBytes":2950,"outputBytes":0,"descriptionBytes":114,"definitionCount":5,"sha256":"ca888d0aa1df0dbf08ed1479d1ad195374b5cd251e5981e013498898cdfc9cef"}
-{"name":"complete_short_rest","totalBytes":2882,"inputBytes":2504,"outputBytes":0,"descriptionBytes":97,"definitionCount":5,"sha256":"f7231d2d7f207f78c14021198b4cacd3b9d4067ceab5dc756173705d75aa6688"}
+{"name":"complete_short_rest","totalBytes":3781,"inputBytes":3403,"outputBytes":0,"descriptionBytes":97,"definitionCount":5,"sha256":"c2547b6fa5e1ccd40c5c9f3e703243a90ba7e558df4ee55530edc5c4d054bb09"}
 {"name":"convert_font_of_magic_sorcery_points_to_spell_slot","totalBytes":1139,"inputBytes":704,"outputBytes":0,"descriptionBytes":92,"definitionCount":0,"sha256":"3edfb6ffa10c34a34ff46eb261ffab232763b9b6441639878c88e8038fadb879"}
 {"name":"convert_font_of_magic_spell_slot_to_sorcery_points","totalBytes":1220,"inputBytes":770,"outputBytes":0,"descriptionBytes":107,"definitionCount":0,"sha256":"c639480788ba16846bfc0f19e61aa3a1c8917404d334de7a571151c115013820"}
 {"name":"create_character_draft","totalBytes":1018,"inputBytes":484,"outputBytes":0,"descriptionBytes":246,"definitionCount":0,"sha256":"b3f9b5f11b653edd981b1849d3f9803ebb3cbd0f99c03cb8aaadf6d59f45b7e5"}
@@ -57,6 +57,7 @@
 {"name":"focus_disengage_and_dodge","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":355,"definitionCount":0,"sha256":"851aed0b95cc9dbb1a7e29813c4f1a107e5302a96e2bdd46da18914bf2499c23"}
 {"name":"gain_extra_action","totalBytes":1288,"inputBytes":651,"outputBytes":0,"descriptionBytes":360,"definitionCount":0,"sha256":"dd7c4def0c8efbeaf03315ba36d19f4c1f75e4cad373e626d4808f68a1d45796"}
 {"name":"get_character_creation_choices","totalBytes":896,"inputBytes":477,"outputBytes":0,"descriptionBytes":116,"definitionCount":0,"sha256":"9e4af725487549bfa01afb3dfa00a26ec38e7b30705e1d22b26093d005f29dce"}
+{"name":"give_magic_item","totalBytes":2754,"inputBytes":2238,"outputBytes":0,"descriptionBytes":243,"definitionCount":1,"sha256":"50b6c48d973a13ec87d99e2346923bd4cfa25a800beb020215ce6d041cdecdc9"}
 {"name":"grant_inspiration_die","totalBytes":1297,"inputBytes":651,"outputBytes":0,"descriptionBytes":361,"definitionCount":0,"sha256":"bf5c7bd67bb50641bcff519da368be30cec1673117013d4a341ab363ee81722c"}
 {"name":"grapple","totalBytes":2833,"inputBytes":2341,"outputBytes":0,"descriptionBytes":235,"definitionCount":4,"sha256":"3dc35f63d4b3e207330b9d2360fcc0d1ba7b2a4873b1d60c96433bdf3bedc7a7"}
 {"name":"heal_from_resource_pool","totalBytes":1395,"inputBytes":651,"outputBytes":0,"descriptionBytes":455,"definitionCount":0,"sha256":"b3b752f16113dd48b0cdf25e2e49b29ab59cb58024f23f18d9b512fc1b0ed4cf"}
@@ -84,6 +85,7 @@
 {"name":"multiattack","totalBytes":1286,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"6e46ec6e57de55ade8236874f04cd60edcb8dee6af57d8074f861d873d0ff6aa"}
 {"name":"order_creatures","totalBytes":1387,"inputBytes":651,"outputBytes":0,"descriptionBytes":463,"definitionCount":0,"sha256":"e837ef7c12deed6e4277b849948cd412412899587b0c1f2c2e9c73884c02ea51"}
 {"name":"pass_calendar_time","totalBytes":1779,"inputBytes":1375,"outputBytes":0,"descriptionBytes":125,"definitionCount":2,"sha256":"a423359a28882281a7becbf8c5c7102071ffde1dc1803f8aef946d170bd99fd5"}
+{"name":"pass_dawn","totalBytes":2365,"inputBytes":1924,"outputBytes":0,"descriptionBytes":180,"definitionCount":2,"sha256":"cda448e8b67554b94adfa80da455e854712923541abca7b9debaf046c1292e89"}
 {"name":"provide_battle_input","totalBytes":3399,"inputBytes":2835,"outputBytes":0,"descriptionBytes":271,"definitionCount":0,"sha256":"5a2403e094a4fd0d2161431c5bffc7d0357b112dcdaa9512b9260d623d164b80"}
 {"name":"query_ability_check_ability","totalBytes":1520,"inputBytes":1099,"outputBytes":0,"descriptionBytes":125,"definitionCount":1,"sha256":"2511f04cd3001c7f2a3e7301775927e4e395c7eb368095fa22da138efe24ef43"}
 {"name":"query_ability_check_proficiency_bonus","totalBytes":1611,"inputBytes":1173,"outputBytes":0,"descriptionBytes":122,"definitionCount":0,"sha256":"eedd1b927f398762ba3f7b6a7715d02b0a8610465b8649d6ddf38fba2464a558"}

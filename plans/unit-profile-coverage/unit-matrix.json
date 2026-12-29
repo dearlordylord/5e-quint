@@ -62121,14 +62121,11 @@
       "sourceRecordPath": "packages/surface/content/cure_wounds.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.hit-point-restoration"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "cure_wounds"
     },
@@ -64499,14 +64496,11 @@
       "sourceRecordPath": "packages/surface/content/fireball.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "fireball"
     },
@@ -73754,6 +73748,7 @@
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
+          "packages/mcp/src/magic-item-tools-play.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
@@ -78512,6 +78507,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts",
           "packages/mcp/src/potion-of-healing-created-play.test.ts"
         ]
       },
@@ -78572,14 +78568,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_weapon_1_2_or_3.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.weapon-bonus-template"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_weapon_1_2_or_3"
     },
@@ -78705,14 +78698,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_armor_1_2_or_3.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.armor-class-bonus-template"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_armor_1_2_or_3"
     },
@@ -78771,14 +78761,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_shield_1_2_or_3.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.armor-class-bonus-template"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_shield_1_2_or_3"
     },
@@ -79144,15 +79131,13 @@
         "missing": [
           {
             "place": "battle",
-            "profileId": "magic-item.worn-armor-class-bonus"
-          },
-          {
-            "place": "battle",
             "profileId": "magic-item.worn-saving-throw-bonus"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_ring_of_protection"
     },
@@ -79295,14 +79280,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_ring_of_resistance.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.worn-damage-defense"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_ring_of_resistance"
     },
@@ -81676,15 +81658,13 @@
         "missing": [
           {
             "place": "battle",
-            "profileId": "magic-item.held-charge-spellcasting"
-          },
-          {
-            "place": "battle",
             "profileId": "magic-item.held-last-charge-destruction"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_wand_of_fireballs"
     },
@@ -82022,15 +82002,13 @@
         "missing": [
           {
             "place": "battle",
-            "profileId": "magic-item.held-charge-spellcasting"
-          },
-          {
-            "place": "battle",
             "profileId": "magic-item.held-last-charge-destruction"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_staff_of_healing"
     },
