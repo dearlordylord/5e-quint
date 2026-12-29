@@ -1,0 +1,37 @@
+1f135c0ed0e44591fb0d8b9ccbcb49cafc429e95
+v24.22.3
+aarch64
+[mbt-proof-check] waiting: env at 2026-12-29T09:39:43Z holder: 2026-12-29T09:38:24Z pid=386009 event=broad-workspace-check command=pnpm;2026-12-29T09:39:20Z pid=389702 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: env at 2026-12-29T09:39:45Z after 1791ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 4467 ms, simulation 160 ms, replay 977 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 4198 ms, simulation 138 ms, replay 612 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 4324 ms, simulation 146 ms, replay 520 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts (4 tests | 1 skipped) 15550ms
+   ✓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)  5609ms
+   ✓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)  4948ms
+   ✓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)  4990ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+   Start at  09:39:46
+   Duration  41.85s (transform 19.09s, setup 0ms, import 26.10s, tests 15.55s, environment 0ms)
+
