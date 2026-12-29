@@ -1701,7 +1701,14 @@ const SAVES = {
 
 function apply(battle, text, index = null) {
   battle.onLine?.("begin", index, text);
-  const result = applyInput(battle, text);
+  const second = battle.second;
+  let result;
+  try {
+    result = applyInput(battle, text);
+  } catch (error) {
+    if (error instanceof Rejected) battle.second = second;
+    throw error;
+  }
   battle.onLine?.("end", index, text);
   return result;
 }
