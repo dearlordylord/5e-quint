@@ -1,0 +1,20 @@
+[offload] dependencies installed in 4s
+9ce6a4acf7b2b2bd06ccf12d099abad5fc8ce0ea
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T15:33:22Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T15:33:22Z after 287ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-move-prior-turn/packages/battle-runtime[39m
+
+ [32m✓[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 980[2mms[22m[39m
+   [33m[2m✓[22m[39m reports only the Ready Move when B already moved on their turn [33m 978[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (6)[39m
+[2m   Start at [22m 15:33:23
+[2m   Duration [22m 22.68s[2m (transform 15.44s, setup 0ms, import 21.51s, tests 980ms, environment 0ms)[22m
+
+[offload] exit 0 after 25s on 16-core server
+[offload] changed files brought back

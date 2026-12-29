@@ -38,7 +38,33 @@ the Fighter's turn. [Your Turn][your-turn] · [Ready][ready]
 
 [Fixture][test]
 
+## Observed result
+
+`9ce6a4acf7b2b2bd06ccf12d099abad5fc8ce0ea` passed the single selected
+Runtime scenario on ARM Node 24.22.3 and pnpm 10.29.3. The five other
+tests in the file were skipped by the name filter. [Raw log][run]
+
+B's ordinary Move reported one 5-foot entry with `spendsTurnMovement`
+true. The reported trigger led to the offered Ready Movement question.
+After B answered it, the original Ray offer returned. The restored Ray
+refused the unavailable input and accepted the correction. The enclosing
+Move reported two entries in order, the Fighter at cost 10 with
+`spendsTurnMovement` true, then B at cost 5 with `spendsTurnMovement`
+false. B's debit was 5 before the Reaction, after the Reaction and
+after End Turn advanced initiative to the Druid. The Fighter finished
+the Move at 15 HP and Speed 20 with the expected spell and Reaction costs.
+
+```sh
+/workspace/.bedr-offload/offload --pull --node 24 bash -c '
+  set -e
+  git rev-parse HEAD
+  . scripts/resource-lock-owner.sh
+  with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-core-return.test.ts --maxWorkers=1 -t "reports only the Ready Move when B already moved on their turn"
+'
+```
+
 [without-oa]: ready-move-without-oa.md
 [your-turn]: ../../../../../../.references/srd-5.2.1/playing-the-game.md#L903
 [ready]: ../../../../../../.references/srd-5.2.1/rules-glossary.md#L1199-L1206
 [test]: ../../../../../../packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+[run]: ready-move-prior-turn-9ce6-arm.log
