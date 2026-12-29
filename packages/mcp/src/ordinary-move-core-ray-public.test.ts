@@ -60,15 +60,25 @@ const moverWizard: CharacterWishes = {
     "two_and_one:dex:con",
     "option_b",
     "subclass_wizard_evoker",
-    "magic_missile",
-    "false_life",
-    "burning_hands",
-    "detect_magic",
-    "sleep",
-    "mage_armor",
-    "scorching_ray",
-    "misty_step",
   ],
+  byQuestion: {
+    "class_wizard:c:wizard_spellbook_choices": [
+      "burning_hands",
+      "chromatic_orb",
+      "mage_armor",
+      "magic_missile",
+      "false_life",
+      "sleep",
+      "detect_magic",
+      "feather_fall",
+      "ray_of_enfeeblement",
+      "acid_arrow",
+    ],
+    "wizard_evocation_savant:c:wizard_spellbook_choices": [
+      "scorching_ray",
+      "shatter",
+    ],
+  },
 };
 
 const services = createMcpApplicationServices({
