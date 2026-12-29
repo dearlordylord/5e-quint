@@ -172,6 +172,7 @@ function setUpMove(
   withChild: boolean,
   {
     withTacticalShift = false,
+    moverTempHp = 0,
     childTrigger = "the mover visibly recoils from the thorns",
   } = {},
 ) {
@@ -246,6 +247,7 @@ function setUpMove(
           withChild ? { con: 10, dex: 14 } : { con: 14, dex: 16 },
         ),
         currentHp: 22,
+        tempHp: moverTempHp,
         maxHp: withTacticalShift ? 40 : 22,
         ...(withTacticalShift
           ? {
@@ -776,6 +778,39 @@ test.for([
     effectiveWalkSpeed(ended.state, requireCombatant(ended.state, moverId)),
   ).toBe(20);
   expectCastingCosts(ended.state);
+});
+
+test("offers Ready after Spike Growth consumes only Temporary HP in native Move", () => {
+  const { session, areaId } = setUpMove(false, { moverTempHp: 4 });
+  expect(requireCombatant(session.state, moverId).tempHp).toBe(4);
+  const crossing = throughSpike(session, areaId);
+  const { session: pause } = transactionNextAnswerForTest(crossing.result);
+  expectMover(pause.state, 22, 10, 30);
+  expect(requireCombatant(pause.state, moverId).tempHp).toBe(0);
+  expect(currentInterruptCheckpoint(pause.state)).toMatchObject({
+    trigger: "afterDamage",
+    damageResult: {
+      sourceId: druidId,
+      targetId: moverId,
+      amount: 4,
+      hpLoss: 0,
+    },
+    continuation: { kind: "afterDamageSequence", subject: crossing.subject },
+  });
+  expect(currentInterruptCheckpoint(pause.state)).not.toHaveProperty(
+    "damageResult.hit",
+  );
+  expect(rayOffer(crossing.result).decisionHole.eligibleResponders).toEqual([
+    rayWizardId,
+  ]);
+  expect(pause.state.readiedSpells.has(rayWizardId)).toBe(true);
+  expect(requireCombatant(pause.state, rayWizardId).reactionAvailable).toBe(true);
+  const druid = requireCombatant(pause.state, druidId);
+  expect(druid.concentration).not.toBeNull();
+  if (druid.origin.kind !== "character") throw new Error("Expected the Druid.");
+  expect(druid.origin.spellcasting?.spellSlots).toContainEqual(
+    expect.objectContaining({ spellLevel: 2, expended: 1 }),
+  );
 });
 
 test("restores pending Spike before the same new crossing", () => {
