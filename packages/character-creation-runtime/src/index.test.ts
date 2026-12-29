@@ -14134,32 +14134,32 @@ function completeWizardDraft(
     }),
   );
 
+  const purchasedIds = input.coinEquipmentUnitIds ?? [
+    "weapon_longsword",
+    "weapon_dagger",
+    "equipment_shield",
+  ];
+  const weaponId = purchasedIds.find((unitId) => unitId.startsWith("weapon_"));
+  const loadoutFills = [
+    ...(purchasedIds.includes("equipment_shield")
+      ? [choiceFill(testLoadoutHoleId("equipment_shield", "shield"), "wielded")]
+      : []),
+    ...(weaponId === undefined
+      ? []
+      : [
+          choiceFill(
+            testLoadoutHoleId(weaponId, "weapon"),
+            "wielded_one_handed",
+          ),
+        ]),
+  ];
+  if (loadoutFills.length === 0) return afterPurchase;
   return requireAcceptedBatch(
     fillCreationHoles({
       draft: afterPurchase,
       unitLibrary,
       expectedRevision: afterPurchase.revision,
-      fills: [
-        ...((input.coinEquipmentUnitIds ?? ["equipment_shield"]).includes(
-          "equipment_shield",
-        )
-          ? [
-              choiceFill(
-                testLoadoutHoleId("equipment_shield", "shield"),
-                "wielded",
-              ),
-            ]
-          : []),
-        choiceFill(
-          testLoadoutHoleId(
-            input.coinEquipmentUnitIds?.find((unitId) =>
-              unitId.startsWith("weapon_"),
-            ) ?? "weapon_longsword",
-            "weapon",
-          ),
-          "wielded_one_handed",
-        ),
-      ],
+      fills: loadoutFills,
     }),
   );
 }
