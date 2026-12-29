@@ -1,0 +1,715 @@
+[offload] dependencies installed in 4s
+aarch64
+v24.22.3
+bf886f58e8112e1bb12b98d5a79e438bccd58b05
+4791a3d4073c69c48de0964429174417d02121d7
+[mbt-proof-check] waiting: bash at 2026-12-29T15:00:03Z holder: 2026-12-29T14:57:30Z pid=1734086 event=broad-workspace-check command=pnpm
+[mbt-proof-check] acquired: bash at 2026-12-29T15:00:03Z after 287ms
+An example execution:
+
+[State 0]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: DruidTurn,
+      view:
+        {
+          actor: "Druid",
+          childCanRelease: false,
+          childReaction: true,
+          druidConcentrating: false,
+          druidSlotsSpent: 0,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 1]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: SpikeCast,
+      view:
+        {
+          actor: "Druid",
+          childCanRelease: false,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 2]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: RayTurn,
+      view:
+        {
+          actor: "Ray wizard",
+          childCanRelease: false,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 3]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: RayHeld,
+      view:
+        {
+          actor: "Ray wizard",
+          childCanRelease: false,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 4]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: ChildTurn,
+      view:
+        {
+          actor: "Ready mover",
+          childCanRelease: false,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 5]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: ChildHeld,
+      view:
+        {
+          actor: "Ready mover",
+          childCanRelease: true,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 6]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: OgreTurn,
+      view:
+        {
+          actor: "Ogre",
+          childCanRelease: true,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 7]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: MoverTurn,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: true,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 8]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: FirstMovement,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: true,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "Move",
+          question: "movement",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 9]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: FirstSpike,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: true,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 22,
+          movementSpent: 0,
+          movements: [],
+          ogreReaction: true,
+          owner: "Move",
+          question: "spikeDice",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 10]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: SpikeOffer,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: true,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ray wizard",
+          question: "afterDamage",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 11]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: ChildOffer,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: true,
+          childReaction: true,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ready mover",
+          question: "reportedReadyTrigger",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 12]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: ChildMovement,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ready movement",
+          question: "movement",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 13]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: ReturnedSpikeOffer,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ray wizard",
+          question: "afterDamage",
+          rayCanRelease: true,
+          rayConcentrating: true,
+          rayReaction: true,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 14]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: RayTarget,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ready Ray",
+          question: "targetChoice",
+          rayCanRelease: false,
+          rayConcentrating: true,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 15]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: RayAttack,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ready Ray",
+          question: "attackRoll",
+          rayCanRelease: false,
+          rayConcentrating: true,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 16]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: RestoredRay,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ready Ray",
+          question: "attackRoll",
+          rayCanRelease: false,
+          rayConcentrating: true,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 17]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: RayRetry,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ready Ray",
+          question: "attackRoll",
+          rayCanRelease: false,
+          rayConcentrating: true,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 18]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: RayDamage,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 18,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Ready Ray",
+          question: "coldDice",
+          rayCanRelease: false,
+          rayConcentrating: true,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 30
+        }
+    }
+}
+
+[State 19]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: FirstComplete,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 15,
+          movementSpent: 10,
+          movements:
+            [
+              { cost: 10, mover: "Fighter", spendsTurnMovement: true },
+              { cost: 5, mover: "Ready mover", spendsTurnMovement: false }
+            ],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 20
+        }
+    }
+}
+
+[State 20]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: SecondMovement,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 15,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Move",
+          question: "movement",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 20
+        }
+    }
+}
+
+[State 21]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: SecondSpike,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 15,
+          movementSpent: 10,
+          movements: [],
+          ogreReaction: true,
+          owner: "Move",
+          question: "spikeDice",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 20
+        }
+    }
+}
+
+[State 22]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: SecondComplete,
+      view:
+        {
+          actor: "Fighter",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 11,
+          movementSpent: 20,
+          movements: [{ cost: 10, mover: "Fighter", spendsTurnMovement: true }],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 20
+        }
+    }
+}
+
+[State 23]
+{
+  scene:
+    {
+      child: true,
+      mover: "Fighter",
+      phase: NextRound,
+      view:
+        {
+          actor: "Druid",
+          childCanRelease: false,
+          childReaction: false,
+          druidConcentrating: true,
+          druidSlotsSpent: 1,
+          hp: 11,
+          movementSpent: 20,
+          movements: [],
+          ogreReaction: true,
+          owner: "",
+          question: "acts",
+          rayCanRelease: false,
+          rayConcentrating: false,
+          rayReaction: false,
+          raySlotsSpent: 0,
+          speed: 20
+        }
+    }
+}
+
+[observed] Observed terminalWitness, which stopped the run (76ms at 13 traces/second).
+Observations:
+terminalWitness was observed in 1 trace(s) out of 1 explored (100.00%)
+Use --seed=0x545 --backend=typescript to reproduce.
+[offload] exit 0 after 7s on 16-core server
+[offload] changed files brought back

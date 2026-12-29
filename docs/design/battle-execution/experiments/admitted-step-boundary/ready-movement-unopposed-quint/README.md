@@ -41,11 +41,22 @@ The [model][model] was frozen at
 existing child model and replaces the Opportunity Attack
 offer and decline with a single transition from the offered
 movement to the original Ray decision. The fixed walk has
-23 post-initialization operations. This record specifies
-expected play.
+23 post-initialization operations. Standalone Quint type
+checking and its TypeScript simulation reached the terminal
+witness on ARM at seed 1349 with one sample.
+[Model log](bf88-model-arm.log)
+
+The [Runtime driver][driver] froze at
+`2cb9cf00f8d9f16c553a4ae0b00f021cf3877c5d`, blob
+`bbb4759f9b6c37b53a99ac5ccb3ec921619c07e3`. It answers B's
+discovered movement question with the clear, unopposed path,
+checks that the same Ray offer returns directly, and takes
+movement results from the original Move's actual completion.
+The four earlier validators retain their source blobs.
 
 [child]: ../ordinary-move-ready-child-expectations.md
 [model]: ../../../../../../packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt
+[driver]: ../../../../../../packages/battle-runtime/src/ready-movement-unopposed.mbt.test.ts
 [ready]: ../../../../../../.references/srd-5.2.1/rules-glossary.md#L1197-L1208
 [opportunity]: ../../../../../../.references/srd-5.2.1/playing-the-game.md#L1094-L1100
 [order]: ../../../../../../.references/srd-5.2.1/rules-glossary.md#L1297
