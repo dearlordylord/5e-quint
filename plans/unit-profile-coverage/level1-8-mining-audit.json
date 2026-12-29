@@ -17,8 +17,8 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 48,
-      "catalog-only/dead-for-now": 23,
+      "catalog-installed-owner-evidence-present": 49,
+      "catalog-only/dead-for-now": 22,
       "missing-authored-runtime-closed": 5
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -32,8 +32,8 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 645,
-      "accepted-no-battle-effect": 279,
+      "accepted": 648,
+      "accepted-no-battle-effect": 276,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
@@ -52,9 +52,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 649,
+      "catalog-installed-owner-evidence-present": 652,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 171,
+      "catalog-only/dead-for-now": 168,
       "missing-authored-runtime-closed": 8,
       "non-runtime": 96
     },
@@ -89,9 +89,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 153,
+      "profile-subset-supported": 156,
       "supported-profile": 365,
-      "unsupported-profile": 398
+      "unsupported-profile": 395
     }
   },
   "rows": [
@@ -36181,7 +36181,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -37218,7 +37218,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -37755,22 +37755,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -40430,22 +40430,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -40655,7 +40655,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -41628,22 +41628,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -46964,7 +46964,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48563,22 +48563,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

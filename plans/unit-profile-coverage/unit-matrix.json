@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 258,
-      "numerator": 247,
-      "percent": "95.7%"
+      "denominator": 259,
+      "numerator": 248,
+      "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 304,
-      "numerator": 290,
+      "denominator": 305,
+      "numerator": 291,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 304,
-      "numerator": 302,
+      "denominator": 305,
+      "numerator": 303,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -10440,7 +10440,7 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
         "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A216). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A220). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
       "taskRefs": [
         "SPELLS-L3-REMOVE-CURSE-QNT",
         "SPELLS-L3-REMOVE-CURSE"
@@ -11739,13 +11739,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 304,
-        "numerator": 290,
+        "denominator": 305,
+        "numerator": 291,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 304,
-        "numerator": 302,
+        "denominator": 305,
+        "numerator": 303,
         "percent": "99.3%"
       }
     },
@@ -33727,14 +33727,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 254,
-        "profileSubsetSupportedUnits": 92,
+        "profileFactDenominator": 255,
+        "profileSubsetSupportedUnits": 93,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 63
+        "unsupportedOrOtherUnits": 62
       },
       {
         "executableUnitDenominator": 157,
@@ -70205,7 +70205,7 @@
         "supportedMechanics": [
           "Magic action casting from the authored SRD Remove Curse Unit, spending a level-3-or-higher Spell Slot",
           "one touched creature, the caster included, or one touched object, through caller-supplied target facts",
-          "every curse of Bestow Curse and Hex on the creature ends, and its caster's Concentration with it (ASSUMPTIONS A216)",
+          "every curse of Bestow Curse and Hex on the creature ends, and its caster's Concentration with it (ASSUMPTIONS A220)",
           "spells on the creature that aren't curses, and curses on other creatures, go on"
         ],
         "tag": "profile-subset-supported"
@@ -70231,7 +70231,7 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
             "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A216). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A220). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
           "taskRefs": [
             "SPELLS-L3-REMOVE-CURSE-QNT",
             "SPELLS-L3-REMOVE-CURSE"
