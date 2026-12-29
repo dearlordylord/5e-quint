@@ -607,11 +607,13 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
   function* observeDamage(
     program: Parameters<typeof execute>[0],
   ): Parameters<typeof execute>[0] {
+    let sawDamage = false;
     let step = program.next();
     while (!step.done) {
       const request = step.value;
       const response = yield request;
       if (request.kind === "applyDamage") {
+        sawDamage = true;
         observedHp.push(
           yield {
             kind: "read",
@@ -621,7 +623,17 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
       }
       step = program.next(response);
     }
-    return step.value;
+    const result = step.value;
+    if (sawDamage && result.tag !== "invalid") {
+      const hostRead = yield { kind: "read", query: fighterState };
+      console.info("Ready Ray returned to its host", {
+        resultTag: result.tag,
+        interrupt: currentInterruptCheckpoint(result.state)?.trigger,
+        hostRead,
+        returnedState: fighterState(result.state),
+      });
+    }
+    return result;
   }
 
   const host = vi
