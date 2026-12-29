@@ -64,7 +64,11 @@ type check was run on the earlier diagnostic revision.
 ```sh
 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
   . scripts/resource-lock-owner.sh
-  with_resource_lock_owner scripts/with-resource-lock.sh broad +    pnpm --filter @dnd/battle-runtime test +    src/cloudkill-turn-boundary-movement.test.ts +    -t "Command Drop returns through|preserves Command Drop outcomes through interrupted" +    --maxWorkers=1 --bail=1
+  with_resource_lock_owner scripts/with-resource-lock.sh broad \
+    pnpm --filter @dnd/battle-runtime test \
+    src/cloudkill-turn-boundary-movement.test.ts \
+    -t "Command Drop returns through|preserves Command Drop outcomes through interrupted" \
+    --maxWorkers=1 --bail=1
 '
 ```
 

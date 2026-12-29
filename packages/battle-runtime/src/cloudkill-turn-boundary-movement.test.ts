@@ -1022,6 +1022,8 @@ function startCommandDropWithReadyRay() {
       characterSeed({
         combatantId: spellCasterId,
         initiative: 20,
+        currentHp: 38,
+        maxHp: 38,
         classLevels: [{ className: "wizard", level: 9 }],
         d20Statistics: testCharacterD20Statistics({ int: 16 }),
         spellcasting: {
@@ -1038,6 +1040,8 @@ function startCommandDropWithReadyRay() {
       characterSeed({
         combatantId: dropClericId,
         initiative: 18,
+        currentHp: 8,
+        maxHp: 8,
         classLevels: [{ className: "cleric", level: 1 }],
         d20Statistics: testCharacterD20Statistics({ wis: 16 }),
         spellcasting: wizardSpellcasting({
@@ -1049,6 +1053,8 @@ function startCommandDropWithReadyRay() {
       characterSeed({
         combatantId: dropRayCasterId,
         initiative: 15,
+        currentHp: 6,
+        maxHp: 6,
         classLevels: [{ className: "wizard", level: 1 }],
         d20Statistics: testCharacterD20Statistics({ int: 16 }),
         spellcasting: wizardSpellcasting({
@@ -1062,7 +1068,7 @@ function startCommandDropWithReadyRay() {
         currentHp: 10,
         maxHp: 10,
         classLevels: [{ className: "warlock", level: 1 }],
-        d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+        d20Statistics: testCharacterD20Statistics({ con: 14, cha: 16 }),
         spellcasting: wizardSpellcasting({
           className: "warlock",
           cantrips: [],
@@ -1129,6 +1135,10 @@ function startCommandDropWithReadyRay() {
   });
   const held = dropSettled(dropAct(rayTurn, ready.subject));
   const warlockTurn = dropEndTurn(held.session, dropRayCasterId);
+  const clericHpBeforeDrop = requireCombatant(
+    warlockTurn.state,
+    dropClericId,
+  ).hp;
   const drop = discoverBattleActs(warlockTurn).find(
     ({ subject }) =>
       subject.tag === "runtimeCommand" &&
@@ -1153,7 +1163,12 @@ function startCommandDropWithReadyRay() {
       { targetId: dropClericId, succeeded: false, naturalD20: 2 },
     ]),
   );
-  return { command: command.subject, drop: drop.subject, interrupted };
+  return {
+    command: command.subject,
+    drop: drop.subject,
+    interrupted,
+    clericHpBeforeDrop,
+  };
 }
 
 function activeCloudkill(
@@ -4701,8 +4716,12 @@ describe("Cloudkill source-turn movement", () => {
         route === "selected Core Ray"
           ? new Map([[implementationId, resolve]])
           : undefined;
-      const { command, drop, interrupted } = startCommandDropWithReadyRay();
+      const { command, drop, interrupted, clericHpBeforeDrop } =
+        startCommandDropWithReadyRay();
       const readyOwner = transactionNextAnswerForTest(interrupted);
+      expect(requireCombatant(readyOwner.session.state, dropClericId).hp).toBe(
+        clericHpBeforeDrop,
+      );
       const readyDecision = battleFrontierInterruptDecisionForState(
         readyOwner.session.state,
       );
@@ -4798,7 +4817,9 @@ describe("Cloudkill source-turn movement", () => {
       const warlock = requireCombatant(waiting.session.state, spellTargetId);
       expect(warlock.hp).toBe(6);
       expect(effectiveWalkSpeed(waiting.session.state, warlock)).toBe(20);
-      const clericHp = requireCombatant(waiting.session.state, dropClericId).hp;
+      expect(requireCombatant(waiting.session.state, dropClericId).hp).toBe(
+        clericHpBeforeDrop,
+      );
       const expectedDamageRequests =
         dependencies === undefined
           ? []
@@ -4826,6 +4847,9 @@ describe("Cloudkill source-turn movement", () => {
       if (restored.transaction === null)
         throw new Error("Expected the restored Hellish Rebuke offer.");
       expect(restored.session.state).toEqual(waiting.session.state);
+      expect(requireCombatant(restored.session.state, dropClericId).hp).toBe(
+        clericHpBeforeDrop,
+      );
       expect(
         battleFrontierInterruptDecisionForState(restored.session.state),
       ).toEqual(response);
@@ -4843,6 +4867,9 @@ describe("Cloudkill source-turn movement", () => {
           `Expected a stale damage refusal with a retry, got ${refused.tag}.`,
         );
       expect(refused.resolution.session.state).toEqual(restored.session.state);
+      expect(
+        requireCombatant(refused.resolution.session.state, dropClericId).hp,
+      ).toBe(clericHpBeforeDrop);
       expect(coreReturns).toEqual([]);
       const retry = battleFrontierInterruptDecisionForState(
         refused.resolution.session.state,
@@ -4863,6 +4890,9 @@ describe("Cloudkill source-turn movement", () => {
       });
       expect(coreReturns).toEqual(dependencies === undefined ? [] : [6]);
       const poison = dropQuestion(resumed, "rolledDice");
+      expect(
+        requireCombatant(resumed.resolution.session.state, dropClericId).hp,
+      ).toBe(clericHpBeforeDrop);
       const finished = dropSettled(
         dropAnswer(
           resumed,
@@ -4890,7 +4920,7 @@ describe("Cloudkill source-turn movement", () => {
         requireCombatant(finished.session.state, spellTargetId),
       ).toMatchObject({ hp: 6, reactionAvailable: true });
       expect(requireCombatant(finished.session.state, dropClericId).hp).toBe(
-        clericHp - 5,
+        clericHpBeforeDrop - 5,
       );
       expect(snapshotBattle(finished.session.state)).toMatchObject({
         round: 2,
