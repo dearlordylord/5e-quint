@@ -1,0 +1,15 @@
+[offload] dependencies installed in 8s
+1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82
+[broad-workspace-check] waiting: bash at 2026-12-29T13:20:52Z holder: 2026-12-29T13:16:02Z pid=1164151 event=broad-workspace-check command=bash;2026-12-29T13:19:14Z pid=1193147 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 10 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T13:29:05Z after 493211ms
+composition-series 0
+ordered-hit-pressure 0
+diverse-pending-work 0
+ordered-hit-authority 0
+exit 0
+[offload] exit 0 after 503s on 16-core server
+[offload] changed files brought back
