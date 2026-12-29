@@ -10,9 +10,9 @@ import {
 } from "../battle-runtime-transaction.ts";
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SUPPORT_PROFILE,
+  abilityModifier,
   attackRollFill,
   bardicInspirationUnit,
-  battleAbilityModifier,
   battleId,
   cantripSpellInvocationRef,
   characterBattleFeatureInitForTest,
@@ -79,7 +79,7 @@ function startBattle() {
           ...monkArmorClass,
           abilityModifiers: {
             ...monkArmorClass.abilityModifiers,
-            dex: battleAbilityModifier(3),
+            dex: abilityModifier(3),
           },
         },
         resources: [monkDeflectAttacksFocusResource({ usesRemaining: 13 })],
