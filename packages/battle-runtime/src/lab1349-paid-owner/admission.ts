@@ -2,7 +2,12 @@ import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebr
 import { d20TestRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
-import type { BattleState, BattleFill } from "../battle-state-execution.ts";
+import type {
+  BattleAttackRollResult,
+  BattleAttackHitContinuation,
+  BattleFill,
+  BattleState,
+} from "../battle-state-execution.ts";
 import {
   creatureSpellProcedure,
   spellAttackHasSiphoningRepeat,
@@ -30,7 +35,9 @@ import {
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
   spellAttackRollAfterRollDecisions,
+  type AttackRollAfterRollAsk,
 } from "../battle-reducer/attack-roll-after-roll-decisions.ts";
+import type { MissedSpellAttackRerollSource } from "../battle-reducer/attack-roll-d20-test-rerolls.ts";
 import { d20TestRollReplacementKeepsModifier } from "../battle-reducer/d20-test-roll-reroll.ts";
 import { metamagicOptionsPerSpell } from "../battle-reducer/ongoing-feature-augment.ts";
 import { spellAttackRollHole } from "../battle-reducer/spells-damage-fills.ts";
@@ -57,13 +64,14 @@ export function siphoningInvocation(
   return { ...invocation, damage: invocation.damage };
 }
 
-function initialCastOptions(
-  state: BattleState,
-  subject: InitialSpellSubject,
-  invocation: NonNullable<ReturnType<typeof siphoningInvocation>>,
-) {
+type SiphoningInvocation = NonNullable<ReturnType<typeof siphoningInvocation>>;
+type TargetFill = Extract<BattleFill, { kind: "targetChoice" }>;
+type AttackFill = Extract<BattleFill, { kind: "attackRoll" }>;
+
+function admitInitialCast(state: BattleState, subject: InitialSpellSubject) {
   const actor = state.combatants.get(subject.actorId);
-  if (actor === undefined || subject.mode.tag !== "cast") return;
+  const invocation = siphoningInvocation(state, subject);
+  if (!actor || !invocation || subject.mode.tag !== "cast") return;
   const metamagic = admitSpellMetamagicApplications({
     state,
     actor,
@@ -87,83 +95,82 @@ function initialCastOptions(
   )
     return;
   return {
-    ...optionalProperty("actionCostOverride", actionCostOverride),
-    metamagicApplications: metamagic.applications,
+    actor,
+    invocation,
+    castOptions: {
+      ...optionalProperty("actionCostOverride", actionCostOverride),
+      metamagicApplications: metamagic.applications,
+    },
   };
 }
 
-export function resolvePaidSiphoningAttack(
+function admitAttackRoll(
   state: BattleState,
   subject: InitialSpellSubject,
-  targetFill: Extract<BattleFill, { kind: "targetChoice" }>,
-  attack: Extract<BattleFill, { kind: "attackRoll" }>,
+  invocation: SiphoningInvocation,
+  targetFill: TargetFill,
+  attack: AttackFill,
 ) {
-  const invocation = siphoningInvocation(state, subject);
-  if (!invocation) return;
-  const castOptions = initialCastOptions(state, subject, invocation);
-  if (castOptions === undefined) return;
-  const attackerId = subject.actorId;
   const targetId = targetFill.value;
   const target = state.combatants.get(targetId);
   const admitted = spellTargetAdmission(
     state,
-    attackerId,
+    subject.actorId,
     targetId,
     invocation,
     targetFill.spatialFacts ?? [],
   );
   if (!target || !admitted || !attackRollResultIsValid(attack.value)) return;
   const armorClass = armorClassAgainstAttack(state, target, admitted.cover);
-  const misses = (roll: typeof attack.value) =>
+  return (roll: BattleAttackRollResult) =>
     !spellAttackRollHits(target, roll, armorClass);
-  const actor = state.combatants.get(attackerId);
-  const seekingApplication = seekingSpellRerollApplication({
-    actor,
-    optionsPerSpell: metamagicOptionsPerSpell(state, actor),
-    castApplications: castOptions.metamagicApplications,
-  });
-  const afterRoll = spellAttackRollAfterRollDecisions({
-    state,
-    subject,
-    attackerId,
-    attackRollHoleId: attack.holeId,
-    attackRoll: attack.value,
-    requiredRollMode: undefined,
-    misses,
-    missedSpellAttackReroll: {
-      offered: (roll) => misses(roll) && typeof seekingApplication !== "string",
-      decisionIssue: (roll, decision) => {
-        if (!misses(roll))
-          return "Seeking Spell requires a missed spell attack.";
-        if (typeof seekingApplication === "string") return seekingApplication;
-        if (decision.kind === "decline") return null;
-        const replacement = decision.replacement;
-        return attackRollResultIsValid(replacement) &&
-          attackRollModeMatches(
-            replacement,
-            d20TestRollMode(roll.d20TestRoll),
-          ) &&
-          d20TestRollReplacementKeepsModifier(roll, replacement)
-          ? null
-          : "Seeking Spell must reroll the d20 with the original modifiers.";
-      },
+}
+
+function seekingReroll(
+  misses: (roll: BattleAttackRollResult) => boolean,
+  application: ReturnType<typeof seekingSpellRerollApplication>,
+): MissedSpellAttackRerollSource {
+  return {
+    offered: (roll) => misses(roll) && typeof application !== "string",
+    decisionIssue(roll, decision) {
+      if (!misses(roll)) return "Seeking Spell requires a missed spell attack.";
+      if (typeof application === "string") return application;
+      if (decision.kind === "decline") return null;
+      const replacement = decision.replacement;
+      return attackRollResultIsValid(replacement) &&
+        attackRollModeMatches(replacement, d20TestRollMode(roll.d20TestRoll)) &&
+        d20TestRollReplacementKeepsModifier(roll, replacement)
+        ? null
+        : "Seeking Spell must reroll the d20 with the original modifiers.";
     },
-  });
-  if (afterRoll.tag === "invalid") return;
-  if (afterRoll.tag === "decisionsRequired") {
-    const hole = spellAttackRollHole(state, attackerId, invocation);
-    const seeking = seekingSpellAttackRerollOption({ actor });
-    const offered =
-      afterRoll.ask.stage === "rerolls" &&
-      afterRoll.ask.options.missedSpellAttack &&
-      seeking !== null
-        ? { ...hole, spellAttackRerolls: [seeking] }
-        : hole;
-    return {
-      tag: "afterRollQuestion" as const,
-      hole: attackRollHoleAskedAfterRoll(offered, afterRoll.ask),
-    };
-  }
+  };
+}
+
+function attackAfterRollHole(
+  state: BattleState,
+  cast: NonNullable<ReturnType<typeof admitInitialCast>>,
+  attackerId: InitialSpellSubject["actorId"],
+  ask: AttackRollAfterRollAsk,
+) {
+  const hole = spellAttackRollHole(state, attackerId, cast.invocation);
+  const seeking = seekingSpellAttackRerollOption({ actor: cast.actor });
+  const offered =
+    ask.stage === "rerolls" && ask.options.missedSpellAttack && seeking !== null
+      ? { ...hole, spellAttackRerolls: [seeking] }
+      : hole;
+  return attackRollHoleAskedAfterRoll(offered, ask);
+}
+
+function paySiphoningCast(
+  state: BattleState,
+  attackerId: InitialSpellSubject["actorId"],
+  { invocation, castOptions }: NonNullable<ReturnType<typeof admitInitialCast>>,
+  afterRoll: Extract<
+    ReturnType<typeof spellAttackRollAfterRollDecisions>,
+    { tag: "resolved" }
+  >,
+  seekingApplication: ReturnType<typeof seekingSpellRerollApplication>,
+) {
   const metamagicApplications =
     afterRoll.uses.rerolls.missedSpellAttackRerollTaken &&
     typeof seekingApplication !== "string"
@@ -198,25 +205,35 @@ export function resolvePaidSiphoningAttack(
       },
     },
   });
-  const castWorld = {
+  return {
     ...paid.state,
     combatants: new Map(paid.state.combatants).set(attackerId, {
       ...owner,
       activeEffects: [...owner.activeEffects, effect],
     }),
   };
-  if (invocation.damage.kind !== "fixedSpellAttackDamage") return;
-  if (misses(afterRoll.roll)) return { tag: "miss" as const, state: castWorld };
-  const window = maybeOpenAttackHitReactionWindow({
+}
+
+function openSiphoningHitWindow(
+  state: BattleState,
+  castWorld: BattleState,
+  invocation: SiphoningInvocation,
+  targetId: TargetFill["value"],
+  attackRollHoleId: AttackFill["holeId"],
+  roll: BattleAttackRollResult,
+  continuation: Extract<BattleAttackHitContinuation, { kind: "resolved" }>,
+) {
+  const attackerId = continuation.subject.actorId;
+  return maybeOpenAttackHitReactionWindow({
     stateBeforeRoll: state,
     stateAfterRoll: castWorld,
     frame: {
       trigger: "attackHit",
-      attackRollHoleId: attack.holeId,
+      attackRollHoleId,
       attackRollDependentFillHoleIds: [],
       attackerId,
       targetId,
-      attackRoll: afterRoll.roll,
+      attackRoll: roll,
       attackKind: spellAttackKindForRedirect(invocation.attackKind),
       attackOutcomeFacts: spellAttackOutcomeFacts(
         castWorld,
@@ -224,18 +241,78 @@ export function resolvePaidSiphoningAttack(
         invocation.attackKind,
       ),
       damageTypes: [invocation.damage.damageType],
-      continuation: {
-        kind: "resolved",
-        subject,
-        ...(process.env.LAB_SKIP_TYPED_RETURN === "1"
-          ? {}
-          : { completion: { kind: "returnToInvocation" as const } }),
-      },
+      continuation,
     },
     handledInterruptTrigger: undefined,
     battleObserverSenses: undefined,
   });
-  return { tag: "hit" as const, window, roll: afterRoll.roll };
+}
+
+export function resolvePaidSiphoningAttack(
+  state: BattleState,
+  subject: InitialSpellSubject,
+  targetFill: TargetFill,
+  attack: AttackFill,
+) {
+  const cast = admitInitialCast(state, subject);
+  if (!cast) return;
+  const { actor, invocation, castOptions } = cast;
+  const misses = admitAttackRoll(
+    state,
+    subject,
+    invocation,
+    targetFill,
+    attack,
+  );
+  if (!misses) return;
+  const attackerId = subject.actorId;
+  const seekingApplication = seekingSpellRerollApplication({
+    actor,
+    optionsPerSpell: metamagicOptionsPerSpell(state, actor),
+    castApplications: castOptions.metamagicApplications,
+  });
+  const afterRoll = spellAttackRollAfterRollDecisions({
+    state,
+    subject,
+    attackerId,
+    attackRollHoleId: attack.holeId,
+    attackRoll: attack.value,
+    requiredRollMode: undefined,
+    misses,
+    missedSpellAttackReroll: seekingReroll(misses, seekingApplication),
+  });
+  if (afterRoll.tag === "invalid") return;
+  if (afterRoll.tag === "decisionsRequired")
+    return {
+      tag: "afterRollQuestion" as const,
+      hole: attackAfterRollHole(state, cast, attackerId, afterRoll.ask),
+    };
+  const castWorld = paySiphoningCast(
+    state,
+    attackerId,
+    cast,
+    afterRoll,
+    seekingApplication,
+  );
+  if (!castWorld) return;
+  const { roll } = afterRoll;
+  if (misses(roll)) return { tag: "miss" as const, state: castWorld };
+  const window = openSiphoningHitWindow(
+    state,
+    castWorld,
+    invocation,
+    targetFill.value,
+    attack.holeId,
+    roll,
+    {
+      kind: "resolved",
+      subject,
+      ...(process.env.LAB_SKIP_TYPED_RETURN === "1"
+        ? {}
+        : { completion: { kind: "returnToInvocation" } }),
+    },
+  );
+  return { tag: "hit" as const, window, roll };
 }
 
 export function openPaidHit(
