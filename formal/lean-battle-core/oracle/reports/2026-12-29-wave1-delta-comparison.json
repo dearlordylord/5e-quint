@@ -1,0 +1,99 @@
+{
+  "productionRevision": "8158f86cc8788d4a13c3598961eedd832304cf08",
+  "publishedRevision": "822b65e5d7f3d407da07ce1b04589af0aa1dac74",
+  "publishedProductionRevision": "5524a54343aa8fbf5b0878f1c3b0d4c90d67baaf",
+  "collections": {
+    "cases": {
+      "actual-agreement": 301,
+      "known-divergence": 46,
+      "skip": 1
+    },
+    "found": {
+      "known-divergence": 25,
+      "actual-agreement": 11
+    }
+  },
+  "changedObservations": {
+    "cases/ts": {
+      "beforeCases": 348,
+      "afterCases": 348,
+      "changedCases": 3,
+      "details": [
+        {
+          "case": "fuzz-legendary-resistance-shove",
+          "changes": [
+            {
+              "path": "/log/0/lacking/lich/animate-dead",
+              "before": "unsupportedProfile",
+              "after": "missingChildProcedureOwner"
+            }
+          ]
+        },
+        {
+          "case": "legendary-resistance-damage",
+          "changes": [
+            {
+              "path": "/log/0/lacking/lich/animate-dead",
+              "before": "unsupportedProfile",
+              "after": "missingChildProcedureOwner"
+            }
+          ]
+        },
+        {
+          "case": "legendary-resistance-uses",
+          "changes": [
+            {
+              "path": "/log/0/lacking/lich/animate-dead",
+              "before": "unsupportedProfile",
+              "after": "missingChildProcedureOwner"
+            }
+          ]
+        }
+      ]
+    },
+    "cases/lean": {
+      "beforeCases": 348,
+      "afterCases": 348,
+      "changedCases": 0,
+      "details": []
+    },
+    "found/ts": {
+      "beforeCases": 36,
+      "afterCases": 36,
+      "changedCases": 0,
+      "details": []
+    },
+    "found/lean": {
+      "beforeCases": 36,
+      "afterCases": 36,
+      "changedCases": 0,
+      "details": []
+    }
+  },
+  "changedLedgerRows": [],
+  "unexecuted": [
+    {
+      "case": "extra-attack-interleaved",
+      "path": "/tmp/lean-day29/replay/worktree/formal/lean-battle-core/oracle/cases/extra-attack-interleaved.json",
+      "revision": "8158f86cc8788d4a13c3598961eedd832304cf08",
+      "classification": "skip",
+      "actualStatus": "SKIP",
+      "staleKnown": false,
+      "known": {
+        "finding": "not played",
+        "says": "TS unsupported: the engine makes an owed attack first, a new Attack action cannot be asked for"
+      },
+      "reason": "TS unsupported: the engine makes an owed attack first, a new Attack action cannot be asked for"
+    }
+  ],
+  "observationFieldsExcluded": [
+    "top-level ms (wall duration only)"
+  ],
+  "requestedFiles": 384,
+  "totals": {
+    "actual-agreement": 312,
+    "known-divergence": 71,
+    "skip": 1
+  },
+  "fixtureChanges": []
+}
