@@ -178,7 +178,10 @@ function shieldFromMagicInitiate() {
     throw new Error("Expected canonical Wizard and Magic Initiate.");
 
   const shield = spellRecord(shieldUnitId);
-  const cantrips = [spellRecord("ray_of_frost"), spellRecord("acid_splash")];
+  const cantrips = [
+    spellRecord("ray_of_frost"),
+    spellRecord("acid_splash"),
+  ] as const;
   return {
     access: {
       source: {
@@ -497,7 +500,8 @@ function tacticalShiftFixture(
           F,
           choice.subject.procedureRef,
         );
-        if (invocation.spellId === spellId) return { choice, invocation };
+        if (invocation.spellId === spellId)
+          return { procedureRef: choice.subject.procedureRef, invocation };
       }
       throw new Error(`Expected an actual offer of ${spellId}.`);
     }
@@ -995,7 +999,10 @@ function tacticalShiftFixture(
       },
       answerShield(use: boolean) {
         const decision = shieldDecision();
-        const { choice, invocation } = offeredReaction(decision, shieldUnitId);
+        const { procedureRef, invocation } = offeredReaction(
+          decision,
+          shieldUnitId,
+        );
         expect(invocation.tag).toBe("spellAccessFreeCast");
         submit({
           kind: "interruptDecision",
@@ -1007,7 +1014,7 @@ function tacticalShiftFixture(
                   responderId: F,
                   choice: {
                     kind: "castTriggeredReactionSpell",
-                    procedureRef: choice.subject.procedureRef,
+                    procedureRef,
                     fills: [],
                   },
                 }
