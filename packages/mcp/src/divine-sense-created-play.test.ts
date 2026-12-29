@@ -7,6 +7,7 @@
 import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared/elapsed-time";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { ordinaryFixtureChoiceOptions } from "../test-support/creation-fixture-options.ts";
 import { initialProgressionFill } from "../test-support/creation-hole-ids.ts";
 import { attacksFrom } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -98,7 +99,12 @@ async function created(
       return {
         kind: "choice",
         holeId,
-        optionIds: pick ?? options.slice(0, optionIds.minItems),
+        optionIds:
+          pick ??
+          ordinaryFixtureChoiceOptions(holeId, options).slice(
+            0,
+            optionIds.minItems,
+          ),
       };
     });
   }
