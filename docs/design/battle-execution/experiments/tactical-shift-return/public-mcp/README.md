@@ -93,3 +93,5 @@ OFFLOAD_TIMEOUT=600 /workspace/.bedr-offload/offload --node 22 \
 [spikes]: ../../../../../../.references/srd-5.2.1/spells.md#L5136
 [ray]: ../../../../../../.references/srd-5.2.1/spells.md#L4501
 [healing]: ../../../../../../.references/srd-5.2.1/playing-the-game.md#L1207
+
+An independent replay on unified research `5332652b16eb6e90b3c9a0f6351528367042f5cb` passes both public games and the committed control wrapper on the dedicated server with Node 24.22.3. The regular forced miss passes; the old resolver fails at the expected extra Cold question. The wrapper exits zero only after detecting that question and restoring both changed files. Their before/after SHA-256 values match and the worktree is clean. [Independent full log](independent-5332652-node24.log). This is MCP execution, not a Quint replacement, and the new-host restoration remains within one OS process.
