@@ -1,0 +1,32 @@
+{
+  "revision": "b4c39711dbd4de33a4a64b5933683c4f09da485d",
+  "scope": "shared Core through synthetic fixture; no new MBT or public three-item proof",
+  "orders": 6,
+  "registrations": 2,
+  "three_item_walks": 12,
+  "shortbow_runs": 11160,
+  "shortbow_configurations": 93,
+  "shortbow_registrations": 120,
+  "dialogues": 133,
+  "repeated_dialogues": 11027,
+  "engaged_behavior_sets": 24,
+  "nested_ray_and_rebuke_rows": 720,
+  "max_attack_depth": 2,
+  "malformed_order_refusals": 5,
+  "controls": {
+    "old_limit_exit": 1,
+    "disregard_order_exit": 1,
+    "stop_before_divergent_answer": true
+  },
+  "restored_core_sha256": "9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906",
+  "sha256": {
+    "README.md": "8c66ceb0b68524e2324b278953c8d97627feefa76d62759d9c780bbb7b80ac8a",
+    "authority-trial-pass.log": "8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37",
+    "disregard-order.log": "ff20055b321606f29060a5b81cb754621afebe4c675e039b9d5ffdc1d91d92af",
+    "old-limit.log": "e8ae5e69b018297929f3ba7f4fd5b198dc4fd45df73573b9a0277bb571c7da83",
+    "pressure-pass.log": "23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb",
+    "pressure-restored.log": "23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb",
+    "trial-baseline.log": "bffa76327791ef564e9558b71a169f5d328ba23b0123e07eca67fe2ef3863060",
+    "trial-pass.log": "bffa76327791ef564e9558b71a169f5d328ba23b0123e07eca67fe2ef3863060"
+  }
+}

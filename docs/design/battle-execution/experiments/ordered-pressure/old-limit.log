@@ -1,0 +1,18 @@
+/tmp/dnd-1349-pressure-independent.QisTZwX7/packages/battle-runtime/src/ordered-hit.ts:44
+    throw new Error("Ordered hit supports at most two items.");
+          ^
+
+
+Error: Ordered hit supports at most two items.
+    at resolveOrderedHit (/tmp/dnd-1349-pressure-independent.QisTZwX7/packages/battle-runtime/src/ordered-hit.ts:44:11)
+    at resolveOrderedHit.next (<anonymous>)
+    at resolveAttack (/tmp/dnd-1349-pressure-independent.QisTZwX7/docs/design/battle-execution/experiments/ordered-hit/core.ts:340:17)
+    at resolveAttack.next (<anonymous>)
+    at run (/tmp/dnd-1349-pressure-independent.QisTZwX7/docs/design/battle-execution/experiments/ordered-hit/core.ts:103:26)
+    at play (/tmp/dnd-1349-pressure-independent.QisTZwX7/docs/design/battle-execution/experiments/ordered-hit/pressure.ts:35:10)
+    at checkMeleeOrders (/tmp/dnd-1349-pressure-independent.QisTZwX7/docs/design/battle-execution/experiments/ordered-hit/pressure.ts:111:25)
+    at assert (/tmp/dnd-1349-pressure-independent.QisTZwX7/docs/design/battle-execution/experiments/ordered-hit/pressure.ts:347:1)
+    at Object.<anonymous> (/tmp/dnd-1349-pressure-independent.QisTZwX7/docs/design/battle-execution/experiments/ordered-hit/pressure.ts:383:1)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+
+Node.js v20.20.1
