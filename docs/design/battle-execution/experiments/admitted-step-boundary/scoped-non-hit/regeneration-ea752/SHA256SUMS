@@ -1,0 +1,15 @@
+2794c5e3790cc83fef5aad19118e93e63f12d0c440f4e8faf29a9bd23e0a7f0d  ./README.md
+ba36247bf979a3b61395f8b40c97550f12d40763fb0277d6b67a188564503d74  ./pull/commit.txt
+19408f5cbd4f947e3cb5aa6b08d3c0c66a1a4040c77738e9ef4ad16fb9828d81  ./pull/pulled.patch.gz
+6397b7aece06accceeae89ec1b807e941227b73925d28ac74ddaf4c69081e3c1  ./pull/restored-source-status.txt
+4c63e7f5af9b2a9398a35336f51780a47a955cd202ff58785e146936869cf879  ./pull/stale-output-ref.txt
+14703c9b50ab880236cf2f27949c724d45606ff0454695b8360259c2e277f967  ./pull/status.txt
+52c386c48755dc9294e95a193ef9b5e3e5502bd17e052396a6700281ab991a63  ./raw/first-regeneration.tar.gz
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./raw/generator.exit
+516de6e45780e4dae6070cc2e31bac907e863c388b58c463aae09d06bb6aedb2  ./raw/independent-review.md
+ce8bafb38615aeb5d44ebbabe78ec14ac35a5de87bdc5ad5ea82a72656024ce4  ./raw/offload-client.exit
+07177f7f6589040ddff816af782f6502c6e7526eda1e6a03c57bfc446a65f653  ./raw/offload-client.output.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./raw/postflight.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./raw/remote-dispatch.exit
+dc8dcfaaea78a568b64b55ce8fd54a44332874fce3837b49a96ec51b456bb79e  ./raw/remote-runner.sh
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./raw/result.exit

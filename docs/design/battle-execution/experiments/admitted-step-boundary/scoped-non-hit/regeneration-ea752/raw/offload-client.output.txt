@@ -1,0 +1,2 @@
+client_loop: send disconnect: Broken pipe
+[offload] changed files brought back

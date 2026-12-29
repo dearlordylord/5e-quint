@@ -1,0 +1,45 @@
+[offload] dependencies installed in 5s
+[broad-workspace-check] waiting: bash at 2026-12-29T20:49:07Z holder: 2026-12-29T20:44:36Z pid=1088884 event=broad-workspace-check command=pnpm;2026-12-29T20:48:52Z pid=1112593 event=broad-workspace-check command=env
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 18 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T20:49:35Z after 27803ms
+c70a08a63a41e41703543b36ec54a135298bde5e
+ M packages/character-creation-runtime/src/character-definition-projection.ts
+ M packages/character-creation-runtime/src/character-feature-projection.ts
+ M packages/character-creation-runtime/src/character-progression-algebra.ts
+ M packages/character-creation-runtime/src/discovery.ts
+ M packages/character-creation-runtime/src/draft.ts
+ M packages/character-creation-runtime/src/fill-reducer.ts
+ M packages/character-creation-runtime/src/finalization.ts
+ M packages/character-creation-runtime/src/hole-factories.ts
+ M packages/character-creation-runtime/src/supported-progression-fill.test-support.ts
+ M packages/character-creation-runtime/src/types.ts
+ M packages/surface/src/surface/character-creation-readers.ts
+ M packages/surface/src/surface/types.ts
+ M packages/surface/src/surface/unit-catalog-core.ts
+?? packages/character-creation-runtime/src/mushroom-class-grant.test.ts
+dfe7984ee0a3b63acb5c1db5012fbb986a1148a505fa31f8fbafb81c799507da  packages/character-creation-runtime/src/character-definition-projection.ts
+16ec2c30f6ad3394d46f785b5c0ff74e37af70ec73d3dea6d99d1b29fd9c66ed  packages/character-creation-runtime/src/character-feature-projection.ts
+c764b96d38cc43a83155480c7d738a7c5049a5f143fcde358085ac0b136dfb4b  packages/character-creation-runtime/src/character-progression-algebra.ts
+9c4dd979ecf103312a78e5955c07780c23e49ff3e0ff916bb1deb36f2cecea8a  packages/character-creation-runtime/src/discovery.ts
+845b017f9f63cb480b8f5a0a4ed6821ef9a49d477f2ca79464580254d959f4f7  packages/character-creation-runtime/src/draft.ts
+ad4c155b38e2a8bdd04db9339f7c70dbfbf770618e90fc8f603332ae2149db96  packages/character-creation-runtime/src/fill-reducer.ts
+d946be582bc9ad44571e4d16af239fab789249c18aece6db4e3ce8ea724fd1b3  packages/character-creation-runtime/src/finalization.ts
+830efba31ce893820f7ad978b9223d2dc22e1391c833705b215c4022e30399ac  packages/character-creation-runtime/src/hole-factories.ts
+211003383457ba2ef18d5771aa74151267ee8c2c6069c10dc46f2c384e1944b1  packages/character-creation-runtime/src/supported-progression-fill.test-support.ts
+e1ee8d2d27a4d174403a7c2c1cb28d6fb41bf1884770eae7ddd5fbf112976a19  packages/character-creation-runtime/src/types.ts
+2a93215b2af86e5bf7e0794b6c67fac39bbb46b3b7af5e02533ed702434c2318  packages/surface/src/surface/character-creation-readers.ts
+cc82cb934d9fadd5f7b72b5300454b9e8f7a79bc89ba80b393d421cdcc891123  packages/surface/src/surface/types.ts
+12d7ea1cdc0b09de2669a619b2c3ac50925315824fcd6b77b7d93c7c4da0acef  packages/surface/src/surface/unit-catalog-core.ts
+3b98b48f4c91c119af64e5e7aa47fcef7a03fc82a12dd16c0f4f41050b7b2ff7  packages/character-creation-runtime/src/mushroom-class-grant.test.ts
+v24.22.3
+
+> @dnd/character-creation-runtime@0.0.0 typecheck /tmp/1349-mushroom-first-grant/packages/character-creation-runtime
+> tsc --noEmit
+
+../surface/src/surface/unit-catalog-core.ts(78,3): error TS2322: Type '{ id: string & Brand<"UnitId">; name: string; kind: "spell"; mechanics: { readonly level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9; readonly school: "abjuration" | "conjuration" | "divination" | ... 4 more ... | "transmutation"; ... 9 more ...; readonly onDispel: "erase_original_and_illusion"; } | ... 14 more ... | Act...' is not assignable to type '{ readonly id: string & Brand<"UnitId">; readonly name: string; readonly provenance: { readonly kind: "srd-5.2.1" | "synthetic-test" | "xphb"; readonly section: string; }; readonly kind: "spell"; readonly mechanics: ... | ... 14 more ... | ActivationMechanics; } | ... 40 more ... | ...'.
+  Type '{ id: string & Brand<"UnitId">; name: string; kind: "spell"; mechanics: { readonly level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9; readonly school: "abjuration" | "conjuration" | "divination" | ... 4 more ... | "transmutation"; ... 9 more ...; readonly onDispel: "erase_original_and_illusion"; } | ... 14 more ... | Act...' is not assignable to type '{ readonly id: string & Brand<"UnitId">; readonly name: string; readonly provenance: { readonly kind: "srd-5.2.1" | "synthetic-test" | "xphb"; readonly section: string; }; readonly kind: "spell"; readonly mechanics: ... | ... 14 more ... | ActivationMechanics; } | ... 40 more ... | ...'.
+    Property 'provenance' is missing in type '{ id: string & Brand<"UnitId">; name: string; kind: "spell"; mechanics: { readonly level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9; readonly school: "abjuration" | "conjuration" | "divination" | ... 4 more ... | "transmutation"; ... 9 more ...; readonly onDispel: "erase_original_and_illusion"; } | ... 14 more ... | Act...' but required in type '{ readonly id: string & Brand<"UnitId">; readonly name: string; readonly provenance: { readonly kind: "srd-5.2.1" | "synthetic-test" | "xphb"; readonly section: string; }; readonly kind: "spell"; readonly mechanics: ... | ... 14 more ... | ActivationMechanics; }'.
+/tmp/1349-mushroom-first-grant/packages/character-creation-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/character-creation-runtime@0.0.0 typecheck: `tsc --noEmit`
+Exit status 2
+[offload] exit 2 after 35s on 16-core server

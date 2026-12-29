@@ -1,0 +1,66 @@
+diff --git a/packages/surface/src/surface/schema.ts b/packages/surface/src/surface/schema.ts
+index 142a49aa41..e3d9df6ae1 100644
+--- a/packages/surface/src/surface/schema.ts
++++ b/packages/surface/src/surface/schema.ts
+@@ -677,9 +677,14 @@ interface AssignFieldsPreservingChecks<NewFields extends Schema.Struct.Fields>
+   extends Struct.Lambda {
+   <Fields extends Schema.Struct.Fields>(
+     struct: Schema.Struct<Fields>,
+-  ): Schema.Struct<Struct.Assign<Fields, NewFields>>;
++  ): Schema.Struct<Struct.Assign<Omit<Fields, "provenance">, NewFields>>;
+   readonly "~lambda.out": this["~lambda.in"] extends Schema.Struct<Schema.Struct.Fields>
+-    ? Schema.Struct<Struct.Assign<this["~lambda.in"]["fields"], NewFields>>
++    ? Schema.Struct<
++        Struct.Assign<
++          Omit<this["~lambda.in"]["fields"], "provenance">,
++          NewFields
++        >
++      >
+     : "Error: schema not eligible for field assignment";
+ }
+ 
+diff --git a/packages/surface/src/surface/surface-schema-type-owner.test.ts b/packages/surface/src/surface/surface-schema-type-owner.test.ts
+index 0dcbf63bfa..a7c1e77082 100644
+--- a/packages/surface/src/surface/surface-schema-type-owner.test.ts
++++ b/packages/surface/src/surface/surface-schema-type-owner.test.ts
+@@ -1,9 +1,10 @@
+ import { Schema } from "effect";
+-import { describe, expect, test } from "vitest";
++import { describe, expect, expectTypeOf, test } from "vitest";
+ 
+ import blessInput from "../../content/bless.json";
+ import abolethInput from "../../content/stat_block_aboleth.json";
+ import {
++  CollectionOwnedUnitRecordSchema,
+   PublishedSrdSurfaceSchema,
+   PublishedSrdUnitRecordSchema,
+   SrdSurfaceSchema,
+@@ -12,6 +13,28 @@ import {
+ import { SpellMechanicsSchema } from "./schema-spell.ts";
+ 
+ describe("Spell and SRD Surface schema publication parity", () => {
++  test("exposes member metadata from the selected Unit schema", () => {
++    type CollectionMember = typeof CollectionOwnedUnitRecordSchema.Type;
++    type EncodedCollectionMember =
++      typeof CollectionOwnedUnitRecordSchema.Encoded;
++
++    expectTypeOf<
++      Extract<"provenance", keyof CollectionMember>
++    >().toEqualTypeOf<never>();
++    expectTypeOf<
++      Extract<"provenance", keyof EncodedCollectionMember>
++    >().toEqualTypeOf<never>();
++    expectTypeOf<
++      typeof SrdUnitRecordSchema.Type.provenance.kind
++    >().toEqualTypeOf<"srd-5.2.1">();
++    expectTypeOf<
++      typeof PublishedSrdUnitRecordSchema.Type.provenance.kind
++    >().toEqualTypeOf<"srd-5.2.1">();
++    expectTypeOf<
++      typeof PublishedSrdUnitRecordSchema.Encoded.rulesExcerpt
++    >().toEqualTypeOf<string>();
++  });
++
+   test("round-trips mechanics and preserves SRD publication identity", () => {
+     const mechanics = Schema.decodeUnknownSync(SpellMechanicsSchema)(
+       blessInput.mechanics,

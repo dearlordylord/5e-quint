@@ -1,0 +1,27 @@
+[offload] dependencies installed in 7s
+durable /srv/logs/1349-next-unified-mbt-0326f3a8a1623f0681ee8d0e7e101f220b37bd9b-first
+[mbt-proof-check] waiting: bash at 2026-12-29T20:27:16Z holder: 2026-12-29T20:24:48Z pid=1002348 event=broad-workspace-check command=pnpm;2026-12-29T20:26:21Z pid=1007544 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 15 GiB: 19 of 22 GiB and 2 of 2 commands are taken
+[mbt-proof-check] position 1 in the queue of this machine, needs 15 GiB: 15 of 22 GiB and 1 of 2 commands are taken
+[mbt-proof-check] acquired: bash at 2026-12-29T20:28:48Z after 92482ms
+worktree /tmp/1349-core-quint-0326
+commit 0326f3a8a1623f0681ee8d0e7e101f220b37bd9b
+tree 97de66b57db43810e95b7b0097285762ce4e71a3
+QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3
+historical-movement 1 traces passed
+historical-rest 38 traces passed
+current 9 traces passed
+movement 5 traces passed
+scoped-nonhit 1 traces passed
+54 passed trace/replay records on 0326f3a8a1623f0681ee8d0e7e101f220b37bd9b
+environment: line 16: durable: unbound variable
+environment: line 17: durable: unbound variable
+environment: line 18: durable: unbound variable
+environment: line 19: durable: unbound variable
+environment: line 21: durable: unbound variable
+dispatch exit 0, archive /srv/logs/1349-next-unified-mbt-0326f3a8a1623f0681ee8d0e7e101f220b37bd9b-first.tar.gz
+[offload] exit 0 after 350s on 16-core server

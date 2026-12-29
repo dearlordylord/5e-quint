@@ -1,0 +1,5 @@
+captured=2026-12-29T21:16:38Z
+head=ea752a66a032222a7a936dbad6a57d1a1997d6a2
+tree=5e5992d0dd14e3eac893c5b91766d28e6c23392a
+branch=1349-core-nonhit-scoped-move
+status:

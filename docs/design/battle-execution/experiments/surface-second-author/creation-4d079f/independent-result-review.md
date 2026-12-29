@@ -1,0 +1,7 @@
+# Independent bounded Creation receipt review — 4d079f5267583eb20a0d39be9ca54c7b2dc5a8f2
+
+**ALLOW for the bounded fixture-profile Creation result.** No checks were repeated. The archive SHA-256 matches `471ba73ca0a55592d29189586d2e36f952675272a60d0e09627e206667df9d9d`; the raw run exits 0 on exact 4d/tree 6a4d634f9f620afcb37d621614981175803b575f. It records clean checkout before and after under the same broad lock. Each of 28 changed files has two matching before/after hashes, with no hash error. The corrected snapshot uses explicit failure propagation, and the separate smoke log reports injected hash failure rc 123 and successful real capture; the smoke is a separate diagnostic, not an additional product test.
+
+Both Surface and Creation typechecks pass. The new Creation file passes 2 tests; 24 existing Creation tests and 259 focused Surface tests pass. Dhall is 1.7.12; complexity remains 447 existing violations across 198 files; circular dependency check reports zero for 11 packages. These counts are tests in selected suites, not exhaustive product coverage.
+
+The independently reviewed fixture uses ordinary discovery/fill/finalization and a fixture-only supported frontier to obtain the authored Reef grants, while the unchanged default profile refuses the synthetic class and the stock Rogue is a control. Mixed installation and this injected frontier do not constitute canonical mechanics admission. No Battle, MCP, general Mushroom support or production-readiness result follows. The WIP's broader integration requires its own checks.

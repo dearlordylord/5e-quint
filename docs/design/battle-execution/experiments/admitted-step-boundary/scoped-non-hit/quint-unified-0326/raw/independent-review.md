@@ -1,0 +1,7 @@
+# Independent bounded Core Quint receipt review — 0326f3a8a1623f0681ee8d0e7e101f220b37bd9b
+
+**ALLOW for the bounded 54-case Core MBT checkpoint.** No tests were repeated here. The evidence does not establish MCP or full qualification.
+
+The preserved archive SHA-256 is 22557683673297225e3eec79635f2f2ea8d5bfb66c90fa32f750ae01ee677196; its individual archived checksums pass. The metadata and preflight identify one source SHA 0326, tree 97de66b57db43810e95b7b0097285762ce4e71a3, initially clean, Node 24.22.3, pnpm 10.29.3, Rust backend, seed 1349 and one sample/trace. All five phase process exits are 0, and Vitest passed counts match the separate reach-row counts: historical movement 1, historical remainder 38, current 9, movement 5, scoped non-hit 1. Total 54 counts trace/replay cases, not all possible behavior. The scoped row reaches init and all 16 semantic actions, with the first damage/decline followed by a fresh second crossing, Ray and actual End Turn. The bridge and Runtime files are unchanged from b2ac; no bridge was removed for this run.
+
+The runner's EXIT trap reported an unbound function-local durable variable after the five passing phases, so the archive lacks an automatic after-state and result file; client/dispatch exit 0 does not repair that defect. A separately archived read-only postflight records the same SHA/tree and empty status/diffs on the remote checkout. This is later evidence, not an atomic finish guard. No second test dispatch was performed. The original failure is retained in the raw log.

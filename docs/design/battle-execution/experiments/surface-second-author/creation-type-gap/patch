@@ -1,0 +1,1897 @@
+diff --git a/packages/character-creation-runtime/src/character-definition-projection.ts b/packages/character-creation-runtime/src/character-definition-projection.ts
+index e109fe215b..31177bc5b8 100644
+--- a/packages/character-creation-runtime/src/character-definition-projection.ts
++++ b/packages/character-creation-runtime/src/character-definition-projection.ts
+@@ -29,7 +29,8 @@ import {
+ import type {
+   SrdSurface,
+   SrdUnitRecord,
+-  ClassRecord,
++  AuthoredUnitFacts,
++  AuthoredUnitFactsOf,
+   UnitRecord,
+ } from "@dnd/surface/surface/types";
+ 
+@@ -93,7 +94,7 @@ export type CharacterDefinitionSpeciesFacts = Extract<
+  * it does not re-recognize authored mechanics or maintain another fact store.
+  */
+ export function projectCharacterDefinition(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<CharacterDefinitionProjection> {
+   return Match.value(unit).pipe(
+     Match.when({ kind: "class" }, (classUnit) => ({
+@@ -512,7 +513,7 @@ function addAdmissionIssue(
+ }
+ 
+ function unsupportedCharacterDefinitionUnit(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<never> {
+   return {
+     tag: "unreadable",
+@@ -527,7 +528,7 @@ function unsupportedCharacterDefinitionUnit(
+ }
+ 
+ export function projectClassDefinitionFacts(
+-  unit: ClassRecord,
++  unit: AuthoredUnitFactsOf<"class">,
+ ): CharacterDefinitionClassFacts {
+   const facts = classCreationFacts(unit);
+   if (isWizardClassCreationFacts(facts)) {
+diff --git a/packages/character-creation-runtime/src/character-feature-projection.ts b/packages/character-creation-runtime/src/character-feature-projection.ts
+index 1c0908cbec..91c2067a7d 100644
+--- a/packages/character-creation-runtime/src/character-feature-projection.ts
++++ b/packages/character-creation-runtime/src/character-feature-projection.ts
+@@ -10,28 +10,29 @@ import {
+   type UnitMechanicsPath,
+ } from "@dnd/surface/surface/mechanics-graph-path";
+ import type {
+-  ClassFeatureRecord,
+-  FeatRecord,
+-  SpeciesTraitRecord,
++  AuthoredUnitFacts,
++  AuthoredUnitFactsOf,
+   UnitRecord,
+ } from "@dnd/surface/surface/types";
+-import type { UnitCatalog } from "./types.ts";
++import type { CreationUnitCatalog } from "./types.ts";
+ 
+ type SourceFreeFeatureFacts<Record> = Omit<
+   Record,
+   "id" | "kind" | "name" | "provenance"
+ >;
+ 
+-export type CharacterCreationClassFeatureFacts =
+-  SourceFreeFeatureFacts<ClassFeatureRecord>;
++export type CharacterCreationClassFeatureFacts = SourceFreeFeatureFacts<
++  AuthoredUnitFactsOf<"class_feature">
++>;
+ export const FEAT_REPEATABILITIES = ["once", "repeatable"] as const;
+ export type FeatRepeatability = (typeof FEAT_REPEATABILITIES)[number];
+ export type CharacterCreationFeatFacts = Omit<
+-  SourceFreeFeatureFacts<FeatRecord>,
++  SourceFreeFeatureFacts<AuthoredUnitFactsOf<"feat">>,
+   "repeatable"
+ > & { readonly repeatability: FeatRepeatability };
+-export type CharacterCreationSpeciesTraitFacts =
+-  SourceFreeFeatureFacts<SpeciesTraitRecord>;
++export type CharacterCreationSpeciesTraitFacts = SourceFreeFeatureFacts<
++  AuthoredUnitFactsOf<"species_trait">
++>;
+ 
+ /**
+  * Character Creation owns one parse-once boundary for the three feature-root
+@@ -138,7 +139,7 @@ export type PartialCharacterCreationFeatureProjectionResult =
+     };
+ 
+ // Made once: a character's features are all projected again at each call.
+-const featureProjectionOf = Match.type<UnitRecord>().pipe(
++const featureProjectionOf = Match.type<AuthoredUnitFacts>().pipe(
+   Match.withReturnType<UnitReaderResult<CharacterCreationFeatureProjection>>(),
+   Match.discriminatorsExhaustive("kind")({
+     class_feature: (feature) => ({
+@@ -174,14 +175,16 @@ const featureProjectionOf = Match.type<UnitRecord>().pipe(
+ 
+ /** Project one already-decoded feature root without live character state. */
+ export function projectCharacterCreationFeature(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<CharacterCreationFeatureProjection> {
+   return featureProjectionOf(unit);
+ }
+ 
+ export function projectCharacterCreationClassFeatureFacts<
+-  Record extends ClassFeatureRecord,
+->(record: Record): SourceFreeFeatureFacts<Record> {
++  Record extends AuthoredUnitFactsOf<"class_feature">,
++>(
++  record: Record & { readonly provenance?: unknown },
++): SourceFreeFeatureFacts<Record> {
+   return sourceFreeFeatureFacts(record);
+ }
+ 
+@@ -192,7 +195,7 @@ export type CharacterCreationClassFeatureSource = {
+ 
+ export function projectCharacterCreationClassFeatureSources(
+   unitIds: readonly UnitRecord["id"][],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly CharacterCreationClassFeatureSource[] {
+   return unitIds.flatMap((unitId) => {
+     const unit = unitLibrary.getUnit(unitId);
+@@ -212,7 +215,7 @@ export function projectCharacterCreationClassFeatureSources(
+  * determine every disposition.
+  */
+ export function projectPartialCharacterCreationFeature(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): PartialCharacterCreationFeatureProjectionResult {
+   const projected = projectCharacterCreationFeature(unit);
+   if (projected.tag !== "readable") {
+@@ -586,8 +589,13 @@ function partialFeatureRootIssue(
+ }
+ 
+ function sourceFreeFeatureFacts<
+-  Record extends ClassFeatureRecord | FeatRecord | SpeciesTraitRecord,
+->(record: Record): SourceFreeFeatureFacts<Record> {
++  Record extends
++    | AuthoredUnitFactsOf<"class_feature">
++    | AuthoredUnitFactsOf<"feat">
++    | AuthoredUnitFactsOf<"species_trait">,
++>(
++  record: Record & { readonly provenance?: unknown },
++): SourceFreeFeatureFacts<Record> {
+   const {
+     id: _id,
+     kind: _kind,
+@@ -598,7 +606,9 @@ function sourceFreeFeatureFacts<
+   return facts;
+ }
+ 
+-function unsupportedFeatureRoot(unit: UnitRecord): UnitReaderResult<never> {
++function unsupportedFeatureRoot(
++  unit: AuthoredUnitFacts,
++): UnitReaderResult<never> {
+   return {
+     tag: "unreadable",
+     issues: [
+@@ -612,7 +622,7 @@ function unsupportedFeatureRoot(unit: UnitRecord): UnitReaderResult<never> {
+ }
+ 
+ function characterCreationFeatFacts(
+-  feat: FeatRecord,
++  feat: AuthoredUnitFactsOf<"feat">,
+ ): CharacterCreationFeatFacts {
+   const { repeatable, ...facts } = sourceFreeFeatureFacts(feat);
+   return {
+diff --git a/packages/character-creation-runtime/src/character-progression-algebra.ts b/packages/character-creation-runtime/src/character-progression-algebra.ts
+index e0f314bd8c..d09ec04880 100644
+--- a/packages/character-creation-runtime/src/character-progression-algebra.ts
++++ b/packages/character-creation-runtime/src/character-progression-algebra.ts
+@@ -7,7 +7,7 @@ import {
+ import { traverseValidation } from "@dnd/shared/validation";
+ import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+ import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
+-import type { UnitRecord } from "@dnd/surface/surface/types";
++import type { AuthoredUnitFacts, UnitRecord } from "@dnd/surface/surface/types";
+ 
+ import {
+   characterProgressionEntry,
+@@ -71,7 +71,7 @@ export function parseCharacterProgressionShape(input: {
+ }
+ 
+ export function classNameFromClassUnit(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): Result.Result<ClassName, ClassUnitNameIssue> {
+   if (unit.kind !== "class") {
+     return Result.fail({
+@@ -85,7 +85,7 @@ export function classNameFromClassUnit(
+ }
+ 
+ export function classUnitIdFromClassUnit(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): Result.Result<ClassUnitId, ClassUnitNameIssue> {
+   return unit.kind === "class"
+     ? Result.succeed(classUnitId(unit.id))
+@@ -97,7 +97,7 @@ export function classUnitIdFromClassUnit(
+ }
+ 
+ export function classUnitIdToClassName(input: {
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
+   readonly classUnitId: UnitRecord["id"];
+ }): Result.Result<ClassName, ClassUnitNameIssue> {
+   const unit = input.unitLibrary.getUnit(input.classUnitId);
+@@ -113,7 +113,7 @@ export function classUnitIdToClassName(input: {
+ }
+ 
+ export function classUnitIdFromUnitId(input: {
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
+   readonly classUnitId: UnitRecord["id"];
+ }): Result.Result<ClassUnitId, ClassUnitNameIssue> {
+   return Result.map(classUnitRecordFromUnitId(input), (unit) =>
+@@ -121,11 +121,13 @@ export function classUnitIdFromUnitId(input: {
+   );
+ }
+ 
+-export function classUnitRecordFromUnitId(input: {
+-  readonly unitLibrary: UnitCatalog;
++export function classUnitRecordFromUnitId<
++  Entry extends AuthoredUnitFacts,
++>(input: {
++  readonly unitLibrary: UnitCatalog<Entry>;
+   readonly classUnitId: UnitRecord["id"];
+ }): Result.Result<
+-  Extract<UnitRecord, { readonly kind: "class" }>,
++  Extract<Entry, { readonly kind: "class" }>,
+   ClassUnitNameIssue
+ > {
+   const unit = input.unitLibrary.getUnit(input.classUnitId);
+@@ -137,7 +139,7 @@ export function classUnitRecordFromUnitId(input: {
+     });
+   }
+ 
+-  return unit.value.kind === "class"
++  return isClassUnit(unit.value)
+     ? Result.succeed(unit.value)
+     : Result.fail({
+         code: "nonClassUnit",
+@@ -145,3 +147,9 @@ export function classUnitRecordFromUnitId(input: {
+         unitKind: unit.value.kind,
+       });
+ }
++
++function isClassUnit<Entry extends AuthoredUnitFacts>(
++  unit: Entry,
++): unit is Extract<Entry, { readonly kind: "class" }> {
++  return unit.kind === "class";
++}
+diff --git a/packages/character-creation-runtime/src/discovery.ts b/packages/character-creation-runtime/src/discovery.ts
+index 0cfbffe176..39f895360e 100644
+--- a/packages/character-creation-runtime/src/discovery.ts
++++ b/packages/character-creation-runtime/src/discovery.ts
+@@ -138,7 +138,7 @@ import {
+   type CreationHoleSource,
+   type ProgressionCreationHole,
+   type ToolProficiencyId,
+-  type UnitCatalog,
++  type CreationUnitCatalog,
+   type UnitChoiceKey,
+ } from "./types.ts";
+ import {
+@@ -227,7 +227,7 @@ export const doNotIgnoreSelection: (
+ 
+ export function discoverCreationHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile?: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   const discoveryInput = {
+@@ -245,7 +245,7 @@ export function discoverCreationHoles(input: {
+ }
+ export function discoverInitialDraftHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   return INITIAL_CHARACTER_DRAFT_PATHS.flatMap((path) => {
+@@ -264,7 +264,7 @@ export function discoverInitialDraftHoles(input: {
+ 
+ export function discoverClassGrantedHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   const progression = input.draft.selections.progression;
+@@ -401,7 +401,7 @@ function discoverClassSpellcastingHoles(
+   facts: ReadableClassCreationFacts,
+   draft: CreationSelectionsInput,
+   supportProfile: CharacterCreationSupportProfile,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   classFeatureGrantHoles: readonly CreationHole[],
+ ): readonly CreationHole[] {
+   return classSpellcastingChoiceHoles(
+@@ -509,7 +509,7 @@ export function classSpellcastingChoiceHoles(
+   classUnitId: UnitRecord["id"],
+   facts: ReadableClassCreationFacts,
+   classLevel: number,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly ChoiceCreationHole[] {
+   const spellcasting = classSpellcastingCreation(facts, classLevel);
+   if (spellcasting == null) {
+@@ -682,7 +682,7 @@ function discoverSubclassHoles(
+   facts: ReadableClassCreationFacts,
+   input: {
+     readonly draft: CreationSelectionsInput;
+-    readonly unitLibrary: UnitCatalog;
++    readonly unitLibrary: CreationUnitCatalog;
+     readonly supportProfile: CharacterCreationSupportProfile;
+   },
+ ): readonly CreationHole[] {
+@@ -700,7 +700,7 @@ export function subclassChoiceHolesAtLevel(input: {
+   readonly classUnitId: UnitRecord["id"];
+   readonly classLevel: number;
+   readonly facts: ReadableClassCreationFacts;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): readonly ChoiceCreationHole[] {
+   return input.facts.subclassChoices
+     .filter((choice) => choice.level <= input.classLevel)
+@@ -723,7 +723,7 @@ function discoverSelectedSubclassFeatureGrantHoles(
+   facts: ReadableClassCreationFacts,
+   input: {
+     readonly draft: CreationSelectionsInput;
+-    readonly unitLibrary: UnitCatalog;
++    readonly unitLibrary: CreationUnitCatalog;
+     readonly supportProfile: CharacterCreationSupportProfile;
+   },
+ ): readonly CreationHole[] {
+@@ -778,7 +778,7 @@ function discoverAdditionalClassGrantedHoles(
+   classUnitId: UnitRecord["id"],
+   classLevel: number,
+   draft: CreationSelectionsInput,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): readonly CreationHole[] {
+   const classUnit = unitLibrary.getUnit(classUnitId);
+@@ -851,7 +851,7 @@ function discoverClassFeatureGrantHolesInLevelOrder(
+   featureGrants: ReadableClassCreationFacts["featureGrants"],
+   classLevel: number,
+   draft: CreationSelectionsInput,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   deferOwnedSkillExpertiseChoices: boolean,
+   supportProfile: CharacterCreationSupportProfile,
+ ): readonly CreationHole[] {
+@@ -902,7 +902,7 @@ export function classFeatureOccurrenceLevels(
+   featureGrants: ReadableClassCreationFacts["featureGrants"],
+   grant: ReadableClassCreationFacts["featureGrants"][number],
+   classLevel: number,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): ClassFeatureOccurrenceLevels {
+   if (!classFeatureHasOwnedSkillExpertiseChoice(grant.unitId, unitLibrary))
+     return { classLevel };
+@@ -924,7 +924,7 @@ export function isClassFeatureProficiencySelectionForGrant(
+   selection: CharacterChoiceSelection,
+   featureUnitId: UnitRecord["id"],
+   grantLevel: number | undefined,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): boolean {
+   if (
+     selection.kind !== "unitChoice" ||
+@@ -944,7 +944,7 @@ export function isClassFeatureProficiencySelectionForGrant(
+ 
+ function classFeatureHasOwnedSkillExpertiseChoice(
+   featureUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): boolean {
+   const feature = projectClassFeatureFacts(unitLibrary, featureUnitId);
+   if (feature === undefined || feature.mechanics.family !== "passive") {
+@@ -978,7 +978,7 @@ type GrantSpellAccessChoice = Extract<
+ type ClassFeatureAcquisitionCantripGrantSpellList = ClassSpellListName;
+ 
+ function classFeatureAcquisitionCantripGrantSpellList(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   spellList: GrantSpellAccessChoice["spellList"],
+ ): ClassFeatureAcquisitionCantripGrantSpellList | undefined {
+   /* v8 ignore start -- @preserve -- Supported acquisition cantrip grants name an installed class spell list. */
+@@ -989,7 +989,7 @@ function classFeatureAcquisitionCantripGrantSpellList(
+ }
+ 
+ function isClassFeatureAcquisitionCantripGrantSpellList(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   spellList: GrantSpellAccessChoice["spellList"],
+ ): spellList is ClassFeatureAcquisitionCantripGrantSpellList {
+   return (
+@@ -1003,7 +1003,7 @@ type SelectedClassFeatureAcquisitionGrantChoiceHolesInput = {
+   readonly classUnitId: UnitRecord["id"];
+   readonly classFacts: ReadableClassCreationFacts;
+   readonly classLevel: number;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ };
+ 
+ export function selectedClassFeatureAcquisitionGrantChoiceHoles(
+@@ -1186,7 +1186,7 @@ export function featAbilityScoreIncreaseHole(
+ 
+ function discoverSelectedFeatAbilityScoreIncreaseHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   return input.draft.selections.choices.flatMap((selection) => {
+@@ -1218,7 +1218,7 @@ function discoverSelectedFeatAbilityScoreIncreaseHoles(input: {
+ 
+ export function discoverBackgroundGrantedHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   const backgroundUnitId = input.draft.selections.background;
+@@ -1276,7 +1276,7 @@ export function discoverBackgroundGrantedHoles(input: {
+ 
+ function discoverBackgroundOriginFeatGrantHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   const backgroundUnitId = input.draft.selections.background;
+@@ -1330,7 +1330,7 @@ function discoverBackgroundOriginFeatGrantHoles(input: {
+ 
+ function discoverSpeciesGrantedHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   return [
+@@ -1345,7 +1345,7 @@ function discoverSpeciesGrantedHoles(input: {
+ 
+ function speciesTraitGrantChoiceHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): readonly ChoiceCreationHole[] {
+   const backgroundMagicInitiateSpellLists = magicInitiateSpellListsForUnitIds(
+     backgroundOriginFeatUnitIds(input.draft, input.unitLibrary),
+@@ -1440,7 +1440,7 @@ function isChoiceCreationHole(
+ 
+ function speciesSelectedOriginFeatGrantChoiceHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): readonly ChoiceCreationHole[] {
+   return selectedSpeciesOriginFeatUnitIds(input.draft).flatMap((featUnitId) =>
+     originFeatGrantChoiceHoles(featUnitId, input.unitLibrary, {
+@@ -1469,7 +1469,7 @@ function speciesSelectedOriginFeatGrantChoiceHoles(input: {
+ 
+ function selectedSpeciesTraitUnits(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): readonly {
+   readonly unitId: UnitRecord["id"];
+   readonly facts: CharacterCreationSpeciesTraitFacts;
+@@ -1592,7 +1592,7 @@ export function backgroundToolChoiceSpec(
+ 
+ export function discoverEquipmentHoles(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly CreationHole[] {
+   const classUnitId =
+@@ -1658,7 +1658,7 @@ export function discoverEquipmentHoles(input: {
+ 
+ function selectedStartingEquipmentUnitIdsForDraft(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly UnitRecord["id"][] {
+   const progression = input.draft.selections.progression;
+@@ -1673,7 +1673,7 @@ function selectedStartingEquipmentUnitIdsForDraft(input: {
+ function selectedClassStartingEquipmentUnitIdsForDraft(
+   input: {
+     readonly draft: CreationSelectionsInput;
+-    readonly unitLibrary: UnitCatalog;
++    readonly unitLibrary: CreationUnitCatalog;
+     readonly supportProfile: CharacterCreationSupportProfile;
+   },
+   classUnitId: UnitRecord["id"] | undefined,
+@@ -1703,7 +1703,7 @@ function selectedClassStartingEquipmentUnitIdsForDraft(
+ 
+ function selectedBackgroundStartingEquipmentUnitIdsForDraft(input: {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): readonly UnitRecord["id"][] {
+   const backgroundUnitId = input.draft.selections.background;
+@@ -1781,7 +1781,7 @@ export function startingEquipmentChoiceHole(
+ 
+ type SupportedStartingCurrencyEquipmentPathInput = {
+   readonly draft: CreationSelectionsInput;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ };
+ 
+@@ -1857,7 +1857,7 @@ function supportedStartingCurrencyEquipmentSelectionIds(
+ 
+ function supportedStartingCurrencyEquipmentClassFacts(
+   classUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ) {
+   const classUnit = unitLibrary.getUnit(classUnitId);
+   /* v8 ignore start -- @preserve -- Supported starting-currency-path admission resolves both selected Units and parses their creation facts in this catalog. */
+@@ -1875,7 +1875,7 @@ function supportedStartingCurrencyEquipmentClassFacts(
+ 
+ function supportedStartingCurrencyEquipmentBackgroundFacts(
+   backgroundUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ) {
+   const backgroundUnit = unitLibrary.getUnit(backgroundUnitId);
+   /* v8 ignore start -- @preserve -- Supported starting-currency-path admission resolves both selected Units and parses their creation facts in this catalog. */
+@@ -2226,7 +2226,7 @@ function sameMultiset<T>(
+ export function discoverClassFeatureGrantHoles(
+   featureUnitId: UnitRecord["id"],
+   draft: CreationSelectionsInput,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: {
+     readonly levels: ClassFeatureOccurrenceLevels;
+     readonly deferOwnedSkillExpertiseChoices?: boolean;
+@@ -2278,7 +2278,7 @@ export function discoverClassFeatureGrantHoles(
+ 
+ export function classFeatureGrantChoiceHoles(
+   featureUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: ClassFeatureGrantChoiceInput = {},
+ ): readonly ChoiceCreationHole[] {
+   const feature = projectClassFeatureFacts(unitLibrary, featureUnitId);
+@@ -2307,7 +2307,7 @@ export function classFeatureGrantChoiceHoles(
+ 
+ function classFeatureGrantBaseChoiceHoles(
+   featureUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: ClassFeatureGrantChoiceInput = {},
+ ): readonly ChoiceCreationHole[] {
+   const feature = projectClassFeatureFacts(unitLibrary, featureUnitId);
+@@ -2368,7 +2368,7 @@ type ClassFeatureGrantChoiceInput = {
+ function classFeatureSpellChoiceHoles(
+   featureUnitId: UnitRecord["id"],
+   feature: CharacterCreationClassFeatureFacts,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: ClassFeatureGrantChoiceInput,
+ ): readonly ChoiceCreationHole[] | undefined {
+   const mechanics = feature.mechanics;
+@@ -2394,7 +2394,7 @@ function classFeatureSpellChoiceHoles(
+ function classFeatureOptionChoiceHoles(
+   featureUnitId: UnitRecord["id"],
+   mechanics: CharacterCreationClassFeatureFacts["mechanics"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: ClassFeatureGrantChoiceInput,
+ ): readonly ChoiceCreationHole[] | undefined {
+   if (mechanics.family === "class_feature_acquisition_choice")
+@@ -2422,7 +2422,7 @@ function passiveClassFeatureGrantChoiceHoles(
+     CharacterCreationClassFeatureFacts["mechanics"],
+     { readonly family: "passive" }
+   >,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: ClassFeatureGrantChoiceInput,
+ ): readonly ChoiceCreationHole[] {
+   const knownLanguages = uniqueLanguages([
+@@ -2516,7 +2516,7 @@ function chosenPreparedSpellAccessChoiceHoles(
+     CharacterCreationClassFeatureFacts["mechanics"],
+     { readonly family: "chosen_prepared_spell_access" }
+   >,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   classLevel: number | undefined,
+ ): readonly ChoiceCreationHole[] {
+   const unit = unitLibrary.getUnit(featureUnitId);
+@@ -2544,7 +2544,7 @@ function chosenPreparedSpellAccessChoiceHoles(
+ 
+ export function originFeatGrantChoiceHoles(
+   featUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: {
+     readonly ownedSkillProficiencies?: readonly Skill[];
+     readonly ownedToolProficiencies?: readonly ToolProficiencyId[];
+@@ -2632,7 +2632,7 @@ function wizardSpellbookLearningChoiceHoles(
+     ClassFeatureRecord["mechanics"],
+     { readonly family: "wizard_spellbook_learning" }
+   >,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: { readonly classLevel?: number },
+ ): readonly ChoiceCreationHole[] {
+   const acquisitionGrant = mechanics.grants.find(
+@@ -2677,7 +2677,7 @@ function wizardSpellbookLearningChoiceHoles(
+ }
+ 
+ function wizardSpellbookLearningOptions(input: {
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly eligibility: {
+     readonly className: "wizard";
+     readonly school: string;
+@@ -2771,7 +2771,7 @@ function sorcererMetamagicChoiceHoles(
+ function eldritchInvocationChoiceHoles(
+   featureUnitId: UnitRecord["id"],
+   mechanics: FeatureChoiceMechanics,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: Pick<
+     ClassFeatureGrantChoiceInput,
+     "classLevel" | "chosenWarlockCantripIds"
+@@ -2808,7 +2808,7 @@ function eldritchInvocationChoiceHoles(
+ export function passiveGrantChoiceHoles(
+   featureUnitId: UnitRecord["id"],
+   grant: EffectAtom,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: {
+     readonly classLevel?: number;
+     readonly classLevelBeforeRepeatingExpertiseGrant?: number;
+@@ -2949,7 +2949,7 @@ function fixedPassiveGrantLanguages(
+ function draftKnownLanguages(
+   draft: CreationSelectionsInput,
+   languageChoiceSourceUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly Language[] {
+   const originLanguages =
+     draft.selections.languages ??
+@@ -2971,7 +2971,7 @@ function draftKnownLanguages(
+ function draftOwnedFixedClassFeatureLanguages(
+   draft: CreationSelectionsInput,
+   languageChoiceSourceUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly Language[] {
+   const progression = draft.selections.progression;
+   if (progression == null) {
+@@ -3006,7 +3006,7 @@ function draftOwnedFixedClassFeatureLanguages(
+ 
+ function fixedClassFeatureLanguages(
+   featureUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly Language[] {
+   const unit = unitLibrary.getUnit(featureUnitId);
+   if (Option.isNone(unit)) {
+@@ -3106,7 +3106,7 @@ export function eligibleExpertiseSkills(
+ 
+ export function skillExpertiseFromChoiceSelections(
+   choices: readonly CharacterChoiceSelection[],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   shouldIgnoreSelection: (
+     selection: CharacterChoiceSelection,
+   ) => boolean = doNotIgnoreSelection,
+@@ -3133,7 +3133,7 @@ export function skillExpertiseFromChoiceSelections(
+ 
+ export function grantExpertiseSkillSourceForSelection(
+   selection: CharacterChoiceSelection,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): GrantExpertiseSkillSource | undefined {
+   if (selection.kind !== "unitChoice") {
+     return undefined;
+@@ -3165,7 +3165,7 @@ function skillFromChoiceOptionId(
+ 
+ function draftOwnedSkillProficiencies(
+   draft: CreationSelectionsInput,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   shouldIgnoreSelection: (selection: CharacterChoiceSelection) => boolean,
+ ): readonly Skill[] {
+   const backgroundSkills =
+@@ -3186,7 +3186,7 @@ function draftOwnedSkillProficiencies(
+ 
+ function draftOwnedToolProficiencies(
+   draft: CreationSelectionsInput,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   shouldIgnoreSelection: (
+     selection: CharacterChoiceSelection,
+   ) => boolean = doNotIgnoreSelection,
+@@ -3228,7 +3228,7 @@ function draftBackgroundToolProficiencies(
+ 
+ function draftFixedClassToolProficiencies(
+   draft: CreationSelectionsInput,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly ToolProficiencyId[] {
+   const progression = draft.selections.progression;
+   if (progression == null) {
+@@ -3317,7 +3317,7 @@ function toolProficienciesFromChoiceSelection(
+ 
+ function backgroundSkillProficiencies(
+   backgroundUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly Skill[] {
+   const backgroundUnit = unitLibrary.getUnit(backgroundUnitId);
+   /* v8 ignore start -- @preserve -- Background proficiency projection receives the admitted selected background from this catalog. */
+@@ -3376,7 +3376,7 @@ function fixedProficiencySubjects(
+ }
+ 
+ function projectClassFeatureFacts(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   featureUnitId: UnitRecord["id"],
+ ): CharacterCreationClassFeatureFacts | undefined {
+   const feature = unitLibrary.getUnit(featureUnitId);
+@@ -3397,7 +3397,7 @@ function projectClassFeatureFacts(
+ }
+ 
+ function requireOriginFeat(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   featUnitId: UnitRecord["id"],
+ ): CharacterCreationFeatFacts | undefined {
+   const feat = unitLibrary.getUnit(featUnitId);
+@@ -3420,7 +3420,7 @@ function requireOriginFeat(
+ function featGrantFeatureHoleSource(
+   featureUnitId: UnitRecord["id"],
+   grant: Extract<EffectAtom, { readonly kind: "grant_feat" }>,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: {
+     readonly featChoiceKey?: UnitChoiceKey;
+     readonly characterLevel?: number;
+@@ -3479,7 +3479,7 @@ export function isFeatHole({ source }: ChoiceCreationHole): boolean {
+ export function withoutOwnedFeats(
+   hole: ChoiceCreationHole,
+   owned: ReadonlySet<UnitRecord["id"]>,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): ChoiceCreationHole {
+   if (!isFeatHole(hole)) return hole;
+   return {
+@@ -3496,7 +3496,7 @@ export function withoutOwnedFeats(
+ function unselectedClassFeatureChoiceHole(
+   draft: CreationSelectionsInput,
+   hole: ChoiceCreationHole,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): readonly CreationHole[] {
+   const otherFeats = draft.selections.choices.flatMap((selection) =>
+@@ -3517,7 +3517,7 @@ function unselectedClassFeatureChoiceHole(
+ 
+ function backgroundOriginFeatUnitIds(
+   draft: CreationSelectionsInput,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly UnitRecord["id"][] {
+   const backgroundUnitId = draft.selections.background;
+   if (backgroundUnitId == null) return [];
+@@ -3531,7 +3531,7 @@ function backgroundOriginFeatUnitIds(
+ 
+ export function magicInitiateSpellListsForUnitIds(
+   unitIds: readonly UnitRecord["id"][],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly ClassSpellListName[] {
+   return unitIds.flatMap((unitId) => {
+     const unit = unitLibrary.getUnit(unitId);
+@@ -3672,7 +3672,7 @@ export function selectedFeatAbilityScoreIncreaseOptions(
+ 
+ function weaponMasteryFeatureHoleSource(
+   featureUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   input: { readonly classLevel?: number },
+ ): ChoiceCreationHole | undefined {
+   const profile = weaponMasteryChoiceProfileForFeature({
+@@ -3715,7 +3715,7 @@ function requireChoiceCreationHole(
+ 
+ export function draftHole(
+   path: (typeof INITIAL_CHARACTER_DRAFT_PATHS)[number],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   _draft?: CreationSelectionsInput,
+   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
+ ): CreationHole | undefined {
+@@ -3791,7 +3791,7 @@ function abilityScoreGenerationDraftHole(): Extract<
+ 
+ function speciesSizeDraftHole(
+   path: "draft.speciesSize",
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   draft: CreationSelectionsInput | undefined,
+ ): CreationHole | undefined {
+   const speciesId = draft?.selections.species;
+@@ -3814,7 +3814,7 @@ function speciesSizeDraftHole(
+ 
+ function draconicAncestryDraftHole(
+   path: "draft.draconicAncestry",
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   draft: CreationSelectionsInput | undefined,
+ ): CreationHole | undefined {
+   const speciesId = draft?.selections.species;
+@@ -3861,7 +3861,7 @@ function draconicAncestryOption(
+ }
+ 
+ function initialProgressionHole(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): ProgressionCreationHole {
+   const classUnits = unitLibrary
+diff --git a/packages/character-creation-runtime/src/draft.ts b/packages/character-creation-runtime/src/draft.ts
+index 48e5fa46f0..8f6e08299d 100644
+--- a/packages/character-creation-runtime/src/draft.ts
++++ b/packages/character-creation-runtime/src/draft.ts
+@@ -35,7 +35,7 @@ import {
+   type SelectableStandardLanguage,
+   type SupportedAbilityScoreMethod,
+   type TwoAndOneBackgroundAbilityScoreIncreaseSelection,
+-  type UnitCatalog,
++  type CreationUnitCatalog,
+   type UnitRef,
+ } from "./types.ts";
+ import {
+@@ -798,7 +798,7 @@ function failIssue<T>(issue: CharacterDraftParseIssue): ParseResult<T> {
+ let nextDraftOrdinal = 0;
+ 
+ export function createCharacterDraft(input: {
+-  readonly unitLibrary?: UnitCatalog;
++  readonly unitLibrary?: CreationUnitCatalog;
+   readonly draftId?: CharacterDraftId;
+ }): CharacterDraft {
+   void input.unitLibrary;
+diff --git a/packages/character-creation-runtime/src/fill-reducer.ts b/packages/character-creation-runtime/src/fill-reducer.ts
+index 6bc817874d..3bdda54f8d 100644
+--- a/packages/character-creation-runtime/src/fill-reducer.ts
++++ b/packages/character-creation-runtime/src/fill-reducer.ts
+@@ -71,7 +71,7 @@ import {
+   type NonEmptyReadonlyArray,
+   type ProgressionCreationFill,
+   type ProgressionCreationHole,
+-  type UnitCatalog,
++  type CreationUnitCatalog,
+   type UnitChoiceSource,
+ } from "./types.ts";
+ 
+@@ -145,7 +145,7 @@ type LoadoutSourcedChoiceCreationHole = ChoiceCreationHole & {
+ 
+ export function fillCreationHoles(
+   input: CreationBatchFillInput & {
+-    readonly unitLibrary: UnitCatalog;
++    readonly unitLibrary: CreationUnitCatalog;
+     readonly supportProfile?: CharacterCreationSupportProfile;
+   },
+ ): CreationBatchFillResult {
+@@ -190,7 +190,7 @@ export function fillCreationHoles(
+ 
+ function acceptedCreationBatchFillResult(
+   input: CreationBatchFillInput & {
+-    readonly unitLibrary: UnitCatalog;
++    readonly unitLibrary: CreationUnitCatalog;
+     readonly supportProfile: CharacterCreationSupportProfile;
+   },
+   draft: CharacterDraft,
+@@ -210,7 +210,7 @@ function acceptedCreationBatchFillResult(
+ }
+ 
+ export function creationFillIssues(
+-  input: CreationBatchFillInput & { readonly unitLibrary: UnitCatalog },
++  input: CreationBatchFillInput & { readonly unitLibrary: CreationUnitCatalog },
+   holeIndex: CreationHoleIndex,
+ ): readonly CreationBatchFillIssue[] {
+   return acceptedCreationFills(
+@@ -224,7 +224,7 @@ export function creationFillIssues(
+ 
+ function acceptedCreationFills(
+   input: CreationBatchFillInput & {
+-    readonly unitLibrary: UnitCatalog;
++    readonly unitLibrary: CreationUnitCatalog;
+     readonly supportProfile: CharacterCreationSupportProfile;
+   },
+   holeIndex: CreationHoleIndex,
+@@ -611,7 +611,7 @@ function acceptedProgressionFill(
+   hole: ProgressionCreationHole,
+   fill: CreationFill,
+   fillIndex: FillIndex,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   AcceptedCreationFill,
+   NonEmptyReadonlyArray<CreationFillIssue>
+diff --git a/packages/character-creation-runtime/src/finalization.ts b/packages/character-creation-runtime/src/finalization.ts
+index f53f93a8e9..ceefe11882 100644
+--- a/packages/character-creation-runtime/src/finalization.ts
++++ b/packages/character-creation-runtime/src/finalization.ts
+@@ -288,6 +288,7 @@ import {
+   type FinalizedCharacterSelections,
+   type NonEmptyReadonlyArray,
+   type ToolProficiencyId,
++  type CreationUnitCatalog,
+   type UnitCatalog,
+   type LoadoutEquipmentUnitId,
+   type LoadoutSource,
+@@ -345,7 +346,7 @@ type HitPointMaximumDelta = Extract<
+ 
+ export function finalizeCharacterDraft(input: {
+   readonly draft: CharacterDraft;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile?: CharacterCreationSupportProfile;
+ }): CreationFinalizationResult {
+   const supportProfile =
+@@ -382,7 +383,7 @@ export function finalizeCharacterDraft(input: {
+ 
+ export function finalizeCharacterDecisions(input: {
+   readonly decisions: CharacterCreationDecisions;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile?: CharacterCreationSupportProfile;
+ }): Result.Result<CharacterBuild, CharacterCreationDecisionIssue> {
+   const { decisions, unitLibrary } = input;
+@@ -414,7 +415,7 @@ export function finalizeCharacterDecisions(input: {
+ 
+ function projectCreationChoiceDecisions(
+   decisions: CharacterCreationDecisions,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): Result.Result<FinalizedCharacterSelections, CharacterCreationDecisionIssue> {
+   const issue = creationDecisionSupportIssue(
+@@ -468,7 +469,7 @@ function projectCreationChoiceDecisions(
+ 
+ function creationDecisionSupportIssue(
+   decisions: CharacterCreationDecisions,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): CharacterCreationDecisionIssue | undefined {
+   const duplicatedChoices = nonEmptyReadonlyArray(
+@@ -550,7 +551,7 @@ function projectedCreationChoice(
+ 
+ function finalizeCompleteSelections(input: {
+   readonly selections: FinalizedCharacterSelections;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): Result.Result<CharacterBuild, FinalizationIssues> {
+   const { selections, unitLibrary, supportProfile } = input;
+@@ -619,7 +620,7 @@ function finalizeCompleteSelections(input: {
+ 
+ function withLegalEldritchInvocations(
+   projection: CharacterBuildProjection,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<CharacterBuildProjection, FinalizationIssues> {
+   const issues = nonEmptyReadonlyArray(
+     characterBuildFeatureUnitIds(projection, unitLibrary).flatMap(
+@@ -638,7 +639,7 @@ function withLegalEldritchInvocations(
+ 
+ function eldritchInvocationFeatureIssues(input: {
+   readonly build: CharacterBuildProjection;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly featureUnitId: UnitRecord["id"];
+ }): readonly CreationFinalizationIssue[] {
+   const feature = eldritchInvocationFeatureFacts(
+@@ -695,7 +696,7 @@ function eldritchInvocationFeatureIssues(input: {
+ }
+ 
+ function eldritchInvocationFeatureFacts(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   featureUnitId: UnitRecord["id"],
+ ) {
+   const unit = unitLibrary.getUnit(featureUnitId);
+@@ -727,7 +728,7 @@ function finalizedSelectionsAfterHoleClosure(
+ 
+ function openFinalizationHoles(input: {
+   readonly draft: Pick<CharacterDraft, "selections">;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ }): NonEmptyReadonlyArray<CreationHole> | undefined {
+   return nonEmptyReadonlyArray(
+@@ -801,7 +802,7 @@ export function finalizedSelections(
+ // runtime cannot yet project or execute.
+ export function executableSupportIssues(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
+ ): readonly CreationFinalizationIssue[] {
+   const dependencies = executableSupportDependencies(selections, unitLibrary);
+@@ -965,7 +966,7 @@ export function executableSupportIssues(
+ function multiclassPrerequisiteIssues(
+   selections: FinalizedCharacterSelections,
+   background: ExecutableSupportDependencies["background"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): readonly CreationFinalizationIssue[] {
+   const { progression } = selections;
+@@ -1016,7 +1017,7 @@ function multiclassPrerequisiteIssues(
+ 
+ function magicInitiateSpellListsAreDistinct(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): boolean {
+   const background = unitLibrary.getUnit(selections.background);
+   const backgroundFacts = Option.isSome(background)
+@@ -1071,7 +1072,7 @@ type SupportDependencyCollection<T> = {
+ 
+ function executableSupportDependencies(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): ExecutableSupportDependencies {
+   return {
+     background: backgroundSupportDependencies(selections, unitLibrary),
+@@ -1095,7 +1096,7 @@ function dependencyIssues<T>(
+ 
+ function backgroundSupportDependencies(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   { readonly scoresAfterBackground: AbilityScoreAssignment },
+   ProjectionIssues
+@@ -1143,7 +1144,7 @@ function backgroundSupportDependencies(
+ 
+ function speciesSupportDependencies(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   {
+     readonly speciesFacts: SpeciesCreationFacts;
+@@ -1179,7 +1180,7 @@ function speciesSupportDependencies(
+ 
+ function selectedFeatUnitsForFinalization(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): SupportDependencyCollection<ReadonlyMap<UnitRecord["id"], UnitRecord>> {
+   const units = new Map<UnitRecord["id"], UnitRecord>();
+   const issues: CharacterBuildProjectionIssue[] = [];
+@@ -1200,7 +1201,7 @@ function selectedFeatPrerequisitesSupported(
+   selections: FinalizedCharacterSelections,
+   scoresAfterBackground: AbilityScoreAssignment,
+   selectedFeatUnits: ReadonlyMap<UnitRecord["id"], UnitRecord>,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): boolean {
+   const choices = unitChoiceSelections(selections);
+   const selectedChoices = choices.filter(
+@@ -1344,7 +1345,7 @@ function selectedPreparedSpellsAreInSelectedSpellbook(
+ function selectedPreparedSpellsFitSpellListExpansions(
+   selections: FinalizedCharacterSelections,
+   classFactsByUnitId: ClassFactsByUnitId,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): boolean {
+   return [...classFactsByUnitId].every(([classUnitId, facts]) =>
+     preparedSpellsFitListExpansions({
+@@ -1414,7 +1415,7 @@ type ExecutableSupportSelections = {
+ 
+ function executableSupportSelections(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): Result.Result<
+   ExecutableSupportSelections,
+@@ -1513,7 +1514,7 @@ function speciesChoiceFactsIssue(
+ export function parseCharacterBuildSpeciesChoiceFacts(input: {
+   readonly species: UnitRecord["id"];
+   readonly value: unknown;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): Result.Result<
+   CharacterBuildSpeciesChoiceFacts | undefined,
+   CharacterBuildSpeciesChoiceFactsIssue
+@@ -1651,7 +1652,7 @@ function finalizedSpeciesChoiceFacts(
+   >,
+   species: UnitRecord,
+   speciesFacts: SpeciesCreationFacts,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   CharacterBuildSpeciesChoiceFacts | undefined,
+   FinalizationIssues
+@@ -1755,7 +1756,7 @@ function isSpeciesLineageChoiceSource(
+ function speciesTraitChoiceSource(
+   species: UnitRecord,
+   speciesFacts: SpeciesCreationFacts,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<SpeciesTraitChoiceSource | undefined, FinalizationIssues> {
+   const traits = traverseValidation(
+     Object.values(speciesFacts.traits),
+@@ -2338,7 +2339,7 @@ export function isSupportedFinalizableProgression(
+ 
+ export function isSupportedBackgroundAbilityScoreIncrease(
+   selection: BackgroundAbilityScoreIncreaseSelection,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   backgroundUnitId: UnitRecord["id"],
+   baseScores: AbilityScoreAssignment,
+ ): boolean {
+@@ -2370,7 +2371,7 @@ export function isSupportedBackgroundAbilityScoreIncrease(
+ 
+ function allClassFactsForFinalization(
+   progression: CharacterProgression,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<ClassFactsByUnitId, ProjectionIssues> {
+   return Result.map(
+     traverseValidation(progressionClassUnitIds(progression), (classUnitId) =>
+@@ -2382,7 +2383,7 @@ function allClassFactsForFinalization(
+ 
+ function classFactsForSupport(
+   progression: CharacterProgression,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): SupportDependencyCollection<ClassFactsByUnitId> {
+   const entries: Array<readonly [UnitRecord["id"], ClassCreationFacts]> = [];
+   const issues: CharacterBuildProjectionIssue[] = [];
+@@ -2395,7 +2396,7 @@ function classFactsForSupport(
+ }
+ 
+ function classFactsEntryForFinalization(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   classUnitId: UnitRecord["id"],
+ ): Result.Result<
+   readonly [UnitRecord["id"], ClassCreationFacts],
+@@ -2447,7 +2448,7 @@ function fixedProficiencySubjects(
+ function characterBuildOriginFacts(
+   selections: FinalizedCharacterSelections,
+   progression: CharacterProgression,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   {
+     readonly classFactsByUnitId: ClassFactsByUnitId;
+@@ -2478,7 +2479,7 @@ function characterBuildOriginFacts(
+ 
+ function characterBuildClassFacts(
+   progression: CharacterProgression,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<ClassFactsByUnitId, FinalizationIssues> {
+   const facts = allClassFactsForFinalization(progression, unitLibrary);
+   if (Result.isFailure(facts)) return Result.fail(facts.failure);
+@@ -2496,7 +2497,7 @@ function characterBuildClassFacts(
+ 
+ function characterBuildBackgroundFacts(
+   backgroundUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<CharacterDefinitionBackgroundFacts, FinalizationIssues> {
+   const unit = unitForFinalization(unitLibrary, backgroundUnitId, "background");
+   if (Result.isFailure(unit)) return Result.fail([unit.failure]);
+@@ -2515,7 +2516,7 @@ function characterBuildBackgroundFacts(
+ 
+ function characterBuildSpeciesFacts(
+   speciesUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   {
+     readonly unit: Extract<UnitRecord, { readonly kind: "species" }>;
+@@ -2548,7 +2549,7 @@ function characterBuildScoresAndProgression(
+   selections: FinalizedCharacterSelections,
+   progression: CharacterProgression,
+   backgroundFacts: CharacterDefinitionBackgroundFacts,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<CharacterBuildScoresAndProgression, FinalizationIssues> {
+   const backgroundScores = applyBackgroundAbilityScoreIncrease(
+     selections.abilityScoreGeneration.assignedScores,
+@@ -2628,7 +2629,7 @@ function abilityScoreIncreasesThrough(
+ function classFeatureAbilityScoreIncreaseAcquisitions(input: {
+   readonly selections: FinalizedCharacterSelections;
+   readonly progression: CharacterProgression;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): Result.Result<
+   readonly ClassFeatureAbilityScoreIncreaseAcquisition[],
+   FinalizationIssues
+@@ -2680,7 +2681,7 @@ function classFeatureAbilityScoreIncreaseAcquisitions(input: {
+ 
+ type CharacterBuildProjectionInput = {
+   readonly supportedSelections: ExecutableSupportSelections;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly supportProfile: CharacterCreationSupportProfile;
+ };
+ 
+@@ -2832,7 +2833,7 @@ function buildCharacterBuild(
+ function finalizedMagicInitiateSpellAccesses(
+   selections: FinalizedCharacterSelections,
+   features: readonly CharacterBuildFeature[],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly CharacterBuildMagicInitiateSpellAccess[] {
+   const selectedFeatUnitIds = [
+     ...(() => {
+@@ -2863,7 +2864,7 @@ function finalizedMagicInitiateSpellAccesses(
+ function finalizedMagicInitiateSpellAccessForFeat(input: {
+   readonly selections: FinalizedCharacterSelections;
+   readonly featUnitId: UnitRecord["id"];
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): readonly CharacterBuildMagicInitiateSpellAccess[] {
+   const featUnit = input.unitLibrary.getUnit(input.featUnitId);
+   if (Option.isNone(featUnit)) return [];
+@@ -3131,7 +3132,7 @@ export function characterBuildHitPoints(
+     CharacterBuild,
+     "progression" | "species" | "abilityScores" | "equipment" | "features"
+   >,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<CharacterBuildHitPoints, ProjectionIssues> {
+   const classFactsByUnitId = allClassFactsForFinalization(
+     build.progression,
+@@ -3219,7 +3220,7 @@ export function characterBuildHitPoints(
+ 
+ function hitPointMaximumGrantBonusTotal(
+   build: Pick<CharacterBuild, "progression" | "species" | "features">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<number, ProjectionIssues> {
+   let total = 0;
+   const issues: CharacterBuildProjectionIssue[] = [];
+@@ -3258,7 +3259,7 @@ type HitPointMaximumGrantProjection = {
+ 
+ function hitPointMaximumGrantBonusForSourceUnit(input: {
+   readonly build: Pick<CharacterBuild, "progression">;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly sourceUnitId: UnitRecord["id"];
+ }): HitPointMaximumGrantProjection {
+   const unit = input.unitLibrary.getUnit(input.sourceUnitId);
+@@ -3390,7 +3391,7 @@ export function characterBuildProficiencies(
+     CharacterBuild,
+     "progression" | "background" | "proficiencyChoices"
+   >,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<CharacterBuildProficiencies, ProjectionIssues> {
+   const classFactsByUnitId = allClassFactsForFinalization(
+     build.progression,
+@@ -3517,7 +3518,7 @@ export function characterBuildProficiencies(
+ 
+ export function characterBuildArmorTraining(
+   build: Pick<CharacterBuild, "progression" | "proficiencyChoices">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<readonly ArmorTrainingCategory[], ProjectionIssues> {
+   const classFactsByUnitId = allClassFactsForFinalization(
+     build.progression,
+@@ -3574,7 +3575,7 @@ export function characterBuildFeatureUnitIds(
+   build: Pick<CharacterBuild, "features"> & {
+     readonly progression: CharacterProgression;
+   },
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly UnitRecord["id"][] {
+   const selectedClassChoiceUnitIds = build.features.flatMap((feature) =>
+     feature.kind === "selectedClassChoice" ? [feature.unitId] : [],
+@@ -3604,7 +3605,7 @@ export function characterBuildFeatureUnitIds(
+ function selectedSubclassFeatureGrantUnitIds(input: {
+   readonly build: { readonly progression: CharacterProgression };
+   readonly selectedClassChoiceUnitIds: readonly UnitRecord["id"][];
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): readonly UnitRecord["id"][] {
+   return input.selectedClassChoiceUnitIds.flatMap((unitId) => {
+     const unit = input.unitLibrary.getUnit(unitId);
+@@ -3636,7 +3637,7 @@ function classUnitIdForSubclass(input: {
+     UnitRecord,
+     { readonly kind: "subclass" }
+   >["className"];
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): UnitRecord["id"] | undefined {
+   return progressionClassUnitIds(input.build.progression).find(
+     (classUnitId) => {
+@@ -3656,7 +3657,7 @@ type FinalizedClassFeatureLanguagesInput = Pick<
+ > & {
+   readonly progression: CharacterProgression;
+   readonly unitChoices: readonly UnitChoiceSelection[];
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ };
+ 
+ function finalizedClassFeatureLanguages(
+@@ -3684,7 +3685,7 @@ export function classFeatureLanguagesOfFeatures(input: {
+   readonly ownedLanguages: readonly CharacterBuildClassFeatureLanguage["language"][];
+   readonly ownedGrantedLanguage: "issue" | "skip";
+   readonly unitChoices: readonly UnitChoiceSelection[];
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): Result.Result<
+   readonly CharacterBuildClassFeatureLanguage[],
+   ProjectionIssues
+@@ -3920,7 +3921,7 @@ export function characterBuildSpellcastingSlotCapacity(
+ 
+ export function allFinalizedChoicesSupported(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
+ ): boolean {
+   const context = finalizedChoiceSupportContext(
+@@ -3949,7 +3950,7 @@ export function allFinalizedChoicesSupported(
+ 
+ function finalizedChoiceSupportContext(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ) {
+   const selectedClassUnitId = startingClassUnitId(selections.progression);
+@@ -4030,7 +4031,7 @@ function finalizedChoiceSupportContext(
+ 
+ function finalizedChoiceSupportClassFacts(
+   classUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ) {
+   const unit = unitLibrary.getUnit(classUnitId);
+   if (Option.isNone(unit)) return undefined;
+@@ -4042,7 +4043,7 @@ function finalizedChoiceSupportClassFacts(
+ 
+ function finalizedChoiceSupportBackgroundFacts(
+   backgroundUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ) {
+   const unit = unitLibrary.getUnit(backgroundUnitId);
+   if (Option.isNone(unit)) return undefined;
+@@ -4210,7 +4211,7 @@ type SupportedFinalizationChoiceHoleInput = {
+   readonly classFacts: ClassCreationFacts;
+   readonly classFactsByUnitId: ClassFactsByUnitId;
+   readonly backgroundFacts: CharacterDefinitionBackgroundFacts;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly classEquipmentHole: UnitChoiceCreationHole;
+   readonly backgroundEquipmentHole: UnitChoiceCreationHole;
+   readonly supportProfile: CharacterCreationSupportProfile;
+@@ -4632,7 +4633,7 @@ function selectedSpeciesOriginFeatUnitIds(
+ function selectedSubclassFeatureGrantChoiceHoles(input: {
+   readonly selections: FinalizedCharacterSelections;
+   readonly classFactsByUnitId: ClassFactsByUnitId;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): readonly UnitChoiceCreationHole[] {
+   return [...input.classFactsByUnitId].flatMap(([classUnitId, facts]) => {
+     const classLevel = classLevelForUnit(
+@@ -4752,7 +4753,7 @@ function multiclassProficiencyChoiceHole(
+ 
+ function selectedFeatAbilityScoreChoiceHoles(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly UnitChoiceCreationHole[] {
+   return unitChoiceSelections(selections).flatMap((selection) => {
+     if (selection.source.choiceKey !== CLASS_FEATURE_FEAT_CHOICE_KEY) {
+@@ -4880,7 +4881,7 @@ function supportedStartingEquipmentChoice(
+ 
+ function isSupportedEquipmentSelection(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
+ ): boolean {
+   const supportedUnitIds = supportedPurchasableEquipmentUnitIdsForClass(
+@@ -4904,7 +4905,7 @@ function supportedEquipmentUnitIdsAreSupported(
+ 
+ function isSupportedStartingCurrencyEquipmentSelection(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): boolean {
+   if (selections.equipment.selectedUnitIds.length === 0) return true;
+ 
+@@ -4954,7 +4955,7 @@ export function characterBuildUnitRefs(
+     | "spellcasting"
+     | "magicInitiateSpellAccesses"
+   >,
+-  unitLibrary?: UnitCatalog,
++  unitLibrary?: CreationUnitCatalog,
+ ): readonly UnitRef[] {
+   const derivedFeatureUnitIds =
+     unitLibrary === undefined
+@@ -5039,7 +5040,7 @@ function huntersPreySelectedOption(
+ 
+ function characterBuildDerivedFeatureUnitIds(
+   build: Pick<CharacterBuild, "progression" | "background" | "species">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly UnitRecord["id"][] {
+   return [
+     ...progressionClassUnitIds(build.progression).flatMap((classUnitId) => {
+@@ -5061,7 +5062,7 @@ function characterBuildDerivedFeatureUnitIds(
+ 
+ function characterBuildSelectedSubclassFeatureUnitIds(
+   build: Pick<CharacterBuild, "progression" | "features">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly UnitRecord["id"][] {
+   return build.features.flatMap((feature) => {
+     if (feature.kind !== "selectedClassChoice") return [];
+@@ -5097,7 +5098,7 @@ function characterBuildSelectedSubclassFeatureUnitIds(
+ 
+ function backgroundOriginFeatUnitIds(
+   build: Pick<CharacterBuild, "background">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly UnitRecord["id"][] {
+   const unit = unitLibrary.getUnit(build.background);
+   if (Option.isNone(unit)) return [];
+@@ -5112,7 +5113,7 @@ function backgroundOriginFeatUnitIds(
+ // "When you reach character level 5").
+ function speciesTraitUnitIds(
+   build: Pick<CharacterBuild, "species" | "progression">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly UnitRecord["id"][] {
+   const unit = unitLibrary.getUnit(build.species);
+   if (Option.isNone(unit)) return [];
+@@ -5135,7 +5136,7 @@ function speciesTraitUnitIds(
+ 
+ function speciesTraitUnitIdsForHitPointProjection(
+   build: Pick<CharacterBuild, "species">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<readonly UnitRecord["id"][], CharacterBuildProjectionIssue> {
+   const speciesUnit = unitForFinalization(
+     unitLibrary,
+@@ -5250,7 +5251,7 @@ function selectedSorcererMetamagicOptionFeatures(input: {
+  */
+ export function classFeatureAcquisitionOptionFeatures(
+   unitChoices: readonly UnitChoiceSelection[],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly CharacterBuildFeature[] {
+   return unitChoices.flatMap((selection): readonly CharacterBuildFeature[] => {
+     const mechanics = classFeatureAcquisitionChoiceMechanicsForSource(
+@@ -5310,7 +5311,7 @@ function classFeatureOptionFeature(
+ 
+ export function finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures(
+   unitChoices: readonly UnitChoiceSelection[],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<readonly CharacterBuildFeature[], ProjectionIssues> {
+   const features: CharacterBuildFeature[] = [];
+   const issues: CharacterBuildProjectionIssue[] = [];
+@@ -5409,7 +5410,7 @@ function fixedModifyRollAbilityFilter(
+ // KERNEL-COVERAGE: runtime-owner CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION
+ export function finalizedBuildEquipment(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<CharacterBuildEquipment, ProjectionIssues> {
+   return finalizedBuildEquipmentForSupportedLoadoutChoices(
+     selections,
+@@ -5422,7 +5423,7 @@ export function finalizedBuildEquipment(
+ function finalizedBuildEquipmentForSupportedLoadoutChoices(
+   selections: FinalizedCharacterSelections,
+   loadoutChoices: readonly LoadoutChoiceSelection[],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   supportProfile: CharacterCreationSupportProfile,
+ ): Result.Result<CharacterBuildEquipment, ProjectionIssues> {
+   const loadout = loadoutChoices.reduce<CharacterBuildLoadout>(
+@@ -5637,7 +5638,7 @@ function startingCurrencyCopperPieces(
+ 
+ function finalizedStartingEquipment(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   {
+     readonly items: readonly CharacterBuildOwnedEquipmentItem[];
+@@ -5746,7 +5747,7 @@ type StartingEquipmentChoiceForBuild = {
+ 
+ function startingEquipmentChoiceForBuild(input: {
+   readonly selections: FinalizedCharacterSelections;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly sourceUnitId: UnitRecord["id"];
+   readonly lookupRole: CreationFinalizationLookupUnitRole;
+   readonly definitionKind: "class" | "background";
+@@ -5790,7 +5791,7 @@ function startingEquipmentChoiceForBuild(input: {
+ 
+ function startingEquipmentChoicesForBuild(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   startingClassId: UnitRecord["id"],
+ ): Result.Result<
+   readonly [StartingEquipmentChoiceForBuild, StartingEquipmentChoiceForBuild],
+@@ -5876,14 +5877,14 @@ type ClassSpellcastingSourceInput = {
+   readonly classFacts: ClassCreationFacts;
+   readonly classLevel: number;
+   readonly unitChoices: readonly UnitChoiceSelection[];
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ };
+ 
+ export function finalizedBuildSpellcasting(input: {
+   readonly classFactsByUnitId: ClassFactsByUnitId;
+   readonly selections: FinalizedCharacterSelections;
+   readonly supportedSelections: ExecutableSupportSelections;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+ }): Result.Result<CharacterBuildSpellcasting | undefined, FinalizationIssues> {
+   const projections = [...input.classFactsByUnitId].flatMap(
+     ([classUnitId, classFacts]) => {
+@@ -6068,7 +6069,7 @@ function singlePactMagicSlotPool(
+ /* v8 ignore stop -- @preserve */
+ 
+ function ownedEquipmentDefaultSlot(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   unitId: UnitRecord["id"],
+ ): CharacterEquipmentItemSlot {
+   const unit = unitLibrary.getUnit(unitId);
+@@ -6229,7 +6230,7 @@ function noUnprojectedSurfaceReadIssueFields(
+ function noUnprojectedSurfaceReadIssueFields(): void {}
+ 
+ function unitForFinalization(
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   unitId: UnitRecord["id"],
+   role: CreationFinalizationLookupUnitRole,
+ ): Result.Result<UnitRecord, CharacterBuildProjectionIssue> {
+@@ -6397,7 +6398,7 @@ function skillsFromChoiceSelection(
+ 
+ function selectedBuildProficiencyChoiceSubjects(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   readonly CharacterBuildProficiencyChoiceSubject[],
+   ProjectionIssues
+@@ -6533,7 +6534,7 @@ function finalizedBuildSurfaceToolProficiencyIds(
+ 
+ function decodedUnitProficiencySubjects(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): Result.Result<
+   readonly CharacterBuildProficiencyChoiceSubject[],
+   ProjectionIssues
+@@ -6616,7 +6617,7 @@ function decodedUnitProficiencySubjects(
+ function expertiseSubjectsForSelection(
+   selection: UnitChoiceSelection,
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly CharacterBuildProficiencyChoiceSubject[] {
+   const skillSource = grantExpertiseSkillSourceForSelection(
+     selection,
+@@ -6652,7 +6653,7 @@ function expertiseSubjectsForSelection(
+ 
+ function selectedSkillProficiencies(
+   selections: FinalizedCharacterSelections,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+   shouldIgnoreSelection: (
+     selection: CharacterChoiceSelection,
+   ) => boolean = doNotIgnoreSelection,
+@@ -6776,14 +6777,14 @@ function toolProficienciesFromChoiceSelection(
+ 
+ function isGrantExpertiseSelection(
+   selection: UnitChoiceSelection,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): boolean {
+   return grantExpertiseSkillSourceForSelection(selection, unitLibrary) != null;
+ }
+ 
+ function backgroundSkillProficiencies(
+   backgroundUnitId: UnitRecord["id"],
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly Skill[] {
+   const backgroundUnit = unitLibrary.getUnit(backgroundUnitId);
+   /* v8 ignore start -- @preserve -- Supported finalized selections resolve their admitted background id and readable facts in this catalog. */
+@@ -6804,7 +6805,7 @@ type ClassFeatureAcquisitionChoiceMechanics = Extract<
+ 
+ function classFeatureAcquisitionChoiceMechanicsForSource(
+   source: Pick<UnitChoiceSelection["source"], "unitId" | "choiceKey">,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): ClassFeatureAcquisitionChoiceMechanics | undefined {
+   const feature = unitLibrary.getUnit(source.unitId);
+   if (Option.isNone(feature)) {
+@@ -6828,7 +6829,7 @@ function classFeatureAcquisitionChoiceMechanicsForSource(
+ 
+ export function classFeatureAcquisitionFixedProficiencySubjects(
+   selection: UnitChoiceSelection,
+-  unitLibrary: UnitCatalog,
++  unitLibrary: CreationUnitCatalog,
+ ): readonly ParsedProficiencyGrantSubject[] {
+   const mechanics = classFeatureAcquisitionChoiceMechanicsForSource(
+     selection.source,
+diff --git a/packages/character-creation-runtime/src/hole-factories.ts b/packages/character-creation-runtime/src/hole-factories.ts
+index db80dbc0cc..c331ddab00 100644
+--- a/packages/character-creation-runtime/src/hole-factories.ts
++++ b/packages/character-creation-runtime/src/hole-factories.ts
+@@ -207,7 +207,9 @@ export function holeIdForSource(source: CreationHoleSource): CreationHoleId {
+   );
+ }
+ 
+-export function unitOption(unit: UnitRecord): CreationChoiceOption {
++export function unitOption(
++  unit: Pick<UnitRecord, "id" | "name">,
++): CreationChoiceOption {
+   return {
+     optionId: creationChoiceOptionId(unit.id),
+     label: unit.name,
+diff --git a/packages/character-creation-runtime/src/supported-progression-fill.test-support.ts b/packages/character-creation-runtime/src/supported-progression-fill.test-support.ts
+index 015ee9f787..d41282082b 100644
+--- a/packages/character-creation-runtime/src/supported-progression-fill.test-support.ts
++++ b/packages/character-creation-runtime/src/supported-progression-fill.test-support.ts
+@@ -1,3 +1,4 @@
++import type { CreationUnitCatalog } from "./types.ts";
+ import { Match, Option, Result } from "effect";
+ import { ABILITIES } from "@dnd/shared/game-facts";
+ import type { AbilityScoreAssignment as RawAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
+@@ -581,7 +582,7 @@ export function progressionFillClassPath(
+ 
+ type CreationDraftFillInput = {
+   readonly draftId: string;
+-  readonly unitLibrary: UnitCatalog;
++  readonly unitLibrary: CreationUnitCatalog;
+   readonly fillForHole: (hole: CreationHole) => CreationFill;
+   readonly selectLoadout?: (source: LoadoutSource) => boolean;
+   readonly supportProfile?: CharacterCreationSupportProfile;
+diff --git a/packages/character-creation-runtime/src/types.ts b/packages/character-creation-runtime/src/types.ts
+index dd42af9d9a..e40312fcca 100644
+--- a/packages/character-creation-runtime/src/types.ts
++++ b/packages/character-creation-runtime/src/types.ts
+@@ -55,6 +55,7 @@ import type {
+ } from "@dnd/surface/surface/character-creation-readers";
+ import type {
+   Ability,
++  AuthoredUnitFacts,
+   ActivationResource,
+   ArmorTrainingCategory,
+   ClassSpellcastingCreation,
+@@ -87,6 +88,7 @@ import type {
+ 
+ export { SUPPORTED_ABILITY_SCORE_METHODS, abilityScoreAssignment };
+ export type { SupportedAbilityScoreMethod };
++export type CreationUnitCatalog = UnitCatalog<AuthoredUnitFacts>;
+ export type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
+ 
+ export type CreationSessionId = string & Brand.Brand<"CreationSessionId">;
+diff --git a/packages/surface/src/surface/character-creation-readers.ts b/packages/surface/src/surface/character-creation-readers.ts
+index 5b4f90cf27..e5378b1fac 100644
+--- a/packages/surface/src/surface/character-creation-readers.ts
++++ b/packages/surface/src/surface/character-creation-readers.ts
+@@ -1,5 +1,7 @@
+ import type {
+   Ability,
++  AuthoredUnitFacts,
++  AuthoredUnitFactsOf,
+   ArmorTrainingCategory,
+   BackgroundAbilityScoreIncrease,
+   BackgroundRecord,
+@@ -39,7 +41,9 @@ export type UnitReaderResult<T> =
+       readonly issues: readonly [SurfaceReadIssue, ...SurfaceReadIssue[]];
+     };
+ 
+-type CommonClassCreationFacts<TClassRecord extends ClassRecord> = {
++type CommonClassCreationFacts<
++  TClassRecord extends AuthoredUnitFactsOf<"class">,
++> = {
+   readonly recordId: TClassRecord["id"];
+   readonly className: TClassRecord["className"];
+   readonly primaryAbilities: PrimaryAbilityExpression;
+@@ -163,7 +167,7 @@ export type OrcSpeciesCreationFacts = SpeciesCreationFacts & {
+ };
+ 
+ export function readClassCreationFacts(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<ClassCreationFacts> {
+   if (unit.kind !== "class") {
+     return unsupportedKind(unit, "class");
+@@ -172,7 +176,9 @@ export function readClassCreationFacts(
+   return { tag: "readable", value: classCreationFacts(unit) };
+ }
+ 
+-export function classCreationFacts(unit: ClassRecord): ClassCreationFacts {
++export function classCreationFacts(
++  unit: AuthoredUnitFactsOf<"class">,
++): ClassCreationFacts {
+   if (isWizardSpellcastingClassRecord(unit)) {
+     return {
+       ...readCommonClassCreationFacts(unit),
+@@ -191,17 +197,17 @@ export function classCreationFacts(unit: ClassRecord): ClassCreationFacts {
+ }
+ 
+ function isWizardSpellcastingClassRecord(
+-  unit: ClassRecord,
+-): unit is WizardClassRecord {
++  unit: AuthoredUnitFactsOf<"class">,
++): unit is Extract<AuthoredUnitFactsOf<"class">, { className: "wizard" }> {
+   return (
+     "spellcasting" in unit &&
+     unit.spellcasting?.kind === "wizard_spellcasting_creation"
+   );
+ }
+ 
+-function readCommonClassCreationFacts<TClassRecord extends ClassRecord>(
+-  unit: TClassRecord,
+-): CommonClassCreationFacts<TClassRecord> {
++function readCommonClassCreationFacts<
++  TClassRecord extends AuthoredUnitFactsOf<"class">,
++>(unit: TClassRecord): CommonClassCreationFacts<TClassRecord> {
+   return {
+     recordId: unit.id,
+     className: unit.className,
+@@ -223,7 +229,7 @@ function readCommonClassCreationFacts<TClassRecord extends ClassRecord>(
+ }
+ 
+ export function readBackgroundCreationFacts(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<BackgroundCreationFacts> {
+   if (unit.kind !== "background") {
+     return unsupportedKind(unit, "background");
+@@ -236,7 +242,7 @@ export function readBackgroundCreationFacts(
+ }
+ 
+ export function backgroundCreationFacts(
+-  unit: BackgroundRecord,
++  unit: AuthoredUnitFactsOf<"background">,
+ ): BackgroundCreationFacts {
+   return {
+     recordId: unit.id,
+@@ -249,7 +255,7 @@ export function backgroundCreationFacts(
+ }
+ 
+ export function readSubclassCreationFacts(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<SubclassCreationFacts> {
+   if (unit.kind !== "subclass") {
+     return unsupportedKind(unit, "subclass");
+@@ -262,7 +268,7 @@ export function readSubclassCreationFacts(
+ }
+ 
+ export function subclassCreationFacts(
+-  unit: SubclassRecord,
++  unit: AuthoredUnitFactsOf<"subclass">,
+ ): SubclassCreationFacts {
+   return {
+     recordId: unit.id,
+@@ -272,7 +278,7 @@ export function subclassCreationFacts(
+ }
+ 
+ export function readMagicInitiateSpellAccessSourceFacts(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<MagicInitiateSpellAccessSourceFacts> {
+   if (unit.kind !== "feat" || unit.mechanics.family !== "magic_initiate") {
+     return {
+@@ -300,7 +306,7 @@ export function readMagicInitiateSpellAccessSourceFacts(
+ }
+ 
+ export function readSpeciesCreationFacts(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<SpeciesCreationFacts> {
+   if (unit.kind !== "species") {
+     return unsupportedKind(unit, "species");
+@@ -313,7 +319,7 @@ export function readSpeciesCreationFacts(
+ }
+ 
+ export function speciesCreationFacts(
+-  unit: SpeciesRecord,
++  unit: AuthoredUnitFactsOf<"species">,
+ ): SpeciesCreationFacts {
+   if ("draconicAncestry" in unit) {
+     return {
+@@ -338,7 +344,7 @@ export function speciesCreationFacts(
+ }
+ 
+ export function readOrcSpeciesCreationFacts(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+ ): UnitReaderResult<OrcSpeciesCreationFacts> {
+   if (unit.kind !== "species" || unit.species !== "orc") {
+     return unsupportedKind(unit, "species");
+@@ -350,7 +356,9 @@ export function readOrcSpeciesCreationFacts(
+   };
+ }
+ 
+-function readOrcSpeciesRecord(unit: OrcSpeciesRecord): OrcSpeciesCreationFacts {
++function readOrcSpeciesRecord(
++  unit: Extract<AuthoredUnitFactsOf<"species">, { species: "orc" }>,
++): OrcSpeciesCreationFacts {
+   return {
+     recordId: unit.id,
+     species: unit.species,
+@@ -362,7 +370,7 @@ function readOrcSpeciesRecord(unit: OrcSpeciesRecord): OrcSpeciesCreationFacts {
+ }
+ 
+ function unsupportedKind(
+-  unit: UnitRecord,
++  unit: AuthoredUnitFacts,
+   expectedKind:
+     | ClassRecord["kind"]
+     | SubclassRecord["kind"]
+diff --git a/packages/surface/src/surface/types.ts b/packages/surface/src/surface/types.ts
+index 86b98a858a..7ae7f8139b 100644
+--- a/packages/surface/src/surface/types.ts
++++ b/packages/surface/src/surface/types.ts
+@@ -20,6 +20,13 @@ import type {
+   UnitRecord,
+ } from "./schema-nonspell.ts";
+ 
++export type AuthoredUnitFacts = Schema.Schema.Type<
++  typeof SurfaceSchema.CollectionOwnedUnitRecordSchema
++>;
++
++export type AuthoredUnitFactsOf<Kind extends AuthoredUnitFacts["kind"]> =
++  Extract<AuthoredUnitFacts, { readonly kind: Kind }>;
++
+ export type { SrdSurface, SrdUnitRecord } from "./srd-surface-types.ts";
+ export type { SrdProvenance } from "./srd-provenance.ts";
+ 
+diff --git a/packages/surface/src/surface/unit-catalog-core.ts b/packages/surface/src/surface/unit-catalog-core.ts
+index 6004f675c4..950d0f60d1 100644
+--- a/packages/surface/src/surface/unit-catalog-core.ts
++++ b/packages/surface/src/surface/unit-catalog-core.ts
+@@ -3,6 +3,7 @@ import { UnitId as UnitIdSchema } from "@dnd/shared/game-facts";
+ import type {
+   ArmorRecord,
+   ArmorTemplateRecord,
++  AuthoredUnitFacts,
+   MagicEquipmentVariant,
+   MasteryRecord,
+   ShieldRecord,
+@@ -61,6 +62,22 @@ export type InstalledUnit =
+       readonly record: MushroomUnit;
+     };
+ 
++export function installedUnitFactsView(
++  catalog: UnitCatalog<InstalledUnit>,
++): UnitCatalog<AuthoredUnitFacts> {
++  return {
++    getUnit: (id) => Option.map(catalog.getUnit(id), installedUnitFacts),
++    listUnits: () => catalog.listUnits().map(installedUnitFacts),
++    requireUnit: (id) => installedUnitFacts(catalog.requireUnit(id)),
++  };
++}
++
++function installedUnitFacts(entry: InstalledUnit): AuthoredUnitFacts {
++  if (entry.owner === "mushroom-playbook") return entry.record;
++  const { provenance: _provenance, ...facts } = entry.record;
++  return facts;
++}
++
+ type InstalledRecordLocation = {
+   readonly owner: InstalledUnit["owner"];
+   readonly family: "unit" | "statBlock";
