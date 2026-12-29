@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { currentInterruptCheckpoint } from "../battle-reducer/battle-snapshot.ts";
 import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
 import {
+  battlePendingTransactionEnvelopeForSession,
   settleBattleRuntimeTransaction,
   settleBattleRuntimeTransactionWithProcedure,
   type BattleRuntimeTransactionResult,
@@ -333,4 +334,54 @@ test("selected Ready Ray does not publish unsupported Deflect Energy while Cutti
     sameSession: after.resolution.session === hit.resolution.session,
     ...defenseView(after),
   }).toEqual({ refused: true, sameSession: true, ...before });
+  if (after.tag !== "invalid" || after.transaction === null)
+    throw new Error("Expected a refused modifier with a usable retry.");
+  expect(after.resolution.reason).toBe("unsupportedActOption");
+  const beforePair = transactionNextAnswerForTest(hit);
+  expect(
+    battlePendingTransactionEnvelopeForSession(
+      after.transaction,
+      after.resolution.session,
+    ),
+  ).toEqual(
+    battlePendingTransactionEnvelopeForSession(
+      beforePair.transaction,
+      beforePair.session,
+    ),
+  );
+
+  const declined = settleBattleRuntimeTransaction({
+    session: after.resolution.session,
+    transaction: after.transaction,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(window.decisionHole, {
+        kind: "decline",
+        responderId: monk,
+      }),
+    },
+  });
+  expect(defenseView(declined)).toEqual({
+    ...before,
+    reactionChoices: [`${bard}:attackRollReduction`],
+  });
+  const bardWindow = declined.resolution.envelope.frontier;
+  if (bardWindow.kind !== "interruptDecision")
+    throw new Error("Expected Cutting Words to remain available.");
+  const damage = settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(declined),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(bardWindow.decisionHole, {
+        kind: "decline",
+        responderId: bard,
+      }),
+    },
+  });
+  transactionHoleForTest(damage, "rolledDice");
+  expect(defenseView(damage)).toEqual({
+    ...before,
+    question: "holes",
+    reactionChoices: [],
+  });
 });

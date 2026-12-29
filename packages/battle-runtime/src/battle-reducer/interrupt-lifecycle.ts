@@ -248,6 +248,15 @@ function resolveAdmittedInterruptModifier(
       ),
     );
   }
+  if (readiedSpellReplayRejectsDamageReduction(frame, currentChoice)) {
+    return withoutInterruptRoute(
+      invalidResult(
+        input.state,
+        "unsupportedActOption",
+        "This Ready spell release cannot carry an attack damage reduction past the defense window.",
+      ),
+    );
+  }
   const sightIssue = reactionSightIssue({
     state: input.state,
     choice: currentChoice,
@@ -269,6 +278,19 @@ function resolveAdmittedInterruptModifier(
     result.tag === "invalid"
       ? invalidResult(input.state, result.reason, result.message)
       : result,
+  );
+}
+
+function readiedSpellReplayRejectsDamageReduction(
+  frame: BattleInterruptCheckpoint,
+  choice: BattleInterruptProcedureModifierChoice,
+): boolean {
+  return (
+    choice.modifier.kind === "attackDamageReduction" &&
+    frame.trigger === "attackHit" &&
+    frame.continuation.kind === "replay" &&
+    frame.continuation.subject.tag === "runtimeCommand" &&
+    frame.continuation.subject.command === "releaseReadiedSpell"
   );
 }
 
