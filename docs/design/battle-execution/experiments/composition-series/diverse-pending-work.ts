@@ -54,13 +54,13 @@ function* cureWounds(prompt: string) {
   return yield* heal("target", first + second + 2);
 }
 
-const weaponAttack: Attack = {
+const shortbowAttack: Attack = {
   id: "swing",
   attacker: "striker",
   target: "target",
-  bonus: 8,
-  flatDamage: 0,
-  baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
+  bonus: 7,
+  flatDamage: 3,
+  baseDamage: { name: "shortbow", dice: { count: 1, sides: 6 } },
 };
 
 function falling(cureFirst: boolean) {
@@ -146,7 +146,7 @@ function healingAndRebuke(choice: "no prior cure" | "decline" | "accept") {
     : [parentDamage];
   const questions: Question[] = [];
   if (cureFirst) questions.push([earlierCure, [3, 2]]);
-  questions.push(["swing attack", [8]], ["swing damage weapon", [4]]);
+  questions.push(["swing attack", [9]], ["swing damage shortbow", [1]]);
   if (cureFirst) {
     questions.push([
       "swing Hellish Rebuke?",
@@ -187,7 +187,7 @@ function healingAndRebuke(choice: "no prior cure" | "decline" | "accept") {
 
   function* procedure() {
     if (cureFirst) yield* cureWounds(earlierCure);
-    yield* resolveAttack(weaponAttack, [], () => undefined);
+    yield* resolveAttack(shortbowAttack, [], () => undefined);
     return yield* cureWounds(laterCure);
   }
 
@@ -231,7 +231,7 @@ function shieldAndExtraAttack(secondHits: boolean) {
   if (secondHits) {
     questions.push(
       ["second Fire's Burn?", true],
-      ["second damage weapon", [4]],
+      ["second damage shortbow", [1]],
       ["second damage Fire's Burn", [7]],
     );
   }
@@ -239,12 +239,12 @@ function shieldAndExtraAttack(secondHits: boolean) {
   function* procedure() {
     // The admitted Attack action supplies the two weapon attacks on one turn.
     const first = yield* resolveAttack(
-      { ...weaponAttack, id: "first" },
+      { ...shortbowAttack, id: "first", bonus: 8 },
       rules,
       () => true,
     );
     const second = yield* resolveAttack(
-      { ...weaponAttack, id: "second" },
+      { ...shortbowAttack, id: "second", bonus: 8 },
       rules,
       () => true,
     );
@@ -370,7 +370,7 @@ const sets: readonly MechanicSet[] = [
     layer: "shared ordered hit",
     mechanics: [
       ["attack", 1],
-      ["extraAttack", 5],
+      ["sameTurnAttacks", 1],
       ["shield", 1],
       ["burn", 1],
     ],
