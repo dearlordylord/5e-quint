@@ -11,6 +11,48 @@ provocation. B keeps the same Ready Action and spends one
 Reaction to move. C's Reaction remains available.
 [Ready and Reaction][ready] · [Opportunity Attacks][opportunity]
 
+## Qualified Runtime behavior
+
+Full Runtime package types and the added strict Rust Quint-to-Runtime
+walk passed on ARM with Node 24.22.3. Seed 1349 used one sample
+and one trace. The single reach row recorded all 23 operations
+after initialization and ended on the offered End Turn.
+B's movement returned directly to the Ray offer and appeared
+after the Fighter's in the original Move's published results.
+The Ogre kept its Reaction.
+[ARM log](db2d-strict-arm.log) · [Reached operations](db2d-reach.jsonl)
+
+The Runtime source was `ef19b369acf2c94cdfd3bd37243500a7e4c45743`.
+The combined commit `db2de72044e4be16aed353453d58b464213af049`
+matched the observed ARM HEAD and tree
+`1933cb530f6a5e8083dcad5461fc29bf0dcd3ed5`.
+This run covers the fifth scene. The four earlier scenes ran
+separately on the same Runtime source, with their validators
+unchanged in this checkout. Their evidence commit is
+`27aa7b88c7af1ea8b92eefcc9ab915c2277198cd`. [Four-scene qualification][previous]
+
+## Producer control
+
+The same Rust trace failed when the direct Ready release stopped
+publishing its completed movement. The model, driver and earlier
+validators are identical in both combined trees. Their only source
+difference is `packages/battle-runtime/src/battle-reducer/readied-release.ts`.
+
+The first divergence was `rollCold`. The original Move settled
+after the accepted Ray damage answer, but its published movement
+list contained no entry for B. The driver expected B's 5-foot cost,
+zero provoked Opportunity Attacks, and no turn movement debit.
+The run exited 1 at this assertion, before the second Move and
+End Turn, with no completed reach row. [ARM control log](40d2-control-arm.log)
+
+| Item | Object |
+| --- | --- |
+| Control Runtime source | `6f49f22243d0e5f5a8c571a619b79c7490ac4afa` |
+| Combined control and remote HEAD | `40d2707d920e50ba029545dd3c44352ce8dbfd67` |
+| Local and remote control tree | `4e70e62fab276fcb9b3ac88051d7a00e2a70ada4` |
+
+## Expected play
+
 The Fighter has 18 HP and 10 feet of turn movement spent at
 the shared cue. The Fighter orders B's Ready movement first.
 The submitted movement must return directly to the original
@@ -54,6 +96,36 @@ checks that the same Ray offer returns directly, and takes
 movement results from the original Move's actual completion.
 The four earlier validators retain their source blobs.
 
+## Reproduce
+
+Check out the combined positive commit for the full package type check.
+The replay works from either combined commit and prints the reached
+operations on success. Each command uses the dedicated ARM server.
+
+```sh
+OFFLOAD_TIMEOUT=660 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
+  set -eu
+  . scripts/resource-lock-owner.sh
+  with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/battle-runtime typecheck
+'
+OFFLOAD_TIMEOUT=660 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
+  set -eu
+  uname -m
+  node --version
+  git rev-parse HEAD HEAD^ HEAD^^ HEAD^{tree}
+  . scripts/resource-lock-owner.sh
+  reach_file=$(mktemp /tmp/unopposed-ready-quint-reach.XXXXXX)
+  trap "rm -f -- \"$reach_file\"" EXIT
+  rc=0
+  QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 MBT_REACH_FILE="$reach_file" with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts --bail=1 || rc=$?
+  cat "$reach_file"
+  git status --short
+  git rev-parse HEAD^{tree}
+  exit "$rc"
+'
+```
+
+[previous]: ../movement-return-order/README.md
 [child]: ../ordinary-move-ready-child-expectations.md
 [model]: ../../../../../../packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt
 [driver]: ../../../../../../packages/battle-runtime/src/ready-movement-unopposed.mbt.test.ts
