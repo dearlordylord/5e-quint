@@ -3567,7 +3567,12 @@ function transactionOperationWithProcedureRoute(
   const chosen = selected ?? input.procedureRoute ?? pending?.route;
   const top = pending?.coreWait?.top;
   const route =
-    chosen === undefined ? undefined : procedureRouteWithCoreWait(chosen, top);
+    chosen === undefined
+      ? undefined
+      : procedureRouteWithCoreWait(
+          chosen,
+          chosen.id === top?.route.id ? top : undefined,
+        );
   if (selected === undefined)
     return { ...input, ...optionalProperty("procedureRoute", route) };
   const { id, subject, implementationId } = selected;
