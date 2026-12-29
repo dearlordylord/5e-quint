@@ -52,11 +52,14 @@ export const PlayedSchema = Schema.Struct({
         }),
         checkpoint: Schema.Struct({
           currentActorId: Schema.String,
+          round: Schema.Number,
           combatants: Schema.Array(
             Schema.Struct({
               combatantId: Schema.String,
               summonerId: Schema.optionalKey(Schema.String),
               mountId: Schema.optionalKey(Schema.String),
+              fadesUntilRound: Schema.optionalKey(Schema.Number),
+              initiative: Schema.Number,
               hp: Schema.Number,
               conditions: Schema.Array(Schema.String),
               reactionAvailable: Schema.Boolean,
