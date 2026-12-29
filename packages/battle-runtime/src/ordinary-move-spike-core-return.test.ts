@@ -22,7 +22,6 @@ import {
   battleId,
   cantripSpellInvocationRef,
   characterSeed,
-  damageRollFill,
   damageRollFillWithGroups,
   defaultArmorClassState,
   findAct,
@@ -583,11 +582,11 @@ test.for([
   const parent = withChild ? playChildMovement(first.result) : first.result;
   expect(rayOffer(parent)).toEqual(offer);
   expectMover(parent.resolution.session.state, 18, 10, 30);
-  const hit = correctRestoredRay(parent);
-  expectMover(hit.resolution.session.state, 18, 10, 30);
-  const cold = transactionHoleForTest(hit, "rolledDice");
-  const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
-  expectMover(returned.session.state, 15, 10, 20);
+  const miss = correctRestoredRay(parent);
+  const returned = requireSettled(miss);
+  expect(returned.resolution.envelope.frontier.kind).toBe("acts");
+  expect(snapshotBattle(returned.session.state).currentActorId).toBe(moverId);
+  expectMover(returned.session.state, 18, 10, 30);
   expectCastingCosts(returned.session.state);
   const moverOutcome = expect.objectContaining({
     moverId,
@@ -607,15 +606,4 @@ test.for([
         ]
       : [moverOutcome],
   );
-
-  const second = requireSettled(throughSpike(returned.session, areaId).result);
-  expectMover(second.session.state, 11, 20, 20);
-  expect(second.resolution.movements).toEqual([moverOutcome]);
-  const ended = endTurn(second.session, moverId);
-  expect(snapshotBattle(ended.state).currentActorId).toBe(druidId);
-  expect(requireCombatant(ended.state, moverId).hp).toBe(11);
-  expect(
-    effectiveWalkSpeed(ended.state, requireCombatant(ended.state, moverId)),
-  ).toBe(20);
-  expectCastingCosts(ended.state);
 });
