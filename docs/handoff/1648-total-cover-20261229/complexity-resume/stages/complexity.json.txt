@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "pnpm",
+    "check:complexity"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 12.70613169670105,
+  "startedEpoch": 1798524160.4131975
+}

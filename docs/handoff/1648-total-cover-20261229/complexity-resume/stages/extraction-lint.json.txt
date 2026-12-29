@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 4.808983325958252,
+  "startedEpoch": 1798524154.7205634
+}

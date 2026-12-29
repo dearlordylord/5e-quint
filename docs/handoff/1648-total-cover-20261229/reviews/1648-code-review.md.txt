@@ -1,0 +1,84 @@
+# Independent code review — #1648
+
+Reviewer wrote none of the implementation or tests. Reviewed all changed tracked paths and both new complete test files against master `45e71b9e65b80655e34725479f20d581596dd6d5`. Read AGENTS.md, CONTRIBUTING.md, ARCHITECTURE.md, CONTEXT-MAP.md and the relevant targeting/public-table contracts. No command compiled, tested or executed the product.
+
+## Verdict: SOURCE ACCEPT after finite corrections
+
+1. **Blocking: wrapper inserted in wrong branch.** `spells-resolve.ts:3055–3062` calls `spellTargetRefusal` inside `if (target == null)`, dereferences `target.combatantId` and reads `spellTargetLegalityOptions` before its declaration. The actual `targetAdmission === null` branch at 3098–3104 still returns the misleading range message, so normal Fire Bolt remains unfixed even apart from the compilation error. Restore the original missing-target message and move the wrapper to the admission-null branch using the same state/actor/target/invocation/facts/options as admission.
+2. **Required: preserve exact proxy-position options in replacement-target diagnostic.** `spells-resolve.ts:3200` wraps the replacement-target refusal without the options used by the immediately preceding legality test. For the spatial melee spell-attack proxy, a Total Cover fact for a different force position can therefore produce a false cover diagnosis. Pass the same `spellTargetLegalityOptions` to the diagnostic.
+
+Both findings were sent directly to the parent author and are now corrected. Reinspection confirms the missing-target fallback is restored, ordinary admission-null owns the reason helper, and replacement-target diagnostics receive the same proxy-position options as the actual guard. No extra review panel or product execution was performed.
+
+## Other reviewed behavior
+
+- The shared spell diagnostic only creates temporary copies with cover omitted; actual admission, execution inputs and returned states are unchanged. Existing willingness diagnostic runs first. The retry retains non-spatial prerequisites, exact actor/target/procedure matching, range and proxy options when supplied. Combined range+cover remains a range refusal.
+- Weapon diagnosis uses the exact attack distance selection and original admission. It preserves conflicting-observation rejection and normalizes all identical matching duplicates, so stripping one duplicate does not create a false conflict. It does not consume resources or alter input maps.
+- Save, sequence, allocation/list, marked-target and ordinary readied routes now call the shared diagnostic. Stored-glyph relations keep their independent existing contracts. The added private chained-step reason helper reuses existing step admission with only leap-cover removed; it preserves the caster-cover exception on later leaps and retains the original range/uniqueness fallback. The existing Chromatic Orb regression now requires Total Cover in its message while keeping the caster-cover accepted control.
+- Existing message-expectation changes are limited to the two Total Cover cases; range expectations remain.
+- New runtime file has 11 authored Vitest cases, including range+cover, unrelated facts and duplicate conflicts. It is not run and its fixture snapshot assertions remain runtime qualifications.
+- New MCP file has six authored cases (three actions × two surfaces). It uses `Table.open`, public character creation and `start_battle`, offered acts, refusal/recovery, damage, end turn/end battle and a final no-battle read. It does not use prepared `Table.play`. Sacred Flame deliberately does not volunteer unused numeric distance. Execution has not occurred; source inspection is not play evidence.
+- No MBT bridge, rule procedure, compatibility/migration or public schema is removed or weakened. The unchanged range model remains a separate required verification boundary.
+
+## Reviewed file bodies
+
+Final formatted sixteen source/test paths checked against `1648-source-hashes.json`; all sixteen current bytes match. Finite reinspection of the chained helper and Chromatic Orb assertion confirms the final changes only expand whitespace/line breaks from the accepted bodies; behavior and all earlier findings remain as described. SOURCE ACCEPT. No runtime/typecheck/public/MBT result is asserted by this review.
+
+```json
+{
+  "packages/battle-runtime/src/total-cover-refusals.test.ts": "a106e136e1594da64a4074b6c09f011ece3ab73ab794072f78d88c221ec535f7",
+  "packages/mcp/src/total-cover-refusals-played.test.ts": "1a7f3c897a13033cae52888b922ff7a726b5212dcb73b30e08e2ec852792ad75",
+  "packages/battle-runtime/src/battle-reducer/attack-spatial.ts": "4f2911398c2202e1da337bca7ff11d3c9a41303a2517cd9bf9377703797e1f0f",
+  "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts": "cb7761a7ecd8cc425746df8b168ba58c57b5fbe8f1bb9793ae9ac5ec974af230",
+  "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts": "589893869db7e81c82e390b54045673235ed2a5a009ed63c925cc3f72cef27cf",
+  "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.ts": "04738b20d45f527b1f34ea00d1394de942b443300131aefc0b0f268f9a413fcc",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": "c8368db00577bb8de3a97e99393ec24ff80d9a26eb44fb256f1b918d0b061af4",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": "80398309286dc547de34474c538f4547c153f495932a46c4b6fe7695f4e45632",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": "ade6dadc01a707e90860b4e67eb1afe1666f61441ba599ebbb87b4f1859911cf",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts": "525ec22bd45b4d71b3fa3c7918ed6f49fbc5e3c80e9717d26e573488178e851d",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts": "297a1f45fddc79139c6a83acbb65cbc1183a0dfa95d8b90f63bb13411079db45",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": "f2abd1a36fd3836480127de11dae42086063fc92778508ea1ba6c6ed53267424",
+  "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": "b350c9f33e3a880a2a177112d16aba637a3f3eb3f32552818f7aadb66f9fc163",
+  "packages/battle-runtime/src/chromatic-orb-chained-spell.test.ts": "28448dbf0e1886e1dca0fd233435104cdeb64c92042bb87ed353098eae123709",
+  "packages/mcp/src/impossible-ray-target.test.ts": "08196e1a0cc0c4ac7a6364383b289ff9c30b15bf5e1ec7760d0063116f0b6933",
+  "packages/mcp/src/sculpt-spells-play.test.ts": "b3321dec282157bd7e8b5578bb34aa335a4c83ad2c05e76477e003ea2dad3422"
+}
+```
+
+## Finite owning-result correction
+
+SOURCE ACCEPT for the test-only delta over the reviewed checkpoint: one test name and two exact expected duplicate-distance refusal strings in `total-cover-refusals.test.ts`. Retained `1648-owning/export/stages/runtime-cover.stderr` shows both failures received the unchanged cardinality refusal; `attack-fill-set.ts` independently rejects more than one actor/target/attack distance before target admission, and existing protocol/property tests require this same message. The corrected tests preserve invalidFill and unchanged snapshot assertions; the contradictory case also retains its not-Total-Cover assertion. This corrects an unsupported expectation rather than changing admission or weakening rejection. Only this test file differs from HEAD; no production edits and no test execution by reviewer. Original failed results remain historical.
+
+Corrected test SHA256: `37ece2430c213948179a274e9bd076a7ee17c5ca4363fc5f37118eeff2488056`. Other fifteen reviewed file hashes carry unchanged from their checkpoint.
+
+Final normal-hook carry: inspected `3b4e037f6e5259932a4eee4c9477313ce7088e03..c530470dcd6964c982c3d85a4b419727846f1a11`; it contains only the same accepted test-name/two literal-expectation corrections, with Prettier line wrapping. Final test SHA256 `194423961b0164faf9319ae740c97c109a3de681a698f21e8c9591b3001483f2` verified from current file. SOURCE ACCEPT retained; no checks rerun.
+
+## Finite complexity correction over c530
+
+SOURCE ACCEPT: extracted the existing added linked-defense and attack-burst diagnostic expressions into private same-file helpers. Each helper is still invoked only inside the same invalid branch with the same already-narrowed target ID and input. Rings-condition precedence and stored-glyph fallback remain exact; no admitted facts or execution/state path changes. The only baseline edit decreases the chained resolver from59 to58, matching retained actual complexity stderr. No threshold increase or new exemption. Original complexity failure and prior runtime/MCP passes remain historical, not fresh validation of these new source bodies. No checks executed by reviewer.
+
+```json
+{
+  "cyclomatic-complexity-baseline.json": "d15c142ef6e2f769f20a8399264f7ab9cae8c05263e1b9ce3ee476653af4a07f",
+  "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts": "700a1f2d1f315e1b7e21979bb218d802dfed76d47a6de513f30f9bc353106dff",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": "d7af98a2fe1361a0e327e96dfa4abfd0d7bf9e94afe1f1988ee2c0963fe0c45f"
+}
+```
+
+## Finite actual FIRST generation artifact
+
+ACCEPT for sole generated collision-site registry change. Read exact before/after JSONL and diff, actual public child exit0 (pnpm regenerate,326.30665s) and FIRST result. One row changes only siteFingerprint for declaration identifier resolveLinkedDefenseResistanceDamageShare; path, spellId resistance, role and count stay identical. Current function contains the reviewed private diagnostic-helper call; the producer fingerprints declaration source structure, so this fingerprint renewal follows that source change and does not authorize a new identity dispatch or content change. No protected pins/manual expectations or inventory expansion approved. Parent owns full physical capture validation; reviewer ran no generation/tests.
+
+Before SHA256 `60bc5f49d958920e083c0bfcb64d9ecef2b651533b971c30204bb7dcb27231d0`; after SHA256 `3cb50acfbf8f719574ac04414060e3c15e420d5f28f78b9c8d0172e0cfb5220c`.
+
+
+## Finite ordinary API artifact review — 697ee492
+
+**ACCEPT (source and emitted declaration review only).** Read the retained complete-declarations.diff, comparison.json, source ledger and current spellTargetRefusal implementation. The sole declaration change is its JSDoc: Total Cover is now named among refusal reasons, matching the implementation’s diagnostic-only retry with cover omitted from copied facts. No signature, type, export, parameter or runtime declaration changes. Of 492 emitted declaration files, 491 are unchanged; no added or removed paths. The total declaration bytes increase from 11405896 to 11405905.
+
+Permit ONLY public-declaration-manifest.json measure.bytes=11405905 and contentLedgerSha256=3393381f25e371cc2c7a957ce3f4fa599cac8191dbc7adb9eb586cf3bb8dba03. Preserve measure.files=492, pathLedgerSha256=cbb2e5880b0eb2752c34a4b5d7b70695aab16bd466bb86d10dfcb16c8e4ee9fa and the entire historical comparisonBaseline (commit 993cb0b11152316f8bd7e16693366267bf2ee16d). Parent owns the independent all-body verification and subsequent ordinary confirmation; no execution performed by this reviewer.
+
+### Stored Glyph boundary (existing behavior, no patch)
+
+The new attackBurstTargetRefusal at spells-resolve-attack-burst.ts:524–537 explicitly retains the generic supported-range wording for storedGlyphRelease; only ordinaryCast calls spellTargetRefusal. admitAttackBurstTarget at :250–285 likewise routes stored releases through storedSpellTargetCover rather than ordinary spellTargetAdmission. Consequently #1648 must not claim improved stored-Glyph refusal diagnostics. More precisely, a regular spellTarget fact with Total Cover does NOT establish a stored-Glyph cover-only refusal: storedSpellTargetCover (spells-targeting.ts:2002) first calls spellTargetSpatialFactMatches, whose spellTargetFactAdmitsTarget (:1294) rejects Total Cover; the loop then falls through to default cover "none". Thus these inspected functions alone do not prove the hypothesized cover-only stored-Glyph rejection; they show an unchanged alternate admission contract and generic fallback. No new stored-release behavior or runtime verification is claimed.
+
+Reviewed declaration body SHA256: BASE 2eed7f5bb303f42a82c3a77c5d55934a437d2e1cdda482d89e3f9f09ca4de317; HEAD 4324fbc2830e9702ffbed6a60425d2a7fae1fece26c169113622b2c01896d734.

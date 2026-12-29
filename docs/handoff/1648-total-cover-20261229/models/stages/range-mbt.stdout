@@ -1,0 +1,18 @@
+[mbt] Repeat the whole run: QUINT_SEED=0x164820261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm mbt packages/battle-runtime/src/rule-core-attack-range.mbt.test.ts --maxWorkers=1 --no-file-parallelism --no-cache --testTimeout=300000 --reporter=default --reporter=json --outputFile=/srv/evidence/a1648-models-v1/stages/range-mbt.vitest.json
+
+ RUN  v4.1.11 /srv/w/igor-1648-total-cover
+
+stdout | packages/battle-runtime/src/rule-core-attack-range.mbt.test.ts > rule-core attack range deterministic QNT replay > compares normal/long endpoints, Advantage cancellation, and rejected action cost
+[mbt] rule-core-attack-range.mbt.qnt: 4 traces, cache miss 1448 ms, simulation 79 ms, replay 333 ms. Repeat from the repository root: QUINT_SEED=0x164820261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --dir packages/battle-runtime exec vitest run src/rule-core-attack-range.mbt.test.ts
+
+ ✓ packages/battle-runtime/src/rule-core-attack-range.mbt.test.ts (1 test) 1867ms
+     ✓ compares normal/long endpoints, Advantage cancellation, and rejected action cost  1864ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  06:09:14
+   Duration  19.50s (transform 13.24s, setup 0ms, import 17.50s, tests 1.87s, environment 0ms)
+
+JSON report written to /srv/evidence/a1648-models-v1/stages/range-mbt.vitest.json
+
+[mbt] The model-based suite passes.

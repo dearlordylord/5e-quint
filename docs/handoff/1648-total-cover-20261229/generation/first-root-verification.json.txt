@@ -1,0 +1,12 @@
+{
+  "head": "1c7d950846eefe43d9cb3401d03759bbe3b76fa6",
+  "publicExit": 0,
+  "controllerExit": 78,
+  "physicalSourceBodiesVerified": 23050,
+  "reportsBeforeAndAfter": 34,
+  "changedPaths": [
+    "scripts/authored-id-collision-sites.jsonl"
+  ],
+  "fullGuardMapsEqual": true,
+  "archiveSHA256": "4813c3a328f3b568c74cf57087c39ed82794576c6acba069166712b89c7a72ed"
+}

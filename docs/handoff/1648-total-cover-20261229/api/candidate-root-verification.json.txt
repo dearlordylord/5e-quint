@@ -1,0 +1,22 @@
+{
+  "head": "697ee49228cb1750a2b7ee5167867e7b394d6e75",
+  "status": "CANDIDATE_NOT_APPROVED",
+  "ordinaryChildExit": 1,
+  "physicalFilesVerified": 492,
+  "equalFiles": 491,
+  "changed": [
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts"
+  ],
+  "sourceAndPhysicalMapsEqual": true,
+  "candidateArchiveSHA256": "58a32834a928061c2aa92c366c70ce841a8958e89fcd39b6a70996cfccf6b1ca",
+  "supervisor": {
+    "startedEpoch": 1798526482.642724,
+    "endedEpoch": 1798526587.4339426,
+    "limitSeconds": 900,
+    "pid": 83543,
+    "timedOut": false,
+    "exit": 0,
+    "remainingGroupMembers": [],
+    "settlement": null
+  }
+}

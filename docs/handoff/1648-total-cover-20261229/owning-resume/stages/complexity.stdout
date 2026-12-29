@@ -1,0 +1,5 @@
+
+> @ check:complexity /srv/w/igor-1648-total-cover
+> node scripts/workspace-quality-harness.mjs complexity
+
+ ELIFECYCLE  Command failed with exit code 1.

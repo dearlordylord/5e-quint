@@ -1,0 +1,83 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/total-cover-refusals.test.ts > direct targeting refusal reasons > fire_bolt names Total Cover, leaves the battle unchanged and accepts a corrected target
+AssertionError: expected { tag: 'invalid', …(3) } to match object { tag: 'invalid', …(3) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "message": StringContaining "Total Cover",
++   "message": "Spell target must be a combatant within the selected spell's supported range.",
+    "reason": "invalidFill",
+    "snapshot": {
+      "battleId": "unit-profile-spell-admission",
+      "combatants": [
+        {
+
+ ❯ src/total-cover-refusals.test.ts:89:23
+     87|       const spell = cast(spellId);
+     88|       const refused = spell.answer(spell.target("total"));
+     89|       expect(refused).toMatchObject({
+       |                       ^
+     90|         tag: "invalid",
+     91|         reason: "invalidFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/total-cover-refusals.test.ts > direct targeting refusal reasons > sacred_flame names Total Cover, leaves the battle unchanged and accepts a corrected target
+AssertionError: expected { tag: 'invalid', …(4) } to match object { tag: 'invalid', …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "message": StringContaining "Total Cover",
++   "message": "Spell target must be a combatant within the selected spell's supported range.",
+    "reason": "invalidFill",
+    "snapshot": {
+      "battleId": "unit-profile-spell-admission",
+      "combatants": [
+        {
+
+ ❯ src/total-cover-refusals.test.ts:89:23
+     87|       const spell = cast(spellId);
+     88|       const refused = spell.answer(spell.target("total"));
+     89|       expect(refused).toMatchObject({
+       |                       ^
+     90|         tag: "invalid",
+     91|         reason: "invalidFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/total-cover-refusals.test.ts > direct targeting refusal reasons > a weapon target behind Total Cover is refused before its roll and can be corrected
+AssertionError: expected { tag: 'invalid', …(4) } to match object { tag: 'invalid', …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "message": StringContaining "Total Cover",
++   "message": "Attack target is outside the selected attack's supported target constraint.",
+    "reason": "invalidFill",
+    "snapshot": {
+      "battleId": "battle-attack",
+      "combatants": [
+        {
+
+ ❯ src/total-cover-refusals.test.ts:110:51
+    108|   test("a weapon target behind Total Cover is refused before its roll …
+    109|     const attack = swing();
+    110|     expect(attack.answer(attack.target("total"))).toMatchObject({
+       |                                                   ^
+    111|       tag: "invalid",
+    112|       reason: "invalidFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

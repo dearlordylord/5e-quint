@@ -1,0 +1,118 @@
+
+  coverDefenseCoreExamples
+    1) NoCover failed after 0 test(s)
+    2) HalfCover failed after 0 test(s)
+    3) ThreeQuartersCover failed after 0 test(s)
+    4) TotalCover failed after 0 test(s)
+    5) coverAllowsDirectTargeting failed after 0 test(s)
+    6) coverArmorClassBonus failed after 0 test(s)
+    7) armorClassBehindCover failed after 0 test(s)
+    8) StrengthSave failed after 0 test(s)
+    9) DexteritySave failed after 0 test(s)
+    10) ConstitutionSave failed after 0 test(s)
+    11) IntelligenceSave failed after 0 test(s)
+    12) WisdomSave failed after 0 test(s)
+    13) CharismaSave failed after 0 test(s)
+    14) savingThrowBenefitsFromCover failed after 0 test(s)
+    15) coverSavingThrowBonus failed after 0 test(s)
+    ok coverTargetingExamples passed 1 test(s)
+    ok coverArmorClassExamples passed 1 test(s)
+    ok coverSavingThrowExamples passed 1 test(s)
+
+  3 passing (220ms)
+  15 failed
+
+  1) NoCover:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34785) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=NoCover to repeat.
+  2) HalfCover:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34786) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=HalfCover to repeat.
+  3) ThreeQuartersCover:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34789) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=ThreeQuartersCover to repeat.
+  4) TotalCover:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34794) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=TotalCover to repeat.
+  5) coverAllowsDirectTargeting:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34795) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=coverAllowsDirectTargeting to repeat.
+  6) coverArmorClassBonus:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34796) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=coverArmorClassBonus to repeat.
+  7) armorClassBehindCover:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34797) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=armorClassBehindCover to repeat.
+  8) StrengthSave:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34798) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=StrengthSave to repeat.
+  9) DexteritySave:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34799) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=DexteritySave to repeat.
+  10) ConstitutionSave:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34800) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=ConstitutionSave to repeat.
+  11) IntelligenceSave:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34801) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=IntelligenceSave to repeat.
+  12) WisdomSave:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34802) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=WisdomSave to repeat.
+  13) CharismaSave:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34807) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=CharismaSave to repeat.
+  14) savingThrowBenefitsFromCover:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34810) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=savingThrowBenefitsFromCover to repeat.
+  15) coverSavingThrowBonus:
+      error: [QNT516] Rust evaluator exited with code 101
+      thread 'main' (34811) panicked at src/value.rs:734:18:
+      Expected boolean
+      note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    Use --seed=0x0 --match=coverSavingThrowBonus to repeat.
+
+
+  Use --verbosity=3 to show executions.
+  Further debug with: quint test --verbosity=3 packages/shared-algebras/proofs/rule-core/cover-defense-core-examples.qnt

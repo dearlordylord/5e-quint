@@ -1,0 +1,95 @@
+{
+  "head": "23fe174d19cb9dc68daba664de367e711886845e",
+  "replacedPaths": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/attack-spatial.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/attack-spatial.ts",
+      "baseSha256": "c42a1276c79f13b424553cb15b6974955fc2337ebbdacb75a73a2af46db6e251",
+      "candidateSha256": "4f2911398c2202e1da337bca7ff11d3c9a41303a2517cd9bf9377703797e1f0f"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
+      "baseSha256": "386ccf153cc7527a98b74cabeb13b2dbe776fd0171a25c477ef3b2af6396a0d2",
+      "candidateSha256": "700a1f2d1f315e1b7e21979bb218d802dfed76d47a6de513f30f9bc353106dff"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts",
+      "baseSha256": "ac2a0330c17b081760f8ca52a7d7e45454c0cef7d2c296b01fc46b8056dd4518",
+      "candidateSha256": "589893869db7e81c82e390b54045673235ed2a5a009ed63c925cc3f72cef27cf"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.ts",
+      "baseSha256": "33440a6efefe7428739bd8fac2d08f69ac7e819bdb0449482ab19695204782b0",
+      "candidateSha256": "04738b20d45f527b1f34ea00d1394de942b443300131aefc0b0f268f9a413fcc"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+      "baseSha256": "58000ef3828c3bbaa039b031d04759a7670cab9ed540ba9f2c015714c89b2d77",
+      "candidateSha256": "d7af98a2fe1361a0e327e96dfa4abfd0d7bf9e94afe1f1988ee2c0963fe0c45f"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+      "baseSha256": "9c94aed1f28cdf9c82f84b3bc6a85a424c27c9f2c3317b84e33e7302b327dac9",
+      "candidateSha256": "80398309286dc547de34474c538f4547c153f495932a46c4b6fe7695f4e45632"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+      "baseSha256": "e4c2d18ea12748dc018763e8aa86f01f7164b1caf9489f3fdd7ca5afa0214a8b",
+      "candidateSha256": "ade6dadc01a707e90860b4e67eb1afe1666f61441ba599ebbb87b4f1859911cf"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts",
+      "baseSha256": "3c98df6da05f74ae960b760441c79a0f31f4df1041e4bf5d6c9a6bdc68f7d573",
+      "candidateSha256": "525ec22bd45b4d71b3fa3c7918ed6f49fbc5e3c80e9717d26e573488178e851d"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+      "baseSha256": "a78bd68836dfecc5a20dbb2b1c6551917f0f97803510541cdd99b336506ae0f3",
+      "candidateSha256": "297a1f45fddc79139c6a83acbb65cbc1183a0dfa95d8b90f63bb13411079db45"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+      "baseSha256": "4ccbe8cfea5338cb803767f4ccdb5f0442637c2729d1b00893b2592c667d673d",
+      "candidateSha256": "f2abd1a36fd3836480127de11dae42086063fc92778508ea1ba6c6ed53267424"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
+      "baseSha256": "995f93c0194bfa049a055d0d4e3553297f926e8e6213d27cf5fa55c608850405",
+      "candidateSha256": "b350c9f33e3a880a2a177112d16aba637a3f3eb3f32552818f7aadb66f9fc163"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "old-runtime",
+      "exit": 1,
+      "testCases": 11,
+      "failed": 3,
+      "passed": 8
+    },
+    {
+      "stage": "restored-runtime",
+      "exit": 0,
+      "testCases": 11,
+      "failed": 0,
+      "passed": 11
+    }
+  ],
+  "restored": true,
+  "status": "CAUSAL_CONTRAST_PASS_RESTORED",
+  "publicFeatureOffExecuted": false,
+  "restoration": {
+    "restored": true,
+    "writes": 11,
+    "candidatePaths": 11
+  }
+}

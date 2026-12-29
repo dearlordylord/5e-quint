@@ -1,0 +1,7 @@
+
+  coverDefenseCoreExamples
+    ok coverTargetingExamples passed 1 test(s)
+    ok coverArmorClassExamples passed 1 test(s)
+    ok coverSavingThrowExamples passed 1 test(s)
+
+  3 passing (35ms)

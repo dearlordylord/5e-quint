@@ -1,0 +1,18 @@
+{
+  "packages/battle-runtime/src/total-cover-refusals.test.ts": "a106e136e1594da64a4074b6c09f011ece3ab73ab794072f78d88c221ec535f7",
+  "packages/mcp/src/total-cover-refusals-played.test.ts": "1a7f3c897a13033cae52888b922ff7a726b5212dcb73b30e08e2ec852792ad75",
+  "packages/battle-runtime/src/battle-reducer/attack-spatial.ts": "4f2911398c2202e1da337bca7ff11d3c9a41303a2517cd9bf9377703797e1f0f",
+  "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts": "cb7761a7ecd8cc425746df8b168ba58c57b5fbe8f1bb9793ae9ac5ec974af230",
+  "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts": "589893869db7e81c82e390b54045673235ed2a5a009ed63c925cc3f72cef27cf",
+  "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.ts": "04738b20d45f527b1f34ea00d1394de942b443300131aefc0b0f268f9a413fcc",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": "c8368db00577bb8de3a97e99393ec24ff80d9a26eb44fb256f1b918d0b061af4",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": "80398309286dc547de34474c538f4547c153f495932a46c4b6fe7695f4e45632",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": "ade6dadc01a707e90860b4e67eb1afe1666f61441ba599ebbb87b4f1859911cf",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts": "525ec22bd45b4d71b3fa3c7918ed6f49fbc5e3c80e9717d26e573488178e851d",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts": "297a1f45fddc79139c6a83acbb65cbc1183a0dfa95d8b90f63bb13411079db45",
+  "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": "f2abd1a36fd3836480127de11dae42086063fc92778508ea1ba6c6ed53267424",
+  "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": "b350c9f33e3a880a2a177112d16aba637a3f3eb3f32552818f7aadb66f9fc163",
+  "packages/battle-runtime/src/chromatic-orb-chained-spell.test.ts": "28448dbf0e1886e1dca0fd233435104cdeb64c92042bb87ed353098eae123709",
+  "packages/mcp/src/impossible-ray-target.test.ts": "08196e1a0cc0c4ac7a6364383b289ff9c30b15bf5e1ec7760d0063116f0b6933",
+  "packages/mcp/src/sculpt-spells-play.test.ts": "b3321dec282157bd7e8b5578bb34aa335a4c83ad2c05e76477e003ea2dad3422"
+}

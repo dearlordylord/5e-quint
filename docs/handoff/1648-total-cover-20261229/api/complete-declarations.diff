@@ -1,0 +1,11 @@
+--- BASE/packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts
++++ HEAD/packages/battle-runtime/src/battle-reducer/spells-targeting.d.ts
+@@ -156,7 +156,7 @@
+ export declare function spellTargetIsLegal(...args: Parameters<typeof spellTargetAdmission>): boolean;
+ /**
+  * Why a target that {@link spellTargetAdmission} refuses is refused: its answer
+- * doesn't say that it is willing, or else what the spell's procedure says.
++ * doesn't say that it is willing, Total Cover blocks it, or the procedure's reason.
+  */
+ export declare function spellTargetRefusal(otherwise: string, ...args: Parameters<typeof spellTargetAdmission>): string;
+ export declare function spellTargetSpatialFactMatches(fact: BattleTargetSpatialFact, actorId: CombatantId, targetId: CombatantId, invocation: BattleExecutableSpellInvocation, options?: SpellTargetLegalityOptions): boolean;

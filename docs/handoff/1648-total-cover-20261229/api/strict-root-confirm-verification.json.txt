@@ -1,0 +1,29 @@
+{
+  "head": "ea58c7b12e227b71eac51f423a5a4907508741ac",
+  "status": "STRICT_ORDINARY_API_PASS",
+  "ordinaryChildExit": 0,
+  "cache": "miss",
+  "physicalFilesIndependentlyVerified": 492,
+  "actual": {
+    "measure": {
+      "files": 492,
+      "bytes": 11405905
+    },
+    "pathLedgerSha256": "cbb2e5880b0eb2752c34a4b5d7b70695aab16bd466bb86d10dfcb16c8e4ee9fa",
+    "contentLedgerSha256": "3393381f25e371cc2c7a957ce3f4fa599cac8191dbc7adb9eb586cf3bb8dba03"
+  },
+  "all492BodiesEqualReviewedCandidate": true,
+  "allSourceGitIndexModuleSharedPhysicalMapsEqual": true,
+  "supervisor": {
+    "startedEpoch": 1798527011.4781907,
+    "endedEpoch": 1798527115.5484602,
+    "limitSeconds": 900,
+    "pid": 89407,
+    "timedOut": false,
+    "exit": 0,
+    "remainingGroupMembers": [],
+    "settlement": null
+  },
+  "archiveSHA256": "d7dbc82dc3ffa8949e4eb3f490d3f5b7c232abbf6464f409be148f044503a701",
+  "CIAndLANDPending": true
+}

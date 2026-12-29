@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/unit-profile-coverage-check.cjs",
+    "--render-reports"
+  ],
+  "cwd": "/srv/w/source90-cover",
+  "exit": 0,
+  "elapsedSeconds": 124.16113018989563,
+  "startedEpoch": 1798525113.2931178
+}

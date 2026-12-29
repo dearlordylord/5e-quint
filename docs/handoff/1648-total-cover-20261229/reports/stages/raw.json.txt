@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/raw-coverage-check.cjs",
+    "--render-reports"
+  ],
+  "cwd": "/srv/w/source90-cover",
+  "exit": 0,
+  "elapsedSeconds": 7.116926193237305,
+  "startedEpoch": 1798525100.9749575
+}

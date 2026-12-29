@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "MBT_BACKEND=rust",
+    "QUINT_SEED=0x164820261229",
+    "MBT_TRACES=4",
+    "MBT_MAX_SAMPLES=200",
+    "node",
+    "scripts/run-mbt.mjs",
+    "packages/battle-runtime/src/rule-core-attack-range.mbt.test.ts",
+    "--maxWorkers=1",
+    "--no-file-parallelism",
+    "--no-cache",
+    "--testTimeout=300000",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=/srv/evidence/a1648-models-v1/stages/range-mbt.vitest.json"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 19.881304502487183,
+  "startedEpoch": 1798524553.9321125
+}

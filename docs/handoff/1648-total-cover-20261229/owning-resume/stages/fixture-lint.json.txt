@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/battle-runtime/src/total-cover-refusals.test.ts"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 4.726562023162842,
+  "startedEpoch": 1798523711.212885
+}

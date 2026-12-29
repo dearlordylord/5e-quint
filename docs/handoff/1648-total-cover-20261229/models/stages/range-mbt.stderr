@@ -1,0 +1,3 @@
+stderr | packages/battle-runtime/src/rule-core-attack-range.mbt.test.ts > rule-core attack range deterministic QNT replay > compares normal/long endpoints, Advantage cancellation, and rejected action cost
+[quint-connect] seed: 0x164820261229 (compiled-input path)
+

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "--maxWorkers=1",
+    "--no-file-parallelism",
+    "src/total-cover-refusals-played.test.ts",
+    "src/impossible-ray-target.test.ts",
+    "src/sculpt-spells-play.test.ts",
+    "--no-cache",
+    "--testTimeout=300000",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=/srv/evidence/a1648-owning-resume-v1/stages/mcp-cover.vitest.json"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 43.907376289367676,
+  "startedEpoch": 1798523736.8491597
+}

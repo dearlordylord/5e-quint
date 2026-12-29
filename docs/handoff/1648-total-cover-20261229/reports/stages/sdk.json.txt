@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "scripts/sdk-raw-integration-inventory.cjs",
+    "--render-reports"
+  ],
+  "cwd": "/srv/w/source90-cover",
+  "exit": 0,
+  "elapsedSeconds": 1.4668693542480469,
+  "startedEpoch": 1798525238.2993228
+}

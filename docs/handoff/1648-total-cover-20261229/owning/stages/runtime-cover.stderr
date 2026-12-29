@@ -1,0 +1,57 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/total-cover-refusals.test.ts > direct targeting refusal reasons > identical weapon-distance reports retain the Total Cover reason
+AssertionError: expected { tag: 'invalid', …(4) } to match object { tag: 'invalid', …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "message": StringContaining "Total Cover",
++   "message": "Attack target distance facts must contain at most one distance for each actor, target, and attack.",
+    "reason": "invalidFill",
+    "snapshot": {
+      "battleId": "battle-attack",
+      "combatants": [
+        {
+
+ ❯ src/total-cover-refusals.test.ts:169:7
+    167|         spatialFacts: [...facts, distance],
+    168|       }),
+    169|     ).toMatchObject({
+       |       ^
+    170|       tag: "invalid",
+    171|       reason: "invalidFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/total-cover-refusals.test.ts > direct targeting refusal reasons > contradictory weapon-distance reports do not blame Total Cover
+AssertionError: expected { tag: 'invalid', …(4) } to match object { tag: 'invalid', …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "message": StringMatching /range|constraint/,
++   "message": "Attack target distance facts must contain at most one distance for each actor, target, and attack.",
+    "reason": "invalidFill",
+    "snapshot": {
+      "battleId": "battle-attack",
+      "combatants": [
+        {
+
+ ❯ src/total-cover-refusals.test.ts:188:21
+    186|       spatialFacts: [...facts, { ...distance, distanceFeet: movementFe…
+    187|     });
+    188|     expect(refused).toMatchObject({
+       |                     ^
+    189|       tag: "invalid",
+    190|       reason: "invalidFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -1,0 +1,18 @@
+{
+  "head": "697ee49228cb1750a2b7ee5167867e7b394d6e75",
+  "publicBothExit": [
+    0,
+    0
+  ],
+  "controllerBothExit": [
+    78,
+    0
+  ],
+  "physicalSourceCopiesIndependentlyVerified": 46100,
+  "sourceBodies": 11525,
+  "reportsStable": 34,
+  "allSecondMapsEqual": true,
+  "firstArchiveSHA256": "4813c3a328f3b568c74cf57087c39ed82794576c6acba069166712b89c7a72ed",
+  "secondArchiveSHA256": "63c09f853ad376d82b983fd8e1bf165c40e137d29dcaedc630bc3a77e1f894d2",
+  "notAPIOrCI": true
+}

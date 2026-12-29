@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "pnpm",
+    "run",
+    "typecheck:turbo"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 109.03603649139404,
+  "startedEpoch": 1798523164.5221043
+}

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "quint",
+    "test",
+    "packages/shared-algebras/proofs/rule-core/cover-defense-core-examples.qnt",
+    "--backend=rust",
+    "--match=^cover(Targeting|ArmorClass|SavingThrow)Examples$"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 0.7926721572875977,
+  "startedEpoch": 1798524668.0073495
+}

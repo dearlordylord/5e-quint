@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+    "--out",
+    "/srv/evidence/a1648-api-candidate-v1/api/api-bundle"
+  ],
+  "cwd": "/srv/w/source90-cover",
+  "exit": 1,
+  "TMPDIR": "/srv/evidence/a1648-api-candidate-v1/api/tmp",
+  "elapsedSeconds": 90.84823083877563
+}

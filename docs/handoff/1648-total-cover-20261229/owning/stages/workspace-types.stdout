@@ -1,0 +1,26 @@
+
+> @ typecheck:turbo /srv/w/igor-1648-total-cover
+> scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs
+
+
+> @dnd/mcp@ check:continuation-codec /srv/w/igor-1648-total-cover/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13771,"refinements":65,"bytes":2388007}
+Scope: 4 of 15 workspace projects
+
+> @dnd/app@ typecheck /srv/w/igor-1648-total-cover/packages/app
+> tsc --noEmit --singleThreaded
+
+
+> @dnd/tactical-space-prototype@0.0.0 typecheck /srv/w/igor-1648-total-cover/packages/tactical-space-prototype
+> tsc --noEmit
+
+
+> @dnd/tactical-adjudicator-prototype@0.0.0 typecheck /srv/w/igor-1648-total-cover/packages/tactical-adjudicator-prototype
+> tsc --noEmit
+
+
+> @dnd/tactical-space-cli-prototype@0.0.0 typecheck /srv/w/igor-1648-total-cover/packages/tactical-space-cli-prototype
+> tsc --noEmit
+

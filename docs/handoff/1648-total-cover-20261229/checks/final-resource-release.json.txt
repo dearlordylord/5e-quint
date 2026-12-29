@@ -1,0 +1,25 @@
+{
+  "head": "ea58c7b12e227b71eac51f423a5a4907508741ac",
+  "allRawArchivesLocal": {
+    "1648-owning/evidence.tar.gz": "04256a328d7409405ef34a2f1e6a13461e282098a0ad561d0840254e7e8f2ce7",
+    "1648-causal/evidence.tar.gz": "1a84b6ad0b9d73833e8f5b1d9f19797922a428fe2ca68ee8ced38908260450e9",
+    "1648-generation-prep/first-evidence.tar.gz": "4813c3a328f3b568c74cf57087c39ed82794576c6acba069166712b89c7a72ed",
+    "1648-generation-prep/second-evidence.tar.gz": "63c09f853ad376d82b983fd8e1bf165c40e137d29dcaedc630bc3a77e1f894d2",
+    "1648-generation-prep/api-candidate/inputs.tar.gz": "2a2b4a01ebd1cd5535e59d6462af0a3b3b55ca6d87a8f95fa2405d1cb1269f49",
+    "1648-generation-prep/api-candidate/evidence.tar.gz": "58a32834a928061c2aa92c366c70ce841a8958e89fcd39b6a70996cfccf6b1ca",
+    "1648-generation-prep/api-confirm/inputs.tar.gz": "0be94a77c69e1d37c2dc92f0b570c78cda56ed0ed42a7a00804565e74a25a55f",
+    "1648-generation-prep/api-confirm/evidence.tar.gz": "d7dbc82dc3ffa8949e4eb3f490d3f5b7c232abbf6464f409be148f044503a701",
+    "1648-models/evidence.tar.gz": "6f835af54b85f15d190f7940676a8bed3991b9178dbf91178e99c75e861b44a5",
+    "1648-owning-resume/evidence.tar.gz": "35ffa77f6257b6a0d823a6cdb98184f0bccfe594a9817e3fd144ad8217cf47f2",
+    "1648-reports/evidence.tar.gz": "d4fd13720e61be34ab1f8fd138b24d19cc7c74f6a1bb681075aedaf9e3f5f8ee",
+    "1648-complexity-resume/evidence.tar.gz": "7f360e995829b77d5c5037cca9622441021133e3f7ba87ca6b57bd17aad1f485",
+    "1648-cover-examples/evidence.tar.gz": "a7d3686c51c4c003ce0c93544cbf521f5d4060ec6ad697db72b8f23b6c325c98"
+  },
+  "strictRootVerification": "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/nanny/a-night-20261229/1648-generation-prep/api-confirm/root-confirm-verification.json",
+  "finalProcesses": {
+    "sourceProductProcesses": [],
+    "allKnownSupervisorsSettled": true
+  },
+  "noMoreRemoteReadsNeeded": true,
+  "CIAndLANDRootOwned": true
+}

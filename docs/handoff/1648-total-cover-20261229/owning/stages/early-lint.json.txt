@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "node",
+    "scripts/run-oxlint.mjs",
+    "packages/battle-runtime/src/battle-reducer/attack-spatial.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/targeting-save-interdiction.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
+    "packages/battle-runtime/src/chromatic-orb-chained-spell.test.ts",
+    "packages/battle-runtime/src/total-cover-refusals.test.ts",
+    "packages/mcp/src/impossible-ray-target.test.ts",
+    "packages/mcp/src/sculpt-spells-play.test.ts",
+    "packages/mcp/src/total-cover-refusals-played.test.ts"
+  ],
+  "cwd": "/srv/w/igor-1648-total-cover",
+  "exit": 0,
+  "elapsedSeconds": 5.670147180557251,
+  "startedEpoch": 1798523157.8870597
+}

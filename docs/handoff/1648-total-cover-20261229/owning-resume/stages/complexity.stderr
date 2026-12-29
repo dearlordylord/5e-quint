@@ -1,0 +1,13 @@
+file:///srv/w/igor-1648-total-cover/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts :: module/binding:resolveLinkedDefenseResistanceDamageShare: expected absent, found 9
+packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts :: module/binding:resolveAttackBurstSaveDamageSpellAct: expected 78, found 79
+packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts :: module/binding:resolveChainedSpellAttackDamageAct: expected 59, found 58
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///srv/w/igor-1648-total-cover/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///srv/w/igor-1648-total-cover/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v24.22.3
