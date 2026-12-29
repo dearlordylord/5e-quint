@@ -6,7 +6,10 @@ import {
   proficiencyBonus,
 } from "../../../../../packages/shared/src/types";
 import { battleRuntimeSessionForTest } from "../../../../../packages/battle-runtime/src/battle-runtime-session.test-support";
-import { resolveBattleSubject } from "../../../../../packages/battle-runtime/src/battle-runtime.test-support";
+import {
+  battleResolutionHolesForTest,
+  resolveBattleSubject,
+} from "../../../../../packages/battle-runtime/src/battle-runtime.test-support";
 import {
   battleId,
   endTurn,
@@ -169,11 +172,43 @@ console.log(
   }),
 );
 if (priorTempHp > 0) {
-  assert.equal(
-    turn.tag,
-    "needsHoles",
+  assert(
+    turn.tag === "needsHoles",
     "first divergence: the recipient's Temporary Hit Point choice must remain open",
   );
+  assert.equal(target(turn.state).tempHp, priorTempHp);
+  const hole = requireHole(
+    battleResolutionHolesForTest(turn),
+    "temporaryHitPointChoice",
+  );
+  assert.equal(hole.recipientId, targetId);
+  assert.equal(hole.existingTemporaryHitPoints, priorTempHp);
+  assert.equal(hole.grantedTemporaryHitPoints, 3);
+  for (const value of ["replaceWithGranted", "keepExisting"] as const) {
+    const completed = resolved(
+      endTurn({
+        state,
+        actorId: casterId,
+        fills: [
+          { kind: "temporaryHitPointChoice", holeId: hole.holeId, value },
+        ],
+      }),
+      value,
+    );
+    assert.equal(currentActorId(completed), targetId);
+    assert.equal(target(completed).hp, 7);
+    const temporaryHp = target(completed).tempHp;
+    assert.equal(temporaryHp, value === "keepExisting" ? priorTempHp : 3);
+    assert.equal(level1SlotsRemaining(completed), 1);
+    console.log(
+      JSON.stringify({
+        scene,
+        value,
+        temporaryHp,
+        activeActor: currentActorId(completed),
+      }),
+    );
+  }
 } else {
   state = resolved(turn, "Bard End Turn");
   assert.equal(currentActorId(state), targetId);
