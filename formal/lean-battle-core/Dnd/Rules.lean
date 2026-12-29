@@ -850,6 +850,27 @@ theorem unwind_hole {f : Frame} {rest : List Frame} (h : (f.need rs s).isSome = 
     simp only [Frame.need] at h
     unfold unwind unwindWith; split <;> simp_all
 
+/-- A down actor's automatic end uses the shared end frames and stops at their real next question.
+The nonempty pending frame keeps the turn from advancing; later answers see `ending = true`. -/
+theorem implicit_end_waits {u : State} (ho : s.outcome? = none)
+    (hu : unwind rs s.stack s = u) (hs : u.stack = [])
+    (he : u.ending = false) (hd : u.aliveAt u.turn = false)
+    {f : Frame} {rest : List Frame} (hf : (endTurn rs u u.heard).stack = f :: rest)
+    (hn : (f.need rs (endTurn rs u u.heard)).isSome = true) :
+    settle rs s = endTurn rs u u.heard := by
+  have hturn : unwindTurn rs s = endTurn rs u u.heard := by
+    unfold unwindTurn
+    rw [hu, ite_eq_left ⟨hs, he, hd⟩]
+    dsimp only
+    rw [hf, unwind_hole hn]
+    have hself : { endTurn rs u u.heard with stack := (endTurn rs u u.heard).stack } =
+        endTurn rs u u.heard := rfl
+    rw [hf] at hself
+    exact hself
+  unfold settle; rw [ho]; dsimp only
+  rw [hturn]
+  simp [hf]
+
 /-- Declining resumes exactly the interrupted frame. Nothing else changes. -/
 theorem decline_resumes (hs : s.Ready rs) {r : CreatureId} {spec : ReactionSpec} {ctx : Ctx}
     {f : Frame} {rest : List Frame} (hstack : s.stack = .offer r spec ctx :: f :: rest)
@@ -865,7 +886,7 @@ theorem decline_resumes (hs : s.Ready rs) {r : CreatureId} {spec : ReactionSpec}
     cases f with
     | offer | volley | cast | window => exact hf
     | proc ctx todo => cases todo <;> exact hf
-  unfold settle; rw [ho']; dsimp only
+  unfold settle unwindTurn; rw [ho']; dsimp only
   rw [unwind_hole hf']; simp
 
 /-- A finished procedure hands over to the frame below it. -/
@@ -1076,7 +1097,7 @@ theorem endTurn_waits (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.st
     cases f with
     | offer | volley | cast | window => exact hn
     | proc ctx todo => cases todo <;> exact hn
-  unfold settle; rw [ho']; dsimp only
+  unfold settle unwindTurn; rw [ho']; dsimp only
   rw [show (endTurn rs s).stack = f :: rest from hf, unwind_hole hn']; simp [endTurn]
 
 /-- With nothing due at its end, and nobody who could take a legendary action, the turn passes at
@@ -1089,7 +1110,7 @@ theorem endTurn_passes (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.s
   have he : endTurn rs s = { s with ending := true, heard := {} } := by
     have : endTurn rs s = { s with stack := (endTurn rs s).stack, ending := true, heard := {} } := rfl
     rw [this, hf, ← hs]
-  unfold settle; rw [ho', hf]; simp [he, unwind, unwindWith, hs]
+  unfold settle unwindTurn; rw [ho', hf]; simp [he, unwind, unwindWith, hs]
 
 /-- What is due at the start of a turn comes before the first command of that turn. A Death
 Saving Throw is the first of it, see `nextTurn_save`. -/

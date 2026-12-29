@@ -2000,13 +2000,32 @@ def startFrames (rs : RuleSet) (s : State) : List Frame :=
 after its Death Saving Throw passes by itself (`settle`). -/
 def nextTurn (rs : RuleSet) (s : State) : State := unwind rs (startFrames rs s.passTurn) s.passTurn
 
+/-- SRD "Legendary Actions": "immediately after another creature's turn". Whoever has a use left is
+asked, in roster order, when everything else at the end of the turn is done. -/
+def State.windows (s : State) : List Frame :=
+  ((List.range s.roster.length).filter fun r => s.actorId? != some r &&
+    (s.creature? r).any (0 < ·.budget.legendary)).map .window
+
+/-- The turn is over, and what happens at its end is due. -/
+def endTurn (rs : RuleSet) (s : State) (facts : Facts := {}) : State :=
+  { s with stack := turnFrames rs s .turnEnds facts ++ s.windows, ending := true, heard := facts }
+
+/-- Finish the current procedures before ending a down actor's turn. Scheduling the shared
+end frames sets `ending` once; later answers resume those frames without scheduling them again. -/
+def unwindTurn (rs : RuleSet) (s : State) : State :=
+  let s := unwind rs s.stack s
+  if s.stack = [] ∧ s.ending = false ∧ s.aliveAt s.turn = false then
+    let s := endTurn rs s s.heard
+    unwind rs s.stack s
+  else s
+
 /-- Stops a decided battle. Otherwise finds the next Hole, and passes the turn if it
 was ended or if the creature whose turn it is cannot use it. -/
 def settle (rs : RuleSet) (s : State) : State :=
   match s.outcome? with
   | some w => { s with stack := [], winner := some w }
   | none =>
-    let s := unwind rs s.stack s
+    let s := unwindTurn rs s
     if s.stack = [] ∧ (s.ending = true ∨ s.aliveAt s.turn = false) then nextTurn rs s else s
 
 /-! ## Commands -/
@@ -2113,16 +2132,6 @@ def useAction (rs : RuleSet) (s : State) (a : CreatureId) (actor : Creature) (id
         if (s.aimed a spec facts targets).all (s.suits a spec facts) = true ∧ spec.allows actor facts targets = true then
           .ok (settle rs (launch rs s a spec (s.aimed a spec facts targets) facts))
         else .error .wrongTargets
-
-/-- SRD "Legendary Actions": "immediately after another creature's turn". Whoever has a use left is
-asked, in roster order, when everything else at the end of the turn is done. -/
-def State.windows (s : State) : List Frame :=
-  ((List.range s.roster.length).filter fun r => s.actorId? != some r &&
-    (s.creature? r).any (0 < ·.budget.legendary)).map .window
-
-/-- The turn is over, and what happens at its end is due. -/
-def endTurn (rs : RuleSet) (s : State) (facts : Facts := {}) : State :=
-  { s with stack := turnFrames rs s .turnEnds facts ++ s.windows, ending := true, heard := facts }
 
 /-- A legendary action of `r`, on top of what is left of the end of the turn. -/
 def useLegendary (rs : RuleSet) (s : State) (r : CreatureId) (rest : List Frame) (id : ActionId)

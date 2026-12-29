@@ -843,8 +843,14 @@ end Commands
 turn is due. -/
 theorem settle_to {u : State} (ho : s.outcome? = none) (hu : unwind rs s.stack s = u)
     (h : u.stack ≠ [] ∨ (u.ending = false ∧ u.aliveAt u.turn = true)) : settle rs s = u := by
-  subst hu
-  unfold settle; rw [ho]; dsimp only
+  have haut : ¬(u.stack = [] ∧ u.ending = false ∧ u.aliveAt u.turn = false) := by
+    rintro ⟨hs, _, hd⟩
+    rcases h with hn | hh
+    · exact hn hs
+    · simp [hh.2] at hd
+  have hturn : unwindTurn rs s = u := by
+    unfold unwindTurn; rw [hu]; exact ite_eq_right haut
+  unfold settle; rw [ho]; dsimp only; rw [hturn]
   exact ite_eq_right fun k => h.elim (· k.1) fun h => by simp [h.1, h.2] at k
 
 /-- A frame that needs an answer stops `settle`. -/
@@ -1605,6 +1611,37 @@ private theorem unwind_keeps (hk : Keeps A I) (hu : Reacts rs A) {fs : List Fram
   exact unwindWith_keeps hk hu (fun s => unwindWith_grows triv _ s) (fun s hp hj h =>
     unwindWith_keeps hk hu triv (fun _ _ _ h => ⟨h, .of_idle rfl⟩) hp hj h) hp hj h
 
+/-- Finishing a down actor's turn still changes nobody's living status to alive. -/
+theorem unwindTurn_grows (s : State) : s.Grows (unwindTurn rs s) := by
+  have h := unwind_grows (rs := rs) s.stack s
+  unfold unwindTurn
+  dsimp only
+  split
+  · let p := unwind rs s.stack s
+    let e := endTurn rs p p.heard
+    have hpe : p.Grows e :=
+      let k := State.Grows.refl p; ⟨k.order, k.turn, k.round, k.length, k.creature⟩
+    exact h.trans (hpe.trans (unwind_grows (rs := rs) e.stack e))
+  · exact h
+
+private theorem unwindTurn_keeps (hk : Keeps A I) (hu : Reacts rs A) (hp : Pending rs A s)
+    (hj : Settled A I j s) (h : At j I s) :
+    At j I (unwindTurn rs s) ∧ Pending rs A (unwindTurn rs s) := by
+  obtain ⟨h₁, h₂⟩ := unwind_keeps hk hu hp hj h
+  have hg := unwind_grows (rs := rs) s.stack s
+  unfold unwindTurn
+  dsimp only
+  split
+  · let p := unwind rs s.stack s
+    have hp' : Pending rs A (endTurn rs p p.heard) := by
+      intro f hf
+      rcases List.mem_append.mp hf with hf | hf
+      · obtain ⟨ctx, hf⟩ := mem_turnFrames hf
+        exact spawn_pending hu hf p f (by simp)
+      · obtain ⟨r, _, rfl, _⟩ := mem_windows.mp hf; trivial
+    exact unwind_keeps hk hu hp' (hj.grows hg.length) h₁
+  · exact ⟨h₁, h₂⟩
+
 /-- `I` holds again at the next Hole, or it held when the turn passed. -/
 private def Kept (rs : RuleSet) (A : CreatureId → Op → Prop) (I : Creature → Prop) (j : CreatureId)
     (s s' : State) : Prop :=
@@ -1618,9 +1655,9 @@ private theorem settle_keeps (hk : Keeps A I) (hu : Reacts rs A) (hp : Pending r
   unfold settle
   split
   · exact .inl ⟨h, .of_idle rfl⟩
-  · obtain ⟨h₁, h₂⟩ := unwind_keeps hk hu hp hj h
+  · obtain ⟨h₁, h₂⟩ := unwindTurn_keeps hk hu hp hj h
     dsimp only; split
-    · have hu := unwind_grows (rs := rs) s.stack s
+    · have hu := unwindTurn_grows (rs := rs) s
       exact .inr ⟨_, rfl, h₁, ⟨hu.round, hu.turn⟩, hu.order, hu.length⟩
     · exact .inl ⟨h₁, h₂⟩
 
@@ -2679,10 +2716,10 @@ theorem settle_body {m : State} {j : CreatureId} (hc : m.creature? j = some c) :
     ∃ d, (settle rs m).creature? j = some d ∧ (c.life ≠ .alive → d.life ≠ .alive) := by
   unfold settle; split
   · exact ⟨c, hc, fun h => h⟩
-  · obtain ⟨d, hd, hb⟩ := (unwind_grows (rs := rs) m.stack m).creature hc
+  · obtain ⟨d, hd, hb⟩ := (unwindTurn_grows (rs := rs) m).creature hc
     dsimp only; split
     · obtain ⟨e, he, hb'⟩ := State.passTurn_creature hd
-      obtain ⟨g, hg, hb''⟩ := (unwind_grows (rs := rs) _ (unwind rs m.stack m).passTurn).creature he
+      obtain ⟨g, hg, hb''⟩ := (unwind_grows (rs := rs) _ (unwindTurn rs m).passTurn).creature he
       exact ⟨g, hg, fun h => hb'' (by rw [hb'.life]; exact hb h)⟩
     · exact ⟨d, hd, hb⟩
 
