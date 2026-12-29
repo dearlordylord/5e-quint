@@ -20,6 +20,7 @@ import {
   actOf,
   answered,
   castSteed,
+  concentrationEnded,
   has,
   order,
   settled,
@@ -79,20 +80,6 @@ const withInsect = (form: Form, slotLevel = 4): BattleRuntimeSession =>
 
 const insectsTurn = (form: Form, slotLevel?: number) =>
   turnEnded(withInsect(form, slotLevel));
-
-const concentrationEnded = (session: BattleRuntimeSession) =>
-  settled(
-    answered(
-      session,
-      actOf(
-        session,
-        ({ subject }) =>
-          subject.tag === "runtimeCommand" &&
-          subject.command === "endConcentration",
-      ),
-      [],
-    ),
-  );
 
 const statBlockOf = ({ state }: BattleRuntimeSession) => {
   const { origin } = requireCombatant(state, insectId);

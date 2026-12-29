@@ -6879,6 +6879,12 @@ export const CreatureNamedMultiattackSchema = Schema.Struct({
   ),
 });
 
+/** The actions that each attack of a Multiattack's dispatch can be. */
+export const multiattackDispatchActionNames = (
+  dispatch: (typeof CreatureNamedMultiattackSchema.Type)["dispatches"][number],
+): ReadonlyNonEmptyArray<string> =>
+  "anyOf" in dispatch ? dispatch.anyOf : [dispatch.name];
+
 export const CreatureNamedActionOptionSchema = Schema.Struct({
   name: surfaceIdentity(Schema.String, "name"),
   options: nonEmpty(StandardActionKindSchema),

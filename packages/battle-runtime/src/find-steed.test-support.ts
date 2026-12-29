@@ -138,6 +138,21 @@ export const turnEnded = (session: BattleRuntimeSession) =>
     ),
   );
 
+/** The caster's act on its own turn. */
+export const concentrationEnded = (session: BattleRuntimeSession) =>
+  settled(
+    answered(
+      session,
+      actOf(
+        session,
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "endConcentration",
+      ),
+      [],
+    ),
+  );
+
 /** A hit of the acting creature's first attack, with `die` for each of its dice. */
 export function attacked(
   session: BattleRuntimeSession,

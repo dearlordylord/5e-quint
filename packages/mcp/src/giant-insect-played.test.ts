@@ -106,23 +106,29 @@ const IN_THE_OPEN = {
   illumination: "brightLight",
 };
 
-/** The insect appears as far off as the spell reaches, unless `value` says otherwise. */
+/**
+ * The insect appears as far off as the spell reaches, unless `value` says
+ * otherwise. What it says is undefined is left out of the answer.
+ */
 const appears =
   (optionId: Form, value: Json = {}): Answer =>
   (hole) => {
     if (!Schema.is(PlacementHoleSchema)(hole)) return undefined;
     const distanceFeet = value.distanceFeet ?? hole.rangeFeet;
+    const answer: Json = {
+      combatantId: INSECT,
+      formOrdinal: hole.forms.find((form) => form.optionId === optionId)
+        ?.formOrdinal,
+      positionId: "across-the-clearing",
+      distanceFeet,
+      occupancy: "unoccupied",
+      casterSightFacts: { distanceFeet, ...IN_THE_OPEN },
+      ...value,
+    };
     return {
-      value: {
-        combatantId: INSECT,
-        formOrdinal: hole.forms.find((form) => form.optionId === optionId)
-          ?.formOrdinal,
-        positionId: "across-the-clearing",
-        distanceFeet,
-        occupancy: "unoccupied",
-        casterSightFacts: { distanceFeet, ...IN_THE_OPEN },
-        ...value,
-      },
+      value: Object.fromEntries(
+        Object.entries(answer).filter(([, said]) => said !== undefined),
+      ),
     };
   };
 
@@ -294,6 +300,10 @@ describe.each(SURFACES)("Giant Insect played on the %s surface", (surface) => {
         [
           appears("spider", { distanceFeet: 65 }),
           "must appear within 60 feet of the caster",
+        ],
+        [
+          appears("spider", { casterSightFacts: undefined }),
+          "supply casterSightFacts",
         ],
         [unseen({ hasSightLine: false }), notSeen],
         [unseen({ illumination: "darkness" }), notSeen],

@@ -14,6 +14,7 @@ import type {
   SpawnedCreatureStatBlock,
   StatBlockValue,
 } from "../surface/types.ts";
+import { multiattackDispatchActionNames } from "../surface/schema.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   describeAreaShapeFixed,
@@ -187,7 +188,7 @@ function traceCreatureMultiattacks(
   definedNames: ReadonlySet<string>,
 ): void {
   multiattacks?.forEach((ma, idx) => {
-    for (const name of ma.dispatches.flatMap(dispatchedActionNames)) {
+    for (const name of ma.dispatches.flatMap(multiattackDispatchActionNames)) {
       /* v8 ignore start -- @preserve -- a dispatch to an absent named action is malformed Stat Block action composition */
       if (!definedNames.has(name)) {
         throw new Error(
@@ -1094,15 +1095,9 @@ export function traceCreatureActionOption(
   ctx.edges.push({ from: optionId, to: ctx.compId, relation: "available_to" });
 }
 
-type MultiattackDispatch = CreatureNamedMultiattack["dispatches"][number];
-
-function dispatchedActionNames(
-  dispatch: MultiattackDispatch,
-): readonly string[] {
-  return "anyOf" in dispatch ? dispatch.anyOf : [dispatch.name];
-}
-
-function describeMultiattackCount(count: MultiattackDispatch["count"]): string {
+function describeMultiattackCount(
+  count: CreatureNamedMultiattack["dispatches"][number]["count"],
+): string {
   return count.kind === "half_spell_level"
     ? `half the spell's level (round ${count.rounding})`
     : describeStatBlockValue(count);
@@ -1117,7 +1112,7 @@ export function traceMultiattack(
   const dispatches = ma.dispatches
     .map(
       (d) =>
-        `${describeMultiattackCount(d.count)}× ${dispatchedActionNames(d).join(" or ")}`,
+        `${describeMultiattackCount(d.count)}× ${multiattackDispatchActionNames(d).join(" or ")}`,
     )
     .join(" + ");
   ctx.nodes.push({

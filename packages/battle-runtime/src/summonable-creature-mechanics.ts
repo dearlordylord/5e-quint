@@ -10,6 +10,7 @@ import {
   spellSlotLevel,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
+import { multiattackDispatchActionNames } from "@dnd/surface/surface/schema";
 import type {
   CreatureNamedAttackRoll,
   CreatureNamedMultiattack,
@@ -237,9 +238,9 @@ function settledDispatch(
   cast: SummoningCast,
 ): SettledMultiattack["dispatches"][number] | null {
   const count = settledAttackCount(dispatch.count, cast);
-  const [first, ...rest] = (
-    "anyOf" in dispatch ? dispatch.anyOf : [dispatch.name]
-  ).map((name) => attackNames.indexOf(name));
+  const [first, ...rest] = multiattackDispatchActionNames(dispatch).map(
+    (name) => attackNames.indexOf(name),
+  );
   return first === undefined || [first, ...rest].includes(-1) || count < 1
     ? null
     : { attackIndices: [first, ...rest], count: PositiveInteger(count) };
