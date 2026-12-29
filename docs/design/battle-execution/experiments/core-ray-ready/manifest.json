@@ -24,12 +24,24 @@
   "runtime_delta": "Erased type annotation reviewed independently; final delta is a comment.",
   "restoration": "Fresh same-process MCP server over same SQLite repository; not cold Core.",
   "sha256": {
-    "README.md": "92d777e6f4693660026333fe667cff52368b1bc6749be1966b8a8b16a2a719e9",
+    "README.md": "453ac1d57a5ea75c4df8e9028493c108b4a39155c65d88896e0e7f9dd649e3c7",
     "core-connection.patch": "e0a1fcf468ef5e06445a690c9f9793f54d2f7afa772e5f93866f5b5166d9a046",
     "independent-controls.log": "aed64cdd978ebb358ebae15530d88d705b86c8a95eaddcaeb9351e3452819c19",
     "independent-mbt.log": "7c3454bc913413fb359d22c09b3313c063812d1eaf8edae0682da17d3d137d31",
     "independent-public.log": "829b8bf8f166ee5ae5d6939e3d72f756224425b40153f51efcf32c1c923d06c1",
-    "ordered-hit.ts.txt": "a0bd740175c64f3bbf2192f5cf04072c202c8fb2ae8a45d8bbb8304180fbef57"
+    "ordered-hit.ts.txt": "a0bd740175c64f3bbf2192f5cf04072c202c8fb2ae8a45d8bbb8304180fbef57",
+    "independent-cold-public.log": "0d8cfd458ea0e7d92d90c92edd5f6fc2535068fdbb5ac1c289c9180412966f8d",
+    "independent-cold-controls.log": "5efda55359d30394daa21898d05f6353319dfc5b60295fb660bf83200aefdb2c"
   },
-  "log_format": "Terminal output with trailing blank lines removed."
+  "log_format": "Terminal output with trailing blank lines removed.",
+  "cold_core": {
+    "revision": "7bf028ed54e8a34aa9df035d74a20905b236f568",
+    "public_passed": 2,
+    "public_skipped": 8,
+    "surfaces": ["regular", "ChatGPT"],
+    "controls_surface": "regular",
+    "forced_miss": "pass",
+    "old_substitution": "expected first-question failure; no later answer",
+    "restoration": "SIGKILL producer, await child close, new MCP process over same SQLite; tracked source restored clean"
+  }
 }

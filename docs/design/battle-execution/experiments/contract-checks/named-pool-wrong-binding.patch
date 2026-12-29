@@ -1,0 +1,7 @@
+diff --git a/packages/battle-runtime/src/character-execution-admission.ts b/packages/battle-runtime/src/character-execution-admission.ts
+index 1ba9cefbc2..3e58c5a0ca 100644
+--- a/packages/battle-runtime/src/character-execution-admission.ts
++++ b/packages/battle-runtime/src/character-execution-admission.ts
+@@ -2556 +2556 @@ export function unitSupportProcedureExecution(
+-            value.cunningStrike.trigger.sourceUnitId,
++            "rogue_sneak_attack" as typeof value.cunningStrike.trigger.sourceUnitId,
