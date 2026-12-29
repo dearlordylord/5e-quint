@@ -2178,10 +2178,22 @@ test("native and selected Ready Ray remove actual Darkness before Tactical Shift
       effect: { areaId: battleAreaId("shift-remote-darkness") },
       zones: [
         expect.objectContaining({
-          areaId: battleAreaId("shift-remote-darkness"),
+          area: {
+            kind: "pointOriginSphere",
+            areaId: battleAreaId("shift-remote-darkness"),
+            radiusFeet: 15,
+          },
         }),
       ],
     });
+
+    expect(darkness.concentration?.sourceProcedureRef, name).toBe(
+      darkness.effect?.sourceProcedureRef,
+    );
+    const initialConditions = requireCombatant(
+      session.state,
+      fighterId,
+    ).conditions;
 
     const spikeDamage = answerFighterConcentration(
       openSpikeRoll({ ...setup, session }),
@@ -2208,6 +2220,9 @@ test("native and selected Ready Ray remove actual Darkness before Tactical Shift
     });
     const ended = { concentration: null, effect: undefined, zones: [] };
     expect(fighterDarkness(waiting), name).toEqual(ended);
+    expect(requireCombatant(waiting, fighterId).conditions, name).toEqual(
+      initialConditions,
+    );
 
     const healed = declineRayResponse(
       transactionNextAnswerForTest(response),
