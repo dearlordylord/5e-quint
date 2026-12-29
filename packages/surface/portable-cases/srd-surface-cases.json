@@ -39221,6 +39221,7 @@
             "id": "potion_of_healing",
             "name": "Potion of Healing",
             "kind": "magic_item",
+            "costGp": 50,
             "rarity": "common",
             "mechanics": {
               "family": "consumable_healing",
