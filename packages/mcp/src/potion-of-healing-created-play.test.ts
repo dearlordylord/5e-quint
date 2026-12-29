@@ -120,9 +120,8 @@ describe.each(SURFACES)(
           expect(before).toBeLessThan(Number(hitPointsOf(started, HERO)));
           await table.endTurn();
           const healed = await table.act(
-            ({ subject }) =>
-              subject?.command === "consumeHeldPotion" &&
-              subject.instanceId === instanceId,
+            ({ label, summary }) =>
+              label === "Use Held Potion" || summary === "Use Use Held Potion.",
             [drinks, rollsFour],
           );
           expect(hitPointsOf(healed, HERO)).toBe(
@@ -130,9 +129,9 @@ describe.each(SURFACES)(
           );
           expect(
             (await table.acts()).some(
-              ({ subject }) =>
-                subject?.command === "consumeHeldPotion" &&
-                subject.instanceId === instanceId,
+              ({ label, summary }) =>
+                label === "Use Held Potion" ||
+                summary === "Use Use Held Potion.",
             ),
           ).toBe(false);
           table.actPlayed("potion_of_healing", [
