@@ -33,3 +33,14 @@ Runtime `5a9e4017eb59490611e0157c7b3c139d771e1a72` and unchanged bridge `7cf8287
 Both Shield traces matched initialization and submitted the accepted Ray roll of 14. The first returned decision diverged at `doAnswerAttack`. The Runtime published `attackHit` with two Fighter `castTriggeredReactionSpell` options. The model expected one. The driver reported Shield paid with `spellSlot` from the first matching invocation, where the model expected `spellAccessFreeCast`. The Fighter still had 18 HP, AC 10, one free Shield use, an unspent Pact slot and an available Reaction.
 
 Magic Initiate allows the same prepared spell to be cast free or with any available spell slot. This fixture has both resources. The singleton expectation and first-match payment projection therefore do not test the full legal decision. Both traces stopped before restoration, refusal, correction or payment. Neither Shield trace reached a final hit decision, healing or End Turn. Candidate types were outside this run. [SRD Magic Initiate](../../../../../../.references/srd-5.2.1/feats.md#magic-initiate)
+
+## Both Shield payments on the same candidate
+
+The SRD-based correction `81a4a2eb6482f1893e72e8ff7cedce0826632b11` models both legal spell/payment pairs as an unordered set. The driver compares all offered invocations and uses the actual free-cast procedure reference for the accept trace. The only changes on top of Runtime `5a9e4017eb59490611e0157c7b3c139d771e1a72` in combined input `6ab38f21b93e2f4dccb4618e1d6c948d487c379f` were model blob `924deef431d948e4448f4a532a9444e2a12ebf3d` and driver blob `8b9e2f16b7e6d7ebc74949ce8f753a9fde1fd5af`.
+
+ARM Node 24.22.3 with locked Rust, seed 1349, one trace and one sample per case passed all eight cases. Six earlier traces matched 70 total steps after initialization. The new accept and decline traces matched five and seven steps respectively after initialization. Both restored the actual decision for total 14 and refused an obsolete attack answer while preserving the public Shield decision and the world. Both then answered that same decision on the returned transaction. [ARM log](candidate-5a9-payments-arm.log) and [completed-trace receipt](candidate-5a9-payments-reach.jsonl)
+
+- Accept consumed one free Shield use and the Fighter's Reaction, preserving the Pact slot. Effective AC rose from 10 to 15. The Ray produced no damage question or Slow. The pending Second Wind healed the Fighter once to 26 HP at Speed 30. End Turn advanced to the Druid.
+- Decline preserved AC 10, the Reaction and both payment resources. The Ray dealt 4 Cold, leaving 14 HP and Speed 20, and Runtime offered Hellish Rebuke. Declining it allowed Second Wind to heal once to 22 HP. End Turn advanced to the Druid.
+
+The two new traces exercised the free-cast and decline choices. They verified that the spell-slot choice was offered.
