@@ -3812,13 +3812,15 @@ function missingSelfHealingRoll(
       );
 }
 
+type ResolvedBonusActionHealingMovement = Exclude<
+  ReturnType<typeof resolveBonusActionHealingMovement>,
+  { readonly tag: "result" }
+>;
+
 function finishSelfBonusActionHealingUnitFeature(
   input: UnitFeatureBattleResolutionInput,
   resource: CharacterBattleResourceState,
-  movement: Exclude<
-    ReturnType<typeof resolveBonusActionHealingMovement>,
-    { readonly tag: "result" }
-  >,
+  movement: ResolvedBonusActionHealingMovement,
   unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
   healingRoll: BattleRolledDiceFill,
   spendsHeroicInspiration: boolean,
@@ -3849,34 +3851,31 @@ function finishSelfBonusActionHealingUnitFeature(
   };
   const healingRemains =
     movement.tag === "ok" || movement.order === "moveFirst";
-  // This path handles one damage application. Multiple applications need their
-  // own timing and retained work before they can open movement responses here.
-  if (movement.tag === "moved" && movement.damageResults.length === 1) {
-    const [damage] = movement.damageResults;
-    if (damage?.sourceId !== undefined && damage.amount > 0) {
-      return openAfterDamageSequenceInterruptWindow({
-        state: activated,
-        subject: input.subject,
-        completion: {
-          kind: "bonusActionHealingMovement",
-          movement: movement.movement,
-          ...(healingRemains ? { healingRoll } : {}),
+  const response = bonusActionHealingMovementDamageResponse(movement);
+  if (response !== undefined) {
+    const { damage, damageSourceId } = response;
+    return openAfterDamageSequenceInterruptWindow({
+      state: activated,
+      subject: input.subject,
+      completion: {
+        kind: "bonusActionHealingMovement",
+        movement: response.movement,
+        ...(healingRemains ? { healingRoll } : {}),
+      },
+      events: [
+        {
+          damageSourceId,
+          damagedId: damage.targetId,
+          damageAmount: damage.amount,
+          damageResult: damage,
+          reactionSpellTargetFacts: [],
         },
-        events: [
-          {
-            damageSourceId: damage.sourceId,
-            damagedId: damage.targetId,
-            damageAmount: damage.amount,
-            damageResult: damage,
-            reactionSpellTargetFacts: [],
-          },
-        ],
-        objectDamages: [],
-        objectIgnitions: [],
-        droppedObjects: [],
-        handledInterruptTrigger: undefined,
-      });
-    }
+      ],
+      objectDamages: [],
+      objectIgnitions: [],
+      droppedObjects: [],
+      handledInterruptTrigger: undefined,
+    });
   }
   const nextState = healingRemains
     ? applySelfBonusActionHealing(
@@ -3892,6 +3891,19 @@ function finishSelfBonusActionHealingUnitFeature(
     snapshot: snapshotBattle(nextState),
     ...(movement.tag === "moved" ? { movements: [movement.movement] } : {}),
   };
+}
+
+function bonusActionHealingMovementDamageResponse(
+  movement: ResolvedBonusActionHealingMovement,
+) {
+  // Multiple applications need their own timing and retained work before
+  // they can open movement responses here.
+  if (movement.tag !== "moved" || movement.damageResults.length !== 1)
+    return undefined;
+  const [damage] = movement.damageResults;
+  return damage?.sourceId !== undefined && damage.amount > 0
+    ? { movement: movement.movement, damage, damageSourceId: damage.sourceId }
+    : undefined;
 }
 
 function spendSelfHealingResources(
