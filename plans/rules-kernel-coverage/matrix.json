@@ -9894,7 +9894,7 @@
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

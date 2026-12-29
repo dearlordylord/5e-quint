@@ -10438,7 +10438,7 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
       ],
       "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A216). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
       "taskRefs": [
@@ -70072,7 +70072,7 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
-            "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+            "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
           ],
           "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A216). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
           "taskRefs": [

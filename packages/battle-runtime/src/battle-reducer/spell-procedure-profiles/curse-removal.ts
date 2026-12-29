@@ -2,7 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-curse-removal
 //
 // SRD 5.2.1, spells.md, "Remove Curse": "At your touch, all curses affecting
-// one creature or object end." The curses themselves are in ../spell-curse.ts.
+// one creature or object end." The curses themselves end in ../spell-curse-end.ts.
 // Battle keeps no curse on an object and can't end one item's Attunement, so what
 // a touch does to a cursed magic item is the table's to apply.
 
@@ -38,7 +38,7 @@ import {
   spendConfiguredSpellCastResources,
 } from "../spell-active-effect-resolution.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
-import { battleWithoutCursesOn } from "../spell-curse.ts";
+import { battleWithoutCursesOn } from "../spell-curse-end.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
 import {
   casterTouchesObjectTarget,
