@@ -1,0 +1,16 @@
+2a6f44f473e2762cdbed454a0472c3e35c85edf0
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:43:40Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:43:41Z after 249ms
+
+> @dnd/mcp@ typecheck /workspace/typescript/dnd-1349-regenerate-1060/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /workspace/typescript/dnd-1349-regenerate-1060/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+[offload] exit 0 after 122s on 16-core server
+exit=0

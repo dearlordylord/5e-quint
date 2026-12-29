@@ -1,0 +1,23 @@
+# #1349. Shield against a selected Ready Ray
+
+Frozen test input `0ca2b24dc01c35cd9d2a8ba0cda30515652af183` on `exp/1349-core-shield-red`, based on `1060c7d88c958a893cdf0d9f97eb68177c01c4d5`. Only `packages/battle-runtime/src/tactical-shift-core-return.test.ts` changed. Independent prespecified expectations are in [the independent expectations](expectations.md).
+
+The real Fighter 5 has canonical Magic Initiate (Wizard) and one free Shield. The empty loadout leaves AC 10. The Wizard's Ray attack bonus is +5 and a natural 9 gives total 14. The normal native action control casts Ray on the Wizard's turn to confirm eligibility, accepted Shield, AC 15 against the same roll, no damage or Slow, and one free use and Reaction spent. The two Ready witnesses share the Fighter's Tactical Shift turn, a legal Spike hazard move to 18 HP, and an offered Ready release. Their only route difference is ordinary native release versus the selected shared Core implementation. Each expects the next public question to be Shield and stops on a mismatch before any later answers.
+
+```bash
+/workspace/.bedr-offload/offload --pull --node 24 bash -c 'git rev-parse HEAD && node --version && pnpm --version && uname -m && . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.test.ts -t "Ray offers (the Fighter )?Shield" --maxWorkers=1 --reporter verbose'
+```
+
+The [raw ARM log](0ca2-arm.log) and [exact test-only change](witness.patch) preserve the run. Apply the patch to the stated `1060c7d88c` base in an isolated checkout to reproduce the input.
+
+## Executed result
+
+Dedicated ARM host, Node `v24.22.3`, pnpm `10.29.3`, Vitest `4.1.11`, one worker and the normal broad resource lock. One focused run returned exit `1` after 27 seconds on ARM. One control passed, two witnesses failed at the same assertion, and 14 existing tests were filtered out. The offload pull completed. The input checkout remained clean.
+
+| Route                   | First question after the accepted 14                                         | Observed consequence                                                                                                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Native Action Ray       | `interruptDecision(attackHit)` with the Fighter's Magic Initiate free Shield | Submitting only the Shield answer settled. AC rose 10→15, Fighter stayed at HP 22 and Speed 30, the Reaction was spent, one free use became zero, and the slot list stayed empty. No replacement roll or damage answer was needed. |
+| Native Ready Ray        | `holes:[rolledDice]`                                                         | First expected `interruptDecision(attackHit)` was absent. HP 18, AC 10, Speed 30, the Fighter's Reaction and the one free cast were unchanged.                                                                                     |
+| Selected Core Ready Ray | `holes:[rolledDice]`                                                         | Same first mismatch with the selected resolver invoked and the same unchanged Fighter state.                                                                                                                                       |
+
+The failure predates the selected Core route in the sense that the uncovered Ready behavior also occurs on the same unselected native release. The existing in-attack defense hook was never given a real Ready defense window in this run. The witness establishes neither a Core AC query after Shield nor continuation through Shield, and it does not measure the result of accepting either Ready damage question. Both stopped at the first wrong request. There were no Runtime, migration, phase, or callback changes.
