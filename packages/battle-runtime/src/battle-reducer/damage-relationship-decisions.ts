@@ -37,6 +37,7 @@ import {
 import { damageRelationshipQuestionId } from "./damage-relationship-question-id.ts";
 import {
   resolveHpDamage,
+  battleDamageResult,
   prepareBattleHitPointDamage,
   finishBattleHitPointDamage,
   type BattleHitPointDamageApplication,
@@ -435,7 +436,7 @@ function resolveUnattributedDamage(
     state: finishBattleHitPointDamage(prepared, undefined),
     decisions: undefined,
     consumedFills: fills,
-    damageResult: damageResult(prepared),
+    damageResult: battleDamageResult(prepared),
   };
 }
 
@@ -632,19 +633,7 @@ export function resolveDamageRelationshipApplication(
     state: finishBattleHitPointDamage(prepared, receipt.decisions),
     decisions: receipt.decisions,
     consumedFills: parsed.fills,
-    damageResult: damageResult(prepared),
-  };
-}
-
-function damageResult(
-  prepared: PreparedBattleHitPointDamage,
-): BattleDamageResult {
-  const { damageSourceId, target, damageAmount } = prepared.application;
-  return {
-    sourceId: damageSourceId,
-    targetId: target.combatantId,
-    amount: toDamageAmount(damageAmount),
-    hpLoss: toDamageAmount(target.hp - prepared.targetHpAfterDamage),
+    damageResult: battleDamageResult(prepared),
   };
 }
 

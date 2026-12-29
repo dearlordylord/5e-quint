@@ -136,6 +136,7 @@ export function resumeInterruptedProcedure(
     return openAfterDamageSequenceInterruptWindow({
       state,
       subject: continuation.subject,
+      ...optionalProperty("completion", continuation.completion),
       ...optionalProperty("resumeSpellFills", continuation.resumeSpellFills),
       ...optionalProperty(
         "resumeGlyphStoredSpellReleaseReplay",

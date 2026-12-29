@@ -729,7 +729,7 @@ export function canSpendMovement(state: ActionEconomyState): boolean {
   return movementActionBonusActionExclusionAllowsMovement(state);
 }
 
-function actionEconomyStateAfterSpendingBonusAction<
+export function actionEconomyStateAfterSpendingBonusAction<
   T extends ActionEconomyState,
 >(state: T): T {
   return markBonusActionSpentForMovementActionBonusActionExclusion(

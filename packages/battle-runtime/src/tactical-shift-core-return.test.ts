@@ -329,6 +329,8 @@ test("a restored Core Ray returns to the pending Tactical Shift healing after Sp
     },
   });
   expect(frame).not.toHaveProperty("damageResult.hit");
+  expect(snapshotBattle(state).turn.bonusActionQuotaAvailable).toBe(false);
+  expect(secondWindUses(spikeDamage.resolution.session)).toBe(2);
   const decision = battleFrontierInterruptDecisionForState(state);
   const choice = decision?.choices.find(
     (candidate) =>
@@ -426,12 +428,18 @@ test("a restored Core Ray returns to the pending Tactical Shift healing after Sp
     ),
   });
   expect(resolve).toHaveBeenCalled();
-  const rayDamage = transactionHoleForTest(rolled, "rolledDice");
-  expect(fighterState(rolled.resolution.session.state)).toEqual({
+  expect({
+    tag: rolled.tag,
+    frontier: rolled.resolution.envelope.frontier.kind,
+    ...fighterState(rolled.resolution.session.state),
+  }).toEqual({
+    tag: "needsHoles",
+    frontier: "holes",
     hp: 18,
     movementSpentFeet: 0,
     speed: 30,
   });
+  const rayDamage = transactionHoleForTest(rolled, "rolledDice");
   const settled = requireSettled(
     answer(rolled, ray, damageRollFill(rayDamage, 3)),
   );

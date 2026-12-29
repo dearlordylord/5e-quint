@@ -8,8 +8,10 @@ import {
   type BattleDeferredMarkedSecondaryDamage,
 } from "./marked-secondary-damage.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { finishBonusActionHealingMovement } from "./self-bonus-action-healing.ts";
 import {
   DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+  type BattleAfterDamageCompletion,
   type BattleAfterDamageSequence,
   type BattleAttackHitUsesAfterDamage,
   type BattleMarkedSecondaryAfterPrimaryFrame,
@@ -256,6 +258,7 @@ type AfterDamageSequenceContinuation =
   | {
       readonly kind: "ordinary";
       readonly subject: BattleSubject;
+      readonly completion?: BattleAfterDamageCompletion;
       readonly resumeSpellFills?: readonly BattleFill[];
       readonly resumeGlyphStoredSpellReleaseReplay?: import("../battle-state-execution.ts").GlyphStoredSpellReleaseReplayContext;
     }
@@ -288,6 +291,7 @@ const byAfterDamageSequenceContinuationKind = Match.discriminator("kind");
 export function openAfterDamageSequenceInterruptWindow(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
+  readonly completion?: BattleAfterDamageCompletion;
   readonly resumeSpellFills?: readonly BattleFill[];
   readonly resumeGlyphStoredSpellReleaseReplay?: import("../battle-state-execution.ts").GlyphStoredSpellReleaseReplayContext;
   readonly events: readonly BattleAfterDamageEvent[];
@@ -316,6 +320,7 @@ export function openAfterDamageSequenceInterruptWindow(input: {
     continuation: {
       kind: "ordinary",
       subject: input.subject,
+      ...optionalProperty("completion", input.completion),
       ...optionalProperty("resumeSpellFills", input.resumeSpellFills),
       ...optionalProperty(
         "resumeGlyphStoredSpellReleaseReplay",
@@ -471,15 +476,27 @@ function openAfterDamageSequenceInterruptWindowInternal(
       );
     }
     return Match.value(input.continuation).pipe(
-      byAfterDamageSequenceContinuationKind("ordinary", () => ({
-        tag: "resolved" as const,
-        state: input.state,
-        snapshot: snapshotBattle(input.state),
-        ...optionalProperty("shovePushes", input.shovePushesBeforeDamage),
-        ...nonEmptyArrayProperty("objectDamages", input.objectDamages),
-        ...nonEmptyArrayProperty("objectIgnitions", input.objectIgnitions),
-        ...nonEmptyArrayProperty("droppedObjects", input.droppedObjects),
-      })),
+      byAfterDamageSequenceContinuationKind("ordinary", (continuation) => {
+        const completed =
+          continuation.completion === undefined
+            ? {
+                tag: "resolved" as const,
+                state: input.state,
+                snapshot: snapshotBattle(input.state),
+              }
+            : finishBonusActionHealingMovement(
+                input.state,
+                continuation.subject,
+                continuation.completion,
+              );
+        return {
+          ...completed,
+          ...optionalProperty("shovePushes", input.shovePushesBeforeDamage),
+          ...nonEmptyArrayProperty("objectDamages", input.objectDamages),
+          ...nonEmptyArrayProperty("objectIgnitions", input.objectIgnitions),
+          ...nonEmptyArrayProperty("droppedObjects", input.droppedObjects),
+        };
+      }),
       byAfterDamageSequenceContinuationKind(
         "primaryAttackFollowUp",
         (continuation) =>
@@ -552,6 +569,7 @@ function retainedAfterDamageSequence(
     byAfterDamageSequenceContinuationKind("ordinary", (continuation) => ({
       kind: "afterDamageSequence" as const,
       subject: continuation.subject,
+      ...optionalProperty("completion", continuation.completion),
       ...optionalProperty("resumeSpellFills", continuation.resumeSpellFills),
       ...optionalProperty(
         "resumeGlyphStoredSpellReleaseReplay",
@@ -661,7 +679,11 @@ export function resumeMarkedSecondaryAfterPrimary(
 ): BattleResolutionResult {
   const completion: AfterDamageSequenceContinuation =
     continuation.kind === "afterDamageSequence"
-      ? { kind: "ordinary", subject: continuation.subject }
+      ? {
+          kind: "ordinary",
+          subject: continuation.subject,
+          ...optionalProperty("completion", continuation.completion),
+        }
       : { ...continuation, kind: "primaryAttackFollowUp", attackExecution };
   return resolveMarkedSecondaryAfterPrimary(
     {

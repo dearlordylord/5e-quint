@@ -41,6 +41,8 @@ import {
   characterUnitProcedure,
 } from "../character-execution-queries.ts";
 import {
+  actionEconomyStateAfterSpendingBonusAction,
+  canSpendBonusAction,
   grantUnitActionResource,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
@@ -212,6 +214,8 @@ import {
   wildShapeEquipmentDispositionHole,
 } from "./unit-feature-discovery.ts";
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
+import { applySelfBonusActionHealing } from "./self-bonus-action-healing.ts";
+import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import { resolvePaladinDivineSenseUnitFeature } from "./paladin-divine-sense.ts";
 import { resolveTouchHealingPoolUnitFeature } from "./touch-healing-pool.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
@@ -3731,10 +3735,10 @@ export function resolveSelfBonusActionHealingUnitFeature(
   resource: CharacterBattleResourceState,
   unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
 ): BattleResolutionResult {
-  const spent = spendActivationResource(input.state.currentTurnResources, {
-    kind: "bonusAction",
-  });
-  if (!resourceHasUsesRemaining(resource) || Result.isFailure(spent)) {
+  if (
+    !resourceHasUsesRemaining(resource) ||
+    !canSpendBonusAction(input.state.currentTurnResources)
+  ) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -3768,19 +3772,14 @@ export function resolveSelfBonusActionHealingUnitFeature(
     healingRoll.value,
   );
   if (roll.tag === "result") return roll.result;
-  const healingAmountFor = (healed: CharacterBattleCreatureState) =>
-    selfBonusActionHealingAmount(unitFeature, roll.roll, healed);
-  const healedState = {
-    ...input.state,
-    combatants: new Map(input.state.combatants).set(
-      input.subject.actorId,
-      applyHpHealing(input.state, actor, healingAmountFor(actor)),
-    ),
-  };
-
   const movement = resolveBonusActionHealingMovement({
     state: input.state,
-    healedState,
+    healedState: applySelfBonusActionHealing(
+      input.state,
+      actor,
+      unitFeature,
+      roll.roll,
+    ),
     subject: input.subject,
     actor,
     resourcePoolRef: resource.resourcePoolRef,
@@ -3791,8 +3790,8 @@ export function resolveSelfBonusActionHealingUnitFeature(
     input,
     resource,
     movement,
-    healingAmountFor,
-    spent.success,
+    unitFeature,
+    roll.roll,
     roll.spendsHeroicInspiration,
   );
 }
@@ -3820,8 +3819,8 @@ function finishSelfBonusActionHealingUnitFeature(
     ReturnType<typeof resolveBonusActionHealingMovement>,
     { readonly tag: "result" }
   >,
-  healingAmountFor: (healed: CharacterBattleCreatureState) => number,
-  currentTurnResources: BattleState["currentTurnResources"],
+  unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
+  healingRoll: BattleRolledDiceFill,
   spendsHeroicInspiration: boolean,
 ): BattleResolutionResult {
   const movedActor = movement.state.combatants.get(input.subject.actorId);
@@ -3848,32 +3847,55 @@ function finishSelfBonusActionHealingUnitFeature(
       ),
     },
   };
-  const nextActor =
-    movement.tag === "moved"
-      ? Match.value(movement.order).pipe(
-          Match.when("healFirst", () => resourcedActor),
-          Match.when("moveFirst", () =>
-            applyHpHealing(
-              movement.state,
-              resourcedActor,
-              healingAmountFor(resourcedActor),
-            ),
-          ),
-          Match.exhaustive,
-        )
-      : applyHpHealing(
-          movement.state,
-          resourcedActor,
-          healingAmountFor(resourcedActor),
-        );
-  const nextState = {
+  const activated = {
     ...movement.state,
     combatants: new Map(movement.state.combatants).set(
       input.subject.actorId,
-      nextActor,
+      resourcedActor,
     ),
-    currentTurnResources,
+    currentTurnResources: actionEconomyStateAfterSpendingBonusAction(
+      movement.state.currentTurnResources,
+    ),
   };
+  const healAfterMovement =
+    movement.tag === "ok" || movement.order === "moveFirst";
+  // This path handles one damage application. Multiple applications need their
+  // own timing and retained work before they can open movement responses here.
+  if (movement.tag === "moved" && movement.damageResults.length === 1) {
+    const [damage] = movement.damageResults;
+    if (damage?.sourceId !== undefined && damage.amount > 0) {
+      return openAfterDamageSequenceInterruptWindow({
+        state: activated,
+        subject: input.subject,
+        completion: {
+          kind: "bonusActionHealingMovement",
+          movement: movement.movement,
+          ...(healAfterMovement ? { healingRoll } : {}),
+        },
+        events: [
+          {
+            damageSourceId: damage.sourceId,
+            damagedId: damage.targetId,
+            damageAmount: damage.amount,
+            damageResult: damage,
+            reactionSpellTargetFacts: [],
+          },
+        ],
+        objectDamages: [],
+        objectIgnitions: [],
+        droppedObjects: [],
+        handledInterruptTrigger: undefined,
+      });
+    }
+  }
+  const nextState = healAfterMovement
+    ? applySelfBonusActionHealing(
+        activated,
+        resourcedActor,
+        unitFeature,
+        healingRoll,
+      )
+    : activated;
   return {
     tag: "resolved",
     state: nextState,
@@ -4091,25 +4113,4 @@ export function selfBonusActionHealingRollFill(
 
 export function selfBonusActionHealingStaleMessage(): string {
   return "Self-healing is no longer available for the current actor.";
-}
-
-export function selfBonusActionHealingAmount(
-  unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
-  healingRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-  actor: CharacterBattleCreatureState,
-): number {
-  const diceTotal = healingDiceTotal(actor, healingRoll, unitFeature);
-  if (unitFeature.abilityHealing !== undefined) {
-    const { ability, minimum } = unitFeature.abilityHealing;
-    return Math.max(
-      minimum,
-      diceTotal + scoreModifier(characterAbilityScores(actor.origin)[ability]),
-    );
-  }
-  return (
-    diceTotal +
-    unitFeature.flatBase +
-    Math.max(0, unitFeature.classLevel - unitFeature.startingAtLevel) *
-      unitFeature.flatPerLevel
-  );
 }

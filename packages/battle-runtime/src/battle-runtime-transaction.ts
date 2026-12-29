@@ -1,3 +1,4 @@
+import { bonusActionHealingMovementOwner } from "./battle-reducer/self-bonus-action-healing.ts";
 import { randomUUID } from "node:crypto";
 import type {
   BattleProcedureRoute,
@@ -1866,6 +1867,22 @@ function validateRetainedDamageConsequenceCheckpoints(
   state: RetainedBattleState,
 ): Result.Result<void, string> {
   for (const [index, frame] of state.interruptStack.entries()) {
+    if (frame.kind === "interruptCheckpoint") {
+      const { continuation } = frame.frame;
+      if (
+        continuation.kind === "afterDamageSequence" &&
+        continuation.completion !== undefined &&
+        bonusActionHealingMovementOwner(
+          state,
+          continuation.subject,
+          continuation.completion,
+        ) === undefined
+      ) {
+        return Result.fail(
+          "Saved healing movement requires the original self-healing feature.",
+        );
+      }
+    }
     if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
     const event =
       frame.continuation.continuation.damageRelationships?.damageEventHoleId ??
