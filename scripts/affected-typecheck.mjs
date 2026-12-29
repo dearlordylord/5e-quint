@@ -159,6 +159,13 @@ export function verificationPlan(
       "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
     ].includes(path),
   );
+  const changedDiceRefusals = paths.some((path) =>
+    [
+      "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-helpers.ts",
+      "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+    ].includes(path),
+  );
   return {
     kind: "plan",
     base,
@@ -201,12 +208,7 @@ export function verificationPlan(
             },
           ]
         : []),
-      ...(paths.some((path) =>
-        [
-          "packages/battle-runtime/src/battle-reducer/unit-features.ts",
-          "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-helpers.ts",
-        ].includes(path),
-      )
+      ...(changedDiceRefusals
         ? [
             {
               package: "@dnd/battle-runtime",
@@ -219,6 +221,43 @@ export function verificationPlan(
                 "test",
                 "src/dragonborn-breath-weapon-runtime.test.ts",
                 "src/druid-lands-aid-area-save-damage-healing.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(changedDiceRefusals
+        ? [
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/cleric-divine-spark-play.test.ts",
+                "src/lowering-dice-features-play.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(paths.includes(
+        "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
+      )
+        ? [
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/impossible-readied-spell.test.ts",
+                "src/resilient-sphere-played.test.ts",
+                "src/sphere-and-familiar-targets-play.test.ts",
               ],
             },
           ]
