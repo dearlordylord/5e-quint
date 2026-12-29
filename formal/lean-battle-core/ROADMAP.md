@@ -2,22 +2,22 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
-## Current wave · Two reactors and interrupted spell settlement
+## Current wave · Ready payment law and phase resumption
 
-[Wave 3](oracle/reports/2026-12-29-wave3-interruptions.md) starts at `0478df5154`. [Six two-reactor histories](oracle/reports/2026-12-29-two-reactor.md) reach ten attacks and eight Concentration questions. Prone cancels walking but preserves the remaining attack with Advantage; Grappled/Speed 0 preserves it without Advantage; Unconscious removes it. Real Heroism payment/effect references, reversed reactor selection, refused responder with retry, recovery and Reaction refresh are checked. Three reached faults detect eligibility/identity mistakes.
+[Wave 4](oracle/reports/2026-12-29-wave4-ready-phases.md) starts at `d1b8601eb3`. The [Ready observer](oracle/fuzz/ready-ledger.md) derives payment from declared allowances and accepted choices. Six real histories check preparation, release/decline, expiry, Concentration loss and Reaction refresh. Three accepted interventions detect missing/double debit and extra debit to another actor. Existing formal controls retain these checks and raw receipts. Scope is the documented Wizard3 profile; pending reservation/admission remains outside the law.
 
-[Readied Orb interrupting Grease](oracle/fuzz/readied-slot-resumption-report.md) adds three completed controls and a new consequence of existing [#1716](https://github.com/dearlordylord/5e-quint/issues/1716): after paid Shield, lawful damage refuses at Grease resumption. This is blocked continuation, not two completed expenditures. Three reached faults check payment/held-spell assertions. The formal observer recognizes the actual Ready caster; Ready payment remains uncovered and directly asserted. Native Ready/Orb grammar is unsupported.
+The [#1716 neighbor](oracle/fuzz/readied-slot-resumption-report.md) resolves two boundaries. Acid Splash permits Shield's first slot. Grease hit 20 accepts paid Shield then rejects damage; hit 14 rejects Shield itself, preserving A while B's prior release stays spent. Declining then recovers. Five histories include four completed neighbors and a carried blocked anchor; old fixtures/faults are separately requalified.
 
-The [checked Stable residual](oracle/reports/2026-12-29-stable-traversal-residual.md) proves actual Death Save eligibility and a well-formed end-effect obstruction. Quiet end effects can change life at the same final living actor/clock, so the old one-slot body contract cannot simply cover traversal. An external implementation was attempted; resumption/global frame/fuel obligations remain unproved. It was not landed. Existing model definitions/theorem statements remain unchanged.
+The [Stable relation](oracle/reports/2026-12-29-stable-phase-relation.md) proves prefix composition and resumed paths corresponding to public Lean run. A genuine Stable question resumes without repeating discharged work; redispatch duplicates its mark. Selected-slot entry remains isolated. Old scheduler and global proof contracts remain unchanged.
 
-Focused checks and independent reviews are recorded in the report/checkpoint. Engine `65a8e9eb93` remains built at `8158f86cc8`, reused after input equivalence. No production/Quint/workflow/suppression/BEDR implementation change, new native agreement, MBT coverage or MCP readiness is claimed. No full gate/scenario/collection was rerun. [Wave 2](oracle/reports/2026-12-29-wave2-boundaries.md) and [Wave 1](oracle/reports/2026-12-29-wave1-delta.md) retain their distinct evidence.
+Independent checks/corrected integration failures are in the report/checkpoint. No production/Quint/workflow/suppression/BEDR change or new native/MBT/MCP qualification. Engine/cache reuse avoids unchanged full controls, scenarios, collection and seeds. [Wave 3](oracle/reports/2026-12-29-wave3-interruptions.md) retains its evidence.
 
 ## Next waves
 
 | Candidate | New decision | Evidence needed |
 | --- | --- | --- |
-| Stable phase/resumption relation | Quiet end effects change the body while traversal still reaches readiness | Checked public resumption/frame/turn/fuel laws and terminal precedence, retaining old helper statements; implementation gate/scenarios/input-matched collection before landing. |
-| #1716 repair target | Block illegal Shield, retain another defender's eligibility and settle the original cast once | The new completed controls and exact blocked frontier; production changes remain outside this formal campaign. |
+| End phases and finite selection | Compose duration/end work and terminal precedence | Checked relation/progress, old helpers and public readiness/frame/turn/fuel preserved; full integration bar before scheduler changes. |
+| Higher-level Ready slots | Charge only the selected pool/level and keep release free | Full-slot Wizard profile, independent balances and wrong-pool control. More small #1716 variants have falling returns. |
 
 When a battle cannot run, identify whether the rule, translation, adapter or generator prevents it. Fix the smallest formal obstacle. Independent [battle laws](oracle/fuzz/README.md) can proceed while differential replay is blocked. Report the two results separately. Track outstanding law coverage against [#1380](https://github.com/dearlordylord/5e-quint/issues/1380).
 
