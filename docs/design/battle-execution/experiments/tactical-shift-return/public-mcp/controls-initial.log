@@ -1,0 +1,72 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T06:29:19Z holder: 2026-12-29T06:25:23Z pid=38384 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T06:29:19Z after 272ms
+server=bedr-offload-1 source=85895f5caa7b9fbab7bb45308e7a9276ac87742f snapshot=e0da61a785e5071275aeb10fe61efc15cabd6bd3
+v22.22.2
+10.29.3
+
+Forced miss in shared Core with the real adapter
+ packages/battle-runtime/src/ordered-hit.ts           |  2 +-
+ .../mcp/src/tactical-shift-return-public.test.ts     | 20 ++++++++++----------
+ 2 files changed, 11 insertions(+), 11 deletions(-)
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+
+(node:60211) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/tactical-shift-return-public.test.ts (2 tests | 1 skipped) 29118ms
+   ✓ regular restores a readied Core Ray and returns to Tactical Shift's pending healing  29115ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  06:29:21
+   Duration  60.16s (transform 18.91s, setup 0ms, import 30.81s, tests 29.12s, environment 0ms)
+
+
+Same forced miss with the old resolver under the same deployment ID
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+
+(node:66732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/tactical-shift-return-public.test.ts (2 tests | 1 failed | 1 skipped) 30838ms
+   × regular restores a readied Core Ray and returns to Tactical Shift's pending healing 30836ms
+   ↓ chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-return-public.test.ts > regular restores a readied Core Ray and returns to Tactical Shift's pending healing
+AssertionError: A forced Core miss must return to the pending healing without a Ray damage question: expected { kind: 'holes', …(2) } to match object { kind: 'acts' }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "acts",
++   "kind": "holes",
+  }
+
+ ❯ src/tactical-shift-return-public.test.ts:492:9
+    490|         envelope(damage).frontier,
+    491|         "A forced Core miss must return to the pending healing without…
+    492|       ).toMatchObject({ kind: "acts" });
+       |         ^
+    493|       const healed = damage;
+    494|       expect(healed.operation.result.result?.tag).toBe("resolved");
+ ❯ Function.open src/damage-reaction-table.test-support.ts:144:7
+ ❯ playTacticalShift src/tactical-shift-return-public.test.ts:298:3
+ ❯ inSavedPlayDirectory src/saved-play-directory.test-support.ts:11:5
+ ❯ src/tactical-shift-return-public.test.ts:267:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  06:30:23
+   Duration  62.41s (transform 19.46s, setup 0ms, import 31.33s, tests 30.84s, environment 0ms)
+
+undefined
+/workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-return-public.test.ts --pool=threads --maxWorkers=1 -t ^regular
+[offload] exit 1 after 129s on 16-core server
