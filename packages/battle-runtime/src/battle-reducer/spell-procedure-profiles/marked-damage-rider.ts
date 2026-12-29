@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "../spells-targeting.ts";
 import type { BattleTurnAnchor } from "../../active-effect/types.ts";
 import { attackOutcomeTriggerFiresForEveryAttack } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
@@ -1672,7 +1673,14 @@ function resolveMarkedDamageRider(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Marked spell target must be a combatant within the selected spell's supported range.",
+      spellTargetRefusal(
+        "Marked spell target must be a combatant within the selected spell's supported range.",
+        input.input.state,
+        input.actorId,
+        input.fillSet.targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

@@ -97,6 +97,7 @@ import {
   spellCastMetamagicApplicationsInput,
 } from "./spell-cast-interrupt-frame.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
@@ -811,7 +812,10 @@ function resolveObjectContactDamage(input: {
       return invalidResult(
         input.errorState,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */

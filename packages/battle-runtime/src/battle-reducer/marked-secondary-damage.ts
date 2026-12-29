@@ -51,6 +51,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
+  damageRollAdjustmentRefusal,
+  type DamageRollAdjustmentInvalid,
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,
@@ -1247,7 +1249,7 @@ function secondaryDamageRollAdjustment<T extends { readonly tag: "ok" }>(
   answers: SecondaryDamageAnswers,
   resolve: (roll?: Extract<BattleFill, { readonly kind: "rolledDice" }>) =>
     | T
-    | { readonly tag: "invalid" }
+    | DamageRollAdjustmentInvalid
     | {
         readonly tag: "needsHoles";
         readonly holes: readonly [BattleOrdinaryHole, ...BattleOrdinaryHole[]];
@@ -1255,10 +1257,27 @@ function secondaryDamageRollAdjustment<T extends { readonly tag: "ok" }>(
 ): T | Exclude<AttributedDamageResult, { readonly tag: "settled" }> {
   const first = resolve();
   if (first.tag === "ok") return first;
-  if (first.tag === "invalid") return invalidLifecycleAnswer();
+  if (first.tag === "invalid")
+    return {
+      tag: "invalid",
+      message: damageRollAdjustmentRefusal(
+        first,
+        invalidLifecycleAnswer().message,
+      ),
+    };
   const answer = answers.read(first.holes[0]);
   if (answer.tag !== "answered") return answer;
   if (answer.fill.kind !== "rolledDice") return invalidLifecycleAnswer();
   const resolved = resolve(answer.fill);
-  return resolved.tag === "ok" ? resolved : invalidLifecycleAnswer();
+  return resolved.tag === "ok"
+    ? resolved
+    : resolved.tag === "invalid"
+      ? {
+          tag: "invalid",
+          message: damageRollAdjustmentRefusal(
+            resolved,
+            invalidLifecycleAnswer().message,
+          ),
+        }
+      : invalidLifecycleAnswer();
 }

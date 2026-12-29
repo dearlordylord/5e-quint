@@ -72,6 +72,7 @@ import {
   fillsOfKind,
 } from "./damage-lifecycle-answers.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,
@@ -765,7 +766,11 @@ function loweringDieResult(
     result:
       lowered.tag === "needsHoles"
         ? needsHolesResult(state, subject, lowered.holes)
-        : invalidResult(state, "invalidFill", LOWERING_DIE_MISMATCH),
+        : invalidResult(
+            state,
+            "invalidFill",
+            damageRollAdjustmentRefusal(lowered, LOWERING_DIE_MISMATCH),
+          ),
   };
 }
 
