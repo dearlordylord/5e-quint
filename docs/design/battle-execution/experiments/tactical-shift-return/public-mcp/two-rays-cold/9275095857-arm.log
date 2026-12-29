@@ -1,0 +1,62 @@
+[offload] dependencies installed in 5s
+server=bedr-offload-1 snapshot=92750958576e89ffe5b7346e7f615e2b1812a495
+v24.22.3
+10.29.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:12:43Z holder: 2026-12-29T11:08:52Z pid=666579 event=broad-workspace-check command=pnpm;2026-12-29T11:11:05Z pid=682985 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 10 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:13:08Z after 25524ms
+
+> @ check:test-table-facts /tmp/dnd-mcp-two-core-rays-cold-1349
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:13:15Z holder: 2026-12-29T11:08:52Z pid=666579 event=broad-workspace-check command=pnpm;2026-12-29T11:13:15Z pid=698245 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:17:37Z after 261795ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-mcp-two-core-rays-cold-1349/packages/mcp[39m
+
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on regular reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'regular'[39m,
+  producerPid: [33m748309[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m759101[39m,
+  retainedRevision: [33m72[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on chatgpt reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'chatgpt'[39m,
+  producerPid: [33m763052[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m768248[39m,
+  retainedRevision: [33m74[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+ [32m✓[39m src/two-core-rays-cold-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 317222[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on regular reopen the second Rebuke in a new process [33m 163216[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on chatgpt reopen the second Rebuke in a new process [33m 154003[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 11:17:39
+[2m   Duration [22m 347.47s[2m (transform 18.54s, setup 0ms, import 30.01s, tests 317.22s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:23:27Z holder: 2026-12-29T11:23:15Z pid=773441 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:23:27Z after 293ms
+
+> @dnd/mcp@ typecheck /tmp/dnd-mcp-two-core-rays-cold-1349/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/dnd-mcp-two-core-rays-cold-1349/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+[offload] exit 0 after 789s on 16-core server
+[offload] changed files brought back
