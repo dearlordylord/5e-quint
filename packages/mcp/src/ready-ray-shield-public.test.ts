@@ -318,7 +318,11 @@ function expectSuspendedTacticalShift(session: BattleRuntimeSession) {
               spendsTurnMovement: false,
               provokedOpportunityAttacks: [],
             }),
-            healingRoll: { kind: "rolledDice", value: [{ results: [1] }] },
+            healingRoll: expect.objectContaining({
+              kind: "rolledDice",
+              holeId: expect.any(String),
+              value: [{ results: [1] }],
+            }),
           }),
         }),
       }),
