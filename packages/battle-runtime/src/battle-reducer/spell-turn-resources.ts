@@ -1,3 +1,4 @@
+import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
 import { statBlockSpellcastingPoolAvailable } from "../stat-block-execution-state.ts";
 // Spell turn-resource predicates and markers shared by discovery and resolve.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
@@ -13,6 +14,8 @@ import { Match, Result } from "effect";
 import type {
   BattleCreatureState,
   BattleExecutableSpellInvocation,
+  BattleInterruptedProcedure,
+  BattleState,
   BattleTurnResources,
   BattleTurnSpellSlotUse,
   SupportedSpellInvocation,
@@ -243,6 +246,45 @@ export function combatantHasSpellSlotUseThisTurn(
   return resources.spellSlotUsesThisTurn.some(
     (use) => use.combatantId === combatantId,
   );
+}
+
+// A readied release is already paid. Its triggering save can suspend a
+// different caster's unpaid spell, whose slot is due when that cast resumes.
+export function combatantHasSuspendedSlotCast(
+  state: BattleState,
+  actorId: CombatantId,
+): boolean {
+  const caster = state.combatants.get(actorId);
+  if (caster === undefined) return false;
+  return state.interruptStack.some((entry) => {
+    if (entry.kind !== "interruptCheckpoint") return false;
+    const subject = suspendedOrdinarySpellCast(entry.frame.continuation);
+    if (subject?.actorId !== actorId) return false;
+    const invocation = creatureRetainedSpellProcedureExecution(
+      caster,
+      subject.procedureRef,
+    );
+    return (
+      invocation !== undefined &&
+      "resource" in invocation &&
+      invocation.resource.tag === "spellSlot"
+    );
+  });
+}
+
+function suspendedOrdinarySpellCast(continuation: BattleInterruptedProcedure) {
+  if (
+    continuation.kind !== "replay" ||
+    continuation.glyphStoredSpellReleaseReplay !== undefined
+  )
+    return undefined;
+
+  const { subject } = continuation;
+  return (subject.tag === "actionSpell" ||
+    subject.tag === "bonusActionSpell") &&
+    subject.mode.tag === "cast"
+    ? subject
+    : undefined;
 }
 
 export function combatantHasCommittedSpellSlotUseThisTurn(
