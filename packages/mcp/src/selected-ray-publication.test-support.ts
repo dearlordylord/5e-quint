@@ -399,10 +399,7 @@ export function savedSceneRecord(
     formatVersion: RECOVERABLE_PLAY_SESSION_FORMAT_VERSION,
     diceReplay: { seed, randomSource: DICE_RANDOM_SOURCE },
     revision: 0,
-    operations: value(
-      PlaySessionCommandArchive.parse("[]"),
-      "create the initial archive",
-    ),
+    operations: PlaySessionCommandArchive.empty(),
     tenure: {
       tag: "saved",
       principalId: PRINCIPAL,

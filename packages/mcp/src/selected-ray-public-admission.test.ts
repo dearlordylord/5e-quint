@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type BattleFill, type BattleSubject } from "@dnd/battle-runtime";
 import { Schema } from "effect";
 import { expect, test } from "vitest";
+import { resolveCoreReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
 import { EndBattleOutputSchema } from "./battle-tool-output.ts";
 import {
   createMcpApplicationServices,
@@ -45,6 +46,8 @@ const PUBLIC_CASES = [
   ["regular", "held", "selected"],
   ["chatgpt", "failed", "selected"],
   ["chatgpt", "held", "selected"],
+  ["regular", "held", "core"],
+  ["regular", "held", "core-miss"],
 ] as const;
 
 test.each(PUBLIC_CASES)(
@@ -55,7 +58,12 @@ test.each(PUBLIC_CASES)(
     const path = join(directory, "session.sqlite");
     const selected: BattleSubject[] = [];
     const rayAnswers: (readonly BattleFill[])[] = [];
-    let implementationId = RAY_IMPLEMENTATION;
+    const throughCore = route === "core" || route === "core-miss";
+    const chosenImplementation = throughCore
+      ? "lab1349/ordered-hit-ray/v1"
+      : RAY_IMPLEMENTATION;
+    let implementationId = chosenImplementation;
+    const executeRelease = throughCore ? resolveCoreReadiedSpell : undefined;
     const services = createMcpApplicationServices({
       ...(route !== "native"
         ? {
@@ -67,11 +75,11 @@ test.each(PUBLIC_CASES)(
         : {}),
       battleProcedureDependencies: new Map([
         [
-          RAY_IMPLEMENTATION,
+          chosenImplementation,
           rayResolver((fills) => {
             rayAnswers.push(fills);
             return false;
-          }),
+          }, executeRelease),
         ],
       ]),
     });
@@ -142,15 +150,24 @@ test.each(PUBLIC_CASES)(
             connection,
           );
     }
-    async function hit(played: typeof PlayedSchema.Type) {
+    async function hit(
+      played: typeof PlayedSchema.Type,
+      connection = host,
+      naturalD20 = 15,
+    ) {
       const { attackBonus } = asked(played, "attackRoll");
       assert(typeof attackBonus === "number");
-      return answer(played, "attackRoll", {
-        value: {
-          total: 15 + attackBonus,
-          d20TestRoll: { tag: "single", naturalD20: 15 },
+      return answer(
+        played,
+        "attackRoll",
+        {
+          value: {
+            total: naturalD20 + attackBonus,
+            d20TestRoll: { tag: "single", naturalD20 },
+          },
         },
-      });
+        connection,
+      );
     }
 
     try {
@@ -287,7 +304,7 @@ test.each(PUBLIC_CASES)(
       expect(afterInvalid.revision).toBe(beforeInvalid.revision + 1);
       expect(selected).toEqual([]);
       expect(rayAnswers).toEqual([]);
-      if (route !== "selected") {
+      if (route === "native" || route === "declined") {
         const opened = await play(releaseTool, release);
         expect(envelope(opened).frontier.replaySubject).toEqual(child);
         expect(asked(opened, "targetChoice")).toBeDefined();
@@ -307,7 +324,7 @@ test.each(PUBLIC_CASES)(
       expect(selected).toEqual([child]);
       expect(rayAnswers).toEqual([]);
 
-      implementationId = RAY_IMPLEMENTATION;
+      implementationId = chosenImplementation;
       selected.length = 0;
       const opened = await play(releaseTool, release);
       expect(selected).toEqual([child]);
@@ -319,7 +336,116 @@ test.each(PUBLIC_CASES)(
       );
       assert(rayTargetAnswer);
       const rayAttack = await answer(opened, "targetChoice", rayTargetAnswer);
-      const damage = await hit(rayAttack);
+      async function resumeCoreAttack() {
+        const retainedAttack = recordFrom(repository, playSessionId);
+        const reopened = await connect(
+          surface,
+          createMcpApplicationServices({
+            selectOfferedInterruptProcedure() {
+              throw Error(
+                "Reopening an admitted Ray must preserve its procedure.",
+              );
+            },
+            battleProcedureDependencies: new Map([
+              [chosenImplementation, rayResolver(() => false, executeRelease)],
+            ]),
+          }),
+          repository,
+        );
+        try {
+          const { attackBonus } = asked(rayAttack, "attackRoll");
+          assert(typeof attackBonus === "number");
+          const refused = await answer(
+            rayAttack,
+            "attackRoll",
+            {
+              value: {
+                total: 14 + attackBonus,
+                d20TestRoll: { tag: "single", naturalD20: 14 },
+                d20TestRerolls: [
+                  { kind: "decline", effectKind: "missed_spell_attack_reroll" },
+                ],
+              },
+            },
+            reopened,
+          );
+          expect(refused.operation.result.result).toMatchObject({
+            tag: "invalid",
+            message:
+              "Seeking Spell rerolls are not available for this attack-roll owner.",
+          });
+          expect(envelope(refused)).toEqual(envelope(rayAttack));
+          const returned = recordFrom(repository, playSessionId);
+          expect(returned.operations).toEqual(retainedAttack.operations);
+          expect(returned.continuation).toEqual(retainedAttack.continuation);
+          return await hit(refused, reopened, route === "core-miss" ? 1 : 15);
+        } finally {
+          await reopened.close();
+        }
+      }
+      const damage = throughCore
+        ? await resumeCoreAttack()
+        : await hit(rayAttack);
+      if (
+        route === "core-miss" ||
+        (route === "core" && process.env.CORE_RAY_FORCE_MISS_WITNESS === "1")
+      ) {
+        expect(asked(damage, "rolledDice").label).toBe(
+          "Spell damage (3d6-necrotic)",
+        );
+        expect(envelope(damage).frontier.replaySubject).toEqual(castSubject);
+        expect(envelope(damage).checkpoint.combatants).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              combatantId: TOUCH,
+              hp: 18,
+            }),
+            expect.objectContaining({ combatantId: TARGET, hp: 68 }),
+            expect.objectContaining({
+              combatantId: RAY,
+              reactionAvailable: false,
+            }),
+          ]),
+        );
+        const afterMiss = recordFrom(repository, playSessionId);
+        const missWorld = value(
+          decodePlaySessionContinuation(services, seed, afterMiss.continuation),
+          "reopen Touch immediately after the Ray miss",
+        ).sessionStore.battleSession?.state;
+        const wizard = missWorld?.combatants.get(TOUCH);
+        assert(wizard?.origin.kind === "character");
+        expect(wizard.concentration).not.toBeNull();
+        expect(
+          wizard.activeEffects.some(
+            (effect) =>
+              effect.kind === "speedModifier" &&
+              effect.sourceCombatantId === RAY,
+          ),
+        ).toBe(false);
+        expect(
+          wizard.origin.spellcasting?.spellSlots.find(
+            (slot) => slot.spellLevel === 3,
+          )?.expended,
+        ).toBe(1);
+        const completed = await answer(damage, "rolledDice", {
+          value: [{ results: [1, 2, 3] }],
+        });
+        expect(envelope(completed).checkpoint.combatants).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ combatantId: TOUCH, hp: 21 }),
+            expect.objectContaining({ combatantId: TARGET, hp: 62 }),
+          ]),
+        );
+        const next = await advanceTurn(
+          host,
+          surface,
+          playSessionId,
+          completed,
+          TOUCH,
+        );
+        expect(envelope(next).checkpoint.currentActorId).toBe(TARGET);
+        return;
+      }
       const save = await answer(damage, "rolledDice", {
         value: [{ results: [2, 2] }],
       });
@@ -355,7 +481,7 @@ test.each(PUBLIC_CASES)(
           },
           battleProcedureDependencies: new Map([
             [
-              RAY_IMPLEMENTATION,
+              chosenImplementation,
               rayResolver((fills) => {
                 const matched = fills.some((fill) =>
                   isDeepStrictEqual(fill, correction.decoded),
@@ -363,7 +489,7 @@ test.each(PUBLIC_CASES)(
                 if (matched && allow) corrected = true;
                 if (matched && !allow) poisoned = true;
                 return matched && !allow;
-              }),
+              }, executeRelease),
             ],
           ]),
         });
@@ -485,10 +611,13 @@ test.each(PUBLIC_CASES)(
             operation: Schema.Struct({ result: EndBattleOutputSchema }),
           }),
         )(ended.structuredContent).operation.result;
-        const characterId = (combatantId: string) =>
-          start.initialCombatants.find(
+        const characterId = (combatantId: string) => {
+          const admission = start.initialCombatants.find(
             (combatant) => combatant.combatantId === combatantId,
-          )?.characterId;
+          );
+          assert(admission && "characterId" in admission);
+          return admission.characterId;
+        };
         expect(endOutput.characters).toEqual(
           expect.arrayContaining([
             expect.objectContaining({

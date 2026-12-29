@@ -21,6 +21,7 @@ import { interruptChoiceResponderId } from "../battle-state-execution.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleAttackDamageEvent,
+  BattleReactionCommand,
   BattleReactionRollReduction,
   BattleAttackHitContinuation,
   BattleFill,
@@ -272,10 +273,7 @@ function admitInterruptDecision(input: {
       readonly frame: BattleInterruptCheckpoint;
       readonly admittedChoice: AdmittedInterruptChoice;
       readonly choiceTurnResource: BattleInterruptChoiceTurnResource;
-      readonly command: Extract<
-        InterruptDecisionFill["value"],
-        { kind: "resolve" }
-      >["reactionCommand"];
+      readonly command: BattleReactionCommand | undefined;
     }
   | Extract<BattleResolutionResult, { tag: "invalid" }> {
   const frame = currentInterruptCheckpoint(input.state);

@@ -35,6 +35,7 @@ type Procedure = Parameters<
 
 export function rayResolver(
   observe: (fills: readonly BattleFill[]) => boolean,
+  execute = resolveCandidateReadiedSpell,
 ): Procedure["resolve"] {
   return ({ input, interruptRouteOptions }) => {
     const { subject } = input;
@@ -44,10 +45,7 @@ export function rayResolver(
     );
     if (observe(input.fills))
       return invalidResult(input.state, "invalidFill", SAVE_REFUSAL);
-    return resolveCandidateReadiedSpell(
-      { ...input, subject },
-      interruptRouteOptions,
-    );
+    return execute({ ...input, subject }, interruptRouteOptions);
   };
 }
 
