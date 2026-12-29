@@ -1293,7 +1293,16 @@ class Battle {
     const { mode, lo, hi } = this.rollShape(hole);
     const test = this.strikeTest(hole);
     if (test) return { kind: test.kind, by: test.by, ability: test.ability, mode, extra: [lo, hi] };
-    if (hole.kind === "attackRoll") return { kind: "attack-roll", by: rollerOf(p), against: hole.targetId ?? p.targets[rayOf(hole) ?? 0], mode, extra: [lo, hi] };
+    if (hole.kind === "attackRoll") {
+      let against = hole.targetId;
+      if (against === undefined && hole.holeId === "battle:hunters-prey:horde-breaker:attack-roll") {
+        // This accepted target belongs to the additional attack; the replay subject still names the original attack.
+        const targets = p.frontier.acceptedFills.filter((fill) => fill.kind === "targetChoice" && fill.holeId === "battle:hunters-prey:horde-breaker:target");
+        if (targets.length !== 1) throw new Unsupported("Horde Breaker attack roll without one accepted target");
+        against = targets[0].value;
+      }
+      return { kind: "attack-roll", by: rollerOf(p), against: against ?? p.targets[rayOf(hole) ?? 0], mode, extra: [lo, hi] };
+    }
     if (hole.kind === "spellcastingAbilityCheck") return { kind: "check", by: rollerOf(p), ability: this.castingAbility(), mode, extra: [lo, hi] };
     if (hole.kind === "deathSavingThrow") return { kind: "death-save", by: hole.combatantId ?? hole.actorId, mode, extra: [lo, hi] };
     return { kind: "save", by: this.saver(hole), ability: hole.kind === "concentrationSavingThrow" ? "con" : hole.ability ?? hole.kind, mode, extra: [lo, hi],

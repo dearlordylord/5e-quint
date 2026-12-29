@@ -82,13 +82,7 @@ try {
         assert.equal(log.at(-1).state.action, 0);
         assert.equal(log.at(-1).state.attacks, scenario.name === 'seed9-remaining' ? 0 : 1);
       }
-      if (['hit-use', 'miss-use'].includes(scenario.name)) {
-        // Existing adapter observation issue: the actual follow-up roll targets
-        // the second creature, but ask() labels the primary creature instead.
-        assert.equal(comparison.status, 'DIFF');
-        assert.match(comparison.text, /asks: attack-roll by ranger against/);
-        receipt.gaps.push({ name: scenario.name, owner: 'TS adapter follow-up attack-roll target label', text: comparison.text });
-      } else assert.equal(comparison.status, 'ok', comparison.text);
+      assert.equal(comparison.status, 'ok', comparison.text);
       (scenario.name.endsWith('-block') || scenario.name.startsWith('seed')
         ? receipt.positives : receipt.frontierDiagnostics).push({ name: scenario.name, status: comparison.status });
       receipt.old.push({ name: scenario.name, lastResult: prior.log.at(-1).result, comparison: compareCase(scenario.testCase, ts, prior).status });
