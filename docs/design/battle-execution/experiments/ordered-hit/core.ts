@@ -36,6 +36,10 @@ export function* apply<A>(change: Transition<World, A>): Procedure<A> {
   return (yield { kind: "apply", change }) as A;
 }
 
+export function markSneakAttackUsed() {
+  return apply((world) => [{ ...world, sneakUsed: world.turn }, undefined]);
+}
+
 export function* ask<A>(
   prompt: string,
   accepts: (answer: unknown) => answer is A,

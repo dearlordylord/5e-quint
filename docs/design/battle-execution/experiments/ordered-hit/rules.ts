@@ -1,8 +1,8 @@
 import {
-  apply,
   applyDamage,
   ask,
   endAura,
+  markSneakAttackUsed,
   read,
   resolveAttack,
   roll,
@@ -120,10 +120,7 @@ export function sneakAttackWithTrip(holder: string): Rules {
           dice: { count: trip ? 2 : 3, sides: 6 },
         },
         *afterDamage() {
-          yield* apply((world) => [
-            { ...world, sneakUsed: world.turn },
-            undefined,
-          ]);
+          yield* markSneakAttackUsed();
           if (trip)
             yield* proneOnFailedSave(hit, "Trip Dexterity DC 15", holder);
         },
