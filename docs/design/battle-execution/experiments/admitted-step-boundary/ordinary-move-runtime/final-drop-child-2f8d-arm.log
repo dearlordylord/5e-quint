@@ -1,0 +1,142 @@
+[offload] dependencies installed in 5s
+2f8dddec0e00fa32dd85083274c8d8dddf8e3fc2
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:44:29Z holder: 2026-12-29T14:43:40Z pid=1645999 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:44:29Z after 253ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-move-final-drop-child/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 2232[2mms[22m[39m
+   [33m[2m✓[22m[39m returns to the original Move through 'direct Ray' [33m 707[2mms[22m[39m
+[31m   [31m×[31m returns to the original Move through 'nested Ready Move before Ray'[39m[33m 632[2mms[22m[39m
+[31m   [31m×[31m returns Tactical Shift's earlier movement before the nested Ready Move[39m[33m 650[2mms[22m[39m
+[31m   [31m×[31m restores ordinary Move ownership with an earlier Ready movement in the result[39m[32m 241[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mreturns to the original Move through 'nested Ready Move before Ray'
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [ ObjectContaining{…}, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -17,11 +17,6 @@[39m
+[2m      "moverId": "move-turn-owner",[22m
+[2m      "provokedOpportunityAttacks": [],[22m
+[2m      "speedKind": "walk",[22m
+[2m      "spendsTurnMovement": true,[22m
+[2m    },[22m
+[32m-   ObjectContaining {[39m
+[32m-     "movementCostFeet": 5,[39m
+[32m-     "moverId": "move-ready-fighter",[39m
+[32m-     "spendsTurnMovement": false,[39m
+[32m-   },[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m740:41[22m[39m
+    [90m738|[39m     areaDifficultTerrain[33m:[39m first[33m.[39mterrain[33m,[39m
+    [90m739|[39m   })[33m;[39m
+    [90m740|[39m   [34mexpect[39m(returned[33m.[39mresolution[33m.[39mmovements)[33m.[39m[34mtoEqual[39m(
+    [90m   |[39m                                         [31m^[39m
+    [90m741|[39m     withChild
+    [90m742|[39m       [33m?[39m [
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mreturns Tactical Shift's earlier movement before the nested Ready Move
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 14:44:30
+[2m   Duration [22m 24.08s[2m (transform 15.44s, setup 0ms, import 21.63s, tests 2.23s, environment 0ms)[22m
+
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [ ObjectContaining{…}, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -17,11 +17,6 @@[39m
+[2m      "moverId": "move-turn-owner",[22m
+[2m      "provokedOpportunityAttacks": [],[22m
+[2m      "speedKind": "walk",[22m
+[2m      "spendsTurnMovement": false,[22m
+[2m    },[22m
+[32m-   ObjectContaining {[39m
+[32m-     "movementCostFeet": 5,[39m
+[32m-     "moverId": "move-ready-fighter",[39m
+[32m-     "spendsTurnMovement": false,[39m
+[32m-   },[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m841:41[22m[39m
+    [90m839|[39m   [34mexpectSecondWindCost[39m(returned[33m.[39msession)[33m;[39m
+    [90m840|[39m   [34mexpectCastingCosts[39m(returned[33m.[39msession[33m.[39mstate)[33m;[39m
+    [90m841|[39m   [34mexpect[39m(returned[33m.[39mresolution[33m.[39mmovements)[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                         [31m^[39m
+    [90m842|[39m     expect[33m.[39m[34mobjectContaining[39m({
+    [90m843|[39m       moverId[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mrestores ordinary Move ownership with an earlier Ready movement in the result
+[31m[1mAssertionError[22m: expected [ Array(1) ] to match object [ { …(3) }, { …(3) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "movementCostFeet": 5,[39m
+[32m-     "moverId": "move-ready-fighter",[39m
+[32m-     "spendsTurnMovement": false,[39m
+[32m-   },[39m
+[31m+     "areaDifficultTerrain": {[39m
+[31m+       "kind": "areaDifficultTerrain",[39m
+[31m+       "sources": [[39m
+[2m          {[22m
+[31m+           "areaId": "unit-profile-spike-growth-area",[39m
+[31m+           "damageDistanceFeet": 5,[39m
+[31m+           "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}",[39m
+[31m+           "kind": "areaMovementDistanceDamage",[39m
+[31m+           "sourceCombatantId": "move-druid",[39m
+[31m+           "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+         },[39m
+[31m+       ],[39m
+[31m+     },[39m
+[2m      "movementCostFeet": 10,[22m
+[2m      "moverId": "move-turn-owner",[22m
+[31m+     "provokedOpportunityAttacks": [[39m
+[31m+       {[39m
+[31m+         "distanceFeet": 5,[39m
+[31m+         "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ogre\\\",\\\"kind\\\":\\\"statBlockExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+         "reactorId": "move-ogre",[39m
+[31m+         "statBlockDamageSelection": [[39m
+[31m+           {[39m
+[31m+             "componentRef": {[39m
+[31m+               "kind": "baseDamageComponent",[39m
+[31m+               "ordinal": 1,[39m
+[31m+             },[39m
+[31m+             "notation": "rolled",[39m
+[31m+           },[39m
+[31m+         ],[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "speedKind": "walk",[39m
+[2m      "spendsTurnMovement": true,[22m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m907:54[22m[39m
+    [90m905|[39m     subject[33m:[39m move[33m.[39msubject[33m,[39m
+    [90m906|[39m   })[33m;[39m
+    [90m907|[39m   [34mexpect[39m(spikeCheckpoint[33m?.[39mobjectOutcomes[33m?.[39mmovements)[33m.[39m[34mtoMatchObject[39m([
+    [90m   |[39m                                                      [31m^[39m
+    [90m908|[39m     { moverId: childMoverId, movementCostFeet: 5, spendsTurnMovement: …
+    [90m909|[39m     { moverId[33m,[39m movementCostFeet[33m:[39m [34m10[39m[33m,[39m spendsTurnMovement[33m:[39m [35mtrue[39m }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+[offload] exit 1 after 27s on 16-core server
+[offload] changed files brought back

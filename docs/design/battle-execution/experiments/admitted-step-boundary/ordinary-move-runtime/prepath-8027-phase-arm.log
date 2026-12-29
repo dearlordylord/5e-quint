@@ -1,0 +1,29 @@
+80276f1c8d5750958a77362b9f8bd6775c9f09f7
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:40:23Z holder: 2026-12-29T14:40:09Z pid=1631937 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:40:23Z after 264ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-spike-ray/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 638[2mms[22m[39m
+   [2m[90m↓[39m[22m returns to the original Move through 'direct Ray'
+   [2m[90m↓[39m[22m returns to the original Move through 'nested Ready Move before Ray'
+   [2m[90m↓[39m[22m returns Tactical Shift's earlier movement before the nested Ready Move
+[31m   [31m×[31m restores ordinary Move ownership with an earlier Ready movement in the result[39m[33m 635[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mrestores ordinary Move ownership with an earlier Ready movement in the result
+[31m[1mUnknown Error[22m: Saved movement outcomes must keep the original Move first.[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 14:40:25
+[2m   Duration [22m 22.71s[2m (transform 15.67s, setup 0ms, import 21.88s, tests 638ms, environment 0ms)[22m
+
+[offload] exit 1 after 26s on 16-core server
+[offload] changed files brought back
