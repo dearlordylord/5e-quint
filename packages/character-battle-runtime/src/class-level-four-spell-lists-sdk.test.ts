@@ -160,6 +160,7 @@ test.each([
       "dominate_beast",
       "fire_shield",
       "freedom_of_movement",
+      "giant_insect",
       "ice_storm",
       "stoneskin",
       "wall_of_fire",

@@ -49,7 +49,7 @@ function summonableCreatureProjection(
   cast: SummoningCast,
   creature: SettledCreature,
 ): SummonableCreatureProjection {
-  const { displayName, creatureType, traits, attacks } = creature;
+  const { displayName, creatureType, traits, senses } = creature;
   const scores = creature.abilityScores;
   const abilityScores = {
     str: abilityScore(scores.str),
@@ -61,6 +61,7 @@ function summonableCreatureProjection(
   };
   const initiativeModifier = abilityScoreToMod(abilityScores.dex);
   const attackRollModes = supportedStatBlockTraitAttackRollModes(traits);
+  const { multiattacks, attacks } = numberedActions(creature);
   return {
     runtime: {
       challengeRating: {
@@ -81,34 +82,66 @@ function summonableCreatureProjection(
             10 + abilityScoreToMod(abilityScores.wis),
           ),
           ...optionalProperty("traits", traits),
+          ...(senses === undefined
+            ? {}
+            : {
+                senses: mapReadonlyNonEmptyArray(
+                  senses,
+                  ({ kind, rangeFeet }) => ({
+                    kind,
+                    rangeFeet: PositiveInteger(rangeFeet),
+                  }),
+                ),
+              }),
         },
         creature.size,
         creature.speeds,
       ),
-      procedures: attacks.map(({ attack }, index) => ({
-        kind: "attack",
-        section: "actions",
-        procedureOrdinal: procedureOrdinal(index),
-        attack,
-        resourceRefs: [],
-        ...optionalProperty("traitAttackRollModes", attackRollModes),
-      })),
+      procedures: [
+        ...multiattacks.map(({ procedureOrdinal, dispatches }) => ({
+          kind: "multiattack" as const,
+          section: "actions" as const,
+          procedureOrdinal,
+          dispatches,
+          resourceRefs: [],
+        })),
+        ...attacks.map(({ procedureOrdinal, attack }) => ({
+          kind: "attack" as const,
+          section: "actions" as const,
+          procedureOrdinal,
+          attack,
+          resourceRefs: [],
+          ...optionalProperty("traitAttackRollModes", attackRollModes),
+        })),
+      ],
       resources: [],
     },
     presentation: {
       displayName,
       communication: {
-        kind: "none",
+        kind:
+          creature.languages === "caster_languages"
+            ? "understands_caster_languages"
+            : "none",
         ...optionalProperty("telepathy", telepathy(mechanics.control)),
       },
       traits: authoredTraitPresentations(traits ?? []),
-      orderedProcedures: attacks.map(({ name }, index) => ({
-        kind: "attack",
-        section: "actions",
-        procedureOrdinal: procedureOrdinal(index),
-        name,
-        resourceRefs: [],
-      })),
+      orderedProcedures: [
+        ...multiattacks.map(({ procedureOrdinal, name }) => ({
+          kind: "multiattack" as const,
+          section: "actions" as const,
+          procedureOrdinal,
+          name,
+          resourceRefs: [],
+        })),
+        ...attacks.map(({ procedureOrdinal, name }) => ({
+          kind: "attack" as const,
+          section: "actions" as const,
+          procedureOrdinal,
+          name,
+          resourceRefs: [],
+        })),
+      ],
       spellPresentationSources: [],
     },
   };
@@ -124,6 +157,32 @@ function telepathy(control: InlineCreatureMechanics["control"]) {
     : { rangeFeet: PositiveInteger(control.telepathy.rangeFeet) };
 }
 
-function procedureOrdinal(index: number) {
+/** The creature's actions, numbered as printed: its Multiattack comes first. */
+function numberedActions({ multiattacks, attacks }: SettledCreature) {
+  const attackOrdinal = (index: number) =>
+    actionOrdinal(multiattacks.length + index);
+  return {
+    multiattacks: multiattacks.map(({ name, dispatches }, index) => ({
+      name,
+      procedureOrdinal: actionOrdinal(index),
+      dispatches: mapReadonlyNonEmptyArray(
+        dispatches,
+        ({ attackIndices, count }) => ({
+          procedureOrdinals: mapReadonlyNonEmptyArray(
+            attackIndices,
+            attackOrdinal,
+          ),
+          count,
+        }),
+      ),
+    })),
+    attacks: attacks.map((attack, index) => ({
+      ...attack,
+      procedureOrdinal: attackOrdinal(index),
+    })),
+  };
+}
+
+function actionOrdinal(index: number) {
   return StatBlockProcedureOrdinalSchema.make(PositiveInteger(index + 1));
 }

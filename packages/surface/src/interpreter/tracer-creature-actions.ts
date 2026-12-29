@@ -153,11 +153,11 @@ function traceCreatureMultiattacks(
   definedNames: ReadonlySet<string>,
 ): void {
   multiattacks?.forEach((ma, idx) => {
-    for (const d of ma.dispatches) {
+    for (const name of ma.dispatches.flatMap(dispatchedActionNames)) {
       /* v8 ignore start -- @preserve -- a dispatch to an absent named action is malformed Stat Block action composition */
-      if (!definedNames.has(d.name)) {
+      if (!definedNames.has(name)) {
         throw new Error(
-          `multiattack "${ma.name}" dispatches to unknown action "${d.name}"`,
+          `multiattack "${ma.name}" dispatches to unknown action "${name}"`,
         );
       }
       /* v8 ignore stop -- @preserve */
@@ -738,7 +738,8 @@ type ShortLivedEffect = Extract<
       | "next_attack_roll_disadvantage"
       | "next_attack_roll_advantage"
       | "prevent_reactions"
-      | "decrease_speed";
+      | "decrease_speed"
+      | "reduce_speed_to_zero";
   }
 >;
 
@@ -749,7 +750,8 @@ function isShortLivedEffect<Effect extends { readonly kind: string }>(
     effect.kind === "next_attack_roll_disadvantage" ||
     effect.kind === "next_attack_roll_advantage" ||
     effect.kind === "prevent_reactions" ||
-    effect.kind === "decrease_speed"
+    effect.kind === "decrease_speed" ||
+    effect.kind === "reduce_speed_to_zero"
   );
 }
 
@@ -765,6 +767,7 @@ function traceShortLivedEffect(
       next_attack_roll_advantage: ({ appliesTo }) => [appliesTo],
       prevent_reactions: () => [],
       decrease_speed: ({ feet }) => [`-${feet} feet`],
+      reduce_speed_to_zero: () => [],
     }),
   );
   nodes.push({
@@ -1057,6 +1060,20 @@ export function traceCreatureActionOption(
   ctx.edges.push({ from: optionId, to: ctx.compId, relation: "available_to" });
 }
 
+type MultiattackDispatch = CreatureNamedMultiattack["dispatches"][number];
+
+function dispatchedActionNames(
+  dispatch: MultiattackDispatch,
+): readonly string[] {
+  return "anyOf" in dispatch ? dispatch.anyOf : [dispatch.name];
+}
+
+function describeMultiattackCount(count: MultiattackDispatch["count"]): string {
+  return count.kind === "half_spell_level"
+    ? `half the spell's level (round ${count.rounding})`
+    : describeStatBlockValue(count);
+}
+
 export function traceMultiattack(
   ctx: CreatureCtx,
   ma: CreatureNamedMultiattack,
@@ -1064,7 +1081,10 @@ export function traceMultiattack(
 ): void {
   const dirId = ctx.ids("dir");
   const dispatches = ma.dispatches
-    .map((d) => `${describeStatBlockValue(d.count)}× ${d.name}`)
+    .map(
+      (d) =>
+        `${describeMultiattackCount(d.count)}× ${dispatchedActionNames(d).join(" or ")}`,
+    )
     .join(" + ");
   ctx.nodes.push({
     id: dirId,

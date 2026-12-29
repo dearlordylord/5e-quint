@@ -94,6 +94,7 @@ export const SPEED_ZERO_SOURCES = [
   "attachment",
   "targetCondition",
   "spellEffect",
+  "statBlockAttackSpeedZero",
   "steadyAim",
   "conditionEffect",
 ] as const;

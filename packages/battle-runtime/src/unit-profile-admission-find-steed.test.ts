@@ -77,9 +77,24 @@ describe("Find Steed", () => {
         summonerId: spellCasterId,
         rangeFeet: 30,
         forms: [
-          { formOrdinal: 1, creatureType: "celestial", size: "large" },
-          { formOrdinal: 2, creatureType: "fey", size: "large" },
-          { formOrdinal: 3, creatureType: "fiend", size: "large" },
+          {
+            formOrdinal: 1,
+            optionId: "celestial",
+            creatureType: "celestial",
+            size: "large",
+          },
+          {
+            formOrdinal: 2,
+            optionId: "fey",
+            creatureType: "fey",
+            size: "large",
+          },
+          {
+            formOrdinal: 3,
+            optionId: "fiend",
+            creatureType: "fiend",
+            size: "large",
+          },
         ],
         requiresTableSpatialFact: true,
       }),

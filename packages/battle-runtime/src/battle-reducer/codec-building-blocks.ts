@@ -112,6 +112,7 @@ export const PositiveIntegerSchema = Schema.Number.pipe(
 export const SpellCreatureSummoningFormsSchema = Schema.NonEmptyArray(
   Schema.Struct({
     formOrdinal: PositiveIntegerSchema,
+    optionId: Schema.optionalKey(Schema.String),
     creatureType: Schema.Literals(CREATURE_TYPES),
     size: SizeSchema,
   }),
@@ -615,6 +616,10 @@ const StatBlockAttackLimitRiderSchema = Schema.Union([
     kind: Schema.Literal("speedDecreased"),
     feet: MovementFeet,
     expiresAt: Schema.Literal("target_next_turn_end"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("speedReducedToZero"),
+    expiresAt: Schema.Literal("source_next_turn_start"),
   }),
 ]);
 

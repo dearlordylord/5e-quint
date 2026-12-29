@@ -741,14 +741,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "giant_insect",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Summoned creature lifecycle, form choice, slot-scaled embedded stat block, Initiative sharing, command/default behavior, attacks, and condition/speed riders require a future summoned-creature lifecycle/control owner.",
-    },
-  ],
-  [
     "hallucinatory_terrain",
     {
       kind: missingAuthoredRuntimeClosureKind,

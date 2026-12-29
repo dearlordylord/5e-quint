@@ -75,6 +75,8 @@ export type SpellCreatureSummoning = {
   /** The creatures the caster chooses from, in the order the spell lists them. */
   readonly forms: ReadonlyNonEmptyArray<{
     readonly formOrdinal: PositiveInteger;
+    /** The spell's name for the choice, where it gives one. */
+    readonly optionId?: string;
     readonly creatureType: CreatureType;
     readonly size: Size;
   }>;

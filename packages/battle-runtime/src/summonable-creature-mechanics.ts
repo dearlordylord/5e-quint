@@ -4,12 +4,15 @@
 
 import {
   attackBonus,
+  PositiveInteger,
   proficiencyBonus,
+  roundDown,
   spellSlotLevel,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type {
   CreatureNamedAttackRoll,
+  CreatureNamedMultiattack,
   CreatureStatBlock,
   CreatureStatBlockOverrides,
   DiceAmount,
@@ -42,13 +45,17 @@ export function spellPrintsItsCreature(
 /** One creature a casting can bring in, with every number of its Stat Block settled. */
 export type SettledCreature = Pick<
   CreatureStatBlock,
-  "abilityScores" | "displayName" | "traits"
+  "abilityScores" | "displayName" | "senses" | "traits"
 > & {
+  /** What the caster chooses to get this creature, where the spell gives a choice. */
+  readonly optionId?: string;
+  readonly languages?: "caster_languages";
   readonly size: Extract<CreatureStatBlock["size"], string>;
   readonly creatureType: Extract<CreatureStatBlock["creatureType"], string>;
   readonly ac: StatBlockLiteralValue;
   readonly hp: StatBlockLiteralValue;
   readonly speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>;
+  readonly multiattacks: readonly SettledMultiattack[];
   readonly attacks: readonly SettledAttack[];
 };
 
@@ -59,7 +66,7 @@ export type SettledCreature = Pick<
 export function printedSummonableCreatures(
   mechanics: InlineCreatureMechanics,
 ): ReadonlyNonEmptyArray<
-  Pick<SettledCreature, "creatureType" | "size">
+  Pick<SettledCreature, "creatureType" | "optionId" | "size">
 > | null {
   return settledSummonableCreatures(mechanics, {
     spellLevel: spellSlotLevel(mechanics.level),
@@ -76,9 +83,13 @@ export function settledSummonableCreatures(
   mechanics: InlineCreatureMechanics,
   cast: SummoningCast,
 ): ReadonlyNonEmptyArray<SettledCreature> | null {
-  const [first, ...rest] = (
-    mechanics.mode?.options.map(({ overrides }) => overrides) ?? [{}]
-  ).map((overrides) => settledCreature(mechanics, cast, overrides));
+  const [first, ...rest] =
+    mechanics.mode === undefined
+      ? [settledCreature(mechanics, cast, {})]
+      : mechanics.mode.options.map(({ id, overrides }) => {
+          const creature = settledCreature(mechanics, cast, overrides);
+          return creature === null ? null : { ...creature, optionId: id };
+        });
   return first === undefined || first === null || !rest.every(isSettled)
     ? null
     : [first, ...rest];
@@ -102,20 +113,23 @@ function settledCreature(
     speeds: printedSpeeds,
     abilityScores,
     traits,
-    actions,
+    senses,
+    languages,
+    actions: printedActions,
     ...unsupportedFacts
   }: CreatureStatBlock = { ...mechanics.creature.statBlock, ...overrides };
   const armorClass = settledValue(ac, cast);
   const hitPoints = settledValue(hp, cast);
   const speeds = settledSpeeds(printedSpeeds, cast);
-  const attacks = settledAttacks(actions, cast);
+  const actions = settledActions(printedActions, cast);
   return Object.keys(unsupportedFacts).length > 0 ||
     typeof size !== "string" ||
     typeof creatureType !== "string" ||
+    !(languages === undefined || languages === "caster_languages") ||
     armorClass === null ||
     hitPoints === null ||
     speeds === null ||
-    attacks === null
+    actions === null
     ? null
     : {
         displayName,
@@ -126,7 +140,9 @@ function settledCreature(
         speeds,
         abilityScores,
         ...optionalProperty("traits", traits),
-        attacks,
+        ...optionalProperty("senses", senses),
+        ...optionalProperty("languages", languages),
+        ...actions,
       };
 }
 
@@ -156,15 +172,73 @@ type SettledAttack = {
   >["attack"];
 };
 
+/** A number of attacks, each of which can be any of some. */
+type SettledMultiattack = {
+  readonly name: string;
+  readonly dispatches: ReadonlyNonEmptyArray<{
+    /** Places in the creature's list of attacks. */
+    readonly attackIndices: ReadonlyNonEmptyArray<number>;
+    readonly count: PositiveInteger;
+  }>;
+};
+
 /** The creature's attacks, or null when it can do anything else. */
-function settledAttacks(
+function settledActions(
   actions: CreatureStatBlock["actions"],
   cast: SummoningCast,
-): readonly SettledAttack[] | null {
-  const { attacks = [], ...otherActions } = actions ?? {};
+): Pick<SettledCreature, "attacks" | "multiattacks"> | null {
+  const { attacks = [], multiattacks = [], ...otherActions } = actions ?? {};
   if (Object.keys(otherActions).length > 0) return null;
-  const settled = attacks.map((attack) => settledAttack(attack, cast));
-  return settled.every(isSettled) ? settled : null;
+  const settledAttacks = attacks.map((attack) => settledAttack(attack, cast));
+  const settledMultiattacks = multiattacks.map((multiattack) =>
+    settledMultiattack(
+      multiattack,
+      attacks.map(({ name }) => name),
+      cast,
+    ),
+  );
+  return settledAttacks.every(isSettled) && settledMultiattacks.every(isSettled)
+    ? { attacks: settledAttacks, multiattacks: settledMultiattacks }
+    : null;
+}
+
+function settledMultiattack(
+  { name, dispatches }: CreatureNamedMultiattack,
+  attackNames: readonly string[],
+  cast: SummoningCast,
+): SettledMultiattack | null {
+  const [first, ...rest] = dispatches.map((dispatch) =>
+    settledDispatch(dispatch, attackNames, cast),
+  );
+  return first === undefined || first === null || !rest.every(isSettled)
+    ? null
+    : { name, dispatches: [first, ...rest] };
+}
+
+type MultiattackDispatch = CreatureNamedMultiattack["dispatches"][number];
+
+function settledDispatch(
+  dispatch: MultiattackDispatch,
+  attackNames: readonly string[],
+  cast: SummoningCast,
+): SettledMultiattack["dispatches"][number] | null {
+  const count = settledAttackCount(dispatch.count, cast);
+  const [first, ...rest] = (
+    "anyOf" in dispatch ? dispatch.anyOf : [dispatch.name]
+  ).map((name) => attackNames.indexOf(name));
+  return first === undefined || [first, ...rest].includes(-1) || count < 1
+    ? null
+    : { attackIndices: [first, ...rest], count: PositiveInteger(count) };
+}
+
+/** No attack at all when battle can't tell how many. */
+function settledAttackCount(
+  count: MultiattackDispatch["count"],
+  cast: SummoningCast,
+): number {
+  return count.kind === "half_spell_level"
+    ? roundDown(Number(cast.spellLevel) / 2)
+    : (settledValue(count, cast)?.value ?? 0);
 }
 
 function settledAttack(

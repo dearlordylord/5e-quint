@@ -286,8 +286,9 @@ function admitMechanics(
       rangeFeet,
       forms: mapReadonlyNonEmptyArray(
         forms,
-        ({ creatureType, size }, index) => ({
+        ({ optionId, creatureType, size }, index) => ({
           formOrdinal: PositiveInteger(index + 1),
+          ...optionalProperty("optionId", optionId),
           creatureType,
           size,
         }),

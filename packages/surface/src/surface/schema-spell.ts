@@ -6365,6 +6365,14 @@ const StatBlockPreventReactionsEffectSchema = Schema.Struct({
   }),
 });
 
+/** "The target's Speed is reduced to 0 until the start of the insect's next turn." */
+const CreatureAttackReduceSpeedToZeroEffectSchema = Schema.Struct({
+  kind: Schema.Literal("reduce_speed_to_zero"),
+  expiresAt: Schema.Struct({
+    kind: Schema.Literal("source_next_turn_start"),
+  }),
+});
+
 /** "The target's Speed decreases by 10 feet until the end of its next turn." */
 const statBlockDecreaseSpeedFields = <Feet extends Schema.Top>(feet: Feet) => ({
   kind: Schema.Literal("decrease_speed"),
@@ -6723,6 +6731,7 @@ const creatureAttackEffectAtomUnionSchema = Schema.Union([
   StatBlockPreventReactionsEffectSchema,
   StatBlockStartBurningEffectSchema,
   Schema.Struct(statBlockDecreaseSpeedFields(Schema.Finite)),
+  CreatureAttackReduceSpeedToZeroEffectSchema,
   Schema.Struct(
     statBlockAttachToTargetFields(
       Schema.Finite,
@@ -6839,13 +6848,31 @@ export const CreatureNamedSupportSchema = Schema.Struct({
   ),
 });
 
+/** "A number of attacks equal to half this spell's level (round down)." */
+const HalfSpellLevelCountSchema = Schema.Struct({
+  kind: Schema.Literal("half_spell_level"),
+  rounding: Schema.Literal("down"),
+});
+
+const CreatureMultiattackCountSchema = Schema.Union([
+  StatBlockValueSchema,
+  HalfSpellLevelCountSchema,
+]);
+
+/** Some of one action, or attacks that can each be any of several. */
 export const CreatureNamedMultiattackSchema = Schema.Struct({
   name: surfaceIdentity(Schema.String, "name"),
   dispatches: nonEmpty(
-    Schema.Struct({
-      name: surfaceIdentity(Schema.String, "name"),
-      count: StatBlockValueSchema,
-    }),
+    Schema.Union([
+      Schema.Struct({
+        name: surfaceIdentity(Schema.String, "name"),
+        count: CreatureMultiattackCountSchema,
+      }),
+      Schema.Struct({
+        anyOf: nonEmpty(surfaceIdentity(Schema.String, "name")),
+        count: CreatureMultiattackCountSchema,
+      }),
+    ]),
   ),
 });
 
