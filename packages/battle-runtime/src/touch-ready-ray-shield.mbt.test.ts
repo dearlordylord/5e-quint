@@ -128,6 +128,7 @@ function initialBattle() {
         combatantId: RAY,
         initiative: 20,
         maxHp: 8,
+        currentHp: 8,
         attack: null,
         classLevels: [{ className: "wizard", level: 1 }],
         d20Statistics: testCharacterD20Statistics({ int: 14, con: 14 }),
