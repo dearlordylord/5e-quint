@@ -1,9 +1,9 @@
 // Expectations frozen in f699a4b349 and 2202e25bc1.
 // SRD 5.2.1: spells.md:4501–4512,5136–5147; rules-glossary.md:725,1197–1208,1297;
 // playing-the-game.md:340,695–697,939–955,1094–1100.
-// The table supplies each path and its geometry. The child path is wholly
-// outside Spike Growth. The Fighter releases the readied Move first. Its unopposed path
-// immediately returns to the held Ray offer.
+// The Fighter reports the Ready mover's trigger before taking the Ray offer.
+// The Ready mover walks 5 feet outside Spike Growth and the Ogre's reach.
+// The completed path immediately returns to the same Ray offer.
 module battleRuntimeReadyMovementUnopposedMbt {
   import actionTurnProcedures.movementCostFeet from "../shared-algebras/proofs/rule-core/action-turn-procedures"
   import attackRollDamageDiceCore.* from "../shared-algebras/proofs/rule-core/attack-roll-damage-dice-core"
