@@ -35,7 +35,7 @@ export function resolveNonHitDamage<
   return {
     tag: "resolved",
     result:
-      applied.receipt.amount > 0
+      applied.receipt.hpLoss > 0
         ? host.respondToDamage(applied)
         : host.withoutResponse(applied),
   };
