@@ -1,0 +1,27 @@
+Captured offload stdout/stderr, terminal colors removed.
+
+Setup attempt:
+998e266461aedbfa0d89679b62abb03fcb46a22d
+aarch64
+[offload] dependencies installed in 5s
+bash: line 1: node: command not found
+[offload] exit 127 after 0s on 16-core server
+
+Retry without login-shell startup:
+998e266461aedbfa0d89679b62abb03fcb46a22d
+aarch64
+v24.22.3
+1.7.12
+[broad-workspace-check] waiting: pnpm at 2026-12-29T07:11:34Z holder: 2026-12-29T07:03:12Z pid=251111 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T07:11:35Z after 260ms
+
+ RUN  v4.1.11 /tmp/bedr-surface-second-author/packages/surface
+
+ ✓ src/mushroom-hit-dice-installation.test.ts (1 test) 146ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  07:11:36
+   Duration  2.11s (transform 677ms, setup 0ms, import 1.75s, tests 146ms, environment 0ms)
+
+[offload] exit 0 after 4s on 16-core server
