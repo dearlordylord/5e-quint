@@ -1,4 +1,4 @@
-import { Match, Result } from "effect";
+import { Match, Option, Result } from "effect";
 
 import { PositiveInteger } from "@dnd/shared/types";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
@@ -17,6 +17,7 @@ import {
   type UnitReaderResult,
   type WizardClassCreationFacts,
 } from "@dnd/surface/surface/character-creation-readers";
+import type { InstalledUnitAdmissionInput } from "@dnd/surface/surface/catalog-install";
 import type { UnitMechanicsAdmissionIssueDraft } from "@dnd/surface/surface/mechanics-admission";
 import {
   unitMechanicsPath,
@@ -25,6 +26,7 @@ import {
 import {
   collectSurfaceUnitAuthoredRelations,
   type SurfaceAuthoredRelation,
+  type SurfaceStatBlockId,
 } from "@dnd/surface/surface/surface-relations";
 import type {
   SrdSurface,
@@ -169,9 +171,26 @@ export type CharacterDefinitionAdmissionResult =
  * and spell owners without parsing the root again.
  */
 export function admitCharacterDefinitionMechanicsGraph(
-  input: CharacterDefinitionAdmissionInput,
+  input: CharacterDefinitionAdmissionInput | InstalledUnitAdmissionInput,
 ): CharacterDefinitionAdmissionResult {
-  const projection = projectCharacterDefinition(input.unit);
+  const unit =
+    "installed" in input
+      ? Option.getOrUndefined(input.installed.getUnit(input.unitId))
+      : input.unit;
+  if (unit === undefined) {
+    return {
+      tag: "rejected",
+      issues: [
+        {
+          reason: "incomplete_graph",
+          mechanicsPath: rootMechanicsPath(),
+          message:
+            "The Character Definition admission root is absent from the installed index.",
+        },
+      ],
+    };
+  }
+  const projection = projectCharacterDefinition(unit);
   if (projection.tag !== "readable") {
     const [firstIssue, ...remainingIssues] = projection.issues;
     return {
@@ -184,8 +203,34 @@ export function admitCharacterDefinitionMechanicsGraph(
   }
 
   const issues: CharacterDefinitionAdmissionIssue[] = [];
-  inspectCharacterDefinitionRoot(input, issues);
-  inspectCharacterDefinitionLinks(input, issues);
+  if ("installed" in input) {
+    inspectCharacterDefinitionLinks(
+      unit,
+      {
+        getUnit: (id) => Option.getOrUndefined(input.installed.getUnit(id)),
+        hasStatBlock: (id) => Option.isSome(input.installed.getStatBlock(id)),
+      },
+      issues,
+    );
+  } else {
+    inspectCharacterDefinitionRoot(input, issues);
+    const unitIds = new Map(
+      input.surface.units.map(
+        (candidate) => [String(candidate.id), candidate] as const,
+      ),
+    );
+    const statBlockIds = new Set(
+      input.surface.statBlocks.map((statBlock) => String(statBlock.id)),
+    );
+    inspectCharacterDefinitionLinks(
+      unit,
+      {
+        getUnit: (id) => unitIds.get(id),
+        hasStatBlock: (id) => statBlockIds.has(id),
+      },
+      issues,
+    );
+  }
   const [firstIssue, ...remainingIssues] = issues;
   return firstIssue === undefined
     ? { tag: "admitted", execution: projection.value }
@@ -230,17 +275,17 @@ function inspectCharacterDefinitionRoot(
   );
 }
 
+type CharacterDefinitionReaders = {
+  readonly getUnit: (id: string) => AuthoredUnitFacts | undefined;
+  readonly hasStatBlock: (id: SurfaceStatBlockId) => boolean;
+};
+
 function inspectCharacterDefinitionLinks(
-  input: CharacterDefinitionAdmissionInput,
+  unit: AuthoredUnitFacts | UnitRecord,
+  readers: CharacterDefinitionReaders,
   issues: CharacterDefinitionAdmissionIssue[],
 ): void {
-  const unitIds = new Map(
-    input.surface.units.map((unit) => [String(unit.id), unit] as const),
-  );
-  const statBlockIds = new Set(
-    input.surface.statBlocks.map((statBlock) => String(statBlock.id)),
-  );
-  const relationGraph = collectSurfaceUnitAuthoredRelations(input.unit);
+  const relationGraph = collectSurfaceUnitAuthoredRelations(unit);
   if (Result.isFailure(relationGraph)) {
     for (const issue of relationGraph.failure) {
       addAdmissionIssue(
@@ -257,24 +302,22 @@ function inspectCharacterDefinitionLinks(
       index,
       link,
       issues,
-      statBlockIds,
-      unitIds,
-      owningClassName:
-        input.unit.kind === "class" ? input.unit.className : undefined,
+      ...readers,
+      owningClassName: unit.kind === "class" ? unit.className : undefined,
     });
   }
 }
 
-function inspectCharacterDefinitionLink(input: {
-  readonly index: number;
-  readonly link: SurfaceAuthoredRelation;
-  readonly issues: CharacterDefinitionAdmissionIssue[];
-  readonly statBlockIds: ReadonlySet<string>;
-  readonly unitIds: ReadonlyMap<string, UnitRecord>;
-  readonly owningClassName:
-    | Extract<UnitRecord, { readonly kind: "class" }>["className"]
-    | undefined;
-}): void {
+function inspectCharacterDefinitionLink(
+  input: {
+    readonly index: number;
+    readonly link: SurfaceAuthoredRelation;
+    readonly issues: CharacterDefinitionAdmissionIssue[];
+    readonly owningClassName:
+      | Extract<UnitRecord, { readonly kind: "class" }>["className"]
+      | undefined;
+  } & CharacterDefinitionReaders,
+): void {
   const linkPath = characterDefinitionLinkPath(input.index, input.link);
   if (input.link.targetKind === "unit") {
     const link = input.link;
@@ -282,7 +325,7 @@ function inspectCharacterDefinitionLink(input: {
       issues: input.issues,
       link,
       linkPath,
-      unitIds: input.unitIds,
+      getUnit: input.getUnit,
       owningClassName: input.owningClassName,
     });
     return;
@@ -290,7 +333,7 @@ function inspectCharacterDefinitionLink(input: {
 
   if (
     input.link.relationKind === "dependency" &&
-    !input.statBlockIds.has(input.link.targetRecordId)
+    !input.hasStatBlock(input.link.targetRecordId)
   ) {
     addAdmissionIssue(
       input.issues,
@@ -305,7 +348,7 @@ type CharacterDefinitionUnitLinkInspection = {
   readonly link: SurfaceAuthoredRelation & { readonly targetKind: "unit" };
   readonly linkPath: UnitMechanicsPath;
   readonly issues: CharacterDefinitionAdmissionIssue[];
-  readonly unitIds: ReadonlyMap<string, UnitRecord>;
+  readonly getUnit: CharacterDefinitionReaders["getUnit"];
   readonly owningClassName:
     | Extract<UnitRecord, { readonly kind: "class" }>["className"]
     | undefined;
@@ -325,7 +368,7 @@ function inspectCharacterDefinitionUnitLink(
     return;
   }
 
-  const target = input.unitIds.get(input.link.targetRecordId);
+  const target = input.getUnit(input.link.targetRecordId);
   if (target === undefined) {
     inspectMissingCharacterDefinitionUnitLink(input);
     return;
@@ -365,7 +408,7 @@ function inspectMissingCharacterDefinitionUnitLink(
 }
 
 function characterDefinitionTargetMatchesExpectation(
-  target: UnitRecord,
+  target: AuthoredUnitFacts,
   expectation: Exclude<
     ReturnType<typeof expectedCharacterDefinitionTarget>,
     { readonly tag: "unowned" }
@@ -376,7 +419,7 @@ function characterDefinitionTargetMatchesExpectation(
 
 function characterDefinitionTargetBelongsToOwningClass(
   input: Pick<CharacterDefinitionUnitLinkInspection, "owningClassName">,
-  target: UnitRecord,
+  target: AuthoredUnitFacts,
   expectation: Exclude<
     ReturnType<typeof expectedCharacterDefinitionTarget>,
     { readonly tag: "unowned" }

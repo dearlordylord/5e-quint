@@ -109,6 +109,7 @@ import type {
   Skill,
   FailedSavingThrowReactionRerollMechanics,
   StandardActionKind,
+  AuthoredUnitFacts,
   AuthoredUnitSource,
   DcSource,
 } from "@dnd/surface/surface/types";
@@ -3801,7 +3802,7 @@ type AttackDamageRiderMechanicsProjection =
     : never;
 
 export function battleAttackDamageRiderSupportForUnit(
-  unit: AuthoredUnitSource,
+  unit: AuthoredUnitFacts,
 ): BattleAttackDamageRiderSupport {
   if (
     unit.kind !== "class_feature" ||
@@ -3837,7 +3838,7 @@ const STRENGTH_BASED_ATTACK_ON_YOUR_TURN = {
  * attacks its rule names, with the rule's own requirement beside it.
  */
 function attackDamageRiderMechanicsProjection(
-  unit: AuthoredUnitSource,
+  unit: AuthoredUnitFacts,
 ): AttackDamageRiderMechanicsProjection | null {
   const mechanics = attackDamageRiderMechanics(unit);
   if (mechanics === null) return null;
@@ -3851,7 +3852,7 @@ function attackDamageRiderMechanicsProjection(
 
 /** Once-per-turn extra damage dice of the attack's own type. */
 function attackDamageRiderMechanics(
-  unit: AuthoredUnitSource,
+  unit: AuthoredUnitFacts,
 ): AttackDamageRiderMechanics | null {
   return unit.kind === "class_feature" &&
     isAttackDamageRiderMechanics(unit.mechanics)
@@ -4831,15 +4832,17 @@ export function battleStunningStrikeSupportForUnit(
 }
 
 export function battleCunningStrikeSupportForUnit(
-  unit: AuthoredUnitSource,
+  unit: AuthoredUnitFacts,
 ): BattleCunningStrikeSupport {
-  if (!isCunningStrikeUnit(unit)) {
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "cunning_strike"
+  ) {
     return null;
   }
-  const profile = cunningStrikeProfileForAdmittedUnit(unit);
   return {
     kind: CUNNING_STRIKE_SUPPORT_PROFILE,
-    cunningStrike: profile.cunningStrike,
+    cunningStrike: cunningStrikeSupportFacts(unit.mechanics),
   };
 }
 
@@ -8025,27 +8028,31 @@ function cunningStrikeProfileForAdmittedUnit(
     }
     /* v8 ignore stop -- @preserve */
   }
-  const mechanics = unit.mechanics;
-  const options = cunningStrikeOptionsForMechanics(mechanics);
   return {
     kind: CUNNING_STRIKE_SUPPORT_PROFILE,
     unit,
-    cunningStrike: {
-      trigger: {
-        kind: CUNNING_STRIKE_TRIGGER_KIND[mechanics.trigger.kind],
-        sourceUnitId: mechanics.trigger.sourceUnitId,
-      },
-      choice: {
-        kind: CUNNING_STRIKE_CHOICE_KIND[mechanics.choice.kind],
-        maxOptions: mechanics.choice.maxOptions,
-      },
-      effectSaveDc: {
-        kind: CUNNING_STRIKE_SAVE_DC_KIND[mechanics.effectSaveDc.kind],
-        base: mechanics.effectSaveDc.base,
-        ability: mechanics.effectSaveDc.ability,
-      },
-      options,
+    cunningStrike: cunningStrikeSupportFacts(unit.mechanics),
+  };
+}
+
+function cunningStrikeSupportFacts(
+  mechanics: CunningStrikeMechanics,
+): CunningStrikeSupportedUnitFeatureProfile["cunningStrike"] {
+  return {
+    trigger: {
+      kind: CUNNING_STRIKE_TRIGGER_KIND[mechanics.trigger.kind],
+      sourceUnitId: mechanics.trigger.sourceUnitId,
     },
+    choice: {
+      kind: CUNNING_STRIKE_CHOICE_KIND[mechanics.choice.kind],
+      maxOptions: mechanics.choice.maxOptions,
+    },
+    effectSaveDc: {
+      kind: CUNNING_STRIKE_SAVE_DC_KIND[mechanics.effectSaveDc.kind],
+      base: mechanics.effectSaveDc.base,
+      ability: mechanics.effectSaveDc.ability,
+    },
+    options: cunningStrikeOptionsForMechanics(mechanics),
   };
 }
 

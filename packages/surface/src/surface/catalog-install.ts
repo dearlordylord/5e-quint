@@ -4,6 +4,7 @@ import {
   type PortableSrdSurfaceDecodeResult,
   type PortableSrdSurfaceIssue,
 } from "./portable-surface.ts";
+import type { MushroomCollections } from "./mushroom-collections.ts";
 import type { PublishedSrdSurface, SrdSurface } from "./schema.ts";
 import { SRD_PROVENANCE_KIND } from "./srd-provenance.ts";
 import {
@@ -12,7 +13,7 @@ import {
   type StatBlockCatalog,
 } from "./stat-block-catalog.ts";
 import type { SrdStatBlockRecord } from "./stat-block-types.ts";
-import type { SrdUnitRecord } from "./types.ts";
+import type { AuthoredUnitFacts, SrdUnitRecord, UnitRecord } from "./types.ts";
 import type {
   StatBlockMechanicsPath as SurfaceStatBlockMechanicsPath,
   UnitMechanicsPath as SurfaceUnitMechanicsPath,
@@ -26,6 +27,9 @@ import type {
 } from "./mechanics-admission.ts";
 import {
   buildUnitCatalog,
+  installedUnitFactsView,
+  type InstalledUnit,
+  type MixedUnitCatalogIssue,
   type SrdUnitCollection,
   type UnitCatalog,
   type UnitCatalogBuildIssue,
@@ -36,24 +40,25 @@ export type SurfaceAuthoredRecordRoot =
   | { readonly kind: "unit"; readonly id: SrdUnitRecord["id"] }
   | { readonly kind: "statBlock"; readonly id: SrdStatBlockRecord["id"] };
 
-export type SurfaceCatalogDecodeIssue =
+export type SurfaceCatalogDecodeIssue<CatalogIssue = UnitCatalogBuildIssue> =
   | {
       readonly kind: "portable-surface";
       readonly issue: PortableSrdSurfaceIssue;
     }
   | {
       readonly kind: "unit-catalog";
-      readonly issue: UnitCatalogBuildIssue;
+      readonly issue: CatalogIssue;
     };
 
 export type SurfaceCatalogInstallIssue<
   UnitMechanicsPath extends SurfaceUnitMechanicsPath = SurfaceUnitMechanicsPath,
   StatBlockMechanicsPath extends SurfaceStatBlockMechanicsPath =
     SurfaceStatBlockMechanicsPath,
+  CatalogIssue = UnitCatalogBuildIssue,
 > =
   | {
       readonly phase: "decode";
-      readonly issue: SurfaceCatalogDecodeIssue;
+      readonly issue: SurfaceCatalogDecodeIssue<CatalogIssue>;
     }
   | ({
       readonly phase: "admission";
@@ -65,8 +70,8 @@ export type SurfaceCatalogInstallIssue<
     } & StatBlockMechanicsAdmissionIssueDraft<StatBlockMechanicsPath>);
 
 /** The only executable state exposed after a successful installation. */
-export type InstalledSrdSurfaceCatalog = {
-  readonly unitCatalog: UnitCatalog;
+export type InstalledSrdSurfaceCatalog<Entry = UnitRecord> = {
+  readonly unitCatalog: UnitCatalog<Entry>;
   readonly statBlockCatalog: StatBlockCatalog;
 };
 
@@ -74,18 +79,25 @@ export type SurfaceCatalogInstallResult<
   UnitMechanicsPath extends SurfaceUnitMechanicsPath = SurfaceUnitMechanicsPath,
   StatBlockMechanicsPath extends SurfaceStatBlockMechanicsPath =
     SurfaceStatBlockMechanicsPath,
+  Entry = UnitRecord,
+  CatalogIssue = UnitCatalogBuildIssue,
 > =
   | {
       readonly tag: "accepted";
-      readonly catalog: InstalledSrdSurfaceCatalog;
+      readonly catalog: InstalledSrdSurfaceCatalog<Entry>;
     }
   | {
       readonly tag: "rejected";
       readonly issues: readonly [
-        SurfaceCatalogInstallIssue<UnitMechanicsPath, StatBlockMechanicsPath>,
+        SurfaceCatalogInstallIssue<
+          UnitMechanicsPath,
+          StatBlockMechanicsPath,
+          CatalogIssue
+        >,
         ...SurfaceCatalogInstallIssue<
           UnitMechanicsPath,
-          StatBlockMechanicsPath
+          StatBlockMechanicsPath,
+          CatalogIssue
         >[],
       ];
     };
@@ -114,6 +126,26 @@ export type InstallSrdSurfaceTextInput<
   >;
 };
 
+export type InstalledFactsReaders = {
+  readonly getUnit: UnitCatalog<AuthoredUnitFacts>["getUnit"];
+  readonly getStatBlock: StatBlockCatalog["getStatBlock"];
+};
+
+export type InstalledUnitAdmissionInput = {
+  readonly unitId: AuthoredUnitFacts["id"];
+  readonly installed: InstalledFactsReaders;
+};
+
+type MixedSurfaceInput<
+  U extends SurfaceUnitMechanicsPath,
+  S extends SurfaceStatBlockMechanicsPath,
+> = InstallSrdSurfaceInput<U, S> & {
+  readonly mushroom: MushroomCollections;
+  readonly admitCollectionUnit: (
+    input: InstalledUnitAdmissionInput,
+  ) => UnitMechanicsAdmissionResult<U>;
+};
+
 /**
  * Decode, structurally validate, statically admit, and install one Surface.
  *
@@ -122,14 +154,68 @@ export type InstallSrdSurfaceTextInput<
  * no catalog or other partial installation state.
  */
 export function installSrdSurface<
-  UnitMechanicsPath extends SurfaceUnitMechanicsPath,
-  StatBlockMechanicsPath extends SurfaceStatBlockMechanicsPath,
+  U extends SurfaceUnitMechanicsPath,
+  S extends SurfaceStatBlockMechanicsPath,
 >(
-  input: InstallSrdSurfaceInput<UnitMechanicsPath, StatBlockMechanicsPath>,
-): SurfaceCatalogInstallResult<UnitMechanicsPath, StatBlockMechanicsPath> {
+  input: MixedSurfaceInput<U, S>,
+): SurfaceCatalogInstallResult<U, S, InstalledUnit, MixedUnitCatalogIssue>;
+export function installSrdSurface<
+  U extends SurfaceUnitMechanicsPath,
+  S extends SurfaceStatBlockMechanicsPath,
+>(input: InstallSrdSurfaceInput<U, S>): SurfaceCatalogInstallResult<U, S>;
+export function installSrdSurface<
+  U extends SurfaceUnitMechanicsPath,
+  S extends SurfaceStatBlockMechanicsPath,
+>(
+  input: InstallSrdSurfaceInput<U, S> | MixedSurfaceInput<U, S>,
+): SurfaceCatalogInstallResult<
+  U,
+  S,
+  UnitRecord | InstalledUnit,
+  MixedUnitCatalogIssue
+> {
+  const decode = () => decodePortableSrdSurface(input.raw);
+  if ("mushroom" in input) {
+    return installSrdSurfaceFromPortableDecode(
+      decode,
+      input.mechanicsAdmission,
+      (units, statBlocks) => {
+        const result = buildUnitCatalog({
+          collections: [units],
+          mushroom: input.mushroom,
+          statBlockCollections: [statBlocks],
+        });
+        if (result.tag === "invalid") return result;
+        return {
+          tag: "ok",
+          catalog: {
+            unitCatalog: result.catalog,
+            statBlockCatalog: result.statBlockCatalog,
+          },
+        };
+      },
+      (units, statBlocks) => {
+        const installed = {
+          getUnit: installedUnitFactsView(units).getUnit,
+          getStatBlock: statBlocks.getStatBlock,
+        };
+        return units
+          .listUnits()
+          .flatMap(({ owner, record }) =>
+            owner === SRD_PROVENANCE_KIND
+              ? []
+              : unitAdmissionIssues(
+                  input.admitCollectionUnit({ unitId: record.id, installed }),
+                  { kind: "unit", id: record.id },
+                ),
+          );
+      },
+    );
+  }
   return installSrdSurfaceFromPortableDecode(
-    () => decodePortableSrdSurface(input.raw),
+    decode,
     input.mechanicsAdmission,
+    buildCanonicalCatalog,
   );
 }
 
@@ -143,43 +229,86 @@ export function installSrdSurfaceText<
   return installSrdSurfaceFromPortableDecode(
     () => decodePortableSrdSurfaceText(input.text),
     input.mechanicsAdmission,
+    buildCanonicalCatalog,
   );
+}
+
+type InstalledCatalogBuild<Entry, Issue> =
+  | { readonly tag: "ok"; readonly catalog: InstalledSrdSurfaceCatalog<Entry> }
+  | { readonly tag: "invalid"; readonly issues: readonly Issue[] };
+
+function buildCanonicalCatalog(
+  units: SrdUnitCollection,
+  statBlocks: SrdStatBlockCollection,
+): InstalledCatalogBuild<UnitRecord, UnitCatalogBuildIssue> {
+  const unitBuild = buildUnitCatalog({ collections: [units] });
+  const statBlockBuild = buildStatBlockCatalog({ collections: [statBlocks] });
+  if (unitBuild.tag === "invalid") return unitBuild;
+  /* v8 ignore start -- @preserve -- accepted portable decode proves every Stat Block builder invariant because canonicalSurface only removes rulesExcerpt */
+  if (statBlockBuild.tag === "invalid") {
+    throw new Error("Stat Block catalog builder changed after portable decode");
+  }
+  /* v8 ignore stop */
+  return {
+    tag: "ok",
+    catalog: {
+      unitCatalog: unitBuild.catalog,
+      statBlockCatalog: statBlockBuild.catalog,
+    },
+  };
 }
 
 function installSrdSurfaceFromPortableDecode<
   UnitMechanicsPath extends SurfaceUnitMechanicsPath,
   StatBlockMechanicsPath extends SurfaceStatBlockMechanicsPath,
+  Entry,
+  CatalogIssue,
 >(
   decode: () => PortableSrdSurfaceDecodeResult,
   mechanicsAdmission: SurfaceMechanicsAdmission<
     UnitMechanicsPath,
     StatBlockMechanicsPath
   >,
-): SurfaceCatalogInstallResult<UnitMechanicsPath, StatBlockMechanicsPath> {
+  buildCatalog: (
+    units: SrdUnitCollection,
+    statBlocks: SrdStatBlockCollection,
+  ) => InstalledCatalogBuild<Entry, CatalogIssue>,
+  admitCollectionUnits?: (
+    units: UnitCatalog<Entry>,
+    statBlocks: StatBlockCatalog,
+  ) => readonly Extract<
+    SurfaceCatalogInstallIssue<UnitMechanicsPath, never>,
+    { phase: "admission" }
+  >[],
+): SurfaceCatalogInstallResult<
+  UnitMechanicsPath,
+  StatBlockMechanicsPath,
+  Entry,
+  CatalogIssue
+> {
   const decoded = decode();
   if (decoded.tag === "rejected") {
-    return rejected(
-      mapNonEmpty(decoded.issues, (issue) => ({
+    return {
+      tag: "rejected",
+      issues: mapNonEmpty(decoded.issues, (issue) => ({
         phase: "decode" as const,
         issue: { kind: "portable-surface" as const, issue },
       })),
-    );
+    };
   }
 
   const surface = canonicalSurface(decoded.surface);
   const unitCollection = srdUnitCollection(surface);
   const statBlockCollection = srdStatBlockCollection(surface);
-  const unitBuild = buildUnitCatalog({ collections: [unitCollection] });
-  const statBlockBuild = buildStatBlockCatalog({
-    collections: [statBlockCollection],
-  });
+  const built = buildCatalog(unitCollection, statBlockCollection);
 
   const decodeIssues: SurfaceCatalogInstallIssue<
     UnitMechanicsPath,
-    StatBlockMechanicsPath
+    StatBlockMechanicsPath,
+    CatalogIssue
   >[] = [
-    ...(unitBuild.tag === "invalid"
-      ? unitBuild.issues.map((issue) => ({
+    ...(built.tag === "invalid"
+      ? built.issues.map((issue) => ({
           phase: "decode" as const,
           issue: { kind: "unit-catalog" as const, issue },
         }))
@@ -188,7 +317,8 @@ function installSrdSurfaceFromPortableDecode<
 
   const admissionIssues: SurfaceCatalogInstallIssue<
     UnitMechanicsPath,
-    StatBlockMechanicsPath
+    StatBlockMechanicsPath,
+    CatalogIssue
   >[] = [
     ...surface.units.flatMap((unit) =>
       unitAdmissionIssues(mechanicsAdmission.admitUnit({ unit, surface }), {
@@ -202,6 +332,12 @@ function installSrdSurfaceFromPortableDecode<
         { kind: "statBlock", id: statBlock.id },
       ),
     ),
+    ...(admitCollectionUnits !== undefined && built.tag === "ok"
+      ? admitCollectionUnits(
+          built.catalog.unitCatalog,
+          built.catalog.statBlockCatalog,
+        )
+      : []),
   ];
 
   const [firstIssue, ...remainingIssues] = [
@@ -209,22 +345,16 @@ function installSrdSurfaceFromPortableDecode<
     ...admissionIssues,
   ];
   if (firstIssue !== undefined) {
-    return rejected([firstIssue, ...remainingIssues]);
+    return { tag: "rejected", issues: [firstIssue, ...remainingIssues] };
   }
 
-  /* v8 ignore start -- @preserve -- accepted portable decode proves every Stat Block builder invariant because canonicalSurface only removes rulesExcerpt; empty projected Unit issues prove the Unit build succeeded */
-  if (unitBuild.tag !== "ok" || statBlockBuild.tag !== "ok") {
+  /* v8 ignore start -- @preserve -- empty projected decode issues prove the catalog build succeeded */
+  if (built.tag !== "ok") {
     throw new Error("Catalog install builders changed after issue projection");
   }
   /* v8 ignore stop */
 
-  return {
-    tag: "accepted",
-    catalog: {
-      unitCatalog: unitBuild.catalog,
-      statBlockCatalog: statBlockBuild.catalog,
-    },
-  };
+  return { tag: "accepted", catalog: built.catalog };
 }
 
 function unitAdmissionIssues<
@@ -232,7 +362,10 @@ function unitAdmissionIssues<
 >(
   result: UnitMechanicsAdmissionResult<UnitMechanicsPath>,
   root: Extract<SurfaceAuthoredRecordRoot, { kind: "unit" }>,
-): readonly SurfaceCatalogInstallIssue<UnitMechanicsPath, never>[] {
+): readonly Extract<
+  SurfaceCatalogInstallIssue<UnitMechanicsPath, never>,
+  { phase: "admission" }
+>[] {
   return result.tag === "rejected"
     ? result.issues.map((issue) => ({
         phase: "admission" as const,
@@ -247,7 +380,10 @@ function statBlockAdmissionIssues<
 >(
   result: StatBlockMechanicsAdmissionResult<StatBlockMechanicsPath>,
   root: Extract<SurfaceAuthoredRecordRoot, { kind: "statBlock" }>,
-): readonly SurfaceCatalogInstallIssue<never, StatBlockMechanicsPath>[] {
+): readonly Extract<
+  SurfaceCatalogInstallIssue<never, StatBlockMechanicsPath>,
+  { phase: "admission" }
+>[] {
   return result.tag === "rejected"
     ? result.issues.map((issue) => ({
         phase: "admission" as const,
@@ -302,16 +438,4 @@ function mapNonEmpty<T, U>(
 ): readonly [U, ...U[]] {
   const [first, ...rest] = values;
   return [map(first), ...rest.map(map)];
-}
-
-function rejected<
-  UnitMechanicsPath extends SurfaceUnitMechanicsPath,
-  StatBlockMechanicsPath extends SurfaceStatBlockMechanicsPath,
->(
-  issues: readonly [
-    SurfaceCatalogInstallIssue<UnitMechanicsPath, StatBlockMechanicsPath>,
-    ...SurfaceCatalogInstallIssue<UnitMechanicsPath, StatBlockMechanicsPath>[],
-  ],
-): SurfaceCatalogInstallResult<UnitMechanicsPath, StatBlockMechanicsPath> {
-  return { tag: "rejected", issues };
 }

@@ -9,9 +9,13 @@ import {
   type SurfaceLinkSourceRoleFor,
   type SurfaceSchemaFieldRole,
 } from "./schema-base.ts";
-import { StatBlockRecordSchema, UnitRecordSchema } from "./schema.ts";
+import {
+  CollectionOwnedUnitRecordSchema,
+  StatBlockRecordSchema,
+  UnitRecordSchema,
+} from "./schema.ts";
 import type { StatBlockRecord } from "./stat-block-types.ts";
-import type { SrdSurface, UnitRecord } from "./types.ts";
+import type { AuthoredUnitFacts, SrdSurface, UnitRecord } from "./types.ts";
 import { StatBlockId, UnitId } from "@dnd/shared/game-facts";
 
 /** Family-specific ids prevent a Unit id from being supplied as a Stat Block root. */
@@ -816,11 +820,20 @@ const surfaceWalkResult = (
 
 /** Collect authored relations from one already-decoded Unit record. */
 export function collectSurfaceUnitAuthoredRelations(
-  unit: UnitRecord,
+  unit: UnitRecord | AuthoredUnitFacts,
 ): Result.Result<
   readonly SurfaceAuthoredRelation[],
   SurfaceRelationTraversalIssues
 > {
+  if (!("provenance" in unit)) {
+    return surfaceWalkResult(
+      collectSurfaceRecordAuthoredRelations({
+        source: { sourceKind: "unit", value: unit },
+        schema: CollectionOwnedUnitRecordSchema,
+        value: unit,
+      }),
+    );
+  }
   return surfaceWalkResult(
     collectSurfaceRecordAuthoredRelations({
       source: { sourceKind: "unit", value: unit },

@@ -27,6 +27,7 @@ import {
   buildStatBlockCatalog,
   type SrdStatBlockCollection,
   type StatBlockCatalogBuildIssue,
+  type SrdStatBlockCatalog,
 } from "./stat-block-catalog-core.ts";
 import { SRD_PROVENANCE_KIND } from "./srd-provenance.ts";
 
@@ -619,7 +620,7 @@ type MixedUnitCatalogInput = SrdUnitCatalogInput & {
   readonly statBlockCollections: readonly SrdStatBlockCollection[];
 };
 
-type MixedUnitCatalogIssue =
+export type MixedUnitCatalogIssue =
   | UnitCatalogBuildIssue
   | StatBlockCatalogBuildIssue
   | {
@@ -732,15 +733,24 @@ function catalogFromEntries<Entry>(
   };
 }
 
+type MixedUnitCatalogBuildResult =
+  | (Extract<UnitCatalogBuildResult<InstalledUnit>, { tag: "ok" }> & {
+      readonly statBlockCatalog: SrdStatBlockCatalog;
+    })
+  | Extract<
+      UnitCatalogBuildResult<InstalledUnit, MixedUnitCatalogIssue>,
+      { tag: "invalid" }
+    >;
+
 export function buildUnitCatalog(
   input: MixedUnitCatalogInput,
-): UnitCatalogBuildResult<InstalledUnit, MixedUnitCatalogIssue>;
+): MixedUnitCatalogBuildResult;
 export function buildUnitCatalog(
   input: SrdUnitCatalogInput,
 ): UnitCatalogBuildResult;
 export function buildUnitCatalog(
   input: SrdUnitCatalogInput | MixedUnitCatalogInput,
-): UnitCatalogBuildResult<UnitRecord | InstalledUnit, MixedUnitCatalogIssue> {
+): UnitCatalogBuildResult | MixedUnitCatalogBuildResult {
   const srdUnits = input.collections.flatMap(({ units }) => units);
   const issues = input.collections.flatMap(validateSrdUnitCollection);
   if (!("mushroom" in input)) {
@@ -768,9 +778,14 @@ export function buildUnitCatalog(
     ...(unitBuild.tag === "invalid" ? unitBuild.issues : []),
     ...(statBlockBuild.tag === "invalid" ? statBlockBuild.issues : []),
   ];
-  return mixedIssues.length > 0
-    ? { tag: "invalid", issues: mixedIssues }
-    : unitBuild;
+  if (
+    mixedIssues.length > 0 ||
+    unitBuild.tag === "invalid" ||
+    statBlockBuild.tag === "invalid"
+  ) {
+    return { tag: "invalid", issues: mixedIssues };
+  }
+  return { ...unitBuild, statBlockCatalog: statBlockBuild.catalog };
 }
 
 function findInvalidSpeciesTraitRefs(
