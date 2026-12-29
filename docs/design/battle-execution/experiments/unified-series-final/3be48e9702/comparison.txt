@@ -1,0 +1,6 @@
+composition-series.log cmp 0 versus e04
+diverse-pending-work.log cmp 0 versus e04
+ordered-hit-authority.log cmp 0 versus e04
+ordered-hit-pressure.log cmp 0 versus e04
+source-before vs source-after cmp 0
+shared uncompressed manifest sha256 506094eeade367ca56075301c1780ff2b6fd108d21c3dc6bb6de67358377e102

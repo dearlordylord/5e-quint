@@ -1,0 +1,142 @@
++ git rev-parse HEAD 'HEAD^{tree}'
+3be48e97026a238354890e0de29fb355a39c3d24
+9a912220afafe93b2064ebfdfce61892e3bfe47f
++ git status --porcelain=v1
++ node --version
+v24.20.0
++ pnpm --version
+10.29.3
++ . scripts/resource-lock-owner.sh
++ export CI=1 NO_COLOR=1
++ CI=1
++ NO_COLOR=1
++ with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash -c '
+  result=0
+  for check in check:qnt-inventory check:mbt-driver-closure check:qnt-proof-closure; do
+    status=0
+    pnpm "$check" || status=$?
+    printf "%s exit %s\n" "$check" "$status"
+    ((status == 0)) || result="$status"
+  done
+  exit "$result"
+'
++ '[' 4 -eq 0 ']'
+++ uname -s
++ '[' Linux = Darwin ']'
++ establish_resource_lock_owner
++ owner_pid=12204
++ '[' '!' -r /proc/12204/stat ']'
+++ sed 's/^.*) //' /proc/12204/stat
+++ awk '{ print $20 }'
++ owner_start_time=119872
++ case "$owner_start_time" in
++ export DND_RESOURCE_LOCK_OWNER_PID=12204
++ DND_RESOURCE_LOCK_OWNER_PID=12204
++ export DND_RESOURCE_LOCK_OWNER_START_TIME=119872
++ DND_RESOURCE_LOCK_OWNER_START_TIME=119872
++ scripts/with-broad-workspace-lock.sh bash -c '
+  result=0
+  for check in check:qnt-inventory check:mbt-driver-closure check:qnt-proof-closure; do
+    status=0
+    pnpm "$check" || status=$?
+    printf "%s exit %s\n" "$check" "$status"
+    ((status == 0)) || result="$status"
+  done
+  exit "$result"
+'
+[broad-workspace-check] waiting: bash at 2026-12-29T16:36:49Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T16:36:49Z after 46ms
+
+> @ check:qnt-inventory /tmp/1349-fifth-model-closure
+> node scripts/check-qnt-inventory.cjs
+
+QNT inventory check passed.
+- 1090 QNT files
+- 1090 files reachable from executable QNT roots
+- 1 battle-inductive-proof
+- 13 package-or-source-referenced-qnt
+- 209 referenced-mbt-driver
+- 361 run-block-proof
+- 20 shared-inductive-proof
+check:qnt-inventory exit 0
+
+> @ check:mbt-driver-closure /tmp/1349-fifth-model-closure
+> node scripts/check-mbt-driver-closure.cjs --self-test && node scripts/check-mbt-driver-closure.cjs
+
+MBT driver closure, import purity, and forbidden witness storage self-test OK.
+MBT driver closure gate passed (counted budget 8 files; pure vocabulary leaves are validated and counted separately; 1 grandfathered drivers tracked for migration).
+MBT witness protocol storage gate passed.
+MBT scenario outcome storage gate passed.
+check:mbt-driver-closure exit 0
+
+> @ check:qnt-proof-closure /tmp/1349-fifth-model-closure
+> node scripts/check-qnt-proof-closure.cjs --self-test && node scripts/check-qnt-proof-closure.cjs
+
+node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '@informalsystems/quint'
+Require stack:
+- /tmp/1349-fifth-model-closure/scripts/check-qnt-proof-closure.cjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at checkRuleCoreDeclarations (/tmp/1349-fifth-model-closure/scripts/check-qnt-proof-closure.cjs:167:7)
+    at /tmp/1349-fifth-model-closure/scripts/check-qnt-proof-closure.cjs:350:22 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/tmp/1349-fifth-model-closure/scripts/check-qnt-proof-closure.cjs'
+  ]
+}
+
+Node.js v24.20.0
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+check:qnt-proof-closure exit 1
++ static_result=1
++ quint=/workspace/typescript/dnd/node_modules/.bin/quint
++ model=packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt
++ evidence=/tmp/1349-fifth-closure-evidence
++ with_resource_lock_owner scripts/with-mbt-lock.sh bash -eux -c '
+  pnpm exec "$1" --version
+  pnpm exec "$1" typecheck "$2"
+  pnpm exec "$1" run "$2" --main battleRuntimeReadyMovementUnopposedMbt --init initUnopposedChild --step stepUnopposed --max-steps 23 --max-samples 1 --n-traces 1 --n-threads 1 --seed 1349 --backend rust --mbt --observation "scene.phase == NextRound" --out-itf "$3/repaired-{seq}.itf.json" --verbosity 1
+' _ /workspace/typescript/dnd/node_modules/.bin/quint packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt /tmp/1349-fifth-closure-evidence
++ '[' 9 -eq 0 ']'
+++ uname -s
++ '[' Linux = Darwin ']'
++ establish_resource_lock_owner
++ owner_pid=12204
++ '[' '!' -r /proc/12204/stat ']'
+++ sed 's/^.*) //' /proc/12204/stat
+++ awk '{ print $20 }'
++ owner_start_time=119872
++ case "$owner_start_time" in
++ export DND_RESOURCE_LOCK_OWNER_PID=12204
++ DND_RESOURCE_LOCK_OWNER_PID=12204
++ export DND_RESOURCE_LOCK_OWNER_START_TIME=119872
++ DND_RESOURCE_LOCK_OWNER_START_TIME=119872
++ scripts/with-mbt-lock.sh bash -eux -c '
+  pnpm exec "$1" --version
+  pnpm exec "$1" typecheck "$2"
+  pnpm exec "$1" run "$2" --main battleRuntimeReadyMovementUnopposedMbt --init initUnopposedChild --step stepUnopposed --max-steps 23 --max-samples 1 --n-traces 1 --n-threads 1 --seed 1349 --backend rust --mbt --observation "scene.phase == NextRound" --out-itf "$3/repaired-{seq}.itf.json" --verbosity 1
+' _ /workspace/typescript/dnd/node_modules/.bin/quint packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt /tmp/1349-fifth-closure-evidence
+[mbt-proof-check] waiting: bash at 2026-12-29T16:36:51Z holder: unknown
+[mbt-proof-check] acquired: bash at 2026-12-29T16:36:51Z after 47ms
++ pnpm exec /workspace/typescript/dnd/node_modules/.bin/quint --version
+0.35.1
++ pnpm exec /workspace/typescript/dnd/node_modules/.bin/quint typecheck packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt
++ pnpm exec /workspace/typescript/dnd/node_modules/.bin/quint run packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt --main battleRuntimeReadyMovementUnopposedMbt --init initUnopposedChild --step stepUnopposed --max-steps 23 --max-samples 1 --n-traces 1 --n-threads 1 --seed 1349 --backend rust --mbt --observation 'scene.phase == NextRound' --out-itf '/tmp/1349-fifth-closure-evidence/repaired-{seq}.itf.json' --verbosity 1
+[observed] Observed scene.phase == NextRound, which stopped the run (40ms at 25 traces/second).
++ model_result=0
++ printf 'Static exit %s\nModel exit %s\n' 1 0
+Static exit 1
+Model exit 0
++ git status --porcelain=v1
++ (( static_result == 0 && model_result == 0 ))

@@ -1,0 +1,17 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T16:44:09Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T16:44:09Z after 63ms
+
+> @ circular /tmp/1349-runtime-3be
+> node scripts/workspace-quality-harness.mjs circular
+
+app: 0 circular dependencies (ceiling 0, target 0)
+battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-creation-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-sheet-runtime: 0 circular dependencies (ceiling 0, target 0)
+mcp: 0 circular dependencies (ceiling 0, target 0)
+opaque-oracle: 0 circular dependencies (ceiling 0, target 0)
+shared: 0 circular dependencies (ceiling 0, target 0)
+shared-algebras: 0 circular dependencies (ceiling 0, target 0)
+surface: 0 circular dependencies (ceiling 0, target 0)
+tactical-space: 0 circular dependencies (ceiling 0, target 0)

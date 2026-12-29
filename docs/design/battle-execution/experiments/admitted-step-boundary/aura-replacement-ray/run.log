@@ -1,0 +1,14 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T16:58:03Z holder: 2026-12-29T16:57:54Z pid=117192 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T16:58:03Z after 52ms
+docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts 54ms (unchanged)
+PASS replacement survives stale cleanup: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+PASS replacement declined, Shield blocks: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack → Ray Shield?; HP 18; AC 20; Reaction and slot available: false
+{"layer":"shared ordered hit fixture","levels":[["spikeDamage",3],["aura",15],["replacement",null],["attack",1],["shield",1]],"distinctSets":1,"passingVariants":2,"allPassingSets":1,"setsWithAnyFailure":0}
+- 'Ray attack (disadvantage)'
+  expected: 'Ray attack (disadvantage)',
+Error: Unused fixture answers
+docs/design/battle-execution/experiments/ordered-hit/core.ts: OK
+packages/battle-runtime/src/ordered-hit.ts: OK
+PASS replacement survives stale cleanup: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+PASS replacement declined, Shield blocks: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack → Ray Shield?; HP 18; AC 20; Reaction and slot available: false
+{"layer":"shared ordered hit fixture","levels":[["spikeDamage",3],["aura",15],["replacement",null],["attack",1],["shield",1]],"distinctSets":1,"passingVariants":2,"allPassingSets":1,"setsWithAnyFailure":0}

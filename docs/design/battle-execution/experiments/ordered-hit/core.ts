@@ -1,4 +1,9 @@
 import {
+  combineD20TestRollMode,
+  D20TestRollModeSourcesMonoid,
+  mechanicalD20TestRollModeSources,
+} from "../../../../../packages/battle-runtime/src/d20-test-circumstance";
+import {
   isOrderedHitItemOrder,
   resolveOrderedHit,
 } from "../../../../../packages/battle-runtime/src/ordered-hit";
@@ -196,6 +201,11 @@ export function heal(id: string, amount: number) {
   });
 }
 
+type RollContribution = Readonly<{
+  source: string;
+  mode: "advantage" | "disadvantage";
+}>;
+
 export type Attack = Readonly<{
   id: string;
   attacker: string;
@@ -204,7 +214,13 @@ export type Attack = Readonly<{
   flatDamage: number;
   baseDamage: DamageSource;
   // Required facts for fixture placement are supplied by the caller.
-  rollMode?: "advantage" | "disadvantage";
+  rollSources?: readonly RollContribution[];
+  rollFacts?: Readonly<{
+    strengthBased: boolean;
+    ownTurn: boolean;
+    recklessAttackUsed: boolean;
+    brutalStrikeAvailable: boolean;
+  }>;
 }>;
 export type Hit = Readonly<{ attack: Attack; total: number }>;
 export type Dice = Readonly<{ count: number; sides: number }>;
@@ -230,10 +246,18 @@ type DamageDieCost = Readonly<{
   count: number;
   choose: (hit: Hit) => Procedure<DamageConsequence | undefined>;
 }>;
+type AdvantageDecision =
+  | { kind: "decline" }
+  | { kind: "forgoAdvantage"; damage: DamageRule };
+
+type AdvantageChoice = Readonly<{
+  eligible: (attack: Attack) => Query<World, boolean>;
+  choose: (attack: Attack) => Procedure<AdvantageDecision>;
+}>;
+
 export type Rules = Readonly<{
-  beforeRoll?: (
-    attack: Attack,
-  ) => Procedure<{ mode?: Attack["rollMode"]; damage?: DamageRule }>;
+  rollSources?: (attack: Attack) => Query<World, readonly RollContribution[]>;
+  forgoAdvantage?: AdvantageChoice;
   defend?: (attack: Attack) => Procedure<void>;
   offer?: (hit: Hit) => Procedure<Item | undefined>;
   damage?: DamageRule;
@@ -330,15 +354,24 @@ export function* resolveAttack<A>(
   rules: readonly Rules[],
   onHit: (hit: Hit, sources: readonly RolledSource[]) => A,
 ): Procedure<A | undefined> {
-  let mode = attack.rollMode;
+  const contributions = [...(attack.rollSources ?? [])];
+  for (const { rollSources } of rules) {
+    if (rollSources) contributions.push(...(yield* read(rollSources(attack))));
+  }
+  let mode = combineD20TestRollMode(
+    D20TestRollModeSourcesMonoid.combineAll(
+      contributions.map(({ mode }) => mechanicalD20TestRollModeSources(mode)),
+    ),
+  );
   const damageRules: DamageRule[] = [];
-  for (const rule of rules) {
-    if (rule.damage) damageRules.push(rule.damage);
-    if (rule.beforeRoll) {
-      const choice = yield* rule.beforeRoll(attack);
-      mode = choice.mode;
-      if (choice.damage) damageRules.push(choice.damage);
-    }
+  for (const { damage, forgoAdvantage } of rules) {
+    if (damage) damageRules.push(damage);
+    if (mode !== "advantage" || !forgoAdvantage) continue;
+    if (!(yield* read(forgoAdvantage.eligible(attack)))) continue;
+    const choice = yield* forgoAdvantage.choose(attack);
+    if (choice?.kind !== "forgoAdvantage") continue;
+    mode = "normal";
+    damageRules.push(choice.damage);
   }
   const rolled: RolledSource[] = [];
   function damageItem(hit: Hit): Item {
@@ -409,8 +442,8 @@ export function* resolveAttack<A>(
   return yield* resolveOrderedHit<Operation, Hit, A | undefined>({
     *roll() {
       const rolls = yield* roll(
-        `${attack.id} attack${mode ? ` (${mode})` : ""}`,
-        mode ? 2 : 1,
+        `${attack.id} attack${mode === "normal" ? "" : ` (${mode})`}`,
+        mode === "normal" ? 1 : 2,
         20,
       );
       const kept =

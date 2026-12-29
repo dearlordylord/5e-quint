@@ -1,0 +1,6 @@
+0e6d3d15f2c247a37ce74560d488dfbb13ee2de3
+ae021a76c d9efacd6019e8089074e3936809ff7825eb5b930 2026-12-29 17:38:35 +0000
+-rw-r--r-- 1 node node 2217 Dec 29 17:33 /srv/logs/_tmp_1349_mcp_trip_dodge_fixture.install.log
+packages/mcp/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json
+2026-12-29 17:35:05.107118518 +0000 packages/mcp/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json
+{"version":"4.1.11","results":[[":src/trip-ray-rebuke-public.test.ts",{"duration":81002.994979,"failed":true}]]}d9efacd6019e8089074e3936809ff7825eb5b930 0e6d3d15f2c247a37ce74560d488dfbb13ee2de3 2026-12-29 12:35:11 -0500 offload

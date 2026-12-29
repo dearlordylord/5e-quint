@@ -54,11 +54,11 @@ const shot = {
   attacker: "a",
   target: "b",
   bonus: 7,
-  rollMode: "advantage",
+  rollSources: [{ source: "Supplied shot advantage", mode: "advantage" }],
   flatDamage: 4,
   baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
 } satisfies Attack;
-const melee = { ...shot, id: "melee", rollMode: undefined };
+const melee = { ...shot, id: "melee", rollSources: undefined };
 const meleeWorld: World = {
   creatures: {
     a: base,

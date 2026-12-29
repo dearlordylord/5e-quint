@@ -27,29 +27,48 @@ export const shield: Rules = {
   },
 };
 
+export const recklessAttack: Rules = {
+  rollSources:
+    ({ rollFacts }) =>
+    () =>
+      rollFacts?.strengthBased && rollFacts.recklessAttackUsed
+        ? [{ source: "Reckless Attack", mode: "advantage" }]
+        : [],
+};
+
 export const brutalStrike: Rules = {
-  // Fixture already has Reckless Attack Advantage and eligibility for the use.
-  *beforeRoll(attack) {
-    if (
-      !(yield* yesNo(
-        `${attack.id} forgo Advantage for Brutal Strike (Hamstring Blow)?`,
-      ))
-    ) {
-      return { mode: "advantage" };
-    }
-    return {
-      *damage(hit) {
-        return {
-          source: { name: "Brutal Strike", dice: { count: 1, sides: 10 } },
-          *afterDamage() {
-            yield* update(hit.attack.target, (creature) => ({
-              ...creature,
-              hamstringSpeedReduction: 15,
-            }));
-          },
-        };
-      },
-    };
+  forgoAdvantage: {
+    eligible:
+      ({ rollFacts }) =>
+      () =>
+        rollFacts !== undefined &&
+        rollFacts.strengthBased &&
+        rollFacts.ownTurn &&
+        rollFacts.recklessAttackUsed &&
+        rollFacts.brutalStrikeAvailable,
+    *choose({ id }) {
+      if (
+        !(yield* yesNo(
+          `${id} forgo Advantage for Brutal Strike (Hamstring Blow)?`,
+        ))
+      ) {
+        return { kind: "decline" };
+      }
+      return {
+        kind: "forgoAdvantage",
+        *damage(hit) {
+          return {
+            source: { name: "Brutal Strike", dice: { count: 1, sides: 10 } },
+            *afterDamage() {
+              yield* update(hit.attack.target, (creature) => ({
+                ...creature,
+                hamstringSpeedReduction: 15,
+              }));
+            },
+          };
+        },
+      };
+    },
   },
 };
 

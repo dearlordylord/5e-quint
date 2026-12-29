@@ -20,6 +20,7 @@ import { cunningStrikeTrip } from "../ordered-hit/cunning-strike-trip";
 import { firesBurn } from "../ordered-hit/fires-burn";
 import {
   brutalStrike,
+  recklessAttack,
   hellishRebuke,
   holyAura,
   shield,
@@ -131,6 +132,7 @@ export type Scene = {
 export function attackCase(scene: Scene): Scenario {
   const { registration } = scene;
   const rules = registration.map((id) => attackRules[id]);
+  if (registration.includes("brutal")) rules.push(recklessAttack);
   const has = (rule: AttackRule) => registration.includes(rule);
   const aura = has("aura") ? { id: "Aura I", dc: 17 } : undefined;
   const initial: World = {
@@ -142,13 +144,19 @@ export function attackCase(scene: Scene): Scenario {
     },
     sneakUsed: scene.sneakUsed ? 1 : undefined,
   };
-  const swing = {
+  const swing: Attack = {
     ...attack,
-    rollMode: has("aura")
-      ? ("disadvantage" as const)
+    rollSources: has("aura")
+      ? [{ source: "Holy Aura", mode: "disadvantage" }]
       : has("sneak")
-        ? ("advantage" as const)
-        : undefined,
+        ? [{ source: "Supplied shot advantage", mode: "advantage" }]
+        : [],
+    rollFacts: {
+      strengthBased: has("brutal"),
+      ownTurn: true,
+      recklessAttackUsed: has("brutal"),
+      brutalStrikeAvailable: has("brutal"),
+    },
   };
   const enrolled: Mechanic[] = ["attack", ...registration];
   if (scene.ready !== undefined) enrolled.push("readyRay");

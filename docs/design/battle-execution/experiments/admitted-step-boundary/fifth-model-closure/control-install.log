@@ -1,0 +1,89 @@
++ git rev-parse HEAD 'HEAD^{tree}'
+4041f2ad133282a41e132461e666880a1d539dd9
+dbd00e3094141e5de2d98d684e34f9bbc65254b2
++ git status --porcelain=v1
++ node --version
+v24.20.0
++ pnpm --version
+10.29.3
++ . scripts/resource-lock-owner.sh
++ with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm install --offline --frozen-lockfile
++ '[' 5 -eq 0 ']'
+++ uname -s
++ '[' Linux = Darwin ']'
++ establish_resource_lock_owner
++ owner_pid=34198
++ '[' '!' -r /proc/34198/stat ']'
+++ sed 's/^.*) //' /proc/34198/stat
+++ awk '{ print $20 }'
++ owner_start_time=142029
++ case "$owner_start_time" in
++ export DND_RESOURCE_LOCK_OWNER_PID=34198
++ DND_RESOURCE_LOCK_OWNER_PID=34198
++ export DND_RESOURCE_LOCK_OWNER_START_TIME=142029
++ DND_RESOURCE_LOCK_OWNER_START_TIME=142029
++ scripts/with-broad-workspace-lock.sh pnpm install --offline --frozen-lockfile
+[broad-workspace-check] waiting: pnpm at 2026-12-29T16:40:31Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T16:40:31Z after 47ms
+Scope: all 15 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +775
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 775, reused 772, downloaded 0, added 13
+Progress: resolved 775, reused 772, downloaded 0, added 59
+Progress: resolved 775, reused 772, downloaded 0, added 93
+Progress: resolved 775, reused 772, downloaded 0, added 203
+Progress: resolved 775, reused 772, downloaded 0, added 279
+Progress: resolved 775, reused 772, downloaded 0, added 440
+Progress: resolved 775, reused 772, downloaded 0, added 570
+Progress: resolved 775, reused 772, downloaded 0, added 639
+Progress: resolved 775, reused 772, downloaded 0, added 712
+Progress: resolved 775, reused 772, downloaded 0, added 762
+Progress: resolved 775, reused 772, downloaded 0, added 773
+Progress: resolved 775, reused 772, downloaded 0, added 774
+Progress: resolved 775, reused 772, downloaded 0, added 775, done
+
+devDependencies:
++ @dnd/battle-runtime 0.0.0 <- packages/battle-runtime
++ @dnd/character-creation-runtime 0.0.0 <- packages/character-creation-runtime
++ @dnd/character-sheet-runtime 0.0.0 <- packages/character-sheet-runtime
++ @effect/ai-typesafe 4.1.4
++ @effect/platform-node 4.1.4
++ @informalsystems/quint 0.35.1
++ @modelcontextprotocol/sdk 1.29.0
++ @types/node 22.19.15
++ @typescript/native <- typescript 7.1.2
++ @typescript/native-7.0 <- typescript 7.0.2
++ @vitest/coverage-v8 4.1.11
++ effect 4.1.4
++ esbuild 0.27.4
++ fast-check 3.23.2
++ globals 16.5.0
++ husky 9.1.7
++ jscpd 4.0.8
++ lint-staged 16.4.0
++ madge 8.0.0
++ oxlint 1.99.0
++ oxlint-tsgolint 7.1.2000
++ prettier 3.8.1
++ redis 6.2.1
++ traits 0.5.16
++ tsx 4.21.0
++ turbo 2.9.5
++ typescript 5.9.3
++ vitest 4.1.11
+
+. preinstall$ node scripts/package-manager-policy.mjs
+. preinstall: Done
+. prepare$ husky
+. prepare: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: protobufjs@7.6.5.                                   │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 14.4s using pnpm v10.29.3
++ git status --porcelain=v1

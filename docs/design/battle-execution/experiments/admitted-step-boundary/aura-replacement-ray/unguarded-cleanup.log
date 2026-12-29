@@ -1,0 +1,30 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: replacement survives stale cleanup, question 4
++ actual - expected
+
++ 'Ray attack'
+- 'Ray attack (disadvantage)'
+             ^
+
+    at observeQuestion (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts:116:14)
+    at execute (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/ordered-hit/core.ts:129:11)
+    at run (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/ordered-hit/core.ts:141:18)
+    at assert (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts:113:21)
+    at Object.<anonymous> (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts:169:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/workspace/typescript/dnd/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'Ray attack',
+  expected: 'Ray attack (disadvantage)',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0

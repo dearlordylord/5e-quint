@@ -1,0 +1,19 @@
+[offload] dependencies installed in 7s
+4c29e26b1a771e48b79e5650ef91807a8ab55b59
+ddc0bc13db229353f16fff3b01f94e6a241511fe
+v24.22.3
+10.29.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:32:23Z holder: 2026-12-29T17:31:19Z pid=7104 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:32:23Z after 242ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-native-spike-repeat/packages/battle-runtime[39m
+
+ [32m✓[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 1406[2mms[22m[39m
+   [33m[2m✓[22m[39m restores pending Spike before the same new crossing [33m 1404[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (6)[39m
+[2m   Start at [22m 17:32:24
+[2m   Duration [22m 26.83s[2m (transform 17.48s, setup 0ms, import 25.23s, tests 1.41s, environment 0ms)[22m
+
+[offload] exit 0 after 30s on 16-core server

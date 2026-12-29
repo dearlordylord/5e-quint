@@ -1,0 +1,8 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T16:45:56Z holder: 2026-12-29T16:45:51Z pid=81454 event=mbt-proof-check command=pnpm;2026-12-29T16:45:51Z pid=92312 event=broad-workspace-check command=nice
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 9 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T16:46:11Z after 14957ms
+
+> @ check:test-table-facts /tmp/1349-runtime-3be
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 10.

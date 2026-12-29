@@ -31,12 +31,12 @@ probe_fixture() {
   ORDERED_HIT_PROBE_EXPECT_MISS="$1" pnpm exec tsx -e '
 import assert from "node:assert/strict";
 import { resolveAttack, run } from "./docs/design/battle-execution/experiments/ordered-hit/core.ts";
-import { brutalStrike, shield, topple } from "./docs/design/battle-execution/experiments/ordered-hit/rules.ts";
+import { brutalStrike, recklessAttack, shield, topple } from "./docs/design/battle-execution/experiments/ordered-hit/rules.ts";
 const miss = process.env.ORDERED_HIT_PROBE_EXPECT_MISS === "1";
 const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
 const initial = { creatures: { striker: { hp: 25, maxHp: 25, ac: 15 }, target: wizard, ally: { hp: 25, maxHp: 25, ac: 15, reaction: true } }, turn: 1, losses: {} };
-const maul = { id: "maul", attacker: "striker", target: "target", bonus: 8, flatDamage: 4, baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } } };
-const observed = run(resolveAttack(maul, [brutalStrike, shield, topple("ally")], () => "hit"), initial, miss ? [true, [8]] : [true, [8], true]);
+const maul = { rollFacts: { strengthBased: true, ownTurn: true, recklessAttackUsed: true, brutalStrikeAvailable: true }, id: "maul", attacker: "striker", target: "target", bonus: 8, flatDamage: 4, baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } } };
+const observed = run(resolveAttack(maul, [brutalStrike, recklessAttack, shield, topple("ally")], () => "hit"), initial, miss ? [true, [8]] : [true, [8], true]);
 const opening = ["maul forgo Advantage for Brutal Strike (Hamstring Blow)?", "maul attack"];
 assert.deepEqual(observed.questions, miss ? opening : [...opening, "maul Shield?"]);
 assert.equal(observed.result, undefined);
