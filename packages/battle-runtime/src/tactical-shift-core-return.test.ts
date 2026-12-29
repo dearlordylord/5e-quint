@@ -69,6 +69,7 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 
 const druidId = combatantId("shift-spike-druid");
 const wizardId = combatantId("shift-ray-wizard");
+const secondWizardId = combatantId("shift-second-ray-wizard");
 const fighterId = combatantId("shift-fighter");
 const rayImplementationId = "lab1349/tactical-shift-core-ray";
 
@@ -144,7 +145,10 @@ function secondWindUses(session: BattleRuntimeSession) {
   )?.usesRemaining;
 }
 
-function startFighterTurn(withDamageReaction = false) {
+function startFighterTurn(
+  withDamageReaction = false,
+  withSecondReadyRay = false,
+) {
   const initial = startBattleSessionRight({
     battleId: battleId("tactical-shift-spike-core-ray"),
     combatants: [
@@ -178,6 +182,23 @@ function startFighterTurn(withDamageReaction = false) {
           spellSlots: [{ spellLevel: 1, count: 2 }],
         }),
       }),
+      ...(withSecondReadyRay
+        ? [
+            characterSeed({
+              combatantId: secondWizardId,
+              displayName: "Second Wizard",
+              initiative: 12,
+              attack: null,
+              classLevels: [{ className: "wizard", level: 1 }],
+              d20Statistics: testCharacterD20Statistics({ int: 16 }),
+              spellcasting: wizardSpellcasting({
+                cantrips: [spellRecord("ray_of_frost")],
+                preparedSpells: [],
+                spellSlots: [{ spellLevel: 1, count: 2 }],
+              }),
+            }),
+          ]
+        : []),
       characterSeed({
         combatantId: fighterId,
         displayName: "Fighter",
@@ -231,7 +252,10 @@ function startFighterTurn(withDamageReaction = false) {
     ),
   );
   const wizardTurn = endTurn(grown.session, druidId);
-  const session = readyRayAndEndWizardTurn(wizardTurn);
+  const afterFirstReady = readyRayAndEndWizardTurn(wizardTurn);
+  const session = withSecondReadyRay
+    ? readyRayAndEndWizardTurn(afterFirstReady, secondWizardId)
+    : afterFirstReady;
   expect(snapshotBattle(session.state).currentActorId).toBe(fighterId);
   expect(secondWindUses(session)).toBe(3);
   expect(
@@ -250,16 +274,19 @@ function startFighterTurn(withDamageReaction = false) {
   return { session, spike };
 }
 
-function readyRayAndEndWizardTurn(wizardTurn: BattleRuntimeSession) {
+function readyRayAndEndWizardTurn(
+  wizardTurn: BattleRuntimeSession,
+  casterId = wizardId,
+) {
   // The Wizard sees the thorns injure the Fighter.
   const ready = findAct(wizardTurn, {
     tag: "actionSpell",
-    actorId: wizardId,
+    actorId: casterId,
     invocation: cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
     mode: { tag: "ready", trigger: "afterDamage" },
   });
   const readied = requireSettled(act(wizardTurn, ready.subject));
-  return endTurn(readied.session, wizardId);
+  return endTurn(readied.session, casterId);
 }
 
 function fighterState(state: BattleState) {
@@ -567,6 +594,141 @@ function readyRayDamageRoll(spikeDamage: BattleRuntimeTransactionResult) {
   };
 }
 
+test("a second selected Ready Ray can begin while the first Core Ray waits", () => {
+  const spikeDamage = openSpikeRoll(startFighterTurn(false, true));
+  expect(fighterState(spikeDamage.resolution.session.state).hp).toBe(18);
+  const resolveRay = vi.fn(coreRay);
+  const { ray: firstRay, release } = releaseRay(spikeDamage, resolveRay);
+  const target = transactionHoleForTest(release, "targetChoice");
+  const targeted = answer(
+    release,
+    firstRay,
+    spellTargetFill(target, "ray_of_frost", wizardId, fighterId),
+  );
+  const attack = transactionHoleForTest(targeted, "attackRoll");
+  const rolled = answer(
+    targeted,
+    firstRay,
+    attackRollFill(attack, {
+      total: 15 + Number(attack.attackBonus),
+      naturalD20: 15,
+    }),
+  );
+  const damage = damageRollFill(
+    transactionHoleForTest(rolled, "rolledDice"),
+    4,
+  );
+  const waiting = answer(rolled, firstRay, damage);
+  const pending = transactionNextAnswerForTest(waiting);
+  const { state } = pending.session;
+  const checkpoint = currentInterruptCheckpoint(state);
+  expect(checkpoint).toMatchObject({
+    trigger: "afterDamage",
+    damageResult: {
+      sourceId: wizardId,
+      targetId: fighterId,
+      amount: 4,
+      hpLoss: 4,
+    },
+  });
+  expect(fighterState(state)).toEqual({
+    hp: 14,
+    speed: 20,
+    movementSpentFeet: 0,
+  });
+  expect(secondWindUses(pending.session)).toBe(2);
+  expect(requireCombatant(state, wizardId)).toMatchObject({
+    reactionAvailable: false,
+    concentration: null,
+  });
+  expect(state.readiedSpells.has(wizardId)).toBe(false);
+  expect(requireCombatant(state, secondWizardId).reactionAvailable).toBe(true);
+  const decision = battleFrontierInterruptDecisionForState(state);
+  const offer = decision?.choices.find(
+    (choice) =>
+      choice.kind === "nestedProcedure" &&
+      choice.subject.tag === "runtimeCommand" &&
+      choice.subject.command === "releaseReadiedSpell" &&
+      choice.subject.readiedSpellCasterId === secondWizardId,
+  );
+  if (decision?.trigger !== "afterDamage" || offer?.kind !== "nestedProcedure")
+    throw new Error(
+      "Expected the second Wizard's Ready release after the first Ray.",
+    );
+  const secondRay = offer.subject;
+  if (
+    secondRay.tag !== "runtimeCommand" ||
+    secondRay.command !== "releaseReadiedSpell"
+  )
+    throw new Error("Expected the second Wizard's offered Ready Ray subject.");
+  expect(decision.decisionHole.eligibleResponders).toContain(secondWizardId);
+  expect(secondRay.procedureRef).not.toBe(firstRay.procedureRef);
+  expect(state.readiedSpells.get(secondWizardId)?.procedureRef).toBe(
+    secondRay.procedureRef,
+  );
+  expect(requireCombatant(state, secondWizardId).concentration).toMatchObject({
+    sourceProcedureRef: secondRay.procedureRef,
+    effectKind: "readiedSpell",
+  });
+
+  expect(resolveRay).toHaveBeenCalled();
+  resolveRay.mockClear();
+  const selectOfferedInterruptProcedure = vi.fn(() => rayImplementationId);
+  const selected = settleBattleRuntimeTransaction({
+    ...pending,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(decision.decisionHole, {
+        kind: "resolve",
+        responderId: secondWizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: secondRay.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+    interruptProcedureDeployment: {
+      selectOfferedInterruptProcedure,
+      dependencies: new Map([[rayImplementationId, resolveRay]]),
+    },
+  });
+  expect(selectOfferedInterruptProcedure).toHaveBeenCalledExactlyOnceWith(
+    secondRay,
+  );
+  if (selected.tag === "defect") {
+    expect(selected.resolution.session).toBe(pending.session);
+    expect(
+      battlePendingTransactionEnvelopeForSession(
+        pending.transaction,
+        pending.session,
+      ),
+    ).toEqual({
+      tag: "valid",
+      envelope: waiting.resolution.envelope,
+    });
+    expect(resolveRay).not.toHaveBeenCalled();
+  }
+  const { frontier } = selected.resolution.envelope;
+  expect({
+    tag: selected.tag,
+    ...(frontier.kind === "holes"
+      ? {
+          subject: frontier.replaySubject,
+          questions: frontier.holes.map(({ kind }) => kind),
+        }
+      : { frontier: frontier.kind }),
+    ...(selected.tag === "defect" ? { issue: selected.issue } : {}),
+    ...(selected.resolution.tag === "invalid"
+      ? { message: selected.resolution.message }
+      : {}),
+  }).toEqual({
+    tag: "needsHoles",
+    subject: secondRay,
+    questions: ["targetChoice"],
+  });
+});
+
 function readyRayResponse(session: BattleRuntimeSession) {
   const decision = battleFrontierInterruptDecisionForState(session.state);
   if (decision?.trigger !== "afterDamage")
@@ -739,7 +901,9 @@ test.for(["miss", "unasked damage"] as const)(
       const invalid = attempts.filter(({ result }) => result === "invalid");
       expect(invalid.length).toBeGreaterThan(0);
       expect(invalid.flatMap(({ reads }) => reads)).toEqual([]);
-      const probesThatReturned = attempts.filter(({ reads }) => reads.length > 0);
+      const probesThatReturned = attempts.filter(
+        ({ reads }) => reads.length > 0,
+      );
       expect(new Set(attempts.map(({ child }) => child)).size).toBe(
         attempts.length,
       );
