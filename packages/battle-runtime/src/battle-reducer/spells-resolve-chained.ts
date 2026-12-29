@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
@@ -275,6 +276,32 @@ function chainedSpellStepTargetAdmission(input: {
     input.targetId,
     input.spatialFacts,
   );
+}
+
+function chainedSpellStepTargetRefusal(
+  input: Parameters<typeof chainedSpellStepTargetAdmission>[0],
+): string {
+  if (input.stepIndex === 0)
+    return spellTargetRefusal(
+      "Spell target must be a combatant within the selected spell's supported range.",
+      input.state,
+      input.actorId,
+      input.targetId,
+      input.invocation,
+      input.spatialFacts,
+    );
+  const withoutCover = input.spatialFacts.map((fact) => {
+    if (fact.kind !== "spellLeapTargetWithinRange" || fact.cover !== "total")
+      return fact;
+    const { cover: _cover, ...uncovered } = fact;
+    return uncovered;
+  });
+  return chainedSpellStepTargetAdmission({
+    ...input,
+    spatialFacts: withoutCover,
+  }) !== null
+    ? "Total Cover prevents directly targeting this spell leap target."
+    : "chosen-damage bouncing attack leap target must be different and within 30 feet of the previous target.";
 }
 
 type ChainedSpellActInput =
@@ -590,9 +617,15 @@ export function resolveChainedSpellAttackDamageAct(
       return invalidResult(
         input.input.state,
         "invalidFill",
-        stepIndex === 0
-          ? "Spell target must be a combatant within the selected spell's supported range."
-          : "chosen-damage bouncing attack leap target must be different and within 30 feet of the previous target.",
+        chainedSpellStepTargetRefusal({
+          state: replayState,
+          actorId: input.actorId,
+          targetId: target.combatantId,
+          invocation: input.invocation,
+          spatialFacts: step.target.spatialFacts,
+          stepIndex,
+          previousTargetId: targeted[stepIndex - 1],
+        }),
       );
     }
     /* v8 ignore stop -- @preserve */
