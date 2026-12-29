@@ -62,3 +62,21 @@ All eight traces passed with aarch64 Node 24.22.3 and the locked Rust backend, s
 This run checks the selected Ready Ray inside Tactical Shift with actual Runtime operations. It exercises free-cast and decline, checks the spell-slot offer, and leaves spell-slot expenditure and other encounter paths outside these two traces.
 
 Battle Runtime package typecheck passed on the same combined tree under the ARM workspace lock. The driver blob matches the one that passed focused lint and Prettier on the earlier candidate. [ARM typecheck log](candidate-e4ae-types.log)
+
+## Unified Tactical Shift and Touch Shield on 153
+
+Exact tree `1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82` passed nine Quint traces against Battle Runtime. The eight Tactical Shift traces retained their original model and driver blobs. The new Touch model blob is `78595c32487ec41c64d6c0c477b440851b1fc661` and its driver is `7ab6458d0e63715293a2a73ffbc6038dbf70725f`. The reach rows record 95 operations after initialization, comprising 70 across the six earlier Tactical Shift cases, 12 across the two Tactical Shield cases, and 13 on Vampiric Touch. All nine reached End Turn. [Locked ARM Rust log](unified-153-arm.log) and [reach rows](unified-153-reach.jsonl)
+
+The Touch wizard had already spent a third-level slot on Vampiric Touch when the selected Ready Ray rolled 14. The Runtime offered free Shield alone. The trace restored that decision and rejected an obsolete Ray roll, then spent the free Shield and Reaction. At AC 15, the same Ray missed. The original Touch then dealt 6 to the Bandit, healed the wizard for 3, and End Turn advanced to the Bandit. The Tactical Shift fixture still tested both available payments and the free-cast and decline outcomes. Each fixed trace used one sample.
+
+ARM Node 24.22.3 under the normal locks used Rust seed 1349 and one trace per test. Battle Runtime package types passed on the same exact source. The separate historical run passed 39 more model comparisons on that source. [ARM types](unified-153-types.log) and [historical comparisons](../../offload-qualification/1535726f2a-broader-mbt/README.md)
+
+```sh
+. scripts/resource-lock-owner.sh
+with_resource_lock_owner scripts/with-mbt-lock.sh env CI=1 NO_COLOR=1 \
+  QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 \
+  pnpm --dir packages/battle-runtime exec vitest run \
+  src/tactical-shift-core-return.mbt.test.ts src/touch-ready-ray-shield.mbt.test.ts \
+  --maxWorkers=1 --bail=1
+with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --dir packages/battle-runtime typecheck
+```
