@@ -19,7 +19,9 @@ import {
 } from "./damage-reaction-played.test-support.ts";
 import { generatedDiceSeed } from "./dice-sampling-service.ts";
 import { decodePlaySessionContinuation } from "./play-session-continuation-codec.ts";
+import { connectCoreRayProcess } from "./selected-ray-core-process.test-support.ts";
 import {
+  CORE_RAY_IMPLEMENTATION,
   RAY,
   RAY_IMPLEMENTATION,
   SAVE_REFUSAL,
@@ -29,6 +31,7 @@ import {
   answerTool,
   connect,
   rayResolver,
+  readBattle,
   recordFrom,
   value,
 } from "./selected-ray-mcp.test-support.ts";
@@ -48,6 +51,8 @@ const PUBLIC_CASES = [
   ["chatgpt", "held", "selected"],
   ["regular", "held", "core"],
   ["regular", "held", "core-miss"],
+  ["regular", "held", "core-cold"],
+  ["chatgpt", "held", "core-cold"],
 ] as const;
 
 test.each(PUBLIC_CASES)(
@@ -58,9 +63,10 @@ test.each(PUBLIC_CASES)(
     const path = join(directory, "session.sqlite");
     const selected: BattleSubject[] = [];
     const rayAnswers: (readonly BattleFill[])[] = [];
-    const throughCore = route === "core" || route === "core-miss";
+    const cold = route === "core-cold";
+    const throughCore = cold || route === "core" || route === "core-miss";
     const chosenImplementation = throughCore
-      ? "lab1349/ordered-hit-ray/v1"
+      ? CORE_RAY_IMPLEMENTATION
       : RAY_IMPLEMENTATION;
     let implementationId = chosenImplementation;
     const executeRelease = throughCore ? resolveCoreReadiedSpell : undefined;
@@ -92,7 +98,13 @@ test.each(PUBLIC_CASES)(
       openSqlitePlaySessionRepository(path, services),
       "open table",
     );
-    const host = await connect(surface, services, repository);
+    const producer = cold
+      ? await connectCoreRayProcess(surface, path, "admit")
+      : undefined;
+    let host: Pick<
+      Awaited<ReturnType<typeof connect>>,
+      "client" | "close"
+    > = producer ?? (await connect(surface, services, repository));
 
     function call(
       name: string,
@@ -313,22 +325,25 @@ test.each(PUBLIC_CASES)(
         return;
       }
 
-      implementationId = "missing/release/v1";
-      const beforeMissing = recordFrom(repository, playSessionId);
-      const missing = await call(releaseTool, release);
-      expect(missing.isError, JSON.stringify(missing)).toBe(true);
-      expect(JSON.stringify(missing)).toContain(
-        "selectedProcedureDependencyUnavailable",
-      );
-      expect(recordFrom(repository, playSessionId)).toEqual(beforeMissing);
-      expect(selected).toEqual([child]);
-      expect(rayAnswers).toEqual([]);
-
-      implementationId = chosenImplementation;
-      selected.length = 0;
+      if (!cold) {
+        implementationId = "missing/release/v1";
+        const beforeMissing = recordFrom(repository, playSessionId);
+        const missing = await call(releaseTool, release);
+        expect(missing.isError, JSON.stringify(missing)).toBe(true);
+        expect(JSON.stringify(missing)).toContain(
+          "selectedProcedureDependencyUnavailable",
+        );
+        expect(recordFrom(repository, playSessionId)).toEqual(beforeMissing);
+        expect(selected).toEqual([child]);
+        expect(rayAnswers).toEqual([]);
+        implementationId = chosenImplementation;
+        selected.length = 0;
+      }
       const opened = await play(releaseTool, release);
-      expect(selected).toEqual([child]);
-      expect(rayAnswers.length).toBeGreaterThan(0);
+      if (!cold) {
+        expect(selected).toEqual([child]);
+        expect(rayAnswers.length).toBeGreaterThan(0);
+      }
       expect(envelope(opened).frontier.replaySubject).toEqual(child);
       const rayTarget = asked(opened, "targetChoice");
       const rayTargetAnswer = castsAt(TOUCH, () => [], { distanceFeet: 30 })(
@@ -336,22 +351,50 @@ test.each(PUBLIC_CASES)(
       );
       assert(rayTargetAnswer);
       const rayAttack = await answer(opened, "targetChoice", rayTargetAnswer);
-      async function resumeCoreAttack() {
-        const retainedAttack = recordFrom(repository, playSessionId);
-        const reopened = await connect(
-          surface,
-          createMcpApplicationServices({
-            selectOfferedInterruptProcedure() {
-              throw Error(
-                "Reopening an admitted Ray must preserve its procedure.",
-              );
-            },
-            battleProcedureDependencies: new Map([
-              [chosenImplementation, rayResolver(() => false, executeRelease)],
-            ]),
-          }),
-          repository,
+      expect(envelope(rayAttack).frontier.replaySubject).toEqual(child);
+      const retainedAttack = recordFrom(repository, playSessionId);
+      if (producer) {
+        expect(retainedAttack.continuation.nodes).toContainEqual({
+          kind: "scalar",
+          value: CORE_RAY_IMPLEMENTATION,
+        });
+        await producer.kill();
+        const consumer = await connectCoreRayProcess(surface, path, "restore");
+        host = consumer;
+        expect(consumer.pid).not.toBe(producer.pid);
+        expect(recordFrom(repository, playSessionId)).toEqual(retainedAttack);
+        expect(await readBattle(consumer.client, playSessionId)).toEqual(
+          envelope(rayAttack),
         );
+        console.info({
+          surface,
+          producerPid: producer.pid,
+          producerSignal: "SIGKILL",
+          consumerPid: consumer.pid,
+          retainedRevision: retainedAttack.revision,
+        });
+      }
+
+      async function resumeCoreAttack() {
+        const reopened = cold
+          ? host
+          : await connect(
+              surface,
+              createMcpApplicationServices({
+                selectOfferedInterruptProcedure() {
+                  throw Error(
+                    "Reopening an admitted Ray must preserve its procedure.",
+                  );
+                },
+                battleProcedureDependencies: new Map([
+                  [
+                    chosenImplementation,
+                    rayResolver(() => false, executeRelease),
+                  ],
+                ]),
+              }),
+              repository,
+            );
         try {
           const { attackBonus } = asked(rayAttack, "attackRoll");
           assert(typeof attackBonus === "number");
@@ -380,7 +423,7 @@ test.each(PUBLIC_CASES)(
           expect(returned.continuation).toEqual(retainedAttack.continuation);
           return await hit(refused, reopened, route === "core-miss" ? 1 : 15);
         } finally {
-          await reopened.close();
+          if (!cold) await reopened.close();
         }
       }
       const damage = throughCore
@@ -388,12 +431,15 @@ test.each(PUBLIC_CASES)(
         : await hit(rayAttack);
       if (
         route === "core-miss" ||
-        (route === "core" && process.env.CORE_RAY_FORCE_MISS_WITNESS === "1")
+        (throughCore && process.env.CORE_RAY_FORCE_MISS_WITNESS === "1")
       ) {
         expect(asked(damage, "rolledDice").label).toBe(
           "Spell damage (3d6-necrotic)",
         );
         expect(envelope(damage).frontier.replaySubject).toEqual(castSubject);
+        expect(
+          envelope(damage).frontier.holes?.map(({ kind }) => kind),
+        ).toEqual(["rolledDice"]);
         expect(envelope(damage).checkpoint.combatants).toEqual(
           expect.arrayContaining([
             expect.objectContaining({
@@ -446,11 +492,18 @@ test.each(PUBLIC_CASES)(
         expect(envelope(next).checkpoint.currentActorId).toBe(TARGET);
         return;
       }
+      expect(asked(damage, "rolledDice").label).toBe("Spell damage (2d8-cold)");
+      expect(envelope(damage).frontier.replaySubject).toEqual(child);
       const save = await answer(damage, "rolledDice", {
         value: [{ results: [2, 2] }],
       });
       const saveHole = asked(save, "concentrationSavingThrow");
-      expect(saveHole).toMatchObject({ dc: 10, damageAmount: 4 });
+      expect(saveHole).toMatchObject({
+        combatantId: TOUCH,
+        dc: 10,
+        damageAmount: 4,
+      });
+      expect(envelope(save).frontier.replaySubject).toEqual(child);
       const correction = answerTool(
         surface,
         playSessionId,
@@ -469,7 +522,7 @@ test.each(PUBLIC_CASES)(
       expect(stale.isError, JSON.stringify(stale)).toBe(true);
       expect(JSON.stringify(stale)).toContain("BATTLE_FILL_HOLE_MISMATCH");
       expect(recordFrom(repository, playSessionId)).toEqual(beforeStale);
-      expect(selected).toEqual([child]);
+      if (!cold) expect(selected).toEqual([child]);
       let poisoned = false;
       let corrected = false;
       const fresh = (allow: boolean) =>
@@ -494,30 +547,36 @@ test.each(PUBLIC_CASES)(
           ]),
         });
 
-      const poisonHost = await connect(surface, fresh(false), repository);
-      try {
-        const refusal = await play(
-          correction.call.name,
-          correction.call.arguments,
-          poisonHost,
-        );
-        expect(poisoned).toBe(true);
-        expect(refusal.operation.result.result).toMatchObject({
-          tag: "invalid",
-          message: SAVE_REFUSAL,
-        });
-        expect(envelope(refusal).frontier).toEqual(envelope(save).frontier);
-        expect(envelope(refusal).checkpoint).toEqual(envelope(save).checkpoint);
-      } finally {
-        await poisonHost.close();
+      if (!cold) {
+        const poisonHost = await connect(surface, fresh(false), repository);
+        try {
+          const refusal = await play(
+            correction.call.name,
+            correction.call.arguments,
+            poisonHost,
+          );
+          expect(poisoned).toBe(true);
+          expect(refusal.operation.result.result).toMatchObject({
+            tag: "invalid",
+            message: SAVE_REFUSAL,
+          });
+          expect(envelope(refusal).frontier).toEqual(envelope(save).frontier);
+          expect(envelope(refusal).checkpoint).toEqual(
+            envelope(save).checkpoint,
+          );
+        } finally {
+          await poisonHost.close();
+        }
       }
 
       const returnedRetry = recordFrom(repository, playSessionId);
       expect(returnedRetry.continuation).toEqual(beforeStale.continuation);
       expect(returnedRetry.operations).toEqual(beforeStale.operations);
-      expect(returnedRetry.revision).toBe(beforeStale.revision + 1);
+      if (!cold) expect(returnedRetry.revision).toBe(beforeStale.revision + 1);
       const recovered = fresh(true);
-      const recoveredHost = await connect(surface, recovered, repository);
+      const recoveredHost = cold
+        ? host
+        : await connect(surface, recovered, repository);
       try {
         expect(recordFrom(repository, playSessionId)).toEqual(returnedRetry);
         const resumed = await play(
@@ -525,10 +584,16 @@ test.each(PUBLIC_CASES)(
           correction.call.arguments,
           recoveredHost,
         );
-        expect(corrected).toBe(true);
+        if (!cold) expect(corrected).toBe(true);
         expect(envelope(resumed).frontier.replaySubject).toEqual(castSubject);
         expect(asked(resumed, "rolledDice").label).toBe(
           "Spell damage (3d6-necrotic)",
+        );
+        expect(envelope(resumed).checkpoint.combatants).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ combatantId: TOUCH, hp: 14 }),
+            expect.objectContaining({ combatantId: TARGET, hp: 68 }),
+          ]),
         );
         const complete = await answer(
           resumed,
@@ -561,6 +626,14 @@ test.each(PUBLIC_CASES)(
         ).toBe(1);
         expect(world.currentTurnResources.actionTakenThisTurn).toBe(true);
         expect(world.readiedSpells.has(RAY)).toBe(false);
+        const ray = world.combatants.get(RAY);
+        assert(ray?.origin.kind === "character" && ray.origin.spellcasting);
+        expect(ray.concentration).toBeNull();
+        expect(
+          ray.origin.spellcasting.spellSlots.every(
+            ({ expended }) => expended === 0,
+          ),
+        ).toBe(true);
         expect(
           wizard.activeEffects.filter(
             (effect) =>
@@ -650,7 +723,7 @@ test.each(PUBLIC_CASES)(
         );
         expect(endedRoot.sessionStore.battleState.tag).toBe("none");
       } finally {
-        await recoveredHost.close();
+        if (!cold) await recoveredHost.close();
       }
     } finally {
       await host.close();
@@ -658,5 +731,5 @@ test.each(PUBLIC_CASES)(
       await rm(directory, { recursive: true, force: true });
     }
   },
-  90_000,
+  240_000,
 );
