@@ -8,7 +8,6 @@ import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import * as damageRelationships from "./battle-reducer/damage-relationship-decisions.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
-import * as readiedSpells from "./battle-reducer/readied-initial-holes.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   battlePendingTransactionEnvelopeForSession,
@@ -593,13 +592,11 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
   onTestFinished,
 }) => {
   const execute = attackExecution.executeCandidateAttack;
-  const lookup = readiedSpells.heldReadiedSpellInvocation;
   const apply = damageRelationships.resolveDamageRelationshipApplication;
   const requests: (attackExecution.DamageApplicationRequest & {
     routeId: string | undefined;
     beforeHp: number;
   })[] = [];
-  let spellName: string | undefined;
   let invalidRequest = false;
   let appliedHp: BattleCreatureState["hp"] | undefined;
   const host = vi
@@ -618,14 +615,6 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
         );
       }),
     );
-  const spell = vi
-    .spyOn(readiedSpells, "heldReadiedSpellInvocation")
-    .mockImplementation((...args) => {
-      const invocation = lookup(...args);
-      return invocation === undefined || spellName === undefined
-        ? invocation
-        : { ...invocation, spell: { ...invocation.spell, name: spellName } };
-    });
   const damage = vi
     .spyOn(damageRelationships, "resolveDamageRelationshipApplication")
     .mockImplementation((input) => {
@@ -651,7 +640,6 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
     });
   onTestFinished(() => {
     host.mockRestore();
-    spell.mockRestore();
     damage.mockRestore();
   });
 
@@ -673,7 +661,6 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
   const firstRequest = requests.at(-1);
   expect(firstRequest).toEqual({
     kind: "applyDamage",
-    sourceLabel: spellRecord("ray_of_frost").name,
     sourceId: wizardId,
     targetId: fighterId,
     amount: 4,
@@ -690,7 +677,6 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
       undefined,
       new Map([[rayImplementationId, coreRay]]),
     );
-  spellName = "Renamed Ray";
   appliedHp = requireCombatant(pending.session.state, fighterId).hp;
   expect(Result.isFailure(restore())).toBe(true);
   appliedHp = undefined;
@@ -698,7 +684,7 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
   const restored = Result.getOrThrow(restore());
   if (restored.transaction === null)
     throw new Error("Expected the restored response transaction.");
-  expect(requests).toEqual([{ ...firstRequest, sourceLabel: "Renamed Ray" }]);
+  expect(requests).toEqual([firstRequest]);
   expect(readyRayResponse(restored.session)).toEqual(firstResponse);
   expect(fighterState(restored.session.state)).toMatchObject({
     hp: 14,
@@ -731,7 +717,6 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
     expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
   ]);
 
-  spellName = undefined;
   const druidTurn = endTurn(finished.session, fighterId);
   expect(snapshotBattle(druidTurn.state).currentActorId).toBe(druidId);
   const wizardTurn = endTurn(druidTurn, druidId);

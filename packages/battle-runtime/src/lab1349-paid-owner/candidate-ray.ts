@@ -434,7 +434,6 @@ function damageApplicationRequest(
 ): DamageApplicationRequest {
   return {
     kind: "applyDamage",
-    sourceLabel: release.spell.spell.name,
     sourceId: release.casterId,
     targetId: release.answers.targetId,
     amount: release.amount,

@@ -7,7 +7,6 @@ import type { CombatantId } from "../identity.ts";
 
 export type DamageApplicationRequest = {
   readonly kind: "applyDamage";
-  readonly sourceLabel: string;
   readonly sourceId: CombatantId;
   readonly targetId: CombatantId;
   readonly amount: number;
