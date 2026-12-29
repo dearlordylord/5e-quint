@@ -1,0 +1,14 @@
+diff --git a/packages/battle-runtime/src/battle-runtime-transaction.ts b/packages/battle-runtime/src/battle-runtime-transaction.ts
+index d2f342a99..26935288b 100644
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -2100,9 +2100,6 @@ export function restoreBattleRuntimeContinuation(
+   return Result.gen(function* () {
+     const { moveDamageDeployment, moveDamageCallee } =
+       yield* restoreMoveDamageDependency(continuation, moveDamageDependencies);
+-    for (const retained of continuation.sessions) {
+-      yield* validateRetainedSession(retained);
+-    }
+     const sessions = continuation.sessions.map(restoreBattleRuntimeSession);
+     const session = sessions[continuation.currentSession];
+     if (session === undefined)

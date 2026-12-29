@@ -1,0 +1,40 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:29:47Z holder: 2026-12-29T19:26:36Z pid=763621 event=broad-workspace-check command=nice
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:29:48Z after 303ms
+{"stage":"zero","result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":4},"receipt":{"sourceId":"druid","targetId":"mover","amount":0,"hpLoss":0}}},"notifications":[],"writes":1}
+{"stage":"absorbed","result":{"tag":"resolved","result":{"state":{"hp":22,"tempHp":0},"receipt":{"sourceId":"druid","targetId":"mover","amount":4,"hpLoss":0}}},"notifications":[],"writes":2}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: A positive amount must notify after Temporary HP absorbs it
++ actual - expected
+
++ []
+- [
+-   {
+-     amount: 4,
+-     hpLoss: 0,
+-     sourceId: 'druid',
+-     targetId: 'mover'
+-   }
+- ]
+
+    at checkApplication (/tmp/1349-core-nonhit-scoped-move/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:73:12)
+    at play (/tmp/1349-core-nonhit-scoped-move/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:89:3)
+    at assert (/tmp/1349-core-nonhit-scoped-move/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:115:1)
+    at Object.<anonymous> (/tmp/1349-core-nonhit-scoped-move/docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts:115:6)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-core-nonhit-scoped-move/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:372:15) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [],
+  expected: [ { sourceId: 'druid', targetId: 'mover', amount: 4, hpLoss: 0 } ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

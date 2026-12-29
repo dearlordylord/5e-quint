@@ -30,3 +30,9 @@ The coordinator recorded SSH client exit 255; the copied dispatch logs show the 
 ## Rejected clean a420 refactor
 
 The [a420 archive](scoped-final-a42022/archive.tar.gz) and extracted receipts preserve complexity exit 0, Runtime exit 1 after three passing cases and the wrongly wrapped refusal-envelope matcher. No later mutation or typecheck phase ran. Independently, source review blocked this revision because its restore refactor omitted retained-session validation. The matcher failure and missing validation are separate findings. The later source fixes do not turn this old run green.
+
+## Clean 4ccb focused completion
+
+The [final archive](scoped-final-4ccb53/archive.tar.gz) records clean source `4ccb53630424ca4a5711feebb15265de3fadb677`, tree `90a5c29b77`, runner exit zero, full Runtime typecheck and unchanged complexity. All eleven focused Runtime tests and the same-kernel fixture pass. Shared-predicate mutation removes selected 4/0 Ready and fixture notification; the old-only mutation affects the explicit legacy control and leaves selected Runtime and fixture unchanged.
+
+Deleting only the retained-session validation loop makes the malformed settled native Spike save restore successfully, failing the new regression. Restoring the loop makes that save refuse and preserves the valid-clone control. Original sources are restored before the successful typecheck. [Independent review](../final-4ccb-independent-review.md) closes the specific a420 defect in this bounded source, preserving the failed revision. This does not qualify later commits or production readiness.
