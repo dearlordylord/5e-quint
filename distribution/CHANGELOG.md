@@ -77,6 +77,15 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
+- Fixed: Breath Weapon, Land's Aid and Sear Undead asked what their damage to a
+  creature leads to, and then refused the answer, so the feature could never
+  finish. This happened when they dropped a creature to 0 Hit Points in a battle
+  with a Fiend Warlock (Dark One's Blessing), and when they damaged a creature
+  under Charm Person.
+- Fixed: a Monk who lowered an attack's damage to 0 with Deflect Attacks couldn't
+  redirect it when the attacker had an active Rage. Every redirect target was
+  refused, with or without the fact that it is the attacker's enemy. The redirect
+  target takes no such fact.
 - Added: Silence works in battle. Its cast asks one `spellAreaChoice` for a
   `pointOriginSphere`, answered with `kind: "soundlessArea"`, a name for the area
   (`areaId`) and the creatures entirely inside it (`insideIds`, the caster too if
@@ -1532,6 +1541,24 @@
   a Fiend stays away when the spell lasts its full minute: it is then marked
   `"anotherPlane"`, and End Turn passes its turns until the table removes it.
   The Surface's `transport_exile` effect has the new `afterFullDuration`.
+- Blink runs in battle, as the new spell procedure `turnEndEtherealPhase`. While
+  it lasts, End Turn on the caster's turn asks one more `rolledDice` hole, with
+  `turnEndEtherealPhase`: a d6, after everything else that ends with the turn. On
+  a 4 to 6 the caster is on the Ethereal Plane until the start of its next turn,
+  or until the spell ends if that comes first: the battle snapshot marks it with
+  `awayFromBattlefield: "etherealPlane"`, and it is out of reach there as a
+  banished creature is. A creature with See Invisibility or Truesight still sees
+  it. The table places it when it returns, within 10 feet of the space it left.
+  Dispel Magic ends it (ASSUMPTIONS A173).
+- While a creature isn't on the battlefield (Banishment, Blink), its Gust of Wind
+  doesn't blow, its Warding Bond shares no damage with it, it gives a ranged
+  attack beside it no Disadvantage, and nobody changes its altitude with
+  Levitate. A creature it frightens is no longer asked for the line of sight to
+  it: its rolls have no Disadvantage, and Fear's save at the end of the turn
+  takes the save alone. End Turn of the creature before it now takes what its own
+  next turn starts with, such as a save, which used to be refused.
+- Breaking: Dispel Magic takes only a target that its question offers. A spell or
+  a light on a creature that isn't on the battlefield is no longer one.
 
 - A creature's Stat Block condition immunities now keep every condition an
   active effect gives from affecting it. Until now only its immunity to Prone,

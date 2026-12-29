@@ -19,11 +19,14 @@ import type {
   BattleControlledVerticalSuspensionInitialRiseHole,
   BattleControlledVerticalSuspensionMovementFact,
   BattleMovementPath,
+  BattleResolvedMovement,
   BattleState,
   BattleTargetSpatialFact,
   ControlledVerticalSuspensionActiveEffect,
 } from "../battle-state-execution.ts";
 import { Match } from "effect";
+import { currentActorId } from "./creature-state-leaves.ts";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 import {
@@ -83,6 +86,7 @@ export function boundControlledVerticalSuspensionEffect(
     : undefined;
 }
 
+/** The creatures on the battlefield whose altitude this caster can change. */
 export function activeControlledVerticalSuspensionTargetsControlledBy(
   state: BattleState,
   sourceCombatantId: CombatantId,
@@ -90,7 +94,8 @@ export function activeControlledVerticalSuspensionTargetsControlledBy(
   readonly targetId: CombatantId;
   readonly effect: ControlledVerticalSuspensionActiveEffect;
 }[] {
-  return [...state.combatants].flatMap(([targetId, combatant]) => {
+  return combatantsOnBattlefield(state).flatMap((combatant) => {
+    const targetId = combatant.combatantId;
     const effects = combatant.activeEffects.filter(
       (effect): effect is ControlledVerticalSuspensionActiveEffect =>
         targetId !== sourceCombatantId &&
@@ -208,13 +213,19 @@ export function controlledVerticalSuspensionTargetIsWithinRange(
   return facts.some((fact) => factAnswersRequest(fact, request));
 }
 
-export function validateControlledVerticalSuspensionMovementFact(input: {
+type SuspensionMovementInput = {
   readonly state: BattleState;
   readonly combatant: BattleCreatureState;
-  readonly fact: BattleControlledVerticalSuspensionMovementFact | undefined;
   readonly path: BattleMovementPath;
   readonly pathCost: BattleMovementPathCost;
-}): string | null {
+  readonly ordinaryTurnMovement: boolean;
+};
+
+export function validateControlledVerticalSuspensionMovementFact(
+  input: SuspensionMovementInput & {
+    readonly fact: BattleControlledVerticalSuspensionMovementFact | undefined;
+  },
+): string | null {
   return Match.value(
     controlledVerticalSuspensionMovementEffectAdmission(
       input.state,
@@ -256,7 +267,7 @@ function controlledVerticalSuspensionMovementEffectAdmission(
       : {
           tag: "invalid",
           message:
-            "ControlledVerticalSuspension targets require a fixed-object or surface-within-reach movement witness.",
+            "ControlledVerticalSuspension movement requires its requested witness: the caster's vertical movement when offered, or climbing with a fixed object or surface within reach.",
         };
   }
   const effect = activeControlledVerticalSuspensionEffect(combatant, fact);
@@ -297,30 +308,93 @@ function controlledVerticalSuspensionMovementEffectMismatchMessage(
     : "ControlledVerticalSuspension movement witness does not match the active ControlledVerticalSuspension effect.";
 }
 
-/**
- * SRD 5.2.1 Levitate: the target "can move only by pushing or pulling against
- * a fixed object or surface within reach ..., which allows it to move as if it
- * were climbing". So every segment of its path is climbing. Whoever cast the
- * spell, the mover can climb up or down: the altitude change is part of that
- * path, up to the spell's limit.
- */
-function validateMatchedControlledVerticalSuspensionMovementFact(
-  input: {
-    readonly state: BattleState;
-    readonly combatant: BattleCreatureState;
-    readonly path: BattleMovementPath;
-    readonly pathCost: BattleMovementPathCost;
+export function selfAltitudeMovementOption(
+  state: BattleState,
+  combatant: BattleCreatureState,
+  effect: BoundControlledVerticalSuspensionEffect,
+  ordinaryTurnMovement: boolean,
+):
+  | {
+      readonly remainingFeet: MovementFeet;
+      readonly altitudeFeet: MovementFeet;
+    }
+  | undefined {
+  if (
+    !ordinaryTurnMovement ||
+    currentActorId(state) !== combatant.combatantId ||
+    effect.sourceCombatantId !== combatant.combatantId
+  )
+    return undefined;
+  const remainingFeet =
+    Number(effect.maxAltitudeChangeFeet) -
+    Number(state.currentTurnResources.selfAltitudeMovementSpentFeet ?? 0);
+  return remainingFeet > 0
+    ? {
+        remainingFeet: movementFeet(remainingFeet),
+        altitudeFeet: effect.altitudeFeet,
+      }
+    : undefined;
+}
+
+export function selfAltitudeMovementStillValid(
+  state: BattleState,
+  combatant: BattleCreatureState,
+  fact: Extract<
+    BattleControlledVerticalSuspensionMovementFact,
+    { readonly movementMode: "selfAltitude" }
+  >,
+  ordinaryTurnMovement: boolean,
+): boolean {
+  const admission = controlledVerticalSuspensionMovementEffectAdmission(
+    state,
+    combatant,
+    fact,
+  );
+  if (admission.tag !== "matched") return false;
+  const option = selfAltitudeMovementOption(
+    state,
+    combatant,
+    admission.effect,
+    ordinaryTurnMovement,
+  );
+  return (
+    option !== undefined && selfAltitudeChangeFits(fact.altitudeChange, option)
+  );
+}
+
+function selfAltitudeChangeFits(
+  change: NonNullable<
+    BattleControlledVerticalSuspensionMovementFact["altitudeChange"]
+  >,
+  option: {
+    readonly remainingFeet: MovementFeet;
+    readonly altitudeFeet: MovementFeet;
   },
+): boolean {
+  return (
+    Number.isInteger(change.distanceFeet) &&
+    change.distanceFeet > 0 &&
+    change.distanceFeet <= option.remainingFeet &&
+    (change.direction !== "down" || change.distanceFeet <= option.altitudeFeet)
+  );
+}
+
+function validateMatchedControlledVerticalSuspensionMovementFact(
+  input: SuspensionMovementInput,
   effect: BoundControlledVerticalSuspensionEffect,
   fact: BattleControlledVerticalSuspensionMovementFact,
 ): string | null {
-  /* v8 ignore start -- @preserve -- Malformed ControlledVerticalSuspension witness: movement discovery publishes altitude movement only when a fixed object or surface is within reach. */
-  if (!fact.fixedObjectOrSurfaceWithinReach) {
-    return "ControlledVerticalSuspension movement requires a fixed object or surface within reach.";
-  }
-  /* v8 ignore stop -- @preserve */
   if (plainStepMovementActivity(input.state, input.combatant) === "crawling") {
     return "A Prone ControlledVerticalSuspension target can't move along a path: it can only right itself (ASSUMPTIONS.md A61).";
+  }
+  if (fact.movementMode === "selfAltitude") {
+    return selfAltitudeMovementIssue(input, effect, fact);
+  }
+  if (
+    fact.movementMode !== undefined ||
+    !fact.fixedObjectOrSurfaceWithinReach
+  ) {
+    return "ControlledVerticalSuspension movement requires a fixed object or surface within reach.";
   }
   if (!battleMovementPathIsClimbing(input.path)) {
     return "ControlledVerticalSuspension movement must climb along every segment of its path.";
@@ -332,6 +406,69 @@ function validateMatchedControlledVerticalSuspensionMovementFact(
         effect.maxAltitudeChangeFeet,
         input.pathCost,
       );
+}
+
+function selfAltitudeMovementIssue(
+  input: SuspensionMovementInput,
+  effect: BoundControlledVerticalSuspensionEffect,
+  fact: Extract<
+    BattleControlledVerticalSuspensionMovementFact,
+    { readonly movementMode: "selfAltitude" }
+  >,
+): string | null {
+  const option = selfAltitudeMovementOption(
+    input.state,
+    input.combatant,
+    effect,
+    input.ordinaryTurnMovement,
+  );
+  if (option === undefined)
+    return "Self altitude movement requires the caster's own ordinary turn movement and remaining vertical allowance.";
+  if (
+    fact.fixedObjectOrSurfaceWithinReach !== undefined ||
+    fact.altitudeChange === undefined ||
+    input.path.some((segment) => segment.activity !== "ordinary")
+  ) {
+    return "Self altitude movement requires an ordinary vertical path without a surface-climbing witness.";
+  }
+  const change = fact.altitudeChange;
+  if (
+    !selfAltitudeChangeFits(change, option) ||
+    change.distanceFeet !== input.pathCost.distanceFeet
+  ) {
+    return "Self altitude movement must equal the path distance, fit the remaining vertical allowance and not descend below ground.";
+  }
+  return null;
+}
+
+export function applyControlledVerticalSuspensionMovement(
+  state: BattleState,
+  movement: BattleResolvedMovement,
+): BattleState {
+  const fact = movement.controlledVerticalSuspensionMovement;
+  if (fact?.altitudeChange === undefined) return state;
+  const spentState =
+    fact.movementMode === "selfAltitude"
+      ? {
+          ...state,
+          currentTurnResources: {
+            ...state.currentTurnResources,
+            selfAltitudeMovementSpentFeet: movementFeet(
+              Number(
+                state.currentTurnResources.selfAltitudeMovementSpentFeet ?? 0,
+              ) + Number(fact.altitudeChange.distanceFeet),
+            ),
+          },
+        }
+      : state;
+  return updateControlledVerticalSuspensionAltitude({
+    state: spentState,
+    targetId: movement.moverId,
+    effectRef: fact.effectRef,
+    sourceCombatantId: fact.sourceCombatantId,
+    sourceProcedureRef: fact.sourceProcedureRef,
+    change: fact.altitudeChange,
+  });
 }
 
 /** The altitude change must fit the spell's limit and the path climbed. */

@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
 
-const repo = fileURLToPath(new URL("../../../../", import.meta.url));
+const repo = process.env.DND_REPO ?? fileURLToPath(new URL("../../../../", import.meta.url));
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "oracle-downed-source-"));
 const support = fileURLToPath(new URL("./test-support/", import.meta.url));
 const sourceFile = path.join(repo, "packages/battle-runtime/src/battle-reducer/attack-main.ts");
@@ -71,7 +71,12 @@ try {
   run(clean, "restored");
   assert.equal(hash(sourceFile), sourceHash, "the plant must never edit production source");
   assert.equal(hash(clean), cleanHash, "the clean engine bundle must remain unchanged");
-  fs.writeFileSync(path.join(directory, "build-receipt.json"), JSON.stringify({ sourceFile, sourceHash, cleanHash, plantedHash: hash(fault), adapterHash: hash(adapterPath), guardMatches: 1, sourceUnchanged: true, cleanBundleUnchanged: true }, null, 2));
+  const inputs = [
+    adapterPath,
+    fileURLToPath(new URL("../adapters/engine-entry.ts", import.meta.url)),
+    ...["downed-source-engine-worker.mjs", "downed-source-engine-check.mjs", "downed-source-engine-facade.mjs", "downed-source-engine.json"].map((file) => path.join(support, file)),
+  ];
+  fs.writeFileSync(path.join(directory, "build-receipt.json"), JSON.stringify({ sourceFile, sourceHash, cleanHash, plantedHash: hash(fault), adapterHash: hash(adapterPath), inputs: Object.fromEntries(inputs.map((file) => [file, hash(file)])), guardMatches: 1, sourceUnchanged: true, cleanBundleUnchanged: true }, null, 2));
   console.log(`Downed-source bounded engine regression passed. Evidence ${directory}`);
 } finally {
   if (!process.env.DOWNED_SOURCE_KEEP_EVIDENCE) fs.rmSync(directory, { recursive: true, force: true });

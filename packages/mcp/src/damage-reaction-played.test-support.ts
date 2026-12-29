@@ -64,6 +64,7 @@ export const PlayedSchema = Schema.Struct({
                 speedFeet: Schema.Number,
                 spentFeet: Schema.Number,
               }),
+              awayFromBattlefield: Schema.optionalKey(Schema.String),
               origin: Schema.Struct({
                 heroicInspiration: Schema.optionalKey(
                   Schema.Struct({ tag: Schema.String }),

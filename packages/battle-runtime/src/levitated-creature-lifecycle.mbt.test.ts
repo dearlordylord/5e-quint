@@ -29,6 +29,7 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
+  mbtPickSchemas,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
@@ -57,7 +58,10 @@ import {
 import {
   breakBattleConcentration,
   discoverBattleActCandidates,
+  discoverBattleActs,
   endTurn,
+  settleBattleRuntimeTransaction,
+  snapshotBattle,
   type BattleActiveEffect,
   type BattleFill,
   type BattleHole,
@@ -999,3 +1003,442 @@ function lastResult(raw: unknown): LastResult {
   }
   throw new Error(`Unknown Levitate creature result: ${tag}.`);
 }
+
+type SelfMovementResult =
+  | "init"
+  | "accepted"
+  | "refused"
+  | "climbed"
+  | "turn"
+  | "recast";
+
+type SelfMovementState = {
+  readonly battle: BattleRuntimeSession;
+  readonly lastResult: SelfMovementResult;
+};
+
+type SelfMovementProjection = {
+  readonly altitudeFeet: number;
+  readonly verticalPathFeet: number;
+  readonly ordinaryMovementFeet: number;
+  readonly actionAvailable: boolean;
+  readonly spellAvailable: boolean;
+  readonly lastResult: string;
+};
+
+function selfEffect(state: BattleState) {
+  const effect = requireCombatant(state, spellCasterId).activeEffects.find(
+    (candidate) => candidate.kind === "controlledVerticalSuspension",
+  );
+  if (effect === undefined) throw new Error("Expected self Levitate effect.");
+  return effect;
+}
+
+function selfCast(battle: BattleRuntimeSession): BattleRuntimeSession {
+  const act = levitateActInState(battle);
+  const target = requireHole(act.initialHoles, "targetChoice");
+  const targetFill = knownWillingSpellTargetFill(
+    target,
+    levitateUnitId,
+    spellCasterId,
+    spellCasterId,
+  );
+  const needsRise = settleBattleRuntimeTransaction({
+    session: battle,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: act.subject,
+      fills: [targetFill],
+    },
+  });
+  expect(needsRise).toMatchObject({ tag: "needsHoles" });
+  if (
+    needsRise.tag !== "needsHoles" ||
+    needsRise.resolution.envelope.frontier.kind !== "holes"
+  ) {
+    throw new Error("Expected self Levitate initial-rise question.");
+  }
+  const initialRise = requireHole(
+    needsRise.resolution.envelope.frontier.holes,
+    "controlledVerticalSuspensionInitialRise",
+  );
+  const result = settleBattleRuntimeTransaction({
+    session: needsRise.resolution.session,
+    transaction: needsRise.transaction,
+    operation: {
+      kind: "ordinarySubject",
+      subject: act.subject,
+      fills: [controlledVerticalSuspensionInitialRiseFill(initialRise, 20)],
+    },
+  });
+  expect(result).toMatchObject({ tag: "settled" });
+  if (result.tag !== "settled")
+    throw new Error("Expected self Levitate initial rise to settle.");
+  return result.session;
+}
+
+function initialSelfMovementState(): SelfMovementState {
+  return {
+    battle: selfCast(
+      spellBattle({
+        preparedSpells: [spellRecord(levitateUnitId)],
+        spellSlots: [{ spellLevel: 2, count: 2 }],
+      }),
+    ),
+    lastResult: "init",
+  };
+}
+
+function selfMove(
+  state: SelfMovementState,
+  directionUp: boolean,
+  distanceFeet: number,
+  climbing = false,
+): SelfMovementState {
+  const before = snapshotBattle(state.battle.state);
+  const act = discoverBattleActs(state.battle).find(
+    (candidate) =>
+      candidate.subject.tag === "runtimeCommand" &&
+      candidate.subject.command === "move" &&
+      candidate.subject.actorId === spellCasterId,
+  );
+  if (act === undefined) {
+    expect(snapshotBattle(state.battle.state)).toEqual(before);
+    return { ...state, lastResult: "refused" };
+  }
+  const movement = requireHole(act.initialHoles, "movement");
+  const request = movement.factRequests.find(
+    (candidate) => candidate.kind === "controlledVerticalSuspensionMovement",
+  );
+  if (request === undefined)
+    throw new Error("Expected the movement question's suspension request.");
+  const binding = {
+    kind: request.kind,
+    effectRef: request.effectRef,
+    sourceCombatantId: request.sourceCombatantId,
+    sourceProcedureRef: request.sourceProcedureRef,
+  };
+  const result = settleBattleRuntimeTransaction({
+    session: state.battle,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: act.subject,
+      fills: [
+        movementFill(movement, {
+          path: testMovementPath({
+            distanceFeet,
+            ...(climbing ? { activity: "climbing" as const } : {}),
+          }),
+          provokedOpportunityAttacks: [],
+          controlledVerticalSuspensionMovement: climbing
+            ? { ...binding, fixedObjectOrSurfaceWithinReach: true }
+            : {
+                ...binding,
+                movementMode: "selfAltitude",
+                altitudeChange: {
+                  direction: directionUp ? "up" : "down",
+                  distanceFeet: movementFeet(distanceFeet),
+                },
+              },
+        }),
+      ],
+    },
+  });
+  if (result.tag === "invalid") {
+    expect(result.resolution.envelope.checkpoint).toEqual(before);
+    expect(result.resolution.session).toBe(state.battle);
+    expect(snapshotBattle(state.battle.state)).toEqual(before);
+    return { ...state, lastResult: "refused" };
+  }
+  expect(result).toMatchObject({ tag: "settled" });
+  if (result.tag !== "settled")
+    throw new Error("Expected completed self movement or atomic refusal.");
+  return {
+    battle: result.session,
+    lastResult: climbing ? "climbed" : "accepted",
+  };
+}
+
+function selfNextTurn(state: SelfMovementState): SelfMovementState {
+  let battle = state.battle;
+  for (const actorId of [spellCasterId, spellTargetId]) {
+    const result = settleBattleRuntimeTransaction({
+      session: battle,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: { tag: "runtimeCommand", command: "endTurn", actorId },
+        fills: [],
+      },
+    });
+    if (result.tag !== "settled")
+      throw new Error("Expected own turn to renew after both turns end.");
+    battle = result.session;
+  }
+  return { battle, lastResult: "turn" };
+}
+
+function selfRecast(state: SelfMovementState): SelfMovementState {
+  const previous = selfEffect(state.battle.state).effectRef;
+  const battle = selfCast(state.battle);
+  expect(selfEffect(battle.state).effectRef).not.toBe(previous);
+  return { battle, lastResult: "recast" };
+}
+
+function selfMovementProjection(
+  state: SelfMovementState,
+): SelfMovementProjection {
+  return {
+    altitudeFeet: Number(selfEffect(state.battle.state).altitudeFeet),
+    verticalPathFeet: Number(
+      state.battle.state.currentTurnResources.selfAltitudeMovementSpentFeet ??
+        0,
+    ),
+    ordinaryMovementFeet: Number(
+      requireCombatant(state.battle.state, spellCasterId).movementSpentFeet,
+    ),
+    actionAvailable: canSpendAction(
+      state.battle.state.currentTurnResources,
+      "magic",
+    ),
+    spellAvailable:
+      maybeSpellAct({
+        session: state.battle,
+        spellId: levitateUnitId,
+        slotLevel: 2,
+      }) !== undefined,
+    lastResult: state.lastResult,
+  };
+}
+
+function selfQuintProjection(raw: unknown): SelfMovementProjection {
+  const scenario = quintRecordField(
+    quintRecordField(quintStateRecord(raw), "qState"),
+    "selfScenario",
+  );
+  const movement = quintRecordField(scenario, "movement");
+  const actionAvailable = booleanField(scenario, "actionAvailable");
+  const outcome = scenario["lastResult"];
+  if (typeof outcome !== "string")
+    throw new Error("Expected self movement result.");
+  return {
+    altitudeFeet: numberFromQuintInt(movement["altitudeFeet"], "altitudeFeet"),
+    verticalPathFeet: numberFromQuintInt(
+      movement["verticalPathFeet"],
+      "verticalPathFeet",
+    ),
+    ordinaryMovementFeet: numberFromQuintInt(
+      movement["ordinaryMovementFeet"],
+      "ordinaryMovementFeet",
+    ),
+    actionAvailable,
+    spellAvailable:
+      actionAvailable &&
+      numberFromQuintInt(scenario["recasts"], "recasts") === 0,
+    lastResult: outcome,
+  };
+}
+
+const selfDriverSchema = {
+  initSelf: {},
+  doSelfMove: {
+    directionUp: mbtPickSchemas.bool,
+    distanceFeet: mbtPickSchemas.int,
+  },
+  doSelfClimb: { distanceFeet: mbtPickSchemas.int },
+  doSelfNextTurn: {},
+  doSelfRecast: {},
+} as const;
+
+function createSelfMovementDriver() {
+  return defineDriver(selfDriverSchema, () => {
+    let state = initialSelfMovementState();
+    return {
+      initSelf: () => {
+        state = initialSelfMovementState();
+      },
+      doSelfMove: ({ directionUp, distanceFeet }) => {
+        state = selfMove(state, directionUp, distanceFeet);
+      },
+      doSelfClimb: ({ distanceFeet }) => {
+        state = selfMove(state, true, distanceFeet, true);
+      },
+      doSelfNextTurn: () => {
+        state = selfNextTurn(state);
+      },
+      doSelfRecast: () => {
+        state = selfRecast(state);
+      },
+      getState: () => selfMovementProjection(state),
+    };
+  });
+}
+
+function createSelfBoundaryDriver() {
+  return defineDriver(
+    {
+      initSelf: {},
+      doSelfBoundaryUp15: {},
+      doSelfBoundaryReject10: {},
+      doSelfBoundaryDown5: {},
+      doSelfBoundaryNextTurn: {},
+      doSelfBoundaryUp20: {},
+      doSelfBoundaryStutter: {},
+    } as const,
+    () => {
+      let state = initialSelfMovementState();
+      return {
+        initSelf: () => {
+          state = initialSelfMovementState();
+        },
+        doSelfBoundaryUp15: () => {
+          state = selfMove(state, true, 15);
+        },
+        doSelfBoundaryReject10: () => {
+          state = selfMove(state, false, 10);
+        },
+        doSelfBoundaryDown5: () => {
+          state = selfMove(state, false, 5);
+        },
+        doSelfBoundaryNextTurn: () => {
+          state = selfNextTurn(state);
+        },
+        doSelfBoundaryUp20: () => {
+          state = selfMove(state, true, 20);
+        },
+        doSelfBoundaryStutter: () => {},
+        getState: () => selfMovementProjection(state),
+      };
+    },
+  );
+}
+
+const selfMovementStateCheck = stateCheck(
+  selfQuintProjection,
+  (spec, implementation) => {
+    expect(implementation).toEqual(spec);
+    return true;
+  },
+);
+
+describe("self Levitate turn allowance MBT parity", () => {
+  it("refuses 15 up plus 10 down atomically, permits 15 plus 5 and resets next turn", () => {
+    const up = selfMove(initialSelfMovementState(), true, 15);
+    expect(selfMovementProjection(up)).toMatchObject({
+      altitudeFeet: 35,
+      verticalPathFeet: 15,
+      ordinaryMovementFeet: 15,
+      lastResult: "accepted",
+    });
+    const refused = selfMove(up, false, 10);
+    expect(selfMovementProjection(refused)).toMatchObject({
+      altitudeFeet: 35,
+      verticalPathFeet: 15,
+      ordinaryMovementFeet: 15,
+      lastResult: "refused",
+    });
+    const down = selfMove(refused, false, 5);
+    expect(selfMovementProjection(down)).toMatchObject({
+      altitudeFeet: 30,
+      verticalPathFeet: 20,
+      ordinaryMovementFeet: 20,
+      lastResult: "accepted",
+    });
+    const next = selfNextTurn(down);
+    expect(selfMovementProjection(next)).toMatchObject({
+      altitudeFeet: 30,
+      verticalPathFeet: 0,
+      ordinaryMovementFeet: 0,
+      lastResult: "turn",
+    });
+    expect(selfMovementProjection(selfMove(next, true, 20))).toMatchObject({
+      altitudeFeet: 50,
+      verticalPathFeet: 20,
+      ordinaryMovementFeet: 20,
+      lastResult: "accepted",
+    });
+  });
+
+  it("replacement casting keeps the spent absolute vertical allowance", () => {
+    const up = selfMove(selfNextTurn(initialSelfMovementState()), true, 15);
+    const recast = selfRecast(up);
+    expect(selfMovementProjection(recast)).toMatchObject({
+      altitudeFeet: 20,
+      verticalPathFeet: 15,
+      ordinaryMovementFeet: 15,
+      lastResult: "recast",
+    });
+    expect(selfMovementProjection(selfMove(recast, false, 10))).toMatchObject({
+      altitudeFeet: 20,
+      verticalPathFeet: 15,
+      ordinaryMovementFeet: 15,
+      lastResult: "refused",
+    });
+    expect(selfMovementProjection(selfMove(recast, false, 5))).toMatchObject({
+      altitudeFeet: 15,
+      verticalPathFeet: 20,
+      ordinaryMovementFeet: 20,
+      lastResult: "accepted",
+    });
+  });
+
+  it("keeps ordinary Speed separate from the vertical allowance", () => {
+    const climbed = selfMove(initialSelfMovementState(), true, 10, true);
+    expect(selfMovementProjection(climbed)).toMatchObject({
+      altitudeFeet: 20,
+      verticalPathFeet: 0,
+      ordinaryMovementFeet: 20,
+      lastResult: "climbed",
+    });
+    expect(selfMovementProjection(selfMove(climbed, true, 15))).toMatchObject({
+      altitudeFeet: 20,
+      verticalPathFeet: 0,
+      ordinaryMovementFeet: 20,
+      lastResult: "refused",
+    });
+    expect(selfMovementProjection(selfMove(climbed, true, 10))).toMatchObject({
+      altitudeFeet: 30,
+      verticalPathFeet: 10,
+      ordinaryMovementFeet: 30,
+      lastResult: "accepted",
+    });
+  });
+
+  it(
+    "replays the independent 15 plus 10 refusal and next-turn boundary",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-levitated-creature-lifecycle.mbt.qnt",
+        ),
+        init: "initSelf",
+        step: "stepSelfBoundary",
+        driver: createSelfBoundaryDriver(),
+        maxSteps: 5,
+        stateCheck: selfMovementStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "matches independent absolute-distance semantics at bounded random seeds",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-levitated-creature-lifecycle.mbt.qnt",
+        ),
+        init: "initSelf",
+        step: "stepSelf",
+        driver: createSelfMovementDriver(),
+        maxSteps: 8,
+        stateCheck: selfMovementStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+});

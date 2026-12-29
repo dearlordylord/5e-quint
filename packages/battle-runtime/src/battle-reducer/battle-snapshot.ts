@@ -177,6 +177,10 @@ export function battleTurnSnapshot(state: BattleState): BattleTurnSnapshot {
     weaponChangeAfterAttack: resources.weaponChangeAfterAttack,
     brutalStrikeChosenThisTurn: resources.brutalStrike.kind !== "available",
     ...optionalProperty(
+      "selfAltitudeMovementSpentFeet",
+      resources.selfAltitudeMovementSpentFeet,
+    ),
+    ...optionalProperty(
       "markedDamageSecondaryTargetUses",
       resources.markedDamageSecondaryTargetUses,
     ),

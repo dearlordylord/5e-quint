@@ -269,6 +269,7 @@ import {
   SpellSlotLevel,
   StatBlockAttackForcedMovementRiderSchema,
   SupportedAttackActionOptionSchema,
+  TurnEndEtherealPhaseRollSchema,
   PointOriginWallTargetingSchema,
   PointOriginDeflectingWallTargetingSchema,
 } from "./codec-building-blocks.ts";
@@ -582,6 +583,12 @@ const BattleMovementFactRequestSchema = Schema.Union([
     sourceCombatantId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     maxAltitudeChangeFeet: MovementFeet,
+    selfAltitude: Schema.optionalKey(
+      Schema.Struct({
+        remainingFeet: MovementFeet,
+        altitudeFeet: MovementFeet,
+      }),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("fixedCostMovementReplacement"),
@@ -4659,6 +4666,15 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
+    turnEndEtherealPhase: Schema.Struct({
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      roll: TurnEndEtherealPhaseRollSchema,
+    }),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
     woundHitPointLoss: Schema.Struct({
       targetId: CombatantId,
       effectRef: BattleEffectExecutionRef,
@@ -6483,19 +6499,34 @@ const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
     }),
   ),
   controlledVerticalSuspensionMovement: Schema.optionalKey(
-    Schema.Struct({
-      kind: Schema.Literal("controlledVerticalSuspensionMovement"),
-      effectRef: BattleEffectExecutionRef,
-      sourceCombatantId: CombatantId,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      fixedObjectOrSurfaceWithinReach: Schema.Literal(true),
-      altitudeChange: Schema.optionalKey(
-        Schema.Struct({
+    Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("controlledVerticalSuspensionMovement"),
+        effectRef: BattleEffectExecutionRef,
+        sourceCombatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        movementMode: Schema.optionalKey(Schema.Never),
+        fixedObjectOrSurfaceWithinReach: Schema.Literal(true),
+        altitudeChange: Schema.optionalKey(
+          Schema.Struct({
+            direction: Schema.Literals(["up", "down"]),
+            distanceFeet: MovementFeet,
+          }),
+        ),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("controlledVerticalSuspensionMovement"),
+        effectRef: BattleEffectExecutionRef,
+        sourceCombatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        movementMode: Schema.Literal("selfAltitude"),
+        fixedObjectOrSurfaceWithinReach: Schema.optionalKey(Schema.Never),
+        altitudeChange: Schema.Struct({
           direction: Schema.Literals(["up", "down"]),
           distanceFeet: MovementFeet,
         }),
-      ),
-    }),
+      }),
+    ]),
   ),
   brutalStrikeForcefulBlow: Schema.optionalKey(Schema.Never),
   additionalSpeedSegments: Schema.optionalKey(Schema.Never),
@@ -7884,6 +7915,7 @@ const BattleTurnSnapshotInferredSchema = Schema.Struct({
   attackRollMadeThisTurn: Schema.Boolean,
   weaponChangeAfterAttack: Schema.Literals(WEAPON_CHANGE_AFTER_ATTACK_STATES),
   brutalStrikeChosenThisTurn: Schema.Boolean,
+  selfAltitudeMovementSpentFeet: Schema.optionalKey(MovementFeet),
   markedDamageSecondaryTargetUses: Schema.optionalKey(
     Schema.NonEmptyArray(BattleProcedureExecutionRef).pipe(
       Schema.check(Schema.isUnique()),
@@ -10463,6 +10495,12 @@ function serializedBattleHoleExecutionReferences(
         activeOccurrenceSource(
           hole.rolledTurnBehavior,
           activeEffect("rolledTurnBehavior"),
+        ),
+      ),
+      Match.when({ turnEndEtherealPhase: Match.any }, (hole) =>
+        activeOccurrenceSource(
+          hole.turnEndEtherealPhase,
+          activeEffect("turnEndEtherealPhase"),
         ),
       ),
       Match.when({ woundHitPointLoss: Match.any }, (hole) => [

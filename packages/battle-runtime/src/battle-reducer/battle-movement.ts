@@ -11,7 +11,10 @@ import {
   currentActorId,
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
-import { updateControlledVerticalSuspensionAltitude } from "./controlled-vertical-suspension.ts";
+import {
+  selfAltitudeMovementStillValid,
+  applyControlledVerticalSuspensionMovement,
+} from "./controlled-vertical-suspension.ts";
 import { battleAfterOwnMovement } from "./mounted-combat.ts";
 import { readiedMovementBudgetForActor } from "./movement-holes.ts";
 import { plainStepMovementActivity } from "./movement-path.ts";
@@ -23,15 +26,36 @@ import {
 function moverCanStillMove(
   state: BattleState,
   mover: BattleCreatureState,
-  { moverId, speedKind, spendsTurnMovement, crawled }: BattleResolvedMovement,
+  movement: BattleResolvedMovement,
 ): boolean {
+  const { moverId, speedKind, spendsTurnMovement, crawled } = movement;
   const budgetFeet = spendsTurnMovement
     ? battleMovementBudgetForActor(state, moverId, speedKind).remainingFeet
     : readiedMovementBudgetForActor(state, moverId, speedKind);
   return (
     combatantCanMoveWithBudget(state, moverId, budgetFeet) &&
+    suspensionMoveCanStillComplete(state, mover, movement) &&
     // Prone since it declared a walk: its only movement is now to crawl.
     (crawled === true || plainStepMovementActivity(state, mover) !== "crawling")
+  );
+}
+
+function suspensionMoveCanStillComplete(
+  state: BattleState,
+  mover: BattleCreatureState,
+  movement: BattleResolvedMovement,
+): boolean {
+  const suspension = movement.controlledVerticalSuspensionMovement;
+  if (suspension?.movementMode !== "selfAltitude") return true;
+  return (
+    selfAltitudeMovementStillValid(
+      state,
+      mover,
+      suspension,
+      movement.spendsTurnMovement,
+    ) &&
+    battleMovementBudgetForActor(state, movement.moverId, movement.speedKind)
+      .remainingFeet >= movement.movementCostFeet
   );
 }
 
@@ -78,19 +102,8 @@ export function applyBattleMovement(
         : state.currentTurnResources,
     combatants,
   });
-  const settledState = battleAfterOwnMovement(movedState, movement);
-  const controlledVerticalSuspensionMovement =
-    movement.controlledVerticalSuspensionMovement;
-  return controlledVerticalSuspensionMovement?.altitudeChange === undefined
-    ? settledState
-    : updateControlledVerticalSuspensionAltitude({
-        state: settledState,
-        targetId: movement.moverId,
-        effectRef: controlledVerticalSuspensionMovement.effectRef,
-        sourceCombatantId:
-          controlledVerticalSuspensionMovement.sourceCombatantId,
-        sourceProcedureRef:
-          controlledVerticalSuspensionMovement.sourceProcedureRef,
-        change: controlledVerticalSuspensionMovement.altitudeChange,
-      });
+  return applyControlledVerticalSuspensionMovement(
+    battleAfterOwnMovement(movedState, movement),
+    movement,
+  );
 }

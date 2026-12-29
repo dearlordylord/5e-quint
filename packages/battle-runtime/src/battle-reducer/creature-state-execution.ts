@@ -387,6 +387,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   spellEmanationAura: nonSpatialActiveEffectOccurrence,
   spellTurnEndDamage: nonSpatialActiveEffectOccurrence,
   meleeHitRetaliatoryDamage: nonSpatialActiveEffectOccurrence,
+  turnEndEtherealPhase: nonSpatialActiveEffectOccurrence,
   spellTurnStartDamageAndSave: nonSpatialActiveEffectOccurrence,
   wound: nonSpatialActiveEffectOccurrence,
   burning: nonSpatialActiveEffectOccurrence,

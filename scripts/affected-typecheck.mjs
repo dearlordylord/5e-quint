@@ -164,24 +164,44 @@ export function verificationPlan(
     base,
     revision,
     changedPaths: paths,
-    earlyTests: changedToolCatalog
-      ? [
-          {
-            package: "@dnd/mcp",
-            cwd: "packages/mcp",
-            argv: [
-              "pnpm",
-              "--filter",
-              "@dnd/mcp",
-              "run",
-              "test",
-              "src/hosted-protocol-host-factory.test.ts",
-              "src/chatgpt/tool-surface.test.ts",
-              "src/http-stdio-parity.test.ts",
-            ],
-          },
-        ]
-      : [],
+    earlyTests: [
+      ...(changedToolCatalog
+        ? [
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/hosted-protocol-host-factory.test.ts",
+                "src/chatgpt/tool-surface.test.ts",
+                "src/http-stdio-parity.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(paths.includes(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts",
+      )
+        ? [
+            {
+              package: "@dnd/battle-runtime",
+              cwd: "packages/battle-runtime",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/battle-runtime",
+                "run",
+                "test",
+                "src/unit-profile-admission-resilient-sphere.test.ts",
+              ],
+            },
+          ]
+        : []),
+    ],
     unownedPaths,
     packages: affected.map((pkg) => ({
       name: pkg.name,
