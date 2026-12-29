@@ -16,8 +16,7 @@ export type SlotScaledDiceAmount = Extract<
 
 /**
  * Whether a spell's damage grows by whole dice, and nothing else, for each
- * slot level above the spell's: the record may name the spell's level or the
- * first higher one.
+ * slot level above the spell's own level.
  */
 export function isSlotScaledWholeDice(
   amount: SaveDamageAmount,
@@ -26,8 +25,7 @@ export function isSlotScaledWholeDice(
   if (amount.kind !== "linear_per_level") return false;
   return (
     amount.axis === "slot" &&
-    (amount.startingAtLevel === level ||
-      amount.startingAtLevel === level + 1) &&
+    amount.startingAtLevel === level &&
     hasOnlyWholeDice(amount)
   );
 }

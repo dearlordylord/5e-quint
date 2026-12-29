@@ -3,6 +3,7 @@ import { spellActivationAttachmentPath } from "@dnd/surface/surface/spell-mechan
 import { describe, expect, test } from "vitest";
 import aidInput from "../../../../surface/content/aid.json";
 import calmEmotionsInput from "../../../../surface/content/calm_emotions.json";
+import falseLifeInput from "../../../../surface/content/false_life.json";
 import { battleSpellExecutionSourceFromAdmission } from "../../battle-state-execution.ts";
 import { scalarBuffProfile } from "./scalar-buff.ts";
 import {
@@ -32,7 +33,7 @@ describe("scalar-buff procedure projection", () => {
             baseFlat: 4,
             perLevelDice: 0,
             perLevelFlat: 5,
-            startingAtLevel: 2,
+            startingAtLevel: 1,
           },
         },
       },
@@ -150,6 +151,48 @@ describe("scalar-buff procedure projection", () => {
     expect(result).toMatchObject({ tag: "supported" });
     if (result.tag !== "supported") return;
     expect(result.admitted.facts).toMatchObject(expected);
+  });
+
+  test("False Life's scalar invocation adds four slot increases at slot 5", () => {
+    const source = spellAdmissionSource(
+      decodeSpellRecordForTest(falseLifeInput),
+    );
+    const result = scalarBuffProfile.admitMechanics(mechanicsSource(source));
+    expect(result.tag).toBe("supported");
+    if (result.tag !== "supported")
+      throw new Error("Expected False Life scalar admission.");
+    const invocations = result.admitted.admit(
+      battleSpellExecutionSourceFromAdmission(source),
+      contextFor(source.castingSource),
+    );
+    expect(invocations).toHaveLength(1);
+    expect(invocations[0]).toMatchObject({
+      procedure: "scalarBuff",
+      effect: {
+        kind: "temporaryHitPoints",
+        amount: { expr: { dice: 2, dieSize: 4, flat: 24 } },
+      },
+    });
+  });
+
+  test("False Life scalar admission refuses the old first-higher-slot origin", () => {
+    const spell = decodeSpellRecordForTest({
+      ...falseLifeInput,
+      mechanics: {
+        ...falseLifeInput.mechanics,
+        phases: falseLifeInput.mechanics.phases.map((phase) => ({
+          ...phase,
+          effects: phase.effects.map((effect) => ({
+            ...effect,
+            amount: { ...effect.amount, startingAtLevel: 2 },
+          })),
+        })),
+      },
+    });
+    const source = spellAdmissionSource(spell);
+    expect(scalarBuffProfile.admitMechanics(mechanicsSource(source)).tag).toBe(
+      "unsupported",
+    );
   });
 
   test("binds target scaling and source-free active-effect execution", () => {

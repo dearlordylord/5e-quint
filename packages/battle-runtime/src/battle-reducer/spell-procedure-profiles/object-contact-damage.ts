@@ -172,7 +172,7 @@ type SupportedObjectContactDamageAmount = LinearPerLevelDiceAmount & {
     readonly dieSize?: undefined;
     readonly flat?: undefined;
   };
-  readonly startingAtLevel: 3;
+  readonly startingAtLevel: 2;
 };
 type SupportedObjectContactDamageEffect = ObjectContactDamageEffect & {
   readonly damageType: Extract<DamageType, "fire">;
@@ -182,7 +182,7 @@ type ObjectContactDamageDamageProjection = {
   readonly baseDice: PositiveIntegerType & 2;
   readonly dieSize: DamageDieSize & 8;
   readonly perSlotDice: PositiveIntegerType & 1;
-  readonly startingAtLevel: PositiveIntegerType & 3;
+  readonly startingAtLevel: PositiveIntegerType & 2;
 };
 type ManufacturedMetalObjectAttachment = Extract<
   OngoingEffectSpellMechanics["attachment"],
@@ -775,7 +775,7 @@ function isSupportedObjectContactDamageAmountHeader(
   amount: DiceAmount,
 ): amount is LinearPerLevelDiceAmount & {
   readonly axis: "slot";
-  readonly startingAtLevel: 3;
+  readonly startingAtLevel: 2;
 } {
   return (
     amount.kind === "linear_per_level" &&
@@ -784,7 +784,7 @@ function isSupportedObjectContactDamageAmountHeader(
       OBJECT_CONTACT_DAMAGE_AMOUNT_FIELDS,
     ) &&
     amount.axis === "slot" &&
-    amount.startingAtLevel === 3
+    amount.startingAtLevel === 2
   );
 }
 
@@ -852,7 +852,7 @@ function objectContactDamageDamageProjection(
   );
   const startingAtLevel = objectContactDamagePositiveIntegerAt(
     amount.startingAtLevel,
-    3,
+    2,
   );
   return baseDice === undefined ||
     dieSize === undefined ||
@@ -1819,7 +1819,7 @@ function admitObjectContactDamage(
           Number(facts.damage.baseDice) +
           Math.max(
             0,
-            Number(slot.spellLevel) - Number(facts.damage.startingAtLevel) + 1,
+            Number(slot.spellLevel) - Number(facts.damage.startingAtLevel),
           ) *
             Number(facts.damage.perSlotDice),
         dieSize: facts.damage.dieSize,

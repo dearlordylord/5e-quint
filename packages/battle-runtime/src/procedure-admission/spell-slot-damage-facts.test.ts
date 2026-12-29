@@ -80,6 +80,33 @@ describe("spell-slot damage admission facts", () => {
     ]);
   });
 
+  test("refuses a first-higher-slot origin even when every offered slot can cast the spell", () => {
+    const amount: DiceAmount = {
+      kind: "linear_per_level",
+      axis: "slot",
+      startingAtLevel: 3,
+      base: { dice: 1, dieSize: 8 },
+      perLevel: { dice: 1 },
+    };
+
+    expect(
+      supportedSpellSlotDamageFacts({
+        spellLevel: 2,
+        amount,
+        slots: [
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(4),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
   test("omits projections whose damage amount has no supported slot expression", () => {
     const unsupportedAmount: DiceAmount = {
       kind: "threshold_tiers",

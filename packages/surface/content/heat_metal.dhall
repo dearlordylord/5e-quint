@@ -24,7 +24,7 @@ let slotScaledDamage =
       , axis = "slot"
       , base = { dice = 2, dieSize = 8 }
       , perLevel = { dice = 1 }
-      , startingAtLevel = 3
+      , startingAtLevel = 2
       }
 
 let contactDamage =

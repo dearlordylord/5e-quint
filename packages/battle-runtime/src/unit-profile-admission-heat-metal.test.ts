@@ -155,6 +155,19 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
     });
   });
 
+  test("support admission refuses Heat Metal's old first-higher-slot origin", () => {
+    const spell = spellRecord(heatMetalUnitId);
+    const amount = heatMetalObjectContactDamageAmount(spell);
+    expect(amount.startingAtLevel).toBe(2);
+    const legacy = heatMetalWithObjectContactDamageAmount(spell, {
+      ...amount,
+      startingAtLevel: 3,
+    });
+    expect(inspectRegisteredSpellMechanicsForTest(legacy).tag).toBe(
+      "notBattleOwned",
+    );
+  });
+
   test("support admission rejects Heat Metal shapes that split the spell object hole", () => {
     const spell = heatMetalWithInitialObjectHoleId(
       spellRecord(heatMetalUnitId),

@@ -713,12 +713,12 @@ export function supportedTemporaryHitPointsAmountExpr(
   if (
     amount.kind !== "linear_per_level" ||
     amount.axis !== "slot" ||
-    amount.startingAtLevel !== spellLevel + 1 ||
+    amount.startingAtLevel !== spellLevel ||
     amount.base.dieSize === undefined
   ) {
     return null;
   }
-  const slotDelta = Math.max(0, Number(slotLevel) - amount.startingAtLevel + 1);
+  const slotDelta = Math.max(0, Number(slotLevel) - amount.startingAtLevel);
   return {
     dice: amount.base.dice + (amount.perLevel?.dice ?? 0) * slotDelta,
     dieSize: amount.base.dieSize,
