@@ -1,0 +1,20 @@
+aarch64
+v24.22.3
+1e2d6e04fca161c81903f948387777660f9c4442
+5917906941d71d24d51e5d3d4b51bb1e36375b77
+f030d59563be76f7db900ac8a0c27a3350e6beff
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:33:19Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:33:20Z after 256ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-ordinary-move-quint-591/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/ordinary-move-spike-ray.mbt.test.ts(200,13): error TS2322: Type 'number & Brand<"AbilityModifier">' is not assignable to type 'AbilityModifier'.
+  Type 'number & Brand<"AbilityModifier">' is not assignable to type 'Brand<"Integer">'.
+    Types of property '[TypeId]' are incompatible.
+      Property 'Integer' is missing in type '{ readonly AbilityModifier: "AbilityModifier"; }' but required in type '{ readonly Integer: "Integer"; }'.
+/tmp/1349-ordinary-move-quint-591/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2
+[offload] exit 2 after 155s on 16-core server
+[offload] changed files brought back

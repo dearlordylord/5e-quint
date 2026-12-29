@@ -1,0 +1,71 @@
+[offload] dependencies installed in 4s
+aarch64
+v24.22.3
+db24f2780097ba5b5395219a921bda0be39a1e00
+5917906941d71d24d51e5d3d4b51bb1e36375b77
+19e82e0e23c0f0bbb1004e05fd34c98e12e3efd9
+1adac391a2f59bd60f0716d21f123a0b03c70d05
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:29:26Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:29:27Z after 254ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-ordinary-move-quint-591/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[mbt-proof-check] waiting: pnpm at 2026-12-29T14:32:02Z holder: unknown
+[mbt-proof-check] acquired: pnpm at 2026-12-29T14:32:02Z after 284ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-ordinary-move-quint-591/packages/battle-runtime[39m
+
+[90mstderr[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstderr[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[22m[39m[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ [31m❯[39m src/ordinary-move-spike-ray.mbt.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2383[2mms[22m[39m
+[31m   [31m×[31m matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)[39m[33m 2350[2mms[22m[39m
+   [90m·[39m matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-ray.mbt.test.ts[2m > [22mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[31m[1mTraceReplayError[22m: Action handler failed: AssertionError: expected 10 to be 13 // Object.is equality[39m
+[90m [2m❯[22m traceReplayError ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:[2m46:2[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:[2m66:47[22m[39m
+[90m [2m❯[22m OnFailureImpl.~effect/Effect/failureCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m2750:61[22m[39m
+[90m [2m❯[22m ExitPrimitive.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:[2m628:20[22m[39m
+[90m [2m❯[22m FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m709:43[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[90m [2m❯[22m FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m637:22[22m[39m
+[90m [2m❯[22m FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m626:28[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m1224:16[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m1158:13[22m[39m
+
+[31m[1mCaused by: AssertionError[22m: expected 10 to be 13 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 13[39m
+[31m+ 10[39m
+
+[36m [2m❯[22m initialize src/ordinary-move-spike-ray.mbt.test.ts:[2m240:65[22m[39m
+[90m [2m❯[22m Object.initPrimary [as handler] src/ordinary-move-spike-ray.mbt.test.ts:[2m482:24[22m[39m
+[90m [2m❯[22m Object.handler ../shared/src/mbt-runner.test-support.ts:[2m261:25[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/dist/simple.js:[2m36:67[22m[39m
+[90m [2m❯[22m MixedScheduler.<anonymous> ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m819:3[22m[39m
+[90m [2m❯[22m AsyncImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m854:38[22m[39m
+[90m [2m❯[22m FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m493:99[22m[39m
+[90m [2m❯[22m FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m426:23[22m[39m
+[90m [2m❯[22m FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m415:29[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:32:03
+[2m   Duration [22m 24.90s[2m (transform 15.81s, setup 0ms, import 22.29s, tests 2.38s, environment 0ms)[22m
+
+1adac391a2f59bd60f0716d21f123a0b03c70d05
+[offload] exit 1 after 183s on 16-core server
+[offload] changed files brought back
