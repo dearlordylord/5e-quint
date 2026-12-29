@@ -1702,7 +1702,7 @@ theorem steps_paid {p : Cost} (h : c.lacks p = none) (k : SpeedKind) :
 any movement left stays down. -/
 theorem half_speed (p : Cost) (hp : p.halfSpeed = true) (hb : p.budget.movement = 0) :
     c.stepsDue p = max 1 (c.speedOf .walk / 2) ∧ (c.budget.movement = 0 → c.lacks p ≠ none) := by
-  have hd : c.stepsDue p = max 1 (c.speedOf .walk / 2) := by simp [Creature.stepsDue, hp, hb]
+  have hd : c.stepsDue p = max 1 (c.speedOf .walk / 2) := by simp [Creature.stepsDue, Crawling.cost, hp, hb]
   refine ⟨hd, fun h0 h => ?_⟩
   have := (canPay_iff.mp h).credit
   omega
