@@ -380,7 +380,7 @@ describe.each(SURFACES)(
                 willing,
               ],
             },
-            "Spell target must be a combatant within the selected spell's supported range.",
+            "Total Cover prevents directly targeting this spell target.",
           ],
           [
             { value: ALLY, spatialFacts: [touch(WIZARD), willing] },

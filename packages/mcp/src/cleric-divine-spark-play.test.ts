@@ -614,11 +614,10 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
           { value: [{ results: [5] }] },
           { value: [{ results: [1, 2] }] },
         ]),
-      ).toEqual(
-        Array<string>(2).fill(
-          "A die that lowers the damage doesn't match its question.",
-        ),
-      );
+      ).toEqual([
+        "filled die roll 5 is outside d4",
+        "filled dice count does not match current phase",
+      ]);
       const sparked = await table.settle(
         await table.played("read_battle_state", {}),
         [resists(3)],
