@@ -8,7 +8,7 @@ The [Quint model][model] was frozen at
 Its blob is `414e6a19c71d599e3922a79942e7628847d11c9a`. Quint type
 checking and one model-only TypeScript simulation per initializer
 reached the terminal witness on the dedicated ARM server with Node 24.
-Those simulations establish reachability in the model.
+Those simulations establish reachability in the model. [ARM model log](aab0-model-arm.log)
 
 ## Tactical Shift moves before Second Wind heals
 
@@ -86,6 +86,21 @@ another 4 damage, and ends at 11 HP with 20 feet spent.
   `69ee0e1f0aab94f31cce8b56077a459696fd996d`, blob
   `d71c793df4310507b5f2ccf12457cfaa1847bad7`. Both earlier
   [ordinary Move walks][ordinary] retain their original model and driver.
+
+## Driver type checks before replay
+
+Full Runtime package types on the pre-assignment branch stopped at
+the Second Wind balance. The generic resource record allows an
+unlimited pool, so its remaining use count may be absent. The first
+combined attempt had already started and stopped on the same driver
+type. No play began in either attempt. [729c types](729c-types-arm.log) ·
+[c691 combined types](c691-types-arm.log)
+
+The driver requires the observed Second Wind balance to exist before
+comparing it with the model count. This change was frozen at
+`16232738f706b4d00d03a649f5b5c529b64878ea`, blob
+`64322f39111262e4ef475a1621c123cdd9afd3a4`. The Quint model and
+the required counts stayed the same.
 
 [model]: ../../../../../../packages/battle-runtime/battle-runtime-movement-return-order.mbt.qnt
 [driver]: ../../../../../../packages/battle-runtime/src/movement-return-order.mbt.test.ts
