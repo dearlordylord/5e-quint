@@ -497,6 +497,45 @@ function correctRestoredRay(outer: BattleRuntimeTransactionResult) {
     release,
     spellTargetFill(target, "ray_of_frost", rayWizardId, moverId),
   );
+  const aimedFrontier = aimed.resolution.envelope.frontier;
+  if (
+    aimedFrontier.kind !== "holes" ||
+    !aimedFrontier.holes.some(({ kind }) => kind === "attackRoll")
+  ) {
+    const checkpoint = currentInterruptCheckpoint(
+      aimed.resolution.session.state,
+    );
+    throw new Error(
+      `Expected Ray attack roll, got ${JSON.stringify({
+        tag: aimed.tag,
+        frontier: aimedFrontier.kind,
+        ...(aimedFrontier.kind === "holes"
+          ? {
+              replaySubject: aimedFrontier.replaySubject,
+              pendingProcedure: aimedFrontier.pendingProcedure,
+              holes: aimedFrontier.holes.map(({ kind, holeId }) => ({
+                kind,
+                holeId,
+              })),
+            }
+          : {}),
+        checkpoint:
+          checkpoint === null
+            ? null
+            : {
+                trigger: checkpoint.trigger,
+                continuationKind: checkpoint.continuation.kind,
+                continuationSubject:
+                  "subject" in checkpoint.continuation
+                    ? checkpoint.continuation.subject
+                    : undefined,
+                activeSubject: checkpoint.activeInterrupt?.subject,
+              },
+        selectionCalls: selectOfferedInterruptProcedure.mock.calls.length,
+        coreResolverCalls: resolve.mock.calls.length,
+      })}`,
+    );
+  }
   const attack = transactionHoleForTest(aimed, "attackRoll");
   expect(attack.attackBonus).toBe(5);
   const pending = transactionNextAnswerForTest(aimed);
