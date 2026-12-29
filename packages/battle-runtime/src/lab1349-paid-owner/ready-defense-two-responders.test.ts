@@ -11,10 +11,12 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SUPPORT_PROFILE,
   attackRollFill,
   bardicInspirationUnit,
+  battleAbilityModifier,
   battleId,
   cantripSpellInvocationRef,
   characterBattleFeatureInitForTest,
   characterSeed,
+  defaultArmorClassState,
   findAct,
   interruptDecisionFill,
   monkDeflectAttacksFocusResource,
@@ -44,6 +46,7 @@ const ray = cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage");
 
 function startBattle() {
   const deflect = unitLibrary.requireUnit("monk_deflect_attacks");
+  const monkArmorClass = defaultArmorClassState();
   return startBattleSessionRight({
     battleId: battleId("ready-ray-deflect-and-cutting-words"),
     combatants: [
@@ -69,7 +72,14 @@ function startBattle() {
         attack: null,
         currentHp: 30,
         maxHp: 30,
-        d20Statistics: testCharacterD20Statistics({ dex: 16, wis: 16 }),
+        d20Statistics: testCharacterD20Statistics({ dex: 16 }),
+        armorClass: {
+          ...monkArmorClass,
+          abilityModifiers: {
+            ...monkArmorClass.abilityModifiers,
+            dex: battleAbilityModifier(3),
+          },
+        },
         resources: [monkDeflectAttacksFocusResource({ usesRemaining: 13 })],
         unitFeatures: [
           characterBattleFeatureInitForTest(deflect, [
