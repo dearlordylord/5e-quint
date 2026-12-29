@@ -588,7 +588,11 @@ async function playTacticalShift(
         expect(envelope(retry)).toEqual(envelope(restored));
         const wizardHp = creature(retry, WIZARD).hp;
         const after = await table.react(retry, REBUKE, [
-          failsSave(WIZARD),
+          (hole) => {
+            if (hole.kind !== "savingThrowOutcome") return undefined;
+            expect(hole).toMatchObject({ ability: "dex", targetIds: [WIZARD] });
+            return failsSave(WIZARD)(hole);
+          },
           (hole) => {
             if (hole.kind !== "rolledDice") return undefined;
             expect(hole.label).toBe("Spell damage (2d10-fire)");
@@ -679,7 +683,7 @@ function expectRebukeAfterRay(offered: Played, hpAfterDamage: number) {
   );
   expect(creature(offered, FIGHTER)).toMatchObject({
     hp: hpAfterDamage,
-    movement: { speedFeet: 20, spentFeet: 0 },
+    movement: { spentFeet: 0, speedFeet: 20 },
     reactionAvailable: true,
   });
 }
