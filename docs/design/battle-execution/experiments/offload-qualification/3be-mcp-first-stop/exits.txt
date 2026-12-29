@@ -1,0 +1,4 @@
+typecheck 0
+selected-ray-public-admission.test.ts 0
+suspended-grease-shield-play.test.ts 0
+trip-ray-rebuke-public.test.ts 1
