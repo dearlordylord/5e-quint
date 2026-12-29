@@ -56,6 +56,10 @@ import {
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import { battleStatBlockProjectionFailureMessage } from "../stat-block-projection-failure.ts";
 
+import {
+  battleWithShapeShiftForms,
+  characterShapeShiftForms,
+} from "../character-shape-shift-forms.ts";
 import { characterSummonableCreatures } from "../character-summonable-creatures.ts";
 import {
   admitCharacterSpellInvocationBindings,
@@ -130,6 +134,7 @@ import type {
   BattleCreatureState,
   StatBlockBattleCreatureState,
   BattleExecutionScopeAllocation,
+  BattleShapeShiftForm,
   BattleState,
   BattleStateInitIssueFacts,
   BattleStateInitIssue,
@@ -1251,8 +1256,9 @@ function initializeBattleSpellExecutions(input: {
   readonly battleInput: BattleStartInput;
   readonly characterContexts: Map<CombatantId, CharacterBattleRuntimeContext>;
   readonly initializationIssues: BattleInitializationLeafIssue[];
-}): Map<CombatantId, BattleCreatureState> {
+}): BattleState {
   const combatantsWithSpellExecutions = new Map(input.state.combatants);
+  const shapeShiftForms: BattleShapeShiftForm[] = [];
   for (const [combatantId, combatant] of input.state.combatants) {
     if (combatant.origin.kind === "statBlock") {
       initializeStatBlockSpellExecution(
@@ -1304,8 +1310,12 @@ function initializeBattleSpellExecutions(input: {
     }
     combatantsWithSpellExecutions.set(combatantId, spellAdmission.creature);
     input.characterContexts.set(combatantId, spellAdmission.runtimeContext);
+    shapeShiftForms.push(...spellAdmission.shapeShiftForms);
   }
-  return combatantsWithSpellExecutions;
+  return battleWithShapeShiftForms(
+    { ...input.state, combatants: combatantsWithSpellExecutions },
+    { shapeShiftForms },
+  );
 }
 
 /**
@@ -1326,7 +1336,7 @@ export const admitBattle: StartBattle = (input) => {
   appendInitialHidePrerequisiteIssues(input, admission);
   const state = initialBattleState(input, admission);
   if (Result.isFailure(state)) return Result.fail(state.failure);
-  const combatantsWithSpellExecutions = initializeBattleSpellExecutions({
+  const stateWithSpellExecutions = initializeBattleSpellExecutions({
     statBlockPresentations: admission.statBlockPresentations,
     statBlockSpellAdmissionPlans: admission.statBlockSpellAdmissionPlans,
     state: state.success,
@@ -1335,7 +1345,7 @@ export const admitBattle: StartBattle = (input) => {
     initializationIssues: admission.initializationIssues,
   });
   const initialHandGrapples = admitInitialHandGrapples(
-    { ...state.success, combatants: combatantsWithSpellExecutions },
+    stateWithSpellExecutions,
     input.initialHandGrapples,
   );
   admission.initializationIssues.push(
@@ -1355,8 +1365,7 @@ export const admitBattle: StartBattle = (input) => {
   return Result.succeed(
     battleRuntimeSessionFromAdmittedContext(
       {
-        ...state.success,
-        combatants: combatantsWithSpellExecutions,
+        ...stateWithSpellExecutions,
         grapples: initialHandGrapples.grapples,
       },
       battleRuntimeContextFromCharacterAdmission(
@@ -1592,6 +1601,8 @@ function admitCharacterSpellExecution(input: {
       readonly tag: "admitted";
       readonly creature: CharacterBattleCreatureState;
       readonly runtimeContext: CharacterBattleRuntimeContext;
+      /** The forms that the character's spells can give a creature. */
+      readonly shapeShiftForms: readonly BattleShapeShiftForm[];
     }
   | {
       readonly tag: "rejected";
@@ -1640,12 +1651,14 @@ function admitCharacterSpellExecution(input: {
     spells: spellBindings.spellPresentationSources,
     spellcasting: spellcastingSource,
   });
+  const shapeShift = characterShapeShiftForms(spellcastingSource);
   const {
     attunementEndSpellcastingPresentationSource: _consumed,
     ...runtimeContext
   } = input.runtimeContext;
   return withAttunementEndSpellBindings(input, {
     tag: "admitted",
+    shapeShiftForms: shapeShift.forms,
     creature: {
       ...input.combatant,
       origin: {
@@ -1672,6 +1685,7 @@ function admitCharacterSpellExecution(input: {
       ...(summonable.presentations.length === 0
         ? {}
         : { summonableCreatures: summonable.presentations }),
+      ...shapeShift.presentations,
       unitProcedureOwnership: [
         ...input.runtimeContext.unitProcedureOwnership,
         ...unitProcedureOwnership,
@@ -1977,12 +1991,15 @@ function admitBattleCombatant(
   });
 
   return Result.succeed({
-    state: {
-      ...input.state,
-      initiative,
-      combatants: nextCombatants,
-      executionScopeCursors,
-    },
+    state: battleWithShapeShiftForms(
+      {
+        ...input.state,
+        initiative,
+        combatants: nextCombatants,
+        executionScopeCursors,
+      },
+      characterSpellAdmission,
+    ),
     ...characterContextProperty(characterSpellAdmission),
     ...optionalProperty("statBlockPresentation", statBlockPresentation),
   });

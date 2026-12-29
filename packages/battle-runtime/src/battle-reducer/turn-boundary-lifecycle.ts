@@ -254,6 +254,7 @@ import {
   sharedDamageDispositions,
 } from "./shared-damage-disposition.ts";
 import { creatureHeadsAtTurnStart } from "./multiple-heads.ts";
+import { creatureWithTrueFormTurnStarted } from "./spell-shape-shift.ts";
 import {
   activeDruidWildShape,
   refreshActiveDruidWildShapeStartTurnExecution,
@@ -8934,7 +8935,7 @@ function resetStartOfTurnCombatant(
   combatant: BattleCreatureState,
 ): BattleCreatureState {
   const resetCombatant = {
-    ...combatant,
+    ...creatureWithTrueFormTurnStarted(combatant),
     dodging: false,
     reactionAvailable: true,
     movementSpentFeet: movementFeet(0),

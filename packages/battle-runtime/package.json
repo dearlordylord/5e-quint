@@ -30,6 +30,7 @@
     "test:mbt:mist-cloud-form": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/mist-cloud-form.mbt.test.ts",
     "test:mbt:suggested-activity": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/suggested-activity.mbt.test.ts",
     "test:mbt:phantasm": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/phantasm.mbt.test.ts",
+    "test:mbt:save-gated-shape-shift": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/save-gated-shape-shift.mbt.test.ts",
     "test:mbt:caster-sight": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/caster-sight.mbt.test.ts",
     "test:mbt:observer-sight-decision": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/observer-sight-decision.mbt.test.ts",
     "test:mbt:acid-arrow-timing": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/acid-arrow-timing.mbt.test.ts",

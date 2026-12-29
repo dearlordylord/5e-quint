@@ -24,7 +24,12 @@ import {
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { linkedDefenseCastFactRequests } from "./linked-defense-damage-share.ts";
 import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
-import { SIZES, type MovementFeet, type Size } from "@dnd/shared/types";
+import {
+  SIZES,
+  type MovementFeet,
+  type ReadonlyNonEmptyArray,
+  type Size,
+} from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
   type BattleObjectContactTargetsHole,
@@ -52,6 +57,8 @@ import {
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
   type BattleSpellCurseChoiceHole,
+  type BattleSpellShapeShiftFormChoice,
+  type BattleSpellShapeShiftFormChoiceHole,
   type TargetListSpellInvocation,
   type BattleFill,
   type BattleNotTakenFill,
@@ -1031,6 +1038,36 @@ export function spellCurseChoiceHoleId(
   return holeId(`battle:spell:curse-choice:${invocation.procedure}`);
 }
 
+export function spellShapeShiftFormChoiceHole(
+  invocation: BattleExecutableSpellInvocation<
+    Extract<
+      RuntimeSpellProcedure,
+      { readonly procedure: "saveGatedShapeShift" }
+    >
+  >,
+  choices: ReadonlyNonEmptyArray<BattleSpellShapeShiftFormChoice>,
+): BattleSpellShapeShiftFormChoiceHole {
+  return {
+    kind: "spellShapeShiftFormChoice",
+    holeId: spellShapeShiftFormChoiceHoleId(invocation),
+    holeInstanceKey: holeInstanceKey(
+      `battle:spell:shape-shift-form-choice:${invocation.procedure}`,
+    ),
+    label: "Beast form",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    choices,
+  };
+}
+
+export function spellShapeShiftFormChoiceHoleId(
+  invocation: Extract<
+    RuntimeSpellProcedure,
+    { readonly procedure: "saveGatedShapeShift" }
+  >,
+): BattleHoleId {
+  return holeId(`battle:spell:shape-shift-form-choice:${invocation.procedure}`);
+}
+
 export function selfTransformationModeChoiceHole(
   invocation: BattleExecutableSpellInvocation<
     Extract<
@@ -1334,12 +1371,14 @@ function spellReadsStatedDistance(
   {
     readonly procedure:
       | "spellDamageZeroHitPointProtection"
-      | "saveGatedPhantasm";
+      | "saveGatedPhantasm"
+      | "saveGatedShapeShift";
   }
 > {
   return (
     invocation.procedure === "spellDamageZeroHitPointProtection" ||
-    invocation.procedure === "saveGatedPhantasm"
+    invocation.procedure === "saveGatedPhantasm" ||
+    invocation.procedure === "saveGatedShapeShift"
   );
 }
 

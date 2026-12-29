@@ -1591,6 +1591,11 @@ const sourceOwningHoleCases: readonly EncodedHole[] = [
     sourceProcedureRef: invalidSource,
     choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
   }),
+  hole("spellShapeShiftFormChoice", {
+    kind: "spellShapeShiftFormChoice",
+    sourceProcedureRef: invalidSource,
+    choices: [{ statBlockId: "stat_block_dire_wolf", challengeRating: 1 }],
+  }),
   hole("spatialMeleeSpellAttackProxyPosition", {
     kind: "spatialMeleeSpellAttackProxyPosition",
     sourceProcedureRef: invalidSource,

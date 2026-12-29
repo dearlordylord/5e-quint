@@ -205,9 +205,9 @@ export type BattleShapeShiftReplacementFormFacts = {
 };
 export type SpellShapeShiftedFormActiveEffect = BattleSpellEffectBase & {
   readonly kind: "spellShapeShiftedForm";
-  readonly sourceEffectId: BattleSpellEffectOccurrenceId;
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
   readonly replacementForm: BattleShapeShiftReplacementFormFacts;
-  readonly expiresAt: BattleActiveEffectExpiration;
+  readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
 };
 export type SpellCreatureSizeChangeDirection = "increase" | "decrease";
 export type SpellCreatureSizeChangeActiveEffect = BattleSpellEffectBase & {

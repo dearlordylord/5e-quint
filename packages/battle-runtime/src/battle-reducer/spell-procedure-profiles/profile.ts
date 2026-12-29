@@ -138,6 +138,8 @@ type SpellAdmissionBattleContext = {
 export type CharacterSpellAdmissionContext = SpellAdmissionBattleContext & {
   readonly kind: "character";
   readonly spellCastOptions: readonly CharacterSpellAdmissionCastOption[];
+  /** Whether the battle was given forms that the character's spells can give. */
+  readonly canGiveShapeShiftForms?: boolean;
   readonly actor: CharacterSpellAdmissionActor;
   readonly castingSource: import("../../procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
 };

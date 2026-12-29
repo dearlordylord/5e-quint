@@ -774,6 +774,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-RESILIENT-SPHERE"},"unitId":"resilient_sphere"}
 {"unitId":"daylight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-DAYLIGHT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L2-PHANTASMAL-FORCE"},"unitId":"phantasmal_force"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-POLYMORPH"},"unitId":"polymorph"}
 {"unitId":"silence","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L2-SILENCE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-silence.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-DIMENSION-DOOR"},"unitId":"dimension_door"}
 {"unitId":"magic_circle","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-MAGIC-CIRCLE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"}}

@@ -16,8 +16,8 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 48,
-      "catalog-only/dead-for-now": 23,
+      "catalog-installed-owner-evidence-present": 49,
+      "catalog-only/dead-for-now": 22,
       "missing-authored-runtime-closed": 5
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -31,8 +31,8 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 633,
-      "accepted-no-battle-effect": 267,
+      "accepted": 637,
+      "accepted-no-battle-effect": 263,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
@@ -51,9 +51,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 637,
+      "catalog-installed-owner-evidence-present": 641,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 171,
+      "catalog-only/dead-for-now": 167,
       "missing-authored-runtime-closed": 8,
       "non-runtime": 84
     },
@@ -87,9 +87,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 153,
+      "profile-subset-supported": 157,
       "supported-profile": 353,
-      "unsupported-profile": 386
+      "unsupported-profile": 382
     }
   },
   "rows": [
@@ -41179,22 +41179,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42495,22 +42495,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43210,22 +43210,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -44689,22 +44689,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49662,22 +49662,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

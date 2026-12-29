@@ -45,6 +45,7 @@ const ANSWER_KINDS = {
   spatialMeleeSpellAttackProxyPosition: "choice",
   spellAreaChoice: "choice",
   spellCurseChoice: "choice",
+  spellShapeShiftFormChoice: "choice",
   spellTargetAllocation: "choice",
   spellTargetList: "choice",
   startTurnOccurrenceOrder: "choice",

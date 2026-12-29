@@ -188,6 +188,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       byBattleFillKind("spellTargetList", () => "spellTargetList" as const),
       byBattleFillKind("spellCurseChoice", () => "spellCurseChoice" as const),
       byBattleFillKind(
+        "spellShapeShiftFormChoice",
+        () => "spellShapeShiftFormChoice" as const,
+      ),
+      byBattleFillKind(
         "spatialMeleeSpellAttackProxyPosition",
         () => "spatialMeleeSpellAttackProxyPosition" as const,
       ),

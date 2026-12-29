@@ -10,6 +10,7 @@ import {
   type BattleRuntimeContinuation,
   type BattleRuntimeSessionContinuation,
   type CharacterBattleCreatureState,
+  trueFormOrigin,
 } from "@dnd/battle-runtime";
 import { Match, Option, Result } from "effect";
 import type {
@@ -155,7 +156,8 @@ function validateContinuationItemOwnership(
   );
   for (const { state } of battle.sessions) {
     let characterCount = 0;
-    for (const [combatantId, { origin }] of state.combatants) {
+    for (const [combatantId, combatant] of state.combatants) {
+      const origin = trueFormOrigin(combatant);
       if (origin.kind !== "character") continue;
       characterCount += 1;
       const ownership = validateArchivedCharacterItems({
@@ -189,7 +191,9 @@ function validateArchivedCharacterItems(input: {
     return Result.fail(
       `Saved Character Session Battle ownership is contradictory: no attached opening Sheet for ${origin.characterId}.`,
     );
-  const currentOrigin = input.current.state.combatants.get(combatantId)?.origin;
+  const currentCreature = input.current.state.combatants.get(combatantId);
+  const currentOrigin =
+    currentCreature === undefined ? undefined : trueFormOrigin(currentCreature);
   if (
     currentOrigin?.kind !== "character" ||
     currentOrigin.characterId !== origin.characterId ||

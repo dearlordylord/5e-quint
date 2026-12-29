@@ -48,6 +48,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
   ),
   saveGatedCurse: refineOperations("spellOperations", "saveGatedCurse"),
   saveGatedPhantasm: refineOperations("spellOperations", "saveGatedPhantasm"),
+  saveGatedShapeShift: refineOperations(
+    "spellOperations",
+    "saveGatedShapeShift",
+  ),
   compelledNextTurnBehavior: refineOperations(
     "spellOperations",
     "compelledNextTurnBehavior",
@@ -322,6 +326,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   compelledNextTurnBehavior: tool("cast_spell"),
   saveGatedCurse: tool("cast_spell"),
   saveGatedPhantasm: tool("cast_spell"),
+  saveGatedShapeShift: tool("cast_spell"),
   compositeTargetBuffWithAftermath: tool("cast_spell"),
   conditionImmunityAndTurnStartTemporaryHitPoints: tool("cast_spell"),
   conditionRemovalProtection: tool("cast_spell"),

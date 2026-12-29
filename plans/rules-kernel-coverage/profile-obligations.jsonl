@@ -297,6 +297,7 @@
 {"profileId":"spell.invocation-enclosing-barrier","obligationIds":["BATTLE.SPELL.ENCLOSING_BARRIER"]}
 {"profileId":"spell.invocation-sunlight-emission","obligationIds":["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"]}
 {"profileId":"spell.invocation-phantasm","obligationIds":["BATTLE.SPELL.PHANTASM"]}
+{"profileId":"spell.invocation-save-gated-shape-shift","obligationIds":["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"]}
 {"profileId":"spell.invocation-soundless-area","obligationIds":["BATTLE.SPELL.SOUNDLESS_AREA"]}
 {"profileId":"spell.invocation-accompanied-teleportation","obligationIds":["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"]}
 {"profileId":"spell.invocation-creature-type-warded-area","obligationIds":["BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"]}

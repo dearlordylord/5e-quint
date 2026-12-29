@@ -24,6 +24,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 
+import { characterShapeShiftForms } from "../character-shape-shift-forms.ts";
 import { spellSlotLevel } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
@@ -110,6 +111,8 @@ export function admittedSpellActs(
     return { tag: "admitted", invocations: [], staticMechanics: [] };
   }
 
+  const canGiveShapeShiftForms =
+    characterShapeShiftForms(spellcasting).forms.length > 0;
   const actorResources = actor.origin.resources;
   const castOptions = (
     spell: CharacterBattleAdmittedSpell,
@@ -142,6 +145,7 @@ export function admittedSpellActs(
       ...admissionContext,
       castingSource: source.castingSource,
       spellCastOptions,
+      canGiveShapeShiftForms,
     });
     Match.value(admission).pipe(
       Match.discriminatorsExhaustive("tag")({

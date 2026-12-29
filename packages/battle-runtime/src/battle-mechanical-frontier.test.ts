@@ -266,6 +266,10 @@ const projectionHoles = [
     sourceProcedureRef: projectionProcedureRef,
     choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
   }),
+  projectionHole("spellShapeShiftFormChoice", {
+    sourceProcedureRef: projectionProcedureRef,
+    choices: [{ statBlockId: "stat_block_dire_wolf", challengeRating: 1 }],
+  }),
   projectionHole("companionReappearanceInitiative", {
     ownerId: "projection-owner",
   }),

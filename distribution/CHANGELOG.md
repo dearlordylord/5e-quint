@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Polymorph runs in battle, through a new spell procedure,
+  `saveGatedShapeShift`. When the target fails its save, the cast asks a new
+  hole, `spellShapeShiftFormChoice`, whose `choices` are the Beasts that the
+  target can become (`statBlockId` and `challengeRating`); answer with one
+  `statBlockId`. The target then has the Beast's Stat Block as its `origin` in
+  snapshots, with its own under the new `trueFormOrigin`, and the Beast's Hit
+  Points as `tempHp`. It turns back when it has no Temporary Hit Points left,
+  when the spell ends, or when it dies. Polymorph can be cast on any creature,
+  the caster included, and Dispel Magic works on it. What carries over is in
+  ASSUMPTIONS A219. A character needs the Stat Blocks to choose from: pass
+  `statBlockCatalog` with its sheet, or `shapeShiftStatBlocks` with its battle
+  entry, or the spell isn't offered. Not covered yet: Readying it, casting it from
+  a Wand of Polymorph, and Antimagic Field, which the table settles.
+- Breaking: `BattleState` can hold `shapeShiftForms`, a creature can hold
+  `trueForm`, and a Stat Block creature's `mechanics` gains `challengeRating`, so
+  battles saved before this change no longer open.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction
@@ -2124,9 +2140,7 @@
 - Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
   catalog, so temperate and tropical Circle of the Land Druids can enter
   battle at every supported level; before, their circle spells had no
-  installed Unit. Stinking Cloud and Polymorph have no battle procedure yet:
-  `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
-  offer them.
+  installed Unit.
 
 - After a failed save against Ray of Enfeeblement, a Stat Block creature's
   Strength attacks now have Disadvantage, as a Character's already did; before,

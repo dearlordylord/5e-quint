@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { battleWithoutMonsterHoldsWhere } from "./monster-holds.ts";
 import { removeFromInitiative } from "@dnd/shared-algebras/initiative-algebra";
 import * as Option from "effect/Option";
@@ -41,20 +42,21 @@ import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 function retiredExecutionScopeOwnership(
   combatant: BattleCreatureState,
 ): BattleRetiredExecutionScopeOwnership {
-  return combatant.origin.kind === "statBlock"
+  const origin = trueFormOrigin(combatant);
+  return origin.kind === "statBlock"
     ? {
         kind: "statBlock",
-        statBlockScopeRef: combatant.origin.execution.scopeRef,
+        statBlockScopeRef: origin.execution.scopeRef,
       }
     : {
         kind: "character",
-        characterScopeRef: combatant.origin.execution.scopeRef,
+        characterScopeRef: origin.execution.scopeRef,
         attackScopeRef: battleAttackExecutionScopeRefForProcedureRef(
-          combatant.origin.unarmedStrike.procedureRef,
+          origin.unarmedStrike.procedureRef,
         ),
-        formScopeRefs: (
-          combatant.origin.druidWildShapeAvailableForms ?? []
-        ).map((form) => form.execution.scopeRef),
+        formScopeRefs: (origin.druidWildShapeAvailableForms ?? []).map(
+          (form) => form.execution.scopeRef,
+        ),
       };
 }
 

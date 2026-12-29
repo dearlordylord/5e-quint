@@ -130,6 +130,7 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "CreatureVulnerabilityList",
       "DamageType",
       "DamageTypeRef",
+      "ChallengeRating",
       "DcSource",
       "DiceAmount",
       "DiceExpr",

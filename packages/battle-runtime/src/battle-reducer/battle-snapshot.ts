@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { reactionCommandsForResponder } from "./reaction-command.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { initiativeOrder } from "@dnd/shared-algebras/initiative-algebra";
@@ -212,14 +213,16 @@ function presentFamiliarSnapshotFacts(
   familiarId: CombatantId,
 ) {
   const combatant = state.combatants.get(familiarId);
-  if (combatant?.origin.kind !== "statBlock") {
+  const origin =
+    combatant === undefined ? undefined : trueFormOrigin(combatant);
+  if (combatant === undefined || origin?.kind !== "statBlock") {
     throw new Error(
       "Present spawned-companion snapshot requires a Stat Block combatant.",
     );
   }
   return {
     initiative: combatant.initiative,
-    resolvedStatBlockId: combatant.origin.statBlockId,
+    resolvedStatBlockId: origin.statBlockId,
   };
 }
 

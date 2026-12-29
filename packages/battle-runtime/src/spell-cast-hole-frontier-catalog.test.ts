@@ -264,6 +264,14 @@ function catalogFrontierFills(input: {
       });
       continue;
     }
+    if (hole.kind === "spellShapeShiftFormChoice") {
+      fills.push({
+        kind: "spellShapeShiftFormChoice",
+        holeId: hole.holeId,
+        value: hole.choices[0].statBlockId,
+      });
+      continue;
+    }
     if (hole.kind === "abilityChoice") {
       const ability = hole.choices[0];
       if (ability === undefined) return undefined;

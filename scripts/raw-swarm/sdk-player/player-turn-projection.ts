@@ -199,6 +199,7 @@ const PLAYER_HOLE_ADMISSION = {
   temporaryAbilityCheckRollModeActiveEffectCount: true,
   compelledBehaviorOptionChoice: true,
   spellCurseChoice: true,
+  spellShapeShiftFormChoice: true,
   selfTransformationModeChoice: true,
   movableLightPlacement: true,
   directionalPersistentAreaDirectionChoice: true,

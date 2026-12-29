@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 258,
-      "numerator": 247,
-      "percent": "95.7%"
+      "denominator": 259,
+      "numerator": 248,
+      "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 304,
-      "numerator": 290,
+      "denominator": 305,
+      "numerator": 291,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 304,
-      "numerator": 302,
+      "denominator": 305,
+      "numerator": 303,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11600,6 +11600,39 @@
       ]
     },
     {
+      "id": "spell.invocation-save-gated-shape-shift",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
+        "packages/battle-runtime/src/active-effect/assumed-form.ts",
+        "packages/battle-runtime/src/character-shape-shift-forms.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose one save, on a failure, transforms the target into a creature of one type from the Stat Block catalog. The range, duration, save ability and creature type come from the record. The runtime owns the cast, the choice of form and its limit, the change of statistics, the Temporary Hit Points, what the creature can still do, and the return to its true form. A character's battle entry supplies the Stat Blocks; without them the spell isn't offered (ASSUMPTIONS A219).",
+      "taskRefs": [
+        "SPELLS-L4-POLYMORPH-QNT",
+        "SPELLS-L4-POLYMORPH"
+      ],
+      "title": "Spell invocation turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-soundless-area",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -11708,13 +11741,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 304,
-        "numerator": 290,
+        "denominator": 305,
+        "numerator": 291,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 304,
-        "numerator": 302,
+        "denominator": 305,
+        "numerator": 303,
         "percent": "99.3%"
       }
     },
@@ -16937,6 +16970,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death"
+          }
+        ],
+        "profileId": "spell.invocation-save-gated-shape-shift",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
         ]
       },
       {
@@ -33584,6 +33633,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The shape-shift model limits the forms by the target's Challenge Rating or level, gives a Beast's Hit Points as Temporary Hit Points unless the target has more, ends the form with the last of them and lets the leftover damage through, replaces a first form, and says what a Beast can't do.",
+      "profileIds": [
+        "spell.invocation-save-gated-shape-shift"
+      ],
+      "taskId": "SPELLS-L4-POLYMORPH-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Polymorph from its Surface record and refuse records of another shape. They cast it on characters, Stat Block creatures and the caster, refuse forms above the limit, attack as and against a Beast, carry conditions, grapples and held actions over, and end the form by damage, Concentration, Dispel Magic, death and a second casting.",
+      "profileIds": [
+        "spell.invocation-save-gated-shape-shift"
+      ],
+      "taskId": "SPELLS-L4-POLYMORPH"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The model silences only the creatures inside an area whose magic isn't suppressed: no Thunder damage, Deafened, and no cast that takes a Verbal component, which Subtle Spell takes away. A report changes one area only, and the area stands for 100 rounds of Concentration.",
       "profileIds": [
         "spell.invocation-soundless-area"
@@ -33664,14 +33729,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 254,
-        "profileSubsetSupportedUnits": 92,
+        "profileFactDenominator": 255,
+        "profileSubsetSupportedUnits": 93,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 63
+        "unsupportedOrOtherUnits": 62
       },
       {
         "executableUnitDenominator": 157,
@@ -62464,6 +62529,7 @@
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/polymorph-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
@@ -64051,6 +64117,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/polymorph-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
@@ -73414,6 +73481,7 @@
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/polymorph-played.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
@@ -82581,19 +82649,112 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell shape-shift owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the save, the form and everything it changes. Whether the caster sees the target within range, and whether the new form fits where the target is, remain table-reported facts."
         },
-        "reason": "Polymorph is an SRD level-4 Spell Definition whose local SRD text transforms a failed-save creature into a Beast with CR/level eligibility, stat-block replacement, retained alignment/personality/creature type/HP/Hit Dice, Beast-form Temporary Hit Points, action limits, speech/spellcasting denial, and gear melding. No promoted profile is claimed until a generic stat-block transformation owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table narration and table spatial owners",
+              "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall."
+            },
+            "mechanic": "The target can't speak, keeps its personality, and falls when it loses its own way of flying"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owner for Antimagic Field",
+              "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it."
+            },
+            "mechanic": "Antimagic Field suppressing the spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "held spell, Stat Block spellcasting and held item Spell Access owners",
+              "reason": "Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them."
+            },
+            "mechanic": "Casting it with the Ready action, from a Stat Block or from a Wand of Polymorph"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-save-gated-shape-shift"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Polymorph admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting with Concentration for up to 1 hour from the authored SRD Polymorph Unit on one creature within 60 feet that the caster can see, the caster included",
+          "the target makes a Wisdom Saving Throw against the caster's spell save DC and, on a failure, the caster picks a Beast with a Challenge Rating no higher than the target's own or its level",
+          "the target has the Beast's Armor Class, size, Speeds, ability scores, saving throws, skills, senses, traits and attacks, and keeps its creature type, Hit Points, Hit Point Dice, conditions and the effects on it",
+          "the target gains the Beast's Hit Points as Temporary Hit Points, or keeps its own when it has more, and turns back when it has none left; the leftover damage falls on its own Hit Points",
+          "while it is a Beast the target can't cast spells, use its class features or use or benefit from its equipment, and it keeps its Concentration (ASSUMPTIONS A219)",
+          "the form ends with the caster's Concentration, after 1 hour, with Dispel Magic, when the target dies, or when it shape-shifts again, and the target has its own statistics back",
+          "a creature that an effect keeps from shape-shifting, such as Moonbeam, takes no form"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-POLYMORPH"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-save-gated-shape-shift",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
+            "packages/battle-runtime/src/active-effect/assumed-form.ts",
+            "packages/battle-runtime/src/character-shape-shift-forms.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose one save, on a failure, transforms the target into a creature of one type from the Stat Block catalog. The range, duration, save ability and creature type come from the record. The runtime owns the cast, the choice of form and its limit, the change of statistics, the Temporary Hit Points, what the creature can still do, and the return to its true form. A character's battle entry supplies the Stat Blocks; without them the spell isn't offered (ASSUMPTIONS A219).",
+          "taskRefs": [
+            "SPELLS-L4-POLYMORPH-QNT",
+            "SPELLS-L4-POLYMORPH"
+          ],
+          "title": "Spell invocation turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/polymorph.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/polymorph-played.test.ts"
+        ]
+      },
       "unitId": "polymorph"
     },
     {

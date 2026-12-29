@@ -834,6 +834,16 @@ export function spellProcedureExecution(
         visibility: value.visibility,
         ...projectCastingFacts(value),
       }),
+      saveGatedShapeShift: (value) => ({
+        ability: value.ability,
+        dc: value.dc,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        visibility: value.visibility,
+        ...projectCastingFacts(value),
+      }),
       saveGatedConditionImmunity: (value) => ({
         ability: value.ability,
         activeEffects: value.activeEffects,

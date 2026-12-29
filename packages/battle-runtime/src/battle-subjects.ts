@@ -512,6 +512,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "compelledNextTurnBehavior",
   "saveGatedCurse",
   "saveGatedPhantasm",
+  "saveGatedShapeShift",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",

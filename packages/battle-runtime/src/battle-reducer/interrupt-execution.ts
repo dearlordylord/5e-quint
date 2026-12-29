@@ -1138,6 +1138,8 @@ export function readiedSpellReactionChoices(
       if (
         readiedSpell.trigger !== trigger ||
         reactor === undefined ||
+        // A creature in the form a spell gave it can't cast spells.
+        reactor.trueForm !== undefined ||
         !combatantCanTakeReactions(state, reactor)
       ) {
         return [];

@@ -45,6 +45,7 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "conditionChoice",
   "compelledBehaviorOptionChoice",
   "spellCurseChoice",
+  "spellShapeShiftFormChoice",
   "selfTransformationModeChoice",
   "fallDamageLanding",
   "grantedFlightEndDisposition",

@@ -131,6 +131,8 @@ import {
   spellcastingClassRecordForClassName,
   type MagicTemplateVariantResolution,
 } from "@dnd/surface/surface/unit-catalog-core";
+import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
+import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { battleFeaturePreparedSpellAccesses } from "./battle-feature-prepared-spell-accesses.ts";
 import {
@@ -2095,6 +2097,7 @@ export function characterSpellcasting(input: {
   readonly druidCircleLand?: CharacterSheetDruidCircleLand;
   readonly spellSlots?: readonly CharacterBattleSpellSlotState[];
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
+  readonly statBlockCatalog?: StatBlockCatalog;
 }): Result.Result<
   NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
   BattleCreatureInitIssue
@@ -2136,6 +2139,11 @@ export function characterSpellcasting(input: {
 
   return Result.succeed({
     ...classSpellcastingInitFields(classSpellcastings.success),
+    ...shapeShiftStatBlockFields(
+      classSpellcastings.success,
+      additionalSpellAccesses.success,
+      input.statBlockCatalog,
+    ),
     proficiencyBonus: proficiencyBonusForCharacterLevel(
       characterBuildLevel(build),
     ),
@@ -2161,6 +2169,48 @@ export function characterSpellcasting(input: {
       expended: slot.expended,
     })),
   });
+}
+
+/** The Stat Blocks of the creature types that these spells turn a creature into. */
+function shapeShiftStatBlockFields(
+  classes: readonly CharacterBattleClassSpellcastingInit[],
+  additional: Pick<
+    NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+    "featurePreparedSpells"
+  > & {
+    readonly circleSpellcasting: Pick<
+      NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+      "druidCircleLandSpells"
+    >;
+  },
+  statBlockCatalog: StatBlockCatalog | undefined,
+): { readonly shapeShiftStatBlocks?: readonly StatBlockRecord[] } {
+  const spells: readonly SpellRecord[] = [
+    ...classes.flatMap(({ preparedSpells }) => preparedSpells),
+    ...(additional.featurePreparedSpells ?? []).map(({ spell }) => spell),
+    ...(additional.circleSpellcasting.druidCircleLandSpells?.spells ?? []),
+  ];
+  const creatureTypes = new Set(spells.flatMap(shapeShiftFormCreatureTypes));
+  if (statBlockCatalog === undefined || creatureTypes.size === 0) return {};
+  return {
+    shapeShiftStatBlocks: statBlockCatalog
+      .listStatBlocks()
+      .filter(
+        ({ statBlock: { creatureType } }) =>
+          typeof creatureType === "string" && creatureTypes.has(creatureType),
+      ),
+  };
+}
+
+function shapeShiftFormCreatureTypes({ mechanics }: SpellRecord) {
+  if (mechanics.family !== "activation") return [];
+  return mechanics.phases.flatMap((phase) =>
+    phase.kind === "save_gate" &&
+    phase.onFail.kind === "transform_target" &&
+    phase.onFail.newForm.kind === "catalog_ref"
+      ? [phase.onFail.newForm.creatureType]
+      : [],
+  );
 }
 
 /** The Spell Slots the build gives after a Long Rest, from each slot pool. */

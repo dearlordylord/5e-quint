@@ -1764,6 +1764,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    spellShapeShiftFormChoice: account(
+      "continuation",
+      "spellShapeShiftFormChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     concentrationSavingThrow: account(
       "continuation",
       "concentrationSavingThrow",
@@ -2955,6 +2964,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    saveGatedShapeShift: account(
+      "dispatch",
+      "saveGatedShapeShift",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     compositeTargetBuffWithAftermath: account(
       "dispatch",
       "compositeTargetBuffWithAftermath",
@@ -3779,6 +3797,15 @@ export const OPERATION_ACCOUNTING = {
     saveGatedPhantasm: account(
       "operation",
       "cast:saveGatedPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    saveGatedShapeShift: account(
+      "operation",
+      "cast:saveGatedShapeShift",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

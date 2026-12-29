@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 299,
-    "covered": 282,
+    "total": 300,
+    "covered": 283,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 251,
+      "battle": 252,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 282,
+      "covered": 283,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 268,
+    "total": 270,
     "bySubject": {
-      "battle-hole-family": 140,
-      "battle-fill-kind": 81,
+      "battle-hole-family": 141,
+      "battle-fill-kind": 82,
       "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 196,
+      "semantic-frontier": 198,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 72,
       "unsupported-dead-branch": 0
@@ -10584,6 +10584,42 @@
       "title": "Battle spell puts an illusion on a creature that fails its save, which only that creature perceives: it can see through it with a Study action, which ends the spell, and once on each of the caster's turns a dangerous phantasm damages it from near by"
     },
     {
+      "id": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-save-gated-shape-shift"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
+        "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
+        "packages/battle-runtime/src/active-effect/assumed-form.ts",
+        "packages/battle-runtime/src/character-shape-shift-forms.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Polymorph",
+        ".references/srd-5.2.1/rules-glossary.md#Shape-Shifting",
+        ".references/srd-5.2.1/playing-the-game.md#Temporary Hit Points",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death"
+    },
+    {
       "id": "BATTLE.SPELL.SOUNDLESS_AREA",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -11467,6 +11503,18 @@
       "subject": "battle-hole-family"
     },
     {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "spellShapeShiftFormChoice",
+      "id": "BattleSpellShapeShiftFormChoiceHole",
+      "reason": "The caster picks one of the Beasts that the target can become once the target has failed its Saving Throw. The shape-shift obligation owns which Beasts those are and what the form does. The protocol ordering obligation owns its position after the Saving Throw outcome.",
+      "subject": "battle-hole-family"
+    },
+    {
       "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
@@ -11994,6 +12042,18 @@
       "followUpTaskIds": [],
       "id": "spellCurseChoice",
       "reason": "The caster picks one of the curses the spell offers once the target has failed its Saving Throw. Each curse has its own reducer consequences, which the curse obligation owns. The protocol ordering obligation owns its position after the Saving Throw outcome.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "fillKind": "spellShapeShiftFormChoice",
+      "followUpTaskIds": [],
+      "id": "spellShapeShiftFormChoice",
+      "reason": "The caster picks one of the Beasts that the target can become once the target has failed its Saving Throw. The shape-shift obligation owns which Beasts those are and what the form does. The protocol ordering obligation owns its position after the Saving Throw outcome.",
       "subject": "battle-fill-kind"
     },
     {
@@ -15028,6 +15088,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.PHANTASM"],
       "profileId": "spell.invocation-phantasm"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "profileId": "spell.invocation-save-gated-shape-shift"
     },
     {
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
@@ -20588,6 +20652,24 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Models which Beasts a creature can become, the Temporary Hit Points a form gives, damage that takes the last of them, what turns the creature back, and what it can do as a Beast.",
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the limit by Challenge Rating, level or neither, Temporary Hit Points given and kept, leftover damage, a second form, death, and the acts a Beast lacks.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a wizard, a fighter and an ogre: castings on each of them, refused and accepted forms, sword hits on Beasts and on the caster, and the end of Concentration, checked against the shape-shift model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Pure rules for which creatures an area silences, the Thunder damage they take, their Deafened condition, the casts they can't make, a casting, a report of who is inside, and how the area ends.",
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
@@ -23095,6 +23177,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gate.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
       "role": "semantic-core"
     },
     {
@@ -32573,6 +32665,31 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "record",
         "record-update",
         "set",
@@ -32996,6 +33113,7 @@
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",
+    "spell.invocation-save-gated-shape-shift",
     "spell.invocation-saving-throw-advantage-and-maximized-healing",
     "spell.invocation-see-invisible-observer-sight",
     "spell.invocation-self-ability-check-advantage",

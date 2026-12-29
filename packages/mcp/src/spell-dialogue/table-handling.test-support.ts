@@ -50,6 +50,7 @@ export const tableHandling = (
       skillChoice: choices.skillChoice,
       compelledBehaviorOptionChoice: choices.compelledBehaviorOptionChoice,
       spellCurseChoice: choices.spellCurseChoice,
+      spellShapeShiftFormChoice: choices.spellShapeShiftFormChoice,
       selfTransformationModeChoice: choices.selfTransformationModeChoice,
       targetAbilityChoices: choices.targetAbilityChoices,
       areaWindStrength: choices.areaWindStrength,

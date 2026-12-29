@@ -497,6 +497,20 @@ export type SaveGatedPhantasmSpellProcedureExecution =
       readonly spellCombiningKey: SpellCombiningKey;
     };
 
+export type SaveGatedShapeShiftSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "saveGatedShapeShift";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly ability: Ability;
+    readonly dc: DcSource;
+    readonly targeting: { readonly kind: "singleCombatant" };
+    readonly visibility: "caster_can_see";
+    readonly rangeFeet: MovementFeet;
+    readonly durationTicks: ElapsedTimeTicks;
+  };
+
 export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -2308,6 +2322,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly mistCloudForm: MistCloudFormSpellProcedureExecution;
   readonly saveGatedCurse: SaveGatedCurseSpellProcedureExecution;
   readonly saveGatedPhantasm: SaveGatedPhantasmSpellProcedureExecution;
+  readonly saveGatedShapeShift: SaveGatedShapeShiftSpellProcedureExecution;
   readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;

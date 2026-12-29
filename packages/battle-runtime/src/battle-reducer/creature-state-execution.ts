@@ -444,6 +444,9 @@ export function combatantSnapshot(
   const awayPlace = awayFromBattlefieldPlace(combatant);
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
+    ...(combatant.trueForm === undefined
+      ? {}
+      : { trueFormOrigin: battleCreatureOriginSnapshot(combatant.trueForm) }),
     ...optionalProperty("summonerId", combatant.summoning?.summonerId),
     initiative: combatant.initiative,
     hp: combatant.hp,
@@ -496,7 +499,13 @@ type BattleCreatureOriginProjection =
 export function combatantOriginSnapshot(
   combatant: BattleCreatureState,
 ): BattleCreatureOriginProjection {
-  return Match.value(combatant.origin).pipe(
+  return battleCreatureOriginSnapshot(combatant);
+}
+
+function battleCreatureOriginSnapshot(source: {
+  readonly origin: BattleCreatureState["origin"];
+}): BattleCreatureOriginProjection {
+  return Match.value(source.origin).pipe(
     Match.when({ kind: "character" }, (origin) => ({
       kind: "character" as const,
       characterId: origin.characterId,

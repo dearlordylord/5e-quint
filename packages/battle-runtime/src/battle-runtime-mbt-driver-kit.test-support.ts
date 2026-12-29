@@ -11684,10 +11684,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
         Match.whenOr(
           { kind: "simultaneousEffectOrder" },
           { kind: "spellCurseChoice" },
+          { kind: "spellShapeShiftFormChoice" },
           { kind: "frightenedSourceSight" },
           () => {
             throw new Error(
-              "Generic battle runtime MBT leaves simultaneous effect order, curse choices, and Frightened source sight facts to their focused witnesses.",
+              "Generic battle runtime MBT leaves simultaneous effect order, curse and Beast form choices, and Frightened source sight facts to their focused witnesses.",
             );
           },
         ),
