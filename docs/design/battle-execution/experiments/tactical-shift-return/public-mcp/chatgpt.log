@@ -1,0 +1,19 @@
+server=bedr-offload-1 source=85895f5caa7b9fbab7bb45308e7a9276ac87742f snapshot=8dc59a83f3f4e228e49daf22b373450edb8ccf8a
+v22.22.2
+10.29.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:27:34Z holder: 2026-12-29T06:25:23Z pid=38384 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:27:35Z after 243ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+
+(node:50676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/tactical-shift-return-public.test.ts (2 tests | 1 skipped) 34617ms
+   ✓ chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing  34614ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  06:27:36
+   Duration  67.35s (transform 20.11s, setup 0ms, import 32.48s, tests 34.62s, environment 0ms)
+
+[offload] exit 0 after 71s on 16-core server
