@@ -1,0 +1,14 @@
+{
+  "extends": "/tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": [
+      "/tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime/node_modules/@types",
+      "/tmp/dnd-1349-trip-ray-rebuke-mbt/node_modules/@types"
+    ]
+  },
+  "include": [],
+  "files": [
+    "/tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime/src/trip-ray-rebuke.mbt.test.ts",
+    "/tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime/src/trip-ray-rebuke.test-support.ts"
+  ]
+}

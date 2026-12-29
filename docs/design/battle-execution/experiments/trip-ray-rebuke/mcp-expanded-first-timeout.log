@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mcp/packages/mcp
+
+(node:636866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/trip-ray-rebuke-public.test.ts (4 tests | 1 failed) 216946ms
+   × regular preserves Trip's damage response through a selected Core Ray and SQLite reopen 216929ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+Error: Test timed out in 90000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/trip-ray-rebuke-public.test.ts:51:42
+     49| } from "./trip-ray-rebuke-public.test-support.ts";
+     50|
+     51| test.each(["regular", "chatgpt"] as const)(
+       |                                          ^
+     52|   "%s preserves Trip's damage response through a selected Core Ray and…
+     53|   (surface) => playTripRayRebuke(surface, 0),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (4)
+   Start at  19:23:37
+   Duration  511.63s (transform 240.42s, setup 0ms, import 293.73s, tests 216.95s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-trip-ray-rebuke-mcp/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/trip-ray-rebuke-public.test.ts --bail=1 --maxWorkers=1
