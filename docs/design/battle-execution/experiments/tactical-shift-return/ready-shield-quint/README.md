@@ -52,3 +52,11 @@ The corrected model and driver also ran unchanged on Runtime `5c6fd34545862bf28c
 ## Candidate quality
 
 On combined input `6ab38f21b93e2f4dccb4618e1d6c948d487c379f`, focused type-aware lint and Prettier passed for the Quint driver. Battle Runtime package typecheck failed with TS2741 in `src/tactical-shift-core-return.test.ts:2238` and `:2324`. Both candidate fixture returns omit the required `wizardTurn`. The driver had no type diagnostics. [Locked ARM quality log](candidate-5a9-payments-quality.log)
+
+## Final candidate e4ae
+
+Exact Runtime and test fixtures at `e4ae26e1a4c9d60fe96786b15defc03eb4c00d90` were combined with the two unchanged `81a4a2eb6482f1893e72e8ff7cedce0826632b11` bridge files in `a9c275822d077d955978941b96d9a8a51bdd7610`. The only added or changed blobs are model `924deef431d948e4448f4a532a9444e2a12ebf3d` and driver `8b9e2f16b7e6d7ebc74949ce8f753a9fde1fd5af`.
+
+All eight traces passed with aarch64 Node 24.22.3 and the locked Rust backend, seed 1349, one trace and one sample per case. The six earlier traces matched 70 steps after initialization and the two Shield traces matched 12. Both branches retained the actual decision for total 14 across restore and stale-answer refusal, then answered it on the returned transaction. Free Shield raised AC 10 to 15, spent one free cast and one Reaction, missed the Ray, left Speed 30 and finished healing to 26 HP. Declining Shield preserved AC 10 and both ways to pay, left 14 HP and Speed 20 after 4 Cold, and offered Hellish Rebuke. Declining Rebuke finished healing to 22 HP. Both executed End Turn and advanced to the Druid. [ARM log](candidate-e4ae-arm.log) and [completed-trace receipt](candidate-e4ae-reach.jsonl)
+
+This run checks the selected Ready Ray inside Tactical Shift with actual Runtime operations. It exercises free-cast and decline, checks the spell-slot offer, and leaves spell-slot expenditure and other encounter paths outside these two traces.
