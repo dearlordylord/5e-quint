@@ -1,0 +1,37 @@
+diff --git a/packages/mcp/src/ordinary-move-core-ray-public.test.ts b/packages/mcp/src/ordinary-move-core-ray-public.test.ts
+index 1bc8770132..a77288bb29 100644
+--- a/packages/mcp/src/ordinary-move-core-ray-public.test.ts
++++ b/packages/mcp/src/ordinary-move-core-ray-public.test.ts
+@@ -2 +2 @@ import assert from "node:assert/strict";
+-import { combatantId } from "@dnd/battle-runtime";
++import { combatantD20ProficiencyBonus, combatantId } from "@dnd/battle-runtime";
+@@ -209,0 +210,4 @@ async function openMoveRay(table: Table, surface: Surface, path: string) {
++  expect(caster.origin.classLevels).toEqual([
++    { className: "wizard", level: 1 },
++  ]);
++  expect(combatantD20ProficiencyBonus(caster)).toBe(2);
+@@ -282 +286 @@ async function finishMoveRay(
+-  const cold = await reply(table, refused, "attackRoll", (hole) =>
++  const returned = await reply(table, refused, "attackRoll", (hole) =>
+@@ -285,3 +289 @@ async function finishMoveRay(
+-  expect(question(cold, "rolledDice").label).toBe("Spell damage (1d8-cold)");
+-  expectMover(cold, 16, 30, 10);
+-  const returned = await reply(table, cold, "rolledDice", () => dice([3]));
++  expect(envelope(returned).frontier.kind).toBe("acts");
+@@ -289 +291 @@ async function finishMoveRay(
+-  expectMover(returned, 13, 20, 10);
++  expectMover(returned, 16, 30, 10);
+@@ -299 +301 @@ async function finishMoveRay(
+-  const second = await moveThroughSpikes(table, 10);
++  const second = await moveThroughSpikes(table, 20);
+@@ -301 +303 @@ async function finishMoveRay(
+-  expectMover(second, 9, 20, 20);
++  expectMover(second, 12, 30, 20);
+@@ -307,2 +309,2 @@ async function finishMoveRay(
+-    hp: 9,
+-    movement: { speedFeet: 20 },
++    hp: 12,
++    movement: { speedFeet: 30 },
+@@ -311 +313 @@ async function finishMoveRay(
+-  expect((await characterSheet(table, moverId)).currentHp).toBe(9);
++  expect((await characterSheet(table, moverId)).currentHp).toBe(12);
