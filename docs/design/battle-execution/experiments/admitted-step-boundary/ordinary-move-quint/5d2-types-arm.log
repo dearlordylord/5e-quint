@@ -1,0 +1,15 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:21:25Z holder: 2026-12-29T14:19:52Z pid=1545616 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:21:26Z after 255ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-ordinary-move-quint/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/ordinary-move-spike-ray.mbt.test.ts(426,17): error TS2339: Property 'areaMovementDistanceDamage' does not exist on type 'BattleAllocatedSpellDamageRollHole | BattleAreaMovementDistanceDamageRollHole | BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole | ... 21 more ... | (... & ... 1 more ... & ...)'.
+  Property 'areaMovementDistanceDamage' does not exist on type 'BattleAllocatedSpellDamageRollHole'.
+/tmp/1349-ordinary-move-quint/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2
+[offload] exit 2 after 164s on 16-core server
+[offload] changed files brought back

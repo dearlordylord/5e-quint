@@ -1,0 +1,42 @@
+aarch64
+v24.22.3
+e2cfbf9c1eeda355ebf7b27dd806df585fdc492f
+5917906941d71d24d51e5d3d4b51bb1e36375b77
+4540d1b9b58f21edee3615bde58acaa388454dcc
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:36:30Z holder: 2026-12-29T14:34:10Z pid=1600256 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:36:30Z after 262ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-ordinary-move-quint-591/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[mbt-proof-check] waiting: pnpm at 2026-12-29T14:39:08Z holder: unknown
+[mbt-proof-check] acquired: pnpm at 2026-12-29T14:39:08Z after 268ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-ordinary-move-quint-591/packages/battle-runtime[39m
+
+[90mstderr[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[22m[39m[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache hit 25 ms, simulation 98 ms, replay 813 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+[90mstderr[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[22m[39m[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2263 ms, simulation 77 ms, replay 866 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ [32m✓[39m src/ordinary-move-spike-ray.mbt.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4149[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary) [33m 940[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild) [33m 3207[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:39:09
+[2m   Duration [22m 28.43s[2m (transform 17.17s, setup 0ms, import 24.09s, tests 4.15s, environment 0ms)[22m
+
+{"file":"packages/battle-runtime/src/ordinary-move-spike-ray.mbt.test.ts","actions":["initPrimary","initChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"],"reached":["initPrimary","castSpike","endDruid","readyRay","endRay","startFirst","enterFirst","rollFirstSpike","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"]}
+{"file":"packages/battle-runtime/src/ordinary-move-spike-ray.mbt.test.ts","actions":["initPrimary","initChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"],"reached":["initChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"]}
+4540d1b9b58f21edee3615bde58acaa388454dcc
+[offload] exit 0 after 188s on 16-core server
+[offload] changed files brought back
