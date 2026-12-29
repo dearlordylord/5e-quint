@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 298,
-    "covered": 281,
+    "total": 299,
+    "covered": 282,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 250,
+      "battle": 251,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 281,
+      "covered": 282,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 267,
+    "total": 268,
     "bySubject": {
-      "battle-hole-family": 139,
+      "battle-hole-family": 140,
       "battle-fill-kind": 81,
       "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 195,
+      "semantic-frontier": 196,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 72,
       "unsupported-dead-branch": 0
@@ -10686,6 +10686,39 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell's Cylinder keeps creatures of the chosen types out, or keeps them in, and gives them Disadvantage on attack rolls against the targets it protects, which they can't possess, charm or frighten; crossing it by magic takes a saving throw"
+    },
+    {
+      "id": "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/turn-end-ethereal-phase.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-turn-end-ethereal-phase"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
+        "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Blink",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell rolls a die at the end of each of its caster's turns, and on a high roll takes the caster to the Ethereal Plane, out of reach, until the start of its next turn or the end of the spell"
     }
   ],
   "battleHoleFrontier": [
@@ -13632,6 +13665,15 @@
       "id": "BattleCreatureTypeWardedAreaCrossingSavingThrowOutcomeHole",
       "reason": "Magic Circle's crossing save decides whether a creature the ward bars ends up on its other side. The table reports the attempt to teleport across; the warded area obligation owns whom the ward bars and what each outcome does.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleTurnEndEtherealPhaseRollHole",
+      "reason": "Blink's d6 at the end of its caster's turn decides whether the caster is on the Ethereal Plane until its next turn or the end of the spell. The space it returns to remains a table-owned boundary fact.",
+      "subject": "battle-hole-family"
     }
   ],
   "profileObligations": [
@@ -14938,6 +14980,10 @@
         "BATTLE.ATTACK.PROJECTILE_DEFLECTION"
       ],
       "profileId": "spell.invocation-wind-wall"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
+      "profileId": "spell.invocation-turn-end-ethereal-phase"
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
@@ -20206,6 +20252,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Models the caster's own turns under the spell: which turn ends roll, what the roll does to the plane it is on, its return as its next turn starts or as the spell ends, who can affect and perceive it meanwhile, and a Dispel Magic that reaches it.",
+      "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both halves of the d6, the return at the start of the next turn, ten rolls in one minute with the last one able to take the caster away until the minute ends, a second casting, a dead caster, reach and sight between the planes, and Dispel Magic only within reach.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of the caster between two other creatures, from a new casting and from one near the end of its minute: rolls, castings, Dispel Magic within and out of reach, and See Invisibility, checked against the Ethereal phase model through the acts that the battle offers. A fixed walk takes the caster away with the last roll and ends the minute.",
+      "obligationIds": ["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt carries shared rule-core facts for unit-feature.ability-check-ability-substitution without importing authored Unit catalog rows or battle-runtime reducers.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
@@ -23146,6 +23210,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
       "role": "semantic-core"
     },
     {
@@ -32105,6 +32179,27 @@
         "bool",
         "boolean-connective",
         "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
         "fold",
         "forall",
         "if-expression",
@@ -32920,6 +33015,7 @@
     "spell.invocation-spiritual-weapon-attack-proxy",
     "spell.invocation-suggested-activity",
     "spell.invocation-sunlight-emission",
+    "spell.invocation-turn-end-ethereal-phase",
     "spell.invocation-turn-start-poison-area",
     "spell.invocation-unhindered-movement",
     "spell.invocation-wall-area-save-damage",
