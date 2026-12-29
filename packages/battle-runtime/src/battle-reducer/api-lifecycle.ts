@@ -56,7 +56,10 @@ import {
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import { battleStatBlockProjectionFailureMessage } from "../stat-block-projection-failure.ts";
 
-import { characterSummonableCreatures } from "../character-summonable-creatures.ts";
+import {
+  characterSummonableCreatures,
+  spellcastingWithRunnableStatBlocks,
+} from "../character-summonable-creatures.ts";
 import {
   admitCharacterSpellInvocationBindings,
   bindSpellScopedClassFeatures,
@@ -1603,9 +1606,8 @@ function admitCharacterSpellExecution(input: {
         )[],
       ];
     } {
-  const spellcastingSource = initialAttunementSpellcastingSource(
-    input.combatant,
-    input.runtimeContext,
+  const spellcastingSource = spellcastingWithRunnableStatBlocks(
+    initialAttunementSpellcastingSource(input.combatant, input.runtimeContext),
   );
   const admitted = admittedSpellActs(
     input.combatant,

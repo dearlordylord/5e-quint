@@ -317,6 +317,10 @@ import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helper
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
+import {
+  creatureWithoutOrdersSubjectIssue,
+  resolveOrderSummonedCreatures,
+} from "./summoned-creature-orders.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
@@ -1488,6 +1492,13 @@ function uncommittedBattleSubjectAdmissionResult(
   if (rolledTurnBehaviorIssue !== null) {
     return invalidResult(input.state, "staleSubject", rolledTurnBehaviorIssue);
   }
+  const withoutOrdersIssue = creatureWithoutOrdersSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (withoutOrdersIssue !== null) {
+    return invalidResult(input.state, "staleSubject", withoutOrdersIssue);
+  }
   if (
     battleSubjectInterdictedByMagicSuppressionEmanation(
       input.state,
@@ -2063,6 +2074,9 @@ function resolveBattleSubjectAfterD20TestRerolls(
       return Match.value(subject).pipe(
         Match.when({ command: "dealPhantasmDamage" }, (damage) =>
           resolveDealPhantasmDamage({ ...input, subject: damage }),
+        ),
+        Match.when({ command: "orderSummonedCreatures" }, (orders) =>
+          resolveOrderSummonedCreatures({ ...input, subject: orders }),
         ),
         Match.when({ command: "grantedAreaSaveDamageAction" }, (areaDamage) =>
           resolveGrantedAreaSaveDamageActionCommand({

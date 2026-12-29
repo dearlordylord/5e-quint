@@ -906,6 +906,12 @@ export function spellProcedureExecution(
         summoning: value.summoning,
         ...projectCastingFacts(value),
       }),
+      creatureReanimation: (value) => ({
+        procedure: value.procedure,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        reanimation: value.reanimation,
+        ...projectCastingFacts(value),
+      }),
       accompaniedTeleportation: (value) => ({
         procedure: value.procedure,
         teleportation: value.teleportation,

@@ -2,12 +2,16 @@ import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { Match } from "effect";
 import {
+  d20Roll,
   movementFeet,
   PositiveInteger,
   type DamageType,
+  type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type { Ability, Size } from "@dnd/surface/surface/types";
 import { expect } from "vitest";
+import { battleAmmunitionStock } from "./battle-ammunition.ts";
+import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 import {
   type BattleActiveEffect,
   type BattleD20TestRoll,
@@ -801,6 +805,77 @@ export function summonedCreaturePlacementFill(
       distanceFeet: movementFeet(5),
       occupancy: "unoccupied",
       ...value,
+    },
+  };
+}
+
+type ReanimatedCreaturesFill = Extract<
+  BattleFill,
+  { readonly kind: "reanimatedCreatures" }
+>;
+
+/**
+ * One creature of each given form from remains 5 feet away that only the table
+ * knows, with a quiver for each form that needs one, and a 10 on each
+ * Initiative roll.
+ */
+export function reanimatedCreaturesFill(
+  hole: Extract<BattleHole, { readonly kind: "reanimatedCreatures" }>,
+  creatures: ReadonlyNonEmptyArray<
+    Partial<
+      Omit<ReanimatedCreaturesFill["value"]["creatures"][number], "formOrdinal">
+    > & { readonly formOrdinal: number }
+  >,
+  value: Partial<ReanimatedCreaturesFill["value"]> = {},
+): ReanimatedCreaturesFill {
+  const formsMade = hole.forms.filter((form) =>
+    creatures.some(({ formOrdinal }) => formOrdinal === form.formOrdinal),
+  );
+  const [firstForm = hole.forms[0], ...otherForms] = formsMade;
+  const rolled = ({ formOrdinal }: (typeof hole.forms)[number]) => ({
+    formOrdinal,
+    d20: d20Roll(10),
+  });
+  return {
+    kind: "reanimatedCreatures",
+    holeId: hole.holeId,
+    value: {
+      creatures: mapReadonlyNonEmptyArray(
+        creatures,
+        ({ formOrdinal, ...creature }, index) => ({
+          combatantId: combatantId(`reanimated-creature-${index + 1}`),
+          formOrdinal: PositiveInteger(formOrdinal),
+          remains: { kind: "otherRemains" },
+          distanceFeet: movementFeet(5),
+          ammunitionStocks: (
+            hole.forms.find((form) => form.formOrdinal === formOrdinal)
+              ?.ammunitionKinds ?? []
+          ).map((ammunition) => battleAmmunitionStock(ammunition, 20)),
+          ...creature,
+        }),
+      ),
+      initiativeRolls: [rolled(firstForm), ...otherForms.map(rolled)],
+      ...value,
+    },
+  };
+}
+
+/** Orders for each of these creatures, 5 feet from the one who gives them. */
+export function summonedCreatureOrdersFill(
+  hole: Extract<BattleHole, { readonly kind: "summonedCreatureOrders" }>,
+  creatureIds: ReadonlyNonEmptyArray<CombatantId>,
+  orders: "nextTurn" | "untilComplete",
+  distanceFeet = 5,
+): Extract<BattleFill, { readonly kind: "summonedCreatureOrders" }> {
+  return {
+    kind: "summonedCreatureOrders",
+    holeId: hole.holeId,
+    value: {
+      creatures: mapReadonlyNonEmptyArray(creatureIds, (id) => ({
+        combatantId: id,
+        distanceFeet: movementFeet(distanceFeet),
+      })),
+      orders,
     },
   };
 }

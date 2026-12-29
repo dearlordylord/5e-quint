@@ -215,6 +215,14 @@ export const FORCED_MOVEMENT_INSTRUCTIONS = [
   PUSH_REQUEST_INSTRUCTION,
 ] as const;
 
+/** SRD 5.2.1 "Animate Dead" (ASSUMPTIONS A216). */
+export const REANIMATED_CREATURES_INSTRUCTION =
+  "For a reanimatedCreatures hole, a spell makes creatures out of remains. value.creatures has one entry for each creature the caster makes, at most hole.maxCreatures in all, of one form or several. Its combatantId is a new combatant id of the table's choosing, that no creature in the battle has. Its formOrdinal is that of the entry of hole.forms whose remains (bones or corpse) lie there. Its remains is {kind: combatantBody, combatantId} for a body in hole.bodyChoices, which are corpses, or {kind: otherRemains} for a pile of bones or another corpse of a Small or Medium Humanoid. Its distanceFeet is the distance of the remains from the caster, at most hole.rangeFeet. Its ammunitionStocks gives {ammunition, remaining} for each of the form's ammunitionKinds, or is []. value.initiativeRolls has {formOrdinal, d20} once for each form made: the bare d20, to which the engine adds initiativeModifier.";
+
+/** SRD 5.2.1 "Animate Dead" (ASSUMPTIONS A216). */
+export const SUMMONED_CREATURE_ORDERS_INSTRUCTION =
+  "For a summonedCreatureOrders hole, a creature gives orders to creatures that its spell made. value.creatures names each one that gets them, from hole.creatureChoices, with distanceFeet, its distance from the creature that gives them, at most the choice's withinFeet. value.orders is nextTurn for what they do on their next turn alone, or untilComplete for a general order that stands until another replaces it. They replace earlier orders. A creature without orders Dodges on its turn and moves only to avoid harm.";
+
 /** SRD 5.2.1 "Find Steed". */
 export const SUMMONED_CREATURE_INSTRUCTION =
   "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. The creature then has its own turn, directly after its caster's.";
@@ -244,3 +252,10 @@ export const WALK_INSTRUCTIONS: readonly string[] = [
   GRANTED_FLIGHT_END_INSTRUCTION,
   FALL_DAMAGE_LANDING_INSTRUCTION,
 ];
+
+/** What fill_battle_hole says about the creatures that spells bring or make. */
+export const SUMMONED_CREATURES_INSTRUCTIONS = [
+  SUMMONED_CREATURE_INSTRUCTION,
+  REANIMATED_CREATURES_INSTRUCTION,
+  SUMMONED_CREATURE_ORDERS_INSTRUCTION,
+] as const;

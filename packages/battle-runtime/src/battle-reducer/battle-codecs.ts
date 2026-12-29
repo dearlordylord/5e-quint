@@ -264,6 +264,7 @@ import {
   DifficultyClass,
   MovementFeet,
   PositiveIntegerSchema,
+  SPELL_REANIMATION_FORM_FIELDS,
   SpellCreatureSummoningFormsSchema,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
@@ -285,6 +286,7 @@ import {
   WEAPON_CHANGE_AFTER_ATTACK_STATES,
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   BATTLE_CREATURE_AWAY_PLACES,
+  SUMMONED_CREATURE_ORDERS_STATUSES,
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
   FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
@@ -410,6 +412,17 @@ const InitiativeScoreSchema = Schema.Number.pipe(
   Schema.brand("Integer"),
   Schema.brand("Initiative"),
   Schema.brand("InitiativeScore"),
+);
+const BattleAmmunitionStocksSchema = Schema.Array(
+  Schema.Struct({
+    ammunition: AmmunitionKindSchema,
+    magic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
+    remaining: ResourceCount,
+  }),
+);
+const IntegerSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt()),
+  Schema.brand("Integer"),
 );
 const BattleCompanionHitPointsSchema = Schema.Struct({
   currentHp: PositiveHpSchema,
@@ -4998,6 +5011,36 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("reanimatedCreatures"),
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    summonerId: CombatantId,
+    rangeFeet: MovementFeet,
+    maxCreatures: PositiveIntegerSchema,
+    forms: Schema.NonEmptyArray(
+      Schema.Struct({
+        ...SPELL_REANIMATION_FORM_FIELDS,
+        initiativeModifier: IntegerSchema,
+        ammunitionKinds: Schema.Array(AmmunitionKindSchema),
+      }),
+    ),
+    bodyChoices: Schema.Array(CombatantId),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("summonedCreatureOrders"),
+    summonerId: CombatantId,
+    creatureChoices: Schema.NonEmptyArray(
+      Schema.Struct({
+        combatantId: CombatantId,
+        withinFeet: MovementFeet,
+        orders: Schema.Literals(SUMMONED_CREATURE_ORDERS_STATUSES),
+      }),
+    ),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     ...BattleDamageTakenReactionRequestsFields,
     kind: Schema.Literal("accompaniedTeleportation"),
     sourceProcedureRef: BattleProcedureExecutionRef,
@@ -7292,6 +7335,43 @@ const battleFillUnionSchema = () =>
       }),
     }),
     Schema.Struct({
+      kind: Schema.Literal("reanimatedCreatures"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        creatures: Schema.NonEmptyArray(
+          Schema.Struct({
+            combatantId: CombatantId,
+            formOrdinal: PositiveIntegerSchema,
+            remains: Schema.Union([
+              Schema.Struct({
+                kind: Schema.Literal("combatantBody"),
+                combatantId: CombatantId,
+              }),
+              Schema.Struct({ kind: Schema.Literal("otherRemains") }),
+            ]),
+            distanceFeet: MovementFeet,
+            ammunitionStocks: BattleAmmunitionStocksSchema,
+          }),
+        ),
+        initiativeRolls: Schema.NonEmptyArray(
+          Schema.Struct({ formOrdinal: PositiveIntegerSchema, d20: D20Roll }),
+        ),
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("summonedCreatureOrders"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        creatures: Schema.NonEmptyArray(
+          Schema.Struct({
+            combatantId: CombatantId,
+            distanceFeet: MovementFeet,
+          }),
+        ),
+        orders: Schema.Literals(["nextTurn", "untilComplete"]),
+      }),
+    }),
+    Schema.Struct({
       kind: Schema.Literal("spatialMeleeSpellAttackProxyPosition"),
       holeId: BattleHoleIdSchema,
       value: Schema.Union([
@@ -8101,11 +8181,6 @@ const StatBlockSpellcastingSpellSaveDcSchema = Schema.Number.pipe(
   Schema.brand("PositiveInteger"),
 );
 
-const StatBlockSpellcastingAttackBonusSchema = Schema.Number.pipe(
-  Schema.check(Schema.isInt()),
-  Schema.brand("Integer"),
-);
-
 const StatBlockSpellcastingGroupSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("at_will"),
@@ -8153,7 +8228,7 @@ const StatBlockSpellcastingProcedureSchema = Schema.Struct({
   procedureOrdinal: StatBlockProcedureOrdinalSchema,
   ability: AbilitySchema,
   spellSaveDc: Schema.optionalKey(StatBlockSpellcastingSpellSaveDcSchema),
-  spellAttackBonus: Schema.optionalKey(StatBlockSpellcastingAttackBonusSchema),
+  spellAttackBonus: Schema.optionalKey(IntegerSchema),
   components: Schema.optionalKey(
     Schema.Struct({
       v: Schema.Boolean,
@@ -8900,14 +8975,6 @@ const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
   ]),
 });
 
-const BattleAmmunitionStocksSchema = Schema.Array(
-  Schema.Struct({
-    ammunition: AmmunitionKindSchema,
-    magic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
-    remaining: ResourceCount,
-  }),
-);
-
 const StatBlockBattleCreatureOriginSnapshotSchema = Schema.Struct({
   kind: Schema.Literal("statBlock"),
   statBlockId: StatBlockId,
@@ -8928,6 +8995,10 @@ const BattleActiveEffectOccurrenceLocationSchema = Schema.Union([
 const BattleCreatureSnapshotCommonFields = {
   combatantId: CombatantId,
   summonerId: Schema.optionalKey(CombatantId),
+  orders: Schema.optionalKey(
+    Schema.Literals(SUMMONED_CREATURE_ORDERS_STATUSES),
+  ),
+  bodyReanimated: Schema.optionalKey(Schema.Literal(true)),
   initiative: InitiativeScoreSchema,
   hp: HpSchema,
   maxHp: HpSchema,
@@ -10844,6 +10915,10 @@ function serializedBattleHoleExecutionReferences(
       summonedCreaturePlacement: (value) => [
         source(value.sourceProcedureRef, value.summonerId),
       ],
+      reanimatedCreatures: (value) => [
+        source(value.sourceProcedureRef, value.summonerId),
+      ],
+      summonedCreatureOrders: () => [],
       accompaniedTeleportation: (value) => [
         source(value.sourceProcedureRef, value.actorId),
       ],
@@ -11150,6 +11225,7 @@ function serializedRuntimeCommandReferencePolicy(
       endPersistentAreaTraitForEnvironment: actorOwned,
       endBurningForEnvironment: actorOwned,
       dealPhantasmDamage: actorOwned,
+      orderSummonedCreatures: actorOwned,
       detachFromCreature: actorOwned,
       endAttachment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,

@@ -16711,11 +16711,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 1
+                      "count": 1,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 1
+                      "count": 1,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -16724,11 +16726,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 3
+                      "count": 3,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -16737,11 +16741,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 5
+                      "count": 5,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 5
+                      "count": 5,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -16750,11 +16756,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 7
+                      "count": 7,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 7
+                      "count": 7,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -16763,11 +16771,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 9
+                      "count": 9,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 9
+                      "count": 9,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -16776,11 +16786,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 11
+                      "count": 11,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 11
+                      "count": 11,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -16789,11 +16801,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 13
+                      "count": 13,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 13
+                      "count": 13,
+                      "remains": "corpse"
                     }
                   ]
                 }
@@ -17213,7 +17227,8 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -17222,7 +17237,8 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 4
+                      "count": 4,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -17231,15 +17247,18 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 5
+                      "count": 5,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_ghast",
-                      "count": 2
+                      "count": 2,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_wight",
-                      "count": 2
+                      "count": 2,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -17248,19 +17267,23 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 6
+                      "count": 6,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_ghast",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_wight",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_mummy",
-                      "count": 2
+                      "count": 2,
+                      "remains": "corpse"
                     }
                   ]
                 }
@@ -129629,11 +129652,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 1
+                      "count": 1,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 1
+                      "count": 1,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129642,11 +129667,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 3
+                      "count": 3,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129655,11 +129682,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 5
+                      "count": 5,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 5
+                      "count": 5,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129668,11 +129697,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 7
+                      "count": 7,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 7
+                      "count": 7,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129681,11 +129712,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 9
+                      "count": 9,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 9
+                      "count": 9,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129694,11 +129727,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 11
+                      "count": 11,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 11
+                      "count": 11,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129707,11 +129742,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 13
+                      "count": 13,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 13
+                      "count": 13,
+                      "remains": "corpse"
                     }
                   ]
                 }
@@ -129768,7 +129805,8 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129777,7 +129815,8 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 4
+                      "count": 4,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129786,15 +129825,18 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 5
+                      "count": 5,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_ghast",
-                      "count": 2
+                      "count": 2,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_wight",
-                      "count": 2
+                      "count": 2,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -129803,19 +129845,23 @@
                   "options": [
                     {
                       "monsterId": "stat_block_ghoul",
-                      "count": 6
+                      "count": 6,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_ghast",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_wight",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     },
                     {
                       "monsterId": "stat_block_mummy",
-                      "count": 2
+                      "count": 2,
+                      "remains": "corpse"
                     }
                   ]
                 }
@@ -275828,11 +275874,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 1
+                      "count": 1,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 1
+                      "count": 1,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -275841,11 +275889,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 3
+                      "count": 3,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 3
+                      "count": 3,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -275854,11 +275904,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 5
+                      "count": 5,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 5
+                      "count": 5,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -275867,11 +275919,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 7
+                      "count": 7,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 7
+                      "count": 7,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -275880,11 +275934,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 9
+                      "count": 9,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 9
+                      "count": 9,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -275893,11 +275949,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 11
+                      "count": 11,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 11
+                      "count": 11,
+                      "remains": "corpse"
                     }
                   ]
                 },
@@ -275906,11 +275964,13 @@
                   "options": [
                     {
                       "monsterId": "stat_block_skeleton",
-                      "count": 13
+                      "count": 13,
+                      "remains": "bones"
                     },
                     {
                       "monsterId": "stat_block_zombie",
-                      "count": 13
+                      "count": 13,
+                      "remains": "corpse"
                     }
                   ]
                 }

@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/animate-dead-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "animate_dead",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

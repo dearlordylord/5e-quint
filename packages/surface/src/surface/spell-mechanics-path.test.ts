@@ -38,6 +38,7 @@ import {
   spellOngoingSpecialFunctionSpellEndingPath,
   spellOngoingSpecialFunctionTargetPath,
   spellRelevantEffectProtectionOutcomePath,
+  spellReanimationPath,
   spellSpawnedCreatureControlPath,
   spellSpawnedCreatureDismissalPath,
   spellSpawnedCreaturePath,
@@ -231,6 +232,15 @@ describe("spell mechanics paths", () => {
       [spellSpawnedCreaturePath(), "recordMechanics/effect:1"],
       [spellSpawnedCreatureControlPath(), "recordMechanics/procedure:1"],
       [spellSpawnedCreatureDismissalPath(), "recordMechanics/effect:2"],
+    ]);
+  });
+
+  test("builds reanimation coordinates", () => {
+    expectBranchCoordinates([
+      [spellReanimationPath("remains"), "recordMechanics/procedure:1"],
+      [spellReanimationPath("creatures"), "recordMechanics/effect:1"],
+      [spellReanimationPath("control"), "recordMechanics/procedure:2"],
+      [spellReanimationPath("controlRenewal"), "recordMechanics/effect:2"],
     ]);
   });
 

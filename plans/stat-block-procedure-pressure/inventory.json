@@ -44732,7 +44732,7 @@
           "kind": "spellReference",
           "restrictionPresence": "absent"
         },
-        "failedFacts": ["unsupportedProfile"]
+        "failedFacts": ["missingChildProcedureOwner"]
       },
       "witness": {
         "recordOrdinal": 225,
@@ -49615,7 +49615,7 @@
           "kind": "spellReference",
           "restrictionPresence": "absent"
         },
-        "failedFacts": ["unsupportedProfile"]
+        "failedFacts": ["missingChildProcedureOwner"]
       },
       "witness": {
         "recordOrdinal": 241,
@@ -71837,6 +71837,63 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"failedFacts\":[\"missingChildProcedureOwner\"],\"kind\":\"missingOwner\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"absent\"}},\"kind\":\"spellReference\",\"structuralShape\":\"{}\"}",
+      "kind": "spellReference",
+      "structuralShape": "{}",
+      "disposition": {
+        "kind": "missingOwner",
+        "surfaceShape": {
+          "kind": "spellReference",
+          "restrictionPresence": "absent"
+        },
+        "failedFacts": ["missingChildProcedureOwner"]
+      },
+      "occurrenceCount": 2,
+      "statBlockCount": 2,
+      "memberRowIds": [
+        "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+        "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 225,
+          "statBlockId": "stat_block_lich",
+          "statBlockName": "Lich",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10623,
+            "lastLine": 10727
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 4,
+            "groupOrdinal": 2,
+            "spellOrdinal": 1
+          }
+        },
+        {
+          "recordOrdinal": 241,
+          "statBlockId": "stat_block_mummy_lord",
+          "statBlockName": "Mummy Lord",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 11952,
+            "lastLine": 12058
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 5,
+            "groupOrdinal": 2,
+            "spellOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"failedFacts\":[\"missingDefinition\"],\"kind\":\"missingOwner\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"absent\"}},\"kind\":\"spellReference\",\"structuralShape\":\"{}\"}",
       "kind": "spellReference",
       "structuralShape": "{}",
@@ -72518,8 +72575,8 @@
         },
         "failedFacts": ["unsupportedProfile"]
       },
-      "occurrenceCount": 169,
-      "statBlockCount": 45,
+      "occurrenceCount": 167,
+      "statBlockCount": 44,
       "memberRowIds": [
         "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":2}",
@@ -72624,7 +72681,6 @@
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":7}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":8}",
-        "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":3}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":3,\"spellOrdinal\":1}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":3,\"spellOrdinal\":3}",
@@ -72639,7 +72695,6 @@
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":8}",
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":3}",
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":4}",
-        "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-256:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
@@ -88834,9 +88889,9 @@
         "restrictionPresence": "absent"
       },
       "failedFacts": ["unsupportedProfile"],
-      "occurrenceCount": 169,
-      "statBlockCount": 45,
-      "pressureScore": 214,
+      "occurrenceCount": 167,
+      "statBlockCount": 44,
+      "pressureScore": 211,
       "memberRowIds": [
         "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-41:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":2}",
@@ -88941,7 +88996,6 @@
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":7}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":8}",
-        "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":3}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":3,\"spellOrdinal\":1}",
         "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":3,\"spellOrdinal\":3}",
@@ -88956,7 +89010,6 @@
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":8}",
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":3}",
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":4}",
-        "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-256:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
@@ -89467,6 +89520,61 @@
     },
     {
       "rank": 7,
+      "structuralKey": "{\"failedFacts\":[\"missingChildProcedureOwner\"],\"occurrenceKind\":\"spellReference\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"absent\"}}",
+      "occurrenceKind": "spellReference",
+      "surfaceShape": {
+        "kind": "spellReference",
+        "restrictionPresence": "absent"
+      },
+      "failedFacts": ["missingChildProcedureOwner"],
+      "occurrenceCount": 2,
+      "statBlockCount": 2,
+      "pressureScore": 4,
+      "memberRowIds": [
+        "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
+        "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 225,
+          "statBlockId": "stat_block_lich",
+          "statBlockName": "Lich",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10623,
+            "lastLine": 10727
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 4,
+            "groupOrdinal": 2,
+            "spellOrdinal": 1
+          }
+        },
+        {
+          "recordOrdinal": 241,
+          "statBlockId": "stat_block_mummy_lord",
+          "statBlockName": "Mummy Lord",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 11952,
+            "lastLine": 12058
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 5,
+            "groupOrdinal": 2,
+            "spellOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "rank": 8,
       "structuralKey": "{\"failedFacts\":[\"unsupportedStandardAction\"],\"occurrenceKind\":\"procedure\",\"surfaceShape\":{\"kind\":\"procedure\",\"procedureKind\":\"action_option\"}}",
       "occurrenceKind": "procedure",
       "surfaceShape": { "kind": "procedure", "procedureKind": "action_option" },
@@ -89514,7 +89622,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "structuralKey": "{\"failedFacts\":[\"missingCasterSaveDc\"],\"occurrenceKind\":\"spellReference\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"absent\"}}",
       "occurrenceKind": "spellReference",
       "surfaceShape": {
@@ -89550,7 +89658,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "structuralKey": "{\"failedFacts\":[\"missingDefinition\"],\"occurrenceKind\":\"spellReference\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"absent\"}}",
       "occurrenceKind": "spellReference",
       "surfaceShape": {
@@ -89586,7 +89694,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "structuralKey": "{\"failedFacts\":[\"unsupportedDeathAftermath\"],\"occurrenceKind\":\"spellReference\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"absent\"}}",
       "occurrenceKind": "spellReference",
       "surfaceShape": {
@@ -91336,7 +91444,7 @@
     {
       "rowId": "stat-block-225:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
       "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
+      "profileStatus": "profiled",
       "groupKind": "limited",
       "section": "actions",
       "hasCastAtLevel": false,
@@ -91666,7 +91774,7 @@
     {
       "rowId": "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
       "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
+      "profileStatus": "profiled",
       "groupKind": "limited",
       "section": "actions",
       "hasCastAtLevel": false,
@@ -95452,10 +95560,10 @@
       "distinctDefinitionCount": 102,
       "unresolvedDefinitionCount": 0,
       "definitionStatus": { "shipped": 296, "unresolved": 0 },
-      "profileStatus": { "profiled": 125, "unprofiled": 171 },
+      "profileStatus": { "profiled": 127, "unprofiled": 169 },
       "primaryPartition": {
-        "shippedProfiled": 125,
-        "shippedUnprofiled": 171,
+        "shippedProfiled": 127,
+        "shippedUnprofiled": 169,
         "unresolved": 0
       },
       "facets": { "longCasting": 37, "shippedConcentration": 134 }

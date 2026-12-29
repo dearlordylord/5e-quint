@@ -112,6 +112,8 @@ const RUNTIME_NEEDS = {
   creatureTypeWardedAreaCrossingSave: "crossing",
   // The phantasm is in the creature's mind, on its side of the barrier.
   dealPhantasmDamage: null,
+  // The question leaves out the creatures behind a barrier.
+  orderSummonedCreatures: null,
   // The damage follows from a hit that reached the creature.
   resolveMeleeHitRetaliatoryDamage: null,
   creatureFalls: null,

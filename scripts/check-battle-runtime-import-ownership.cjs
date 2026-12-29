@@ -139,6 +139,7 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID",
       "PointPoolResource",
       "Range",
+      "ReanimatedRemains",
       "SKILLS",
       "SixAbilityScores",
       "Size",

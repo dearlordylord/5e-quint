@@ -2,6 +2,25 @@
 
 ## 0.2.0 — unreleased
 
+- Animate Dead runs in battle, through a new spell procedure,
+  `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
+  `reanimatedCreatures`: name each new creature with an id of your own, its form,
+  its remains (`combatantBody` for a body in the hole's `bodyChoices`, else
+  `otherRemains`), their distance and the ammunition it needs, and give one bare
+  d20 for each form in `initiativeRolls`. The creatures join on their own
+  Initiative. The new command `orderSummonedCreatures` (MCP tool
+  `order_creatures`) spends the caster's Bonus Action and asks
+  `summonedCreatureOrders`: which creatures get orders, and whether these last for
+  the `nextTurn` or `untilComplete`. A creature without orders Dodges by itself as
+  its turn starts and is offered only its movement. Snapshots show `orders`, and
+  `bodyReanimated` on a dead creature whose body was used. The readings are in
+  ASSUMPTIONS A216.
+- A character's spellcasting can carry `summonableStatBlocks`, the Stat Blocks
+  that its spells name. A character built from a build or sheet gets them from the
+  Stat Block catalog. A host that builds the spellcasting itself adds the Skeleton
+  and the Zombie, or the battle doesn't offer Animate Dead.
+- The Surface records of Animate Dead and Create Undead name the `remains` that
+  each creature is made from, `bones` or `corpse`.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction

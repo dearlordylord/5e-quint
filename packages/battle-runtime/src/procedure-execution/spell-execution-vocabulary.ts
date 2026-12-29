@@ -17,7 +17,12 @@ import type {
   Size,
   SpellSlotLevel,
 } from "@dnd/shared/types";
-import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
+import type {
+  Ability,
+  DamageType,
+  DiceExpr,
+  ReanimatedRemains,
+} from "@dnd/surface/surface/types";
 import type {
   BattleActiveEffect,
   BattleSpellActiveEffectTemplate,
@@ -67,6 +72,21 @@ export type SpellCreatureSummoning = {
     readonly size: Size;
   }>;
   readonly departure: SummonedCreatureDeparture;
+};
+
+/** A spell that makes creatures with a Stat Block out of the remains of others. */
+export type SpellCreatureReanimation = {
+  /** How far from the caster the remains can lie. */
+  readonly rangeFeet: MovementFeet;
+  /** How many creatures one casting makes at most, each from its own remains. */
+  readonly maxCreatures: PositiveInteger;
+  /** What becomes of each kind of remains, in the order the spell lists them. */
+  readonly forms: ReadonlyNonEmptyArray<{
+    readonly formOrdinal: PositiveInteger;
+    readonly remains: ReanimatedRemains;
+  }>;
+  /** How near its summoner has to be to give such a creature orders. */
+  readonly ordersWithinFeet: MovementFeet;
 };
 
 export type BattleLightEmission =

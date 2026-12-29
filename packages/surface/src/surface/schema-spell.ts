@@ -9153,9 +9153,13 @@ export const ReanimationCreatureCount = PositiveIntegerSchema.pipe(
 );
 export type ReanimationCreatureCount = typeof ReanimationCreatureCount.Type;
 
+/** What a reanimated creature is made from, of the remains the spell targets. */
+export const ReanimatedRemainsSchema = Schema.Literals(["bones", "corpse"]);
+
 export const ReanimationSlotOptionSchema = Schema.Struct({
   monsterId: surfaceStatBlockDependency(Schema.String, "monster-reference"),
   count: ReanimationCreatureCount,
+  remains: ReanimatedRemainsSchema,
 });
 
 export const ReanimationSlotEntrySchema = Schema.Struct({

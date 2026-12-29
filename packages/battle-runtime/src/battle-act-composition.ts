@@ -1660,6 +1660,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   endPersistentAreaTraitForEnvironment: "Disperse Area",
   endBurningForEnvironment: "Fire Goes Out",
   dealPhantasmDamage: "Phantasm Deals Damage",
+  orderSummonedCreatures: "Order Your Creatures",
   endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
   completeSuggestedActivity: "Suggested Activity Completed",

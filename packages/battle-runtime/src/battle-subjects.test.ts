@@ -327,6 +327,7 @@ describe("BattleSubject identity", () => {
       endPersistentAreaTraitForEnvironment: { areaId },
       endBurningForEnvironment: { targetId },
       dealPhantasmDamage: { targetId },
+      orderSummonedCreatures: {},
       linkedDefenseResistanceDamageShareSeparation: { effectRef, targetId },
       completeSuggestedActivity: { effectRef, targetId },
       fixedCostMovementReplacement: { effectRef },

@@ -43,7 +43,7 @@ export function traceReanimatedCreature(
   for (const entry of m.menu) {
     const chzId = ids("chz");
     const opts = entry.options
-      .map((o) => `${o.count}× ${o.monsterId}`)
+      .map((o) => `${o.count}× ${o.monsterId} (${o.remains})`)
       .join(" | ");
     nodes.push({
       id: chzId,

@@ -322,6 +322,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the active combatant has the phantasm of its spell deal its damage to the creature that perceives it, once on each of the caster's turns. It takes no action. The table says whether the phantasm is a dangerous creature or a hazard, and how far the target is from it.",
   },
+  order_creatures: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant takes a Bonus Action to give orders to the creatures that its spell made (Animate Dead). The orders are for their next turn, or stand until others replace them. Without orders such a creature Dodges and moves only to avoid harm.",
+  },
   stand_up: {
     family: "battleActions",
     description:

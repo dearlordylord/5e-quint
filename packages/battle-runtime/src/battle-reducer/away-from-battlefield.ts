@@ -56,9 +56,9 @@ export function combatantIsAwayFromBattlefield(
 }
 
 /**
- * Whether the creature is away, or a spell brought it and its stay has ended. It
- * is gone from that moment, and leaves the battle once every open procedure is
- * over.
+ * Whether the creature is away, its body became another creature, or a spell
+ * brought it and its stay has ended. That last one is gone from that moment, and
+ * leaves the battle once every open procedure is over.
  */
 export function combatantIsOffBattlefield(
   state: CombatantsBattle,
@@ -66,6 +66,7 @@ export function combatantIsOffBattlefield(
 ): boolean {
   return (
     combatantIsAwayFromBattlefield(combatant) ||
+    combatant.bodyReanimated === true ||
     summonedCreatureIsLeaving(state, combatant)
   );
 }
@@ -233,6 +234,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   grantedAreaSaveDamageAction: false,
   // The phantasm is in the target's mind, but the caster has to be there.
   dealPhantasmDamage: false,
+  orderSummonedCreatures: false,
   replaceSelfTransformationMode: false,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

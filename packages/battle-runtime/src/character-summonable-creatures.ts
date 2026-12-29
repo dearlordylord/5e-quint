@@ -1,9 +1,12 @@
 import { statBlockId } from "@dnd/shared/game-facts";
-import type { SpellRecord } from "@dnd/surface/surface/types";
-import { Result } from "effect";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
+import type { SpellMechanics, SpellRecord } from "@dnd/surface/surface/types";
+import { Option, Result } from "effect";
 
 import type {
   SpellPresentationSource,
+  BattleStatBlockPresentationSource,
   SummonableCreaturePresentations,
 } from "./battle-runtime-context.ts";
 import type { SummonableCreatures } from "./character-battle-resource-execution.ts";
@@ -11,8 +14,10 @@ import {
   effectiveCharacterBattlePreparedSpells,
   type CharacterBattleSpellcastingState,
 } from "./character-battle-resources.ts";
-import type { CombatantId } from "./identity.ts";
+import { combatantId, type CombatantId } from "./identity.ts";
 import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
+import type { SummoningCast } from "./procedure-execution/spell-execution-vocabulary.ts";
+import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import { admitStatBlockCombatantTemplate } from "./stat-block-combatant-admission.ts";
 import type { BattleStatBlockExecutionSource } from "./stat-block-execution-state.ts";
 import { spellPrintsItsCreature } from "./summonable-creature-mechanics.ts";
@@ -31,41 +36,118 @@ export function characterSummonableCreatures(input: {
   readonly presentations: readonly SummonableCreaturePresentations[];
 } {
   const summonable = input.spells.flatMap(({ procedureRef, invocation }) => {
-    if (invocation.procedure !== "creatureSummoning") return [];
-    const { spell, summoningCast } = invocation;
-    const mechanics = authoredSpells(input.spellcasting).find(
-      ({ id }) => id === spell.id,
-    )?.mechanics;
-    const projections =
-      mechanics?.family === "spawned_creature" &&
-      spellPrintsItsCreature(mechanics)
-        ? summonableCreatureProjections(mechanics, summoningCast)
-        : null;
-    /* v8 ignore next 4 -- @preserve -- Internal invariant: the spell was admitted from this source, with each creature it prints. */
-    if (projections === null)
-      throw new Error(
-        "A summoning spell prints creatures that battle can run.",
-      );
-    // The spell prints the Stat Block, so its id names both.
-    return [{ procedureRef, id: statBlockId(spell.id), projections }];
+    const statBlocks = summonableStatBlocks(invocation, input.spellcasting);
+    return statBlocks === null ? [] : [{ procedureRef, statBlocks }];
   });
   return {
-    summonableCreatures: summonable.map(
-      ({ procedureRef, id, projections }) => ({
-        procedureRef,
-        templates: mapReadonlyNonEmptyArray(projections, ({ runtime }) =>
-          combatantTemplate({ ...runtime, id }, input.summonerId),
-        ),
-      }),
-    ),
-    presentations: summonable.map(({ procedureRef, projections }) => ({
+    summonableCreatures: summonable.map(({ procedureRef, statBlocks }) => ({
+      procedureRef,
+      templates: mapReadonlyNonEmptyArray(statBlocks, ({ runtime }) =>
+        combatantTemplate(runtime, input.summonerId),
+      ),
+    })),
+    presentations: summonable.map(({ procedureRef, statBlocks }) => ({
       procedureRef,
       creatures: mapReadonlyNonEmptyArray(
-        projections,
+        statBlocks,
         ({ presentation }) => presentation,
       ),
     })),
   };
+}
+
+type SummonableStatBlock = {
+  readonly runtime: BattleStatBlockExecutionSource;
+  readonly presentation: BattleStatBlockPresentationSource;
+};
+
+/** The Stat Block of each of the casting's forms, or null when it makes no creature. */
+function summonableStatBlocks(
+  invocation: SpellPresentationSource["invocation"],
+  spellcasting: CharacterBattleSpellcastingState | undefined,
+): ReadonlyNonEmptyArray<SummonableStatBlock> | null {
+  if (
+    invocation.procedure !== "creatureSummoning" &&
+    invocation.procedure !== "creatureReanimation"
+  )
+    return null;
+  const { spell } = invocation;
+  const mechanics = authoredSpells(spellcasting).find(
+    ({ id }) => id === spell.id,
+  )?.mechanics;
+  const statBlocks =
+    invocation.procedure === "creatureSummoning"
+      ? printedStatBlocks(mechanics, invocation.summoningCast, spell.id)
+      : catalogStatBlocks(mechanics, spellcasting?.summonableStatBlocks);
+  /* v8 ignore next 2 -- @preserve -- Internal invariant: the spell was admitted from this source, with each creature it brings in. */
+  if (statBlocks === null)
+    throw new Error("A summoning spell names creatures that battle can run.");
+  return statBlocks;
+}
+
+/** The spell prints the Stat Block, so its id names both. */
+function printedStatBlocks(
+  mechanics: SpellMechanics | undefined,
+  cast: SummoningCast,
+  spellId: string,
+): ReadonlyNonEmptyArray<SummonableStatBlock> | null {
+  const projections =
+    mechanics?.family === "spawned_creature" &&
+    spellPrintsItsCreature(mechanics)
+      ? summonableCreatureProjections(mechanics, cast)
+      : null;
+  return projections === null
+    ? null
+    : mapReadonlyNonEmptyArray(
+        projections,
+        ({ runtime, presentation }): SummonableStatBlock => ({
+          runtime: { ...runtime, id: statBlockId(spellId) },
+          presentation,
+        }),
+      );
+}
+
+/** The Stat Blocks the spell names. Each of its slots names the same ones. */
+function catalogStatBlocks(
+  mechanics: SpellMechanics | undefined,
+  catalog: readonly StatBlockRecord[] | undefined,
+): ReadonlyNonEmptyArray<SummonableStatBlock> | null {
+  if (mechanics?.family !== "reanimated_creature") return null;
+  const [first, ...others] = mechanics.menu[0].options.flatMap(
+    ({ monsterId }): readonly SummonableStatBlock[] => {
+      const record = catalog?.find(({ id }) => id === monsterId);
+      return record === undefined
+        ? []
+        : Option.toArray(Result.getSuccess(projectAuthoredStatBlock(record)));
+    },
+  );
+  return first === undefined ? null : [first, ...others];
+}
+
+/**
+ * The spellcasting with only those Stat Blocks that battle can run, so a spell
+ * that names another isn't offered.
+ */
+export function spellcastingWithRunnableStatBlocks(
+  spellcasting: CharacterBattleSpellcastingState | undefined,
+): CharacterBattleSpellcastingState | undefined {
+  return spellcasting?.summonableStatBlocks === undefined
+    ? spellcasting
+    : {
+        ...spellcasting,
+        summonableStatBlocks:
+          spellcasting.summonableStatBlocks.filter(statBlockIsRunnable),
+      };
+}
+
+const PROBE_COMBATANT_ID = combatantId("summonable-stat-block");
+
+function statBlockIsRunnable(record: StatBlockRecord): boolean {
+  return Result.isSuccess(
+    Result.flatMap(projectAuthoredStatBlock(record), ({ runtime }) =>
+      admitStatBlockCombatantTemplate(runtime, PROBE_COMBATANT_ID),
+    ),
+  );
 }
 
 function authoredSpells(

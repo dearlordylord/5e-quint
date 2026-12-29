@@ -192,6 +192,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     targetSpatialFacts: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     targetingSaveInterdictionOutcome: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     summonedCreaturePlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    reanimatedCreatures: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    summonedCreatureOrders: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     accompaniedTeleportation: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     teleportDestination: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     temporaryAbilityCheckRollModeActiveEffectCount:

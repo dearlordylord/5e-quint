@@ -26,6 +26,10 @@ import {
 import type { Surface } from "./surface-connection.test-support.ts";
 import { cannotCancel } from "./sanctuary-answers.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
+import {
+  refusesEach,
+  type WrongAnswers,
+} from "./wrong-answers.test-support.ts";
 
 const WIZARD = "wizard";
 const SATYR = "satyr";
@@ -189,24 +193,6 @@ async function satyrAttacks(table: Table, outcome: Answer) {
   if (roll === undefined) throw new Error("No attack roll was asked for.");
   // The question names the mode only when it asks for two dice.
   return { played, rollMode: roll.rollMode ?? "normal" };
-}
-
-/** Wrong answers, and what the tools say to each. */
-type WrongAnswers = readonly [
-  readonly [Answer, string],
-  ...(readonly (readonly [Answer, string])[]),
-];
-
-/** Each answer is refused, and the act's question stays open for the next one. */
-async function refusesEach(table: Table, act: string, wrongs: WrongAnswers) {
-  // The regular tools open the question only with a first answer.
-  const [[first, message]] = wrongs;
-  await expect(table.act(casts(act), [first])).rejects.toThrow(message);
-  const open = await table.played("read_battle_state", {});
-  for (const [wrong, refusal] of wrongs) {
-    await expect(table.settle(open, [wrong])).rejects.toThrow(refusal);
-  }
-  return open;
 }
 
 const WRONG_CIRCLES: WrongAnswers = [

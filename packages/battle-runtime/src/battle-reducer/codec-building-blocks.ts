@@ -116,6 +116,12 @@ export const SpellCreatureSummoningFormsSchema = Schema.NonEmptyArray(
   }),
 );
 
+/** What a reanimating spell makes of each kind of remains. */
+export const SPELL_REANIMATION_FORM_FIELDS = {
+  formOrdinal: PositiveIntegerSchema,
+  remains: Schema.Literals(["bones", "corpse"]),
+};
+
 /** A roll modifier effect's number or dice, and whether it adds or subtracts. */
 export const BattleD20RollModifierDeltaSchema = Schema.Union([
   Schema.Struct({

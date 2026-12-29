@@ -41,7 +41,9 @@ import {
   SPHERE_TARGETS_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  REANIMATED_CREATURES_INSTRUCTION,
   SUMMONED_CREATURE_INSTRUCTION,
+  SUMMONED_CREATURE_ORDERS_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
@@ -202,6 +204,14 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: (hole) => hole.kind === "summonedCreaturePlacement",
     instruction: SUMMONED_CREATURE_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "reanimatedCreatures",
+    instruction: REANIMATED_CREATURES_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "summonedCreatureOrders",
+    instruction: SUMMONED_CREATURE_ORDERS_INSTRUCTION,
   },
 ];
 

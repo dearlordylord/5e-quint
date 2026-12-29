@@ -294,6 +294,10 @@ import {
   phantasmsThatCanDamage,
 } from "./phantasm.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
+import {
+  creatureWithoutOrdersSubjectIssue,
+  orderSummonedCreaturesActs,
+} from "./summoned-creature-orders.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { enclosingBarrierSubjectIssue } from "./enclosing-barrier-acts.ts";
@@ -924,6 +928,7 @@ function discoverBattleActsWithoutRouteEvents(
     acts.push(...grantedAreaSaveDamageActionActs(state, actorId));
   }
   acts.push(...dealPhantasmDamageActs(state, actorId));
+  acts.push(...orderSummonedCreaturesActs(state, actorId));
   appendOrdinaryAttackActs(state, actorId, acts);
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
@@ -1149,7 +1154,8 @@ function discoverBattleActsWithoutRouteEvents(
     battleObserverSenses,
   ).filter(
     ({ subject }) =>
-      rolledTurnBehaviorSuppressionIssue(state, subject) === null,
+      rolledTurnBehaviorSuppressionIssue(state, subject) === null &&
+      creatureWithoutOrdersSubjectIssue(state, subject) === null,
   );
 }
 
