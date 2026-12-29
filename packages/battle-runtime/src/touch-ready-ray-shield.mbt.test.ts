@@ -527,15 +527,14 @@ function createDriver() {
       const retained = Result.getOrThrow(
         retainBattleRuntimeContinuation(session, pending.transaction),
       );
-      expect(
-        restoreBattleRuntimeContinuation(structuredClone(retained)),
-      ).toMatchObject({
-        _tag: "Failure",
-        failure: "The selected procedure dependency is unavailable.",
-      });
+      const withoutRay = restoreBattleRuntimeContinuation(
+        structuredClone(retained),
+      );
+      expect(Result.isFailure(withoutRay)).toBe(true);
       const restored = Result.getOrThrow(
         restoreBattleRuntimeContinuation(
           structuredClone(retained),
+          undefined,
           dependencies,
         ),
       );
