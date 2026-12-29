@@ -6,7 +6,11 @@ import {
   type CharacterStartingLanguages,
   type SelectableStandardLanguage,
 } from "@dnd/shared/game-facts";
-import { isValidAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
+import {
+  abilityScoreMethodIssues,
+  STANDARD_ARRAY_SCORES,
+  type AbilityScoreMethodIssue,
+} from "@dnd/shared-algebras/ability-score-algebra";
 import { traverseValidation } from "@dnd/shared/validation";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Match, Option, Result } from "effect";
@@ -486,10 +490,22 @@ export function abilityScoreFillIssues(
   fillIndex: FillIndex,
   hole: Extract<CreationHole, { readonly kind: "abilityScores" }>,
 ): readonly CreationFillIssue[] {
-  return hole.methods.includes(fill.method) &&
-    isValidAbilityScoreAssignment(fill.method, fill.value)
-    ? []
-    : [invalidAbilityScoresIssue(fill, fillIndex)];
+  if (!hole.methods.includes(fill.method)) {
+    return [
+      invalidAbilityScoresIssue(
+        fill,
+        fillIndex,
+        `Ability score method ${fill.method} is not offered for this choice. Offered methods: ${hole.methods.join(", ")}.`,
+      ),
+    ];
+  }
+  return abilityScoreMethodIssues(fill.method, fill.value).map((issue) =>
+    invalidAbilityScoresIssue(
+      fill,
+      fillIndex,
+      abilityScoreMethodIssueMessage(issue),
+    ),
+  );
 }
 
 export function applyCreationFills(
@@ -1412,17 +1428,30 @@ export function invalidChoiceIssue(
   };
 }
 
+function abilityScoreMethodIssueMessage(
+  issue: AbilityScoreMethodIssue,
+): string {
+  switch (issue.tag) {
+    case "scoreOutsideMethodRange":
+      return `${issue.ability.toUpperCase()} score ${issue.value} must be an integer from ${issue.min} to ${issue.max} for this generation method.`;
+    case "pointBuyBudgetExceeded":
+      return `Point-buy assignment costs ${issue.total} points; the limit is ${issue.budget}.`;
+    case "standardArrayMismatch":
+      return `Standard array must use each of ${STANDARD_ARRAY_SCORES.join(", ")} once. Missing values: ${issue.missing.join(", ") || "none"}. Extra or repeated values: ${issue.extra.join(", ") || "none"}.`;
+  }
+}
+
 export function invalidAbilityScoresIssue(
   fill: Extract<CreationFill, { readonly kind: "abilityScores" }>,
   fillIndex: FillIndex,
+  message: string,
 ): CreationFillIssue {
   return {
     tag: "illegalFill",
     holeId: fill.holeId,
     fillIndex,
     code: "invalidAbilityScores",
-    message:
-      "Invalid ability score assignment for the selected generation method.",
+    message,
   };
 }
 
