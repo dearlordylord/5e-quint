@@ -1,0 +1,57 @@
+snapshot=before
+e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+b2463575679eca9f573af5e4ab6ab10ddd6df86b
+c920be6de89a2c0f930446dddc6b19432146771e
+671d02c796726f680a1af89487ef2625cb118d0c
+v24.22.3
+[offload] dependencies installed in 4s
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T15:35:02Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T15:35:02Z after 301ms
+
+> @dnd/mcp@ typecheck /workspace/typescript/dnd-1349-final-mcp-e04b/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /workspace/typescript/dnd-1349-final-mcp-e04b/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13780,"refinements":65,"bytes":2390815}
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-final-mcp-e04b/packages/mcp[39m
+
+[90mstdout[2m | src/selected-ray-public-admission.test.ts[2m > [22m[2mregular admission of Ready Ray (save held, route core-cold)
+[22m[39m{
+  surface: [32m'regular'[39m,
+  producerPid: [33m1907393[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m1913087[39m,
+  retainedRevision: [33m10[39m
+}
+
+[90mstdout[2m | src/selected-ray-public-admission.test.ts[2m > [22m[2mchatgpt admission of Ready Ray (save held, route core-cold)
+[22m[39m{
+  surface: [32m'chatgpt'[39m,
+  producerPid: [33m1918720[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m1922414[39m,
+  retainedRevision: [33m11[39m
+}
+
+Raw Swarm native process supervisor terminated descendant processes after the leader exited; the phase is non-clean.
+snapshot=after
+e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+b2463575679eca9f573af5e4ab6ab10ddd6df86b
+c920be6de89a2c0f930446dddc6b19432146771e
+671d02c796726f680a1af89487ef2625cb118d0c
+v24.22.3
+10.29.3
+aarch64
+qualification_exit=70
+[offload] exit 70 after 476s on 16-core server
+[offload] changed files brought back
+local-after-pull
+e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+b2463575679eca9f573af5e4ab6ab10ddd6df86b
+offload_exit=70
