@@ -241,6 +241,13 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
       qRoute.append(
         routeResolveBattleSubject(
           WeaponAttackRouteSubject,
+          TriggeredUseDecisionFillKind,
+          Set(RolledDiceHoleKind),
+          BattleFeatureResourceOwner,
+        )
+      ).append(
+        routeResolveBattleSubject(
+          WeaponAttackRouteSubject,
           RolledDiceFillKind,
           Set(),
           BattleHitPointOwner,
@@ -262,6 +269,13 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
       "resolved",
       "",
       qRoute.append(
+        routeResolveBattleSubject(
+          WeaponAttackRouteSubject,
+          TriggeredUseDecisionFillKind,
+          Set(RolledDiceHoleKind),
+          BattleFeatureResourceOwner,
+        )
+      ).append(
         routeResolveBattleSubject(
           WeaponAttackRouteSubject,
           RolledDiceFillKind,
@@ -288,6 +302,13 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
       qRoute.append(
         routeResolveBattleSubject(
           WeaponAttackRouteSubject,
+          TriggeredUseDecisionFillKind,
+          Set(RolledDiceHoleKind),
+          BattleFeatureResourceOwner,
+        )
+      ).append(
+        routeResolveBattleSubject(
+          WeaponAttackRouteSubject,
           RolledDiceFillKind,
           Set(),
           BattleHitPointOwner,
@@ -310,6 +331,13 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
       "resolved",
       "",
       qRoute.append(
+        routeResolveBattleSubject(
+          WeaponAttackRouteSubject,
+          TriggeredUseDecisionFillKind,
+          Set(RolledDiceHoleKind),
+          BattleFeatureResourceOwner,
+        )
+      ).append(
         routeResolveBattleSubject(
           WeaponAttackRouteSubject,
           RolledDiceFillKind,
