@@ -1,3 +1,7 @@
+import {
+  characterLevel,
+  proficiencyBonusForCharacterLevel,
+} from "@dnd/shared/types";
 import { Result } from "effect";
 import { expect, test, vi } from "vitest";
 import {
@@ -186,14 +190,19 @@ function startFighterTurn(withDamageReaction = false) {
         ...(withDamageReaction
           ? {
               d20Statistics: testCharacterD20Statistics({ str: 16, cha: 16 }),
-              spellcasting: wizardSpellcasting({
-                className: "warlock",
-                cantrips: [],
-                preparedSpells: [spellRecord("hellish_rebuke")],
-                spellSlots: [
-                  { slotPool: "pactMagic", spellLevel: 1, count: 1 },
-                ],
-              }),
+              spellcasting: {
+                ...wizardSpellcasting({
+                  className: "warlock",
+                  cantrips: [],
+                  preparedSpells: [spellRecord("hellish_rebuke")],
+                  spellSlots: [
+                    { slotPool: "pactMagic", spellLevel: 1, count: 1 },
+                  ],
+                }),
+                proficiencyBonus: proficiencyBonusForCharacterLevel(
+                  characterLevel(6),
+                ),
+              },
             }
           : {}),
         currentHp: 22,
@@ -598,7 +607,7 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
     routeId: string | undefined;
     beforeHp: number;
   })[] = [];
-  let invalidRequest = false;
+  let applicationControl: "none" | "alterAmount" | "submitTwice" = "none";
   let appliedHp:
     | Extract<
         BattleCreatureState,
@@ -617,9 +626,16 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
               ?.procedureRouteId,
           beforeHp: requireCombatant(state, fighterId).hp,
         });
-        return settle(
-          invalidRequest ? { ...request, amount: request.amount + 1 } : request,
+        const result = settle(
+          applicationControl === "alterAmount"
+            ? { ...request, amount: request.amount + 1 }
+            : request,
         );
+        if (applicationControl === "submitTwice")
+          expect(() => settle(request)).toThrow(
+            "No damage was prepared for this attack request.",
+          );
+        return result;
       }),
     );
   const damage = vi
@@ -662,13 +678,14 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
 
   const { session, spike } = startFighterTurn(true);
   const first = readyRayDamageRoll(openSpikeRoll({ session, spike }));
-  invalidRequest = true;
+  applicationControl = "alterAmount";
   expect(() => answer(first.rolled, first.ray, first.damage)).toThrow(
     "Damage request does not match the prepared attack.",
   );
-  invalidRequest = false;
+  applicationControl = "submitTwice";
   requests.length = 0;
   const firstDamage = answer(first.rolled, first.ray, first.damage);
+  applicationControl = "none";
   const pending = transactionNextAnswerForTest(firstDamage);
   const firstResponse = readyRayResponse(pending.session);
   expect(fighterState(pending.session.state)).toMatchObject({
