@@ -41,7 +41,6 @@ import {
   findHole,
   interruptDecisionFill,
   requireCharacterSpellProcedureRefForTest,
-  runtimeStatBlockCatalog,
   spellSlotInvocationRef,
   startBattleSessionRight,
   statBlockCatalog,
@@ -115,6 +114,9 @@ function initialBattle() {
     throw Error("Expected Wizard Spellcasting and Magic Initiate (Wizard).");
   }
   const shield = spellRecord("shield");
+  const bandit = Option.getOrThrow(
+    statBlockCatalog.getStatBlock(statBlockId("stat_block_bandit")),
+  );
   const cantrips = [
     spellRecord("acid_splash"),
     spellRecord("mage_hand"),
@@ -196,9 +198,11 @@ function initialBattle() {
       statBlockCreatureInit({
         combatantId: BANDIT,
         initiative: 10,
-        statBlock: Option.getOrThrow(
-          statBlockCatalog.getStatBlock(statBlockId("stat_block_bandit")),
-        ),
+        // The SRD Bandit can be Medium or Small. This combatant is Medium.
+        statBlock: {
+          ...bandit,
+          statBlock: { ...bandit.statBlock, size: "medium" },
+        },
       }),
     ],
   });
@@ -246,7 +250,6 @@ function createDriver() {
       session,
       transaction: pending?.transaction ?? null,
       operation,
-      statBlockCatalog: runtimeStatBlockCatalog,
       interruptProcedureDeployment: {
         dependencies,
         selectOfferedInterruptProcedure(subject) {
@@ -526,10 +529,7 @@ function createDriver() {
         retainBattleRuntimeContinuation(session, pending.transaction),
       );
       expect(
-        restoreBattleRuntimeContinuation(
-          structuredClone(retained),
-          runtimeStatBlockCatalog,
-        ),
+        restoreBattleRuntimeContinuation(structuredClone(retained)),
       ).toMatchObject({
         _tag: "Failure",
         failure: "The selected procedure dependency is unavailable.",
@@ -537,7 +537,6 @@ function createDriver() {
       const restored = Result.getOrThrow(
         restoreBattleRuntimeContinuation(
           structuredClone(retained),
-          runtimeStatBlockCatalog,
           dependencies,
         ),
       );
