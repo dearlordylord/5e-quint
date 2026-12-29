@@ -1,0 +1,6 @@
+bedr-offload-1
+aarch64
+v24.22.3
+10.29.3
+v24.22.3
+cde0317b475ef31e87addf8a73a5ffd59138b11a
