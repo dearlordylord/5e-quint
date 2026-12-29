@@ -70,7 +70,10 @@ import {
 import { statBlockAttackDamageComponentRefKey } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import type { StatBlockAttackExecutionSelection } from "../../../packages/battle-runtime/src/battle-action-options.ts";
 import type { ArmorClass } from "@dnd/shared-algebras/armor-class-algebra";
-import { ruledCoverField } from "../../../packages/shared-algebras/src/cover-algebra.ts";
+import {
+  coverTargeting,
+  ruledCoverField,
+} from "../../../packages/shared-algebras/src/cover-algebra.ts";
 import { isIncapacitated } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
 import {
   movementFeet,
@@ -3024,7 +3027,7 @@ type ScenarioAttackTargetEligibility =
       readonly range: ScenarioAttackRange;
     }>
   | Readonly<{
-      readonly tag: "out-of-range";
+      readonly tag: "out-of-range" | "total-cover";
       readonly message: string;
     }>;
 
@@ -3058,6 +3061,12 @@ function scenarioAttackTargetEligibility(input: {
     return Result.succeed({
       tag: "out-of-range",
       message: range.failure,
+    });
+  }
+  if (coverTargeting(relation.relation.cover).tag === "totalCover") {
+    return Result.succeed({
+      tag: "total-cover",
+      message: "Target has Total Cover and cannot be targeted directly.",
     });
   }
   return Result.succeed({
@@ -3112,7 +3121,7 @@ export function scenarioAttackTargetFills(input: {
         message: eligibility.failure.message,
       });
     }
-    if (eligibility.success.tag === "out-of-range") {
+    if (eligibility.success.tag !== "eligible") {
       return Result.fail({
         tag: "attack-target-projection",
         message: eligibility.success.message,

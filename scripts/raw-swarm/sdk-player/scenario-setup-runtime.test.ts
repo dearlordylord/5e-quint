@@ -3564,6 +3564,161 @@ describe("scenario setup public-SDK boundary", () => {
     ).toEqual(["bludgeoning", "force"]);
   });
 
+  test("filters canonical Total Cover before offering an attack and replays legal partial-cover choices", async () => {
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
+    if (setup.tag !== "ready") throw new Error("Expected the public setup.");
+    const ranged = scenarioBattleActs(setup.session).flatMap((act) =>
+      act.initialHoles.flatMap((hole) =>
+        hole.kind === "targetChoice" &&
+        hole.attack?.targetConstraint.kind === "rangedRange"
+          ? [{ act, hole, attack: hole.attack }]
+          : [],
+      ),
+    )[0];
+    if (ranged === undefined)
+      throw new Error("Expected an offered ranged attack.");
+    const attackerId = ranged.attack.actorId;
+    const targetId = ranged.hole.choices.find((id) => id !== attackerId);
+    if (targetId === undefined) throw new Error("Expected another creature.");
+    const objectId = battleObjectId("synthetic-cover-screen");
+    const make = (
+      cover: "none" | "half" | "three-quarters" | "total",
+      x = 2,
+    ) => {
+      const result = createScenarioSession({
+        battle: setup.session.battle,
+        spatial: {
+          kind: "geometryDerived",
+          arena: {
+            cells: Array.from({ length: x + 1 }, (_, column) => ({
+              x: column,
+              y: 0,
+              terrain: "ordinary" as const,
+            })),
+            boundaries: [],
+          },
+          placements: [
+            { tokenId: attackerId, coordinate: { x: 0, y: 0 } },
+            { tokenId: objectId, coordinate: { x: 1, y: 0 } },
+            { tokenId: targetId, coordinate: { x, y: 0 } },
+          ],
+          spatialDecisions: [],
+        },
+        ambientIllumination: "brightLight",
+        statBlockDamageSelectionPolicy: {
+          preferredComponentNotation: "rolled",
+        },
+        environment: { overhead: { kind: "open" }, barrierHeights: [] },
+        initialRangedAttackEnemyRelationships: [
+          { attackerId, enemyId: targetId },
+        ],
+        movementAllyRelationships: [],
+        opportunityAttackEnemyRelationships: [],
+        objects: [
+          {
+            objectId,
+            armorClass: armorClass(17),
+            damageDisposition: {
+              kind: "hitPointsWithDamageThreshold",
+              hitPoints: Hp(24),
+              damageThreshold: damageAmount(6),
+            },
+            traversal: "blocked",
+            sight: "blocked",
+            interveningCover: cover,
+          },
+        ],
+      });
+      if (Result.isFailure(result))
+        throw new Error(JSON.stringify(result.failure));
+      return result.success;
+    };
+    const answer = (session: ScenarioSession) =>
+      scenarioAttackTargetFills({
+        session,
+        subject: ranged.act.subject,
+        fills: [
+          {
+            kind: "targetChoice",
+            holeId: ranged.hole.holeId,
+            value: targetId,
+            spatialFacts: [
+              {
+                kind: "rangedAttackEnemyProximity",
+                attackerId,
+                procedureRef: ranged.attack.selection.procedureRef,
+                enemies: [],
+              },
+            ],
+          },
+        ],
+      });
+    for (const cover of ["none", "half", "three-quarters", "total"] as const) {
+      const session = make(cover);
+      const before = sha256Canonical(jsonValue(session));
+      const acts = scenarioBattleActs(session);
+      const projected = acts
+        .find(
+          (act) =>
+            JSON.stringify(act.subject) === JSON.stringify(ranged.act.subject),
+        )
+        ?.initialHoles.find((hole) => hole.kind === "targetChoice");
+      if (projected?.kind !== "targetChoice")
+        throw new Error("Expected target choices.");
+      expect(projected.choices.includes(targetId)).toBe(cover !== "total");
+      const selected = answer(session);
+      expect(sha256Canonical(jsonValue(session))).toBe(before);
+      if (cover === "total") {
+        expect(selected).toEqual(
+          Result.fail({
+            tag: "attack-target-projection",
+            message: "Target has Total Cover and cannot be targeted directly.",
+          }),
+        );
+      } else {
+        if (Result.isFailure(selected))
+          throw new Error(JSON.stringify(selected.failure));
+        const resolution = resolveBattleRuntimeSubject({
+          session: session.battle,
+          subject: ranged.act.subject,
+          fills: selected.success,
+        });
+        expect(resolution.tag).toBe("needsHoles");
+        if (resolution.tag !== "needsHoles")
+          throw new Error("Expected an attack roll.");
+        expect(
+          requireBattleHoles(resolution).some(
+            (hole) => hole.kind === "attackRoll",
+          ),
+        ).toBe(true);
+        const replayedSession = make(cover);
+        const replayed = answer(replayedSession);
+        expect(replayed).toEqual(selected);
+        if (Result.isFailure(replayed))
+          throw new Error("Expected replayed target facts.");
+        expect(
+          jsonValue(
+            resolveBattleRuntimeSubject({
+              session: replayedSession.battle,
+              subject: ranged.act.subject,
+              fills: replayed.success,
+            }),
+          ),
+        ).toEqual(jsonValue(resolution));
+        expect(scenarioBattleActs(replayedSession)).toEqual(acts);
+      }
+    }
+    // The same target can be corrected through fresh canonical geometry; no
+    // caller-supplied distance/cover overrides the ScenarioSession's world.
+    expect(Result.isSuccess(answer(make("half")))).toBe(true);
+    const farTotal = answer(make("total", 200));
+    const farOpen = answer(make("none", 200));
+    expect(farTotal).toEqual(farOpen);
+    if (Result.isSuccess(farTotal))
+      throw new Error("Expected the range refusal.");
+    expect(farTotal.failure.message).toContain("range");
+  });
+
   test("projects object obstruction and attack facts from one scenario session", async () => {
     const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
