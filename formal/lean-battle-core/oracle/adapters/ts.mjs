@@ -1438,7 +1438,8 @@ const TABLE_FACTS = {
         { ...sdk.attackTargetFill({ ...hole, attack: hole.attack ?? battle.lastAttack }, actorId, second, (hole.attack ?? battle.lastAttack).selection, []).spatialFacts[0] },
         hole.holeId.includes("cleave")
           ? { kind: "cleaveSecondTargetWithin5FeetOfFirstTarget", attackerId: actorId, firstTargetId, secondTargetId: second }
-          : { kind: "hordeBreakerSecondTargetEligible", attackerId: actorId, sourceProcedureRef: hole.procedureRef, originalTargetId: firstTargetId, secondTargetId: second }] };
+          : { kind: "hordeBreakerSecondTargetEligible", attackerId: actorId, sourceProcedureRef: hole.procedureRef, originalTargetId: firstTargetId, secondTargetId: second },
+        ...battle.damageFacts(hole)] };
     }
     const targetId = br.combatantId(p.targets[ray ?? 0]);
     if (hole.attack) {
