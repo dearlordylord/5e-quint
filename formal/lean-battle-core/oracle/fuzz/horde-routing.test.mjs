@@ -89,8 +89,8 @@ try {
       if (['seed9-remaining', 'seed3755-completed'].includes(scenario.name))
         assert.equal(prior.log.at(-1).result, 'rejected', 'old native must detect the real unchanged reproducer');
     }
-    // The unchanged discarded trial now reaches its real post-damage question.
-    // Keep that DIFF separate from the explicitly completed block above.
+    // Both engines reach the post-damage question in the unchanged trial.
+    // Keep this unfinished frontier separate from the completed block above.
     const exact = structuredClone(all.find(s => s.name === 'seed3755-completed').testCase);
     exact.inputs[1].pop();
     const exactTS = tsRun(exact), exactModel = await lean.ask(exact), exactOld = await old.ask(exact);
@@ -101,10 +101,12 @@ try {
     assert.equal(exactModel.log.at(-1).state.creatures.warlock.hp, 7);
     assert.equal(exactModel.log.at(-1).state.ask.kind, 'reaction');
     assert.deepEqual(exactModel.log.at(-1).state.ask.options, ['hellish-rebuke']);
-    assert.equal(exactTS.log.at(-1).state.ask.kind, 'command');
+    assert.equal(exactTS.log.at(-1).state.ask.kind, 'reaction');
+    assert.equal(exactTS.log.at(-1).state.ask.by, 'warlock');
+    assert.deepEqual(exactTS.log.at(-1).state.ask.options, ['hellish-rebuke']);
+    assert.equal(exactTS.log.at(-1).state.creatures.warlock.hp, 7);
     assert.equal(exactComparison.status, 'DIFF');
     receipt.frontierDiagnostics.push({ name: 'seed3755-exact', status: exactComparison.status, text: exactComparison.text });
-    receipt.gaps.push({ name: 'seed3755-exact', owner: 'existing Hellish Rebuke question/automatic-decline boundary', text: exactComparison.text });
     // Routing and selected-target refusals retain the offer for a valid retry.
     for (const invalid of negatives) {
       const testCase = { ...setup(9), inputs: ['attack hillgiant', 'd20 20', 'dice 3 4', invalid, 'decline hunters-prey.horde'] };
