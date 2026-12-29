@@ -771,6 +771,7 @@
 {"unitId":"species_goliath_giant_ancestry","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-GIANT-ANCESTRY-DAMAGE-TAKEN","ownerPath":"packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L2-FIND-STEED"},"unitId":"find_steed"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"SPELLS-L2-FIND-STEED"},"unitId":"find_steed"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-GIANT-INSECT"},"unitId":"giant_insect"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-RESILIENT-SPHERE"},"unitId":"resilient_sphere"}
 {"unitId":"daylight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-DAYLIGHT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L2-PHANTASMAL-FORCE"},"unitId":"phantasmal_force"}

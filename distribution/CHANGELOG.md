@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Giant Insect runs in battle, through the `creatureSummoning` procedure of Find
+  Steed. Druids can prepare it, and it is in the SRD unit catalog
+  (`giant_insect`). The cast asks `summonedCreaturePlacement`: each of the hole's
+  `forms` has an `optionId` (`centipede`, `spider` or `wasp`), and with
+  `requiresCasterSight` the answer needs `casterSightFacts`, the caster's view of
+  the space at the same `distanceFeet`. The insect has the numbers for the slot's
+  level, a Multiattack of half that level, and for the spider a Web Bolt that
+  reduces its target's Speed to 0 until the start of the insect's next turn. It
+  leaves the battle when it drops to 0 Hit Points or when the spell ends, as
+  another casting, lost Concentration or Dispel Magic ends it (ASSUMPTIONS A222).
+  The centipede's Venomous Spew doesn't run yet, and the table takes the Dodge
+  action for an insect that gets no command.
+- Surface: a spawned creature's `placement` can say
+  `visible_unoccupied_space_within_range`. A Stat Block attack's hit can have the
+  effect `reduce_speed_to_zero`, and a named Multiattack's `count` can be
+  `half_spell_level`, with `anyOf` for a choice of attacks.
 - Animate Dead runs in battle, through a new spell procedure,
   `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
   `reanimatedCreatures`: name each new creature with an id of your own, its form,
