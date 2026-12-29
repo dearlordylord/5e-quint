@@ -1,0 +1,43 @@
+[offload] dependencies installed in 5s
+base 1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82
+upstream 822b65e5d7f3d407da07ce1b04589af0aa1dac74
+seed tree 6985b696219e0d9cf166a02bcbd4c276a3948e2b
+1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T13:33:54Z holder: 2026-12-29T13:33:16Z pid=1361636 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T13:33:54Z after 279ms
+
+> @dnd/mcp@ generate:continuation-codec /workspace/typescript/dnd-1349-catchup-153-822/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13778,"refinements":65,"bytes":2390303}
+
+> @ generate:opaque-oracle-schemas /workspace/typescript/dnd-1349-catchup-153-822
+> pnpm --filter @dnd/opaque-oracle generate:schemas
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas /workspace/typescript/dnd-1349-catchup-153-822/packages/opaque-oracle
+> tsx scripts/generate-schemas.ts
+
+
+> @ check:authored-id-dispatch /workspace/typescript/dnd-1349-catchup-153-822
+> node scripts/check-authored-id-dispatch-boundary.cjs --write
+
+authored-identity collision site certificate written
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8104
+decoded Surface spell records: 291
+exact execution collision exemptions exercised: 1019
+reviewed execution collision sites exercised: 2011 sites / 2185 occurrences
+checked source files: 1420
+excluded files: 1904
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2
+[offload] exit 0 after 102s on 16-core server
+[offload] changed files brought back

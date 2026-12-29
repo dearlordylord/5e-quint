@@ -1,0 +1,5 @@
+seed 6985b696219e0d9cf166a02bcbd4c276a3948e2b
+generated tree df708aa7badfe2e6c1c61d5ee66100bda201f9cd
+M	packages/mcp/src/play-session-continuation-descriptor.gen.ts
+M	packages/opaque-oracle/publication/oracle-trace.schema.json
+M	scripts/authored-id-collision-sites.jsonl
